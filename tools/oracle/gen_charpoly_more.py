@@ -60,18 +60,15 @@ def leverrier(a: list[list[int]]) -> tuple[list[int], bool]:
     b = [[0] * n for _ in range(n)]
     c = [0] * n + [1]
     fits = True
-
     def checked(value: int) -> int:
         nonlocal fits
         fits &= -(1 << 127) <= value < (1 << 127)
         return value
-
     def dot(i: int, j: int) -> int:
         total = 0
         for t in range(n):
             total = checked(total + checked(a[i][t] * b[t][j]))
         return total
-
     for k in range(1, n + 1):
         product = [[dot(i, j) for j in range(n)] for i in range(n)]
         for i in range(n):
