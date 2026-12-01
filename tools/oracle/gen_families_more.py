@@ -1,11 +1,11 @@
 """Generate exact family counts with independent formal-series and census checks."""
 
 import argparse
-import importlib.util
 import itertools
 import math
 import pathlib
 import platform
+import runpy
 from fractions import Fraction
 
 LIMITS = {"labeled_rooted_tree_count": 27, "labeled_forest_count": 28,
@@ -24,20 +24,13 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
     args = parser.parse_args()
-    spec = importlib.util.spec_from_file_location(
-        "formulas", pathlib.Path(__file__).with_name("formulas.py"))
-    assert spec is not None
-    assert spec.loader is not None
-    oracle = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(oracle)
-
+    oracle = argparse.Namespace(**runpy.run_path(pathlib.Path(__file__).with_name("formulas.py")))
     rooted = oracle.rooted_trees(84)
     assert rooted == oracle.rooted_trees_euler(84)
     assert all(sum(sum(d * rooted[d] for d in range(1, k + 1) if k % d == 0)
                    * rooted[n - k + 1] for k in range(1, n + 1)) == n * rooted[n + 1]
                for n in range(1, 84))
     assert max((n - 1) * v for n, v in enumerate(rooted)) <= U128
-
     # Compare the component recurrence with exp(T(x)) in exact rational series.
     top = LIMITS["labeled_forest_count"]
     trees = [0] + [1 if n == 1 else n ** (n - 2) for n in range(1, top + 1)]
@@ -54,7 +47,6 @@ def main() -> None:
     assert all(v * math.factorial(n) == forests[n] for n, v in enumerate(series))
     labeled = [0] + [n ** (n - 1) for n in range(1, 28)]
     assert labeled == [0] + [n * trees[n] for n in range(1, 28)]
-
     # Census every edge subset; a forest has n minus its component count edges.
     brute = []
     for n in range(7):
@@ -72,7 +64,6 @@ def main() -> None:
                 adj = oracle.adjacency(graph)
                 shapes.update(encoding(adj, root, -1) for root in range(n))
         brute.append((rooted_total, forest_total, len(shapes)))
-
     lines = [f"# generator: tools/oracle/gen_families_more.py version 1.0; date {args.date}",
              (f"# Python {platform.python_version()}; mpmath {oracle.mp.__version__}; "
               f"numpy {oracle.np.__version__}"),
