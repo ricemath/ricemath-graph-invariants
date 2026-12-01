@@ -1,4 +1,5 @@
 """Generate exact flow and reliability data; stop if independent routes differ.
+
 Run with python3 -I tools/oracle/gen_tutte_more.py --date YYYY-MM-DD.
 Only standard-library integer arithmetic is needed; no library code is called.
 """
@@ -9,6 +10,8 @@ import math
 import pathlib
 import platform
 from fractions import Fraction
+
+
 def forest(n: int, edges: tuple) -> tuple:
     """Return a spanning forest and its cotree using component labels."""
     labels = list(range(n))

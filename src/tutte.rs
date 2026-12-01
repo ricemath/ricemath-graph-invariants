@@ -288,20 +288,15 @@ fn expand(out: &mut IntPoly, offset: usize, power: usize, scale: i128) -> Result
     let mut term = scale;
     for k in 0..=power {
         let degree = offset + k;
-        out.set(
-            degree,
-            out.coefficient(degree)
-                .checked_add(term)
-                .ok_or_else(overflow)?,
-        );
+        let value = out
+            .coefficient(degree)
+            .checked_add(term)
+            .ok_or_else(overflow)?;
+        out.set(degree, value);
         if k < power {
             let numerator = i128::try_from(power - k).map_err(|_| overflow())?;
             let denominator = i128::try_from(k + 1).map_err(|_| overflow())?;
-            term = term
-                .checked_mul(numerator)
-                .and_then(i128::checked_neg)
-                .ok_or_else(overflow)?
-                / denominator;
+            term = term.checked_mul(-numerator).ok_or_else(overflow)? / denominator;
         }
     }
     Ok(())
