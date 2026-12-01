@@ -4,3 +4,4 @@ Generate independent exact data, then implement and run the focused tests and fu
 Keep changes within the task file set plus this required worker note.
 Initial focused test fails on the three missing APIs; oracle interpreter and system mpmath are absent, so use exact standard-library routes with explicit unavailable version metadata.
 Wrote the checked APIs, exact generator, generated data and spec; O/S agree and the independent census agrees through n=6. Running focused tests, then lint and the full gate.
+Focused tests pass (145 generated rows plus identities/boundaries, 0.04s); fixed forbidden function-pointer casts and generator string formatting. Full gate underway.

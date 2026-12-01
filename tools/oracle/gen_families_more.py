@@ -114,8 +114,8 @@ def main() -> None:
     values = dict(zip(LIMITS, [labeled, forests, rooted], strict=True))
     brute = [census(n) for n in range(7)]
     lines = [f"# generator: tools/oracle/gen_families_more.py version 1.0; date {args.date}",
-             f"# Python {platform.python_version()}; mpmath {version('mpmath')}; "
-             f"numpy {version('numpy')}",
+             (f"# Python {platform.python_version()}; mpmath {version('mpmath')}; "
+              f"numpy {version('numpy')}"),
              "# rule: exact equality; Python integers and fractions; no rounded values",
              "# routes: O recurrences; S EGF and Euler product; X edge-subset census n <= 6",
              "# function\tcase\tgraph\tints\terror\to\tx"]
