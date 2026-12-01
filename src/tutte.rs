@@ -1,10 +1,10 @@
 //! The Tutte polynomial of a graph with at most `MAX_TUTTE_EDGES` edges.
 //!
-//! Status: planned. Row `TUTTE-POLYNOMIAL` writes this module and its test file `tests/tutte.rs`, and sets
-//! `status: implemented` in `spec/tutte.yaml`. Nothing else is in this file yet.
+//! Status: implemented. Row `TUTTE-POLYNOMIAL` writes this module and its test file `tests/tutte.rs`, and sets
+//! `status: implemented` in `spec/tutte.yaml`.
 //!
-//! Functions to write (keep the signatures exactly; the spec file holds the formula, the
-//! input rules, the citations and the routes):
+//! The function (the signature stays as specified; the spec file holds the formula,
+//! the input rules, the citations and the routes):
 //!
 //! ```text
 //! pub fn tutte_polynomial(g: &Graph) -> Result<TuttePoly, Error>
@@ -29,3 +29,256 @@
 //! parallel copies become loops). Add terms with `TuttePoly::add` (crate-internal); multiply by
 //! `x` or `y` by shifting the exponents. The coefficients of a graph of 24 edges are at most
 //! `2^24`.
+
+use crate::error::{Error, invalid};
+use crate::graph::{Graph, MAX_VERTICES, bit};
+use crate::poly::{MAX_TUTTE_EDGES, TuttePoly};
+
+/// Undirected edges of one multigraph, loops `(v, v)` and parallel edges included.
+#[derive(Clone, Copy)]
+struct Multi {
+    edges: [(u8, u8); MAX_TUTTE_EDGES],
+    len: usize,
+}
+
+impl Multi {
+    fn from_graph(g: &Graph) -> Self {
+        let mut out = Self {
+            edges: [(0, 0); MAX_TUTTE_EDGES],
+            len: 0,
+        };
+        for [u, v] in g.edges() {
+            if out.len >= MAX_TUTTE_EDGES {
+                break;
+            }
+            let (Ok(a), Ok(b)) = (u8::try_from(u), u8::try_from(v)) else {
+                break;
+            };
+            out.set(out.len, (a, b));
+            out.len += 1;
+        }
+        out
+    }
+
+    fn edge(self, i: usize) -> (u8, u8) {
+        match self.edges.get(i) {
+            Some(e) => *e,
+            None => (0, 0),
+        }
+    }
+
+    fn set(&mut self, i: usize, e: (u8, u8)) {
+        if let Some(slot) = self.edges.get_mut(i) {
+            *slot = e;
+        }
+    }
+
+    /// Drops the edge at `idx` by moving the last edge into its place.
+    #[must_use]
+    fn without(self, idx: usize) -> Self {
+        let mut out = self;
+        let last = out.len.saturating_sub(1);
+        if idx < last {
+            out.set(idx, out.edge(last));
+        }
+        out.len = last;
+        out
+    }
+
+    /// Drops the edge `(keep, gone)` and renames every `gone` to `keep`.
+    #[must_use]
+    fn contract_at(self, idx: usize) -> Self {
+        let (keep, gone) = self.edge(idx);
+        let mut out = self.without(idx);
+        let mut i = 0;
+        while i < out.len {
+            let (a, b) = out.edge(i);
+            let a = if a == gone { keep } else { a };
+            let b = if b == gone { keep } else { b };
+            out.set(i, (a, b));
+            i += 1;
+        }
+        out
+    }
+}
+
+/// The other end of an undirected edge that touches `x` (none for a loop or a miss).
+fn other_end(a: u8, b: u8, x: u8) -> Option<u8> {
+    if a == b {
+        None
+    } else if a == x {
+        Some(b)
+    } else if b == x {
+        Some(a)
+    } else {
+        None
+    }
+}
+
+fn push(stack: &mut [u8; MAX_VERTICES], sp: &mut usize, v: u8) {
+    if let Some(slot) = stack.get_mut(*sp) {
+        *slot = v;
+        *sp += 1;
+    }
+}
+
+fn pop(stack: &[u8; MAX_VERTICES], sp: &mut usize) -> Option<u8> {
+    if *sp == 0 {
+        None
+    } else {
+        *sp -= 1;
+        stack.get(*sp).copied()
+    }
+}
+
+/// True when removing this one copy of the edge separates its ends.
+fn is_bridge(g: &Multi, idx: usize) -> bool {
+    let (u, v) = g.edge(idx);
+    if u == v {
+        return false;
+    }
+    let mut seen = bit(usize::from(u));
+    let mut stack = [0_u8; MAX_VERTICES];
+    let mut sp = 0_usize;
+    push(&mut stack, &mut sp, u);
+    while sp > 0 {
+        let Some(x) = pop(&stack, &mut sp) else {
+            break;
+        };
+        let mut i = 0;
+        while i < g.len {
+            if i != idx {
+                let (a, b) = g.edge(i);
+                if let Some(y) = other_end(a, b, x) {
+                    let mark = bit(usize::from(y));
+                    if seen & mark == 0 {
+                        seen |= mark;
+                        push(&mut stack, &mut sp, y);
+                    }
+                }
+            }
+            i += 1;
+        }
+    }
+    seen & bit(usize::from(v)) == 0
+}
+
+fn find_bridge(g: &Multi) -> Option<usize> {
+    (0..g.len).find(|&i| is_bridge(g, i))
+}
+
+/// Deletes every loop. Each deleted loop is one factor `y`.
+fn strip_loops(g: &mut Multi) -> usize {
+    let mut loops = 0_usize;
+    let mut i = 0_usize;
+    while i < g.len {
+        let (u, v) = g.edge(i);
+        if u == v {
+            *g = g.without(i);
+            loops += 1;
+        } else {
+            i += 1;
+        }
+    }
+    loops
+}
+
+/// Contracts every bridge and deletes every loop. Returns those two counts.
+fn reduce(g: &mut Multi) -> (usize, usize) {
+    let mut bridges = 0_usize;
+    let mut loops = 0_usize;
+    loop {
+        loops += strip_loops(g);
+        if let Some(i) = find_bridge(g) {
+            *g = g.contract_at(i);
+            bridges += 1;
+        } else {
+            break;
+        }
+    }
+    (bridges, loops)
+}
+
+/// The monomial `x^i y^j`.
+fn monomial(i: usize, j: usize) -> Result<TuttePoly, Error> {
+    let mut t = TuttePoly::zero();
+    t.add(i, j, 1)?;
+    Ok(t)
+}
+
+/// Adds every coefficient of `src` into `out`.
+fn copy_into(out: &mut TuttePoly, src: &TuttePoly) -> Result<(), Error> {
+    for i in 0..=src.x_degree() {
+        for j in 0..=src.y_degree() {
+            let c = src.coefficient(i, j);
+            if c != 0 {
+                out.add(i, j, c)?;
+            }
+        }
+    }
+    Ok(())
+}
+
+fn add_polys(a: &TuttePoly, b: &TuttePoly) -> Result<TuttePoly, Error> {
+    let mut out = TuttePoly::zero();
+    copy_into(&mut out, a)?;
+    copy_into(&mut out, b)?;
+    Ok(out)
+}
+
+/// Multiplies by `x^dx y^dy` (a shift of the exponents).
+fn shift(src: &TuttePoly, dx: usize, dy: usize) -> Result<TuttePoly, Error> {
+    let mut out = TuttePoly::zero();
+    for i in 0..=src.x_degree() {
+        for j in 0..=src.y_degree() {
+            let c = src.coefficient(i, j);
+            if c != 0 {
+                out.add(i + dx, j + dy, c)?;
+            }
+        }
+    }
+    Ok(out)
+}
+
+fn deletion_contraction(mut g: Multi) -> Result<TuttePoly, Error> {
+    let (bridges, loops) = reduce(&mut g);
+    if g.len == 0 {
+        return monomial(bridges, loops);
+    }
+    let deleted = deletion_contraction(g.without(0))?;
+    let contracted = deletion_contraction(g.contract_at(0))?;
+    shift(&add_polys(&deleted, &contracted)?, bridges, loops)
+}
+
+/// The Tutte polynomial `T(x, y)` of `g`.
+///
+/// A graph with no edge has `T = 1`. For an edge `e`, `T` is `y T(g - e)` when `e` is a
+/// loop, `x T(g / e)` when `e` is a bridge (removing that one copy separates its ends), and
+/// `T(g - e) + T(g / e)` otherwise. Contraction renames one end of `e` to the other, so
+/// parallel copies of `e` become loops.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] `g` when `g` has more than [`MAX_TUTTE_EDGES`] edges.
+/// [`Error::NoValue`] when an exponent is above [`MAX_TUTTE_EDGES`] or a coefficient does
+/// not fit `u64`. An overflow is that error, never a wrapped value.
+///
+/// # Example
+///
+/// ```
+/// let t = ricemath_graph_invariants::tutte::tutte_polynomial(
+///     &ricemath_graph_invariants::Graph::cycle(3).unwrap(),
+/// )
+/// .unwrap();
+/// // The triangle is x^2 + x + y.
+/// assert_eq!(
+///     (t.coefficient(2, 0), t.coefficient(1, 0), t.coefficient(0, 1)),
+///     (1, 1, 1)
+/// );
+/// ```
+pub fn tutte_polynomial(g: &Graph) -> Result<TuttePoly, Error> {
+    if g.size() > MAX_TUTTE_EDGES {
+        return Err(invalid("g", "must have at most MAX_TUTTE_EDGES edges"));
+    }
+    deletion_contraction(Multi::from_graph(g))
+}
