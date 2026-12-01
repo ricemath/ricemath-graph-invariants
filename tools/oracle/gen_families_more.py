@@ -33,10 +33,10 @@ def main() -> None:
 
     rooted = oracle.rooted_trees(84)
     assert rooted == oracle.rooted_trees_euler(84)
-    assert all((n - 1) * value <= U128 for n, value in enumerate(rooted))
     assert all(sum(sum(d * rooted[d] for d in range(1, k + 1) if k % d == 0)
                    * rooted[n - k + 1] for k in range(1, n + 1)) == n * rooted[n + 1]
                for n in range(1, 84))
+    assert max((n - 1) * v for n, v in enumerate(rooted)) <= U128
 
     # Compare the component recurrence with exp(T(x)) in exact rational series.
     top = LIMITS["labeled_forest_count"]
@@ -54,7 +54,6 @@ def main() -> None:
     assert all(v * math.factorial(n) == forests[n] for n, v in enumerate(series))
     labeled = [0] + [n ** (n - 1) for n in range(1, 28)]
     assert labeled == [0] + [n * trees[n] for n in range(1, 28)]
-    values = dict(zip(LIMITS, [labeled, forests, rooted], strict=True))
 
     # Census every edge subset; a forest has n minus its component count edges.
     brute = []
@@ -80,13 +79,13 @@ def main() -> None:
              "# rule: exact equality; Python integers and fractions; no rounded values",
              "# routes: O recurrences; S EGF and Euler product; X edge-subset census n <= 6",
              "# function\tcase\tgraph\tints\terror\to\tx"]
-    for index, (name, top) in enumerate(LIMITS.items()):
-        for n, value in enumerate(values[name]):
+    for index, (name, values) in enumerate(zip(LIMITS, [labeled, forests, rooted], strict=True)):
+        for n, value in enumerate(values):
             assert value <= U128
             x = str(brute[n][index]) if n <= 6 else "-"
             assert x == "-" or int(x) == value
             lines.append(f"{name}\tn{n}\t-\t{n}\t-\t{value}\t{x}")
-        lines.append(f"{name}\tlimit\t-\t{top + 1}\tInvalidInput:n\t-\t-")
+        lines.append(f"{name}\tlimit\t-\t{LIMITS[name] + 1}\tInvalidInput:n\t-\t-")
     path = pathlib.Path(__file__).resolve().parents[2] / "tests/data/families_more.tsv"
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
