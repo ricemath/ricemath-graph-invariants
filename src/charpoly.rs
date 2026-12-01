@@ -273,11 +273,16 @@ pub fn laplacian_characteristic_polynomial(g: &Graph) -> Result<IntPoly, Error> 
 /// Coefficients run from `x^0` up, monic of degree `g.order()`; no vertices gives `1`.
 /// Every [`Graph`] is valid. Uses checked `i128` Faddeev-LeVerrier in `O(n^4)` time, no allocation.
 ///
+/// # Usage
+///
+/// Pass a graph to obtain the exact polynomial of `D + A`. Read coefficients
+/// in ascending degree with [`IntPoly::coefficients`].
+///
 /// # Errors
 ///
 /// Returns [`Error::NoValue`] when an intermediate sum, product or exact division overflows.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
 /// let g = ricemath_graph_invariants::Graph::path(2).unwrap();
@@ -285,6 +290,11 @@ pub fn laplacian_characteristic_polynomial(g: &Graph) -> Result<IntPoly, Error> 
 ///     .unwrap();
 /// assert_eq!(p.coefficients(), &[0, -2, 1]); // x (x - 2)
 /// ```
+///
+/// # See also
+///
+/// - [`laplacian_characteristic_polynomial`]: the polynomial of `D - A`.
+/// - [`crate::signless_laplacian_spectrum`]: floating-point eigenvalues of `D + A`.
 pub fn signless_laplacian_characteristic_polynomial(g: &Graph) -> Result<IntPoly, Error> {
     leverrier(&matrix(g, Kind::Signless)?, g.order())
 }
@@ -295,18 +305,28 @@ pub fn signless_laplacian_characteristic_polynomial(g: &Graph) -> Result<IntPoly
 /// Distances count edges, with zero diagonal. Private BFS and checked `i128` Faddeev-LeVerrier
 /// use fixed stack arrays without allocation and take `O(n^4)` time.
 ///
+/// # Usage
+///
+/// Pass a connected graph to obtain the exact distance-matrix polynomial.
+/// Read coefficients in ascending degree with [`IntPoly::coefficients`].
+///
 /// # Errors
 ///
 /// Returns [`Error::NoValue`] for a disconnected graph or an overflowing intermediate sum,
 /// product or exact division.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
 /// let g = ricemath_graph_invariants::Graph::path(2).unwrap();
 /// let p = ricemath_graph_invariants::charpoly::distance_characteristic_polynomial(&g).unwrap();
 /// assert_eq!(p.coefficients(), &[-1, 0, 1]); // x^2 - 1
 /// ```
+///
+/// # See also
+///
+/// - [`characteristic_polynomial`]: the polynomial of the adjacency matrix.
+/// - [`crate::metric::diameter`]: the largest shortest-path distance.
 pub fn distance_characteristic_polynomial(g: &Graph) -> Result<IntPoly, Error> {
     leverrier(&matrix(g, Kind::Distance)?, g.order())
 }

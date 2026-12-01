@@ -100,7 +100,8 @@ def main() -> int:
     elif not sys.argv[1:]:
         faults = []
         for path in sorted((ROOT / "src").rglob("*.rs")):
-            faults.extend(check_source(path.read_text(encoding="utf-8"), str(path.relative_to(ROOT))))
+            name = str(path.relative_to(ROOT))
+            faults.extend(check_source(path.read_text(encoding="utf-8"), name))
     else:
         print("usage: check_fn_docs.py [--stdin]", file=sys.stderr)
         return 2
