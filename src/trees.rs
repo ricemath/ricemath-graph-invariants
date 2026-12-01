@@ -88,17 +88,30 @@ fn det_mod(g: &Graph, p: u64) -> u64 {
 /// The number of spanning trees of `g` (0 for a graph that is not connected and for the graph
 /// with no vertex; 1 for one vertex).
 ///
+/// # Usage
+///
+/// For the exact number of spanning trees; it is faster and has a wider graph range than
+/// `T(1, 1)` of [`tutte_polynomial`](crate::tutte_polynomial) (at most 24 edges). `g` has at
+/// most 32 vertices. A graph that is not connected, or has no vertex, gives 0 (not an
+/// error); one vertex gives 1. Dense graphs of high order can exceed `u128`.
+///
 /// # Errors
 ///
 /// [`Error::NoValue`] when the count is above `u128::MAX` (for example `K_32`, `32^30`).
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_graph_invariants::{Graph, trees::spanning_tree_count};
+/// use ricemath_graph_invariants::{Graph, spanning_tree_count};
 /// assert_eq!(spanning_tree_count(&Graph::complete(5).unwrap()), Ok(125)); // 5^3
 /// assert_eq!(spanning_tree_count(&Graph::petersen()), Ok(2000));
 /// ```
+///
+/// # See also
+///
+/// - [`tutte_polynomial`](crate::tutte_polynomial): `T(1, 1)` is this count for a connected graph.
+/// - [`labeled_tree_count`](crate::labeled_tree_count): the count for a complete graph.
+/// - [`laplacian_spectrum`](crate::laplacian_spectrum): the product of the nonzero values / `n`.
 pub fn spanning_tree_count(g: &Graph) -> Result<u128, Error> {
     if g.order() == 0 {
         return Ok(0);

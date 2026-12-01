@@ -37,16 +37,29 @@ impl IntPoly {
 
     /// The polynomial with the coefficients `c` (of `x^0` first).
     ///
+    /// # Usage
+    ///
+    /// To build an expected value to compare with a result; the invariant functions return a
+    /// filled [`IntPoly`] themselves. `c` is in ascending powers (`c[k]` goes with `x^k`), at
+    /// most `MAX_VERTICES + 1` (33) values. A common mistake is to give the leading coefficient
+    /// first. Trailing zeros do not raise the degree.
+    ///
     /// # Errors
     ///
     /// [`Error::InvalidInput`] `c` when `c` has more than `MAX_VERTICES + 1` values.
     ///
-    /// # Example
+    /// # Examples
     ///
     /// ```
-    /// let p = ricemath_graph_invariants::IntPoly::from_coefficients(&[0, -1, 1]).unwrap();
+    /// use ricemath_graph_invariants::IntPoly;
+    /// let p = IntPoly::from_coefficients(&[0, -1, 1]).unwrap(); // x^2 - x
     /// assert_eq!((p.degree(), p.evaluate(3)), (2, Ok(6)));
     /// ```
+    ///
+    /// # See also
+    ///
+    /// - [`Self::coefficients`]: the inverse, reads the values back.
+    /// - [`TuttePoly::from_coefficients`]: the form in two variables.
     pub fn from_coefficients(c: &[i128]) -> Result<Self, Error> {
         if c.len() > POLY_LEN {
             return Err(invalid("c", "has more than MAX_VERTICES + 1 values"));
@@ -71,18 +84,75 @@ impl IntPoly {
     }
 
     /// The coefficients of `x^0` up to `x^degree`.
+    ///
+    /// # Usage
+    ///
+    /// To read or compare all coefficients at once; use [`Self::coefficient`] for one power.
+    /// The slice is in ascending powers and has `degree + 1` values. The zero polynomial gives
+    /// `[0]`, not an empty slice. Do not read index 0 as the leading coefficient.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_graph_invariants::IntPoly;
+    /// let p = IntPoly::from_coefficients(&[2, 0, 1, 0]).unwrap();
+    /// assert_eq!(p.coefficients(), &[2, 0, 1]);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// - [`Self::coefficient`]: one power, 0 above the degree.
+    /// - [`Self::from_coefficients`]: the inverse.
     #[must_use]
     pub fn coefficients(&self) -> &[i128] {
         self.coeffs.get(..self.len).unwrap_or(&[])
     }
 
     /// The coefficient of `x^k` (0 above the degree).
+    ///
+    /// # Usage
+    ///
+    /// To read one power `x^k`; use [`Self::coefficients`] for all of them. `k` is any `usize`:
+    /// a power above the degree gives 0, not an error. A common mistake is to count `k` down
+    /// from the leading term; `k` is the exponent.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_graph_invariants::IntPoly;
+    /// let p = IntPoly::from_coefficients(&[0, -1, 1]).unwrap();
+    /// assert_eq!((p.coefficient(1), p.coefficient(40)), (-1, 0));
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// - [`Self::coefficients`]: all powers as a slice.
+    /// - [`TuttePoly::coefficient`]: the form in two variables.
     #[must_use]
     pub fn coefficient(&self, k: usize) -> i128 {
         self.coeffs.get(k).copied().unwrap_or(0)
     }
 
     /// The degree (0 for a constant and for the zero polynomial).
+    ///
+    /// # Usage
+    ///
+    /// To size a loop over the powers or to check a result. The value is 0 to `MAX_VERTICES`
+    /// (32). The zero polynomial and a nonzero constant both give 0: test
+    /// [`Self::coefficients`] against `[0]` to tell them apart.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_graph_invariants::IntPoly;
+    /// let p = IntPoly::from_coefficients(&[1, 0, 3, 0]).unwrap();
+    /// assert_eq!(p.degree(), 2);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// - [`Self::coefficients`]: the `degree + 1` values.
+    /// - [`TuttePoly::x_degree`]: the degree in `x` of a Tutte polynomial.
     #[must_use]
     pub fn degree(&self) -> usize {
         self.len - 1
@@ -90,9 +160,30 @@ impl IntPoly {
 
     /// The value at the integer `x` (Horner's rule in checked `i128` arithmetic).
     ///
+    /// # Usage
+    ///
+    /// To get the value at an integer point, for example the number of colorings from a
+    /// chromatic polynomial. `x` is any `i128`; for other number types, run your own loop over
+    /// [`Self::coefficients`]. A large `x` or degree can overflow; check the result, because an
+    /// intermediate step that does not fit is an error even if later terms would cancel.
+    ///
     /// # Errors
     ///
     /// [`Error::NoValue`] when a step of Horner's rule does not fit `i128`.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_graph_invariants::IntPoly;
+    /// let p = IntPoly::from_coefficients(&[0, -1, 1]).unwrap(); // x^2 - x
+    /// assert_eq!(p.evaluate(5), Ok(20));
+    /// assert!(p.evaluate(i128::MAX).is_err());
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// - [`TuttePoly::evaluate`]: the value at a point `(x, y)`.
+    /// - [`chromatic_polynomial`](crate::chromatic_polynomial): a source of polynomials to evaluate.
     pub fn evaluate(&self, x: i128) -> Result<i128, Error> {
         self.coefficients()
             .iter()
@@ -127,18 +218,30 @@ impl TuttePoly {
     /// The polynomial with the coefficients `c`, row-major: `c[i (dy + 1) + j]` is the
     /// coefficient of `x^i y^j` for `i <= dx`, `j <= dy` (the layout of the fixtures).
     ///
+    /// # Usage
+    ///
+    /// To build an expected value; [`tutte_polynomial`](crate::tutte_polynomial) returns a filled
+    /// [`TuttePoly`] itself. `dx` and `dy` are at most [`MAX_TUTTE_EDGES`] (24) and `c` holds
+    /// `(dx + 1) (dy + 1)` counts. A common mistake is a column-major `c`: the `y` index runs
+    /// fastest. [`Self::x_degree`] can be below `dx` when the top coefficients are 0.
+    ///
     /// # Errors
     ///
     /// [`Error::InvalidInput`] `c` when `dx` or `dy` is above `MAX_TUTTE_EDGES` or `c` does
     /// not hold `(dx + 1) (dy + 1)` values.
     ///
-    /// # Example
+    /// # Examples
     ///
     /// ```
     /// use ricemath_graph_invariants::TuttePoly;
     /// let t = TuttePoly::from_coefficients(2, 1, &[0, 1, 1, 0, 1, 0]).unwrap(); // x^2 + x + y
     /// assert_eq!(t.evaluate(1, 1), Ok(3));
     /// ```
+    ///
+    /// # See also
+    ///
+    /// - [`Self::coefficient`]: reads one value back.
+    /// - [`IntPoly::from_coefficients`]: the form in one variable.
     pub fn from_coefficients(dx: usize, dy: usize, c: &[u64]) -> Result<Self, Error> {
         if dx > MAX_TUTTE_EDGES || dy > MAX_TUTTE_EDGES || c.len() != (dx + 1) * (dy + 1) {
             return Err(invalid("c", "does not match the degrees"));
@@ -168,6 +271,25 @@ impl TuttePoly {
     }
 
     /// The coefficient of `x^i y^j` (0 outside the degrees).
+    ///
+    /// # Usage
+    ///
+    /// To read the count that goes with `x^i y^j`; use [`Self::evaluate`] for a value of the
+    /// whole polynomial. `i` and `j` are any `usize`; outside the degrees the result is 0, not
+    /// an error. A common mistake is to swap `i` (power of `x`) and `j` (power of `y`).
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_graph_invariants::{Graph, tutte_polynomial};
+    /// let t = tutte_polynomial(&Graph::cycle(3).unwrap()).unwrap(); // x^2 + x + y
+    /// assert_eq!((t.coefficient(2, 0), t.coefficient(0, 1), t.coefficient(9, 9)), (1, 1, 0));
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// - [`Self::x_degree`] and [`Self::y_degree`]: the ranges to loop over.
+    /// - [`IntPoly::coefficient`]: the form in one variable.
     #[must_use]
     pub fn coefficient(&self, i: usize, j: usize) -> u64 {
         self.coeffs
@@ -178,12 +300,50 @@ impl TuttePoly {
     }
 
     /// The largest power of `x` with a nonzero coefficient (0 for a constant).
+    ///
+    /// # Usage
+    ///
+    /// To bound a loop over the powers of `x`. The value is 0 to [`MAX_TUTTE_EDGES`] (24). It is
+    /// the largest power with a nonzero coefficient, not a total degree; a constant gives 0.
+    /// Loop with `0..=t.x_degree()` (inclusive), not `0..t.x_degree()`.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_graph_invariants::{Graph, tutte_polynomial};
+    /// let t = tutte_polynomial(&Graph::path(4).unwrap()).unwrap(); // x^3
+    /// assert_eq!(t.x_degree(), 3);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// - [`Self::y_degree`]: the same for `y`.
+    /// - [`IntPoly::degree`]: the form in one variable.
     #[must_use]
     pub fn x_degree(&self) -> usize {
         self.dx
     }
 
     /// The largest power of `y` with a nonzero coefficient (0 for a constant).
+    ///
+    /// # Usage
+    ///
+    /// To bound a loop over the powers of `y`. The value is 0 to [`MAX_TUTTE_EDGES`] (24). It is
+    /// the largest power with a nonzero coefficient, not a total degree; a constant gives 0.
+    /// Loop with `0..=t.y_degree()` (inclusive), not `0..t.y_degree()`.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_graph_invariants::{Graph, tutte_polynomial};
+    /// let t = tutte_polynomial(&Graph::cycle(3).unwrap()).unwrap(); // x^2 + x + y
+    /// assert_eq!(t.y_degree(), 1);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// - [`Self::x_degree`]: the same for `x`.
+    /// - [`Self::coefficient`]: the value at one pair of powers.
     #[must_use]
     pub fn y_degree(&self) -> usize {
         self.dy
@@ -191,9 +351,29 @@ impl TuttePoly {
 
     /// The value at the integers `(x, y)` (checked `i128` arithmetic).
     ///
+    /// # Usage
+    ///
+    /// To get `T(x, y)` at integers, for example `T(1, 1)` (spanning trees of a connected
+    /// graph) or `T(2, 2)` (`2^m` for `m` edges); use [`Self::coefficient`] for one term. `x`
+    /// and `y` are any `i128`. Common mistakes: swapped arguments, and reading `T(1, 1)` as
+    /// the tree count of a graph that is not connected.
+    ///
     /// # Errors
     ///
     /// [`Error::NoValue`] when a step does not fit `i128`.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_graph_invariants::{Graph, tutte_polynomial};
+    /// let t = tutte_polynomial(&Graph::cycle(3).unwrap()).unwrap();
+    /// assert_eq!((t.evaluate(1, 1), t.evaluate(2, 2)), (Ok(3), Ok(8)));
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// - [`IntPoly::evaluate`]: the form in one variable.
+    /// - [`spanning_tree_count`](crate::spanning_tree_count): the tree count without the polynomial.
     pub fn evaluate(&self, x: i128, y: i128) -> Result<i128, Error> {
         let mut acc = 0_i128;
         for i in (0..=self.dx).rev() {
