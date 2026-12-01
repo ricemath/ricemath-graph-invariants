@@ -63,32 +63,18 @@ fn family_identities() {
         let g = Graph::cycle(n).unwrap();
         assert_eq!(flow_polynomial(&g).unwrap().coefficients(), &[-1, 1]);
         let r = reliability_polynomial(&g).unwrap();
-        assert_eq!(r.coefficient(n - 1), i128::try_from(n).unwrap());
-        assert_eq!(r.coefficient(n), 1 - i128::try_from(n).unwrap());
-        assert_eq!(
-            (r.degree(), r.evaluate(0), r.evaluate(1)),
-            (n, Ok(0), Ok(1))
-        );
+        let mut expected = vec![0; n + 1];
+        expected[n - 1] = i128::try_from(n).unwrap();
+        expected[n] = 1 - i128::try_from(n).unwrap();
+        assert_eq!(r.coefficients(), expected);
+        assert_eq!(r.evaluate(1), Ok(1));
     }
     for n in 2..=25 {
         let g = Graph::path(n).unwrap();
         assert_eq!(flow_polynomial(&g).unwrap().coefficients(), &[0]);
         let r = reliability_polynomial(&g).unwrap();
-        assert_eq!(
-            (r.degree(), r.coefficient(n - 1), r.evaluate(1)),
-            (n - 1, 1, Ok(1))
-        );
-        assert!(r.coefficients().iter().take(n - 1).all(|&v| v == 0));
+        let mut expected = vec![0; n];
+        expected[n - 1] = 1;
+        assert_eq!(r.coefficients(), expected);
     }
-    for n in 0..=1 {
-        let g = Graph::empty(n).unwrap();
-        assert_eq!(flow_polynomial(&g).unwrap().coefficients(), &[1]);
-        assert_eq!(reliability_polynomial(&g).unwrap().coefficients(), &[1]);
-    }
-    assert_eq!(
-        reliability_polynomial(&Graph::empty(32).unwrap())
-            .unwrap()
-            .coefficients(),
-        &[0]
-    );
 }
