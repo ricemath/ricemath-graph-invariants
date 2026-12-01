@@ -1,3 +1,5 @@
 Document Graph public functions 13–23 with usage, errors, runnable examples, and related links.
 Keep signatures, implementation, tests, and fixtures unchanged; use repository sources only.
 Verify documentation with doctests, cargo doc, and the declared project gate.
+Confirmed target methods: without_vertex through petersen (13–23). Graph has no spec file; documented limits will follow implementations and PLAN.md.
+CodeGraph status names this checkout but index has zero nodes; explore returned no source, so read graph.rs directly.
