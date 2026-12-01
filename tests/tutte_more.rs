@@ -24,34 +24,28 @@ fn replay() {
         .lines()
         .filter(|s| !s.starts_with('#'))
     {
-        let fields: Vec<_> = line.split('\t').collect();
-        let [function, case, encoded, _, error, o, x] = fields.as_slice() else {
-            assert_eq!(fields.len(), 7);
-            continue;
-        };
+        let fields: [&str; 7] = line.split('\t').collect::<Vec<_>>().try_into().unwrap();
+        let [function, case, encoded, _, error, o, x] = fields;
         let g = graph(encoded);
-        let got = match *function {
+        let got = match function {
             "flow_polynomial" => flow_polynomial(&g),
             "reliability_polynomial" => reliability_polynomial(&g),
-            _ => {
-                assert_eq!(*function, "known function");
-                continue;
-            }
+            _ => panic!("unknown function: {function}"),
         };
-        if *error == "-" {
+        if error == "-" {
             let got = got.unwrap();
-            for want in [o, x].into_iter().filter(|s| **s != "-") {
+            for want in [o, x].into_iter().filter(|s| *s != "-") {
                 let coeffs: Vec<i128> = want.split(',').map(|v| v.parse().unwrap()).collect();
                 assert_eq!(got, IntPoly::from_coefficients(&coeffs).unwrap(), "{case}");
             }
         } else {
             errors += 1;
-            match *error {
+            match error {
                 "InvalidInput:g" => {
-                    assert!(matches!(got, Err(Error::InvalidInput { name: "g", .. })))
+                    assert!(matches!(got, Err(Error::InvalidInput { name: "g", .. })));
                 }
                 "NoValue" => assert!(matches!(got, Err(Error::NoValue { .. }))),
-                _ => assert_eq!(*error, "known error"),
+                _ => panic!("unknown error: {error}"),
             }
         }
         rows += 1;
