@@ -1,21 +1,10 @@
 //! The exact characteristic polynomials of the adjacency matrix and of the Laplacian.
 //!
-//! Status: planned. Row `CHARACTERISTIC-POLYNOMIALS` writes this module and its test file `tests/charpoly.rs`, and sets
-//! `status: implemented` in `spec/charpoly.yaml`. Nothing else is in this file yet.
+//! Status: implemented. `det(x I - M)` is an [`IntPoly`] (coefficients from `x^0` up, monic of
+//! degree `n`); the graph with no vertex gives the constant 1. `M` is the adjacency matrix
+//! `A` or the Laplacian `L = D - A`.
 //!
-//! Functions to write (keep the signatures exactly; the spec file holds the formula, the
-//! input rules, the citations and the routes):
-//!
-//! ```text
-//! pub fn characteristic_polynomial(g: &Graph) -> Result<IntPoly, Error>
-//! pub fn laplacian_characteristic_polynomial(g: &Graph) -> Result<IntPoly, Error>
-//! ```
-//!
-//! Output: `det(x I - M)` as an `IntPoly` (coefficients from `x^0` up; monic of degree `n`); the
-//! graph with no vertex gives the constant 1. `M` is the adjacency matrix `A` or the Laplacian
-//! `L = D - A` (integer entries).
-//!
-//! Method (the error rows of the fixtures follow it: keep it):
+//! Method (the error rows of the fixtures follow it):
 //!
 //! ```text
 //! Faddeev-LeVerrier in i128, every +, - and * checked (an overflow is Error::NoValue):
@@ -25,6 +14,193 @@
 //!     c_(n-k) = -trace(M * M_k) / k            (an exact division)
 //! ```
 //!
-//! Use stack arrays `[[i128; MAX_VERTICES]; MAX_VERTICES]` (no allocation) and set the result
-//! with `IntPoly::set` (crate-internal). Three Laplacian rows of 32 vertices (`K_32`, `K_16,16`
-//! and a dense random graph) are `NoValue` rows in the fixtures.
+//! The matrices are stack arrays `[[i128; MAX_VERTICES]; MAX_VERTICES]` (no allocation). Three
+//! Laplacian rows of 32 vertices (`K_32`, `K_16,16` and a dense random graph) are `NoValue`.
+
+use crate::error::{Error, overflow};
+use crate::graph::{Graph, MAX_VERTICES};
+use crate::poly::IntPoly;
+
+/// A square integer matrix. A function uses the leading `n x n` block.
+type Mat = [[i128; MAX_VERTICES]; MAX_VERTICES];
+
+/// Which matrix a characteristic polynomial uses.
+#[derive(Clone, Copy, Debug)]
+enum Kind {
+    /// The adjacency matrix.
+    Adjacency,
+    /// The Laplacian `D - A`.
+    Laplacian,
+}
+
+/// The entry `(i, j)` (0 when out of range).
+fn at(m: &Mat, i: usize, j: usize) -> i128 {
+    m.get(i).and_then(|row| row.get(j)).copied().unwrap_or(0)
+}
+
+/// Sets the entry `(i, j)` (ignored when out of range).
+fn put(m: &mut Mat, i: usize, j: usize, value: i128) {
+    if let Some(slot) = m.get_mut(i).and_then(|row| row.get_mut(j)) {
+        *slot = value;
+    }
+}
+
+/// The coefficient of `x^index` (0 when out of range).
+fn coeff_at(coeffs: &[i128], index: usize) -> i128 {
+    coeffs.get(index).copied().unwrap_or(0)
+}
+
+/// One entry of the adjacency matrix or of the Laplacian.
+fn entry(kind: Kind, degree: i128, diagonal: bool, edge: bool) -> i128 {
+    match kind {
+        Kind::Adjacency => i128::from(edge),
+        Kind::Laplacian if diagonal => degree,
+        Kind::Laplacian => -i128::from(edge),
+    }
+}
+
+/// The adjacency matrix or the Laplacian of `g`, in the leading `n x n` block.
+fn matrix(g: &Graph, kind: Kind) -> Mat {
+    let n = g.order();
+    let mut m = [[0_i128; MAX_VERTICES]; MAX_VERTICES];
+    for i in 0..n {
+        let degree = i128::try_from(g.degree(i)).unwrap_or(0);
+        for j in 0..n {
+            put(&mut m, i, j, entry(kind, degree, i == j, g.has_edge(i, j)));
+        }
+    }
+    m
+}
+
+/// The sum of `left[i][t] * right[t][j]` for `t` from 0 up (that order; a partial sum that
+/// does not fit `i128` is [`Error::NoValue`]).
+fn dot(left: &Mat, right: &Mat, i: usize, j: usize, n: usize) -> Result<i128, Error> {
+    let mut sum = 0_i128;
+    for t in 0..n {
+        let term = at(left, i, t)
+            .checked_mul(at(right, t, j))
+            .ok_or_else(overflow)?;
+        sum = sum.checked_add(term).ok_or_else(overflow)?;
+    }
+    Ok(sum)
+}
+
+/// `out = left * right` on the leading `n x n` block.
+fn fill_product(left: &Mat, right: &Mat, n: usize, out: &mut Mat) -> Result<(), Error> {
+    for i in 0..n {
+        for j in 0..n {
+            put(out, i, j, dot(left, right, i, j, n)?);
+        }
+    }
+    Ok(())
+}
+
+/// `out = prod + scale * I` on the leading `n x n` block.
+fn add_identity(prod: &Mat, scale: i128, n: usize, out: &mut Mat) -> Result<(), Error> {
+    for i in 0..n {
+        for j in 0..n {
+            let mut value = at(prod, i, j);
+            if i == j {
+                value = value.checked_add(scale).ok_or_else(overflow)?;
+            }
+            put(out, i, j, value);
+        }
+    }
+    Ok(())
+}
+
+/// `trace(left * right)`, rows summed ascending after each inner product.
+fn trace_product(left: &Mat, right: &Mat, n: usize) -> Result<i128, Error> {
+    let mut trace = 0_i128;
+    for i in 0..n {
+        trace = trace
+            .checked_add(dot(left, right, i, i, n)?)
+            .ok_or_else(overflow)?;
+    }
+    Ok(trace)
+}
+
+/// `-trace / k` when the division is exact.
+fn scaled_trace(trace: i128, k: usize) -> Result<i128, Error> {
+    let divisor = i128::try_from(k).map_err(|_| overflow())?;
+    if trace.checked_rem(divisor).ok_or_else(overflow)? != 0 {
+        return Err(overflow());
+    }
+    trace
+        .checked_div(divisor)
+        .and_then(i128::checked_neg)
+        .ok_or_else(overflow)
+}
+
+/// The polynomial with coefficients `c[0..=n]` (`c[n]` is the leading 1).
+fn into_poly(coeffs: &[i128], n: usize) -> IntPoly {
+    let mut poly = IntPoly::zero();
+    for (power, &value) in coeffs.iter().enumerate().take(n.saturating_add(1)) {
+        poly.set(power, value);
+    }
+    poly
+}
+
+/// `det(x I - m)` by the Faddeev-LeVerrier recursion of the module doc.
+fn leverrier(m: &Mat, n: usize) -> Result<IntPoly, Error> {
+    let mut coeffs = [0_i128; MAX_VERTICES + 1];
+    if let Some(lead) = coeffs.get_mut(n) {
+        *lead = 1;
+    }
+    let mut mk = [[0_i128; MAX_VERTICES]; MAX_VERTICES];
+    let mut prod = [[0_i128; MAX_VERTICES]; MAX_VERTICES];
+    for k in 1..=n {
+        let scale = coeff_at(&coeffs, n + 1 - k);
+        fill_product(m, &mk, n, &mut prod)?;
+        add_identity(&prod, scale, n, &mut mk)?;
+        let trace = trace_product(m, &mk, n)?;
+        if let Some(slot) = coeffs.get_mut(n - k) {
+            *slot = scaled_trace(trace, k)?;
+        }
+    }
+    Ok(into_poly(&coeffs, n))
+}
+
+/// The characteristic polynomial `det(x I - A)` of the adjacency matrix of `g`.
+///
+/// Coefficients run from `x^0` up. The polynomial is monic of degree `g.order()`. The graph
+/// with no vertex gives the constant `1`. Every [`Graph`] is a valid input (a graph has at
+/// most [`MAX_VERTICES`] vertices).
+///
+/// # Errors
+///
+/// [`Error::NoValue`] when a sum, a product or the exact division of the Faddeev-LeVerrier
+/// recursion does not fit `i128`.
+///
+/// # Example
+///
+/// ```
+/// let g = ricemath_graph_invariants::Graph::path(2).unwrap();
+/// let p = ricemath_graph_invariants::charpoly::characteristic_polynomial(&g).unwrap();
+/// assert_eq!(p.coefficients(), &[-1, 0, 1]); // x^2 - 1
+/// ```
+pub fn characteristic_polynomial(g: &Graph) -> Result<IntPoly, Error> {
+    leverrier(&matrix(g, Kind::Adjacency), g.order())
+}
+
+/// The characteristic polynomial `det(x I - L)` of the Laplacian `L = D - A` of `g`.
+///
+/// Coefficients run from `x^0` up. The polynomial is monic of degree `g.order()`. The graph
+/// with no vertex gives the constant `1`. Every [`Graph`] is a valid input (a graph has at
+/// most [`MAX_VERTICES`] vertices).
+///
+/// # Errors
+///
+/// [`Error::NoValue`] when a sum, a product or the exact division of the Faddeev-LeVerrier
+/// recursion does not fit `i128`.
+///
+/// # Example
+///
+/// ```
+/// let g = ricemath_graph_invariants::Graph::path(2).unwrap();
+/// let p = ricemath_graph_invariants::charpoly::laplacian_characteristic_polynomial(&g).unwrap();
+/// assert_eq!(p.coefficients(), &[0, -2, 1]); // x (x - 2)
+/// ```
+pub fn laplacian_characteristic_polynomial(g: &Graph) -> Result<IntPoly, Error> {
+    leverrier(&matrix(g, Kind::Laplacian), g.order())
+}
