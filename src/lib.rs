@@ -26,6 +26,20 @@
 //! assert_eq!(adjacency_spectrum(&q3, &mut ev), Ok(8));
 //! assert!((ev[0] + 3.0).abs() < 1e-5 && (ev[7] - 3.0).abs() < 1e-5);
 //! ```
+//! Every function module is also available through the crate root:
+//!
+//! ```
+//! use ricemath_graph_invariants as graph;
+//! let g = graph::Graph::path(3)?;
+//! assert_eq!(graph::characteristic_polynomial(&g)?.degree(), 3);
+//! assert_eq!(graph::chromatic_number(&g), 2);
+//! assert_eq!(graph::tutte_polynomial(&g)?.evaluate(1, 1)?, 1);
+//! assert_eq!(graph::perfect_matching_count(&g), 0);
+//! assert_eq!(graph::independence_number(&g), 2);
+//! assert_eq!(graph::labeled_tree_count(3)?, 3);
+//! assert_eq!(graph::diameter(&g)?, 2);
+//! # Ok::<(), graph::Error>(())
+//! ```
 #![cfg_attr(not(feature = "std"), no_std)]
 #![forbid(unsafe_code)]
 
