@@ -1,9 +1,5 @@
-# Worker notes: demand-2fd321c77ad846b0bac1c6eb0ae6080c
+# GRAPHINV-TUTTE-POLYNOMIAL
 
-- 2026-12-01T09:01:44Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: none.
-- 2026-12-01T09:02:44Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: docs/worker-notes/demand-2fd321c77ad846b0bac1c6eb0ae6080c.md.
-- 2026-12-01T09:03:44Z launcher: no commit for 60 s; 210 s elapsed. Files changed so far: docs/worker-notes/demand-2fd321c77ad846b0bac1c6eb0ae6080c.md.
-- 2026-12-01T09:04:44Z launcher: no commit for 60 s; 270 s elapsed. Files changed so far: docs/worker-notes/demand-2fd321c77ad846b0bac1c6eb0ae6080c.md.
-- 2026-12-01T09:05:44Z launcher: no commit for 60 s; 330 s elapsed. Files changed so far: docs/worker-notes/demand-2fd321c77ad846b0bac1c6eb0ae6080c.md.
-- 2026-12-01T09:06:44Z launcher: no commit for 60 s; 390 s elapsed. Files changed so far: docs/worker-notes/demand-2fd321c77ad846b0bac1c6eb0ae6080c.md.
-- 2026-12-01T09:07:44Z launcher: no commit for 60 s; 450 s elapsed. Files changed so far: docs/worker-notes/demand-2fd321c77ad846b0bac1c6eb0ae6080c.md.
+Implement `tutte_polynomial` by deletion-contraction on a stack multigraph of at most 24 edges, as `src/tutte.rs` specifies. Write `tests/tutte.rs` (fixture replay 35/2 plus route P) and set `spec/tutte.yaml` to implemented. No other files.
+
+Checked the recurrence against `exact.tsv` in a scratch Python copy of the same reductions (loops factor `y`, bridges factor `x`, otherwise delete plus contract) before writing Rust.
