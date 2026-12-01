@@ -1,5 +1,5 @@
 # generator: tools/oracle/gen_families_more.py version 1.0; date 2026-12-01
-# Python 3.14.4; mpmath unavailable (not used; exact standard-library arithmetic); numpy 2.3.5
+# Python 3.14.4; mpmath 1.3.0; numpy 2.5.5
 # rule: exact equality; Python integers and fractions; no rounded values
 # routes: O recurrences; S EGF and Euler product; X edge-subset census n <= 6
 # function	case	graph	ints	error	o	x
