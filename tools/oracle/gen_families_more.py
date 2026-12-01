@@ -26,7 +26,8 @@ def main() -> None:
     args = parser.parse_args()
     spec = importlib.util.spec_from_file_location(
         "formulas", pathlib.Path(__file__).with_name("formulas.py"))
-    assert spec is not None and spec.loader is not None
+    assert spec is not None
+    assert spec.loader is not None
     oracle = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(oracle)
 
