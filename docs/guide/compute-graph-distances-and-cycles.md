@@ -10,8 +10,16 @@ use ricemath_graph_invariants::{
 use std::io::Write;
 // Input: a cycle on 6 vertices.
 let graph = Graph::cycle(6)?;
-let shape = (diameter(&graph)?, radius(&graph)?, wiener_index(&graph)?, girth(&graph)?);
-writeln!(std::io::stdout(), "diameter, radius, Wiener, girth: {shape:?}")?;
+let shape = (
+    diameter(&graph)?,
+    radius(&graph)?,
+    wiener_index(&graph)?,
+    girth(&graph)?,
+);
+writeln!(
+    std::io::stdout(),
+    "diameter, radius, Wiener, girth: {shape:?}"
+)?;
 assert_eq!(shape, (3, 3, 27, 6));
 assert_eq!(component_count(&graph), 1);
 assert_eq!(triangle_count(&Graph::complete(4)?), 4);

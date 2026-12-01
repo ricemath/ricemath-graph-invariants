@@ -15,7 +15,10 @@ let connected = connected_labeled_graph_count(4)?;
 let trees = labeled_tree_count(5)?; // 5^3
 let unlabeled = unlabeled_graph_count(4)?;
 let unlabeled_trees = unlabeled_tree_count(6)?;
-writeln!(std::io::stdout(), "{labeled} {connected} {trees} {unlabeled} {unlabeled_trees}")?;
+writeln!(
+    std::io::stdout(),
+    "{labeled} {connected} {trees} {unlabeled} {unlabeled_trees}"
+)?;
 assert_eq!((labeled, connected, trees), (64, 38, 125));
 assert_eq!((unlabeled, unlabeled_trees), (11, 6));
 // n above the table limit is an error.
