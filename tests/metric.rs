@@ -9,7 +9,9 @@ use ricemath_graph_invariants::{Error, Graph};
 
 #[test]
 fn replay_components() {
-    let r = common::replay_exact("component_count", |g, _| Ok(common::one(component_count(g))));
+    let r = common::replay_exact("component_count", |g, _| {
+        Ok(common::one(component_count(g)))
+    });
     assert_eq!((r.rows, r.error_rows), (51, 0));
 }
 
@@ -78,8 +80,13 @@ fn cycle_and_complete_identities() -> Result<(), Error> {
 
 #[test]
 fn eccentricity_bounds() -> Result<(), Error> {
-    for g in [Graph::path(32)?, Graph::cycle(9)?, Graph::star(12)?,
-        Graph::complete(8)?, Graph::petersen()] {
+    for g in [
+        Graph::path(32)?,
+        Graph::cycle(9)?,
+        Graph::star(12)?,
+        Graph::complete(8)?,
+        Graph::petersen(),
+    ] {
         let r = radius(&g)?;
         let d = diameter(&g)?;
         assert!(r <= d && d <= 2 * r);
@@ -100,8 +107,11 @@ fn empty_and_disconnected_graphs() -> Result<(), Error> {
     }
     let g = Graph::cycle(5)?.with_edge(0, 2);
     assert_eq!(girth(&g)?, 3);
-    let g = Graph::empty(8)?.with_edge(0, 1).with_edge(4, 5)
-        .with_edge(5, 6).with_edge(4, 6);
+    let g = Graph::empty(8)?
+        .with_edge(0, 1)
+        .with_edge(4, 5)
+        .with_edge(5, 6)
+        .with_edge(4, 6);
     assert_eq!(component_count(&g), 5);
     assert_eq!(girth(&g)?, 3);
     assert_eq!(triangle_count(&g), 1);

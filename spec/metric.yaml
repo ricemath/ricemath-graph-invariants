@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: metric
 module: metric
-status: planned
+status: implemented
 row: DISTANCE-INVARIANTS
 functions: [component_count, diameter, radius, wiener_index, girth, triangle_count]
 signatures: |
