@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: matching
 module: matching
-status: planned
+status: implemented
 row: MATCHING-POLYNOMIAL
 functions: [matching_polynomial, perfect_matching_count]
 signatures: |
