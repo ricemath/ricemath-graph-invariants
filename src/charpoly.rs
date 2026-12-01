@@ -247,7 +247,17 @@ pub fn laplacian_characteristic_polynomial(g: &Graph) -> Result<IntPoly, Error> 
 /// Every [`Graph`] is valid. Uses checked `i128` Faddeev-LeVerrier in `O(n^4)` time, no allocation.
 ///
 /// # Errors
+///
 /// Returns [`Error::NoValue`] when an intermediate sum, product or exact division overflows.
+///
+/// # Example
+///
+/// ```
+/// let g = ricemath_graph_invariants::Graph::path(2).unwrap();
+/// let p = ricemath_graph_invariants::charpoly::signless_laplacian_characteristic_polynomial(&g)
+///     .unwrap();
+/// assert_eq!(p.coefficients(), &[0, -2, 1]); // x (x - 2)
+/// ```
 pub fn signless_laplacian_characteristic_polynomial(g: &Graph) -> Result<IntPoly, Error> {
     leverrier(&matrix(g, Kind::Signless)?, g.order())
 }
@@ -259,8 +269,17 @@ pub fn signless_laplacian_characteristic_polynomial(g: &Graph) -> Result<IntPoly
 /// use fixed stack arrays without allocation and take `O(n^4)` time.
 ///
 /// # Errors
+///
 /// Returns [`Error::NoValue`] for a disconnected graph or an overflowing intermediate sum,
 /// product or exact division.
+///
+/// # Example
+///
+/// ```
+/// let g = ricemath_graph_invariants::Graph::path(2).unwrap();
+/// let p = ricemath_graph_invariants::charpoly::distance_characteristic_polynomial(&g).unwrap();
+/// assert_eq!(p.coefficients(), &[-1, 0, 1]); // x^2 - 1
+/// ```
 pub fn distance_characteristic_polynomial(g: &Graph) -> Result<IntPoly, Error> {
     leverrier(&matrix(g, Kind::Distance)?, g.order())
 }
