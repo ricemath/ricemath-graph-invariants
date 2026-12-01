@@ -1,0 +1,35 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: metric
+module: metric
+status: planned
+row: DISTANCE-INVARIANTS
+functions: [component_count, diameter, radius, wiener_index, girth, triangle_count]
+signatures: |
+  pub fn component_count(g: &Graph) -> usize
+  pub fn diameter(g: &Graph) -> Result<usize, Error>
+  pub fn radius(g: &Graph) -> Result<usize, Error>
+  pub fn wiener_index(g: &Graph) -> Result<u64, Error>
+  pub fn girth(g: &Graph) -> Result<usize, Error>
+  pub fn triangle_count(g: &Graph) -> u64
+summary: "components, diameter, radius, Wiener index, girth and triangle count"
+fixture: exact.tsv diameter
+formula: "breadth-first search distances on bitsets; diameter and radius are the largest and smallest eccentricity; the Wiener index is the sum of the distances over vertex pairs; the girth is the length of a shortest cycle; triangles over vertex triples"
+range_note: "diameter, radius and wiener_index: NoValue for the graph with no vertex and for a graph that is not connected; girth: NoValue for a forest"
+citations:
+  - source: "Bondy, J. A. and Murty, U. S. R., Graph Theory (book; not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "mpmath, numpy, scipy and sympy (BSD-3-Clause), value sources of the generator"
+    locator: "routes O, S and X of tools/oracle/gen_fixtures.py; documentation only"
+    read: none
+validation:
+  - route: O
+    what: "Python integers: breadth-first search (route S: Floyd-Warshall; girth by brute force over vertex paths for n <= 12; triangles as trace(A^3)/6), exact.tsv; the NoValue rows"
+    test: tests/metric.rs
+  - route: X
+    what: "scipy 1.16.3 sparse.csgraph connected_components and shortest_path, numpy 2.3.5 trace(A^3)/6 (BSD-3-Clause); none for the girth"
+    test: tests/metric.rs
+  - route: P
+    what: "P_n: diameter n-1, Wiener index (n^3 - n)/6; C_n: girth n, diameter n/2 rounded down; K_n: n(n-1)(n-2)/6 triangles; the Petersen graph: girth 5, diameter 2; radius <= diameter <= 2 radius"
+    test: tests/metric.rs
+types: [usize, u64]

@@ -1,0 +1,33 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: independence
+module: independence
+status: planned
+row: INDEPENDENCE-AND-CLIQUE-POLYNOMIALS
+functions: [independence_polynomial, clique_polynomial, independence_number, clique_number]
+signatures: |
+  pub fn independence_polynomial(g: &Graph) -> IntPoly
+  pub fn clique_polynomial(g: &Graph) -> IntPoly
+  pub fn independence_number(g: &Graph) -> usize
+  pub fn clique_number(g: &Graph) -> usize
+summary: "the independence and clique polynomials (counts of independent sets and cliques by size) and the independence and clique numbers"
+fixture: exact.tsv independence_polynomial
+formula: "I(G) = I(G - v) + x I(G - N[v]), I(no vertex) = 1; the clique polynomial is I of the complement; the numbers are the degrees"
+range_note: "every graph of the type (exponential cost; the fixture graphs have at most 16 vertices)"
+citations:
+  - source: "Bondy, J. A. and Murty, U. S. R., Graph Theory (book; not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "mpmath, numpy, scipy and sympy (BSD-3-Clause), value sources of the generator"
+    locator: "routes O, S and X of tools/oracle/gen_fixtures.py; documentation only"
+    read: none
+validation:
+  - route: O
+    what: "Python integers: the vertex recursion (route S: brute force over all vertex subsets), exact.tsv"
+    test: tests/independence.rs
+  - route: X
+    what: "none: networkx is not installed; route S and route P take its place"
+    test: tests/independence.rs
+  - route: P
+    what: "I(K_n) = 1 + n x; I(empty graph on n vertices) = (1 + x)^n; I(P_n, 1) is a Fibonacci number; the clique polynomial of K_n is (1 + x)^n; the x coefficient is n and the x^2 coefficient of the clique polynomial is m"
+    test: tests/independence.rs
+types: [i128, usize]

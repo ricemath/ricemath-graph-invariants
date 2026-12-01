@@ -1,0 +1,34 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: chromatic
+module: chromatic
+status: planned
+row: CHROMATIC-POLYNOMIAL
+functions: [chromatic_polynomial, chromatic_number]
+signatures: |
+  pub fn chromatic_polynomial(g: &Graph) -> IntPoly
+  pub fn chromatic_number(g: &Graph) -> usize
+summary: "the chromatic polynomial P(G, k) and the chromatic number"
+fixture: exact.tsv chromatic_polynomial
+formula: "P(G) = P(G - e) - P(G / e) (deletion-contraction), P(empty graph on n vertices) = k^n; the chromatic number is the smallest k >= 0 with P(G, k) > 0"
+range_note: "every graph of the type (the cost grows exponentially with the edge count; the fixture graphs have at most 10 vertices and 20 edges)"
+citations:
+  - source: "Bondy, J. A. and Murty, U. S. R., Graph Theory (book; not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "Tutte, W. T., A contribution to the theory of chromatic polynomials (1954; not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "mpmath, numpy, scipy and sympy (BSD-3-Clause), value sources of the generator"
+    locator: "routes O, S and X of tools/oracle/gen_fixtures.py; documentation only"
+    read: none
+validation:
+  - route: O
+    what: "Python integers: deletion-contraction (route S: the counts a_j of partitions into j independent sets by a subset recursion, P = sum a_j k (k-1) .. (k-j+1); the chromatic number by backtracking colourings), exact.tsv"
+    test: tests/chromatic.rs
+  - route: X
+    what: "none: networkx is not installed and sympy has no chromatic polynomial; route S and the closed forms of route P take its place"
+    test: tests/chromatic.rs
+  - route: P
+    what: "K_n gives k (k-1) .. (k-n+1); C_n gives (k-1)^n + (-1)^n (k-1); a tree on n vertices gives k (k-1)^(n-1); P(G, k) = (-1)^(n-c) k^c T(1-k, 0) with the Tutte polynomial"
+    test: tests/chromatic.rs
+types: [i128, usize]

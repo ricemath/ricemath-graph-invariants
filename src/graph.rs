@@ -1,0 +1,481 @@
+//! The graph type of the crate: a simple undirected graph of at most [`MAX_VERTICES`]
+//! vertices, stored as one adjacency bitset (`u32`) per vertex.
+//!
+//! Design point C2 (`PLAN.md`). The vertices are `0..n`. A graph has no loops and no repeated
+//! edges; the constructors check this. The type is `Copy` (132 bytes) and needs no
+//! allocation. The builders of the common families (paths, cycles, complete and complete
+//! bipartite graphs, stars, wheels, hypercubes, grids and the Petersen graph) use the vertex
+//! numbering of their doc comments.
+
+use crate::error::{Error, invalid};
+
+/// The largest vertex count of a [`Graph`] (one `u32` bitset per vertex).
+pub const MAX_VERTICES: usize = 32;
+
+/// A simple undirected graph on the vertices `0..n`, `n <= MAX_VERTICES`.
+///
+/// Bit `v` of the bitset of vertex `u` is set when the edge `{u, v}` exists. The bitsets are
+/// symmetric, bit `u` of vertex `u` is never set, and no bit at or above `n` is set.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub struct Graph {
+    n: usize,
+    adj: [u32; MAX_VERTICES],
+}
+
+/// The low `n` bits set (`n <= 32`).
+pub(crate) fn low_bits(n: usize) -> u32 {
+    u32::try_from(MAX_VERTICES.saturating_sub(n))
+        .ok()
+        .and_then(|s| u32::MAX.checked_shr(s))
+        .unwrap_or(0)
+}
+
+/// The bit of vertex `v` (0 when `v >= 32`).
+pub(crate) fn bit(v: usize) -> u32 {
+    u32::try_from(v)
+        .ok()
+        .and_then(|s| 1_u32.checked_shl(s))
+        .unwrap_or(0)
+}
+
+/// The lowest vertex of a nonempty bitset (32 for the empty set).
+pub(crate) fn lowest(set: u32) -> usize {
+    usize::try_from(set.trailing_zeros()).unwrap_or(MAX_VERTICES)
+}
+
+impl Graph {
+    /// The graph on `n` vertices with no edge.
+    ///
+    /// # Errors
+    ///
+    /// [`Error::InvalidInput`] `n` when `n > MAX_VERTICES`.
+    ///
+    /// # Example
+    ///
+    /// ```
+    /// let g = ricemath_graph_invariants::Graph::empty(5).unwrap();
+    /// assert_eq!((g.order(), g.size()), (5, 0));
+    /// ```
+    pub fn empty(n: usize) -> Result<Self, Error> {
+        if n > MAX_VERTICES {
+            return Err(invalid("n", "must be at most MAX_VERTICES"));
+        }
+        Ok(Self {
+            n,
+            adj: [0; MAX_VERTICES],
+        })
+    }
+
+    /// The graph on `n` vertices with the given edges (each a pair of distinct vertices).
+    ///
+    /// # Errors
+    ///
+    /// [`Error::InvalidInput`] `n` when `n > MAX_VERTICES`; `edges` when an edge has a
+    /// vertex `>= n`, is a loop `[v, v]`, or repeats an earlier edge (in either order).
+    ///
+    /// # Example
+    ///
+    /// ```
+    /// let g = ricemath_graph_invariants::Graph::from_edges(3, &[[0, 1], [1, 2]]).unwrap();
+    /// assert!(g.has_edge(2, 1) && !g.has_edge(0, 2));
+    /// ```
+    pub fn from_edges(n: usize, edges: &[[usize; 2]]) -> Result<Self, Error> {
+        let mut g = Self::empty(n)?;
+        for &[u, v] in edges {
+            if u >= n || v >= n {
+                return Err(invalid("edges", "a vertex is out of range"));
+            }
+            if u == v {
+                return Err(invalid("edges", "a loop is not allowed"));
+            }
+            if g.has_edge(u, v) {
+                return Err(invalid("edges", "an edge is repeated"));
+            }
+            g.join(u, v);
+        }
+        Ok(g)
+    }
+
+    /// Sets the edge `{u, v}` (both vertices `< n`, `u != v`; checked by the callers).
+    fn join(&mut self, u: usize, v: usize) {
+        if let Some(a) = self.adj.get_mut(u) {
+            *a |= bit(v);
+        }
+        if let Some(b) = self.adj.get_mut(v) {
+            *b |= bit(u);
+        }
+    }
+
+    /// The number of vertices.
+    #[must_use]
+    pub fn order(&self) -> usize {
+        self.n
+    }
+
+    /// The number of edges.
+    #[must_use]
+    pub fn size(&self) -> usize {
+        let twice: u32 = self.adj.iter().map(|a| a.count_ones()).sum();
+        usize::try_from(twice / 2).unwrap_or(0)
+    }
+
+    /// True when the edge `{u, v}` exists (false for a vertex out of range).
+    #[must_use]
+    pub fn has_edge(&self, u: usize, v: usize) -> bool {
+        self.neighbors(u) & bit(v) != 0
+    }
+
+    /// The neighbours of `v` as a bitset (0 for a vertex out of range).
+    #[must_use]
+    pub fn neighbors(&self, v: usize) -> u32 {
+        self.adj.get(v).copied().unwrap_or(0)
+    }
+
+    /// The degree of `v` (0 for a vertex out of range).
+    #[must_use]
+    pub fn degree(&self, v: usize) -> usize {
+        usize::try_from(self.neighbors(v).count_ones()).unwrap_or(0)
+    }
+
+    /// The set of all vertices `0..n` as a bitset.
+    #[must_use]
+    pub fn vertex_set(&self) -> u32 {
+        low_bits(self.n)
+    }
+
+    /// The complement: the same vertices, an edge exactly where `self` has none.
+    #[must_use]
+    pub fn complement(&self) -> Self {
+        let all = self.vertex_set();
+        let mut adj = [0; MAX_VERTICES];
+        for (v, a) in adj.iter_mut().enumerate().take(self.n) {
+            *a = all & !self.neighbors(v) & !bit(v);
+        }
+        Self { n: self.n, adj }
+    }
+
+    /// The edges `[u, v]`, `u < v`, in increasing order of `u`, then of `v`.
+    #[must_use]
+    pub fn edges(&self) -> Edges<'_> {
+        Edges {
+            g: self,
+            u: 0,
+            rest: self.neighbors(0) & !low_bits(1),
+        }
+    }
+
+    /// The graph without the edge `{u, v}` (the same graph when the edge is absent).
+    #[must_use]
+    pub fn without_edge(&self, u: usize, v: usize) -> Self {
+        let mut g = *self;
+        if let Some(a) = g.adj.get_mut(u) {
+            *a &= !bit(v);
+        }
+        if let Some(b) = g.adj.get_mut(v) {
+            *b &= !bit(u);
+        }
+        g
+    }
+
+    /// The graph with the edge `{u, v}` added (the same graph when `u == v` or a vertex is
+    /// out of range).
+    #[must_use]
+    pub fn with_edge(&self, u: usize, v: usize) -> Self {
+        let mut g = *self;
+        if u != v && u < self.n && v < self.n {
+            g.join(u, v);
+        }
+        g
+    }
+
+    /// The graph with the vertex `v` removed; the vertices above `v` move down by one (the
+    /// same graph when `v >= n`).
+    #[must_use]
+    pub fn without_vertex(&self, v: usize) -> Self {
+        if v >= self.n {
+            return *self;
+        }
+        let squeeze = |b: u32| {
+            let high = u32::try_from(v + 1)
+                .ok()
+                .and_then(|s| b.checked_shr(s))
+                .unwrap_or(0);
+            (b & low_bits(v)) | (high << v)
+        };
+        let mut adj = [0; MAX_VERTICES];
+        let kept = (0..self.n).filter(|&w| w != v);
+        for (slot, w) in adj.iter_mut().zip(kept) {
+            *slot = squeeze(self.neighbors(w));
+        }
+        Self { n: self.n - 1, adj }
+    }
+
+    /// The graph with the vertices `u` and `v` joined into `min(u, v)` (the edge between them
+    /// disappears, parallel edges merge), then `max(u, v)` removed as in
+    /// [`without_vertex`](Self::without_vertex) (the same graph when `u == v` or a vertex is
+    /// out of range).
+    ///
+    /// # Example
+    ///
+    /// ```
+    /// use ricemath_graph_invariants::Graph;
+    /// assert_eq!(Graph::cycle(4).unwrap().contract(0, 1), Graph::complete(3).unwrap());
+    /// ```
+    #[must_use]
+    pub fn contract(&self, u: usize, v: usize) -> Self {
+        let (a, b) = (u.min(v), u.max(v));
+        if a == b || b >= self.n {
+            return *self;
+        }
+        let mut g = *self;
+        let merged = (self.neighbors(a) | self.neighbors(b)) & !bit(a) & !bit(b);
+        for w in 0..self.n {
+            if merged & bit(w) != 0 {
+                g.join(a, w);
+            }
+        }
+        g.without_vertex(b)
+    }
+
+    /// Builds a graph from a vertex count and an edge rule (the count is checked first).
+    fn build(n: usize, mut edge: impl FnMut(usize, usize) -> bool) -> Result<Self, Error> {
+        let mut g = Self::empty(n)?;
+        for u in 0..n {
+            for v in (u + 1)..n {
+                if edge(u, v) {
+                    g.join(u, v);
+                }
+            }
+        }
+        Ok(g)
+    }
+
+    /// The path `0 - 1 - ... - (n-1)`.
+    ///
+    /// # Errors
+    ///
+    /// [`Error::InvalidInput`] `n` when `n > MAX_VERTICES`.
+    pub fn path(n: usize) -> Result<Self, Error> {
+        Self::build(n, |u, v| v == u + 1)
+    }
+
+    /// The cycle `0 - 1 - ... - (n-1) - 0`.
+    ///
+    /// # Errors
+    ///
+    /// [`Error::InvalidInput`] `n` when `n < 3` or `n > MAX_VERTICES`.
+    pub fn cycle(n: usize) -> Result<Self, Error> {
+        if n < 3 {
+            return Err(invalid("n", "a cycle needs at least 3 vertices"));
+        }
+        Self::build(n, |u, v| v == u + 1 || (u == 0 && v == n - 1))
+    }
+
+    /// The complete graph `K_n`.
+    ///
+    /// # Errors
+    ///
+    /// [`Error::InvalidInput`] `n` when `n > MAX_VERTICES`.
+    pub fn complete(n: usize) -> Result<Self, Error> {
+        Self::build(n, |_, _| true)
+    }
+
+    /// The complete bipartite graph `K_{a,b}`: parts `0..a` and `a..a+b`.
+    ///
+    /// # Errors
+    ///
+    /// [`Error::InvalidInput`] `a` when `a + b > MAX_VERTICES`.
+    pub fn complete_bipartite(a: usize, b: usize) -> Result<Self, Error> {
+        let n = a.checked_add(b).filter(|&n| n <= MAX_VERTICES);
+        let n = n.ok_or(invalid("a", "a + b must be at most MAX_VERTICES"))?;
+        Self::build(n, |u, v| u < a && v >= a)
+    }
+
+    /// The star `K_{1,n-1}`: centre 0, leaves `1..n`.
+    ///
+    /// # Errors
+    ///
+    /// [`Error::InvalidInput`] `n` when `n == 0` or `n > MAX_VERTICES`.
+    pub fn star(n: usize) -> Result<Self, Error> {
+        if n == 0 {
+            return Err(invalid("n", "a star needs at least 1 vertex"));
+        }
+        Self::build(n, |u, _| u == 0)
+    }
+
+    /// The wheel: hub 0 and the cycle `1 - 2 - ... - (n-1) - 1`.
+    ///
+    /// # Errors
+    ///
+    /// [`Error::InvalidInput`] `n` when `n < 4` or `n > MAX_VERTICES`.
+    pub fn wheel(n: usize) -> Result<Self, Error> {
+        if n < 4 {
+            return Err(invalid("n", "a wheel needs at least 4 vertices"));
+        }
+        Self::build(n, |u, v| u == 0 || v == u + 1 || (u == 1 && v == n - 1))
+    }
+
+    /// The hypercube `Q_d`: vertices `0..2^d`, an edge between labels that differ in one bit.
+    ///
+    /// # Errors
+    ///
+    /// [`Error::InvalidInput`] `d` when `d > 5`.
+    pub fn hypercube(d: usize) -> Result<Self, Error> {
+        if d > 5 {
+            return Err(invalid("d", "must be at most 5"));
+        }
+        Self::build(1 << d, |u, v| (u ^ v).is_power_of_two())
+    }
+
+    /// The `r x c` grid: vertex `i c + j` for row `i`, column `j`; edges between neighbours
+    /// in a row or a column.
+    ///
+    /// # Errors
+    ///
+    /// [`Error::InvalidInput`] `r` when `r c > MAX_VERTICES`.
+    pub fn grid(r: usize, c: usize) -> Result<Self, Error> {
+        let n = r.checked_mul(c).filter(|&n| n <= MAX_VERTICES);
+        let n = n.ok_or(invalid("r", "r * c must be at most MAX_VERTICES"))?;
+        Self::build(n, |u, v| (v == u + 1 && v % c != 0) || v == u + c)
+    }
+
+    /// The Petersen graph: outer cycle `0..5`, spokes `i - (i + 5)`, inner pentagram
+    /// `(5 + i) - (5 + (i + 2) mod 5)`.
+    #[must_use]
+    pub fn petersen() -> Self {
+        let mut g = Self {
+            n: 10,
+            adj: [0; MAX_VERTICES],
+        };
+        for i in 0..5 {
+            g.join(i, (i + 1) % 5);
+            g.join(i, i + 5);
+            g.join(5 + i, 5 + (i + 2) % 5);
+        }
+        g
+    }
+}
+
+/// The iterator of [`Graph::edges`].
+#[derive(Clone, Debug)]
+pub struct Edges<'a> {
+    g: &'a Graph,
+    u: usize,
+    rest: u32,
+}
+
+impl Iterator for Edges<'_> {
+    type Item = [usize; 2];
+
+    fn next(&mut self) -> Option<[usize; 2]> {
+        while self.rest == 0 {
+            self.u += 1;
+            if self.u >= self.g.n {
+                return None;
+            }
+            self.rest = self.g.neighbors(self.u) & !low_bits(self.u + 1);
+        }
+        let v = lowest(self.rest);
+        self.rest &= self.rest - 1;
+        Some([self.u, v])
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{Graph, MAX_VERTICES, bit, low_bits, lowest};
+    use crate::error::Error;
+
+    fn count(g: &Graph) -> usize {
+        g.edges().count()
+    }
+
+    #[test]
+    fn bits() {
+        assert_eq!(low_bits(0), 0);
+        assert_eq!(low_bits(3), 7);
+        assert_eq!(low_bits(32), u32::MAX);
+        assert_eq!(bit(31), 1 << 31);
+        assert_eq!(bit(32), 0);
+        assert_eq!(lowest(0b1000), 3);
+        assert_eq!(lowest(0), 32);
+    }
+
+    #[test]
+    fn constructors_check_their_inputs() {
+        assert!(Graph::empty(MAX_VERTICES).is_ok());
+        let e = Graph::empty(33);
+        assert!(matches!(e, Err(Error::InvalidInput { name: "n", .. })));
+        for edges in [&[[0, 3]][..], &[[1, 1]], &[[0, 1], [1, 0]]] {
+            let e = Graph::from_edges(3, edges);
+            assert!(matches!(e, Err(Error::InvalidInput { name: "edges", .. })));
+        }
+        assert!(Graph::cycle(2).is_err() && Graph::star(0).is_err() && Graph::wheel(3).is_err());
+        assert!(Graph::hypercube(6).is_err() && Graph::grid(5, 7).is_err());
+        assert!(Graph::complete_bipartite(20, 13).is_err());
+    }
+
+    #[test]
+    fn families_have_their_sizes() {
+        let sizes = [
+            (Graph::path(6).unwrap(), 6, 5),
+            (Graph::cycle(5).unwrap(), 5, 5),
+            (Graph::complete(32).unwrap(), 32, 496),
+            (Graph::complete_bipartite(3, 4).unwrap(), 7, 12),
+            (Graph::star(6).unwrap(), 6, 5),
+            (Graph::wheel(6).unwrap(), 6, 10),
+            (Graph::hypercube(5).unwrap(), 32, 80),
+            (Graph::grid(3, 4).unwrap(), 12, 17),
+            (Graph::petersen(), 10, 15),
+            (Graph::path(0).unwrap(), 0, 0),
+        ];
+        for (g, n, m) in sizes {
+            assert_eq!((g.order(), g.size(), count(&g)), (n, m, m), "{g:?}");
+            assert!((0..n).all(|v| g.neighbors(v) & bit(v) == 0));
+            assert!(g.edges().all(|[u, v]| u < v && g.has_edge(v, u)));
+        }
+        let p = Graph::petersen();
+        assert!((0..10).all(|v| p.degree(v) == 3));
+        assert!(Graph::cycle(4).unwrap().has_edge(0, 3));
+        assert!(Graph::wheel(5).unwrap().has_edge(1, 4));
+    }
+
+    #[test]
+    fn edits() {
+        let p4 = Graph::path(4).unwrap();
+        assert_eq!(p4.without_edge(1, 2).size(), 2);
+        assert_eq!(p4.with_edge(0, 3), Graph::cycle(4).unwrap());
+        assert_eq!(p4.without_vertex(0), Graph::path(3).unwrap());
+        assert_eq!(p4.without_vertex(9), p4);
+        let c4 = Graph::cycle(4).unwrap();
+        assert_eq!(c4.contract(0, 1), Graph::complete(3).unwrap());
+        assert_eq!(
+            Graph::complete(4).unwrap().contract(3, 2),
+            Graph::complete(3).unwrap()
+        );
+        let k = Graph::complete(MAX_VERTICES).unwrap();
+        assert_eq!(k.without_vertex(31), Graph::complete(31).unwrap());
+        assert_eq!(k.without_vertex(0), Graph::complete(31).unwrap());
+    }
+
+    #[test]
+    fn complement_and_accessors() {
+        let g = Graph::from_edges(4, &[[0, 1], [2, 3]]).unwrap();
+        let c = g.complement();
+        assert_eq!(c.size(), 4);
+        assert_eq!(c.complement(), g);
+        assert_eq!(g.vertex_set(), 0b1111);
+        assert_eq!(
+            (g.neighbors(40), g.degree(40), g.has_edge(0, 40)),
+            (0, 0, false)
+        );
+        let k3 = Graph::complete(3).unwrap();
+        let mut e = k3.edges();
+        assert_eq!((e.next(), e.next()), (Some([0, 1]), Some([0, 2])));
+        assert_eq!((e.next(), e.next()), (Some([1, 2]), None));
+        assert_eq!(
+            Graph::complete(MAX_VERTICES).unwrap().complement().size(),
+            0
+        );
+    }
+}

@@ -1,0 +1,31 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: matching
+module: matching
+status: planned
+row: MATCHING-POLYNOMIAL
+functions: [matching_polynomial, perfect_matching_count]
+signatures: |
+  pub fn matching_polynomial(g: &Graph) -> IntPoly
+  pub fn perfect_matching_count(g: &Graph) -> u128
+summary: "the matching polynomial sum (-1)^k m_k x^(n-2k) and the number of perfect matchings"
+fixture: exact.tsv matching_polynomial
+formula: "mu(G) = x mu(G - v) - sum over u ~ v of mu(G - u - v), mu(no vertex) = 1; the perfect matchings pm(G) = sum over u ~ v of pm(G - u - v), pm(no vertex) = 1"
+range_note: "every graph of the type (exponential cost; the fixture graphs have at most 12 vertices)"
+citations:
+  - source: "Godsil, C. D., Algebraic Combinatorics (book; not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "mpmath, numpy, scipy and sympy (BSD-3-Clause), value sources of the generator"
+    locator: "routes O, S and X of tools/oracle/gen_fixtures.py; documentation only"
+    read: none
+validation:
+  - route: O
+    what: "Python integers: the vertex recursion (route S: brute force over the edge subsets that are matchings), exact.tsv"
+    test: tests/matching.rs
+  - route: X
+    what: "none: networkx is not installed; route S and route P take its place"
+    test: tests/matching.rs
+  - route: P
+    what: "for a forest the matching polynomial is the characteristic polynomial of A; K_n gives the Hermite polynomial He_n; K_{2k} has (2k-1)!! perfect matchings; the coefficient of x^(n-2) is -m"
+    test: tests/matching.rs
+types: [i128, u128]
