@@ -1,0 +1,33 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: tutte
+module: tutte
+status: planned
+row: TUTTE-POLYNOMIAL
+functions: [tutte_polynomial]
+signatures: |
+  pub fn tutte_polynomial(g: &Graph) -> Result<TuttePoly, Error>
+summary: "the Tutte polynomial T(x, y) of a graph with at most 24 edges"
+fixture: exact.tsv tutte_polynomial
+formula: "T(G) = T(G - e) + T(G / e) for an edge that is neither a loop nor a bridge; x T(G / e) for a bridge; y T(G - e) for a loop; 1 for no edge"
+range_note: "g.size() <= MAX_TUTTE_EDGES = 24 (else InvalidInput g)"
+citations:
+  - source: "Tutte, W. T., A contribution to the theory of chromatic polynomials (1954; not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "Bondy, J. A. and Murty, U. S. R., Graph Theory (book; not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "mpmath, numpy, scipy and sympy (BSD-3-Clause), value sources of the generator"
+    locator: "routes O, S and X of tools/oracle/gen_fixtures.py; documentation only"
+    read: none
+validation:
+  - route: O
+    what: "Python integers: deletion-contraction on a multigraph (route S: the subset expansion sum over A of (x-1)^(r(E)-r(A)) (y-1)^(|A|-r(A)), m <= 15), exact.tsv; the error rows"
+    test: tests/tutte.rs
+  - route: X
+    what: "none: networkx is not installed; route S and route P take its place"
+    test: tests/tutte.rs
+  - route: P
+    what: "T(1, 1) is the spanning tree count of a connected graph; T(2, 2) = 2^m; T(2, 1) counts the spanning forests; T(1, 2) counts the connected spanning subgraphs; the triangle gives x^2 + x + y"
+    test: tests/tutte.rs
+types: [u64]

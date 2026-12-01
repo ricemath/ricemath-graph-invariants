@@ -1,0 +1,33 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: trees
+module: trees
+status: implemented
+row: seed
+functions: [spanning_tree_count]
+signatures: |
+  pub fn spanning_tree_count(g: &Graph) -> Result<u128, Error>
+summary: "the number of spanning trees (Kirchhoff's matrix-tree theorem)"
+fixture: exact.tsv spanning_tree_count
+formula: "the determinant of the Laplacian D - A with row and column 0 removed; exact modulo three primes near 2^62, joined by the Chinese remainder theorem"
+range_note: "0 for the graph with no vertex and for a graph that is not connected; NoValue when the count is above u128::MAX"
+citations:
+  - source: "Biggs, N., Algebraic Graph Theory (book; not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "Godsil, C. D., Algebraic Combinatorics (book; not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "mpmath, numpy, scipy and sympy (BSD-3-Clause), value sources of the generator"
+    locator: "routes O, S and X of tools/oracle/gen_fixtures.py; documentation only"
+    read: none
+validation:
+  - route: O
+    what: "Python fractions: Gaussian elimination of the reduced Laplacian (route S: brute force over the (n-1)-edge subsets for m <= 18, else the product of the nonzero Laplacian eigenvalues / n in mpmath at 90 digits), exact.tsv"
+    test: tests/trees.rs
+  - route: X
+    what: "sympy 1.14.0 Matrix.det(method='bareiss') of the reduced Laplacian (BSD-3-Clause)"
+    test: tests/trees.rs
+  - route: P
+    what: "K_n gives n^(n-2); K_{a,b} gives a^(b-1) b^(a-1); C_n gives n; a tree gives 1; a graph that is not connected gives 0"
+    test: tests/trees.rs
+types: [u128]

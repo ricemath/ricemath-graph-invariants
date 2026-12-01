@@ -1,0 +1,36 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: spectrum
+module: spectrum
+status: implemented
+row: seed
+functions: [adjacency_spectrum, laplacian_spectrum, signless_laplacian_spectrum, normalized_laplacian_spectrum]
+signatures: |
+  pub fn adjacency_spectrum<T: Float>(g: &Graph, out: &mut [T]) -> Result<usize, Error>
+  pub fn laplacian_spectrum<T: Float>(g: &Graph, out: &mut [T]) -> Result<usize, Error>
+  pub fn signless_laplacian_spectrum<T: Float>(g: &Graph, out: &mut [T]) -> Result<usize, Error>
+  pub fn normalized_laplacian_spectrum<T: Float>(g: &Graph, out: &mut [T]) -> Result<usize, Error>
+summary: "the eigenvalues of the adjacency matrix, the Laplacian, the signless Laplacian and the normalized Laplacian, ascending, in a caller slice"
+fixture: values.tsv adjacency_spectrum
+formula: "the eigenvalues of A (a_uv = 1 for an edge, else 0), L = D - A, Q = D + A and N = I - D^(-1/2) A D^(-1/2) (0 on the diagonal of an isolated vertex) by the cyclic Jacobi method of design point C6"
+range_note: "out.len() >= g.order() (else InvalidInput out); NoValue when the Jacobi method does not stop within 64 sweeps"
+citations:
+  - source: "Biggs, N., Algebraic Graph Theory (book; not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "Golub, G. H. and Van Loan, C. F., Matrix Computations (book; not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "mpmath, numpy, scipy and sympy (BSD-3-Clause), value sources of the generator"
+    locator: "routes O, S and X of tools/oracle/gen_fixtures.py; documentation only"
+    read: none
+validation:
+  - route: O
+    what: "mpmath 1.3.0 eigsy at 60 digits of the exact matrix (route S: mpmath eighe, the largest gap 7e-61), values.tsv and values_f32.tsv; the error rows"
+    test: tests/spectrum.rs
+  - route: X
+    what: "numpy 2.3.5 linalg.eigvalsh (BSD-3-Clause), float64"
+    test: tests/spectrum.rs
+  - route: P
+    what: "A: the sum is 0 and the sum of squares is 2 m, the Petersen graph gives 3, 1 (5 times), -2 (4 times), a bipartite graph has a spectrum symmetric about 0; L: the multiplicity of 0 is the component count, the sum is 2 m; L and Q agree for a bipartite graph; N lies in [0, 2]; the product of the nonzero L eigenvalues / n is the spanning tree count"
+    test: tests/spectrum.rs
+types: [f32, f64]

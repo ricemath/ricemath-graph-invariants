@@ -1,0 +1,37 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: families
+module: families
+status: planned
+row: GRAPH-FAMILY-COUNTS
+functions: [labeled_graph_count, connected_labeled_graph_count, labeled_tree_count, unlabeled_graph_count, unlabeled_tree_count]
+signatures: |
+  pub fn labeled_graph_count(n: usize) -> Result<u128, Error>
+  pub fn connected_labeled_graph_count(n: usize) -> Result<u128, Error>
+  pub fn labeled_tree_count(n: usize) -> Result<u128, Error>
+  pub fn unlabeled_graph_count(n: usize) -> Result<u128, Error>
+  pub fn unlabeled_tree_count(n: usize) -> Result<u128, Error>
+summary: "the numbers of labeled graphs, connected labeled graphs, labeled trees, unlabeled graphs and unlabeled trees on n vertices"
+fixture: exact.tsv labeled_graph_count
+formula: "2^(n(n-1)/2); c_n = g_n - sum C(n-1, k-1) c_k g_(n-k); n^(n-2); Polya's count over the cycle types of S_n; Otter's formula from the rooted tree recursion"
+range_note: "n at most 16, 16, 28, 16 and 84 (else InvalidInput n); n = 0 gives 1"
+citations:
+  - source: "Harary, F. and Palmer, E. M., Graphical Enumeration (book; not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "Otter, R., The number of trees (1948; not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "mpmath, numpy, scipy and sympy (BSD-3-Clause), value sources of the generator"
+    locator: "routes O, S and X of tools/oracle/gen_fixtures.py; documentation only"
+    read: none
+validation:
+  - route: O
+    what: "Python integers: the formulas of the module doc (route S: the logarithm of the exponential generating function in fractions; Burnside over all permutations for n <= 8; Kirchhoff on K_n for n <= 12; rooted trees by the Euler transform), exact.tsv; the error rows"
+    test: tests/families.rs
+  - route: X
+    what: "a brute force count over every graph on n <= 5 vertices (canonical forms over all relabelings)"
+    test: tests/families.rs
+  - route: P
+    what: "small values 1, 1, 2, 4, 11, 34 (unlabeled graphs) and 1, 1, 1, 1, 2, 3, 6 (unlabeled trees); the labeled counts are at least the unlabeled counts times 1 and at most n! times them"
+    test: tests/families.rs
+types: [u128]

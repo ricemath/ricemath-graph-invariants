@@ -1,0 +1,34 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: charpoly
+module: charpoly
+status: planned
+row: CHARACTERISTIC-POLYNOMIALS
+functions: [characteristic_polynomial, laplacian_characteristic_polynomial]
+signatures: |
+  pub fn characteristic_polynomial(g: &Graph) -> Result<IntPoly, Error>
+  pub fn laplacian_characteristic_polynomial(g: &Graph) -> Result<IntPoly, Error>
+summary: "the exact characteristic polynomials det(x I - A) and det(x I - L)"
+fixture: exact.tsv characteristic_polynomial
+formula: "det(x I - M), monic of degree n, by the Faddeev-LeVerrier recursion in checked i128 arithmetic"
+range_note: "the graph with no vertex gives 1; NoValue when an intermediate value of the recursion does not fit i128 (3 Laplacian rows of 32 vertices)"
+citations:
+  - source: "Biggs, N., Algebraic Graph Theory (book; not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "Godsil, C. D., Algebraic Combinatorics (book; not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "mpmath, numpy, scipy and sympy (BSD-3-Clause), value sources of the generator"
+    locator: "routes O, S and X of tools/oracle/gen_fixtures.py; documentation only"
+    read: none
+validation:
+  - route: O
+    what: "Python integers: the Faddeev-LeVerrier recursion (route S: the product of (x - lambda) over the mpmath eigenvalues at 90 digits, rounded, n <= 20), exact.tsv"
+    test: tests/charpoly.rs
+  - route: X
+    what: "sympy 1.14.0 Matrix.charpoly (BSD-3-Clause), n <= 16"
+    test: tests/charpoly.rs
+  - route: P
+    what: "the coefficient of x^(n-2) of A is -m and of x^(n-3) is -2 (triangles); for a forest the characteristic polynomial of A is the matching polynomial; the constant term of L is 0 and the x coefficient is (-1)^(n-1) n times the spanning tree count"
+    test: tests/charpoly.rs
+types: [i128]

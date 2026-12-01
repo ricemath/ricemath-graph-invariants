@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "ricemath-graph-invariants"
+version: 0.0.0
+license: "MIT OR Apache-2.0"
+authors:
+  - family-names: "Rice"
+    given-names: "Kevin J."
+abstract: "Graph invariants of small graphs: chromatic, Tutte, matching, independence and characteristic polynomials, spanning tree counts, distance invariants and counts of graph families as exact integers, and adjacency and Laplacian spectra for f32 and f64."
