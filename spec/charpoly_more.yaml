@@ -17,10 +17,7 @@ citations:
     read: none
 validation:
   - route: O
-    what: "Python integer Faddeev-LeVerrier, tracking every i128 intermediate; tests/charpoly_more.rs replay_exact_rows"
-    test: tests/charpoly_more.rs
-  - route: S
-    what: "Fraction Gaussian elimination at n+1 integer points and exact interpolation, including overflow cases; generator checks O equals S before writing"
+    what: "Python integer Faddeev-LeVerrier tracks every i128 intermediate; independent route S uses Fraction Gaussian elimination at n+1 integer points and exact interpolation, including overflow cases; generator checks O equals S before writing; replay_exact_rows"
     test: tests/charpoly_more.rs
   - route: X
     what: "numpy.poly of eigvalsh rounded for n <= 12, exact coefficient comparison"
