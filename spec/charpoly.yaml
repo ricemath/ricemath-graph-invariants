@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: charpoly
 module: charpoly
-status: planned
+status: implemented
 row: CHARACTERISTIC-POLYNOMIALS
 functions: [characteristic_polynomial, laplacian_characteristic_polynomial]
 signatures: |
