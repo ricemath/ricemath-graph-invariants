@@ -93,7 +93,7 @@ fn path_is_tree_polynomial() -> Result<(), Error> {
 fn proper_colourings(g: &Graph, colours: usize) -> i128 {
     let n = g.order();
     if colours == 0 {
-        return if n == 0 { 1 } else { 0 };
+        return i128::from(n == 0);
     }
     let c = i128::try_from(colours).unwrap();
     let mut ways = 1_i128;
