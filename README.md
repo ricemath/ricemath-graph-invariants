@@ -12,7 +12,7 @@ Compute exact graph polynomials, counts and distances, and adjacency and Laplaci
 - [Count labeled and unlabeled graphs and trees](docs/guide/count-graph-and-tree-families.md): graph enumeration, Polya counting and Otter's tree formula.
 - [Compute graph distances and cycles](docs/guide/compute-graph-distances-and-cycles.md): components, diameter, radius, Wiener index, girth and triangles.
 
-These guide paths are reserved for the next documentation tasks; the pages are not present yet.
+See the [guide index](docs/guide/index.md) for a "Which function do I need?" map.
 The function index below covers the implemented API.
 
 ## Install and count spanning trees
