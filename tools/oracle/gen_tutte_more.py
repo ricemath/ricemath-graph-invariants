@@ -12,9 +12,27 @@ import pathlib
 import platform
 
 
-
-def forest(n: int, edges: tuple) -> tuple:
-    """Return a spanning forest and its cotree using component labels."""
+def expand(out: list, offset: int, power: int, scale: int) -> None:
+    """Accumulate scale times x^offset (1-x)^power in ascending coefficients."""
+    for k in range(power + 1):
+        out[offset + k] += scale * math.comb(power, k) * (-1) ** k
+def transforms(n: int, edges: tuple, tutte: dict, rank: int) -> tuple:
+    """Expand the Tutte substitutions for route O."""
+    degree = len(edges) - rank
+    flow, reliability = [0] * (len(edges) + 1), [0] * (len(edges) + 1)
+    for (i, j), value in tutte.items():
+        if i == 0:
+            expand(flow, 0, j, (-1) ** degree * value)
+        if rank == n - 1:
+            expand(reliability, rank, degree - j, value)
+    if n <= 1:
+        reliability[0] = 1
+    for coeffs in (flow, reliability):
+        while len(coeffs) > 1 and coeffs[-1] == 0:
+            coeffs.pop()
+    return flow, reliability
+def flow_count(n: int, edges: tuple, modulus: int) -> int:
+    """Count nonzero modular flows by cotree values and leaf elimination."""
     labels = list(range(n))
     tree, cotree = [], []
     for u, v in edges:
@@ -24,14 +42,6 @@ def forest(n: int, edges: tuple) -> tuple:
         else:
             tree.append((u, v))
             labels = [a if x == b else x for x in labels]
-    return tree, cotree
-def expand(out: list, offset: int, power: int, scale: int) -> None:
-    """Accumulate scale times x^offset (1-x)^power in ascending coefficients."""
-    for k in range(power + 1):
-        out[offset + k] += scale * math.comb(power, k) * (-1) ** k
-def flow_count(n: int, edges: tuple, modulus: int) -> int:
-    """Count nonzero modular flows by cotree values and leaf elimination."""
-    tree, cotree = forest(n, edges)
     # Each forest edge is oriented from the removed leaf to its surviving neighbor.
     elimination = []
     while tree:
@@ -57,7 +67,8 @@ def main() -> None:
     """Check both routes and write exact TSV rows with provenance metadata."""
     source = pathlib.Path(__file__).with_name("formulas.py")
     spec = importlib.util.spec_from_file_location("formulas", source)
-    assert spec is not None and spec.loader is not None
+    assert spec is not None
+    assert spec.loader is not None
     oracle = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(oracle)
     parser = argparse.ArgumentParser(description=__doc__)
@@ -94,22 +105,14 @@ def main() -> None:
         else:
             rank = oracle.rank(n, edges)
             degree = len(edges) - rank
-            flow, reliability, connected = ([0] * (len(edges) + 1) for _ in range(3))
-            for (i, j), value in oracle.tutte_o(n, edges).items():
-                if i == 0:
-                    expand(flow, 0, j, (-1) ** degree * value)
-                if rank == n - 1:
-                    expand(reliability, rank, degree - j, value)
-            if n <= 1:
-                reliability[0] = 1
+            expected = transforms(n, edges, oracle.tutte_o(n, edges), rank)
+            connected = [0] * (len(edges) + 1)
             for mask in range(1 << len(edges)):
                 chosen = [e for k, e in enumerate(edges) if mask >> k & 1]
                 if n <= 1 or oracle.rank(n, chosen) == n - 1:
                     expand(connected, len(chosen), len(edges) - len(chosen), 1)
-            for coeffs in (flow, reliability, connected):
-                while len(coeffs) > 1 and coeffs[-1] == 0:
-                    coeffs.pop()
-            expected = (flow, reliability)
+            while len(connected) > 1 and connected[-1] == 0:
+                connected.pop()
             independent = (oracle.interpolate([(k, flow_count(n, edges, k))
                                                for k in range(1, degree + 2)]), connected)
             assert expected == independent, (case, expected, independent)
