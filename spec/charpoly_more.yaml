@@ -1,0 +1,31 @@
+# Exact signless Laplacian and distance characteristic polynomials.
+name: charpoly_more
+module: charpoly
+status: implemented
+row: GRAPHINV-SIGNLESS-AND-DISTANCE-CHARPOLY
+functions: [signless_laplacian_characteristic_polynomial, distance_characteristic_polynomial]
+signatures: |
+  pub fn signless_laplacian_characteristic_polynomial(g: &Graph) -> Result<IntPoly, Error>
+  pub fn distance_characteristic_polynomial(g: &Graph) -> Result<IntPoly, Error>
+summary: "exact characteristic polynomials det(x I - Q) and det(x I - distance)"
+fixture: ../data/charpoly_more.tsv distance_characteristic_polynomial
+formula: "Q = D + A; distance entries are shortest-path edge counts; checked i128 Faddeev-LeVerrier, ascending inner products, coefficients ascending"
+range_note: "at most 32 vertices; no vertices gives 1; distance on disconnected graphs is NoValue; any overflowing recurrence intermediate is NoValue; O(n^4) time, fixed stack storage"
+citations:
+  - source: "Biggs, N., Algebraic Graph Theory"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "Python integer Faddeev-LeVerrier, tracking every i128 intermediate; tests/charpoly_more.rs replay_exact_rows"
+    test: tests/charpoly_more.rs
+  - route: S
+    what: "Fraction Gaussian elimination at n+1 integer points and exact interpolation, including overflow cases; generator checks O equals S before writing"
+    test: tests/charpoly_more.rs
+  - route: X
+    what: "numpy.poly of eigvalsh rounded for n <= 12, exact coefficient comparison"
+    test: tests/charpoly_more.rs
+  - route: P
+    what: "bipartite Q equals L; Q trace coefficient is -2m; complete graph distance equals adjacency; distance trace coefficient is zero"
+    test: tests/charpoly_more.rs
+types: [i128]

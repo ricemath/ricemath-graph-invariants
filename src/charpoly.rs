@@ -1,8 +1,9 @@
-//! The exact characteristic polynomials of the adjacency matrix and of the Laplacian.
+//! Exact characteristic polynomials of adjacency, Laplacian, signless and distance matrices.
 //!
 //! Status: implemented. `det(x I - M)` is an [`IntPoly`] (coefficients from `x^0` up, monic of
 //! degree `n`); the graph with no vertex gives the constant 1. `M` is the adjacency matrix
-//! `A` or the Laplacian `L = D - A`.
+//! `A`, the Laplacian `L = D - A`, the signless Laplacian `Q = D + A`, or the distance matrix.
+//! Distances use breadth-first search; a disconnected graph gives `Error::NoValue`.
 //!
 //! Method (the error rows of the fixtures follow it):
 //!
@@ -17,8 +18,8 @@
 //! The matrices are stack arrays `[[i128; MAX_VERTICES]; MAX_VERTICES]` (no allocation). Three
 //! Laplacian rows of 32 vertices (`K_32`, `K_16,16` and a dense random graph) are `NoValue`.
 
-use crate::error::{Error, overflow};
-use crate::graph::{Graph, MAX_VERTICES};
+use crate::error::{Error, no_value, overflow};
+use crate::graph::{Graph, MAX_VERTICES, bit, lowest};
 use crate::poly::IntPoly;
 
 /// A square integer matrix. A function uses the leading `n x n` block.
@@ -31,6 +32,10 @@ enum Kind {
     Adjacency,
     /// The Laplacian `D - A`.
     Laplacian,
+    /// The signless Laplacian `D + A`.
+    Signless,
+    /// The shortest-path distance matrix.
+    Distance,
 }
 
 /// The entry `(i, j)` (0 when out of range).
@@ -50,17 +55,21 @@ fn coeff_at(coeffs: &[i128], index: usize) -> i128 {
     coeffs.get(index).copied().unwrap_or(0)
 }
 
-/// One entry of the adjacency matrix or of the Laplacian.
+/// One entry of a non-distance matrix (distances are filled separately).
 fn entry(kind: Kind, degree: i128, diagonal: bool, edge: bool) -> i128 {
     match kind {
-        Kind::Adjacency => i128::from(edge),
-        Kind::Laplacian if diagonal => degree,
+        Kind::Adjacency | Kind::Signless if !diagonal => i128::from(edge),
+        Kind::Laplacian | Kind::Signless if diagonal => degree,
         Kind::Laplacian => -i128::from(edge),
+        Kind::Adjacency | Kind::Signless | Kind::Distance => 0,
     }
 }
 
-/// The adjacency matrix or the Laplacian of `g`, in the leading `n x n` block.
-fn matrix(g: &Graph, kind: Kind) -> Mat {
+/// The requested matrix of `g`, in the leading `n x n` block.
+fn matrix(g: &Graph, kind: Kind) -> Result<Mat, Error> {
+    if let Kind::Distance = kind {
+        return distance_matrix(g);
+    }
     let n = g.order();
     let mut m = [[0_i128; MAX_VERTICES]; MAX_VERTICES];
     for i in 0..n {
@@ -69,7 +78,34 @@ fn matrix(g: &Graph, kind: Kind) -> Mat {
             put(&mut m, i, j, entry(kind, degree, i == j, g.has_edge(i, j)));
         }
     }
-    m
+    Ok(m)
+}
+
+/// Fill each distance row by breadth-first frontiers, rejecting unreachable vertices.
+fn distance_matrix(g: &Graph) -> Result<Mat, Error> {
+    let mut m = [[0_i128; MAX_VERTICES]; MAX_VERTICES];
+    for source in 0..g.order() {
+        let mut frontier = bit(source);
+        let mut seen = frontier;
+        let mut depth = 0_i128;
+        while frontier != 0 {
+            let mut next = 0;
+            while frontier != 0 {
+                let v = lowest(frontier);
+                frontier &= frontier - 1;
+                put(&mut m, source, v, depth);
+                next |= g.neighbors(v);
+            }
+            frontier = next & !seen;
+            seen |= frontier;
+            // There are at most 32 layers, so this distance cannot overflow.
+            depth += 1;
+        }
+        if seen != g.vertex_set() {
+            return Err(no_value("the graph is not connected"));
+        }
+    }
+    Ok(m)
 }
 
 /// The sum of `left[i][t] * right[t][j]` for `t` from 0 up (that order; a partial sum that
@@ -180,7 +216,7 @@ fn leverrier(m: &Mat, n: usize) -> Result<IntPoly, Error> {
 /// assert_eq!(p.coefficients(), &[-1, 0, 1]); // x^2 - 1
 /// ```
 pub fn characteristic_polynomial(g: &Graph) -> Result<IntPoly, Error> {
-    leverrier(&matrix(g, Kind::Adjacency), g.order())
+    leverrier(&matrix(g, Kind::Adjacency)?, g.order())
 }
 
 /// The characteristic polynomial `det(x I - L)` of the Laplacian `L = D - A` of `g`.
@@ -202,5 +238,44 @@ pub fn characteristic_polynomial(g: &Graph) -> Result<IntPoly, Error> {
 /// assert_eq!(p.coefficients(), &[0, -2, 1]); // x (x - 2)
 /// ```
 pub fn laplacian_characteristic_polynomial(g: &Graph) -> Result<IntPoly, Error> {
-    leverrier(&matrix(g, Kind::Laplacian), g.order())
+    leverrier(&matrix(g, Kind::Laplacian)?, g.order())
+}
+
+/// The characteristic polynomial `det(x I - Q)` of the signless Laplacian `Q = D + A`.
+///
+/// Coefficients run from `x^0` up, monic of degree `g.order()`. Every [`Graph`] is valid;
+/// the graph with no vertices gives the constant `1`. Uses checked `i128` Faddeev-LeVerrier
+/// arithmetic and stack arrays without allocation, in `O(n^4)` time.
+///
+/// # Errors
+/// Returns [`Error::NoValue`] when an intermediate sum, product or exact division overflows.
+///
+/// # Example
+/// ```
+/// use ricemath_graph_invariants::{Graph, charpoly::signless_laplacian_characteristic_polynomial};
+/// let p = signless_laplacian_characteristic_polynomial(&Graph::path(2).unwrap()).unwrap();
+/// assert_eq!(p.coefficients(), &[0, -2, 1]);
+/// ```
+pub fn signless_laplacian_characteristic_polynomial(g: &Graph) -> Result<IntPoly, Error> {
+    leverrier(&matrix(g, Kind::Signless)?, g.order())
+}
+
+/// The characteristic polynomial `det(x I - M)` of the shortest-path distance matrix.
+///
+/// Coefficients run from `x^0` up, monic of degree `g.order()`. Distances are unweighted edge
+/// counts, with zero diagonal. The graph with no vertices gives `1`. Private breadth-first
+/// searches build the matrix; checked `i128` Faddeev-LeVerrier takes `O(n^4)` time, no allocation.
+///
+/// # Errors
+/// Returns [`Error::NoValue`] for a disconnected graph or an overflowing intermediate sum,
+/// product or exact division.
+///
+/// # Example
+/// ```
+/// use ricemath_graph_invariants::{Graph, charpoly::distance_characteristic_polynomial};
+/// let p = distance_characteristic_polynomial(&Graph::path(2).unwrap()).unwrap();
+/// assert_eq!(p.coefficients(), &[-1, 0, 1]);
+/// ```
+pub fn distance_characteristic_polynomial(g: &Graph) -> Result<IntPoly, Error> {
+    leverrier(&matrix(g, Kind::Distance)?, g.order())
 }
