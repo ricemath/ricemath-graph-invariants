@@ -1,7 +1,6 @@
 //! The numbers of graphs and trees on `n` vertices, labeled and unlabeled.
 //!
-//! Status: planned. Row `GRAPH-FAMILY-COUNTS` writes this module and its test file `tests/families.rs`, and sets
-//! `status: implemented` in `spec/families.yaml`. Nothing else is in this file yet.
+//! Status: implemented. Row `GRAPH-FAMILY-COUNTS` wrote this module and its test file `tests/families.rs`.
 //!
 //! Functions to write (keep the signatures exactly; the spec file holds the formula, the
 //! input rules, the citations and the routes):
@@ -37,3 +36,263 @@
 //! ```
 //!
 //! Use stack arrays for `c`, `r` and the partition (no allocation).
+
+use crate::error::{Error, invalid, overflow};
+
+/// Checks that `n` is at most `max`.
+fn check_n(n: usize, max: usize) -> Result<(), Error> {
+    if n > max {
+        Err(invalid(
+            "n",
+            "n is above the largest value of this function",
+        ))
+    } else {
+        Ok(())
+    }
+}
+
+/// The entry `i` of `a`, or the overflow error when `i` is outside.
+fn at(a: &[u128], i: usize) -> Result<u128, Error> {
+    a.get(i).copied().ok_or_else(overflow)
+}
+
+/// Sets the entry `i` of `a`.
+fn put(a: &mut [u128], i: usize, v: u128) -> Result<(), Error> {
+    *a.get_mut(i).ok_or_else(overflow)? = v;
+    Ok(())
+}
+
+/// The binomial coefficient `C(n, k)` with checked arithmetic.
+fn binomial(n: usize, k: usize) -> Result<u128, Error> {
+    let k = k.min(n.saturating_sub(k));
+    let mut r: u128 = 1;
+    for i in 0..k {
+        let num = u128::try_from(n - i).map_err(|_| overflow())?;
+        let den = u128::try_from(i + 1).map_err(|_| overflow())?;
+        r = r.checked_mul(num).ok_or_else(overflow)? / den;
+    }
+    Ok(r)
+}
+
+/// The greatest common divisor.
+fn gcd(mut a: usize, mut b: usize) -> usize {
+    while b != 0 {
+        let t = a % b;
+        a = b;
+        b = t;
+    }
+    a
+}
+
+/// The number of labeled graphs on `n` vertices, `2^(n (n-1) / 2)`; `n = 0` gives 1.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] with the name `"n"` when `n` is above 16.
+///
+/// # Example
+///
+/// ```
+/// assert_eq!(ricemath_graph_invariants::families::labeled_graph_count(4), Ok(64));
+/// ```
+pub fn labeled_graph_count(n: usize) -> Result<u128, Error> {
+    check_n(n, 16)?;
+    let e = n * n.saturating_sub(1) / 2;
+    let e = u32::try_from(e).map_err(|_| overflow())?;
+    2u128.checked_pow(e).ok_or_else(overflow)
+}
+
+/// The number of connected labeled graphs on `n` vertices,
+/// `c_n = g_n - sum_{k=1}^{n-1} C(n-1, k-1) c_k g_(n-k)`; `n = 0` gives 1.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] with the name `"n"` when `n` is above 16.
+///
+/// # Example
+///
+/// ```
+/// assert_eq!(ricemath_graph_invariants::families::connected_labeled_graph_count(4), Ok(38));
+/// ```
+pub fn connected_labeled_graph_count(n: usize) -> Result<u128, Error> {
+    check_n(n, 16)?;
+    if n == 0 {
+        return Ok(1);
+    }
+    let mut c = [0u128; 17];
+    for m in 1..=n {
+        let mut sum: u128 = 0;
+        for k in 1..m {
+            let term = binomial(m - 1, k - 1)?
+                .checked_mul(at(&c, k)?)
+                .and_then(|v| v.checked_mul(labeled_graph_count(m - k).ok()?))
+                .ok_or_else(overflow)?;
+            sum = sum.checked_add(term).ok_or_else(overflow)?;
+        }
+        let v = labeled_graph_count(m)?
+            .checked_sub(sum)
+            .ok_or_else(overflow)?;
+        put(&mut c, m, v)?;
+    }
+    at(&c, n)
+}
+
+/// The number of labeled trees on `n` vertices, `n^(n-2)` (1 for `n` = 0 and 1).
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] with the name `"n"` when `n` is above 28.
+///
+/// # Example
+///
+/// ```
+/// assert_eq!(ricemath_graph_invariants::families::labeled_tree_count(5), Ok(125));
+/// ```
+pub fn labeled_tree_count(n: usize) -> Result<u128, Error> {
+    check_n(n, 28)?;
+    if n < 2 {
+        return Ok(1);
+    }
+    let base = u128::try_from(n).map_err(|_| overflow())?;
+    let e = u32::try_from(n - 2).map_err(|_| overflow())?;
+    base.checked_pow(e).ok_or_else(overflow)
+}
+
+/// The number of unlabeled graphs on `n` vertices (Polya's count over the cycle types of
+/// the symmetric group); `n = 0` gives 1.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] with the name `"n"` when `n` is above 16.
+///
+/// # Example
+///
+/// ```
+/// assert_eq!(ricemath_graph_invariants::families::unlabeled_graph_count(4), Ok(11));
+/// ```
+pub fn unlabeled_graph_count(n: usize) -> Result<u128, Error> {
+    check_n(n, 16)?;
+    if n == 0 {
+        return Ok(1);
+    }
+    let mut fact: u128 = 1;
+    for i in 1..=n {
+        fact = fact
+            .checked_mul(u128::try_from(i).map_err(|_| overflow())?)
+            .ok_or_else(overflow)?;
+    }
+    let mut parts = [0usize; 16];
+    if let Some(first) = parts.first_mut() {
+        *first = n;
+    }
+    let mut len = 1usize;
+    let mut total: u128 = 0;
+    loop {
+        let active = parts.get(..len).ok_or_else(overflow)?;
+        // z = prod k^(m_k) m_k!, built run by run (parts are in decreasing order).
+        let mut z: u128 = 1;
+        let mut run = 0u128;
+        let mut previous = 0usize;
+        for &l in active {
+            if l == previous {
+                run += 1;
+            } else {
+                run = 1;
+                previous = l;
+            }
+            let factor = u128::try_from(l)
+                .map_err(|_| overflow())?
+                .checked_mul(run)
+                .ok_or_else(overflow)?;
+            z = z.checked_mul(factor).ok_or_else(overflow)?;
+        }
+        let mut e = 0usize;
+        for (i, &a) in active.iter().enumerate() {
+            e += a / 2;
+            for &b in active.iter().skip(i + 1) {
+                e += gcd(a, b);
+            }
+        }
+        let e = u32::try_from(e).map_err(|_| overflow())?;
+        let term = (fact / z)
+            .checked_mul(2u128.checked_pow(e).ok_or_else(overflow)?)
+            .ok_or_else(overflow)?;
+        total = total.checked_add(term).ok_or_else(overflow)?;
+        // Next partition in decreasing lexicographic order.
+        let Some(i) = active.iter().rposition(|&p| p > 1) else {
+            break;
+        };
+        let mut rem = len - i;
+        let v = active.get(i).copied().ok_or_else(overflow)? - 1;
+        len = i + 1;
+        if let Some(slot) = parts.get_mut(i) {
+            *slot = v;
+        }
+        while rem > 0 {
+            let p = v.min(rem);
+            if let Some(slot) = parts.get_mut(len) {
+                *slot = p;
+            } else {
+                return Err(overflow());
+            }
+            len += 1;
+            rem -= p;
+        }
+    }
+    Ok(total / fact)
+}
+
+/// The number of unlabeled (free) trees on `n` vertices (Otter's formula from the rooted
+/// tree recursion); `n = 0` gives 1.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] with the name `"n"` when `n` is above 84.
+///
+/// # Example
+///
+/// ```
+/// assert_eq!(ricemath_graph_invariants::families::unlabeled_tree_count(7), Ok(11));
+/// ```
+pub fn unlabeled_tree_count(n: usize) -> Result<u128, Error> {
+    check_n(n, 84)?;
+    if n < 3 {
+        return Ok(1);
+    }
+    let mut r = [0u128; 86];
+    // s[k] = sum over d | k of d r_d.
+    let mut s = [0u128; 86];
+    put(&mut r, 1, 1)?;
+    for m in 1..n {
+        let mut sk: u128 = 0;
+        for d in 1..=m {
+            if m % d == 0 {
+                let dd = u128::try_from(d).map_err(|_| overflow())?;
+                sk = sk
+                    .checked_add(dd.checked_mul(at(&r, d)?).ok_or_else(overflow)?)
+                    .ok_or_else(overflow)?;
+            }
+        }
+        put(&mut s, m, sk)?;
+        let mut sum: u128 = 0;
+        for k in 1..=m {
+            let term = at(&s, k)?
+                .checked_mul(at(&r, m - k + 1)?)
+                .ok_or_else(overflow)?;
+            sum = sum.checked_add(term).ok_or_else(overflow)?;
+        }
+        let mm = u128::try_from(m).map_err(|_| overflow())?;
+        put(&mut r, m + 1, sum / mm)?;
+    }
+    let mut pairs: u128 = 0;
+    for i in 1..n {
+        let term = at(&r, i)?
+            .checked_mul(at(&r, n - i)?)
+            .ok_or_else(overflow)?;
+        pairs = pairs.checked_add(term).ok_or_else(overflow)?;
+    }
+    if n % 2 == 0 {
+        pairs = pairs.checked_sub(at(&r, n / 2)?).ok_or_else(overflow)?;
+    }
+    at(&r, n)?.checked_sub(pairs / 2).ok_or_else(overflow)
+}
