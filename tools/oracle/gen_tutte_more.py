@@ -1,15 +1,16 @@
 """Generate exact flow and reliability data; stop if independent routes differ.
 
 Run with python3 -I tools/oracle/gen_tutte_more.py --date YYYY-MM-DD.
-Only standard-library integer arithmetic is needed; no library code is called.
+Uses the seed oracle helpers; mpmath, numpy, scipy and sympy must be installed.
 """
 import argparse
 import importlib.metadata
+import importlib.util
 import itertools
 import math
 import pathlib
 import platform
-from fractions import Fraction
+
 
 
 def forest(n: int, edges: tuple) -> tuple:
@@ -24,42 +25,10 @@ def forest(n: int, edges: tuple) -> tuple:
             tree.append((u, v))
             labels = [a if x == b else x for x in labels]
     return tree, cotree
-def tutte(n: int, edges: tuple) -> dict:
-    """Compute route O by multigraph deletion-contraction."""
-    if not edges:
-        return {(0, 0): 1}
-    (u, v), rest = edges[0], edges[1:]
-    if u == v:
-        return {(i, j + 1): c for (i, j), c in tutte(n, rest).items()}
-    contracted = tuple((u if a == v else a, u if b == v else b) for a, b in rest)
-    if len(forest(n, rest)[0]) < len(forest(n, edges)[0]):
-        return {(i + 1, j): c for (i, j), c in tutte(n, contracted).items()}
-    out = tutte(n, rest)
-    for key, value in tutte(n, contracted).items():
-        out[key] = out.get(key, 0) + value
-    return out
 def expand(out: list, offset: int, power: int, scale: int) -> None:
     """Accumulate scale times x^offset (1-x)^power in ascending coefficients."""
     for k in range(power + 1):
         out[offset + k] += scale * math.comb(power, k) * (-1) ** k
-def trim(coeffs: list) -> list:
-    """Remove trailing zeros, keeping the constant coefficient."""
-    while len(coeffs) > 1 and coeffs[-1] == 0:
-        coeffs.pop()
-    return coeffs
-def transforms(n: int, edges: tuple) -> tuple:
-    """Expand the Tutte substitutions for route O."""
-    rank = len(forest(n, edges)[0])
-    nullity = len(edges) - rank
-    flow, reliability = [0] * (len(edges) + 1), [0] * (len(edges) + 1)
-    for (i, j), value in tutte(n, edges).items():
-        if i == 0:
-            expand(flow, 0, j, (-1) ** nullity * value)
-        if rank == n - 1:
-            expand(reliability, rank, nullity - j, value)
-    if n <= 1:
-        reliability[0] = 1
-    return trim(flow), trim(reliability)
 def flow_count(n: int, edges: tuple, modulus: int) -> int:
     """Count nonzero modular flows by cotree values and leaf elimination."""
     tree, cotree = forest(n, edges)
@@ -84,31 +53,13 @@ def flow_count(n: int, edges: tuple, modulus: int) -> int:
         else:
             count += 1
     return count
-def interpolate(values: list) -> list:
-    """Interpolate values at 1 through degree+1 using exact Lagrange arithmetic."""
-    result = [Fraction(0)] * len(values)
-    for x, value in enumerate(values, 1):
-        basis = [Fraction(value)]
-        for y in range(1, len(values) + 1):
-            if y != x:
-                product = [Fraction(0)] * (len(basis) + 1)
-                for k, coeff in enumerate(basis):
-                    product[k] -= coeff * y / (x - y)
-                    product[k + 1] += coeff / (x - y)
-                basis = product
-        result = [a + b for a, b in zip(result, basis, strict=True)]
-    assert all(c.denominator == 1 for c in result)
-    return trim([int(c) for c in result])
-def subsets(n: int, edges: tuple) -> list:
-    """Count connected spanning edge subsets for route S reliability."""
-    out = [0] * (len(edges) + 1)
-    for mask in range(1 << len(edges)):
-        chosen = tuple(e for k, e in enumerate(edges) if mask >> k & 1)
-        if n <= 1 or len(forest(n, chosen)[0]) == n - 1:
-            expand(out, len(chosen), len(edges) - len(chosen), 1)
-    return trim(out)
 def main() -> None:
     """Check both routes and write exact TSV rows with provenance metadata."""
+    source = pathlib.Path(__file__).with_name("formulas.py")
+    spec = importlib.util.spec_from_file_location("formulas", source)
+    assert spec is not None and spec.loader is not None
+    oracle = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(oracle)
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
     args = parser.parse_args()
@@ -141,10 +92,26 @@ def main() -> None:
         if len(edges) > 24:
             pairs = [("-", "-")] * 2
         else:
-            expected = transforms(n, edges)
-            degree = len(edges) - len(forest(n, edges)[0])
-            independent = (interpolate([flow_count(n, edges, k) for k in range(1, degree + 2)]),
-                           subsets(n, edges))
+            rank = oracle.rank(n, edges)
+            degree = len(edges) - rank
+            flow, reliability, connected = ([0] * (len(edges) + 1) for _ in range(3))
+            for (i, j), value in oracle.tutte_o(n, edges).items():
+                if i == 0:
+                    expand(flow, 0, j, (-1) ** degree * value)
+                if rank == n - 1:
+                    expand(reliability, rank, degree - j, value)
+            if n <= 1:
+                reliability[0] = 1
+            for mask in range(1 << len(edges)):
+                chosen = [e for k, e in enumerate(edges) if mask >> k & 1]
+                if n <= 1 or oracle.rank(n, chosen) == n - 1:
+                    expand(connected, len(chosen), len(edges) - len(chosen), 1)
+            for coeffs in (flow, reliability, connected):
+                while len(coeffs) > 1 and coeffs[-1] == 0:
+                    coeffs.pop()
+            expected = (flow, reliability)
+            independent = (oracle.interpolate([(k, flow_count(n, edges, k))
+                                               for k in range(1, degree + 2)]), connected)
             assert expected == independent, (case, expected, independent)
             pairs = [( ",".join(map(str, o)), ",".join(map(str, s)))
                      for o, s in zip(expected, independent, strict=True)]
