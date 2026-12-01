@@ -421,6 +421,27 @@ impl Graph {
 
     /// The graph with the vertex `v` removed; the vertices above `v` move down by one (the
     /// same graph when `v >= n`).
+    ///
+    /// # Usage
+    ///
+    /// Use this to delete a vertex and all its incident edges from a copy of the graph.
+    /// `v` is a zero-based vertex label in `0..self.order()`; an out-of-range label is a no-op.
+    /// Labels above `v` change, so do not reuse them unchanged in the result.
+    /// Use [`Self::without_edge`] to remove only an edge and preserve all labels.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_graph_invariants::Graph;
+    /// let g = Graph::path(4).unwrap().without_vertex(1);
+    /// assert_eq!((g.order(), g.size()), (3, 1));
+    /// assert!(g.has_edge(1, 2)); // Former vertices 2 and 3.
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// - [`Self::without_edge`] removes an edge without removing vertices.
+    /// - [`Self::contract`] merges two vertices before removing one.
     #[must_use]
     pub fn without_vertex(&self, v: usize) -> Self {
         if v >= self.n {
@@ -446,12 +467,25 @@ impl Graph {
     /// [`without_vertex`](Self::without_vertex) (the same graph when `u == v` or a vertex is
     /// out of range).
     ///
-    /// # Example
+    /// # Usage
+    ///
+    /// Use this to merge two vertices in a copy, combining their neighbours.
+    /// `u` and `v` are zero-based labels in `0..self.order()`; they need not be adjacent.
+    /// Equal labels or an out-of-range label leave the graph unchanged.
+    /// Labels above `max(u, v)` move down by one; loops and duplicate edges do not survive.
+    /// Use [`Self::without_vertex`] when no merging is needed.
+    ///
+    /// # Examples
     ///
     /// ```
     /// use ricemath_graph_invariants::Graph;
     /// assert_eq!(Graph::cycle(4).unwrap().contract(0, 1), Graph::complete(3).unwrap());
     /// ```
+    ///
+    /// # See also
+    ///
+    /// - [`Self::without_vertex`] deletes a vertex without merging neighbours.
+    /// - [`Self::without_edge`] deletes only the edge between two vertices.
     #[must_use]
     pub fn contract(&self, u: usize, v: usize) -> Self {
         let (a, b) = (u.min(v), u.max(v));
@@ -483,18 +517,59 @@ impl Graph {
 
     /// The path `0 - 1 - ... - (n-1)`.
     ///
+    /// # Usage
+    ///
+    /// Use this for a chain with `n` vertices, where `n` is a count in `0..=MAX_VERTICES`.
+    /// Zero gives the empty graph; one gives an isolated vertex.
+    /// `n` counts vertices, not edges: a nonempty path has `n - 1` edges.
+    /// Use [`Self::cycle`] when the last vertex should connect back to the first.
+    ///
     /// # Errors
     ///
     /// [`Error::InvalidInput`] `n` when `n > MAX_VERTICES`.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_graph_invariants::Graph;
+    /// let g = Graph::path(4).unwrap();
+    /// assert_eq!((g.order(), g.size()), (4, 3));
+    /// assert!(g.has_edge(1, 2) && !g.has_edge(0, 3));
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// - [`Self::cycle`] closes the chain into a cycle.
+    /// - [`Self::grid`] builds a rectangular lattice.
     pub fn path(n: usize) -> Result<Self, Error> {
         Self::build(n, |u, v| v == u + 1)
     }
 
     /// The cycle `0 - 1 - ... - (n-1) - 0`.
     ///
+    /// # Usage
+    ///
+    /// Use this for a ring with `n` vertices and `n` edges; `n` is in `3..=MAX_VERTICES`.
+    /// A simple graph cannot represent a cycle with fewer than three vertices.
+    /// Use [`Self::path`] for an open chain or for counts below three.
+    ///
     /// # Errors
     ///
     /// [`Error::InvalidInput`] `n` when `n < 3` or `n > MAX_VERTICES`.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_graph_invariants::Graph;
+    /// let g = Graph::cycle(5).unwrap();
+    /// assert_eq!((g.size(), g.degree(0)), (5, 2));
+    /// assert!(g.has_edge(0, 4));
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// - [`Self::path`] leaves the chain open.
+    /// - [`Self::wheel`] adds a hub to a rim cycle.
     pub fn cycle(n: usize) -> Result<Self, Error> {
         if n < 3 {
             return Err(invalid("n", "a cycle needs at least 3 vertices"));
@@ -504,18 +579,60 @@ impl Graph {
 
     /// The complete graph `K_n`.
     ///
+    /// # Usage
+    ///
+    /// Use this when every pair of distinct vertices must be adjacent.
+    /// `n` is a vertex count in `0..=MAX_VERTICES`; zero gives the empty graph.
+    /// No vertex has a loop, even though all distinct pairs are connected.
+    /// Use [`Self::complete_bipartite`] when edges must join two separate parts only.
+    ///
     /// # Errors
     ///
     /// [`Error::InvalidInput`] `n` when `n > MAX_VERTICES`.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_graph_invariants::Graph;
+    /// let g = Graph::complete(4).unwrap();
+    /// assert_eq!((g.size(), g.degree(0)), (6, 3));
+    /// assert!(!g.has_edge(0, 0));
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// - [`Self::complete_bipartite`] connects only vertices in different parts.
+    /// - [`Self::empty`] creates the same vertex set with no edges.
     pub fn complete(n: usize) -> Result<Self, Error> {
         Self::build(n, |_, _| true)
     }
 
     /// The complete bipartite graph `K_{a,b}`: parts `0..a` and `a..a+b`.
     ///
+    /// # Usage
+    ///
+    /// Use this to connect every vertex of one part to every vertex of the other.
+    /// `a` and `b` count vertices in each part; their sum must be at most `MAX_VERTICES`.
+    /// Either count may be zero, producing an edgeless graph on the remaining vertices.
+    /// There are no edges within a part; use [`Self::complete`] if those are needed too.
+    ///
     /// # Errors
     ///
-    /// [`Error::InvalidInput`] `a` when `a + b > MAX_VERTICES`.
+    /// [`Error::InvalidInput`] `a` when `a + b > MAX_VERTICES` or the sum overflows `usize`.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_graph_invariants::Graph;
+    /// let g = Graph::complete_bipartite(2, 3).unwrap();
+    /// assert_eq!((g.order(), g.size()), (5, 6));
+    /// assert!(g.has_edge(0, 2) && !g.has_edge(0, 1));
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// - [`Self::complete`] also connects pairs within each part.
+    /// - [`Self::star`] specializes to one centre and a set of leaves.
     pub fn complete_bipartite(a: usize, b: usize) -> Result<Self, Error> {
         let n = a.checked_add(b).filter(|&n| n <= MAX_VERTICES);
         let n = n.ok_or(invalid("a", "a + b must be at most MAX_VERTICES"))?;
@@ -524,9 +641,30 @@ impl Graph {
 
     /// The star `K_{1,n-1}`: centre 0, leaves `1..n`.
     ///
+    /// # Usage
+    ///
+    /// Use this for a centre connected to every leaf, with no edges between leaves.
+    /// `n` is the total vertex count, including the centre, in `1..=MAX_VERTICES`.
+    /// One gives an isolated centre; zero is invalid.
+    /// Use [`Self::complete_bipartite`] when both parts may have several vertices.
+    ///
     /// # Errors
     ///
     /// [`Error::InvalidInput`] `n` when `n == 0` or `n > MAX_VERTICES`.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_graph_invariants::Graph;
+    /// let g = Graph::star(5).unwrap();
+    /// assert_eq!((g.degree(0), g.degree(1), g.size()), (4, 1, 4));
+    /// assert!(!g.has_edge(1, 2));
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// - [`Self::complete_bipartite`] allows arbitrary part sizes.
+    /// - [`Self::wheel`] also connects the leaves in a cycle.
     pub fn star(n: usize) -> Result<Self, Error> {
         if n == 0 {
             return Err(invalid("n", "a star needs at least 1 vertex"));
@@ -536,9 +674,30 @@ impl Graph {
 
     /// The wheel: hub 0 and the cycle `1 - 2 - ... - (n-1) - 1`.
     ///
+    /// # Usage
+    ///
+    /// Use this for a rim cycle with a hub adjacent to every rim vertex.
+    /// `n` is the total vertex count in `4..=MAX_VERTICES`, including the hub.
+    /// The rim has `n - 1` vertices, not `n`; at least three are needed for its cycle.
+    /// Use [`Self::cycle`] for a rim alone or [`Self::star`] without rim edges.
+    ///
     /// # Errors
     ///
     /// [`Error::InvalidInput`] `n` when `n < 4` or `n > MAX_VERTICES`.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_graph_invariants::Graph;
+    /// let g = Graph::wheel(5).unwrap();
+    /// assert_eq!((g.size(), g.degree(0), g.degree(1)), (8, 4, 3));
+    /// assert!(g.has_edge(1, 4));
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// - [`Self::cycle`] omits the hub.
+    /// - [`Self::star`] omits the rim edges.
     pub fn wheel(n: usize) -> Result<Self, Error> {
         if n < 4 {
             return Err(invalid("n", "a wheel needs at least 4 vertices"));
@@ -548,9 +707,30 @@ impl Graph {
 
     /// The hypercube `Q_d`: vertices `0..2^d`, an edge between labels that differ in one bit.
     ///
+    /// # Usage
+    ///
+    /// Use this for the graph of binary labels of length `d`, joined by single-bit flips.
+    /// `d` counts dimensions, not vertices, and is in `0..=5` so `2^d <= MAX_VERTICES`.
+    /// Zero dimensions gives one isolated vertex, not an empty graph.
+    /// Use [`Self::grid`] for a rectangular two-dimensional lattice instead.
+    ///
     /// # Errors
     ///
     /// [`Error::InvalidInput`] `d` when `d > 5`.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_graph_invariants::Graph;
+    /// let g = Graph::hypercube(3).unwrap();
+    /// assert_eq!((g.order(), g.size(), g.degree(0)), (8, 12, 3));
+    /// assert!(g.has_edge(0, 4) && !g.has_edge(0, 3));
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// - [`Self::grid`] uses row and column neighbours rather than bit flips.
+    /// - [`Self::from_edges`] accepts custom labelled connections.
     pub fn hypercube(d: usize) -> Result<Self, Error> {
         if d > 5 {
             return Err(invalid("d", "must be at most 5"));
@@ -561,9 +741,31 @@ impl Graph {
     /// The `r x c` grid: vertex `i c + j` for row `i`, column `j`; edges between neighbours
     /// in a row or a column.
     ///
+    /// # Usage
+    ///
+    /// Use this for a rectangular lattice without diagonal or wraparound edges.
+    /// `r` and `c` count rows and columns; their product must be at most `MAX_VERTICES`.
+    /// Either count may be zero, giving the empty graph. Labels use `i * c + j`, with
+    /// `i` in `0..r` and `j` in `0..c`; consecutive labels across row boundaries are not adjacent.
+    /// Use [`Self::path`] for a single chain or [`Self::hypercube`] for binary-coordinate edges.
+    ///
     /// # Errors
     ///
-    /// [`Error::InvalidInput`] `r` when `r c > MAX_VERTICES`.
+    /// [`Error::InvalidInput`] `r` when `r * c > MAX_VERTICES` or the product overflows `usize`.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_graph_invariants::Graph;
+    /// let g = Graph::grid(2, 3).unwrap();
+    /// assert_eq!((g.order(), g.size()), (6, 7));
+    /// assert!(g.has_edge(0, 3) && !g.has_edge(2, 3));
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// - [`Self::path`] builds a chain without row and column coordinates.
+    /// - [`Self::hypercube`] connects labels differing in one bit.
     pub fn grid(r: usize, c: usize) -> Result<Self, Error> {
         let n = r.checked_mul(c).filter(|&n| n <= MAX_VERTICES);
         let n = n.ok_or(invalid("r", "r * c must be at most MAX_VERTICES"))?;
@@ -572,6 +774,28 @@ impl Graph {
 
     /// The Petersen graph: outer cycle `0..5`, spokes `i - (i + 5)`, inner pentagram
     /// `(5 + i) - (5 + (i + 2) mod 5)`.
+    ///
+    /// # Usage
+    ///
+    /// Use this fixed graph for examples involving a regular graph beyond a simple cycle.
+    /// It takes no input and has 10 vertices, 15 edges, and degree three at every vertex.
+    /// Inner labels `5..10` form a pentagram, not a cycle in increasing label order.
+    /// Use [`Self::cycle`] for a single ring with a chosen vertex count.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_graph_invariants::Graph;
+    /// let g = Graph::petersen();
+    /// assert_eq!((g.order(), g.size()), (10, 15));
+    /// assert!((0..g.order()).all(|v| g.degree(v) == 3));
+    /// assert!(g.has_edge(5, 7) && !g.has_edge(5, 6));
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// - [`Self::cycle`] builds a single cycle of configurable size.
+    /// - [`Self::hypercube`] builds a family of regular graphs with binary labels.
     #[must_use]
     pub fn petersen() -> Self {
         let mut g = Self {
