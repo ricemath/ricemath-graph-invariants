@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: independence
 module: independence
-status: planned
+status: implemented
 row: INDEPENDENCE-AND-CLIQUE-POLYNOMIALS
 functions: [independence_polynomial, clique_polynomial, independence_number, clique_number]
 signatures: |

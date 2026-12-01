@@ -1,7 +1,7 @@
 //! The independence and clique polynomials and numbers of a graph.
 //!
-//! Status: planned. Row `INDEPENDENCE-AND-CLIQUE-POLYNOMIALS` writes this module and its test file `tests/independence.rs`, and sets
-//! `status: implemented` in `spec/independence.yaml`. Nothing else is in this file yet.
+//! Status: implemented. Row `INDEPENDENCE-AND-CLIQUE-POLYNOMIALS` writes this module and its test file `tests/independence.rs`, and sets
+//! `status: implemented` in `spec/independence.yaml`.
 //!
 //! Functions to write (keep the signatures exactly; the spec file holds the formula, the
 //! input rules, the citations and the routes):
