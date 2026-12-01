@@ -1,7 +1,7 @@
 """Generate exact family counts with independent formal-series and census checks."""
 
 import argparse
-import importlib.metadata
+import importlib.util
 import itertools
 import math
 import pathlib
@@ -13,35 +13,32 @@ LIMITS = {"labeled_rooted_tree_count": 27, "labeled_forest_count": 28,
 U128 = (1 << 128) - 1
 
 
-def rooted_counts(top: int) -> list[int]:
-    """Evaluate the divisor-sum recurrence with exact division."""
-    a = [0, 1] + [0] * (top - 1)
-    for n in range(1, top):
-        numerator = sum(sum(d * a[d] for d in range(1, k + 1) if k % d == 0)
-                        * a[n - k + 1] for k in range(1, n + 1))
-        assert numerator % n == 0
-        assert numerator <= U128
-        a[n + 1] = numerator // n
-    return a
+def encoding(adj: list[set[int]], root: int, parent: int) -> str:
+    """Return the balanced-parenthesis canonical form of a rooted tree."""
+    return "(" + "".join(sorted(encoding(adj, v, root)
+                               for v in adj[root] if v != parent)) + ")"
 
 
-def euler_counts(top: int) -> list[int]:
-    """Build rooted trees from multisets of smaller rooted branches."""
-    a = [0, 1]
-    for n in range(2, top + 1):
-        product = [1] + [0] * (n - 1)
-        for k in range(1, n):
-            updated = [0] * n
-            for j in range(n):
-                for copies in range((n - 1 - j) // k + 1):
-                    updated[j + copies * k] += product[j] * math.comb(a[k] + copies - 1, copies)
-            product = updated
-        a.append(product[n - 1])
-    return a
+def main() -> None:
+    """Validate routes and limits, then write the generated TSV."""
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--date", required=True)
+    args = parser.parse_args()
+    spec = importlib.util.spec_from_file_location(
+        "formulas", pathlib.Path(__file__).with_name("formulas.py"))
+    assert spec is not None and spec.loader is not None
+    oracle = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(oracle)
 
+    rooted = oracle.rooted_trees(84)
+    assert rooted == oracle.rooted_trees_euler(84)
+    assert all((n - 1) * value <= U128 for n, value in enumerate(rooted))
+    assert all(sum(sum(d * rooted[d] for d in range(1, k + 1) if k % d == 0)
+                   * rooted[n - k + 1] for k in range(1, n + 1)) == n * rooted[n + 1]
+               for n in range(1, 84))
 
-def forest_counts(top: int) -> tuple[list[int], list[int]]:
-    """Compare component recurrence with exp(T(x)) in exact rational series."""
+    # Compare the component recurrence with exp(T(x)) in exact rational series.
+    top = LIMITS["labeled_forest_count"]
     trees = [0] + [1 if n == 1 else n ** (n - 2) for n in range(1, top + 1)]
     forests = [1]
     series = [Fraction(1)] + [Fraction(0)] * top
@@ -53,69 +50,32 @@ def forest_counts(top: int) -> tuple[list[int], list[int]]:
     for n in range(1, top + 1):
         forests.append(sum(math.comb(n - 1, k - 1) * trees[k] * forests[n - k]
                            for k in range(1, n + 1)))
-    return forests, [int(v * math.factorial(n)) for n, v in enumerate(series)]
-
-
-def census(n: int) -> tuple[int, int, int]:
-    """Enumerate all edge subsets and canonical rooted encodings of trees."""
-    edges = list(itertools.combinations(range(n), 2))
-    forests, rooted = 0, 0
-    shapes: set[str] = set()
-    for mask in range(1 << len(edges)):
-        parent = list(range(n))
-        adjacency: list[list[int]] = [[] for _ in range(n)]
-        count = 0
-        for i, (u, v) in enumerate(edges):
-            if mask & (1 << i):
-                a, b = u, v
-                while parent[a] != a:
-                    a = parent[a]
-                while parent[b] != b:
-                    b = parent[b]
-                if a == b:
-                    break
-                parent[a] = b
-                adjacency[u].append(v)
-                adjacency[v].append(u)
-                count += 1
-        else:
-            forests += 1
-            if n and count == n - 1:
-                rooted += n
-                shapes.update(encoding(adjacency, root, -1) for root in range(n))
-    return rooted, forests, len(shapes)
-
-
-def encoding(adjacency: list[list[int]], root: int, parent: int) -> str:
-    """Return the balanced-parenthesis canonical form of a rooted tree."""
-    return "(" + "".join(sorted(encoding(adjacency, v, root)
-                               for v in adjacency[root] if v != parent)) + ")"
-
-
-def version(package: str) -> str:
-    """Report the installed distribution version without importing package code."""
-    try:
-        return importlib.metadata.version(package)
-    except importlib.metadata.PackageNotFoundError:
-        return "unavailable (not used; exact standard-library arithmetic)"
-
-
-def main() -> None:
-    """Validate routes and limits, then write the generated TSV."""
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--date", required=True)
-    args = parser.parse_args()
-    rooted = rooted_counts(84)
-    assert rooted == euler_counts(84)
-    forests, series = forest_counts(28)
-    assert forests == series
+    assert all(v * math.factorial(n) == forests[n] for n, v in enumerate(series))
     labeled = [0] + [n ** (n - 1) for n in range(1, 28)]
-    assert labeled == [0] + [n * (1 if n == 1 else n ** (n - 2)) for n in range(1, 28)]
+    assert labeled == [0] + [n * trees[n] for n in range(1, 28)]
     values = dict(zip(LIMITS, [labeled, forests, rooted], strict=True))
-    brute = [census(n) for n in range(7)]
+
+    # Census every edge subset; a forest has n minus its component count edges.
+    brute = []
+    for n in range(7):
+        edges = list(itertools.combinations(range(n), 2))
+        forest_total, rooted_total = 0, 0
+        shapes: set[str] = set()
+        for mask in range(oracle.labeled_graphs(n)):
+            selected = [edge for i, edge in enumerate(edges) if mask & (1 << i)]
+            graph = (n, selected)
+            if len(selected) != n - len(oracle.components(graph)):
+                continue
+            forest_total += 1
+            if n and len(selected) == n - 1:
+                rooted_total += n
+                adj = oracle.adjacency(graph)
+                shapes.update(encoding(adj, root, -1) for root in range(n))
+        brute.append((rooted_total, forest_total, len(shapes)))
+
     lines = [f"# generator: tools/oracle/gen_families_more.py version 1.0; date {args.date}",
-             (f"# Python {platform.python_version()}; mpmath {version('mpmath')}; "
-              f"numpy {version('numpy')}"),
+             (f"# Python {platform.python_version()}; mpmath {oracle.mp.__version__}; "
+              f"numpy {oracle.np.__version__}"),
              "# rule: exact equality; Python integers and fractions; no rounded values",
              "# routes: O recurrences; S EGF and Euler product; X edge-subset census n <= 6",
              "# function\tcase\tgraph\tints\terror\to\tx"]
