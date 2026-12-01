@@ -275,15 +275,11 @@ fn rooted_counts(n: usize) -> Result<[u128; 85], Error> {
     Ok(r)
 }
 
-/// The number of unlabeled (free) trees on `n` vertices (Otter's formula from the rooted
-/// tree recursion); `n = 0` gives 1.
-///
+/// The number of unlabeled free trees on `n` vertices, from rooted counts (Otter's formula).
+/// `n = 0` gives 1.
 /// # Errors
-///
 /// [`Error::InvalidInput`] with the name `"n"` when `n` is above 84.
-///
 /// # Example
-///
 /// ```
 /// assert_eq!(ricemath_graph_invariants::families::unlabeled_tree_count(7), Ok(11));
 /// ```
