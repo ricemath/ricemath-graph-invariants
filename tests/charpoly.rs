@@ -71,7 +71,9 @@ fn complete_4_closed_forms() {
         adjacency.as_slice()
     );
     assert_eq!(
-        laplacian_characteristic_polynomial(&g).unwrap().coefficients(),
+        laplacian_characteristic_polynomial(&g)
+            .unwrap()
+            .coefficients(),
         laplacian.as_slice()
     );
 }
@@ -80,12 +82,11 @@ fn complete_4_closed_forms() {
 #[test]
 fn empty_graph_is_one() {
     let g = Graph::empty(0).unwrap();
+    assert_eq!(characteristic_polynomial(&g).unwrap().coefficients(), &[1]);
     assert_eq!(
-        characteristic_polynomial(&g).unwrap().coefficients(),
-        &[1]
-    );
-    assert_eq!(
-        laplacian_characteristic_polynomial(&g).unwrap().coefficients(),
+        laplacian_characteristic_polynomial(&g)
+            .unwrap()
+            .coefficients(),
         &[1]
     );
 }
