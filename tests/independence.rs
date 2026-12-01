@@ -3,10 +3,10 @@
 #[cfg(test)]
 mod common;
 
+use ricemath_graph_invariants::Graph;
 use ricemath_graph_invariants::independence::{
     clique_number, clique_polynomial, independence_number, independence_polynomial,
 };
-use ricemath_graph_invariants::Graph;
 
 #[test]
 fn replay_independence_polynomial() {
@@ -34,9 +34,7 @@ fn replay_independence_number() {
 
 #[test]
 fn replay_clique_number() {
-    let r = common::replay_exact("clique_number", |g, _| {
-        Ok(common::one(clique_number(g)))
-    });
+    let r = common::replay_exact("clique_number", |g, _| Ok(common::one(clique_number(g))));
     assert_eq!((r.rows, r.error_rows), (41, 0));
 }
 
@@ -105,7 +103,7 @@ fn route_p_complete_and_empty() {
         assert_eq!(common::poly(&clique_polynomial(&empty)), linear);
         assert_eq!(common::poly(&independence_polynomial(&empty)), binomial);
         assert_eq!(common::poly(&clique_polynomial(&complete)), binomial);
-        let alpha = if n == 0 { 0 } else { 1 };
+        let alpha = usize::from(n != 0);
         assert_eq!(independence_number(&complete), alpha);
         assert_eq!(clique_number(&empty), alpha);
         assert_eq!(independence_number(&empty), n);
