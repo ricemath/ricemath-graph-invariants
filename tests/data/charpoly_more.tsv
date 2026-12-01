@@ -1,5 +1,5 @@
 # gen_charpoly_more.py version 1; exact equality; integer/Fraction precision
-# date 2026-12-01; Python 3.12.3; mpmath not-installed (not used); numpy 1.26.4
+# date 2026-12-01; Python 3.14.4; mpmath 1.4.1; numpy 2.5.5
 # O: checked-range Python LeVerrier; S: Fraction determinant interpolation
 # X: numpy.poly(eigvalsh), rounded, n <= 12; coefficients ascending
 # function	case	graph	ints	error	o	x
