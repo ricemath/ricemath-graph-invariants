@@ -7,12 +7,9 @@
 //! back as [`IntPoly`] (`i128` coefficients) and [`TuttePoly`] (`u64` coefficients); spectra
 //! go into a caller slice.
 //!
-//! This crate is at its start: `PLAN.md` in the repository lists the rows that build it.
-//! Today the modules [`spectrum`] (the adjacency, Laplacian, signless Laplacian and
-//! normalized Laplacian spectra) and [`trees`] (the spanning tree count) are written. Each
-//! other function module holds the description of the functions that a row writes;
-//! functions are called by their module path, for example
-//! `ricemath_graph_invariants::trees::spanning_tree_count`.
+//! All 27 invariant functions are available at the crate root and through their modules.
+//! Exact results and spectra are validated against independent fixture routes; the generated
+//! validation report in `docs/validation-report.json` records coverage and spectrum errors.
 //!
 //! The crate is `no_std` without the default feature `std`. It allocates nothing. The square
 //! root goes through `libm`, so the spectra are the same bits on every platform; the exact
@@ -64,13 +61,23 @@ pub use float::Float;
 pub use graph::{Edges, Graph, MAX_VERTICES};
 pub use poly::{IntPoly, MAX_TUTTE_EDGES, TuttePoly};
 
-// Root-level re-exports of the functions. A function row adds nothing here: the report row of
-// release 0.1 adds the re-exports of the functions that the other rows wrote.
+pub use charpoly::{characteristic_polynomial, laplacian_characteristic_polynomial};
+pub use chromatic::{chromatic_number, chromatic_polynomial};
+pub use families::{
+    connected_labeled_graph_count, labeled_graph_count, labeled_tree_count, unlabeled_graph_count,
+    unlabeled_tree_count,
+};
+pub use independence::{
+    clique_number, clique_polynomial, independence_number, independence_polynomial,
+};
+pub use matching::{matching_polynomial, perfect_matching_count};
+pub use metric::{component_count, diameter, girth, radius, triangle_count, wiener_index};
 pub use spectrum::{
     adjacency_spectrum, laplacian_spectrum, normalized_laplacian_spectrum,
     signless_laplacian_spectrum,
 };
 pub use trees::spanning_tree_count;
+pub use tutte::tutte_polynomial;
 
 /// The crate version, from `Cargo.toml`.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
