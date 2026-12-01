@@ -1,16 +1,33 @@
-//! The numbers of graphs and trees on `n` vertices, labeled and unlabeled.
-//!
-//! Status: implemented. Row `GRAPH-FAMILY-COUNTS` wrote this module and its test file `tests/families.rs`.
-//!
-//! Functions to write (keep the signatures exactly; the spec file holds the formula, the
-//! input rules, the citations and the routes):
-//!
-//! ```text
-//! pub fn labeled_graph_count(n: usize) -> Result<u128, Error>
-//! pub fn connected_labeled_graph_count(n: usize) -> Result<u128, Error>
-//! pub fn labeled_tree_count(n: usize) -> Result<u128, Error>
-//! pub fn unlabeled_graph_count(n: usize) -> Result<u128, Error>
-//! pub fn unlabeled_tree_count(n: usize) -> Result<u128, Error>
+//// The number of unlabeled (free) trees on `n` vertices (Otter's formula from the rooted
+/// tree recursion); `n = 0` gives 1.
+///
+/// # Usage
+///
+/// Use this to count tree shapes up to isomorphism, without a distinguished root.
+/// Use [`labeled_tree_count`] when vertex labels distinguish trees.
+/// `n` is a vertex count in `0..=84`, not an edge count; the result is exact.
+/// The empty tree (`n = 0`) contributes `1` by convention. These are free trees,
+/// not the rooted trees used internally by the recurrence.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] with the name `"n"` when `n` is above 84.
+/// The result and all intermediate arithmetic fit `u128` within the valid range.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_graph_invariants::unlabeled_tree_count;
+///
+/// let count = unlabeled_tree_count(7).unwrap();
+/// assert_eq!(count, 11);
+/// ```
+///
+/// # See also
+///
+/// - [`labeled_tree_count`]: distinguishes vertex labels.
+/// - [`unlabeled_graph_count`]: includes graphs with cycles or multiple components.
+pub fn unlabeled_tree_count(n: usize) -> Result<u128, Error>
 //! ```
 //!
 //! Inputs and output: `n` vertices, `n = 0` gives 1 in every function (as in the OEIS

@@ -1,14 +1,29 @@
-//! The chromatic polynomial and the chromatic number of a graph.
-//!
-//! Status: implemented. Row `CHROMATIC-POLYNOMIAL` writes this module and its test file `tests/chromatic.rs`, and sets
-//! `status: implemented` in `spec/chromatic.yaml`.
-//!
-//! Functions to write (keep the signatures exactly; the spec file holds the formula, the
-//! input rules, the citations and the routes):
-//!
-//! ```text
-//! pub fn chromatic_polynomial(g: &Graph) -> IntPoly
-//! pub fn chromatic_number(g: &Graph) -> usize
+//// The chromatic number of `g`: the smallest `k >= 0` with `P(G, k) > 0`.
+///
+/// # Usage
+///
+/// Use this for the minimum number of colours in a proper vertex colouring;
+/// use [`chromatic_polynomial`] to count colourings for a chosen number of colours.
+/// `g` is any simple undirected [`Graph`] with 0 to [`MAX_VERTICES`] (32) vertices.
+/// The graph with no vertex gives `0`; every other graph gives 1 to `g.order()`,
+/// even if it has no edges. This computes the chromatic polynomial internally,
+/// so cost grows exponentially with the edge count; the spec fixtures have
+/// at most 10 vertices and 20 edges.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_graph_invariants::{Graph, chromatic_number};
+///
+/// let g = Graph::cycle(5).unwrap();
+/// assert_eq!(chromatic_number(&g), 3);
+/// ```
+///
+/// # See also
+///
+/// - [`chromatic_polynomial`]: counts proper colourings as a polynomial.
+/// - [`clique_number`](crate::clique_number): a lower bound from the largest clique.
+pub fn chromatic_number(g: &Graph) -> usize
 //! ```
 //!
 //! Output: `P(G, k)` as an `IntPoly` (coefficients from `k^0` up; monic of degree `n`; the graph
