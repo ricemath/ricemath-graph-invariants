@@ -3,3 +3,4 @@ Read the plan and repository rules before changing the authorized release files.
 Verify packaged fixtures and documentation, then run the declared gate.
 Keep publication, tags, and remote operations for the owner.
 Read the rules, report, specs and gate; tightened the VERSION test before metadata changes. README will distinguish normalized spectrum errors from row-specific bounds.
+VERSION test failed as intended at 0.0.0. Updated release metadata, all 27 README rows from the report, module changelog and PLAN completion statuses; drafted owner-only publication instructions.
