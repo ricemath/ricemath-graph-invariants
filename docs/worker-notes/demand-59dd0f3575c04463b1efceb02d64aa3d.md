@@ -4,6 +4,7 @@
 - Plan: implement independence and clique polynomials by the bitset recursion I(S) = I(S-v) + x I(S-v-N(v)) in src/independence.rs, numbers as IntPoly::degree, clique via the complement. Tests in tests/independence.rs replay the 41 fixture rows each and the route P closed forms. Set spec status to implemented. No other files (fixtures, common, tools stay).
 - Why this method: the module doc and spec/independence.yaml fix the signatures and the recursion; coefficients fit in i128 for n <= 32, and there are no error rows.
 - cargo test --test independence: 10 passed in 0.09s (replay 41/0 each, route P including n=32 closed forms). Next: clippy, no-default-features, gate.
+- Clippy -D warnings is clean after replacing a bool-to-int if. cargo fmt --check is clean. Running tools/gate.sh next.
 - 2026-12-01T09:03:00Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: docs/worker-notes/demand-59dd0f3575c04463b1efceb02d64aa3d.md.
 - 2026-12-01T09:04:00Z launcher: no commit for 60 s; 210 s elapsed. Files changed so far: docs/worker-notes/demand-59dd0f3575c04463b1efceb02d64aa3d.md.
 - 2026-12-01T09:05:00Z launcher: no commit for 60 s; 270 s elapsed. Files changed so far: docs/worker-notes/demand-59dd0f3575c04463b1efceb02d64aa3d.md.
