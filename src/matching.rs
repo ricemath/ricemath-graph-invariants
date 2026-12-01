@@ -35,13 +35,28 @@ use crate::poly::IntPoly;
 /// The graph with no vertices gives 1. Uses exponential-time vertex recursion
 /// with stack storage only; all coefficients fit `i128` for at most 32 vertices.
 ///
-/// # Example
+/// # Usage
+///
+/// Use this to encode matching counts by edge count; use [`perfect_matching_count`]
+/// if only matchings covering every vertex matter. `g` may be any simple
+/// undirected graph on 0 to 32 vertices, including empty and disconnected graphs.
+/// Coefficients are exact `i128` values, stored from `x^0` upward. A `k`-edge
+/// matching contributes at degree `n - 2k` with sign `(-1)^k`, not at degree `k`.
+/// The recursion has exponential cost.
+///
+/// # Examples
 ///
 /// ```
-/// use ricemath_graph_invariants::{Graph, matching::matching_polynomial};
+/// use ricemath_graph_invariants::{Graph, matching_polynomial};
 /// let g = Graph::path(3).unwrap();
 /// assert_eq!(matching_polynomial(&g).coefficients(), &[0, -2, 0, 1]);
 /// ```
+///
+/// # See also
+///
+/// [`perfect_matching_count`] counts matchings that cover every vertex.
+/// [`characteristic_polynomial`](crate::characteristic_polynomial) agrees for forests,
+/// but need not agree for graphs with cycles.
 #[must_use]
 pub fn matching_polynomial(g: &Graph) -> IntPoly {
     polynomial_on(g, g.vertex_set())
@@ -78,12 +93,24 @@ fn polynomial_on(g: &Graph, set: u32) -> IntPoly {
 /// Uses exponential-time vertex recursion with stack storage only. The count
 /// fits `u128` for at most 32 vertices.
 ///
-/// # Example
+/// # Usage
+///
+/// Use this for the exact `u128` count of matchings covering every vertex once;
+/// use [`matching_polynomial`] for matchings of all sizes. `g` may be any simple
+/// undirected graph on 0 to 32 vertices, including disconnected graphs. An odd
+/// vertex count gives `0`, while no vertices gives `1` for the empty matching.
+/// This counts matchings, not matched edges; recursion has exponential cost.
+///
+/// # Examples
 ///
 /// ```
-/// use ricemath_graph_invariants::{Graph, matching::perfect_matching_count};
+/// use ricemath_graph_invariants::{Graph, perfect_matching_count};
 /// assert_eq!(perfect_matching_count(&Graph::complete(4).unwrap()), 3);
 /// ```
+///
+/// # See also
+///
+/// [`matching_polynomial`] encodes counts of matchings of all sizes.
 #[must_use]
 pub fn perfect_matching_count(g: &Graph) -> u128 {
     if g.order() % 2 != 0 {
