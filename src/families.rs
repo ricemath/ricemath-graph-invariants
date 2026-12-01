@@ -42,7 +42,10 @@ use crate::error::{Error, invalid, overflow};
 /// Checks that `n` is at most `max`.
 fn check_n(n: usize, max: usize) -> Result<(), Error> {
     if n > max {
-        Err(invalid("n", "n is above the largest value of this function"))
+        Err(invalid(
+            "n",
+            "n is above the largest value of this function",
+        ))
     } else {
         Ok(())
     }
@@ -126,7 +129,9 @@ pub fn connected_labeled_graph_count(n: usize) -> Result<u128, Error> {
                 .ok_or_else(overflow)?;
             sum = sum.checked_add(term).ok_or_else(overflow)?;
         }
-        let v = labeled_graph_count(m)?.checked_sub(sum).ok_or_else(overflow)?;
+        let v = labeled_graph_count(m)?
+            .checked_sub(sum)
+            .ok_or_else(overflow)?;
         put(&mut c, m, v)?;
     }
     at(&c, n)
@@ -281,7 +286,9 @@ pub fn unlabeled_tree_count(n: usize) -> Result<u128, Error> {
     }
     let mut pairs: u128 = 0;
     for i in 1..n {
-        let term = at(&r, i)?.checked_mul(at(&r, n - i)?).ok_or_else(overflow)?;
+        let term = at(&r, i)?
+            .checked_mul(at(&r, n - i)?)
+            .ok_or_else(overflow)?;
         pairs = pairs.checked_add(term).ok_or_else(overflow)?;
     }
     if n % 2 == 0 {

@@ -4,8 +4,8 @@ mod common;
 
 use ricemath_graph_invariants::Error;
 use ricemath_graph_invariants::families::{
-    connected_labeled_graph_count, labeled_graph_count, labeled_tree_count,
-    unlabeled_graph_count, unlabeled_tree_count,
+    connected_labeled_graph_count, labeled_graph_count, labeled_tree_count, unlabeled_graph_count,
+    unlabeled_tree_count,
 };
 
 type Count = fn(usize) -> Result<u128, Error>;
@@ -73,9 +73,8 @@ fn connected_sum_identity() {
             for i in 0..(k - 1) {
                 b = b * u128::try_from(n - 1 - i).unwrap() / u128::try_from(i + 1).unwrap();
             }
-            sum += b
-                * connected_labeled_graph_count(k).unwrap()
-                * labeled_graph_count(n - k).unwrap();
+            sum +=
+                b * connected_labeled_graph_count(k).unwrap() * labeled_graph_count(n - k).unwrap();
         }
         assert_eq!(sum, labeled_graph_count(n).unwrap(), "n = {n}");
     }
