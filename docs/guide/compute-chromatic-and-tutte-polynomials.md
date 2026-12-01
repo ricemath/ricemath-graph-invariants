@@ -6,7 +6,9 @@ For the Tutte polynomial T(x, y), call `tutte_polynomial`. Both polynomials use 
 ## Complete example
 
 ```rust
-use ricemath_graph_invariants::{Graph, chromatic_number, chromatic_polynomial, tutte_polynomial};
+use ricemath_graph_invariants::{
+    Graph, chromatic_number, chromatic_polynomial, tutte_polynomial,
+};
 use std::io::Write;
 // Input: a cycle on 4 vertices.
 let graph = Graph::from_edges(4, &[[0, 1], [1, 2], [2, 3], [3, 0]])?;
@@ -15,7 +17,10 @@ writeln!(std::io::stdout(), "P(k): {:?}", chromatic.coefficients())?;
 assert_eq!(chromatic.coefficients(), &[0, -3, 6, -4, 1]);
 let colourings = chromatic.evaluate(3)?; // 3 colours
 let minimum = chromatic_number(&graph);
-writeln!(std::io::stdout(), "colourings: {colourings}, minimum: {minimum}")?;
+writeln!(
+    std::io::stdout(),
+    "colourings: {colourings}, minimum: {minimum}"
+)?;
 assert_eq!((colourings, minimum), (18, 2));
 let tutte = tutte_polynomial(&graph)?; // x^3 + x^2 + x + y
 let trees = tutte.evaluate(1, 1)?;

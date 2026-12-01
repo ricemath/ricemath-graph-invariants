@@ -22,7 +22,11 @@ assert_eq!(matching.coefficients(), &[2, 0, -4, 0, 1]);
 assert_eq!(perfect, 2);
 let independent = independence_polynomial(&graph); // 1 + 4x + 2x^2
 let cliques = clique_polynomial(&graph); // 1 + 4x + 4x^2
-writeln!(std::io::stdout(), "independent: {:?}", independent.coefficients())?;
+writeln!(
+    std::io::stdout(),
+    "independent: {:?}",
+    independent.coefficients()
+)?;
 writeln!(std::io::stdout(), "cliques: {:?}", cliques.coefficients())?;
 assert_eq!(independent.coefficients(), &[1, 4, 2]);
 assert_eq!(cliques.coefficients(), &[1, 4, 4]);

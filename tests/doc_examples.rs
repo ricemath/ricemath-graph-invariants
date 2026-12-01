@@ -122,7 +122,9 @@ fn compute_characteristic_polynomials_block_1() -> Result<(), Box<dyn core::erro
 
 #[test]
 fn compute_chromatic_and_tutte_polynomials_block_1() -> Result<(), Box<dyn core::error::Error>> {
-    use ricemath_graph_invariants::{Graph, chromatic_number, chromatic_polynomial, tutte_polynomial};
+    use ricemath_graph_invariants::{
+        Graph, chromatic_number, chromatic_polynomial, tutte_polynomial,
+    };
     use std::io::Write;
     // Input: a cycle on 4 vertices.
     let graph = Graph::from_edges(4, &[[0, 1], [1, 2], [2, 3], [3, 0]])?;
@@ -131,7 +133,10 @@ fn compute_chromatic_and_tutte_polynomials_block_1() -> Result<(), Box<dyn core:
     assert_eq!(chromatic.coefficients(), &[0, -3, 6, -4, 1]);
     let colourings = chromatic.evaluate(3)?; // 3 colours
     let minimum = chromatic_number(&graph);
-    writeln!(std::io::stdout(), "colourings: {colourings}, minimum: {minimum}")?;
+    writeln!(
+        std::io::stdout(),
+        "colourings: {colourings}, minimum: {minimum}"
+    )?;
     assert_eq!((colourings, minimum), (18, 2));
     let tutte = tutte_polynomial(&graph)?; // x^3 + x^2 + x + y
     let trees = tutte.evaluate(1, 1)?;
@@ -142,7 +147,8 @@ fn compute_chromatic_and_tutte_polynomials_block_1() -> Result<(), Box<dyn core:
 }
 
 #[test]
-fn count_matchings_independent_sets_and_cliques_block_1() -> Result<(), Box<dyn core::error::Error>> {
+fn count_matchings_independent_sets_and_cliques_block_1() -> Result<(), Box<dyn core::error::Error>>
+{
     use ricemath_graph_invariants::{
         Graph, clique_number, clique_polynomial, independence_number, independence_polynomial,
         matching_polynomial, perfect_matching_count,
@@ -158,7 +164,11 @@ fn count_matchings_independent_sets_and_cliques_block_1() -> Result<(), Box<dyn 
     assert_eq!(perfect, 2);
     let independent = independence_polynomial(&graph); // 1 + 4x + 2x^2
     let cliques = clique_polynomial(&graph); // 1 + 4x + 4x^2
-    writeln!(std::io::stdout(), "independent: {:?}", independent.coefficients())?;
+    writeln!(
+        std::io::stdout(),
+        "independent: {:?}",
+        independent.coefficients()
+    )?;
     writeln!(std::io::stdout(), "cliques: {:?}", cliques.coefficients())?;
     assert_eq!(independent.coefficients(), &[1, 4, 2]);
     assert_eq!(cliques.coefficients(), &[1, 4, 4]);
