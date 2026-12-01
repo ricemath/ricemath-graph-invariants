@@ -315,6 +315,11 @@ fn expand(out: &mut IntPoly, offset: usize, power: usize, scale: i128) -> Result
 /// Uses Tutte deletion-contraction (exponential in the edge count), followed by
 /// quadratic binomial expansion. Storage is fixed; no allocation is performed.
 ///
+/// # Usage
+///
+/// Pass a graph with at most 24 edges. Evaluate the returned polynomial at an
+/// integer group order to count nowhere-zero flows.
+///
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] named `g` above 24 edges, and [`Error::NoValue`]
@@ -326,6 +331,11 @@ fn expand(out: &mut IntPoly, offset: usize, power: usize, scale: i128) -> Result
 /// use ricemath_graph_invariants::{Graph, tutte::flow_polynomial};
 /// assert_eq!(flow_polynomial(&Graph::cycle(5).unwrap()).unwrap().coefficients(), &[-1, 1]);
 /// ```
+///
+/// # See also
+///
+/// - [`tutte_polynomial`]: the bivariate polynomial specialized here.
+/// - [`crate::chromatic::chromatic_polynomial`]: the proper-coloring polynomial.
 pub fn flow_polynomial(g: &Graph) -> Result<IntPoly, Error> {
     let t = tutte_polynomial(g)?;
     let nullity = g.size() + crate::metric::component_count(g) - g.order();
@@ -344,6 +354,12 @@ pub fn flow_polynomial(g: &Graph) -> Result<IntPoly, Error> {
 /// Uses exponential Tutte deletion-contraction followed by quadratic expansion,
 /// with fixed storage and no allocation.
 ///
+/// # Usage
+///
+/// Pass a graph with at most 24 edges to obtain coefficients in ascending powers
+/// of the survival probability. The polynomial describes connectivity when
+/// edges survive independently with the same probability.
+///
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] named `g` above 24 edges, and [`Error::NoValue`]
@@ -355,6 +371,11 @@ pub fn flow_polynomial(g: &Graph) -> Result<IntPoly, Error> {
 /// use ricemath_graph_invariants::{Graph, tutte::reliability_polynomial};
 /// assert_eq!(reliability_polynomial(&Graph::path(4).unwrap()).unwrap().coefficients(), &[0, 0, 0, 1]);
 /// ```
+///
+/// # See also
+///
+/// - [`tutte_polynomial`]: the bivariate polynomial specialized here.
+/// - [`crate::trees::spanning_tree_count`]: counts minimal connected spanning subgraphs.
 pub fn reliability_polynomial(g: &Graph) -> Result<IntPoly, Error> {
     let t = tutte_polynomial(g)?;
     let mut out = IntPoly::zero();
