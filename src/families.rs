@@ -390,12 +390,23 @@ pub fn unlabeled_tree_count(n: usize) -> Result<u128, Error> {
 }
 
 /// The number of labeled rooted trees on `n` vertices, `n^(n-1)`; `n = 0` gives 0.
+///
+/// # Usage
+///
+/// Pass a vertex count from 0 through 27 to count trees with distinct vertex
+/// labels and one distinguished root.
+///
 /// # Errors
 /// [`Error::InvalidInput`] with the name `"n"` when `n` is above 27.
-/// # Example
+/// # Examples
 /// ```
 /// assert_eq!(ricemath_graph_invariants::families::labeled_rooted_tree_count(3), Ok(9));
 /// ```
+///
+/// # See also
+///
+/// - [`labeled_tree_count`]: labeled trees without a distinguished root.
+/// - [`unlabeled_rooted_tree_count`]: rooted trees without vertex labels.
 pub fn labeled_rooted_tree_count(n: usize) -> Result<u128, Error> {
     check_n(n, 27)?;
     if n == 0 {
@@ -407,12 +418,23 @@ pub fn labeled_rooted_tree_count(n: usize) -> Result<u128, Error> {
 }
 
 /// The number of labeled forests on `n` vertices; `n = 0` gives 1.
+///
+/// # Usage
+///
+/// Pass a vertex count from 0 through 28 to count acyclic graphs with distinct
+/// vertex labels, including disconnected forests.
+///
 /// # Errors
 /// [`Error::InvalidInput`] with the name `"n"` when `n` is above 28.
-/// # Example
+/// # Examples
 /// ```
 /// assert_eq!(ricemath_graph_invariants::families::labeled_forest_count(3), Ok(7));
 /// ```
+///
+/// # See also
+///
+/// - [`labeled_tree_count`]: the connected labeled forests.
+/// - [`labeled_graph_count`]: all labeled simple graphs.
 pub fn labeled_forest_count(n: usize) -> Result<u128, Error> {
     check_n(n, 28)?;
     let mut forests = [0u128; 29];
@@ -432,12 +454,23 @@ pub fn labeled_forest_count(n: usize) -> Result<u128, Error> {
 }
 
 /// The number of unlabeled rooted trees on `n` vertices; `n = 0` gives 0.
+///
+/// # Usage
+///
+/// Pass a vertex count from 0 through 84 to count rooted trees up to
+/// isomorphism preserving the distinguished root.
+///
 /// # Errors
 /// [`Error::InvalidInput`] with the name `"n"` when `n` is above 84.
-/// # Example
+/// # Examples
 /// ```
 /// assert_eq!(ricemath_graph_invariants::families::unlabeled_rooted_tree_count(4), Ok(4));
 /// ```
+///
+/// # See also
+///
+/// - [`unlabeled_tree_count`]: unlabeled trees without a distinguished root.
+/// - [`labeled_rooted_tree_count`]: rooted trees with distinct vertex labels.
 pub fn unlabeled_rooted_tree_count(n: usize) -> Result<u128, Error> {
     check_n(n, 84)?;
     at(&rooted_counts(n)?, n)
