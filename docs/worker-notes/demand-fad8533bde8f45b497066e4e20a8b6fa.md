@@ -7,3 +7,4 @@ Wrote the checked APIs, exact generator, generated data and spec; O/S agree and 
 Focused tests pass (145 generated rows plus identities/boundaries, 0.04s); fixed forbidden function-pointer casts and generator string formatting. Full gate underway.
 Ruff, clippy, spec checks and lint baseline checks pass; generator replay is byte-identical. Gate is running the existing suite before no_std and documentation checks.
 Default-feature suite, all documentation examples and validation-report comparison pass. Waiting for the no_std test build and final documentation checks; no further implementation edits planned.
+Complete: focused tests and full tools/gate.sh pass, ending GATE GREEN, including no_std host tests and thumbv7em-none-eabihf build. Generator is deterministic; only task files and this required note were edited.
