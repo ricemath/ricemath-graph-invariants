@@ -309,6 +309,7 @@ pub fn unlabeled_graph_count(n: usize) -> Result<u128, Error> {
     Ok(total / fact)
 }
 
+<<<<<<< HEAD
 /// The number of unlabeled (free) trees on `n` vertices (Otter's formula from the rooted
 /// tree recursion); `n = 0` gives 1.
 ///
@@ -343,8 +344,13 @@ pub fn unlabeled_tree_count(n: usize) -> Result<u128, Error> {
         return Ok(1);
     }
     let mut r = [0u128; 86];
+=======
+/// Rooted-tree counts through `n`, shared with the free-tree formula.
+fn rooted_counts(n: usize) -> Result<[u128; 85], Error> {
+    let mut r = [0u128; 85];
+>>>>>>> origin/dev-001
     // s[k] = sum over d | k of d r_d.
-    let mut s = [0u128; 86];
+    let mut s = [0u128; 85];
     put(&mut r, 1, 1)?;
     for m in 1..n {
         let mut sk: u128 = 0;
@@ -365,8 +371,28 @@ pub fn unlabeled_tree_count(n: usize) -> Result<u128, Error> {
             sum = sum.checked_add(term).ok_or_else(overflow)?;
         }
         let mm = u128::try_from(m).map_err(|_| overflow())?;
+        if sum % mm != 0 {
+            return Err(overflow());
+        }
         put(&mut r, m + 1, sum / mm)?;
     }
+    Ok(r)
+}
+
+/// The number of unlabeled free trees on `n` vertices, from rooted counts (Otter's formula).
+/// `n = 0` gives 1.
+/// # Errors
+/// [`Error::InvalidInput`] with the name `"n"` when `n` is above 84.
+/// # Example
+/// ```
+/// assert_eq!(ricemath_graph_invariants::families::unlabeled_tree_count(7), Ok(11));
+/// ```
+pub fn unlabeled_tree_count(n: usize) -> Result<u128, Error> {
+    check_n(n, 84)?;
+    if n < 3 {
+        return Ok(1);
+    }
+    let r = rooted_counts(n)?;
     let mut pairs: u128 = 0;
     for i in 1..n {
         let term = at(&r, i)?
@@ -378,4 +404,58 @@ pub fn unlabeled_tree_count(n: usize) -> Result<u128, Error> {
         pairs = pairs.checked_sub(at(&r, n / 2)?).ok_or_else(overflow)?;
     }
     at(&r, n)?.checked_sub(pairs / 2).ok_or_else(overflow)
+}
+
+/// The number of labeled rooted trees on `n` vertices, `n^(n-1)`; `n = 0` gives 0.
+/// # Errors
+/// [`Error::InvalidInput`] with the name `"n"` when `n` is above 27.
+/// # Example
+/// ```
+/// assert_eq!(ricemath_graph_invariants::families::labeled_rooted_tree_count(3), Ok(9));
+/// ```
+pub fn labeled_rooted_tree_count(n: usize) -> Result<u128, Error> {
+    check_n(n, 27)?;
+    if n == 0 {
+        return Ok(0);
+    }
+    let base = u128::try_from(n).map_err(|_| overflow())?;
+    let exponent = u32::try_from(n - 1).map_err(|_| overflow())?;
+    base.checked_pow(exponent).ok_or_else(overflow)
+}
+
+/// The number of labeled forests on `n` vertices; `n = 0` gives 1.
+/// # Errors
+/// [`Error::InvalidInput`] with the name `"n"` when `n` is above 28.
+/// # Example
+/// ```
+/// assert_eq!(ricemath_graph_invariants::families::labeled_forest_count(3), Ok(7));
+/// ```
+pub fn labeled_forest_count(n: usize) -> Result<u128, Error> {
+    check_n(n, 28)?;
+    let mut forests = [0u128; 29];
+    put(&mut forests, 0, 1)?;
+    for m in 1..=n {
+        let mut sum = 0u128;
+        for k in 1..=m {
+            let term = binomial(m - 1, k - 1)?
+                .checked_mul(labeled_tree_count(k)?)
+                .and_then(|v| v.checked_mul(at(&forests, m - k).ok()?))
+                .ok_or_else(overflow)?;
+            sum = sum.checked_add(term).ok_or_else(overflow)?;
+        }
+        put(&mut forests, m, sum)?;
+    }
+    at(&forests, n)
+}
+
+/// The number of unlabeled rooted trees on `n` vertices; `n = 0` gives 0.
+/// # Errors
+/// [`Error::InvalidInput`] with the name `"n"` when `n` is above 84.
+/// # Example
+/// ```
+/// assert_eq!(ricemath_graph_invariants::families::unlabeled_rooted_tree_count(4), Ok(4));
+/// ```
+pub fn unlabeled_rooted_tree_count(n: usize) -> Result<u128, Error> {
+    check_n(n, 84)?;
+    at(&rooted_counts(n)?, n)
 }

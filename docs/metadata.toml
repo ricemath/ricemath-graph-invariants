@@ -1,0 +1,22 @@
+description = "Rust graph invariants for small simple undirected graphs: exact chromatic, Tutte, matching, independence, clique and characteristic polynomials; spanning trees, graph enumeration and distances; adjacency and Laplacian eigenvalues in f32 and f64. Supports no_std without allocation."
+topics = ["graph-theory", "graph-invariants", "spectral-graph-theory", "chromatic-polynomial", "tutte-polynomial", "matching-polynomial", "independence-polynomial", "clique-polynomial", "characteristic-polynomial", "spanning-trees", "graph-enumeration", "laplacian-spectrum", "adjacency-spectrum", "wiener-index", "kirchhoff", "jacobi-method", "polya-enumeration", "rust", "no-std", "combinatorics"]
+search_phrases = [
+    "Rust graph invariants",
+    "compute chromatic polynomial Rust",
+    "Tutte polynomial deletion contraction",
+    "graph adjacency matrix eigenvalues",
+    "Laplacian spectrum Rust",
+    "normalized Laplacian eigenvalues",
+    "Kirchhoff spanning tree count",
+    "Faddeev LeVerrier characteristic polynomial",
+    "matching polynomial perfect matchings",
+    "independence polynomial independent sets",
+    "clique polynomial clique number",
+    "count labeled graphs and trees",
+    "Polya unlabeled graph enumeration",
+    "Otter unlabeled tree count",
+    "graph diameter radius Wiener index",
+    "graph girth triangle count",
+    "no_std graph mathematics without allocation",
+    "cyclic Jacobi graph spectrum",
+]
