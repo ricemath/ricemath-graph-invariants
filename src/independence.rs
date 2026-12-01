@@ -83,14 +83,27 @@ fn independence_of(g: &Graph, set: u32) -> IntPoly {
 /// The value is the vertex recursion `I(S) = I(S - v) + x I(S - v - N(v))` on bitsets,
 /// `v` the lowest vertex of `S`, with `I(empty) = 1`. The cost is exponential in the order.
 ///
-/// # Example
+/// # Usage
+///
+/// Use this to count independent vertex sets by size; use [`independence_number`]
+/// for only the largest size. `g` may be any simple undirected graph on 0 to 32
+/// vertices, including disconnected graphs. Coefficients are exact `i128` counts
+/// of all independent sets, not only maximal ones. The constant term counts the
+/// empty set. The recursion has exponential cost.
+///
+/// # Examples
 ///
 /// ```
-/// let p = ricemath_graph_invariants::independence::independence_polynomial(
-///     &ricemath_graph_invariants::Graph::complete(3).unwrap(),
-/// );
+/// use ricemath_graph_invariants::{Graph, independence_polynomial};
+/// let g = Graph::complete(3).unwrap();
+/// let p = independence_polynomial(&g);
 /// assert_eq!(p.coefficients(), &[1, 3]);
 /// ```
+///
+/// # See also
+///
+/// [`independence_number`] gives the largest independent set size.
+/// [`clique_polynomial`] counts pairwise adjacent vertex sets instead.
 #[must_use]
 pub fn independence_polynomial(g: &Graph) -> IntPoly {
     independence_of(g, g.vertex_set())
@@ -102,14 +115,27 @@ pub fn independence_polynomial(g: &Graph) -> IntPoly {
 /// vertex has the polynomial `1`. Every [`Graph`] is accepted (the same input rule as
 /// [`independence_polynomial`]).
 ///
-/// # Example
+/// # Usage
+///
+/// Use this to count cliques by vertex count; use [`clique_number`] for only the
+/// largest size. `g` may be any simple undirected graph on 0 to 32 vertices,
+/// including disconnected graphs. Coefficients are exact `i128` counts of all
+/// cliques, not only maximal cliques. The empty clique contributes the constant
+/// term `1`. The recursion has exponential cost.
+///
+/// # Examples
 ///
 /// ```
-/// let p = ricemath_graph_invariants::independence::clique_polynomial(
-///     &ricemath_graph_invariants::Graph::complete(3).unwrap(),
-/// );
+/// use ricemath_graph_invariants::{Graph, clique_polynomial};
+/// let g = Graph::complete(3).unwrap();
+/// let p = clique_polynomial(&g);
 /// assert_eq!(p.coefficients(), &[1, 3, 3, 1]);
 /// ```
+///
+/// # See also
+///
+/// [`clique_number`] gives the largest clique size.
+/// [`independence_polynomial`] counts vertex sets with no internal edges.
 #[must_use]
 pub fn clique_polynomial(g: &Graph) -> IntPoly {
     let complement = g.complement();
@@ -121,14 +147,27 @@ pub fn clique_polynomial(g: &Graph) -> IntPoly {
 /// This is the number of vertices in a largest independent set, and `0` for the graph with
 /// no vertex. Every [`Graph`] is accepted (the same input rule as [`independence_polynomial`]).
 ///
-/// # Example
+/// # Usage
+///
+/// Use this for the largest number of mutually nonadjacent vertices; use
+/// [`independence_polynomial`] for counts at every size. `g` may be any simple
+/// undirected graph on 0 to 32 vertices, including disconnected graphs. The
+/// result counts vertices, not independent sets; no vertices gives `0`.
+/// Computing the polynomial has exponential cost.
+///
+/// # Examples
 ///
 /// ```
-/// let n = ricemath_graph_invariants::independence::independence_number(
-///     &ricemath_graph_invariants::Graph::complete(3).unwrap(),
-/// );
+/// use ricemath_graph_invariants::{Graph, independence_number};
+/// let g = Graph::complete(3).unwrap();
+/// let n = independence_number(&g);
 /// assert_eq!(n, 1);
 /// ```
+///
+/// # See also
+///
+/// [`independence_polynomial`] counts independent sets by size.
+/// [`clique_number`] gives the largest pairwise adjacent vertex set size.
 #[must_use]
 pub fn independence_number(g: &Graph) -> usize {
     independence_polynomial(g).degree()
@@ -139,14 +178,27 @@ pub fn independence_number(g: &Graph) -> usize {
 /// This is the number of vertices in a largest clique, and `0` for the graph with no vertex.
 /// Every [`Graph`] is accepted (the same input rule as [`independence_polynomial`]).
 ///
-/// # Example
+/// # Usage
+///
+/// Use this for the largest number of pairwise adjacent vertices; use
+/// [`clique_polynomial`] for counts at every size. `g` may be any simple
+/// undirected graph on 0 to 32 vertices, including disconnected graphs. The
+/// result counts vertices, not cliques; no vertices gives `0`.
+/// Computing the polynomial has exponential cost.
+///
+/// # Examples
 ///
 /// ```
-/// let n = ricemath_graph_invariants::independence::clique_number(
-///     &ricemath_graph_invariants::Graph::complete(3).unwrap(),
-/// );
+/// use ricemath_graph_invariants::{Graph, clique_number};
+/// let g = Graph::complete(3).unwrap();
+/// let n = clique_number(&g);
 /// assert_eq!(n, 3);
 /// ```
+///
+/// # See also
+///
+/// [`clique_polynomial`] counts cliques by size.
+/// [`independence_number`] gives the largest vertex set with no internal edges.
 #[must_use]
 pub fn clique_number(g: &Graph) -> usize {
     clique_polynomial(g).degree()
