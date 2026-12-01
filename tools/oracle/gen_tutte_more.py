@@ -1,9 +1,7 @@
 """Generate exact flow and reliability data; stop if independent routes differ.
-
 Run with python3 -I tools/oracle/gen_tutte_more.py --date YYYY-MM-DD.
 Only standard-library integer arithmetic is needed; no library code is called.
 """
-
 import argparse
 import importlib.metadata
 import itertools
@@ -11,8 +9,6 @@ import math
 import pathlib
 import platform
 from fractions import Fraction
-
-
 def forest(n: int, edges: tuple) -> tuple:
     """Return a spanning forest and its cotree using component labels."""
     labels = list(range(n))
@@ -25,8 +21,6 @@ def forest(n: int, edges: tuple) -> tuple:
             tree.append((u, v))
             labels = [a if x == b else x for x in labels]
     return tree, cotree
-
-
 def tutte(n: int, edges: tuple) -> dict:
     """Compute route O by multigraph deletion-contraction."""
     if not edges:
@@ -41,21 +35,15 @@ def tutte(n: int, edges: tuple) -> dict:
     for key, value in tutte(n, contracted).items():
         out[key] = out.get(key, 0) + value
     return out
-
-
 def expand(out: list, offset: int, power: int, scale: int) -> None:
     """Accumulate scale times x^offset (1-x)^power in ascending coefficients."""
     for k in range(power + 1):
         out[offset + k] += scale * math.comb(power, k) * (-1) ** k
-
-
 def trim(coeffs: list) -> list:
     """Remove trailing zeros, keeping the constant coefficient."""
     while len(coeffs) > 1 and coeffs[-1] == 0:
         coeffs.pop()
     return coeffs
-
-
 def transforms(n: int, edges: tuple) -> tuple:
     """Expand the Tutte substitutions for route O."""
     rank = len(forest(n, edges)[0])
@@ -69,8 +57,6 @@ def transforms(n: int, edges: tuple) -> tuple:
     if n <= 1:
         reliability[0] = 1
     return trim(flow), trim(reliability)
-
-
 def flow_count(n: int, edges: tuple, modulus: int) -> int:
     """Count nonzero modular flows by cotree values and leaf elimination."""
     tree, cotree = forest(n, edges)
@@ -95,8 +81,6 @@ def flow_count(n: int, edges: tuple, modulus: int) -> int:
         else:
             count += 1
     return count
-
-
 def interpolate(values: list) -> list:
     """Interpolate values at 1 through degree+1 using exact Lagrange arithmetic."""
     result = [Fraction(0)] * len(values)
@@ -112,8 +96,6 @@ def interpolate(values: list) -> list:
         result = [a + b for a, b in zip(result, basis, strict=True)]
     assert all(c.denominator == 1 for c in result)
     return trim([int(c) for c in result])
-
-
 def subsets(n: int, edges: tuple) -> list:
     """Count connected spanning edge subsets for route S reliability."""
     out = [0] * (len(edges) + 1)
@@ -122,8 +104,6 @@ def subsets(n: int, edges: tuple) -> list:
         if n <= 1 or len(forest(n, chosen)[0]) == n - 1:
             expand(out, len(chosen), len(edges) - len(chosen), 1)
     return trim(out)
-
-
 def main() -> None:
     """Check both routes and write exact TSV rows with provenance metadata."""
     parser = argparse.ArgumentParser(description=__doc__)
@@ -171,7 +151,5 @@ def main() -> None:
             lines.append(f"{function}\t{case}\t{encoded}\t-\t{error}\t{o}\t{second}")
     target = pathlib.Path(__file__).resolve().parents[2] / "tests" / "data" / "tutte_more.tsv"
     target.write_text("\n".join(lines) + "\n", encoding="utf-8")
-
-
 if __name__ == "__main__":
     main()
