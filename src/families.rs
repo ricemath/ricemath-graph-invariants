@@ -307,13 +307,9 @@ pub fn unlabeled_tree_count(n: usize) -> Result<u128, Error> {
 }
 
 /// The number of labeled rooted trees on `n` vertices, `n^(n-1)`; `n = 0` gives 0.
-///
 /// # Errors
-///
 /// [`Error::InvalidInput`] with the name `"n"` when `n` is above 27.
-///
 /// # Example
-///
 /// ```
 /// assert_eq!(ricemath_graph_invariants::families::labeled_rooted_tree_count(3), Ok(9));
 /// ```
@@ -329,14 +325,10 @@ pub fn labeled_rooted_tree_count(n: usize) -> Result<u128, Error> {
 
 /// The number of labeled forests on `n` vertices; `n = 0` gives 1.
 /// Sum over the size of the tree component containing the first vertex.
-///
 /// # Errors
-///
 /// [`Error::InvalidInput`] with the name `"n"` when `n` is above 28.
 /// [`Error::NoValue`] if checked arithmetic overflows.
-///
 /// # Example
-///
 /// ```
 /// assert_eq!(ricemath_graph_invariants::families::labeled_forest_count(3), Ok(7));
 /// ```
@@ -360,14 +352,10 @@ pub fn labeled_forest_count(n: usize) -> Result<u128, Error> {
 
 /// The number of unlabeled rooted trees on `n` vertices; `n = 0` gives 0.
 /// Uses the divisor-sum rooted-tree recurrence with exact division on stack arrays.
-///
 /// # Errors
-///
 /// [`Error::InvalidInput`] with the name `"n"` when `n` is above 84.
 /// [`Error::NoValue`] if an intermediate overflows or division is not exact.
-///
 /// # Example
-///
 /// ```
 /// assert_eq!(ricemath_graph_invariants::families::unlabeled_rooted_tree_count(4), Ok(4));
 /// ```
