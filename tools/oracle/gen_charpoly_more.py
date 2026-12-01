@@ -2,13 +2,20 @@
 
 import argparse
 import importlib.metadata
+import importlib.util
 import itertools
 import pathlib
 import platform
 from collections.abc import Iterator
-from fractions import Fraction
 
 import numpy as np
+
+
+# Load the seed oracle by path so isolated Python (-I) also works.
+seed = importlib.util.spec_from_file_location("formulas", pathlib.Path(__file__).with_name("formulas.py"))
+assert seed is not None and seed.loader is not None, "missing seed oracle"
+F = importlib.util.module_from_spec(seed)
+seed.loader.exec_module(F)
 
 
 def cases() -> Iterator[tuple[str, int, list[tuple[int, int]]]]:
@@ -36,91 +43,35 @@ def cases() -> Iterator[tuple[str, int, list[tuple[int, int]]]]:
                         if predicate(u, v)]
 
 
-def matrix(n: int, edges: list[tuple[int, int]], kind: str) -> list[list[int]] | None:
-    """Build Q directly, or distances by Floyd-Warshall (independent of Rust BFS)."""
-    a = [[0] * n for _ in range(n)]
-    for u, v in edges:
-        a[u][v] = a[v][u] = 1
-    if kind == "signless_laplacian":
-        for u in range(n):
-            a[u][u] = sum(a[u])
-        return a
-    d = [[0 if u == v else (1 if a[u][v] else n + 1) for v in range(n)]
-         for u in range(n)]
-    for k in range(n):
-        for u in range(n):
-            for v in range(n):
-                d[u][v] = min(d[u][v], d[u][k] + d[k][v])
-    return None if any(value > n for row in d for value in row) else d
-
-
 def leverrier(a: list[list[int]]) -> tuple[list[int], bool]:
     """Return route O coefficients and whether every specified i128 operation fits."""
     n = len(a)
     b = [[0] * n for _ in range(n)]
     c = [0] * n + [1]
     fits = True
-    def checked(value: int) -> int:
-        nonlocal fits
-        fits &= -(1 << 127) <= value < (1 << 127)
-        return value
+    lower, upper = -(1 << 127), 1 << 127
     def dot(i: int, j: int) -> int:
+        nonlocal fits
         total = 0
         for t in range(n):
-            total = checked(total + checked(a[i][t] * b[t][j]))
+            term = a[i][t] * b[t][j]
+            total += term
+            fits &= lower <= term < upper and lower <= total < upper
         return total
     for k in range(1, n + 1):
         product = [[dot(i, j) for j in range(n)] for i in range(n)]
         for i in range(n):
-            product[i][i] = checked(product[i][i] + c[n + 1 - k])
+            product[i][i] += c[n + 1 - k]
+            fits &= lower <= product[i][i] < upper
         b = product
         trace = 0
         for i in range(n):
-            trace = checked(trace + dot(i, i))
+            trace += dot(i, i)
+            fits &= lower <= trace < upper
         assert trace % k == 0, "nonintegral trace"
-        c[n - k] = checked(-checked(trace // k))
+        c[n - k] = -(trace // k)
+        fits &= lower <= c[n - k] < upper
     return c, fits
-
-
-def determinant(a: list[list[int]], x: int) -> Fraction:
-    """Evaluate det(xI-M) with Fraction Gaussian elimination for route S."""
-    n = len(a)
-    b = [[Fraction((x if i == j else 0) - a[i][j]) for j in range(n)]
-         for i in range(n)]
-    result = Fraction(1)
-    for k in range(n):
-        pivot = next((i for i in range(k, n) if b[i][k]), None)
-        if pivot is None:
-            return Fraction(0)
-        if pivot != k:
-            b[k], b[pivot] = b[pivot], b[k]
-            result = -result
-        value = b[k][k]
-        result *= value
-        for i in range(k + 1, n):
-            factor = b[i][k] / value
-            for j in range(k + 1, n):
-                b[i][j] -= factor * b[k][j]
-    return result
-
-
-def interpolate(a: list[list[int]]) -> list[int]:
-    """Interpolate n+1 integer samples in the Newton forward-difference basis."""
-    n = len(a)
-    differences = [determinant(a, x) for x in range(n + 1)]
-    result = [Fraction(0)] * (n + 1)
-    basis = [Fraction(1)]
-    for k in range(n + 1):
-        for i, coefficient in enumerate(basis):
-            result[i] += differences[0] * coefficient
-        differences = [v - u for u, v in itertools.pairwise(differences)]
-        following = [Fraction(0)] * (len(basis) + 1)
-        for i, coefficient in enumerate(basis):
-            following[i] -= k * coefficient / (k + 1)
-            following[i + 1] += coefficient / (k + 1)
-        basis = following
-    assert all(c.denominator == 1 for c in result), "nonintegral interpolation"
-    return [int(c) for c in result]
 
 
 def main() -> None:
@@ -141,10 +92,16 @@ def main() -> None:
     for name, n, edges in cases():
         encoded = f"{n}:" + (",".join(f"{u}-{v}" for u, v in edges) or "-")
         for kind in ("signless_laplacian", "distance"):
-            a = matrix(n, edges, kind)
-            oracle, fits = leverrier(a) if a is not None else (None, False)
-            if a is not None:
-                assert oracle == interpolate(a), f"O/S mismatch: {name} {kind}"
+            g = (n, edges)
+            a = F.lap_matrix(g, sign=1) if kind == "signless_laplacian" else F.distances_s(g)
+            oracle: list[int] = []
+            fits = False
+            if all(value >= 0 for row in a for value in row):
+                oracle, fits = leverrier(a)
+                samples = [(x, F.det_fraction([
+                    [(x if i == j else 0) - a[i][j] for j in range(n)]
+                    for i in range(n)])) for x in range(n + 1)]
+                assert oracle == F.interpolate(samples), f"O/S mismatch: {name} {kind}"
             external = "-"
             if fits and n <= 12:
                 eigenvalues = np.linalg.eigvalsh(np.array(a, dtype=float).reshape(n, n))
