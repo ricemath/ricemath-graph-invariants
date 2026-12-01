@@ -46,16 +46,29 @@ pub(crate) fn lowest(set: u32) -> usize {
 impl Graph {
     /// The graph on `n` vertices with no edge.
     ///
+    /// # Usage
+    ///
+    /// Start with isolated vertices before adding edges with [`Self::with_edge`].
+    /// `n` counts vertices and must be in `0..=MAX_VERTICES` (at most 32).
+    /// Zero gives a graph with no vertices, not a single isolated vertex.
+    /// Use [`Self::from_edges`] to validate a complete edge list at once.
+    ///
     /// # Errors
     ///
     /// [`Error::InvalidInput`] `n` when `n > MAX_VERTICES`.
     ///
-    /// # Example
+    /// # Examples
     ///
     /// ```
-    /// let g = ricemath_graph_invariants::Graph::empty(5).unwrap();
+    /// use ricemath_graph_invariants::Graph;
+    /// let g = Graph::empty(5).unwrap();
     /// assert_eq!((g.order(), g.size()), (5, 0));
     /// ```
+    ///
+    /// # See also
+    ///
+    /// - [`Self::from_edges`] builds from a checked edge list.
+    /// - [`Self::with_edge`] adds an edge to a copy.
     pub fn empty(n: usize) -> Result<Self, Error> {
         if n > MAX_VERTICES {
             return Err(invalid("n", "must be at most MAX_VERTICES"));
@@ -68,17 +81,31 @@ impl Graph {
 
     /// The graph on `n` vertices with the given edges (each a pair of distinct vertices).
     ///
+    /// # Usage
+    ///
+    /// Import an undirected edge list with `n` vertices in `0..=MAX_VERTICES` (at most 32).
+    /// Each endpoint is a zero-based vertex label in `0..n`; isolated vertices count in `n`.
+    /// List each edge once: `[u, v]` and `[v, u]` denote the same edge.
+    /// Use [`Self::empty`] for no edges or [`Self::path`] for a path by vertex count.
+    ///
     /// # Errors
     ///
     /// [`Error::InvalidInput`] `n` when `n > MAX_VERTICES`; `edges` when an edge has a
     /// vertex `>= n`, is a loop `[v, v]`, or repeats an earlier edge (in either order).
     ///
-    /// # Example
+    /// # Examples
     ///
     /// ```
-    /// let g = ricemath_graph_invariants::Graph::from_edges(3, &[[0, 1], [1, 2]]).unwrap();
+    /// use ricemath_graph_invariants::Graph;
+    /// let g = Graph::from_edges(3, &[[0, 1], [1, 2]]).unwrap();
     /// assert!(g.has_edge(2, 1) && !g.has_edge(0, 2));
     /// ```
+    ///
+    /// # See also
+    ///
+    /// - [`Self::empty`] creates only isolated vertices.
+    /// - [`Self::edges`] iterates the stored edges once each.
+    /// - [`Self::with_edge`] adds one edge without returning an error.
     pub fn from_edges(n: usize, edges: &[[usize; 2]]) -> Result<Self, Error> {
         let mut g = Self::empty(n)?;
         for &[u, v] in edges {
@@ -107,12 +134,51 @@ impl Graph {
     }
 
     /// The number of vertices.
+    ///
+    /// # Usage
+    ///
+    /// Read the vertex count, including isolated vertices, in `0..=MAX_VERTICES`.
+    /// Vertex labels run from zero up to, but excluding, this count.
+    /// Use [`Self::size`] for the edge count; it is a different quantity.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_graph_invariants::Graph;
+    /// let g = Graph::empty(5).unwrap();
+    /// assert_eq!(g.order(), 5);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// - [`Self::size`] counts edges.
+    /// - [`Self::vertex_set`] returns the same vertices as a bitset.
     #[must_use]
     pub fn order(&self) -> usize {
         self.n
     }
 
     /// The number of edges.
+    ///
+    /// # Usage
+    ///
+    /// Count undirected edges, counting each pair of endpoints once.
+    /// Isolated vertices contribute no edges; use [`Self::order`] to count vertices.
+    /// Use [`Self::degree`] to count only edges incident to one vertex.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_graph_invariants::Graph;
+    /// let g = Graph::from_edges(4, &[[0, 1], [1, 2]]).unwrap();
+    /// assert_eq!(g.size(), 2);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// - [`Self::order`] counts vertices, including isolated ones.
+    /// - [`Self::edges`] visits each edge instead of counting it.
+    /// - [`Self::degree`] counts edges incident to one vertex.
     #[must_use]
     pub fn size(&self) -> usize {
         let twice: u32 = self.adj.iter().map(|a| a.count_ones()).sum();
@@ -120,30 +186,131 @@ impl Graph {
     }
 
     /// True when the edge `{u, v}` exists (false for a vertex out of range).
+    ///
+    /// # Usage
+    ///
+    /// Test adjacency using zero-based vertex labels `u` and `v` in `0..self.order()`.
+    /// Endpoint order does not matter. A loop or an out-of-range label returns `false`.
+    /// Use [`Self::neighbors`] when testing several neighbours of the same vertex.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_graph_invariants::Graph;
+    /// let g = Graph::from_edges(3, &[[0, 1]]).unwrap();
+    /// assert!(g.has_edge(1, 0));
+    /// assert!(!g.has_edge(0, 2));
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// - [`Self::neighbors`] returns all adjacent vertices as a bitset.
+    /// - [`Self::with_edge`] adds an edge to a copy.
     #[must_use]
     pub fn has_edge(&self, u: usize, v: usize) -> bool {
         self.neighbors(u) & bit(v) != 0
     }
 
     /// The neighbours of `v` as a bitset (0 for a vertex out of range).
+    ///
+    /// # Usage
+    ///
+    /// Read adjacent vertices as bits: bit `u` is set exactly when `{v, u}` is an edge.
+    /// `v` is a zero-based label in `0..self.order()`; an out-of-range label returns zero.
+    /// The result is a bitset, not a count. Use [`Self::degree`] for the count or
+    /// [`Self::has_edge`] for a single pair. An isolated vertex also returns zero.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_graph_invariants::Graph;
+    /// let g = Graph::from_edges(4, &[[0, 1], [0, 3]]).unwrap();
+    /// assert_eq!(g.neighbors(0), (1_u32 << 1) | (1_u32 << 3));
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// - [`Self::degree`] counts the set bits.
+    /// - [`Self::has_edge`] tests one neighbour.
+    /// - [`Self::vertex_set`] includes all vertices, not just neighbours.
     #[must_use]
     pub fn neighbors(&self, v: usize) -> u32 {
         self.adj.get(v).copied().unwrap_or(0)
     }
 
     /// The degree of `v` (0 for a vertex out of range).
+    ///
+    /// # Usage
+    ///
+    /// Count edges incident to the zero-based vertex label `v` in `0..self.order()`.
+    /// An isolated vertex and an out-of-range label both return zero.
+    /// Use [`Self::size`] for the whole graph or [`Self::neighbors`] for neighbour labels.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_graph_invariants::Graph;
+    /// let g = Graph::from_edges(4, &[[0, 1], [0, 3]]).unwrap();
+    /// assert_eq!(g.degree(0), 2);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// - [`Self::neighbors`] returns the neighbours as bits.
+    /// - [`Self::size`] counts all edges once each.
     #[must_use]
     pub fn degree(&self, v: usize) -> usize {
         usize::try_from(self.neighbors(v).count_ones()).unwrap_or(0)
     }
 
     /// The set of all vertices `0..n` as a bitset.
+    ///
+    /// # Usage
+    ///
+    /// Obtain a mask with bit `v` set for every vertex label in `0..self.order()`.
+    /// Isolated vertices are included. The empty graph returns zero; all 32 vertices
+    /// give `u32::MAX`. Use [`Self::order`] for a count rather than a bitset.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_graph_invariants::Graph;
+    /// let g = Graph::empty(3).unwrap();
+    /// assert_eq!(g.vertex_set(), 0b111_u32);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// - [`Self::order`] returns the vertex count.
+    /// - [`Self::neighbors`] selects just the neighbours of one vertex.
     #[must_use]
     pub fn vertex_set(&self) -> u32 {
         low_bits(self.n)
     }
 
     /// The complement: the same vertices, an edge exactly where `self` has none.
+    ///
+    /// # Usage
+    ///
+    /// Copy the graph with adjacency reversed for every pair of distinct vertices.
+    /// Vertex labels and count stay the same, and no loops are introduced.
+    /// Isolated vertices participate too; complementing twice restores the original.
+    /// Use [`Self::without_edge`] to remove only one edge instead.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_graph_invariants::Graph;
+    /// let g = Graph::from_edges(3, &[[0, 1]]).unwrap();
+    /// let h = g.complement();
+    /// assert_eq!(h.edges().collect::<Vec<_>>(), vec![[0, 2], [1, 2]]);
+    /// assert_eq!(h.complement(), g);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// - [`Self::without_edge`] removes just one edge.
+    /// - [`Self::complete`] builds a graph with every possible edge.
     #[must_use]
     pub fn complement(&self) -> Self {
         let all = self.vertex_set();
@@ -155,6 +322,26 @@ impl Graph {
     }
 
     /// The edges `[u, v]`, `u < v`, in increasing order of `u`, then of `v`.
+    ///
+    /// # Usage
+    ///
+    /// Iterate undirected edges once each as zero-based endpoint pairs `[u, v]`,
+    /// with `0 <= u < v < self.order()`. Isolated vertices produce no items.
+    /// The iterator borrows the graph; use [`Self::size`] when only a count is needed.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_graph_invariants::Graph;
+    /// let g = Graph::from_edges(3, &[[2, 1], [1, 0]]).unwrap();
+    /// assert_eq!(g.edges().collect::<Vec<_>>(), vec![[0, 1], [1, 2]]);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// - [`Self::from_edges`] constructs a graph from endpoint pairs.
+    /// - [`Self::size`] counts edges without returning pairs.
+    /// - [`Self::neighbors`] returns adjacency for one vertex.
     #[must_use]
     pub fn edges(&self) -> Edges<'_> {
         Edges {
@@ -165,6 +352,28 @@ impl Graph {
     }
 
     /// The graph without the edge `{u, v}` (the same graph when the edge is absent).
+    ///
+    /// # Usage
+    ///
+    /// Copy the graph and remove an edge using zero-based labels in `0..self.order()`.
+    /// Endpoint order does not matter; an absent edge, equal endpoints, or an
+    /// out-of-range label leaves the graph unchanged. Vertex labels and count stay fixed.
+    /// Use [`Self::without_vertex`] to remove a vertex and its incident edges instead.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_graph_invariants::Graph;
+    /// let g = Graph::from_edges(3, &[[0, 1], [1, 2]]).unwrap();
+    /// let h = g.without_edge(1, 0);
+    /// assert!(!h.has_edge(0, 1) && h.has_edge(1, 2));
+    /// assert!(g.has_edge(0, 1));
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// - [`Self::with_edge`] adds an edge to a copy.
+    /// - [`Self::without_vertex`] also removes a vertex and renumbers higher labels.
     #[must_use]
     pub fn without_edge(&self, u: usize, v: usize) -> Self {
         let mut g = *self;
@@ -179,6 +388,28 @@ impl Graph {
 
     /// The graph with the edge `{u, v}` added (the same graph when `u == v` or a vertex is
     /// out of range).
+    ///
+    /// # Usage
+    ///
+    /// Copy the graph and add an edge using distinct zero-based labels in `0..self.order()`.
+    /// An existing edge, equal endpoints, or an out-of-range label leaves it unchanged.
+    /// This does not add vertices or report invalid labels; use [`Self::from_edges`]
+    /// when an invalid edge list must return an error.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_graph_invariants::Graph;
+    /// let g = Graph::empty(3).unwrap();
+    /// let h = g.with_edge(0, 2);
+    /// assert!(h.has_edge(0, 2));
+    /// assert_eq!(g.size(), 0);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// - [`Self::without_edge`] removes an edge from a copy.
+    /// - [`Self::from_edges`] validates endpoints, loops, and repeated edges.
     #[must_use]
     pub fn with_edge(&self, u: usize, v: usize) -> Self {
         let mut g = *self;
