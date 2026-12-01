@@ -6,3 +6,4 @@ Checked the recurrence against `exact.tsv` in a scratch Python copy of the same 
 - 2026-12-01T09:09:15Z launcher: no commit for 60 s; 540 s elapsed. Files changed so far: docs/worker-notes/demand-2fd321c77ad846b0bac1c6eb0ae6080c.md.
 - 2026-12-01T09:10:15Z launcher: no commit for 60 s; 600 s elapsed. Files changed so far: docs/worker-notes/demand-2fd321c77ad846b0bac1c6eb0ae6080c.md.
 - 2026-12-01T09:11:15Z launcher: no commit for 60 s; 660 s elapsed. Files changed so far: docs/worker-notes/demand-2fd321c77ad846b0bac1c6eb0ae6080c.md.
+- 2026-12-01T09:12:15Z launcher: no commit for 60 s; 720 s elapsed. Files changed so far: docs/worker-notes/demand-2fd321c77ad846b0bac1c6eb0ae6080c.md.
