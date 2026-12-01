@@ -11,7 +11,9 @@ type Count = fn(usize) -> Result<u128, Error>;
 fn replay_exact_rows() {
     let mut rows = [0; 3];
     for line in include_str!("data/families_more.tsv").lines() {
-        if line.starts_with('#') { continue; }
+        if line.starts_with('#') {
+            continue;
+        }
         let fields: Vec<_> = line.split('\t').collect();
         assert_eq!(fields.len(), 7);
         let (index, function): (usize, Count) = match fields[0] {
@@ -40,8 +42,10 @@ fn replay_exact_rows() {
 #[test]
 fn route_p_identities_and_boundaries() {
     for n in 1..=27 {
-        assert_eq!(labeled_rooted_tree_count(n).unwrap(),
-            u128::try_from(n).unwrap() * labeled_tree_count(n).unwrap());
+        assert_eq!(
+            labeled_rooted_tree_count(n).unwrap(),
+            u128::try_from(n).unwrap() * labeled_tree_count(n).unwrap()
+        );
     }
     for (n, expected) in (1..).zip([1, 2, 7, 38, 291]) {
         assert_eq!(labeled_forest_count(n), Ok(expected));
@@ -60,7 +64,10 @@ fn route_p_identities_and_boundaries() {
         assert_eq!(function(0), Ok(zero));
         assert!(function(max).is_ok());
         for n in [max + 1, usize::MAX] {
-            assert!(matches!(function(n), Err(Error::InvalidInput { name: "n", .. })));
+            assert!(matches!(
+                function(n),
+                Err(Error::InvalidInput { name: "n", .. })
+            ));
         }
     }
 }

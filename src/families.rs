@@ -296,3 +296,101 @@ pub fn unlabeled_tree_count(n: usize) -> Result<u128, Error> {
     }
     at(&r, n)?.checked_sub(pairs / 2).ok_or_else(overflow)
 }
+
+/// The number of labeled rooted trees on `n` vertices, `n^(n-1)`; `n = 0` gives 0.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] with the name `"n"` when `n` is above 27.
+///
+/// # Example
+///
+/// ```
+/// assert_eq!(ricemath_graph_invariants::families::labeled_rooted_tree_count(3), Ok(9));
+/// ```
+pub fn labeled_rooted_tree_count(n: usize) -> Result<u128, Error> {
+    check_n(n, 27)?;
+    if n == 0 {
+        return Ok(0);
+    }
+    let base = u128::try_from(n).map_err(|_| overflow())?;
+    let exponent = u32::try_from(n - 1).map_err(|_| overflow())?;
+    base.checked_pow(exponent).ok_or_else(overflow)
+}
+
+/// The number of labeled forests on `n` vertices; `n = 0` gives 1.
+/// Sum over the size of the tree component containing the first vertex.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] with the name `"n"` when `n` is above 28.
+/// [`Error::NoValue`] if checked arithmetic overflows.
+///
+/// # Example
+///
+/// ```
+/// assert_eq!(ricemath_graph_invariants::families::labeled_forest_count(3), Ok(7));
+/// ```
+pub fn labeled_forest_count(n: usize) -> Result<u128, Error> {
+    check_n(n, 28)?;
+    let mut forests = [0u128; 29];
+    put(&mut forests, 0, 1)?;
+    for m in 1..=n {
+        let mut sum = 0u128;
+        for k in 1..=m {
+            let term = binomial(m - 1, k - 1)?
+                .checked_mul(labeled_tree_count(k)?)
+                .and_then(|v| v.checked_mul(at(&forests, m - k).ok()?))
+                .ok_or_else(overflow)?;
+            sum = sum.checked_add(term).ok_or_else(overflow)?;
+        }
+        put(&mut forests, m, sum)?;
+    }
+    at(&forests, n)
+}
+
+/// The number of unlabeled rooted trees on `n` vertices; `n = 0` gives 0.
+/// Uses the divisor-sum rooted-tree recurrence with exact division on stack arrays.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] with the name `"n"` when `n` is above 84.
+/// [`Error::NoValue`] if an intermediate overflows or division is not exact.
+///
+/// # Example
+///
+/// ```
+/// assert_eq!(ricemath_graph_invariants::families::unlabeled_rooted_tree_count(4), Ok(4));
+/// ```
+pub fn unlabeled_rooted_tree_count(n: usize) -> Result<u128, Error> {
+    check_n(n, 84)?;
+    let mut trees = [0u128; 85];
+    let mut divisors = [0u128; 85];
+    put(&mut trees, 1, 1)?;
+    for m in 1..n {
+        let mut divisor_sum = 0u128;
+        for d in 1..=m {
+            if m % d == 0 {
+                let term = u128::try_from(d)
+                    .map_err(|_| overflow())?
+                    .checked_mul(at(&trees, d)?)
+                    .ok_or_else(overflow)?;
+                divisor_sum = divisor_sum.checked_add(term).ok_or_else(overflow)?;
+            }
+        }
+        put(&mut divisors, m, divisor_sum)?;
+        let mut sum = 0u128;
+        for k in 1..=m {
+            let term = at(&divisors, k)?
+                .checked_mul(at(&trees, m - k + 1)?)
+                .ok_or_else(overflow)?;
+            sum = sum.checked_add(term).ok_or_else(overflow)?;
+        }
+        let denominator = u128::try_from(m).map_err(|_| overflow())?;
+        if sum % denominator != 0 {
+            return Err(overflow());
+        }
+        put(&mut trees, m + 1, sum / denominator)?;
+    }
+    at(&trees, n)
+}

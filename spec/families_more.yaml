@@ -1,0 +1,32 @@
+# Additional exact enumerations; the original family spec remains independent.
+name: families_more
+module: families
+status: implemented
+row: GRAPHINV-MORE-FAMILY-COUNTS
+functions: [labeled_rooted_tree_count, labeled_forest_count, unlabeled_rooted_tree_count]
+signatures: |
+  pub fn labeled_rooted_tree_count(n: usize) -> Result<u128, Error>
+  pub fn labeled_forest_count(n: usize) -> Result<u128, Error>
+  pub fn unlabeled_rooted_tree_count(n: usize) -> Result<u128, Error>
+summary: "counts of labeled rooted trees, labeled forests and unlabeled rooted trees"
+fixture: ../data/families_more.tsv labeled_forest_count
+formula: "n^(n-1); f(0)=1, f(n)=sum_{k=1..n} C(n-1,k-1) t(k) f(n-k), t(1)=1, t(k)=k^(k-2); a(1)=1, a(n+1)=sum_{k=1..n}(sum_{d|k} d a(d)) a(n-k+1)/n"
+range_note: "n at most 27, 28 and 84 respectively, else InvalidInput n; n=0 gives 0, 1 and 0; checked u128 arithmetic and exact division"
+citations:
+  - source: "Harary, F. and Palmer, E. M., Graphical Enumeration"
+    locator: "missing"
+    read: none
+  - source: "Otter, R., The number of trees (1948)"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "Python integer formulas; S checks n times Cayley, exp(T(x)) with exact fractions, and the Euler product of rooted branch multisets; generator checks all results and rooted recurrence numerators fit u128"
+    test: tests/families_more.rs
+  - route: X
+    what: "independent census of every edge subset through n=6, rejecting cycles; rooted tree isomorphism by sorted parenthesis encodings"
+    test: tests/families_more.rs
+  - route: P
+    what: "rooted labeled count equals n times labeled tree count; small forest and rooted unlabeled counts; free tree count at most rooted count for n>=1; zero, maximum, first invalid and usize::MAX inputs"
+    test: tests/families_more.rs
+types: [u128]
