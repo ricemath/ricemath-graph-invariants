@@ -163,44 +163,71 @@ fn leverrier(m: &Mat, n: usize) -> Result<IntPoly, Error> {
 
 /// The characteristic polynomial `det(x I - A)` of the adjacency matrix of `g`.
 ///
-/// Coefficients run from `x^0` up. The polynomial is monic of degree `g.order()`. The graph
-/// with no vertex gives the constant `1`. Every [`Graph`] is a valid input (a graph has at
-/// most [`MAX_VERTICES`] vertices).
+/// # Usage
+///
+/// Use this for exact adjacency coefficients; use
+/// [`laplacian_characteristic_polynomial`] for `L = D - A` instead.
+/// `g` is any simple undirected [`Graph`] with 0 to [`MAX_VERTICES`] (32) vertices.
+/// Coefficients run from `x^0` up; the polynomial is monic of degree `g.order()`.
+/// The graph with no vertex gives the constant `1`, not the zero polynomial.
+/// Intermediate arithmetic can overflow even when the final coefficients fit `i128`.
 ///
 /// # Errors
 ///
-/// [`Error::NoValue`] when a sum, a product or the exact division of the Faddeev-LeVerrier
-/// recursion does not fit `i128`.
+/// [`Error::NoValue`] when an intermediate sum, product, negation or exact division
+/// of the Faddeev-LeVerrier recursion does not fit `i128`.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// let g = ricemath_graph_invariants::Graph::path(2).unwrap();
-/// let p = ricemath_graph_invariants::charpoly::characteristic_polynomial(&g).unwrap();
+/// use ricemath_graph_invariants::{Graph, characteristic_polynomial};
+///
+/// let g = Graph::path(2).unwrap();
+/// let p = characteristic_polynomial(&g).unwrap();
 /// assert_eq!(p.coefficients(), &[-1, 0, 1]); // x^2 - 1
 /// ```
+///
+/// # See also
+///
+/// - [`laplacian_characteristic_polynomial`]: exact polynomial of `D - A`.
+/// - [`adjacency_spectrum`](crate::adjacency_spectrum): floating-point adjacency eigenvalues.
+/// - [`matching_polynomial`](crate::matching_polynomial): the same polynomial for forests.
 pub fn characteristic_polynomial(g: &Graph) -> Result<IntPoly, Error> {
     leverrier(&matrix(g, Kind::Adjacency), g.order())
 }
 
 /// The characteristic polynomial `det(x I - L)` of the Laplacian `L = D - A` of `g`.
 ///
-/// Coefficients run from `x^0` up. The polynomial is monic of degree `g.order()`. The graph
-/// with no vertex gives the constant `1`. Every [`Graph`] is a valid input (a graph has at
-/// most [`MAX_VERTICES`] vertices).
+/// # Usage
+///
+/// Use this for exact Laplacian coefficients; use [`characteristic_polynomial`]
+/// for the adjacency matrix instead. `g` is any simple undirected [`Graph`]
+/// with 0 to [`MAX_VERTICES`] (32) vertices. Coefficients run from `x^0` up;
+/// the polynomial is monic of degree `g.order()`. The graph with no vertex gives `1`.
+/// Do not assume all 32-vertex inputs succeed: intermediate arithmetic can overflow
+/// even when the final coefficients fit `i128`.
 ///
 /// # Errors
 ///
-/// [`Error::NoValue`] when a sum, a product or the exact division of the Faddeev-LeVerrier
-/// recursion does not fit `i128`.
+/// [`Error::NoValue`] when an intermediate sum, product, negation or exact division
+/// of the Faddeev-LeVerrier recursion does not fit `i128`. In particular, the complete
+/// graph on 32 vertices exceeds this intermediate arithmetic range.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// let g = ricemath_graph_invariants::Graph::path(2).unwrap();
-/// let p = ricemath_graph_invariants::charpoly::laplacian_characteristic_polynomial(&g).unwrap();
+/// use ricemath_graph_invariants::{Graph, laplacian_characteristic_polynomial};
+///
+/// let g = Graph::path(2).unwrap();
+/// let p = laplacian_characteristic_polynomial(&g).unwrap();
 /// assert_eq!(p.coefficients(), &[0, -2, 1]); // x (x - 2)
 /// ```
+///
+/// # See also
+///
+/// - [`characteristic_polynomial`]: exact polynomial of the adjacency matrix.
+/// - [`laplacian_spectrum`](crate::laplacian_spectrum): floating-point Laplacian eigenvalues.
+/// - [`spanning_tree_count`](crate::spanning_tree_count): counts spanning trees directly.
 pub fn laplacian_characteristic_polynomial(g: &Graph) -> Result<IntPoly, Error> {
     leverrier(&matrix(g, Kind::Laplacian), g.order())
 }
