@@ -61,4 +61,17 @@ these results do not claim a universal error bound for every possible graph.
 
 - `nice -n 10 cargo test --offline --locked -j 2 --lib tests::version_is_set`:
   before metadata changes, the strengthened test failed with 0.0.0 versus 0.1.0 as intended.
-- Final focused test, package review and gate results are recorded below after execution.
+- Repeated `nice -n 10 cargo test --offline --locked -j 2 --lib tests::version_is_set`:
+  exit 0; last nonempty line:
+  `test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 17 filtered out; finished in 0.00s`.
+- `nice -n 10 cargo package --list --allow-dirty --offline` (the requested
+  `cargo package --list --allow-dirty --offline` with reduced scheduling priority): exit 0;
+  last line: `tools/oracle/mirror.py`.
+  All files under `tests/fixtures/` and `docs/` were present, including exact.tsv, values.tsv,
+  values_f32.tsv, MANIFEST and docs/validation-report.json. tests/common/mod.rs and
+  examples/validation_report.rs were also present. No required fixture or document was missing.
+  The package also includes this release checklist and the required worker notes; the owner should
+  review those notes as part of the package-content review.
+- README verification: exactly 27 distinct function rows; all exact equality counts and both
+  precision measurements and maximum bounds match docs/validation-report.json.
+- Full gate result will be recorded after completion.
