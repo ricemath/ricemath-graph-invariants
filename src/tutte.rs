@@ -288,12 +288,20 @@ fn expand(out: &mut IntPoly, offset: usize, power: usize, scale: i128) -> Result
     let mut term = scale;
     for k in 0..=power {
         let degree = offset + k;
-        out.set(degree, out.coefficient(degree).checked_add(term).ok_or_else(overflow)?);
+        out.set(
+            degree,
+            out.coefficient(degree)
+                .checked_add(term)
+                .ok_or_else(overflow)?,
+        );
         if k < power {
             let numerator = i128::try_from(power - k).map_err(|_| overflow())?;
             let denominator = i128::try_from(k + 1).map_err(|_| overflow())?;
-            term = term.checked_mul(numerator).and_then(i128::checked_neg)
-                .ok_or_else(overflow)? / denominator;
+            term = term
+                .checked_mul(numerator)
+                .and_then(i128::checked_neg)
+                .ok_or_else(overflow)?
+                / denominator;
         }
     }
     Ok(())
@@ -354,7 +362,8 @@ pub fn reliability_polynomial(g: &Graph) -> Result<IntPoly, Error> {
         let nullity = g.size() - rank;
         for j in 0..=t.y_degree() {
             let sum = (0..=t.x_degree()).try_fold(0_i128, |acc, i| {
-                acc.checked_add(i128::from(t.coefficient(i, j))).ok_or_else(overflow)
+                acc.checked_add(i128::from(t.coefficient(i, j)))
+                    .ok_or_else(overflow)
             })?;
             expand(&mut out, rank, nullity - j, sum)?;
         }
