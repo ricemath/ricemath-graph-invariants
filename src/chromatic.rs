@@ -34,17 +34,30 @@ use crate::poly::IntPoly;
 
 /// The chromatic polynomial `P(G, k)` of `g` (coefficients of `k^0` upward).
 ///
-/// `P(G, k)` counts the proper colourings of `G` with `k` colours. It is monic of degree `n`
-/// on `n` vertices. The graph with no vertex gives the constant polynomial 1.
-/// Accepts every graph representable by [`Graph`].
+/// # Usage
 ///
-/// # Example
+/// Use this to count proper colourings for different numbers `k` of colours;
+/// use [`chromatic_number`] if you only need the minimum number of colours.
+/// `g` is any simple undirected [`Graph`] with 0 to [`MAX_VERTICES`] (32) vertices.
+/// The polynomial is monic of degree `g.order()`; the graph with no vertex gives `1`.
+/// Coefficients are in ascending powers. Evaluate at a nonnegative integer `k`
+/// to count colourings. Cost grows exponentially with the edge count;
+/// the spec fixtures have at most 10 vertices and 20 edges.
+///
+/// # Examples
 ///
 /// ```
-/// let g = ricemath_graph_invariants::Graph::complete(3).unwrap();
-/// let p = ricemath_graph_invariants::chromatic::chromatic_polynomial(&g);
+/// use ricemath_graph_invariants::{Graph, chromatic_polynomial};
+///
+/// let g = Graph::complete(3).unwrap();
+/// let p = chromatic_polynomial(&g);
 /// assert_eq!(p.coefficients(), &[0, 2, -3, 1]);
 /// ```
+///
+/// # See also
+///
+/// - [`chromatic_number`]: the minimum number of colours.
+/// - [`tutte_polynomial`](crate::tutte_polynomial): a two-variable polynomial related to colouring.
 #[must_use]
 pub fn chromatic_polynomial(g: &Graph) -> IntPoly {
     let n = g.order();
@@ -64,15 +77,29 @@ pub fn chromatic_polynomial(g: &Graph) -> IntPoly {
 
 /// The chromatic number of `g`: the smallest `k >= 0` with `P(G, k) > 0`.
 ///
-/// The graph with no vertex has chromatic number 0. Every other graph has a chromatic number
-/// between 1 and its number of vertices. Accepts every graph representable by [`Graph`].
+/// # Usage
 ///
-/// # Example
+/// Use this for the minimum number of colours in a proper vertex colouring;
+/// use [`chromatic_polynomial`] to count colourings for a chosen number of colours.
+/// `g` is any simple undirected [`Graph`] with 0 to [`MAX_VERTICES`] (32) vertices.
+/// The graph with no vertex gives `0`; every other graph gives 1 to `g.order()`,
+/// even if it has no edges. This computes the chromatic polynomial internally,
+/// so cost grows exponentially with the edge count; the spec fixtures have
+/// at most 10 vertices and 20 edges.
+///
+/// # Examples
 ///
 /// ```
-/// let g = ricemath_graph_invariants::Graph::cycle(5).unwrap();
-/// assert_eq!(ricemath_graph_invariants::chromatic::chromatic_number(&g), 3);
+/// use ricemath_graph_invariants::{Graph, chromatic_number};
+///
+/// let g = Graph::cycle(5).unwrap();
+/// assert_eq!(chromatic_number(&g), 3);
 /// ```
+///
+/// # See also
+///
+/// - [`chromatic_polynomial`]: counts proper colourings as a polynomial.
+/// - [`clique_number`](crate::clique_number): a lower bound from the largest clique.
 #[must_use]
 pub fn chromatic_number(g: &Graph) -> usize {
     let p = chromatic_polynomial(g);
