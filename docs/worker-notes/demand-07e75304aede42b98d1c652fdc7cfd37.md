@@ -3,3 +3,5 @@ Keep signatures, implementation, tests, and fixtures unchanged; use repository s
 Verify documentation with doctests, cargo doc, and the declared project gate.
 Confirmed target methods: without_vertex through petersen (13–23). Graph has no spec file; documented limits will follow implementations and PLAN.md.
 CodeGraph status names this checkout but index has zero nodes; explore returned no source, so read graph.rs directly.
+Added short sections and root-import doctests for the 11 methods; checking the patch for scope and heading placement before focused tests.
+All 11 documentation blocks are written; focused doctests started. Structural check verifies section order, root Graph imports, and Usage length.
