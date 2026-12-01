@@ -1,8 +1,9 @@
 //! Exact replay and route P identities for signless and distance polynomials.
 
 use ricemath_graph_invariants::charpoly::{
-    characteristic_polynomial, distance_characteristic_polynomial,
-    laplacian_characteristic_polynomial, signless_laplacian_characteristic_polynomial,
+    characteristic_polynomial, distance_characteristic_polynomial as distance,
+    laplacian_characteristic_polynomial as laplacian,
+    signless_laplacian_characteristic_polynomial as signless,
 };
 use ricemath_graph_invariants::{Error, Graph};
 
@@ -19,7 +20,7 @@ fn graph(text: &str) -> Graph {
     Graph::from_edges(n.parse().unwrap(), &edges).unwrap()
 }
 
-// Given generated exact rows, when both functions run, then O and X or the named error agree.
+// Given exact rows, when both functions run, then O, X, trace identities or named errors agree.
 #[test]
 fn replay_exact_rows() {
     let mut rows = 0;
@@ -35,10 +36,8 @@ fn replay_exact_rows() {
         assert_eq!(*ints, "-");
         let g = graph(encoded);
         let result = match *function {
-            "signless_laplacian_characteristic_polynomial" => {
-                signless_laplacian_characteristic_polynomial(&g)
-            }
-            "distance_characteristic_polynomial" => distance_characteristic_polynomial(&g),
+            "signless_laplacian_characteristic_polynomial" => signless(&g),
+            "distance_characteristic_polynomial" => distance(&g),
             _ => panic!("unknown function {function}"),
         };
         if *error == "NoValue" {
@@ -52,6 +51,14 @@ fn replay_exact_rows() {
             assert_eq!(*error, "-");
             let p = result.unwrap();
             assert_eq!(p.degree(), g.order(), "{case}");
+            if g.order() > 0 {
+                let trace = if function.starts_with("signless") {
+                    -2 * i128::try_from(g.size()).unwrap()
+                } else {
+                    0
+                };
+                assert_eq!(p.coefficient(g.order() - 1), trace, "{function} {case}");
+            }
             for values in [oracle, external].into_iter().filter(|s| **s != "-") {
                 let expected: Vec<i128> = values.split(',').map(|s| s.parse().unwrap()).collect();
                 assert_eq!(p.coefficients(), expected, "{function} {case}");
@@ -73,29 +80,8 @@ fn bipartite_and_trace_identities() {
         Graph::hypercube(4).unwrap(),
         Graph::empty(4).unwrap(),
     ] {
-        let q = signless_laplacian_characteristic_polynomial(&g).unwrap();
-        assert_eq!(q, laplacian_characteristic_polynomial(&g).unwrap());
-        assert_eq!(
-            q.coefficient(g.order() - 1),
-            -2 * i128::try_from(g.size()).unwrap()
-        );
-    }
-    for g in [
-        Graph::complete(5).unwrap(),
-        Graph::petersen(),
-        Graph::wheel(7).unwrap(),
-    ] {
-        let q = signless_laplacian_characteristic_polynomial(&g).unwrap();
-        assert_eq!(
-            q.coefficient(g.order() - 1),
-            -2 * i128::try_from(g.size()).unwrap()
-        );
-        assert_eq!(
-            distance_characteristic_polynomial(&g)
-                .unwrap()
-                .coefficient(g.order() - 1),
-            0
-        );
+        let q = signless(&g).unwrap();
+        assert_eq!(q, laplacian(&g).unwrap());
     }
 }
 
@@ -105,7 +91,7 @@ fn complete_distance_equals_adjacency() {
     for n in 0..=12 {
         let g = Graph::complete(n).unwrap();
         assert_eq!(
-            distance_characteristic_polynomial(&g).unwrap(),
+            distance(&g).unwrap(),
             characteristic_polynomial(&g).unwrap()
         );
     }
