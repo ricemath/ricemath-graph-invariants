@@ -74,4 +74,10 @@ these results do not claim a universal error bound for every possible graph.
   review those notes as part of the package-content review.
 - README verification: exactly 27 distinct function rows; all exact equality counts and both
   precision measurements and maximum bounds match docs/validation-report.json.
-- Full gate result will be recorded after completion.
+- `nice -n 10 tools/gate.sh` (the declared `tools/gate.sh` with reduced scheduling priority):
+  exit 0; last line: `GATE GREEN`. Formatting, clippy, lint checks, fixture and spec checks,
+  default-feature and no_std host tests, all doctests, validation-report reproduction,
+  documentation with warnings denied, and the thumbv7em-none-eabihf build passed.
+  C lint reported `SKIPPED: no C files`; there are no JavaScript files to lint.
+
+No publish, tag or push command was run. `publish = false` remains set.
