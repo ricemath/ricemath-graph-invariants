@@ -320,7 +320,6 @@ pub fn labeled_rooted_tree_count(n: usize) -> Result<u128, Error> {
 }
 
 /// The number of labeled forests on `n` vertices; `n = 0` gives 1.
-/// Sum over the size of the tree component containing the first vertex.
 /// # Errors
 /// [`Error::InvalidInput`] with the name `"n"` when `n` is above 28.
 /// # Example
@@ -346,7 +345,6 @@ pub fn labeled_forest_count(n: usize) -> Result<u128, Error> {
 }
 
 /// The number of unlabeled rooted trees on `n` vertices; `n = 0` gives 0.
-/// Uses the divisor-sum rooted-tree recurrence with exact division on stack arrays.
 /// # Errors
 /// [`Error::InvalidInput`] with the name `"n"` when `n` is above 84.
 /// # Example

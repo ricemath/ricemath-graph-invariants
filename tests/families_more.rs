@@ -35,11 +35,12 @@ fn replay_exact_rows() {
         }
     }
     assert_eq!(rows, [29, 30, 86]);
+}
+#[test]
+fn route_p_identities() {
     for n in 1..=27 {
-        assert_eq!(
-            labeled_rooted_tree_count(n).unwrap(),
-            u128::try_from(n).unwrap() * labeled_tree_count(n).unwrap()
-        );
+        let expected = u128::try_from(n).unwrap() * labeled_tree_count(n).unwrap();
+        assert_eq!(labeled_rooted_tree_count(n), Ok(expected));
     }
     for (n, expected) in (1..).zip([1, 2, 7, 38, 291]) {
         assert_eq!(labeled_forest_count(n), Ok(expected));

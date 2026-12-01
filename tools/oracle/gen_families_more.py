@@ -43,7 +43,8 @@ def main() -> None:
                            for k in range(1, n + 1)))
     assert all(v * math.factorial(n) == forests[n] for n, v in enumerate(series))
     labeled = [0] + [n ** (n - 1) for n in range(1, 28)]
-    assert all(v == n * trees[n] for n, v in enumerate(labeled))    # Census every edge subset; a forest has n minus its component count edges.
+    assert all(v == n * trees[n] for n, v in enumerate(labeled))
+    # Census edge subsets: forests have n minus the component count edges.
     brute = []
     for n in range(7):
         edges = list(itertools.combinations(range(n), 2))
@@ -72,7 +73,8 @@ def main() -> None:
             x = str(brute[n][index]) if n <= 6 else "-"
             assert x == "-" or int(x) == value
             lines.append(f"{name}\tn{n}\t-\t{n}\t-\t{value}\t{x}")
-        lines.append(f"{name}\tlimit\t-\t{LIMITS[name] + 1}\tInvalidInput:n\t-\t-")    path = pathlib.Path(__file__).resolve().parents[2] / "tests/data/families_more.tsv"
+        lines.append(f"{name}\tlimit\t-\t{LIMITS[name] + 1}\tInvalidInput:n\t-\t-")
+    path = pathlib.Path(__file__).resolve().parents[2] / "tests/data/families_more.tsv"
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
