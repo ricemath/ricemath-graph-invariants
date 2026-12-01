@@ -1,4 +1,3 @@
-# Exact signless Laplacian and distance characteristic polynomials.
 name: charpoly_more
 module: charpoly
 status: implemented

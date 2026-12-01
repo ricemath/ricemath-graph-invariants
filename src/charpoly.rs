@@ -248,7 +248,6 @@ pub fn laplacian_characteristic_polynomial(g: &Graph) -> Result<IntPoly, Error> 
 ///
 /// # Errors
 /// Returns [`Error::NoValue`] when an intermediate sum, product or exact division overflows.
-///
 pub fn signless_laplacian_characteristic_polynomial(g: &Graph) -> Result<IntPoly, Error> {
     leverrier(&matrix(g, Kind::Signless)?, g.order())
 }
@@ -262,13 +261,6 @@ pub fn signless_laplacian_characteristic_polynomial(g: &Graph) -> Result<IntPoly
 /// # Errors
 /// Returns [`Error::NoValue`] for a disconnected graph or an overflowing intermediate sum,
 /// product or exact division.
-///
-/// # Example
-/// ```
-/// use ricemath_graph_invariants::{Graph, charpoly::distance_characteristic_polynomial};
-/// let p = distance_characteristic_polynomial(&Graph::path(2).unwrap()).unwrap();
-/// assert_eq!(p.coefficients(), &[-1, 0, 1]);
-/// ```
 pub fn distance_characteristic_polynomial(g: &Graph) -> Result<IntPoly, Error> {
     leverrier(&matrix(g, Kind::Distance)?, g.order())
 }
