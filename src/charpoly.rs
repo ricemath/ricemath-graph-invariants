@@ -243,9 +243,8 @@ pub fn laplacian_characteristic_polynomial(g: &Graph) -> Result<IntPoly, Error> 
 
 /// The characteristic polynomial `det(x I - Q)` of the signless Laplacian `Q = D + A`.
 ///
-/// Coefficients run from `x^0` up, monic of degree `g.order()`. Every [`Graph`] is valid;
-/// the graph with no vertices gives the constant `1`. Uses checked `i128` Faddeev-LeVerrier
-/// arithmetic and stack arrays without allocation, in `O(n^4)` time.
+/// Coefficients run from `x^0` up, monic of degree `g.order()`; no vertices gives `1`.
+/// Every [`Graph`] is valid. Uses checked `i128` Faddeev-LeVerrier in `O(n^4)` time, no allocation.
 ///
 /// # Errors
 /// Returns [`Error::NoValue`] when an intermediate sum, product or exact division overflows.
@@ -262,9 +261,9 @@ pub fn signless_laplacian_characteristic_polynomial(g: &Graph) -> Result<IntPoly
 
 /// The characteristic polynomial `det(x I - M)` of the shortest-path distance matrix.
 ///
-/// Coefficients run from `x^0` up, monic of degree `g.order()`. Distances are unweighted edge
-/// counts, with zero diagonal. The graph with no vertices gives `1`. Private breadth-first
-/// searches build the matrix; checked `i128` Faddeev-LeVerrier takes `O(n^4)` time, no allocation.
+/// Coefficients run from `x^0` up, monic of degree `g.order()`; no vertices gives `1`.
+/// Distances count edges, with zero diagonal. Private BFS and checked `i128` Faddeev-LeVerrier
+/// use fixed stack arrays without allocation and take `O(n^4)` time.
 ///
 /// # Errors
 /// Returns [`Error::NoValue`] for a disconnected graph or an overflowing intermediate sum,
