@@ -127,51 +127,51 @@ def subsets(n: int, edges: tuple) -> list:
 def main() -> None:
     """Check both routes and write exact TSV rows with provenance metadata."""
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--date', required=True)
+    parser.add_argument("--date", required=True)
     args = parser.parse_args()
-    graphs = {f'k{n}': (n, tuple(itertools.combinations(range(n), 2))) for n in (1, 2, 4, 5, 8)}
-    graphs.update({f'k{a}{b}': (a + b, tuple((u, a + v) for u in range(a) for v in range(b)))
+    graphs = {f"k{n}": (n, tuple(itertools.combinations(range(n), 2))) for n in (1, 2, 4, 5, 8)}
+    graphs.update({f"k{a}{b}": (a + b, tuple((u, a + v) for u in range(a) for v in range(b)))
                    for a, b in ((3, 3), (2, 4))})
-    graphs.update({f'p{n}': (n, tuple((i, i + 1) for i in range(n - 1))) for n in (4, 9)})
+    graphs.update({f"p{n}": (n, tuple((i, i + 1) for i in range(n - 1))) for n in (4, 9)})
     cycle = tuple((i, (i + 1) % 5) for i in range(5))
-    graphs.update({'c5': (5, cycle), 'wheel6': (6, tuple((u + 1, v + 1) for u, v in cycle)
+    graphs.update({"c5": (5, cycle), "wheel6": (6, tuple((u + 1, v + 1) for u, v in cycle)
                    + tuple((0, v) for v in range(1, 6))),
-                   'q3': (8, tuple((v, v ^ (1 << b)) for v in range(8) for b in range(3)
+                   "q3": (8, tuple((v, v ^ (1 << b)) for v in range(8) for b in range(3)
                                    if v < v ^ (1 << b))),
-                   'petersen': (10, cycle + tuple((i, i + 5) for i in range(5))
+                   "petersen": (10, cycle + tuple((i, i + 5) for i in range(5))
                                 + tuple((i + 5, (i + 2) % 5 + 5) for i in range(5))),
-                   'two_triangles': (6, ((0, 1), (1, 2), (2, 0), (3, 4), (4, 5), (5, 3))),
-                   'bridge': (4, ((0, 1), (1, 2), (2, 0), (2, 3))), 'null': (0, ()),
-                   'isolates': (3, ())})
+                   "two_triangles": (6, ((0, 1), (1, 2), (2, 0), (3, 4), (4, 5), (5, 3))),
+                   "bridge": (4, ((0, 1), (1, 2), (2, 0), (2, 3))), "null": (0, ()),
+                   "isolates": (3, ())})
     versions = []
-    for name in ('mpmath', 'numpy', 'scipy', 'sympy'):
+    for name in ("mpmath", "numpy", "scipy", "sympy"):
         try:
-            versions.append(f'{name} {importlib.metadata.version(name)}')
+            versions.append(f"{name} {importlib.metadata.version(name)}")
         except importlib.metadata.PackageNotFoundError:
-            versions.append(f'{name} not installed (not used)')
-    lines = [f'# gen_tutte_more.py version 1.0; Python {platform.python_version()}; '
-             + '; '.join(versions), f'# date {args.date}; precision exact integers/fractions; '
-             'rule exact equality; o: Tutte transform; x: independent route S; '
-             'columns function case graph ints error o x']
+            versions.append(f"{name} not installed (not used)")
+    lines = [f"# gen_tutte_more.py version 1.0; Python {platform.python_version()}; "
+             + "; ".join(versions), (f"# date {args.date}; precision exact integers/fractions; "
+             "rule exact equality; o: Tutte transform; x: independent route S; "
+             "columns function case graph ints error o x")]
     for case, (n, edges) in graphs.items():
-        encoded = f'{n}:' + ','.join(f'{u}-{v}' for u, v in edges)
+        encoded = f"{n}:" + ",".join(f"{u}-{v}" for u, v in edges)
         if len(edges) > 24:
-            pairs = [('-', '-')] * 2
+            pairs = [("-", "-")] * 2
         else:
             expected = transforms(n, edges)
             degree = len(edges) - len(forest(n, edges)[0])
             independent = (interpolate([flow_count(n, edges, k) for k in range(1, degree + 2)]),
                            subsets(n, edges))
             assert expected == independent, (case, expected, independent)
-            pairs = [( ','.join(map(str, o)), ','.join(map(str, s)))
+            pairs = [( ",".join(map(str, o)), ",".join(map(str, s)))
                      for o, s in zip(expected, independent, strict=True)]
-        for function, (o, second) in zip(('flow_polynomial', 'reliability_polynomial'), pairs,
+        for function, (o, second) in zip(("flow_polynomial", "reliability_polynomial"), pairs,
                                          strict=True):
-            error = 'InvalidInput:g' if len(edges) > 24 else '-'
-            lines.append('\t'.join((function, case, encoded, '-', error, o, second)))
-    target = pathlib.Path(__file__).resolve().parents[2] / 'tests' / 'data' / 'tutte_more.tsv'
-    target.write_text('\n'.join(lines) + '\n', encoding='utf-8')
+            error = "InvalidInput:g" if len(edges) > 24 else "-"
+            lines.append(f"{function}\t{case}\t{encoded}\t-\t{error}\t{o}\t{second}")
+    target = pathlib.Path(__file__).resolve().parents[2] / "tests" / "data" / "tutte_more.tsv"
+    target.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()
