@@ -1,10 +1,8 @@
 # Compute adjacency and Laplacian eigenvalues of a graph
-
 To compute a graph spectrum (adjacency, Laplacian, signless Laplacian or normalized Laplacian eigenvalues), call one of four functions with a `Graph` and an output slice.
 Each uses the cyclic Jacobi method and writes dimensionless eigenvalues in ascending order.
 
 ## Complete example
-
 ```rust
 use ricemath_graph_invariants::{
     Graph, adjacency_spectrum, laplacian_spectrum, normalized_laplacian_spectrum,
@@ -31,7 +29,6 @@ Ok(())
 ```
 
 ## Inputs
-
 | Name | Unit | Valid range | Outside the range |
 |---|---|---|---|
 | `g` | vertices and edges | simple undirected graph, 0 to 32 vertices | the `Graph` constructor returns `InvalidInput` |
@@ -40,12 +37,10 @@ Ok(())
 The function returns the vertex count and writes only the first `g.order()` entries.
 
 ## Errors
-
 - `Error::InvalidInput`: pass a slice with one entry per vertex, or more.
 - `Error::NoValue`: the Jacobi method did not converge within 64 sweeps. Do not use the slice.
 
 ## Accuracy
-
 The [validation report](../validation-report.json) has 53 rows per function and precision: 2 expected errors and 50 route X comparisons.
 Error is max absolute eigenvalue error in units of epsilon × max(1, max absolute oracle eigenvalue).
 
@@ -59,13 +54,11 @@ Error is max absolute eigenvalue error in units of epsilon × max(1, max absolut
 These are fixture measurements, not a guarantee for every graph.
 
 ## Pitfalls
-
 - L = D − A, Q = D + A and I − D^(−1/2) A D^(−1/2) are different matrices. Check which one your source means.
 - An isolated vertex has a zero diagonal entry in the normalized Laplacian.
 - Epsilon of `f32` is much larger than that of `f64`. Compare eigenvalues with a tolerance, not `==`.
 - Entries of `out` past `g.order()` are not eigenvalues.
 
 ## Related
-
 - [Count spanning trees](count-spanning-trees.md): exact integer count from the Laplacian.
 - [Compute characteristic polynomials](compute-characteristic-polynomials.md): exact coefficients instead of eigenvalues.
