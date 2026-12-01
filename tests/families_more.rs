@@ -4,9 +4,7 @@ use ricemath_graph_invariants::families::{
     labeled_forest_count, labeled_rooted_tree_count, labeled_tree_count,
     unlabeled_rooted_tree_count, unlabeled_tree_count,
 };
-
 type Count = fn(usize) -> Result<u128, Error>;
-
 #[test]
 fn replay_exact_rows() {
     let mut rows = [0; 3];
@@ -37,8 +35,6 @@ fn replay_exact_rows() {
         }
     }
     assert_eq!(rows, [29, 30, 86]);
-
-    // Route P identities and boundary checks follow the exact replay.
     for n in 1..=27 {
         assert_eq!(
             labeled_rooted_tree_count(n).unwrap(),

@@ -323,7 +323,6 @@ pub fn labeled_rooted_tree_count(n: usize) -> Result<u128, Error> {
 /// Sum over the size of the tree component containing the first vertex.
 /// # Errors
 /// [`Error::InvalidInput`] with the name `"n"` when `n` is above 28.
-/// [`Error::NoValue`] if checked arithmetic overflows.
 /// # Example
 /// ```
 /// assert_eq!(ricemath_graph_invariants::families::labeled_forest_count(3), Ok(7));
@@ -350,7 +349,6 @@ pub fn labeled_forest_count(n: usize) -> Result<u128, Error> {
 /// Uses the divisor-sum rooted-tree recurrence with exact division on stack arrays.
 /// # Errors
 /// [`Error::InvalidInput`] with the name `"n"` when `n` is above 84.
-/// [`Error::NoValue`] if an intermediate overflows or division is not exact.
 /// # Example
 /// ```
 /// assert_eq!(ricemath_graph_invariants::families::unlabeled_rooted_tree_count(4), Ok(4));
