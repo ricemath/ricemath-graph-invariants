@@ -16,6 +16,8 @@ def expand(out: list, offset: int, power: int, scale: int) -> None:
     """Accumulate scale times x^offset (1-x)^power in ascending coefficients."""
     for k in range(power + 1):
         out[offset + k] += scale * math.comb(power, k) * (-1) ** k
+
+
 def transforms(n: int, edges: tuple, tutte: dict, rank: int) -> tuple:
     """Expand the Tutte substitutions for route O."""
     degree = len(edges) - rank
@@ -31,6 +33,8 @@ def transforms(n: int, edges: tuple, tutte: dict, rank: int) -> tuple:
         while len(coeffs) > 1 and coeffs[-1] == 0:
             coeffs.pop()
     return flow, reliability
+
+
 def flow_count(n: int, edges: tuple, modulus: int) -> int:
     """Count nonzero modular flows by cotree values and leaf elimination."""
     labels = list(range(n))
@@ -63,6 +67,8 @@ def flow_count(n: int, edges: tuple, modulus: int) -> int:
         else:
             count += 1
     return count
+
+
 def main() -> None:
     """Check both routes and write exact TSV rows with provenance metadata."""
     source = pathlib.Path(__file__).with_name("formulas.py")
@@ -124,5 +130,7 @@ def main() -> None:
             lines.append(f"{function}\t{case}\t{encoded}\t-\t{error}\t{o}\t{second}")
     target = pathlib.Path(__file__).resolve().parents[2] / "tests" / "data" / "tutte_more.tsv"
     target.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
 if __name__ == "__main__":
     main()
