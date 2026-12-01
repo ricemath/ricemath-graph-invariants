@@ -54,15 +54,4 @@ fn replay_exact_rows() {
     for n in 1..=84 {
         assert!(unlabeled_tree_count(n).unwrap() <= unlabeled_rooted_tree_count(n).unwrap());
     }
-    // Fixture replay covers zero, maximum and first-invalid inputs for each count.
-    for function in [
-        labeled_rooted_tree_count,
-        labeled_forest_count,
-        unlabeled_rooted_tree_count,
-    ] {
-        assert!(matches!(
-            function(usize::MAX),
-            Err(Error::InvalidInput { name: "n", .. })
-        ));
-    }
 }

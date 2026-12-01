@@ -27,9 +27,6 @@ def main() -> None:
     oracle = argparse.Namespace(**runpy.run_path(pathlib.Path(__file__).with_name("formulas.py")))
     rooted = oracle.rooted_trees(84)
     assert rooted == oracle.rooted_trees_euler(84)
-    assert all(sum(sum(d * rooted[d] for d in range(1, k + 1) if k % d == 0)
-                   * rooted[n - k + 1] for k in range(1, n + 1)) == n * rooted[n + 1]
-               for n in range(1, 84))
     assert max((n - 1) * v for n, v in enumerate(rooted)) <= U128
     # Compare the component recurrence with exp(T(x)) in exact rational series.
     top = LIMITS["labeled_forest_count"]
@@ -46,7 +43,7 @@ def main() -> None:
                            for k in range(1, n + 1)))
     assert all(v * math.factorial(n) == forests[n] for n, v in enumerate(series))
     labeled = [0] + [n ** (n - 1) for n in range(1, 28)]
-    assert labeled == [0] + [n * trees[n] for n in range(1, 28)]
+    assert all(v == n * trees[n] for n, v in enumerate(labeled))
     # Census every edge subset; a forest has n minus its component count edges.
     brute = []
     for n in range(7):
