@@ -1,7 +1,7 @@
 //! Exact replay and route P identities for signless and distance polynomials.
 
 use ricemath_graph_invariants::charpoly::{
-    characteristic_polynomial, distance_characteristic_polynomial as distance,
+    characteristic_polynomial as adjacency, distance_characteristic_polynomial as distance,
     laplacian_characteristic_polynomial as laplacian,
     signless_laplacian_characteristic_polynomial as signless,
 };
@@ -51,6 +51,14 @@ fn replay_exact_rows() {
             assert_eq!(*error, "-");
             let p = result.unwrap();
             assert_eq!(p.degree(), g.order(), "{case}");
+            if function.starts_with("signless")
+                && matches!(
+                    *case,
+                    "P5" | "C6" | "K3_4" | "star7" | "Q4" | "grid3_4" | "Q5" | "C32"
+                )
+            {
+                assert_eq!(p, laplacian(&g).unwrap(), "bipartite {case}");
+            }
             if g.order() > 0 {
                 let trace = if function.starts_with("signless") {
                     -2 * i128::try_from(g.size()).unwrap()
@@ -70,29 +78,11 @@ fn replay_exact_rows() {
     assert!(errors >= 2);
 }
 
-// Given bipartite graphs, when Q and L are evaluated, then their polynomials agree.
-#[test]
-fn bipartite_and_trace_identities() {
-    for g in [
-        Graph::path(5).unwrap(),
-        Graph::cycle(6).unwrap(),
-        Graph::complete_bipartite(3, 4).unwrap(),
-        Graph::hypercube(4).unwrap(),
-        Graph::empty(4).unwrap(),
-    ] {
-        let q = signless(&g).unwrap();
-        assert_eq!(q, laplacian(&g).unwrap());
-    }
-}
-
 // Given complete graphs (including no vertices), when distance is evaluated, then D equals A.
 #[test]
 fn complete_distance_equals_adjacency() {
     for n in 0..=12 {
         let g = Graph::complete(n).unwrap();
-        assert_eq!(
-            distance(&g).unwrap(),
-            characteristic_polynomial(&g).unwrap()
-        );
+        assert_eq!(distance(&g).unwrap(), adjacency(&g).unwrap());
     }
 }

@@ -249,12 +249,6 @@ pub fn laplacian_characteristic_polynomial(g: &Graph) -> Result<IntPoly, Error> 
 /// # Errors
 /// Returns [`Error::NoValue`] when an intermediate sum, product or exact division overflows.
 ///
-/// # Example
-/// ```
-/// use ricemath_graph_invariants::{Graph, charpoly::signless_laplacian_characteristic_polynomial};
-/// let p = signless_laplacian_characteristic_polynomial(&Graph::path(2).unwrap()).unwrap();
-/// assert_eq!(p.coefficients(), &[0, -2, 1]);
-/// ```
 pub fn signless_laplacian_characteristic_polynomial(g: &Graph) -> Result<IntPoly, Error> {
     leverrier(&matrix(g, Kind::Signless)?, g.order())
 }
