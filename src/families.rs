@@ -242,26 +242,11 @@ pub fn unlabeled_graph_count(n: usize) -> Result<u128, Error> {
     Ok(total / fact)
 }
 
-/// The number of unlabeled (free) trees on `n` vertices (Otter's formula from the rooted
-/// tree recursion); `n = 0` gives 1.
-///
-/// # Errors
-///
-/// [`Error::InvalidInput`] with the name `"n"` when `n` is above 84.
-///
-/// # Example
-///
-/// ```
-/// assert_eq!(ricemath_graph_invariants::families::unlabeled_tree_count(7), Ok(11));
-/// ```
-pub fn unlabeled_tree_count(n: usize) -> Result<u128, Error> {
-    check_n(n, 84)?;
-    if n < 3 {
-        return Ok(1);
-    }
-    let mut r = [0u128; 86];
+/// Rooted-tree counts through `n`, shared with the free-tree formula.
+fn rooted_counts(n: usize) -> Result<[u128; 85], Error> {
+    let mut r = [0u128; 85];
     // s[k] = sum over d | k of d r_d.
-    let mut s = [0u128; 86];
+    let mut s = [0u128; 85];
     put(&mut r, 1, 1)?;
     for m in 1..n {
         let mut sk: u128 = 0;
@@ -282,8 +267,32 @@ pub fn unlabeled_tree_count(n: usize) -> Result<u128, Error> {
             sum = sum.checked_add(term).ok_or_else(overflow)?;
         }
         let mm = u128::try_from(m).map_err(|_| overflow())?;
+        if sum % mm != 0 {
+            return Err(overflow());
+        }
         put(&mut r, m + 1, sum / mm)?;
     }
+    Ok(r)
+}
+
+/// The number of unlabeled (free) trees on `n` vertices (Otter's formula from the rooted
+/// tree recursion); `n = 0` gives 1.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] with the name `"n"` when `n` is above 84.
+///
+/// # Example
+///
+/// ```
+/// assert_eq!(ricemath_graph_invariants::families::unlabeled_tree_count(7), Ok(11));
+/// ```
+pub fn unlabeled_tree_count(n: usize) -> Result<u128, Error> {
+    check_n(n, 84)?;
+    if n < 3 {
+        return Ok(1);
+    }
+    let r = rooted_counts(n)?;
     let mut pairs: u128 = 0;
     for i in 1..n {
         let term = at(&r, i)?
@@ -364,33 +373,5 @@ pub fn labeled_forest_count(n: usize) -> Result<u128, Error> {
 /// ```
 pub fn unlabeled_rooted_tree_count(n: usize) -> Result<u128, Error> {
     check_n(n, 84)?;
-    let mut trees = [0u128; 85];
-    let mut divisors = [0u128; 85];
-    put(&mut trees, 1, 1)?;
-    for m in 1..n {
-        let mut divisor_sum = 0u128;
-        for d in 1..=m {
-            if m % d == 0 {
-                let term = u128::try_from(d)
-                    .map_err(|_| overflow())?
-                    .checked_mul(at(&trees, d)?)
-                    .ok_or_else(overflow)?;
-                divisor_sum = divisor_sum.checked_add(term).ok_or_else(overflow)?;
-            }
-        }
-        put(&mut divisors, m, divisor_sum)?;
-        let mut sum = 0u128;
-        for k in 1..=m {
-            let term = at(&divisors, k)?
-                .checked_mul(at(&trees, m - k + 1)?)
-                .ok_or_else(overflow)?;
-            sum = sum.checked_add(term).ok_or_else(overflow)?;
-        }
-        let denominator = u128::try_from(m).map_err(|_| overflow())?;
-        if sum % denominator != 0 {
-            return Err(overflow());
-        }
-        put(&mut trees, m + 1, sum / denominator)?;
-    }
-    at(&trees, n)
+    at(&rooted_counts(n)?, n)
 }
