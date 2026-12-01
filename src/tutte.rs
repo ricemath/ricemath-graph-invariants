@@ -30,9 +30,9 @@
 //! `x` or `y` by shifting the exponents. The coefficients of a graph of 24 edges are at most
 //! `2^24`.
 
-use crate::error::{Error, invalid};
+use crate::error::{Error, invalid, overflow};
 use crate::graph::{Graph, MAX_VERTICES, bit};
-use crate::poly::{MAX_TUTTE_EDGES, TuttePoly};
+use crate::poly::{IntPoly, MAX_TUTTE_EDGES, TuttePoly};
 
 /// Undirected edges of one multigraph, loops `(v, v)` and parallel edges included.
 #[derive(Clone, Copy)]
@@ -281,4 +281,87 @@ pub fn tutte_polynomial(g: &Graph) -> Result<TuttePoly, Error> {
         return Err(invalid("g", "must have at most MAX_TUTTE_EDGES edges"));
     }
     deletion_contraction(Multi::from_graph(g))
+}
+
+/// Adds `scale * x^offset * (1-x)^power` using checked binomial coefficients.
+fn expand(out: &mut IntPoly, offset: usize, power: usize, scale: i128) -> Result<(), Error> {
+    let mut term = scale;
+    for k in 0..=power {
+        let degree = offset + k;
+        let value = out
+            .coefficient(degree)
+            .checked_add(term)
+            .ok_or_else(overflow)?;
+        out.set(degree, value);
+        if k < power {
+            let numerator = i128::try_from(power - k).map_err(|_| overflow())?;
+            let denominator = i128::try_from(k + 1).map_err(|_| overflow())?;
+            term = term.checked_mul(-numerator).ok_or_else(overflow)? / denominator;
+        }
+    }
+    Ok(())
+}
+
+/// The nowhere-zero flow polynomial `F(x) = (-1)^(m-n+c) T(0, 1-x)`.
+///
+/// Uses Tutte deletion-contraction (exponential in the edge count), followed by
+/// quadratic binomial expansion. Storage is fixed; no allocation is performed.
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] named `g` above 24 edges, and [`Error::NoValue`]
+/// if a coefficient or intermediate value does not fit `i128`.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_graph_invariants::{Graph, tutte::flow_polynomial};
+/// assert_eq!(flow_polynomial(&Graph::cycle(5).unwrap()).unwrap().coefficients(), &[-1, 1]);
+/// ```
+pub fn flow_polynomial(g: &Graph) -> Result<IntPoly, Error> {
+    let t = tutte_polynomial(g)?;
+    let nullity = g.size() + crate::metric::component_count(g) - g.order();
+    let sign = if nullity % 2 == 0 { 1 } else { -1 };
+    let mut out = IntPoly::zero();
+    for j in 0..=t.y_degree() {
+        expand(&mut out, 0, j, sign * i128::from(t.coefficient(0, j)))?;
+    }
+    Ok(out)
+}
+
+/// The all-terminal reliability polynomial in the edge survival probability `p`.
+///
+/// Disconnected graphs give zero; graphs of order at most one give one.
+/// For a connected graph, expands `sum_j (sum_i t_ij) p^(n-1) (1-p)^(m-n+1-j)`.
+/// Uses exponential Tutte deletion-contraction followed by quadratic expansion,
+/// with fixed storage and no allocation.
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] named `g` above 24 edges, and [`Error::NoValue`]
+/// if a coefficient or intermediate value does not fit `i128`.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_graph_invariants::{Graph, tutte::reliability_polynomial};
+/// assert_eq!(reliability_polynomial(&Graph::path(4).unwrap()).unwrap().coefficients(), &[0, 0, 0, 1]);
+/// ```
+pub fn reliability_polynomial(g: &Graph) -> Result<IntPoly, Error> {
+    let t = tutte_polynomial(g)?;
+    let mut out = IntPoly::zero();
+    if g.order() <= 1 {
+        out.set(0, 1);
+    } else if crate::metric::component_count(g) == 1 {
+        let rank = g.order() - 1;
+        let nullity = g.size() - rank;
+        for j in 0..=t.y_degree() {
+            let sum = (0..=t.x_degree()).try_fold(0_i128, |acc, i| {
+                acc.checked_add(i128::from(t.coefficient(i, j)))
+                    .ok_or_else(overflow)
+            })?;
+            expand(&mut out, rank, nullity - j, sum)?;
+        }
+    }
+    Ok(out)
 }
