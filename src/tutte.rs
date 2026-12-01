@@ -257,25 +257,33 @@ fn deletion_contraction(mut g: Multi) -> Result<TuttePoly, Error> {
 /// `T(g - e) + T(g / e)` otherwise. Contraction renames one end of `e` to the other, so
 /// parallel copies of `e` become loops.
 ///
+/// # Usage
+///
+/// For `T(x, y)` itself or several invariants from it; for the tree count alone use
+/// [`spanning_tree_count`](crate::spanning_tree_count). `g` has at most
+/// [`MAX_TUTTE_EDGES`] (24) edges: check [`Graph::size`] (edges), not [`Graph::order`]
+/// (vertices). The time is exponential in the edge count. A graph with no edge gives 1.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `g` when `g` has more than [`MAX_TUTTE_EDGES`] edges.
 /// [`Error::NoValue`] when an exponent is above [`MAX_TUTTE_EDGES`] or a coefficient does
 /// not fit `u64`. An overflow is that error, never a wrapped value.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// let t = ricemath_graph_invariants::tutte::tutte_polynomial(
-///     &ricemath_graph_invariants::Graph::cycle(3).unwrap(),
-/// )
-/// .unwrap();
-/// // The triangle is x^2 + x + y.
-/// assert_eq!(
-///     (t.coefficient(2, 0), t.coefficient(1, 0), t.coefficient(0, 1)),
-///     (1, 1, 1)
-/// );
+/// use ricemath_graph_invariants::{Graph, tutte_polynomial};
+/// let t = tutte_polynomial(&Graph::cycle(3).unwrap()).unwrap(); // x^2 + x + y
+/// assert_eq!((t.coefficient(2, 0), t.coefficient(1, 0), t.coefficient(0, 1)), (1, 1, 1));
 /// ```
+///
+/// # See also
+///
+/// - [`flow_polynomial`]: the nowhere-zero flows, from `T(0, 1 - x)`.
+/// - [`reliability_polynomial`]: all-terminal reliability, from `T`.
+/// - [`chromatic_polynomial`](crate::chromatic_polynomial): colorings.
+/// - [`spanning_tree_count`](crate::spanning_tree_count): `T(1, 1)` of a connected graph.
 pub fn tutte_polynomial(g: &Graph) -> Result<TuttePoly, Error> {
     if g.size() > MAX_TUTTE_EDGES {
         return Err(invalid("g", "must have at most MAX_TUTTE_EDGES edges"));
