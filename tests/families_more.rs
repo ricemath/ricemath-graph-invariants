@@ -56,11 +56,12 @@ fn route_p_identities_and_boundaries() {
     for n in 1..=84 {
         assert!(unlabeled_tree_count(n).unwrap() <= unlabeled_rooted_tree_count(n).unwrap());
     }
-    for (function, zero, max) in [
-        (labeled_rooted_tree_count as Count, 0, 27),
-        (labeled_forest_count as Count, 1, 28),
-        (unlabeled_rooted_tree_count as Count, 0, 84),
-    ] {
+    let boundaries: [(Count, u128, usize); 3] = [
+        (labeled_rooted_tree_count, 0, 27),
+        (labeled_forest_count, 1, 28),
+        (unlabeled_rooted_tree_count, 0, 84),
+    ];
+    for (function, zero, max) in boundaries {
         assert_eq!(function(0), Ok(zero));
         assert!(function(max).is_ok());
         for n in [max + 1, usize::MAX] {
