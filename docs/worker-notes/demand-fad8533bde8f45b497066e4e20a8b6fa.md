@@ -3,3 +3,4 @@ Read the project plan and rules, then inspect the existing implementation and ge
 Preserve independent validation routes while reusing suitable oracle helpers.
 Run the focused Rust tests and the declared gate after the reductions.
 The existing change adds 449 lines and seven functions; the earlier function reduction is already present. Share the duplicated Rust rooted-tree recurrence to fit both budgets without removing coverage.
+Focused family tests pass after sharing the rooted recurrence. The prescribed oracle Python path is absent and system Python lacks mpmath; fixture values remain unchanged. Finish budget checks and run the gate.
