@@ -1,4 +1,4 @@
-# gen_tutte_more.py version 1.0; Python 3.14.4; mpmath not installed (not used); numpy 2.3.5; scipy not installed (not used); sympy not installed (not used)
+# gen_tutte_more.py version 1.0; Python 3.14.4; mpmath 1.3.0; numpy 2.5.5; scipy 1.18.1; sympy 1.14.0
 # date 2026-12-01; precision exact integers/fractions; rule exact equality; o: Tutte transform; x: independent route S; columns function case graph ints error o x
 flow_polynomial	k1	1:	-	-	1	1
 reliability_polynomial	k1	1:	-	-	1	1
