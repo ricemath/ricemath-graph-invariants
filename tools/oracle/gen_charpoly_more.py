@@ -10,10 +10,11 @@ from collections.abc import Iterator
 
 import numpy as np
 
-
 # Load the seed oracle by path so isolated Python (-I) also works.
-seed = importlib.util.spec_from_file_location("formulas", pathlib.Path(__file__).with_name("formulas.py"))
-assert seed is not None and seed.loader is not None, "missing seed oracle"
+seed = importlib.util.spec_from_file_location(
+    "formulas", pathlib.Path(__file__).with_name("formulas.py"))
+assert seed is not None, "missing seed oracle"
+assert seed.loader is not None, "missing seed oracle loader"
 F = importlib.util.module_from_spec(seed)
 seed.loader.exec_module(F)
 
