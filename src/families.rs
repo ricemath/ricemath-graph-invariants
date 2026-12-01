@@ -309,46 +309,9 @@ pub fn unlabeled_graph_count(n: usize) -> Result<u128, Error> {
     Ok(total / fact)
 }
 
-<<<<<<< HEAD
-/// The number of unlabeled (free) trees on `n` vertices (Otter's formula from the rooted
-/// tree recursion); `n = 0` gives 1.
-///
-/// # Usage
-///
-/// Use this to count tree shapes up to isomorphism, without a distinguished root.
-/// Use [`labeled_tree_count`] when vertex labels distinguish trees.
-/// `n` is a vertex count in `0..=84`; the result is exact.
-/// The empty tree (`n = 0`) contributes `1` by convention. These are free trees;
-/// the rooted trees used internally by the recurrence are a different family.
-///
-/// # Errors
-///
-/// [`Error::InvalidInput`] with the name `"n"` when `n` is above 84.
-///
-/// # Examples
-///
-/// ```
-/// use ricemath_graph_invariants::unlabeled_tree_count;
-///
-/// let count = unlabeled_tree_count(7).unwrap();
-/// assert_eq!(count, 11);
-/// ```
-///
-/// # See also
-///
-/// - [`labeled_tree_count`]: distinguishes vertex labels.
-/// - [`unlabeled_graph_count`]: includes graphs with cycles or multiple components.
-pub fn unlabeled_tree_count(n: usize) -> Result<u128, Error> {
-    check_n(n, 84)?;
-    if n < 3 {
-        return Ok(1);
-    }
-    let mut r = [0u128; 86];
-=======
 /// Rooted-tree counts through `n`, shared with the free-tree formula.
 fn rooted_counts(n: usize) -> Result<[u128; 85], Error> {
     let mut r = [0u128; 85];
->>>>>>> origin/dev-001
     // s[k] = sum over d | k of d r_d.
     let mut s = [0u128; 85];
     put(&mut r, 1, 1)?;
@@ -379,14 +342,34 @@ fn rooted_counts(n: usize) -> Result<[u128; 85], Error> {
     Ok(r)
 }
 
-/// The number of unlabeled free trees on `n` vertices, from rooted counts (Otter's formula).
-/// `n = 0` gives 1.
+/// The number of unlabeled (free) trees on `n` vertices (Otter's formula from the rooted
+/// tree recursion); `n = 0` gives 1.
+///
+/// # Usage
+///
+/// Use this to count tree shapes up to isomorphism, without a distinguished root.
+/// Use [`labeled_tree_count`] when vertex labels distinguish trees.
+/// `n` is a vertex count in `0..=84`; the result is exact.
+/// The empty tree (`n = 0`) contributes `1` by convention. These are free trees;
+/// the rooted trees used internally by the recurrence are a different family.
+///
 /// # Errors
+///
 /// [`Error::InvalidInput`] with the name `"n"` when `n` is above 84.
-/// # Example
+///
+/// # Examples
+///
 /// ```
-/// assert_eq!(ricemath_graph_invariants::families::unlabeled_tree_count(7), Ok(11));
+/// use ricemath_graph_invariants::unlabeled_tree_count;
+///
+/// let count = unlabeled_tree_count(7).unwrap();
+/// assert_eq!(count, 11);
 /// ```
+///
+/// # See also
+///
+/// - [`labeled_tree_count`]: distinguishes vertex labels.
+/// - [`unlabeled_graph_count`]: includes graphs with cycles or multiple components.
 pub fn unlabeled_tree_count(n: usize) -> Result<u128, Error> {
     check_n(n, 84)?;
     if n < 3 {
