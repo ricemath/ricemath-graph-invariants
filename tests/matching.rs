@@ -2,8 +2,8 @@
 #[cfg(test)]
 mod common;
 
-use ricemath_graph_invariants::matching::{matching_polynomial, perfect_matching_count};
 use ricemath_graph_invariants::Graph;
+use ricemath_graph_invariants::matching::{matching_polynomial, perfect_matching_count};
 
 #[test]
 fn replay_polynomial() {
@@ -26,7 +26,10 @@ fn path_characteristic_recurrence() {
     let mut previous = vec![0];
     let mut current = vec![1];
     for n in 0..=7 {
-        assert_eq!(matching_polynomial(&Graph::path(n).unwrap()).coefficients(), current);
+        assert_eq!(
+            matching_polynomial(&Graph::path(n).unwrap()).coefficients(),
+            current
+        );
         let mut next = vec![0; current.len() + 1];
         for (target, &value) in next.iter_mut().skip(1).zip(&current) {
             *target = value;
@@ -43,7 +46,17 @@ fn path_characteristic_recurrence() {
 fn characteristic_value(g: &Graph, x: i128) -> i128 {
     let n = g.order();
     let mut matrix: Vec<Vec<i128>> = (0..n)
-        .map(|u| (0..n).map(|v| if u == v { x } else { -i128::from(g.has_edge(u, v)) }).collect())
+        .map(|u| {
+            (0..n)
+                .map(|v| {
+                    if u == v {
+                        x
+                    } else {
+                        -i128::from(g.has_edge(u, v))
+                    }
+                })
+                .collect()
+        })
         .collect();
     let mut previous = 1;
     let mut sign = 1;
@@ -75,10 +88,19 @@ fn characteristic_value(g: &Graph, x: i128) -> i128 {
 fn forest_characteristic_determinants() {
     let tree = Graph::from_edges(7, &[[0, 1], [0, 2], [1, 3], [1, 4], [2, 5], [5, 6]]).unwrap();
     let forest = Graph::from_edges(7, &[[0, 1], [1, 2], [3, 4]]).unwrap();
-    for g in [Graph::path(7).unwrap(), Graph::star(6).unwrap(), tree, forest] {
+    for g in [
+        Graph::path(7).unwrap(),
+        Graph::star(6).unwrap(),
+        tree,
+        forest,
+    ] {
         let p = matching_polynomial(&g);
         for x in 0..=4 {
-            assert_eq!(p.evaluate(x), Ok(characteristic_value(&g, x)), "{g:?}, x={x}");
+            assert_eq!(
+                p.evaluate(x),
+                Ok(characteristic_value(&g, x)),
+                "{g:?}, x={x}"
+            );
         }
     }
 }
@@ -95,12 +117,19 @@ fn complete_perfect_matchings() {
 
 #[test]
 fn edge_coefficient_and_parity() {
-    for g in [Graph::complete(8).unwrap(), Graph::cycle(7).unwrap(), Graph::petersen(),
-        Graph::from_edges(6, &[[1, 4], [2, 5]]).unwrap()] {
+    for g in [
+        Graph::complete(8).unwrap(),
+        Graph::cycle(7).unwrap(),
+        Graph::petersen(),
+        Graph::from_edges(6, &[[1, 4], [2, 5]]).unwrap(),
+    ] {
         let p = matching_polynomial(&g);
         assert_eq!(p.degree(), g.order());
         assert_eq!(p.coefficient(g.order()), 1);
-        assert_eq!(p.coefficient(g.order() - 2), -i128::try_from(g.size()).unwrap());
+        assert_eq!(
+            p.coefficient(g.order() - 2),
+            -i128::try_from(g.size()).unwrap()
+        );
         for (power, &coefficient) in p.coefficients().iter().enumerate() {
             if power % 2 != g.order() % 2 {
                 assert_eq!(coefficient, 0);
@@ -124,6 +153,9 @@ fn perfect_matching_edge_cases() {
         assert!(p.coefficients().iter().take(n).all(|&c| c == 0));
     }
     let edges: Vec<[usize; 2]> = (0..32).step_by(2).map(|v| [v, v + 1]).collect();
-    assert_eq!(perfect_matching_count(&Graph::from_edges(32, &edges).unwrap()), 1);
+    assert_eq!(
+        perfect_matching_count(&Graph::from_edges(32, &edges).unwrap()),
+        1
+    );
     assert_eq!(perfect_matching_count(&Graph::star(6).unwrap()), 0);
 }
