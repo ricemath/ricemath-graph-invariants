@@ -127,10 +127,7 @@ fn pop(stack: &[u8; MAX_VERTICES], sp: &mut usize) -> Option<u8> {
         None
     } else {
         *sp -= 1;
-        match stack.get(*sp) {
-            Some(v) => Some(*v),
-            None => None,
-        }
+        stack.get(*sp).copied()
     }
 }
 
@@ -145,7 +142,7 @@ fn is_bridge(g: &Multi, idx: usize) -> bool {
     let mut sp = 0_usize;
     push(&mut stack, &mut sp, u);
     while sp > 0 {
-        let Some(x) = pop(&mut stack, &mut sp) else {
+        let Some(x) = pop(&stack, &mut sp) else {
             break;
         };
         let mut i = 0;
