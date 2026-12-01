@@ -60,14 +60,14 @@ impl Multi {
         out
     }
 
-    const fn edge(self, i: usize) -> (u8, u8) {
+    fn edge(self, i: usize) -> (u8, u8) {
         match self.edges.get(i) {
             Some(e) => *e,
             None => (0, 0),
         }
     }
 
-    const fn set(&mut self, i: usize, e: (u8, u8)) {
+    fn set(&mut self, i: usize, e: (u8, u8)) {
         if let Some(slot) = self.edges.get_mut(i) {
             *slot = e;
         }
@@ -75,7 +75,7 @@ impl Multi {
 
     /// Drops the edge at `idx` by moving the last edge into its place.
     #[must_use]
-    const fn without(self, idx: usize) -> Self {
+    fn without(self, idx: usize) -> Self {
         let mut out = self;
         let last = out.len.saturating_sub(1);
         if idx < last {
@@ -87,7 +87,7 @@ impl Multi {
 
     /// Drops the edge `(keep, gone)` and renames every `gone` to `keep`.
     #[must_use]
-    const fn contract_at(self, idx: usize) -> Self {
+    fn contract_at(self, idx: usize) -> Self {
         let (keep, gone) = self.edge(idx);
         let mut out = self.without(idx);
         let mut i = 0;
@@ -103,7 +103,7 @@ impl Multi {
 }
 
 /// The other end of an undirected edge that touches `x` (none for a loop or a miss).
-const fn other_end(a: u8, b: u8, x: u8) -> Option<u8> {
+fn other_end(a: u8, b: u8, x: u8) -> Option<u8> {
     if a == b {
         None
     } else if a == x {
@@ -115,14 +115,14 @@ const fn other_end(a: u8, b: u8, x: u8) -> Option<u8> {
     }
 }
 
-const fn push(stack: &mut [u8; MAX_VERTICES], sp: &mut usize, v: u8) {
+fn push(stack: &mut [u8; MAX_VERTICES], sp: &mut usize, v: u8) {
     if let Some(slot) = stack.get_mut(*sp) {
         *slot = v;
         *sp += 1;
     }
 }
 
-const fn pop(stack: &[u8; MAX_VERTICES], sp: &mut usize) -> Option<u8> {
+fn pop(stack: &[u8; MAX_VERTICES], sp: &mut usize) -> Option<u8> {
     if *sp == 0 {
         None
     } else {
@@ -150,21 +150,20 @@ fn is_bridge(g: &Multi, idx: usize) -> bool {
         };
         let mut i = 0;
         while i < g.len {
-            if i != idx
-                && let Some(y) = other_end_of(g.edge(i), x)
-                && seen & bit(usize::from(y)) == 0
-            {
-                seen |= bit(usize::from(y));
-                push(&mut stack, &mut sp, y);
+            if i != idx {
+                let (a, b) = g.edge(i);
+                if let Some(y) = other_end(a, b, x) {
+                    let mark = bit(usize::from(y));
+                    if seen & mark == 0 {
+                        seen |= mark;
+                        push(&mut stack, &mut sp, y);
+                    }
+                }
             }
             i += 1;
         }
     }
     seen & bit(usize::from(v)) == 0
-}
-
-fn other_end_of(edge: (u8, u8), x: u8) -> Option<u8> {
-    other_end(edge.0, edge.1, x)
 }
 
 fn find_bridge(g: &Multi) -> Option<usize> {
@@ -282,10 +281,7 @@ fn deletion_contraction(mut g: Multi) -> Result<TuttePoly, Error> {
 /// ```
 pub fn tutte_polynomial(g: &Graph) -> Result<TuttePoly, Error> {
     if g.size() > MAX_TUTTE_EDGES {
-        return Err(invalid(
-            "g",
-            "must have at most MAX_TUTTE_EDGES edges",
-        ));
+        return Err(invalid("g", "must have at most MAX_TUTTE_EDGES edges"));
     }
     deletion_contraction(Multi::from_graph(g))
 }
