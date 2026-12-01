@@ -61,11 +61,25 @@ fn distances(g: &Graph, source: usize) -> [usize; MAX_VERTICES] {
 /// The number of connected components; zero for the graph with no vertices.
 /// Accepts every graph representable by [`Graph`].
 ///
-/// # Example
+/// # Usage
+///
+/// Use this to count connected pieces, or to check connectivity before calling
+/// [`diameter`]. `g` may be any simple undirected graph on 0 to 32 vertices.
+/// The result counts components, not vertices: each isolated vertex forms a
+/// component, and the graph with no vertices has `0` components.
+///
+/// # Examples
+///
 /// ```
-/// let g = ricemath_graph_invariants::Graph::empty(3).unwrap();
-/// assert_eq!(ricemath_graph_invariants::metric::component_count(&g), 3);
+/// use ricemath_graph_invariants::{Graph, component_count};
+/// let g = Graph::empty(3).unwrap();
+/// assert_eq!(component_count(&g), 3);
 /// ```
+///
+/// # See also
+///
+/// [`diameter`] measures the largest distance in a nonempty connected graph.
+/// [`radius`] measures the smallest eccentricity in such a graph.
 #[must_use]
 pub fn component_count(g: &Graph) -> usize {
     let mut remaining = g.vertex_set();
@@ -113,14 +127,32 @@ fn distance_stats(g: &Graph) -> Result<(usize, usize, u64), Error> {
 /// The largest eccentricity (maximum distance between vertices).
 /// A single vertex has diameter zero.
 ///
-/// # Errors
-/// Returns [`Error::NoValue`] for an empty or disconnected graph, or integer overflow.
+/// # Usage
 ///
-/// # Example
+/// Use this for the greatest shortest-path distance; use [`radius`] for the
+/// smallest eccentricity instead. `g` must be a connected simple undirected
+/// graph on 1 to 32 vertices. Distances count edges, with every edge length `1`.
+/// A single vertex gives `0`; disconnected graphs return an error.
+///
+/// # Errors
+///
+/// Returns [`Error::NoValue`] when `g` has no vertices or is disconnected.
+/// The checked distance sum also returns this error on integer overflow; that
+/// sum fits in `u64` for every graph within the 32-vertex limit.
+///
+/// # Examples
+///
 /// ```
-/// let g = ricemath_graph_invariants::Graph::path(4).unwrap();
-/// assert_eq!(ricemath_graph_invariants::metric::diameter(&g), Ok(3));
+/// use ricemath_graph_invariants::{Graph, diameter};
+/// let g = Graph::path(4).unwrap();
+/// assert_eq!(diameter(&g).unwrap(), 3);
 /// ```
+///
+/// # See also
+///
+/// [`radius`] gives the smallest eccentricity.
+/// [`wiener_index`] sums distances over unordered vertex pairs.
+/// [`component_count`] checks whether a nonempty graph is connected.
 pub fn diameter(g: &Graph) -> Result<usize, Error> {
     distance_stats(g).map(|(_, maximum, _)| maximum)
 }
@@ -128,14 +160,33 @@ pub fn diameter(g: &Graph) -> Result<usize, Error> {
 /// The smallest eccentricity (maximum distance from a chosen vertex).
 /// A single vertex has radius zero.
 ///
-/// # Errors
-/// Returns [`Error::NoValue`] for an empty or disconnected graph, or integer overflow.
+/// # Usage
 ///
-/// # Example
+/// Use this for the smallest possible maximum distance from a chosen vertex;
+/// use [`diameter`] for the largest distance anywhere. `g` must be a connected
+/// simple undirected graph on 1 to 32 vertices. Distances count edges, with
+/// every edge length `1`. A single vertex gives `0`; disconnected graphs return
+/// an error, rather than the minimum radius among their components.
+///
+/// # Errors
+///
+/// Returns [`Error::NoValue`] when `g` has no vertices or is disconnected.
+/// The checked distance sum also returns this error on integer overflow; that
+/// sum fits in `u64` for every graph within the 32-vertex limit.
+///
+/// # Examples
+///
 /// ```
-/// let g = ricemath_graph_invariants::Graph::path(4).unwrap();
-/// assert_eq!(ricemath_graph_invariants::metric::radius(&g), Ok(2));
+/// use ricemath_graph_invariants::{Graph, radius};
+/// let g = Graph::path(4).unwrap();
+/// assert_eq!(radius(&g).unwrap(), 2);
 /// ```
+///
+/// # See also
+///
+/// [`diameter`] gives the largest eccentricity.
+/// [`wiener_index`] sums pairwise distances instead of selecting an eccentricity.
+/// [`component_count`] checks whether a nonempty graph is connected.
 pub fn radius(g: &Graph) -> Result<usize, Error> {
     distance_stats(g).map(|(minimum, _, _)| minimum)
 }
@@ -143,14 +194,34 @@ pub fn radius(g: &Graph) -> Result<usize, Error> {
 /// The sum of distances over unordered pairs of distinct vertices.
 /// A single vertex has Wiener index zero.
 ///
-/// # Errors
-/// Returns [`Error::NoValue`] for an empty or disconnected graph, or integer overflow.
+/// # Usage
 ///
-/// # Example
+/// Use this for the total shortest-path distance over unordered vertex pairs;
+/// use [`diameter`] for only the greatest distance. `g` must be a connected
+/// simple undirected graph on 1 to 32 vertices. Each distance counts edges,
+/// with every edge length `1`, and the sum is an exact `u64`. Each pair is
+/// counted once, not in both directions. A single vertex gives `0`; an empty
+/// or disconnected graph returns an error.
+///
+/// # Errors
+///
+/// Returns [`Error::NoValue`] when `g` has no vertices or is disconnected.
+/// The checked distance sum also returns this error on integer overflow; that
+/// sum fits in `u64` for every graph within the 32-vertex limit.
+///
+/// # Examples
+///
 /// ```
-/// let g = ricemath_graph_invariants::Graph::path(3).unwrap();
-/// assert_eq!(ricemath_graph_invariants::metric::wiener_index(&g), Ok(4));
+/// use ricemath_graph_invariants::{Graph, wiener_index};
+/// let g = Graph::path(3).unwrap();
+/// assert_eq!(wiener_index(&g).unwrap(), 4);
 /// ```
+///
+/// # See also
+///
+/// [`diameter`] gives the greatest pairwise distance.
+/// [`radius`] gives the smallest eccentricity.
+/// [`component_count`] checks whether a nonempty graph is connected.
 pub fn wiener_index(g: &Graph) -> Result<u64, Error> {
     distance_stats(g).map(|(_, _, sum)| sum)
 }
@@ -158,14 +229,31 @@ pub fn wiener_index(g: &Graph) -> Result<u64, Error> {
 /// The length of a shortest cycle, including in a disconnected graph.
 /// Accepts every graph representable by [`Graph`].
 ///
-/// # Errors
-/// Returns [`Error::NoValue`] for a forest, including an empty graph.
+/// # Usage
 ///
-/// # Example
+/// Use this for the shortest cycle length in edges; use [`triangle_count`] to
+/// count cycles of length three. `g` may be any simple undirected graph on 0 to
+/// 32 vertices, including disconnected graphs. A cycle in any component counts.
+/// A forest, including the graph with no vertices, returns an error rather
+/// than `0` or an infinite length.
+///
+/// # Errors
+///
+/// Returns [`Error::NoValue`] when `g` has no cycle (a forest), including
+/// graphs with no vertices or only isolated vertices.
+///
+/// # Examples
+///
 /// ```
-/// let g = ricemath_graph_invariants::Graph::cycle(5).unwrap();
-/// assert_eq!(ricemath_graph_invariants::metric::girth(&g), Ok(5));
+/// use ricemath_graph_invariants::{Graph, girth};
+/// let g = Graph::cycle(5).unwrap();
+/// assert_eq!(girth(&g).unwrap(), 5);
 /// ```
+///
+/// # See also
+///
+/// [`triangle_count`] counts cycles of length three instead of finding a length.
+/// [`diameter`] measures shortest paths rather than cycles.
 pub fn girth(g: &Graph) -> Result<usize, Error> {
     let mut shortest = usize::MAX;
     for [u, v] in g.edges() {
@@ -185,11 +273,26 @@ pub fn girth(g: &Graph) -> Result<usize, Error> {
 /// The number of unordered triples whose vertices are pairwise adjacent.
 /// Accepts every [`Graph`]; at most 32 vertices give at most 4960 triangles.
 ///
-/// # Example
+/// # Usage
+///
+/// Use this for the exact `u64` count of triangles; use [`girth`] to find the
+/// shortest cycle length instead. `g` may be any simple undirected graph on
+/// 0 to 32 vertices, including disconnected graphs. Each unordered triple is
+/// counted once, not once per starting vertex or direction. A graph with no
+/// vertices or no triangles gives `0`.
+///
+/// # Examples
+///
 /// ```
-/// let g = ricemath_graph_invariants::Graph::complete(4).unwrap();
-/// assert_eq!(ricemath_graph_invariants::metric::triangle_count(&g), 4);
+/// use ricemath_graph_invariants::{Graph, triangle_count};
+/// let g = Graph::complete(4).unwrap();
+/// assert_eq!(triangle_count(&g), 4);
 /// ```
+///
+/// # See also
+///
+/// [`girth`] finds the shortest cycle length, including cycles longer than three.
+/// [`clique_polynomial`](crate::clique_polynomial) counts cliques of every size.
 #[must_use]
 pub fn triangle_count(g: &Graph) -> u64 {
     g.edges()
