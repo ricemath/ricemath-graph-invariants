@@ -96,7 +96,7 @@ class Reader:
         cname = self.ctype(name)
         return f"/* {doc} */\ntypedef struct {cname} {{ {members}; }} {cname};\n"
 
-    def exports(self, shape: str, tail: str, doc: str, templates: dict) -> str:
+    def exports(self, shape: str, tail: str, doc: str, templates: dict[str, list[tuple[str, str, str]]]) -> str:
         """Expand a known export invocation using its actual Rust signatures."""
         parts = [part.strip() for part in tail.split(",")]
         if shape not in {"builder", "spectrum", "exact"}:
@@ -129,24 +129,27 @@ class Reader:
                 records.append(self.record(name, fields, doc))
             elif shape != "conversion":
                 functions.append((match.start(), self.exports(shape, tail, doc, templates)))
-        for match in re.finditer(r'(?ms)^#\[repr\(C\)\]\n(?:#\[.*?\]\n)*pub struct (\w+) \{(.*?)^\}', self.source):
+        for match in re.finditer(r"(?ms)^#\[repr\(C\)\]\n(?:#\[.*?\]\n)*pub struct (\w+) \{(.*?)^\}",
+                                 self.source):
             self.position = match.start()
             records.append(self.record(match[1], match[2], self.doc(match.start())))
-        for match in re.finditer(r'(?m)\b(RM_\w+) = (\d+); "([^"]*)";', self.source):
-            constants.append(f"/* {match[3]} */\n#define {match[1]} {match[2]}\n")
+        constants.extend(f"/* {m[3]} */\n#define {m[1]} {m[2]}\n" for m in
+                         re.finditer(r'(?m)\b(RM_\w+) = (\d+); "([^"]*)";', self.source))
         for match in re.finditer(r"(?m)^pub const (RM_\w+): (\w+) = (\d+);$", self.source):
             self.position = match.start()
             self.ctype(match[2])
             suffix = "u" if match[2].startswith("u") else ""
-            constants.append(f"/* {self.doc(match.start())} */\n#define {match[1]} {match[3]}{suffix}\n")
+            constants.append(f"/* {self.doc(match.start())} */\n"
+                             f"#define {match[1]} {match[3]}{suffix}\n")
         for match in SIGNATURE.finditer(self.source):
             if match[1].startswith("$"):
                 continue
             self.position = match.start()
-            functions.append((match.start(), self.function(*match.groups(), self.doc(match.start()))))
+            functions.append((match.start(),
+                              self.function(*match.groups(), self.doc(match.start()))))
         return (PRELUDE + "".join(constants + records) +
                 "".join(text for _, text in sorted(functions)) +
-                '#ifdef __cplusplus\n}\n#endif\n#endif /* RICEMATH_GRAPHINV_H */\n')
+                "#ifdef __cplusplus\n}\n#endif\n#endif /* RICEMATH_GRAPHINV_H */\n")
 
     def doc(self, position: int) -> str:
         """Read the first doc sentence immediately preceding an item."""
