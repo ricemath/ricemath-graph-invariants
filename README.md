@@ -126,6 +126,13 @@ constructors and invariants, with exact integers as BigInt and spectra in f64 an
 The wrapper is private and not published; see [docs/wasm.md](docs/wasm.md) for build
 instructions and a Node example.
 
+## Python
+
+The package `ricemath_graph_invariants` in `python/` binds every function of the C
+library with ctypes (standard library only), with exact integers as `int` and
+spectra in f64 and f32, replayed against the fixtures. It is not published; see
+[docs/python.md](docs/python.md) for setup and a checked example.
+
 ## Citations and licence
 
 The specs record the following citations with `read: none` and `locator: missing`;

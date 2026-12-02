@@ -4,6 +4,7 @@
 
 - C library `capi/` (static and shared library, no_std static library, generated header `capi/include/ricemath_graphinv.h`, every function, spectra in f64 and f32, not published).
 - WebAssembly module `wasm/` and JavaScript wrapper `wasm/js/` (`@ricemath/graph-invariants`, private, not published); exact integers as BigInt; every fixture row replays under Node with the words of the native build.
+- Python package `python/ricemath_graph_invariants` (ctypes over the C library, standard library only, not published); every fixture row replays with the words of the Rust core.
 
 ## 0.1.0
 
