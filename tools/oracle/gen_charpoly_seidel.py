@@ -32,12 +32,8 @@ def load(name: str, names: tuple[str, ...]) -> ModuleType:
     module.__dict__.update(Fraction=Fraction, itertools=itertools, np=np, Iterator=Iterator)
     spec.loader.exec_module(module)
     return module
-
-
 F = load("formulas", ("adj_matrix", "det_fraction", "interpolate"))
 M = load("gen_charpoly_more", ("cases", "leverrier"))
-
-
 def walks(a: list[list[int]], k: int, *, closed: bool) -> tuple[int, bool]:
     """Route O: integer vector iteration, tracking each u128 intermediate and total."""
     n, total, fits = len(a), 0, True
@@ -49,8 +45,6 @@ def walks(a: list[list[int]], k: int, *, closed: bool) -> tuple[int, bool]:
         total += v[source] if closed else sum(v)
         fits &= total < 1 << 128
     return total, fits
-
-
 def main() -> None:
     """Write only after exact O/S and O/X checks agree."""
     parser = argparse.ArgumentParser(description=__doc__)
@@ -98,7 +92,5 @@ def main() -> None:
                 row("closed_walk_count" if closed else "walk_count", k, value, external, fits=fits)
     target = pathlib.Path(__file__).resolve().parents[2] / "tests/data/charpoly_seidel.tsv"
     target.write_text("\n".join(lines) + "\n", encoding="utf-8")
-
-
 if __name__ == "__main__":
     main()
