@@ -37,12 +37,19 @@ def _graph(value: Graph) -> native.Graph:
 
 
 def _factory(name: str, parameters: str, output: type, *, constructor: bool) -> Callable:
-    signature = inspect.Signature([inspect.Parameter(p, inspect.Parameter.POSITIONAL_OR_KEYWORD)
-                                   for p in parameters.split(",") if p])
+    signature = inspect.Signature(
+        [
+            inspect.Parameter(p, inspect.Parameter.POSITIONAL_OR_KEYWORD)
+            for p in parameters.split(",")
+            if p
+        ]
+    )
     function = getattr(native.LIB, "rm_graphinv_" + ("graph_" if constructor else "") + name)
 
-    def call(*args: int | Graph | Sequence[tuple[int, int]],
-             **kwargs: int | Graph | Sequence[tuple[int, int]]) -> Graph | int:
+    def call(
+        *args: int | Graph | Sequence[tuple[int, int]],
+        **kwargs: int | Graph | Sequence[tuple[int, int]],
+    ) -> Graph | int:
         values = list(signature.bind(*args, **kwargs).arguments.values())
         if parameters == "g":
             values = [ct.byref(_graph(values[0]))]

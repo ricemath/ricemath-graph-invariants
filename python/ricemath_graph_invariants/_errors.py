@@ -37,5 +37,6 @@ def check(code: int, detail: Detail) -> None:
     """Raise the exception for a failed call using its own detail struct."""
     if code:
         error = {1: InvalidInputError, 2: NoValueError, 3: NullPointerError}.get(
-            LIB.rm_graphinv_error_kind(code), GraphInvariantsError)
+            LIB.rm_graphinv_error_kind(code), GraphInvariantsError
+        )
         raise error(code, detail)
