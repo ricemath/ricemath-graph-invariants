@@ -1,5 +1,6 @@
 """Given graph inputs, when wrapped, then polynomial and spectrum values match Rust."""
 
+import inspect
 import struct
 from dataclasses import FrozenInstanceError
 
@@ -87,10 +88,10 @@ def test_petersen_example() -> None:
         "0 -704 2606 -4305 4275 -2861 1353 -455 105 -15 1"
     )
     assert sum(map(sum, gi.tutte_polynomial(g).coefficients)) == 2000
-    assert " ".join("%.15g" % v for v in gi.adjacency_spectrum(g)) == (
+    assert " ".join(f"{v:.15g}" for v in gi.adjacency_spectrum(g)) == (
         "-2 -2 -2 -2 0.999999999999999 1 1 1 1 3"
     )
-    assert " ".join("%.6g" % v for v in gi.adjacency_spectrum_f32(g)) == (
+    assert " ".join(f"{v:.6g}" for v in gi.adjacency_spectrum_f32(g)) == (
         "-2 -2 -2 -2 0.999999 1 1 1 1 3"
     )
 
@@ -129,7 +130,7 @@ def test_tutte_value() -> None:
     """Given a Tutte result, when inspected or changed, then its nested value is immutable."""
     result = gi.tutte_polynomial(gi.empty(0))
     assert result == gi.Tutte(0, 0, ((1,),))
-    assert list(__import__("inspect").signature(gi.Tutte).parameters) == [
+    assert list(inspect.signature(gi.Tutte).parameters) == [
         "x_degree",
         "y_degree",
         "coefficients",
