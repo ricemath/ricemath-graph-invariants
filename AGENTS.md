@@ -111,3 +111,11 @@
 | `tools/lint/` | Lint standard v1: configuration, `check_lints.py`, the baselines |
 | `spec/` | One spec per function module |
 | `docs/` | Generated reports (made by rows) |
+
+## C library error details
+The last argument of each fallible C export is a caller-owned detail pointer; null is allowed.
+`rm_graphinv_error_kind`, `rm_graphinv_error_kind_name` and `rm_graphinv_version` have no detail argument.
+Use small `Fault` errors internally and `finish` to write a complete detail after panic catching.
+Order: null checks, graph build and conversions, core call, outputs on success, detail, return.
+The code gives the C argument position; `field` gives the core input name.
+No error state is stored between calls; each call in progress uses its own detail struct.

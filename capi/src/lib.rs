@@ -2,6 +2,10 @@
 //! Kinds: 0 success, 1 invalid input, 2 no value, 3 null pointer, 4 panic, 5 unknown error.
 //! Errors leave all outputs untouched; success writes each output once.
 #![cfg_attr(not(feature = "std"), no_std)]
+// Host static libraries need a panic runtime even when the core uses no_std.
+// Firmware targets supply the handler below instead.
+#[cfg(all(not(feature = "std"), not(target_os = "none")))]
+extern crate std;
 use core::ffi::c_char;
 use ricemath_graph_invariants::{Error, Graph, IntPoly, TuttePoly};
 // The core functions return errors and do not panic; a static library is the last Rust
@@ -92,24 +96,127 @@ pub fn error_code(e: &Error, inputs: &[&str]) -> i32 {
         _ => 5,
     }
 }
+/// Caller-owned error information; numeric fields are valid only when their set bit is present.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct RmGraphinvErrorDetail {
+    /// Encoded status, identical to the return value.
+    pub code: i32,
+    /// Bit mask of valid numeric fields; unset fields are zero.
+    pub set: u32,
+    /// Expected count, if present.
+    pub expected: u64,
+    /// Found count, if present.
+    pub found: u64,
+    /// Index, if present.
+    pub index: u64,
+    /// Expected floating value, if present.
+    pub expected_value: f64,
+    /// Found floating value, if present.
+    pub found_value: f64,
+    /// Core input name as nul-terminated UTF-8.
+    pub field: [c_char; 32],
+    /// Reason as nul-terminated UTF-8.
+    pub reason: [c_char; 128],
+}
+/// The expected count is present.
+pub const RM_GRAPHINV_DETAIL_EXPECTED: u32 = 1;
+/// The found count is present.
+pub const RM_GRAPHINV_DETAIL_FOUND: u32 = 2;
+/// The index is present.
+pub const RM_GRAPHINV_DETAIL_INDEX: u32 = 4;
+/// The expected floating value is present.
+pub const RM_GRAPHINV_DETAIL_EXPECTED_VALUE: u32 = 8;
+/// The found floating value is present.
+pub const RM_GRAPHINV_DETAIL_FOUND_VALUE: u32 = 16;
+/// Small internal error representation, expanded only at the C boundary.
+#[derive(Clone, Copy, Debug)]
+pub struct Fault {
+    code: i32,
+    field: &'static str,
+    reason: &'static str,
+}
+/// Retains the core name and reason while encoding the C argument position.
+#[must_use]
+pub fn fault_of(e: &Error, inputs: &[&str]) -> Fault {
+    let (field, reason) = match e {
+        Error::InvalidInput { name, reason } => (*name, *reason),
+        Error::NoValue { reason } => ("", *reason),
+        _ => ("", ""),
+    };
+    Fault {
+        code: error_code(e, inputs),
+        field,
+        reason,
+    }
+}
+impl Fault {
+    /// Expands this fault into a fully initialized detail, with no numeric fields set.
+    #[must_use]
+    pub fn detail(&self) -> RmGraphinvErrorDetail {
+        let mut d = RmGraphinvErrorDetail {
+            code: self.code,
+            set: 0,
+            expected: 0,
+            found: 0,
+            index: 0,
+            expected_value: 0.0,
+            found_value: 0.0,
+            field: [0; 32],
+            reason: [0; 128],
+        };
+        copy_text(&mut d.field, self.field);
+        copy_text(&mut d.reason, self.reason);
+        d
+    }
+}
+fn copy_text(dst: &mut [c_char], text: &str) {
+    dst.fill(0);
+    let mut end = text.len().min(dst.len().saturating_sub(1));
+    while !text.is_char_boundary(end) {
+        end -= 1;
+    }
+    for (slot, byte) in dst.iter_mut().zip(text.bytes().take(end)) {
+        *slot = c_char::from_ne_bytes([byte]);
+    }
+}
+fn null_fault(code: i32, field: &'static str) -> Fault {
+    Fault {
+        code,
+        field,
+        reason: "the pointer is null",
+    }
+}
+fn finish(result: Result<(), Fault>, detail: *mut RmGraphinvErrorDetail) -> i32 {
+    let fault = result.err().unwrap_or(Fault {
+        code: 0,
+        field: "",
+        reason: "",
+    });
+    if !detail.is_null() {
+        // SAFETY: the C caller provides a separate aligned writable detail, checked nonnull.
+        unsafe {
+            detail.write(fault.detail());
+        }
+    }
+    fault.code
+}
 fn boundary<T>(
     inputs: &[&str],
     action: impl FnOnce() -> Result<T, Error>,
     write: impl FnOnce(T),
-) -> i32 {
+) -> Result<(), Fault> {
     #[cfg(feature = "std")]
     let Ok(result) = std::panic::catch_unwind(core::panic::AssertUnwindSafe(action)) else {
-        return RM_GRAPHINV_PANIC;
+        return Err(Fault {
+            code: RM_GRAPHINV_PANIC,
+            field: "",
+            reason: "the library had an internal error",
+        });
     };
     #[cfg(not(feature = "std"))]
     let result = action();
-    result.map_or_else(
-        |e| error_code(&e, inputs),
-        |value| {
-            write(value);
-            RM_GRAPHINV_OK
-        },
-    )
+    result.map_err(|e| fault_of(&e, inputs)).map(write)
 }
 /// Returns the low-byte error kind.
 #[unsafe(no_mangle)]
@@ -148,15 +255,16 @@ pub extern "C" fn rm_graphinv_version() -> *const c_char {
 }
 macro_rules! builder {
     ($doc:literal, $name:ident, $core:expr $(, $arg:ident)*) => {
-        #[doc = $doc] #[doc = "# Safety\n out must be aligned and writable for one graph."]
+        #[doc = $doc] #[doc = "# Safety\n out must be aligned and writable for one graph. detail is null, or aligned and valid for a write of one struct, and it does not overlap another argument. The library does not check overlap. A thread or task uses its own struct for each call in progress."]
         #[unsafe(no_mangle)]
-        pub unsafe extern "C" fn $name($($arg: usize,)* out: *mut RmGraphinvGraph) -> i32 {
+        pub unsafe extern "C" fn $name($($arg: usize,)* out: *mut RmGraphinvGraph, detail: *mut RmGraphinvErrorDetail) -> i32 {
             let inputs = &[$(stringify!($arg),)* "out"];
-            if out.is_null() { return 3 + 256 * i32::try_from(inputs.len()).unwrap_or(0); }
-            boundary(inputs, || ($core)($($arg),*), |g| {
+            if out.is_null() { return finish(Err(null_fault(3 + 256 * i32::try_from(inputs.len()).unwrap_or(0), "out")), detail); }
+            let result = boundary(inputs, || ($core)($($arg),*), |g| {
                 // SAFETY: the caller provides a writable graph and null was checked.
                 unsafe { out.write(graph_of(&g)); }
-            })
+            });
+            finish(result, detail)
         }
     };
 }
@@ -173,21 +281,25 @@ builder! { "Builds the Petersen graph.", rm_graphinv_graph_petersen, || Ok(Graph
 /// Builds a graph from `edge_count` pairs in edges.
 /// # Safety
 /// edges must be aligned and readable for 2 * `edge_count` usize values (at most 496 pairs
-/// are read). out must be aligned and writable for one graph. Pointers must be nonnull.
+/// are read). out must be aligned and writable for one graph. These pointers must be nonnull.
+/// detail is null, or aligned and valid for a write of one struct, and it does not overlap
+/// another argument. The library does not check overlap. A thread or task uses its own
+/// struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_graphinv_graph_from_edges(
     n: usize,
     edges: *const usize,
     edge_count: usize,
     out: *mut RmGraphinvGraph,
+    detail: *mut RmGraphinvErrorDetail,
 ) -> i32 {
     if edges.is_null() {
-        return 515;
+        return finish(Err(null_fault(515, "edges")), detail);
     }
     if out.is_null() {
-        return 1027;
+        return finish(Err(null_fault(1027, "out")), detail);
     }
-    boundary(
+    let result = boundary(
         &["n", "edges", "edge_count", "out"],
         || {
             Graph::empty(n)?;
@@ -212,7 +324,8 @@ pub unsafe extern "C" fn rm_graphinv_graph_from_edges(
                 out.write(graph_of(&g));
             }
         },
-    )
+    );
+    finish(result, detail)
 }
 macro_rules! spectrum {
     ($doc:literal, $name:ident, $f32:ident, $core:path) => {
@@ -220,13 +333,13 @@ macro_rules! spectrum {
         spectrum!(@one $doc, $f32, $core, f32);
     };
     (@one $doc:literal, $name:ident, $core:path, $ty:ty) => {
-        #[doc = $doc] #[doc = "# Safety\n g must be readable for one graph. out must be writable for `out_len` values and count for one usize, aligned and nonnull. Output regions must not overlap."]
+        #[doc = $doc] #[doc = "# Safety\n g must be readable for one graph. out must be writable for `out_len` values and count for one usize, aligned and nonnull. Output regions must not overlap. detail is null, or aligned and valid for a write of one struct, and it does not overlap another argument. The library does not check overlap. A thread or task uses its own struct for each call in progress."]
         #[unsafe(no_mangle)]
-        pub unsafe extern "C" fn $name(g: *const RmGraphinvGraph, out: *mut $ty, out_len: usize, count: *mut usize) -> i32 {
-            if g.is_null() { return 259; }
-            if out.is_null() { return 515; }
-            if count.is_null() { return 1027; }
-            boundary(&["g", "out", "out_len", "count"], || {
+        pub unsafe extern "C" fn $name(g: *const RmGraphinvGraph, out: *mut $ty, out_len: usize, count: *mut usize, detail: *mut RmGraphinvErrorDetail) -> i32 {
+            if g.is_null() { return finish(Err(null_fault(259, "g")), detail); }
+            if out.is_null() { return finish(Err(null_fault(515, "out")), detail); }
+            if count.is_null() { return finish(Err(null_fault(1027, "count")), detail); }
+            let result = boundary(&["g", "out", "out_len", "count"], || {
                 // SAFETY: caller supplies a readable graph, checked nonnull.
                 let input = unsafe { g.read() };
                 let graph = build(&input)?;
@@ -238,7 +351,8 @@ macro_rules! spectrum {
                 unsafe { core::ptr::copy_nonoverlapping(values.as_ptr(), out, n); }
                 // SAFETY: caller supplies a writable, separate count, checked nonnull.
                 unsafe { count.write(n); }
-            })
+            });
+            finish(result, detail)
         }
     };
 }
@@ -255,7 +369,13 @@ mod tests {
         ptr,
     };
     use ricemath_graph_invariants::spectrum::*;
-    type Export<T> = unsafe extern "C" fn(*const RmGraphinvGraph, *mut T, usize, *mut usize) -> i32;
+    type Export<T> = unsafe extern "C" fn(
+        *const RmGraphinvGraph,
+        *mut T,
+        usize,
+        *mut usize,
+        *mut RmGraphinvErrorDetail,
+    ) -> i32;
     type Spectrum<T> = fn(&Graph, &mut [T]) -> Result<usize, Error>;
     macro_rules! spectra {
         ($name:ident, $ty:ty, $($export:ident => $core:ident),*) => {
@@ -265,11 +385,11 @@ mod tests {
                     let mut actual = [<$ty>::from(17_u8); 32]; let mut expected = actual; let mut count = 99;
                     let n = core(g, &mut expected).unwrap();
                     // SAFETY: separate live buffers provide sufficient capacity.
-                    let code = unsafe { export(&raw const input, actual.as_mut_ptr(), 32, &raw mut count) };
+                    let code = unsafe { export(&raw const input, actual.as_mut_ptr(), 32, &raw mut count, ptr::null_mut()) };
                     assert_eq!((code, count), (0, n)); assert_eq!(actual.map(<$ty>::to_bits), expected.map(<$ty>::to_bits));
                     actual.fill(<$ty>::from(17_u8)); count = 99; let expected = actual;
                     // SAFETY: live output buffers remain valid with a shorter declared length.
-                    let code = unsafe { export(&raw const input, actual.as_mut_ptr(), n.saturating_sub(1).min(3), &raw mut count) };
+                    let code = unsafe { export(&raw const input, actual.as_mut_ptr(), n.saturating_sub(1).min(3), &raw mut count, ptr::null_mut()) };
                     assert_eq!(code, if n == 0 { 0 } else { 513 }); assert_eq!(count, if n == 0 { 0 } else { 99 });
                     assert_eq!(actual.map(<$ty>::to_bits), expected.map(<$ty>::to_bits));
                 }
@@ -283,7 +403,7 @@ mod tests {
             #[test] fn $test() {
                 let before = graph_of(&Graph::empty(0).unwrap()); let mut out = before;
                 // SAFETY: output is writable; input arrays are live or rejected before reading.
-                let code = unsafe { $export($($arg,)* &raw mut out) };
+                let code = unsafe { $export($($arg,)* &raw mut out, ptr::null_mut()) };
                 match $expected {
                     Ok(g) => {
                         assert_eq!((code, out), (0, graph_of(&g))); assert_eq!(build(&out), Ok(g)); spectra64(&g); spectra32(&g);
@@ -322,7 +442,7 @@ mod tests {
         macro_rules! check {
             ($g:expr, $out:expr, $len:expr, $count:expr, $code:expr) => {{
                 // SAFETY: all pointers are null or refer to separate live buffers.
-                let code = unsafe { rm_graphinv_adjacency_spectrum($g, $out, $len, $count) };
+                let code = unsafe { rm_graphinv_adjacency_spectrum($g, $out, $len, $count, ptr::null_mut()) };
                 assert_eq!(code, $code);
             }};
         }
@@ -351,5 +471,183 @@ mod tests {
         assert_eq!(unsafe { CStr::from_ptr(rm_graphinv_version()) }.to_str().unwrap(), ricemath_graph_invariants::VERSION); assert_eq!((size_of::<RmGraphinvGraph>(), offset_of!(RmGraphinvGraph, adjacency)), (132, 4));
         assert_eq!((size_of::<RmGraphinvI128>(), offset_of!(RmGraphinvI128, hi)), (16, 8)); assert_eq!((size_of::<RmGraphinvU128>(), offset_of!(RmGraphinvU128, hi)), (16, 8));
         assert_eq!((size_of::<RmGraphinvPoly>(), offset_of!(RmGraphinvPoly, coefficients)), (536, 8)); assert_eq!((size_of::<RmGraphinvTutte>(), offset_of!(RmGraphinvTutte, y_degree), offset_of!(RmGraphinvTutte, coefficients)), (5008, 4, 8));
+    } }
+    fn dirty_detail() -> RmGraphinvErrorDetail {
+        RmGraphinvErrorDetail {
+            code: -1,
+            set: u32::MAX,
+            expected: 1,
+            found: 2,
+            index: 3,
+            expected_value: 4.0,
+            found_value: 5.0,
+            field: [1; 32],
+            reason: [1; 128],
+        }
+    }
+    fn check_detail(d: &RmGraphinvErrorDetail, code: i32, field: &str, reason: &str) {
+        assert_eq!(
+            (d.code, d.set, d.expected, d.found, d.index),
+            (code, 0, 0, 0, 0)
+        );
+        assert_eq!(
+            (d.expected_value.to_bits(), d.found_value.to_bits()),
+            (0, 0)
+        );
+        for (text, buffer) in [(field, d.field.as_slice()), (reason, d.reason.as_slice())] {
+            let mut bytes = text.bytes().chain(core::iter::repeat(0));
+            assert!(
+                buffer
+                    .iter()
+                    .all(|b| *b == c_char::from_ne_bytes([bytes.next().unwrap_or(0)]))
+            );
+        }
+    }
+    test_case! { detail_layout {
+        assert_eq!(size_of::<RmGraphinvErrorDetail>(), 208);
+        assert_eq!([offset_of!(RmGraphinvErrorDetail, code), offset_of!(RmGraphinvErrorDetail, set),
+            offset_of!(RmGraphinvErrorDetail, expected), offset_of!(RmGraphinvErrorDetail, found),
+            offset_of!(RmGraphinvErrorDetail, index), offset_of!(RmGraphinvErrorDetail, expected_value),
+            offset_of!(RmGraphinvErrorDetail, found_value), offset_of!(RmGraphinvErrorDetail, field),
+            offset_of!(RmGraphinvErrorDetail, reason)], [0, 4, 8, 16, 24, 32, 40, 48, 80]);
+        assert_eq!([RM_GRAPHINV_DETAIL_EXPECTED, RM_GRAPHINV_DETAIL_FOUND, RM_GRAPHINV_DETAIL_INDEX,
+            RM_GRAPHINV_DETAIL_EXPECTED_VALUE, RM_GRAPHINV_DETAIL_FOUND_VALUE], [1, 2, 4, 8, 16]);
+    } }
+    test_case! { core_fault_details_and_text {
+        let e = Error::NoValue { reason: "the Jacobi method did not converge" };
+        check_detail(&fault_of(&e, &[]).detail(), 2, "", "the Jacobi method did not converge");
+        let e = Error::InvalidInput { name: "edges", reason: "an edge is repeated" };
+        check_detail(&fault_of(&e, &["n", "edges", "edge_count", "out"]).detail(), 513, "edges", "an edge is repeated");
+        check_detail(&fault_of(&e, &["g"]).detail(), 1, "edges", "an edge is repeated");
+        for (text, clipped) in [("1234567890123456789012345678901", "1234567890123456789012345678901"),
+            ("12345678901234567890123456789012", "1234567890123456789012345678901"),
+            ("1234567890123456789012345678901234567890", "1234567890123456789012345678901"),
+            ("123456789012345678901234567890é", "123456789012345678901234567890")] {
+            let d = Fault { code: 1, field: text, reason: text }.detail();
+            check_detail(&d, 1, clipped, text);
+            let bytes = d.field.map(|b| b.to_ne_bytes()[0]);
+            assert!(core::str::from_utf8(&bytes).is_ok());
+        }
+        let long = "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxé";
+        let mut buffer = [0; 128]; copy_text(&mut buffer, long);
+        assert!(buffer.iter().take(126).all(|b| *b == c_char::from_ne_bytes(*b"x")));
+        assert!(buffer.iter().skip(126).all(|b| *b == 0));
+    } }
+    macro_rules! detail_spectrum_test {
+        ($test:ident, $ty:ty, $adj:ident, $lap:ident) => {
+            test_case! { $test {
+                for with_detail in [true, false] {
+                    for case in 0..3 {
+                        let mut d = dirty_detail(); let mut out = [<$ty>::from(17_u8); 32]; let mut count = 99;
+                        let mut g = graph_of(&Graph::petersen());
+                        if case == 1 { g.n = 33; }
+                        let detail = if with_detail { &raw mut d } else { ptr::null_mut() };
+                        let code = if case == 2 {
+                            // SAFETY: separate live buffers; null count is checked before use.
+                            unsafe { $lap(&raw const g, out.as_mut_ptr(), 32, ptr::null_mut(), detail) }
+                        } else {
+                            // SAFETY: pointers address separate live values of sufficient capacity.
+                            unsafe { $adj(&raw const g, out.as_mut_ptr(), if case == 0 { 3 } else { 32 }, &raw mut count, detail) }
+                        };
+                        let (expected, field, reason) = match case {
+                            0 => (513, "out", "must hold at least one value per vertex"),
+                            1 => (257, "g", "n must be at most 32"),
+                            _ => (1027, "count", "the pointer is null"),
+                        };
+                        assert_eq!((code, count), (expected, 99));
+                        assert_eq!(out.map(<$ty>::to_bits), [<$ty>::from(17_u8).to_bits(); 32]);
+                        if with_detail {
+                            check_detail(&d, expected, field, reason);
+                            g = graph_of(&Graph::petersen());
+                            // SAFETY: separate live buffers have sufficient capacity.
+                            assert_eq!(unsafe { $adj(&raw const g, out.as_mut_ptr(), 32, &raw mut count, &raw mut d) }, 0);
+                            check_detail(&d, 0, "", "");
+                        } else { assert_eq!(d, dirty_detail()); }
+                    }
+                }
+            } }
+        };
+    }
+    detail_spectrum_test!(
+        detail_spectrum64,
+        f64,
+        rm_graphinv_adjacency_spectrum,
+        rm_graphinv_laplacian_spectrum
+    );
+    detail_spectrum_test!(
+        detail_spectrum32,
+        f32,
+        rm_graphinv_adjacency_spectrum_f32,
+        rm_graphinv_laplacian_spectrum_f32
+    );
+    test_case! { detail_constructors {
+        for with_detail in [true, false] {
+            for case in 0..4 {
+                let mut d = dirty_detail(); let before = graph_of(&Graph::petersen()); let mut out = before;
+                let detail = if with_detail { &raw mut d } else { ptr::null_mut() };
+                let code = match case {
+                    // SAFETY: output and detail are separate live values.
+                    0 => unsafe { rm_graphinv_graph_cycle(2, &raw mut out, detail) },
+                    // SAFETY: the edge array, output and detail are separate live values.
+                    1 => unsafe { rm_graphinv_graph_from_edges(3, [0, 1, 1, 0].as_ptr(), 2, &raw mut out, detail) },
+                    // SAFETY: oversized edge count is rejected before reading the array.
+                    2 => unsafe { rm_graphinv_graph_from_edges(3, [0, 1].as_ptr(), 497, &raw mut out, detail) },
+                    // SAFETY: null edges are rejected before reading; outputs are separate live values.
+                    _ => unsafe { rm_graphinv_graph_from_edges(3, ptr::null(), 0, &raw mut out, detail) },
+                };
+                let (expected, field, reason) = match case {
+                    0 => (257, "n", "a cycle needs at least 3 vertices"),
+                    1 => (513, "edges", "an edge is repeated"),
+                    2 => (513, "edges", "at most 496 pairs"),
+                    _ => (515, "edges", "the pointer is null"),
+                };
+                assert_eq!((code, out), (expected, before));
+                if with_detail {
+                    check_detail(&d, expected, field, reason);
+                    // SAFETY: output and detail are separate live values.
+                    assert_eq!(unsafe { rm_graphinv_graph_cycle(3, &raw mut out, &raw mut d) }, 0);
+                    check_detail(&d, 0, "", "");
+                } else { assert_eq!(d, dirty_detail()); }
+            }
+        }
+    } }
+    #[cfg(feature = "std")]
+    test_case! { detail_panic_and_threads {
+        let mut d = dirty_detail();
+        let result = boundary::<()>(&[], || panic!("test panic"), |()| {});
+        assert_eq!(finish(result, &raw mut d), 4);
+        check_detail(&d, 4, "", "the library had an internal error");
+        std::thread::scope(|scope| {
+            let handles = core::array::from_fn::<_, 4, _>(|case| scope.spawn(move || {
+                let mut d = dirty_detail(); let mut out = graph_of(&Graph::petersen());
+                let mut values = [17.0; 32]; let mut count = 99;
+                let code = match case {
+                    // SAFETY: each thread owns separate live output and detail.
+                    0 => unsafe { rm_graphinv_graph_cycle(2, &raw mut out, &raw mut d) },
+                    // SAFETY: each thread owns separate live output and detail.
+                    1 => unsafe { rm_graphinv_graph_hypercube(6, &raw mut out, &raw mut d) },
+                    // SAFETY: each thread owns separate live output and detail.
+                    2 => unsafe { rm_graphinv_graph_grid(5, 7, &raw mut out, &raw mut d) },
+                    _ => {
+                        let mut narrow = [17.0_f32; 32];
+                        // SAFETY: each thread owns separate live graph, values, count and detail.
+                        let code = unsafe { rm_graphinv_adjacency_spectrum_f32(&raw const out, narrow.as_mut_ptr(), 3, &raw mut count, &raw mut d) };
+                        assert_eq!(code, 513);
+                        check_detail(&d, code, "out", "must hold at least one value per vertex");
+                        d = dirty_detail();
+                        // SAFETY: each thread owns separate live graph, values, count and detail.
+                        unsafe { rm_graphinv_adjacency_spectrum(&raw const out, values.as_mut_ptr(), 3, &raw mut count, &raw mut d) }
+                    }
+                };
+                let (expected, field, reason) = match case {
+                    0 => (257, "n", "a cycle needs at least 3 vertices"),
+                    1 => (257, "d", "must be at most 5"),
+                    2 => (257, "r", "r * c must be at most MAX_VERTICES"),
+                    _ => (513, "out", "must hold at least one value per vertex"),
+                };
+                assert_eq!(code, expected); check_detail(&d, code, field, reason);
+            }));
+            for handle in handles { handle.join().unwrap(); }
+        });
     } }
 }
