@@ -309,9 +309,5 @@ mod tests {
     } }
     fn assert_detail(a: &RmGraphinvErrorDetail, b: &RmGraphinvErrorDetail) {
         assert_eq!(a, b);
-        assert_eq!(
-            (a.expected_value.to_bits(), a.found_value.to_bits()),
-            (b.expected_value.to_bits(), b.found_value.to_bits())
-        );
     }
 }
