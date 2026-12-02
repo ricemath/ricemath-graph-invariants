@@ -44,4 +44,4 @@ def test_documented_api_and_sections() -> None:
         assert f"## {section}\n" in text
     api = text.split("## API\n", 1)[1].split("\n## ", 1)[0]
     table = "\n".join(line for line in api.splitlines() if line.startswith("|"))
-    assert set(gi.__all__) <= set(re.findall(r"^\| `(\w+)` \|", table, re.MULTILINE))
+    assert set(vars(gi)["__all__"]) <= set(re.findall(r"^\| `(\w+)` \|", table, re.MULTILINE))
