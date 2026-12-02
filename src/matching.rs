@@ -27,9 +27,9 @@
 //! coefficients fit `i128` and the perfect matching count fits `u128` for 32 vertices.
 
 use crate::error::{invalid, no_value};
-use crate::{Error, Graph};
 use crate::graph::{bit, lowest};
 use crate::poly::IntPoly;
+use crate::{Error, Graph};
 
 /// The matching polynomial `sum_k (-1)^k m_k x^(n - 2k)`, where `m_k` counts
 /// matchings of `k` edges. Every graph representable by [`Graph`] is accepted.
@@ -150,6 +150,10 @@ fn perfect_on(g: &Graph, set: u32) -> u128 {
 /// use ricemath_graph_invariants::{Graph, matching::matching_number};
 /// assert_eq!(matching_number(&Graph::path(5).unwrap()), 2);
 /// ```
+///
+/// # See also
+///
+/// [`maximum_matching`] writes one; [`hosoya_index`] counts all matchings.
 #[must_use]
 pub fn matching_number(g: &Graph) -> usize {
     nu_on(g, g.vertex_set())
@@ -198,6 +202,10 @@ fn nu_on(g: &Graph, set: u32) -> usize {
 /// let mut out = [[0; 2]; 2];
 /// assert_eq!(maximum_matching(&Graph::path(4).unwrap(), &mut out), Ok(2));
 /// ```
+///
+/// # See also
+///
+/// [`matching_number`] gives the size only.
 pub fn maximum_matching(g: &Graph, out: &mut [[usize; 2]]) -> Result<usize, Error> {
     if out.len() < g.order() / 2 {
         return Err(invalid("out", "must hold at least order / 2 pairs"));
@@ -244,6 +252,10 @@ pub fn maximum_matching(g: &Graph, out: &mut [[usize; 2]]) -> Result<usize, Erro
 /// use ricemath_graph_invariants::{Graph, matching::hosoya_index};
 /// assert_eq!(hosoya_index(&Graph::path(4).unwrap()), 5);
 /// ```
+///
+/// # See also
+///
+/// [`matching_polynomial`] splits the count by size.
 #[must_use]
 pub fn hosoya_index(g: &Graph) -> u128 {
     matching_polynomial(g)
@@ -269,9 +281,15 @@ pub fn hosoya_index(g: &Graph) -> u128 {
 /// use ricemath_graph_invariants::{Graph, matching::edge_cover_number};
 /// assert_eq!(edge_cover_number(&Graph::path(4).unwrap()), Ok(2));
 /// ```
+///
+/// # See also
+///
+/// [`matching_number`] gives the matching size used by Gallai.
 pub fn edge_cover_number(g: &Graph) -> Result<usize, Error> {
     if (0..g.order()).any(|v| g.degree(v) == 0) {
-        return Err(no_value("a graph with an isolated vertex has no edge cover"));
+        return Err(no_value(
+            "a graph with an isolated vertex has no edge cover",
+        ));
     }
     Ok(g.order() - matching_number(g))
 }
