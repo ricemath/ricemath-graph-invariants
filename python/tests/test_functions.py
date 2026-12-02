@@ -24,21 +24,20 @@ def test_examples() -> None:
 
 def test_errors() -> None:
     """Given invalid inputs, when called, then only that call's detail is returned."""
-    with pytest.raises(gi.NoValueError) as error:
-        gi.diameter(gi.empty(0))
-    assert (error.value.code, error.value.kind_name) == (2, "no_value")
-    assert error.value.reason == "the graph has no vertices"
-    assert error.value.position is None
-    for call, field in (
-        (lambda: gi.labeled_graph_count(17), "n"),
-        (lambda: gi.chromatic_number(gi.Graph(33, (0,) * 32)), "g"),
+    for call, kind, code, field in (
+        (lambda: gi.diameter(gi.empty(0)), gi.NoValueError, 2, ""),
+        (lambda: gi.labeled_graph_count(17), gi.InvalidInputError, 257, "n"),
+        (lambda: gi.chromatic_number(gi.Graph(33, (0,) * 32)), gi.InvalidInputError, 257, "g"),
     ):
-        with pytest.raises(gi.InvalidInputError) as invalid:
+        with pytest.raises(kind) as error:
             call()
-        assert (invalid.value.code, invalid.value.kind, invalid.value.field) == (257, 1, field)
-        assert invalid.value.position == 0
+        detail = error.value
+        assert (detail.code, detail.kind, detail.field) == (code, code & 255, field)
+        assert detail.position == (0 if field else None)
+        if not field:
+            assert (detail.kind_name, detail.reason) == ("no_value", "the graph has no vertices")
         assert all(
-            getattr(invalid.value, name) is None
+            getattr(detail, name) is None
             for name in ("expected", "found", "index", "expected_value", "found_value")
         )
 
@@ -62,20 +61,16 @@ _COUNTS = """chromatic_number:3,2 independence_number:1,2 clique_number:3,2 comp
  unlabeled_tree_count:1,2"""
 
 
-@pytest.mark.parametrize("row", _CONSTRUCTORS.splitlines())
-def test_constructors(row: str) -> None:
-    """Given core inputs, when constructed, then all adjacency words agree."""
-    name, cases = row.split("|")
-    for args, n, words in ast.literal_eval(cases):
-        assert getattr(gi, name)(*args) == gi.Graph(n, words + (0,) * (32 - len(words)))
-
-
-@pytest.mark.parametrize("row", _COUNTS.split())
-def test_integers(row: str) -> None:
-    """Given two core inputs, when evaluated, then exact Python integers agree."""
-    name, values = row.split(":")
-    for n, expected in zip((3, 4), map(int, values.split(",")), strict=True):
-        scalar = name.endswith(("graph_count", "tree_count")) and name != "spanning_tree_count"
-        result = getattr(gi, name)(n if scalar else gi.cycle(n))
-        assert type(result) is int
-        assert result == expected
+def test_core_values() -> None:
+    """Given two core inputs per function, when wrapped, then exact values agree."""
+    for row in _CONSTRUCTORS.splitlines():
+        name, cases = row.split("|")
+        for args, n, words in ast.literal_eval(cases):
+            assert getattr(gi, name)(*args) == gi.Graph(n, words + (0,) * (32 - len(words)))
+    for row in _COUNTS.split():
+        name, values = row.split(":")
+        for n, expected in zip((3, 4), map(int, values.split(",")), strict=True):
+            scalar = name.endswith(("graph_count", "tree_count")) and name != "spanning_tree_count"
+            result = getattr(gi, name)(n if scalar else gi.cycle(n))
+            assert type(result) is int
+            assert result == expected
