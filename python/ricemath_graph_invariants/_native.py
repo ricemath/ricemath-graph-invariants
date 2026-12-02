@@ -21,10 +21,7 @@ def load() -> ct.CDLL:
     try:
         return ct.CDLL(selected)
     except OSError as error:
-        message = (
-            f"Cannot load RICEMATH_GRAPH_INVARIANTS_LIB={selected!r}; "
-            f"repository library: {fallback}"
-        )
+        message = f"RICEMATH_GRAPH_INVARIANTS_LIB={selected!r}; repository library: {fallback}"
         raise LibraryNotFoundError(message) from error
 
 
@@ -33,26 +30,31 @@ size, f64, f32, char, string = ct.c_size_t, ct.c_double, ct.c_float, ct.c_char, 
 ptr = ct.POINTER
 
 
-def _struct(name: str, **fields: type) -> type[ct.Structure]:
-    return type(name, (ct.Structure,), {"__doc__": name, "_fields_": tuple(fields.items())})
+def _struct(name: str, fields: str, *types: type) -> type[ct.Structure]:
+    return type(
+        name,
+        (ct.Structure,),
+        {"__doc__": name, "_fields_": tuple(zip(fields.split(), types, strict=True))},
+    )
 
 
-Graph = _struct("rm_graphinv_graph", n=u32, adjacency=u32 * 32)
-I128 = _struct("rm_graphinv_i128", lo=u64, hi=i64)
-U128 = _struct("rm_graphinv_u128", lo=u64, hi=u64)
-Poly = _struct("rm_graphinv_poly", degree=u32, coefficients=I128 * 33)
-Tutte = _struct("rm_graphinv_tutte", x_degree=u32, y_degree=u32, coefficients=u64 * 625)
+Graph = _struct("rm_graphinv_graph", "n adjacency", u32, u32 * 32)
+I128 = _struct("rm_graphinv_i128", "lo hi", u64, i64)
+U128 = _struct("rm_graphinv_u128", "lo hi", u64, u64)
+Poly = _struct("rm_graphinv_poly", "degree coefficients", u32, I128 * 33)
+Tutte = _struct("rm_graphinv_tutte", "x_degree y_degree coefficients", u32, u32, u64 * 625)
 Detail = _struct(
     "rm_graphinv_error_detail",
-    code=i32,
-    set=u32,
-    expected=u64,
-    found=u64,
-    index=u64,
-    expected_value=f64,
-    found_value=f64,
-    field=char * 32,
-    reason=char * 128,
+    "code set expected found index expected_value found_value field reason",
+    i32,
+    u32,
+    u64,
+    u64,
+    u64,
+    f64,
+    f64,
+    char * 32,
+    char * 128,
 )
 
 

@@ -1,17 +1,12 @@
 """Value graphs and table-driven constructors and exact integer functions."""
 
-from __future__ import annotations
-
 import ctypes as ct
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from inspect import Parameter, Signature
-from typing import TYPE_CHECKING
 
 from . import _native as native
 from ._errors import check
-
-if TYPE_CHECKING:
-    from collections.abc import Callable, Sequence
 
 
 @dataclass(frozen=True)
