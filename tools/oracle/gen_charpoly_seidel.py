@@ -1,24 +1,29 @@
 """Generate independent Seidel polynomial and exact walk reference rows."""
 import argparse
 import importlib.metadata
-import importlib.util
+import ast
+import itertools
+from collections.abc import Iterator
+from fractions import Fraction
+from types import SimpleNamespace
 import pathlib
 import platform
 
 import numpy as np
 
 
-def load(name):
-    """Load a local oracle by path, including under isolated Python."""
-    spec = importlib.util.spec_from_file_location(name, pathlib.Path(__file__).with_name(name + ".py"))
-    assert spec is not None and spec.loader is not None
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
+def load(name, names):
+    """Load selected local oracle definitions by path, avoiding unused optional imports."""
+    path = pathlib.Path(__file__).with_name(name + ".py")
+    tree = ast.parse(path.read_text(encoding="utf-8"))
+    tree.body = [node for node in tree.body if isinstance(node, ast.FunctionDef) and node.name in names]
+    namespace = {"Fraction": Fraction, "itertools": itertools, "np": np, "Iterator": Iterator}
+    exec(compile(tree, str(path), "exec"), namespace)
+    return SimpleNamespace(**namespace)
 
 
-F = load("formulas")
-M = load("gen_charpoly_more")
+F = load("formulas", ("adj_matrix", "det_fraction", "interpolate"))
+M = load("gen_charpoly_more", ("cases", "leverrier"))
 
 
 def walks(a, k, closed):
@@ -39,8 +44,14 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
     args = parser.parse_args()
-    versions = "; ".join(f"{p} {importlib.metadata.version(p)}"
-                         for p in ("mpmath", "numpy", "scipy", "sympy"))
+    versions = []
+    for package in ("mpmath", "numpy", "scipy", "sympy"):
+        try:
+            version = importlib.metadata.version(package)
+        except importlib.metadata.PackageNotFoundError:
+            version = "not-installed (not used)"
+        versions.append(f"{package} {version}")
+    versions = "; ".join(versions)
     lines = ["# gen_charpoly_seidel.py version 1; exact equality; integer/Fraction precision",
              f"# date {args.date}; Python {platform.python_version()}; {versions}",
              "# O: i128-checked LeVerrier; u128-checked vectors; S: Fraction determinant interpolation",
