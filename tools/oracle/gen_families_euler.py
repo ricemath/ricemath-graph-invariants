@@ -5,26 +5,11 @@ import itertools
 import math
 import pathlib
 import platform
+import runpy
 
 U128 = (1 << 128) - 1
 NAMES = ["unlabeled_connected_graph_count", "unlabeled_forest_count",
          "labeled_even_graph_count", "labeled_bicoloured_graph_count"]
-
-
-def partitions(n: int, top: int) -> list[list[int]]:
-    """Enumerate decreasing integer partitions."""
-    return [[]] if n == 0 else [[k, *p] for k in range(1, min(n, top) + 1)
-                               for p in partitions(n - k, k)]
-
-
-def graphs(n: int) -> int:
-    """Apply Burnside to vertex cycle types using exact integer weights."""
-    total = 0
-    for p in partitions(n, n):
-        z = math.prod(k ** p.count(k) * math.factorial(p.count(k)) for k in set(p))
-        e = sum(k // 2 for k in p) + sum(math.gcd(a, b) for a, b in itertools.combinations(p, 2))
-        total += math.factorial(n) // z * 2**e
-    return total // math.factorial(n)
 
 
 def product(counts: list[int]) -> list[int]:
@@ -43,7 +28,7 @@ def census(n: int) -> list[int]:
     """Census labeled graphs and canonicalize unseen orbits by all permutations."""
     edges = list(itertools.combinations(range(n), 2))
     positions = {edge: i for i, edge in enumerate(edges)}
-    maps = [[positions[tuple(sorted((p[u], p[v])))] for u, v in edges]
+    maps = [[positions[min(p[u], p[v]), max(p[u], p[v])] for u, v in edges]
             for p in itertools.permutations(range(n))]
     seen: set[int] = set()
     connected = forests = even = coloured = 0
@@ -71,7 +56,8 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
     args = parser.parse_args()
-    all_graphs = [graphs(n) for n in range(17)]
+    oracle = argparse.Namespace(**runpy.run_path(str(pathlib.Path(__file__).with_name("formulas.py"))))
+    all_graphs = [oracle.unlabeled_o(n) for n in range(17)]
     connected, logarithm = [1], [0]
     for n in range(1, 17):
         a = n * all_graphs[n]
