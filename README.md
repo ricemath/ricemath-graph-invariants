@@ -119,6 +119,13 @@ The C library `capi/` gives every function to C, with spectra in f64 and f32 bit
 It uses `unsafe` only at the C boundary; the Rust crate has no unsafe code.
 It also builds without `std` and is not published; see [docs/c-api.md](docs/c-api.md).
 
+## JavaScript and WebAssembly
+
+The WebAssembly module `wasm/` and JavaScript wrapper `wasm/js/` provide all graph
+constructors and invariants, with exact integers as BigInt and spectra in f64 and f32.
+The wrapper is private and not published; see [docs/wasm.md](docs/wasm.md) for build
+instructions and a Node example.
+
 ## Citations and licence
 
 The specs record the following citations with `read: none` and `locator: missing`;
