@@ -89,7 +89,7 @@ class Reader:
             self.fail(f"{name} must have last argument detail: *mut RmGraphinvErrorDetail")
         params = ", ".join(self.declaration(field) for field in fields) or "void"
         ret = self.ctype(result)
-        return f"/* {doc} */ {ret}{'' if ret.endswith('*') else ' '}{name}({params});\n"
+        return f"/* {doc} */\n{ret}{'' if ret.endswith('*') else ' '}{name}({params});\n"
 
     def record(self, name: str, fields: str, doc: str) -> str:
         """Render a C record with the source field order."""
