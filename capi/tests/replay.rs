@@ -207,6 +207,22 @@ mod replay {
                     other => panic!("unknown function {other}"),
                 }
             }
+            #[test]
+            fn exact_input_checks() {
+                let good = graph_of(&Graph::petersen());
+                $(for g in bad_graphs() {
+                    let expected = fault_of(&build(&g).unwrap_err(), &["g", "out"]).detail();
+                    // SAFETY: separate live graph, marker output and detail.
+                    check_call(257, expected, Marker::marker(), |o, d| unsafe { $c(&raw const g, o, d) });
+                }
+                for (g, null_out, code, field) in [(core::ptr::null(), false, 259, "g"), (&raw const good, true, 515, "out")] {
+                    // SAFETY: null pointers are rejected; other arguments are separate live objects.
+                    check_call( code, null_detail(code, field), Marker::marker(), |o, d| unsafe { $c(g, if null_out { core::ptr::null_mut() } else { o }, d) });
+                })*
+                $(// SAFETY: null output is rejected before use; detail is writable or null.
+                check_call::<RmGraphinvU128>(515, null_detail(515, "out"), Marker::marker(), |_, d| unsafe { $fc(0, core::ptr::null_mut(), d) });)*
+                println!("exact input checks: {} calls", 18 * 12 + 5 * 2);
+            }
             const EXACT_NAMES: &[&str] = &[$($name,)* $($fname),*];
         };
     }
@@ -249,7 +265,42 @@ mod replay {
     ) -> i32;
 
     macro_rules! spectrum_fn {
-        ($fname:ident, $ty:ty, $file:literal, [$(($name:literal, $core:path, $c:ident)),*]) => {
+        ($fname:ident, $checks:ident, $ty:ty, $file:literal, [$(($name:literal, $core:path, $c:ident)),*]) => {
+            #[test]
+            fn $checks() {
+                let good = graph_of(&Graph::petersen());
+                let exports: [Export<$ty>; 4] = [$($c),*];
+                for export in exports {
+                    let mut reference = [17.0 as $ty; 40];
+                    for g in bad_graphs().iter().map(|g| (*g, true)).chain([(good, false)]) {
+                        let (graph, bad) = g;
+                        for (null_g, null_out, null_count, len) in if bad { vec![(false, false, false, 10)] } else {
+                            let mut cases = vec![(true, false, false, 10), (false, true, false, 10), (false, true, false, 0), (false, false, true, 10)];
+                            cases.extend((0..10).chain([10, 40]).map(|n| (false, false, false, n))); cases
+                        } {
+                            let code = if null_g { 259 } else if null_out { 515 } else if null_count { 1027 } else if bad { 257 } else if len < 10 { 513 } else { 0 };
+                            let expected = if null_g || null_out || null_count {
+                                null_detail(code, if null_g { "g" } else if null_out { "out" } else { "count" })
+                            } else if bad { fault_of(&build(&graph).unwrap_err(), &["g", "out"]).detail() }
+                            else if len < 10 {
+                                let error = core_fns::laplacian_spectrum(&Graph::petersen(), &mut vec![0.0 as $ty; len]).unwrap_err();
+                                fault_of(&error, &["g", "out", "out_len", "count"]).detail()
+                            } else { zero_detail() };
+                            for null_detail in [false, true] {
+                                let mut out = [17.0 as $ty; 40]; let mut count = 99; let mut detail = dirty();
+                                // SAFETY: nonnull pointers refer to separate live storage of sufficient capacity; nulls are rejected.
+                                let rc = unsafe { export(if null_g { core::ptr::null() } else { &raw const graph }, if null_out { core::ptr::null_mut() } else { out.as_mut_ptr() }, len, if null_count { core::ptr::null_mut() } else { &raw mut count }, if null_detail { core::ptr::null_mut() } else { &raw mut detail }) };
+                                assert_eq!(rc, code); assert_eq!(count, if code == 0 { 10 } else { 99 });
+                                if !null_detail { assert_eq!(detail, expected); }
+                                if code != 0 { assert_eq!(out.map(<$ty>::to_bits), [17.0 as $ty; 40].map(<$ty>::to_bits)); }
+                                else if len == 10 { reference = out; }
+                                else { assert_eq!(out.map(<$ty>::to_bits), reference.map(<$ty>::to_bits)); }
+                            }
+                        }
+                    }
+                }
+                println!("spectrum input checks: 160 calls");
+            }
             fn $fname(row: &Row<'_>, diffs: &mut Diffs) -> bool {
                 let (core, c) = graphs(row);
                 let len = row.ints[0];
@@ -289,6 +340,7 @@ mod replay {
     }
     spectrum_fn!(
         spectrum64,
+        spectrum64_input_checks,
         f64,
         "values.tsv",
         [
@@ -316,6 +368,7 @@ mod replay {
     );
     spectrum_fn!(
         spectrum32,
+        spectrum32_input_checks,
         f32,
         "values_f32.tsv",
         [
@@ -341,6 +394,81 @@ mod replay {
             )
         ]
     );
+
+    #[rustfmt::skip]
+    fn bad_graphs() -> [RmGraphinvGraph; 4] {
+        let mut bad = [graph_of(&Graph::petersen()); 4];
+        bad[0].n = 33; bad[1].adjacency[0] |= 1;
+        bad[2].adjacency[0] |= 1 << 3; bad[2].adjacency[3] &= !1;
+        bad[3].adjacency[1] |= 1 << 12; bad[3].adjacency[12] |= 1 << 1;
+        bad
+    }
+    #[rustfmt::skip]
+    fn null_detail(code: i32, field: &'static str) -> RmGraphinvErrorDetail {
+        let mut detail = fault_of(&Error::InvalidInput { name: field, reason: "the pointer is null" }, &[]).detail();
+        detail.code = code; detail
+    }
+    #[rustfmt::skip]
+    fn check_call<T: Marker>(code: i32, expected: RmGraphinvErrorDetail, value: T, call: impl Fn(*mut T, *mut RmGraphinvErrorDetail) -> i32) {
+        for null in [false, true] {
+            let mut out = T::marker(); let mut detail = dirty();
+            assert_eq!(call(&raw mut out, if null { core::ptr::null_mut() } else { &raw mut detail }), code);
+            assert_eq!(out, value);
+            if !null { assert_eq!(detail, expected); }
+        }
+    }
+    #[rustfmt::skip]
+    impl Marker for RmGraphinvGraph {
+        fn marker() -> Self { Self { n: 77, adjacency: [123; 32] } }
+    }
+    #[test]
+    #[rustfmt::skip]
+    fn builder_input_checks() {
+        macro_rules! builder_check {
+            ($c:ident, $core:ident, [$($name:literal),*], [$($bad:expr),*], [$($good:expr),*]) => {{
+                let error = Graph::$core($($bad),*).unwrap_err();
+                let expected = fault_of(&error, &[$($name,)* "out"]).detail();
+                // SAFETY: marker output and detail are separate live objects.
+                check_call(257, expected, Marker::marker(), |o, d| unsafe { $c($($bad,)* o, d) });
+                // SAFETY: output and detail are separate live objects.
+                check_call(0, zero_detail(), graph_of(&Graph::$core($($good),*).unwrap()), |o, d| unsafe { $c($($good,)* o, d) });
+                let code = 3 + 256 * (1 + [$(stringify!($name)),*].len() as i32);
+                // SAFETY: null output is rejected; detail is writable or null.
+                check_call::<RmGraphinvGraph>(code, null_detail(code, "out"), Marker::marker(), |_, d| unsafe { $c($($good,)* core::ptr::null_mut(), d) });
+            }};
+        }
+        builder_check!(rm_graphinv_graph_cycle, cycle, ["n"], [2], [3]);
+        builder_check!(rm_graphinv_graph_star, star, ["n"], [0], [1]);
+        builder_check!(rm_graphinv_graph_wheel, wheel, ["n"], [3], [4]);
+        builder_check!(rm_graphinv_graph_hypercube, hypercube, ["d"], [6], [5]);
+        builder_check!(rm_graphinv_graph_path, path, ["n"], [33], [32]);
+        builder_check!(rm_graphinv_graph_complete, complete, ["n"], [33], [32]);
+        builder_check!(rm_graphinv_graph_empty, empty, ["n"], [33], [32]);
+        builder_check!(rm_graphinv_graph_complete_bipartite, complete_bipartite, ["a", "b"], [16, 17], [16, 16]);
+        builder_check!(rm_graphinv_graph_grid, grid, ["r", "c"], [4, 9], [4, 8]);
+        // SAFETY: null output is rejected; detail is writable or null.
+        check_call::<RmGraphinvGraph>(259, null_detail(259, "out"), Marker::marker(), |_, d| unsafe { rm_graphinv_graph_petersen(core::ptr::null_mut(), d) });
+        for n in 0..=33 {
+            let (code, detail, out) = match Graph::empty(n) {
+                Ok(g) => (0, zero_detail(), graph_of(&g)),
+                Err(e) => (257, fault_of(&e, &["n", "edges", "edge_count", "out"]).detail(), Marker::marker()),
+            };
+            // SAFETY: even an empty edge list has a nonnull aligned pointer; outputs are separate.
+            check_call(code, detail, out, |o, d| unsafe { rm_graphinv_graph_from_edges(n, [].as_ptr(), 0, o, d) });
+        }
+        for edges in [vec![[0, 3]], vec![[1, 1]], vec![[0, 1], [0, 1]], vec![[0, 1], [1, 0]], vec![[0, 1]; 497]] {
+            let error = if edges.len() > 496 { Error::InvalidInput { name: "edges", reason: "at most 496 pairs" } }
+                else { Graph::from_edges(3, &edges).unwrap_err() };
+            let detail = fault_of(&error, &["n", "edges", "edge_count", "out"]).detail();
+            // SAFETY: live edge pairs are contiguous; outputs are separate and writable.
+            check_call(513, detail, Marker::marker(), |o, d| unsafe { rm_graphinv_graph_from_edges(3, edges.as_ptr().cast(), edges.len(), o, d) });
+        }
+        // SAFETY: null edges are rejected even for zero pairs; outputs are valid.
+        check_call(515, null_detail(515, "edges"), Marker::marker(), |o, d| unsafe { rm_graphinv_graph_from_edges(0, core::ptr::null(), 0, o, d) });
+        // SAFETY: null output is rejected; the empty edge list is nonnull.
+        check_call::<RmGraphinvGraph>(1027, null_detail(1027, "out"), Marker::marker(), |_, d| unsafe { rm_graphinv_graph_from_edges(0, [].as_ptr(), 0, core::ptr::null_mut(), d) });
+        println!("builder and edge input checks: 138 calls");
+    }
 
     fn replay(
         text: &str,
