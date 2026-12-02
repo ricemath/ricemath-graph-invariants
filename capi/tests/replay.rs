@@ -271,7 +271,7 @@ mod replay {
                 let good = graph_of(&Graph::petersen());
                 let exports: [Export<$ty>; 4] = [$($c),*];
                 for export in exports {
-                    let mut reference = [17.0 as $ty; 40];
+                    let mut reference = [<$ty>::from(17_u8); 40];
                     for g in bad_graphs().iter().map(|g| (*g, true)).chain([(good, false)]) {
                         let (graph, bad) = g;
                         for (null_g, null_out, null_count, len) in if bad { vec![(false, false, false, 10)] } else {
@@ -283,16 +283,16 @@ mod replay {
                                 null_detail(code, if null_g { "g" } else if null_out { "out" } else { "count" })
                             } else if bad { fault_of(&build(&graph).unwrap_err(), &["g", "out"]).detail() }
                             else if len < 10 {
-                                let error = core_fns::laplacian_spectrum(&Graph::petersen(), &mut vec![0.0 as $ty; len]).unwrap_err();
+                                let error = core_fns::laplacian_spectrum(&Graph::petersen(), &mut vec![<$ty>::from(0_u8); len]).unwrap_err();
                                 fault_of(&error, &["g", "out", "out_len", "count"]).detail()
                             } else { zero_detail() };
                             for null_detail in [false, true] {
-                                let mut out = [17.0 as $ty; 40]; let mut count = 99; let mut detail = dirty();
+                                let mut out = [<$ty>::from(17_u8); 40]; let mut count = 99; let mut detail = dirty();
                                 // SAFETY: nonnull pointers refer to separate live storage of sufficient capacity; nulls are rejected.
                                 let rc = unsafe { export(if null_g { core::ptr::null() } else { &raw const graph }, if null_out { core::ptr::null_mut() } else { out.as_mut_ptr() }, len, if null_count { core::ptr::null_mut() } else { &raw mut count }, if null_detail { core::ptr::null_mut() } else { &raw mut detail }) };
                                 assert_eq!(rc, code); assert_eq!(count, if code == 0 { 10 } else { 99 });
                                 if !null_detail { assert_eq!(detail, expected); }
-                                if code != 0 { assert_eq!(out.map(<$ty>::to_bits), [17.0 as $ty; 40].map(<$ty>::to_bits)); }
+                                if code != 0 { assert_eq!(out.map(<$ty>::to_bits), [<$ty>::from(17_u8); 40].map(<$ty>::to_bits)); }
                                 else if len == 10 { reference = out; }
                                 else { assert_eq!(out.map(<$ty>::to_bits), reference.map(<$ty>::to_bits)); }
                             }
