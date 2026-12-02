@@ -475,3 +475,134 @@ pub fn unlabeled_rooted_tree_count(n: usize) -> Result<u128, Error> {
     check_n(n, 84)?;
     at(&rooted_counts(n)?, n)
 }
+
+/// Connected unlabeled graphs, obtained by the inverse Euler transform; `n = 0` gives 1.
+/// # Usage
+/// Count connected graph shapes on 0 through 16 vertices, ignoring vertex labels.
+/// # Errors
+/// [`Error::InvalidInput`] named `"n"` above 16; [`Error::NoValue`] on arithmetic overflow.
+/// # Examples
+/// ```
+/// assert_eq!(ricemath_graph_invariants::families::unlabeled_connected_graph_count(3), Ok(2));
+/// ```
+/// # See also
+/// [`unlabeled_graph_count`] includes disconnected graphs.
+pub fn unlabeled_connected_graph_count(n: usize) -> Result<u128, Error> {
+    check_n(n, 16)?;
+    let mut graphs = [1u128; 17];
+    let mut logarithm = [0u128; 17];
+    let mut connected = [1u128; 17];
+    for m in 1..=n {
+        put(&mut graphs, m, unlabeled_graph_count(m)?)?;
+        let mm = u128::try_from(m).map_err(|_| overflow())?;
+        let mut a = mm.checked_mul(at(&graphs, m)?).ok_or_else(overflow)?;
+        for k in 1..m {
+            let term = at(&logarithm, k)?
+                .checked_mul(at(&graphs, m - k)?)
+                .ok_or_else(overflow)?;
+            a = a.checked_sub(term).ok_or_else(overflow)?;
+        }
+        put(&mut logarithm, m, a)?;
+        for d in 1..m {
+            if m % d == 0 {
+                let term = u128::try_from(d)
+                    .map_err(|_| overflow())?
+                    .checked_mul(at(&connected, d)?)
+                    .ok_or_else(overflow)?;
+                a = a.checked_sub(term).ok_or_else(overflow)?;
+            }
+        }
+        put(&mut connected, m, a / mm)?;
+    }
+    at(&connected, n)
+}
+
+/// Unlabeled forests, the Euler transform of free-tree counts; `n = 0` gives 1.
+/// # Usage
+/// Count acyclic graph shapes on 0 through 84 vertices, including isolated vertices.
+/// Uses `b_k = sum_{d|k} d t_d` and `f_n = sum_{k=1}^n b_k f_(n-k) / n`.
+/// # Errors
+/// [`Error::InvalidInput`] named `"n"` above 84; [`Error::NoValue`] on arithmetic overflow.
+/// # Examples
+/// ```
+/// assert_eq!(ricemath_graph_invariants::families::unlabeled_forest_count(3), Ok(3));
+/// ```
+/// # See also
+/// [`unlabeled_tree_count`] counts connected forests.
+pub fn unlabeled_forest_count(n: usize) -> Result<u128, Error> {
+    check_n(n, 84)?;
+    let mut trees = [0u128; 85];
+    let mut b = [0u128; 85];
+    let mut forests = [1u128; 85];
+    for m in 1..=n {
+        put(&mut trees, m, unlabeled_tree_count(m)?)?;
+        let mut divisor_sum = 0u128;
+        for d in 1..=m {
+            if m % d == 0 {
+                let term = u128::try_from(d)
+                    .map_err(|_| overflow())?
+                    .checked_mul(at(&trees, d)?)
+                    .ok_or_else(overflow)?;
+                divisor_sum = divisor_sum.checked_add(term).ok_or_else(overflow)?;
+            }
+        }
+        put(&mut b, m, divisor_sum)?;
+        let mut sum = 0u128;
+        for k in 1..=m {
+            let term = at(&b, k)?
+                .checked_mul(at(&forests, m - k)?)
+                .ok_or_else(overflow)?;
+            sum = sum.checked_add(term).ok_or_else(overflow)?;
+        }
+        put(
+            &mut forests,
+            m,
+            sum / u128::try_from(m).map_err(|_| overflow())?,
+        )?;
+    }
+    at(&forests, n)
+}
+
+/// Labeled graphs with every vertex degree even; `n = 0` gives 1.
+/// # Usage
+/// For 1 through 17 vertices, returns `2^((n-1)(n-2)/2)`, including disconnected graphs.
+/// # Errors
+/// [`Error::InvalidInput`] named `"n"` above 17; [`Error::NoValue`] on arithmetic overflow.
+/// # Examples
+/// ```
+/// assert_eq!(ricemath_graph_invariants::families::labeled_even_graph_count(3), Ok(2));
+/// ```
+/// # See also
+/// [`labeled_graph_count`] counts all labeled graphs.
+pub fn labeled_even_graph_count(n: usize) -> Result<u128, Error> {
+    check_n(n, 17)?;
+    let exponent = n.saturating_sub(1) * n.saturating_sub(2) / 2;
+    2u128
+        .checked_pow(u32::try_from(exponent).map_err(|_| overflow())?)
+        .ok_or_else(overflow)
+}
+
+/// Labeled graphs with a chosen proper two-colouring; `n = 0` gives 1.
+/// # Usage
+/// For 0 through 20 vertices, sums `C(n,k) 2^(k(n-k))` over the first colour class size.
+/// The two colours are distinguished; one graph can contribute several colourings.
+/// # Errors
+/// [`Error::InvalidInput`] named `"n"` above 20; [`Error::NoValue`] on arithmetic overflow.
+/// # Examples
+/// ```
+/// assert_eq!(ricemath_graph_invariants::families::labeled_bicoloured_graph_count(2), Ok(6));
+/// ```
+/// # See also
+/// [`labeled_graph_count`] counts graphs without chosen colours.
+pub fn labeled_bicoloured_graph_count(n: usize) -> Result<u128, Error> {
+    check_n(n, 20)?;
+    let mut sum = 0u128;
+    for k in 0..=n {
+        let exponent = u32::try_from(k * (n - k)).map_err(|_| overflow())?;
+        let term = binomial(n, k)?
+            .checked_mul(2u128.checked_pow(exponent).ok_or_else(overflow)?)
+            .ok_or_else(overflow)?;
+        sum = sum.checked_add(term).ok_or_else(overflow)?;
+    }
+    Ok(sum)
+}
