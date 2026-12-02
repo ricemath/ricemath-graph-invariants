@@ -3,10 +3,7 @@ module: charpoly
 status: implemented
 row: GRAPHINV-SEIDEL-CHARPOLY-AND-WALK-COUNTS
 functions: [seidel_characteristic_polynomial, walk_count, closed_walk_count]
-signatures: |
-  pub fn seidel_characteristic_polynomial(g: &Graph) -> Result<IntPoly, Error>
-  pub fn walk_count(g: &Graph, k: u32) -> Result<u128, Error>
-  pub fn closed_walk_count(g: &Graph, k: u32) -> Result<u128, Error>
+signatures: "pub fn seidel_characteristic_polynomial(g: &Graph) -> Result<IntPoly, Error>; pub fn walk_count(g: &Graph, k: u32) -> Result<u128, Error>; pub fn closed_walk_count(g: &Graph, k: u32) -> Result<u128, Error>"
 summary: "exact Seidel characteristic polynomial and adjacency walk counts"
 fixture: ../data/charpoly_seidel.tsv seidel_characteristic_polynomial
 formula: "S = J - I - 2A; det(x I - S) by checked i128 Faddeev-LeVerrier; walks sum A^k; closed walks trace A^k; checked u128 vector iteration"

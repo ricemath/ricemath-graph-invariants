@@ -336,8 +336,7 @@ pub fn distance_characteristic_polynomial(g: &Graph) -> Result<IntPoly, Error> {
 
 /// The characteristic polynomial `det(x I - S)` for `S = J - I - 2A`.
 /// # Usage
-/// Read exact coefficients in ascending degree. No vertices gives the constant 1.
-/// Uses checked `i128` Faddeev-LeVerrier in `O(n^4)` time and fixed stack storage.
+/// Ascending coefficients; no vertices gives 1. Checked `i128` LeVerrier takes `O(n^4)` time.
 /// # Errors
 /// Returns [`Error::NoValue`] if any recurrence intermediate overflows `i128`.
 /// # Examples
@@ -407,14 +406,10 @@ pub fn closed_walk_count(g: &Graph, k: u32) -> Result<u128, Error> {
     check_walk_length(k)?;
     let mut total = 0_u128;
     for source in 0..g.order() {
-        let mut v = [0; MAX_VERTICES];
-        if let Some(slot) = v.get_mut(source) {
-            *slot = 1;
-        }
+        let v = core::array::from_fn(|i| u128::from(i == source));
         let v = walk_vector(g, k, v)?;
-        total = total
-            .checked_add(v.get(source).copied().unwrap_or(0))
-            .ok_or_else(overflow)?;
+        let count = v.get(source).copied().unwrap_or(0);
+        total = total.checked_add(count).ok_or_else(overflow)?;
     }
     Ok(total)
 }
