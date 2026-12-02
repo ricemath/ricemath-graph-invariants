@@ -151,6 +151,7 @@ func (g Graph) Contract(u, v int) Graph {
 	}
 	return g.WithoutVertex(b)
 }
+
 func graphBuild(n int, edge func(int, int) bool) (Graph, error) {
 	g, err := GraphEmpty(n)
 	if err != nil {
