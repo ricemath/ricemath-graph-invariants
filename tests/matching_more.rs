@@ -71,7 +71,7 @@ fn replay() {
 }
 
 #[test]
-fn out_too_short() {
+fn identities() {
     let g = Graph::path(4).unwrap();
     let mut out = [[0_usize; 2]; 1];
     assert!(matches!(
@@ -83,10 +83,6 @@ fn out_too_short() {
         maximum_matching(&Graph::empty(1).unwrap(), &mut none),
         Ok(0)
     );
-}
-
-#[test]
-fn identities() {
     for n in 1..=16 {
         let p = Graph::path(n).unwrap();
         let k = Graph::complete(n).unwrap();
