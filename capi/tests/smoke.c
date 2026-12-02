@@ -1,0 +1,120 @@
+/* C99 ABI checks: layouts, every export, exact values, spectra, and errors. */
+#include "ricemath_graphinv.h"
+#include <math.h>
+#include <stdio.h>
+#include <string.h>
+#include <stddef.h>
+#include <stdint.h>
+static unsigned checks;
+static int status;
+static void check(int passed, const char *name) {
+    ++checks;
+    if (!passed) { printf("FAIL: %s\n", name); status = 1; }
+}
+#define CHECK(expr) check((expr), #expr)
+#define OK(call) CHECK((call) == 0)
+#define OFFSET(type, field, value) CHECK(offsetof(type, field) == (value))
+static void layouts(void) {
+    CHECK(sizeof(rm_graphinv_graph) == 132); OFFSET(rm_graphinv_graph, n, 0);
+    OFFSET(rm_graphinv_graph, adjacency, 4);
+    CHECK(sizeof(rm_graphinv_i128) == 16); OFFSET(rm_graphinv_i128, lo, 0);
+    OFFSET(rm_graphinv_i128, hi, 8);
+    CHECK(sizeof(rm_graphinv_u128) == 16); OFFSET(rm_graphinv_u128, lo, 0);
+    OFFSET(rm_graphinv_u128, hi, 8);
+    CHECK(sizeof(rm_graphinv_poly) == 536); OFFSET(rm_graphinv_poly, degree, 0);
+    OFFSET(rm_graphinv_poly, coefficients, 8);
+    CHECK(sizeof(rm_graphinv_tutte) == 5008); OFFSET(rm_graphinv_tutte, x_degree, 0);
+    OFFSET(rm_graphinv_tutte, y_degree, 4); OFFSET(rm_graphinv_tutte, coefficients, 8);
+    CHECK(sizeof(rm_graphinv_error_detail) == 208);
+    OFFSET(rm_graphinv_error_detail, code, 0); OFFSET(rm_graphinv_error_detail, set, 4);
+    OFFSET(rm_graphinv_error_detail, expected, 8); OFFSET(rm_graphinv_error_detail, found, 16);
+    OFFSET(rm_graphinv_error_detail, index, 24);
+    OFFSET(rm_graphinv_error_detail, expected_value, 32);
+    OFFSET(rm_graphinv_error_detail, found_value, 40);
+    OFFSET(rm_graphinv_error_detail, field, 48); OFFSET(rm_graphinv_error_detail, reason, 80);
+}
+static void constructors(rm_graphinv_graph *g) {
+    rm_graphinv_graph path = {0};
+    const size_t edges[] = {0, 1, 1, 2};
+    OK(rm_graphinv_graph_from_edges(3, edges, 2, g, NULL));
+    OK(rm_graphinv_graph_path(3, &path, NULL)); CHECK(memcmp(g, &path, sizeof(path)) == 0);
+    OK(rm_graphinv_graph_empty(3, g, NULL)); OK(rm_graphinv_graph_star(4, g, NULL));
+    OK(rm_graphinv_graph_wheel(5, g, NULL)); OK(rm_graphinv_graph_hypercube(3, g, NULL));
+    OK(rm_graphinv_graph_complete_bipartite(2, 3, g, NULL));
+    OK(rm_graphinv_graph_grid(2, 3, g, NULL));
+    OK(rm_graphinv_graph_petersen(g, NULL)); CHECK(g->n == 10);
+}
+static void exact(const rm_graphinv_graph *g) {
+    rm_graphinv_poly p = {0}; rm_graphinv_tutte t = {0}; rm_graphinv_u128 u = {0};
+    rm_graphinv_graph small = {0}; size_t n = 0; uint64_t w = 0;
+    OK(rm_graphinv_spanning_tree_count(g, &u, NULL)); CHECK(u.lo == 2000 && u.hi == 0);
+    OK(rm_graphinv_chromatic_number(g, &n, NULL)); CHECK(n == 3);
+    OK(rm_graphinv_girth(g, &n, NULL)); CHECK(n == 5);
+    OK(rm_graphinv_diameter(g, &n, NULL)); CHECK(n == 2);
+    OK(rm_graphinv_triangle_count(g, &w, NULL)); CHECK(w == 0);
+    OK(rm_graphinv_independence_number(g, &n, NULL)); CHECK(n == 4);
+    OK(rm_graphinv_clique_number(g, &n, NULL)); OK(rm_graphinv_component_count(g, &n, NULL));
+    OK(rm_graphinv_radius(g, &n, NULL)); OK(rm_graphinv_wiener_index(g, &w, NULL));
+    OK(rm_graphinv_characteristic_polynomial(g, &p, NULL));
+    OK(rm_graphinv_laplacian_characteristic_polynomial(g, &p, NULL));
+    OK(rm_graphinv_chromatic_polynomial(g, &p, NULL));
+    OK(rm_graphinv_matching_polynomial(g, &p, NULL));
+    OK(rm_graphinv_independence_polynomial(g, &p, NULL));
+    OK(rm_graphinv_clique_polynomial(g, &p, NULL)); OK(rm_graphinv_tutte_polynomial(g, &t, NULL));
+    OK(rm_graphinv_perfect_matching_count(g, &u, NULL));
+    OK(rm_graphinv_graph_complete(4, &small, NULL));
+    OK(rm_graphinv_perfect_matching_count(&small, &u, NULL)); CHECK(u.lo == 3 && u.hi == 0);
+    OK(rm_graphinv_labeled_tree_count(5, &u, NULL)); CHECK(u.lo == 125 && u.hi == 0);
+    OK(rm_graphinv_labeled_graph_count(5, &u, NULL));
+    OK(rm_graphinv_connected_labeled_graph_count(5, &u, NULL));
+    OK(rm_graphinv_unlabeled_graph_count(5, &u, NULL));
+    OK(rm_graphinv_unlabeled_tree_count(5, &u, NULL));
+    OK(rm_graphinv_graph_complete(3, &small, NULL));
+    OK(rm_graphinv_chromatic_polynomial(&small, &p, NULL)); CHECK(p.degree == 3);
+    CHECK(p.coefficients[0].lo == 0 && p.coefficients[0].hi == 0);
+    CHECK(p.coefficients[1].lo == 2 && p.coefficients[1].hi == 0);
+    CHECK(p.coefficients[2].lo == UINT64_MAX - 2 && p.coefficients[2].hi == -1);
+    CHECK(p.coefficients[3].lo == 1 && p.coefficients[3].hi == 0);
+    OK(rm_graphinv_graph_cycle(3, &small, NULL));
+    OK(rm_graphinv_tutte_polynomial(&small, &t, NULL));
+    for (size_t i = 0; i < 625; ++i) { CHECK(t.coefficients[i] == (uint64_t)(i == 1 || i == 25 || i == 50)); }
+}
+static void spectra(const rm_graphinv_graph *g) {
+    double out[32] = {0}; float narrow[32] = {0}; size_t count = 0;
+    OK(rm_graphinv_adjacency_spectrum(g, out, 32, &count, NULL)); CHECK(count == 10);
+    OK(rm_graphinv_adjacency_spectrum_f32(g, narrow, 32, &count, NULL)); CHECK(count == 10);
+    for (size_t i = 0; i < 10; ++i) {
+        double expected = 3.0;
+        if (i < 4) { expected = -2.0; }
+        else if (i < 9) { expected = 1.0; }
+        CHECK(fabs(out[i] - expected) <= 1e-12);
+        CHECK(fabs((double)narrow[i] - expected) <= 1e-5);
+    }
+    OK(rm_graphinv_laplacian_spectrum(g, out, 32, &count, NULL));
+    OK(rm_graphinv_laplacian_spectrum_f32(g, narrow, 32, &count, NULL));
+    OK(rm_graphinv_signless_laplacian_spectrum(g, out, 32, &count, NULL));
+    OK(rm_graphinv_signless_laplacian_spectrum_f32(g, narrow, 32, &count, NULL));
+    OK(rm_graphinv_normalized_laplacian_spectrum(g, out, 32, &count, NULL));
+    OK(rm_graphinv_normalized_laplacian_spectrum_f32(g, narrow, 32, &count, NULL));
+}
+static void errors(rm_graphinv_graph *g) {
+    size_t out = 99; rm_graphinv_u128 u = {0}; double values[32] = {17.0}; size_t count = 99;
+    const char *const names[] = {"ok", "invalid_input", "no_value", "null_pointer", "panic", "unknown_error"};
+    g->n = 33; CHECK(rm_graphinv_diameter(g, &out, NULL) == 257); CHECK(out == 99);
+    OK(rm_graphinv_graph_empty(0, g, NULL));
+    CHECK(rm_graphinv_diameter(g, &out, NULL) == 2); CHECK(out == 99);
+    CHECK(rm_graphinv_labeled_graph_count(17, &u, NULL) == 257);
+    OK(rm_graphinv_graph_petersen(g, NULL));
+    CHECK(rm_graphinv_adjacency_spectrum(g, values, 3, &count, NULL) == 513);
+    CHECK(count == 99 && fabs(values[0] - 17.0) < 1e-12);
+    CHECK(rm_graphinv_diameter(g, NULL, NULL) == 515); CHECK(rm_graphinv_error_kind(513) == 1);
+    for (int32_t i = 0; i <= 5; ++i) { CHECK(strcmp(rm_graphinv_error_kind_name(i), names[i]) == 0); }
+    CHECK(strcmp(rm_graphinv_error_kind_name(99), "unknown") == 0);
+    CHECK(strlen(rm_graphinv_version()) > 0);
+}
+int main(void) {
+    rm_graphinv_graph g = {0};
+    layouts(); constructors(&g); exact(&g); spectra(&g); errors(&g);
+    printf("%u checks\n", checks);
+    return status;
+}
