@@ -6,11 +6,9 @@ mod replay {
     use ricemath_graph_invariants as core_fns;
     use ricemath_graph_invariants::{Error, Graph, IntPoly, TuttePoly};
     use ricemath_graph_invariants_capi::*;
-
     const EXACT: &str = include_str!("../../tests/fixtures/exact.tsv");
     const VALUES: &str = include_str!("../../tests/fixtures/values.tsv");
     const VALUES_F32: &str = include_str!("../../tests/fixtures/values_f32.tsv");
-
     struct Row<'a> {
         function: &'a str,
         case: &'a str,
@@ -18,7 +16,6 @@ mod replay {
         ints: Vec<usize>,
         error: &'a str,
     }
-
     #[rustfmt::skip]
     fn rows(text: &str) -> Vec<Row<'_>> {
         let mut lines = text.lines().filter(|l| !l.starts_with('#') && !l.is_empty());
@@ -31,7 +28,6 @@ mod replay {
             Row { function: v[f], case: v[c], graph: v[g], ints, error: v[e] }
         }).collect()
     }
-
     /// Builds the core graph and the C graph of a row; checks the conversion.
     fn graphs(row: &Row<'_>) -> (Graph, RmGraphinvGraph) {
         let (n, edges): (usize, Vec<usize>) = match row.graph.split_once(':') {
@@ -67,7 +63,6 @@ mod replay {
         assert_eq!(graph_of(&core), out, "{}", row.case);
         (core, out)
     }
-
     #[rustfmt::skip]
     fn detail_of(dirty: bool) -> RmGraphinvErrorDetail {
         let (n, f, r) = if dirty { (7, 65, 66) } else { (0, 0, 0) };
@@ -79,7 +74,6 @@ mod replay {
     fn zero_detail() -> RmGraphinvErrorDetail {
         detail_of(false)
     }
-
     /// A marker value that a C function must leave in place on error.
     trait Marker: Copy + PartialEq + Debug {
         fn marker() -> Self;
@@ -90,7 +84,6 @@ mod replay {
     marker!(usize => 987_654_321, u64 => 987_654_321, RmGraphinvU128 => u128_of(0x1234_5678_9abc_def0_1234),
         RmGraphinvPoly => RmGraphinvPoly { degree: 77, coefficients: [i128_of(-5); 33] },
         RmGraphinvTutte => RmGraphinvTutte { x_degree: 77, y_degree: 78, coefficients: [9; 625] });
-
     /// Makes a plain core value or a core result into a result.
     trait Lift<V> {
         fn lift(self) -> Result<V, Error>;
@@ -104,7 +97,6 @@ mod replay {
         ($($t:ty),*) => { $(impl Lift<$t> for $t { fn lift(self) -> Result<$t, Error> { Ok(self) } })* };
     }
     lift_plain!(usize, u64, u128, IntPoly);
-
     fn expected_code(
         row: &Row<'_>,
         e: &Error,
