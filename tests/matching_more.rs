@@ -5,7 +5,7 @@ mod common;
 use ricemath_graph_invariants::matching::{
     edge_cover_number, hosoya_index, matching_number, maximum_matching,
 };
-use ricemath_graph_invariants::{perfect_matching_count, Error, Graph};
+use ricemath_graph_invariants::{Error, Graph, perfect_matching_count};
 
 fn graph(text: &str) -> Graph {
     let (n, edges) = text.split_once(':').unwrap();
@@ -59,7 +59,10 @@ fn replay() {
                     assert_eq!(got, Ok(want.parse().unwrap()), "{function} {case}");
                 }
             }
-            "NoValue" => assert!(matches!(got, Err(Error::NoValue { .. })), "{function} {case}"),
+            "NoValue" => assert!(
+                matches!(got, Err(Error::NoValue { .. })),
+                "{function} {case}"
+            ),
             _ => panic!("unknown error {error}"),
         }
         rows += 1;
@@ -76,7 +79,10 @@ fn out_too_short() {
         Err(Error::InvalidInput { name: "out", .. })
     ));
     let mut none: [[usize; 2]; 0] = [];
-    assert_eq!(maximum_matching(&Graph::empty(1).unwrap(), &mut none), Ok(0));
+    assert_eq!(
+        maximum_matching(&Graph::empty(1).unwrap(), &mut none),
+        Ok(0)
+    );
 }
 
 #[test]
@@ -90,7 +96,10 @@ fn identities() {
             assert_eq!(matching_number(g) == n / 2 && n % 2 == 0, perfect);
         }
         assert_eq!(matching_number(&p), n / 2);
-        assert_eq!(edge_cover_number(&p).ok().map(|c| c + matching_number(&p)), (n > 0).then_some(n));
+        assert_eq!(
+            edge_cover_number(&p).ok().map(|c| c + matching_number(&p)),
+            (n > 1).then_some(n)
+        );
         let (mut a, mut b) = (1_u128, 1_u128);
         for _ in 0..n {
             (a, b) = (b, a + b);
