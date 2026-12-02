@@ -1,10 +1,8 @@
 package graphinvariants
 
-// abs is exact, and sqrt uses Go's correctly rounded math.Sqrt: finite f32
-// roots also round correctly after conversion back to T. These match libm's
-// value bits. Go uses its own algorithms rather than calling libm, evaluating
-// float32 inputs in float64; NaN payloads need not match. Integer and float
-// conversions follow the Rust trait, including saturation of usize to u32.
+// abs is exact; sqrt is correctly rounded for both widths, matching libm value bits.
+// Go uses its own math algorithms in float64, also for float32; NaN payloads may differ.
+// Conversions follow Rust, saturating usize to u32; finite results meet fixture tolerances.
 import "math"
 
 func is32[T Float]() bool { return T(1)+T(0x1p-24) == T(1) }

@@ -25,8 +25,7 @@ func lowest(set uint32) int { return bits.TrailingZeros32(set) }
 // GraphEmpty constructs n isolated vertices; InvalidInputError names n outside 0..32.
 func GraphEmpty(n int) (Graph, error) { return graphBuild(n, 0, graphOrderReason, nil) }
 
-// GraphFromEdges constructs n vertices with undirected endpoint pairs. Checks n,
-// then edges in order: range, loop, repeat; InvalidInputError names n or edges.
+// GraphFromEdges checks n then endpoint range, loops, repeats; InvalidInputError names n or edges.
 func GraphFromEdges(n int, edges [][2]int) (Graph, error) {
 	g, err := GraphEmpty(n)
 	if err != nil {
@@ -93,10 +92,8 @@ func (g Graph) Edges() Edges[float64] {
 
 // WithoutEdge removes {u,v} from a copy, ignoring absent edges; no errors.
 func (g Graph) WithoutEdge(u, v int) Graph {
-	if u >= 0 && u < MaxVertices {
+	if g.HasEdge(u, v) {
 		g.adj[u] &^= bit(v)
-	}
-	if v >= 0 && v < MaxVertices {
 		g.adj[v] &^= bit(u)
 	}
 	return g
