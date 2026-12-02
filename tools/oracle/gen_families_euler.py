@@ -5,11 +5,26 @@ import itertools
 import math
 import pathlib
 import platform
-import runpy
 
 U128 = (1 << 128) - 1
 NAMES = ["unlabeled_connected_graph_count", "unlabeled_forest_count",
          "labeled_even_graph_count", "labeled_bicoloured_graph_count"]
+
+
+def partitions(n: int, top: int) -> list[list[int]]:
+    """Enumerate decreasing integer partitions."""
+    return [[]] if n == 0 else [[k, *p] for k in range(1, min(n, top) + 1)
+                               for p in partitions(n - k, k)]
+
+
+def graphs(n: int) -> int:
+    """Apply Burnside to vertex cycle types using exact integer weights."""
+    total = 0
+    for p in partitions(n, n):
+        z = math.prod(k ** p.count(k) * math.factorial(p.count(k)) for k in set(p))
+        e = sum(k // 2 for k in p) + sum(math.gcd(a, b) for a, b in itertools.combinations(p, 2))
+        total += math.factorial(n) // z * 2**e
+    return total // math.factorial(n)
 
 
 def product(counts: list[int]) -> list[int]:
@@ -72,21 +87,25 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
     args = parser.parse_args()
-    oracle = argparse.Namespace(**runpy.run_path(pathlib.Path(__file__).with_name("formulas.py")))
-    graphs = [oracle.unlabeled_o(n) for n in range(17)]
+    all_graphs = [graphs(n) for n in range(17)]
     connected, logarithm = [1], [0]
     for n in range(1, 17):
-        a = n * graphs[n]
+        a = n * all_graphs[n]
         assert a <= U128
         for k in range(1, n):
-            a -= logarithm[k] * graphs[n - k]
+            a -= logarithm[k] * all_graphs[n - k]
             assert 0 <= a <= U128
         logarithm.append(a)
         numerator = a - sum(d * connected[d] for d in range(1, n) if n % d == 0)
         assert numerator % n == 0
         connected.append(numerator // n)
-    assert product(connected) == graphs
-    trees = [0] + [oracle.unlabeled_trees_o(n) for n in range(1, 85)]
+    assert product(connected) == all_graphs
+    rooted = [0, 1]
+    for n in range(1, 84):
+        rooted.append(sum(sum(d * rooted[d] for d in range(1, k + 1) if k % d == 0)
+                          * rooted[n - k + 1] for k in range(1, n + 1)) // n)
+    trees = [0] + [rooted[n] - (sum(rooted[k] * rooted[n-k] for k in range(1, n))
+                              - (rooted[n//2] if n % 2 == 0 else 0)) // 2 for n in range(1, 85)]
     forests, b = [1], [0]
     for n in range(1, 85):
         b.append(sum(d * trees[d] for d in range(1, n + 1) if n % d == 0))
