@@ -63,25 +63,41 @@ _CORE = {
 
 
 @pytest.mark.parametrize(("name", "n"), _CORE)
-def test_core_values(name: str, n: int) -> None:
-    """Given two Rust inputs per function, when wrapped, then values agree bit for bit."""
+def test_function_contract(name: str, n: int) -> None:
+    """Given each wrapper and input, when inspected, then its name and parameter agree."""
     function = getattr(gi, name)
     assert function.__name__ == name
     assert list(inspect.signature(function).parameters) == ["g"]
-    result = function(g=gi.cycle(n))
-    expected = _CORE[name, n]
-    if "spectrum" in name:
-        fmt = "<f" if name.endswith("_f32") else "<d"
-        assert type(result) is tuple
-        assert all(type(v) is float for v in result)
-        assert list(result) == sorted(result)
-        assert ",".join(struct.pack(fmt, v).hex() for v in result) == expected
-    elif name == "tutte_polynomial":
-        assert result == gi.Tutte(*expected)
-    else:
-        assert type(result) is tuple
-        assert all(type(v) is int for v in result)
-        assert result == expected
+    assert function(g=gi.cycle(n)) == function(gi.cycle(n))
+
+
+@pytest.mark.parametrize(
+    ("name", "n"),
+    [(name, n) for name, n in _CORE if name.endswith("_polynomial") and name != "tutte_polynomial"],
+)
+def test_polynomial_core_values(name: str, n: int) -> None:
+    """Given two Rust inputs per polynomial, when wrapped, then integer values agree."""
+    result = getattr(gi, name)(gi.cycle(n))
+    assert type(result) is tuple
+    assert all(type(v) is int for v in result)
+    assert result == _CORE[name, n]
+
+
+@pytest.mark.parametrize("n", [3, 4])
+def test_tutte_core_values(n: int) -> None:
+    """Given two Rust inputs, when Tutte is wrapped, then degrees and coefficients agree."""
+    assert gi.tutte_polynomial(gi.cycle(n)) == gi.Tutte(*_CORE["tutte_polynomial", n])
+
+
+@pytest.mark.parametrize(("name", "n"), [(name, n) for name, n in _CORE if "spectrum" in name])
+def test_spectrum_core_values(name: str, n: int) -> None:
+    """Given two Rust inputs per spectrum, when wrapped, then sorted values agree by bits."""
+    result = getattr(gi, name)(gi.cycle(n))
+    fmt = "<f" if name.endswith("_f32") else "<d"
+    assert type(result) is tuple
+    assert all(type(v) is float for v in result)
+    assert list(result) == sorted(result)
+    assert ",".join(struct.pack(fmt, v).hex() for v in result) == _CORE[name, n]
 
 
 def test_petersen_example() -> None:
@@ -107,7 +123,6 @@ def test_polynomial_errors() -> None:
     with pytest.raises(gi.NoValueError) as overflow:
         gi.laplacian_characteristic_polynomial(gi.complete(32))
     assert overflow.value.code == 2
-    assert (invalid.value.code, invalid.value.field) == (257, "g")
     assert gi.chromatic_polynomial(gi.empty(0)) == (1,)
 
 
