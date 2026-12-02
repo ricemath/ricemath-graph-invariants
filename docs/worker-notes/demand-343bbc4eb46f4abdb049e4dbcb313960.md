@@ -11,3 +11,4 @@ Corrected replay total: 1216 graph rows. Refactoring repeated assertions and che
 Lint found only assertion negation style issues; changed to failure predicates and shared minimum checks, with temporary writable lint cache.
 Go lint is green. Consolidating graph-family validation and test constructor helpers without changing observable behavior.
 Full gate is progressing through Rust and binding checks; reduced duplicate validation and grouped edit assertions to keep the implementation compact.
+Reduced family-test setup and vertex deletion copying while preserving all Rust cases; checking final line budget and gate progress.

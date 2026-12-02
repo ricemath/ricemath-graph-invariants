@@ -5,6 +5,8 @@ import "math/bits"
 // MaxVertices is the maximum order, in vertices, of a Graph.
 const MaxVertices = 32
 
+const graphOrderReason = "must be at most MAX_VERTICES"
+
 // Graph is a simple undirected graph on vertices 0..n; its zero value has no vertices.
 type Graph struct {
 	n   int
@@ -21,7 +23,7 @@ func bit(v int) uint32 {
 func lowest(set uint32) int { return bits.TrailingZeros32(set) }
 
 // GraphEmpty constructs n isolated vertices; InvalidInputError names n outside 0..32.
-func GraphEmpty(n int) (Graph, error) { return graphBuild(n, 0, "must be at most MAX_VERTICES", nil) }
+func GraphEmpty(n int) (Graph, error) { return graphBuild(n, 0, graphOrderReason, nil) }
 
 // GraphFromEdges constructs n vertices with undirected endpoint pairs. Checks n,
 // then edges in order: range, loop, repeat; InvalidInputError names n or edges.
@@ -113,16 +115,14 @@ func (g Graph) WithoutVertex(v int) Graph {
 	if v < 0 || v >= g.n {
 		return g
 	}
-	h := Graph{n: g.n - 1}
-	slot := 0
+	copy(g.adj[v:], g.adj[v+1:])
+	g.n--
+	g.adj[g.n] = 0
 	for w := 0; w < g.n; w++ {
-		if w != v {
-			b := g.Neighbors(w)
-			h.adj[slot] = (b & lowBits(v)) | ((b >> (v + 1)) << v)
-			slot++
-		}
+		b := g.adj[w]
+		g.adj[w] = (b & lowBits(v)) | ((b >> (v + 1)) << v)
 	}
-	return h
+	return g
 }
 
 // Contract merges the higher label into the lower; equal or invalid labels are ignored.
@@ -145,7 +145,7 @@ func graphBuild(n, minimum int, reason string, edge func(int, int) bool) (Graph,
 		return Graph{}, &InvalidInputError{"n", reason}
 	}
 	if n > MaxVertices {
-		return Graph{}, &InvalidInputError{"n", "must be at most MAX_VERTICES"}
+		return Graph{}, &InvalidInputError{"n", graphOrderReason}
 	}
 	g := Graph{n: n}
 	for u := 0; u < n; u++ {
@@ -159,9 +159,7 @@ func graphBuild(n, minimum int, reason string, edge func(int, int) bool) (Graph,
 }
 
 // GraphPath constructs 0-1-...-(n-1), n vertices; invalid n gives InvalidInputError.
-func GraphPath(n int) (Graph, error) {
-	return graphBuild(n, 0, "must be at most MAX_VERTICES", pathEdge)
-}
+func GraphPath(n int) (Graph, error) { return graphBuild(n, 0, graphOrderReason, pathEdge) }
 
 // GraphCycle closes the n-vertex path; InvalidInputError names n unless 3<=n<=32.
 func GraphCycle(n int) (Graph, error) {
@@ -169,16 +167,14 @@ func GraphCycle(n int) (Graph, error) {
 }
 
 // GraphComplete constructs K_n, n(n-1)/2 edges; invalid n gives InvalidInputError.
-func GraphComplete(n int) (Graph, error) {
-	return graphBuild(n, 0, "must be at most MAX_VERTICES", completeEdge)
-}
+func GraphComplete(n int) (Graph, error) { return graphBuild(n, 0, graphOrderReason, completeEdge) }
 
 // GraphCompleteBipartite builds K_a,b, a*b edges; InvalidInputError names a for invalid counts.
 func GraphCompleteBipartite(a, b int) (Graph, error) {
 	if a < 0 || b < 0 || a > MaxVertices || b > MaxVertices-a {
 		return Graph{}, &InvalidInputError{"a", "a + b must be at most MAX_VERTICES"}
 	}
-	return graphBuild(a+b, 0, "must be at most MAX_VERTICES", func(u, v int) bool { return u < a && v >= a })
+	return graphBuild(a+b, 0, graphOrderReason, func(u, v int) bool { return u < a && v >= a })
 }
 
 // GraphStar constructs K_1,n-1 with centre 0; InvalidInputError names n outside 1..32.
@@ -196,7 +192,7 @@ func GraphHypercube(d int) (Graph, error) {
 	if d < 0 || d > 5 {
 		return Graph{}, &InvalidInputError{"d", "must be at most 5"}
 	}
-	return graphBuild(1<<d, 0, "must be at most MAX_VERTICES", func(u, v int) bool { return bits.OnesCount(uint(u^v)) == 1 })
+	return graphBuild(1<<d, 0, graphOrderReason, func(u, v int) bool { return bits.OnesCount(uint(u^v)) == 1 })
 }
 
 // GraphGrid builds r*c vertices labelled i*c+j; InvalidInputError names r for invalid counts.
@@ -204,7 +200,7 @@ func GraphGrid(r, c int) (Graph, error) {
 	if r < 0 || c < 0 || (c != 0 && r > MaxVertices/c) {
 		return Graph{}, &InvalidInputError{"r", "r * c must be at most MAX_VERTICES"}
 	}
-	return graphBuild(r*c, 0, "must be at most MAX_VERTICES", func(u, v int) bool { return (v == u+1 && v%c != 0) || v == u+c })
+	return graphBuild(r*c, 0, graphOrderReason, func(u, v int) bool { return (v == u+1 && v%c != 0) || v == u+c })
 }
 
 // GraphPetersen constructs the ten-vertex, fifteen-edge graph: outer cycle 0..4,
