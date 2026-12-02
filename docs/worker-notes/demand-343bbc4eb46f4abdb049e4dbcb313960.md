@@ -14,3 +14,4 @@ Full gate is progressing through Rust and binding checks; reduced duplicate vali
 Reduced family-test setup and vertex deletion copying while preserving all Rust cases; checking final line budget and gate progress.
 - 2026-12-02T17:54:40Z launcher: no commit for 60 s; 583 s elapsed. Files changed so far: docs/worker-notes/demand-343bbc4eb46f4abdb049e4dbcb313960.md, go/float.go, go/graph.go, go/graph_test.go.
 Reused one checked-result test helper for graph constructors and integer parsing; all specified coverage remains, with final race and lint checks next.
+Final compact implementation preserves all requested cases and replay reports; completing race tests, lint, and full gate on these files.

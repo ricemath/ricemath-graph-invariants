@@ -18,10 +18,6 @@ func graphValue[T any](value T, err error) T {
 	return value
 }
 
-func TestGraphBits(t *testing.T) {
-	graphReject(t, "bit helpers", lowBits(0) != 0 || lowBits(3) != 7 || lowBits(32) != math.MaxUint32 || bit(31) != 1<<31 || bit(32) != 0 || lowest(8) != 3 || lowest(0) != 32)
-}
-
 func TestGraphConstructorsCheckTheirInputs(t *testing.T) {
 	graphValue(GraphEmpty(MaxVertices))
 	for _, tc := range []struct {
@@ -48,10 +44,7 @@ func TestGraphConstructorsCheckTheirInputs(t *testing.T) {
 }
 
 func TestGraphFamiliesHaveTheirSizes(t *testing.T) {
-	graphs := []Graph{
-		graphValue(GraphPath(6)), graphValue(GraphCycle(5)), graphValue(GraphComplete(32)), graphValue(GraphCompleteBipartite(3, 4)),
-		graphValue(GraphStar(6)), graphValue(GraphWheel(6)), graphValue(GraphHypercube(5)), graphValue(GraphGrid(3, 4)), GraphPetersen(), graphValue(GraphPath(0)),
-	}
+	graphs := []Graph{graphValue(GraphPath(6)), graphValue(GraphCycle(5)), graphValue(GraphComplete(32)), graphValue(GraphCompleteBipartite(3, 4)), graphValue(GraphStar(6)), graphValue(GraphWheel(6)), graphValue(GraphHypercube(5)), graphValue(GraphGrid(3, 4)), GraphPetersen(), graphValue(GraphPath(0))}
 	orders, sizes := []int{6, 5, 32, 7, 6, 6, 32, 12, 10, 0}, []int{5, 5, 496, 12, 5, 10, 80, 17, 15, 0}
 	for i, g := range graphs {
 		n, m := orders[i], sizes[i]
@@ -78,8 +71,7 @@ func TestGraphEditsAndComplementAndAccessors(t *testing.T) {
 		p.WithEdge(0, 3) != c, p.WithoutVertex(0) != graphValue(GraphPath(3)), p.WithoutVertex(9) != p,
 		c.Contract(0, 1) != graphValue(GraphComplete(3)), graphValue(GraphComplete(4)).Contract(3, 2) != graphValue(GraphComplete(3)),
 		k.WithoutVertex(31) != graphValue(GraphComplete(31)), k.WithoutVertex(0) != graphValue(GraphComplete(31)),
-		p.WithEdge(0, 0) != p, p.WithEdge(-1, 2) != p, p.WithEdge(0, 32) != p,
-		p.Contract(0, 0) != p, p.Contract(0, 40) != p, p.WithoutEdge(0, 40) != p, p.Complement().Complement() != p)
+		p.WithEdge(0, 0) != p, p.WithEdge(-1, 2) != p, p.WithEdge(0, 32) != p, p.Contract(0, 0) != p, p.Contract(0, 40) != p, p.WithoutEdge(0, 40) != p, p.Complement().Complement() != p)
 
 	g := graphValue(GraphFromEdges(4, [][2]int{{0, 1}, {2, 3}}))
 	graphReject(t, "accessors", p.WithoutEdge(1, 2).Size() != 2 || g.Complement().Size() != 4 || g.VertexSet() != 15 || g.Neighbors(40) != 0 || g.Degree(40) != 0 || g.HasEdge(0, 40) || k.Complement().Size() != 0)
@@ -123,7 +115,8 @@ func TestGraphFixtureReplay(t *testing.T) {
 	}
 }
 
-func TestGraphFloatHelpers(t *testing.T) {
+func TestGraphFloatHelpersAndBits(t *testing.T) {
+	graphReject(t, "bit helpers", lowBits(0) != 0 || lowBits(3) != 7 || lowBits(32) != math.MaxUint32 || bit(31) != 1<<31 || bit(32) != 0 || lowest(8) != 3 || lowest(0) != 32)
 	type single float32
 	graphReject(t, "precision", !is32[single]() || is32[float64]() || math.Float64bits(float64(epsilon[float32]())) != math.Float64bits(math.Ldexp(1, -23)) || math.Float64bits(epsilon[float64]()) != math.Float64bits(math.Ldexp(1, -52)))
 	graphReject(t, "float wrappers", math.Float64bits(float64(sqrt(float32(9)))) != math.Float64bits(3) || math.Float64bits(sqrt(2.0)) != math.Float64bits(math.Sqrt2) || math.Float64bits(abs(math.Copysign(0, -1))) != 0)
