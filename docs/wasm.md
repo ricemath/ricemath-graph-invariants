@@ -9,7 +9,21 @@
 | 1 | Crate wasm/: call exports for the graph constructors and all 27 functions | done |
 | 2 | JavaScript wrapper wasm/js/ with types | done |
 | 3 | Gate step: build, types check, fixture replay under Node with equal words | done |
-| 4 | Document, Node example, README | planned |
+| 4 | Document, Node example, README | done |
+
+## Build
+
+Run these commands from the repository root. Installing the target is an owner
+step; the gate checks for it and never installs it.
+
+```sh
+rustup target add wasm32-unknown-unknown
+cargo build --release --target wasm32-unknown-unknown -p ricemath-graph-invariants-wasm
+```
+
+The output is
+`target/wasm32-unknown-unknown/release/ricemath_graph_invariants_wasm.wasm`.
+No wasm-bindgen, wasm-pack or npm is needed.
 
 ## Module ABI
 
@@ -124,14 +138,39 @@ zero-based C argument position, or -1 when absent. Its message includes the kind
 full code, and any detail texts. Unknown names and non-u32 words throw code 100
 (`KIND.BAD_CALL`) before invoking a numbered call.
 
+## Use from Node
+
+From the repository root, an ES module can read the build output and pass it to
+`load`. Node's `readFileSync` returns a Buffer, which is a typed array accepted
+by the wrapper:
+
 ```js
+import { readFileSync } from 'node:fs';
 import { load } from './wasm/js/graph-invariants.js';
-// bytes is an ArrayBuffer or typed array supplied by the application.
+
+const bytes = readFileSync(
+  'target/wasm32-unknown-unknown/release/ricemath_graph_invariants_wasm.wasm',
+);
 const m = await load(bytes);
 const g = m.graphs.petersen();
-console.log(m.spanningTreeCount(g)); // 2000n
-console.log(m.adjacencySpectrum(g)); // Float64Array
+console.log(m.spanningTreeCount(g));
+console.log(m.adjacencySpectrum(g));
 ```
+
+## Rules
+
+- Use one instance for one thread. The module has no imports.
+- Graphs have at most 32 vertices; the Tutte polynomial accepts at most 24 edges,
+  as in the [C library](c-api.md).
+- Exact integers are `BigInt`, never `Number`; keep polynomial coefficients and
+  enumeration counts as `BigInt` when computing with them.
+- The `f32` object gives f32 spectra, returned in a Float64Array without losing
+  their f32 values.
+- A Rust panic is a `WebAssembly.RuntimeError`. Returned error statuses become
+  `GraphError` with the module's code, kind, kind name, field and reason.
+- `@ricemath/graph-invariants` in `wasm/js/package.json` is private and not
+  published. Use the wrapper from this checkout.
+- A browser example page is not made yet.
 
 ## Tests and proof of equal words
 
@@ -150,3 +189,32 @@ The last line is `END 1327`. Node checks imports are empty and replays the raw e
 then checks named wrappers, errors and version. Success prints `types check: 3 exports,
 8 declarations, 48 members match` and `wasm replay: 1327 fixture rows with equal words
 (int 903, f64 212, f32 212), 23 wrapper checks`.
+
+## Example
+
+[`wasm/js/example.mjs`](../wasm/js/example.mjs) builds the Petersen graph from
+its 15 edges, prints exact counts and polynomial coefficients, sums the Tutte
+coefficients as `BigInt`, and prints both adjacency spectra and an error detail.
+The f64 spectrum uses 15 significant digits and f32 uses 6, with trailing zeros
+removed. The labeled graph count shows a `BigInt` value above 2^64.
+
+The gate copies the release module to `target/wasm/` before running this command:
+
+```sh
+node wasm/js/example.mjs target/wasm/ricemath_graph_invariants_wasm.wasm
+```
+
+The gate compares every output line with this block and fails on a difference.
+
+<!-- expected output of wasm/js/example.mjs -->
+```text
+spanning_tree_count: 2000
+chromatic_number: 3
+chromatic_polynomial: 0 -704 2606 -4305 4275 -2861 1353 -455 105 -15 1
+tutte_polynomial(1,1): 2000
+adjacency_spectrum: -2 -2 -2 -2 0.999999999999999 1 1 1 1 3
+adjacency_spectrum_f32: -2 -2 -2 -2 0.999999 1 1 1 1 3
+labeled_tree_count(10): 100000000
+labeled_graph_count(16): 1329227995784915872903807060280344576
+diameter(empty): 2 2 no_value the graph has no vertices
+```
