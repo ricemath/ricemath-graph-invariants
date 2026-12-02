@@ -17,16 +17,11 @@ macro_rules! constants {
     ($($name:ident = $v:expr; $doc:literal;)*) => { $(#[doc = $doc] pub const $name: i32 = $v;)* };
 }
 constants! {
-    RM_GRAPHINV_OK = 0; "Success.";
-    RM_GRAPHINV_INVALID_INPUT = 1; "`Error::InvalidInput`.";
-    RM_GRAPHINV_NO_VALUE = 2; "`Error::NoValue`.";
-    RM_GRAPHINV_NULL_POINTER = 3; "A pointer argument is null, even if its length is zero.";
-    RM_GRAPHINV_PANIC = 4; "A caught Rust panic.";
-    RM_GRAPHINV_UNKNOWN_ERROR = 5; "An error variant unknown to this version.";
-    RM_GRAPHINV_MAX_VERTICES = 32; "Maximum graph order.";
-    RM_GRAPHINV_POLY_LEN = 33; "Polynomial coefficient capacity.";
-    RM_GRAPHINV_MAX_TUTTE_EDGES = 24; "Maximum Tutte edge count.";
-    RM_GRAPHINV_TUTTE_LEN = 25; "Tutte coefficient capacity per variable.";
+    RM_GRAPHINV_OK = 0; "Success."; RM_GRAPHINV_INVALID_INPUT = 1; "`Error::InvalidInput`.";
+    RM_GRAPHINV_NO_VALUE = 2; "`Error::NoValue`."; RM_GRAPHINV_NULL_POINTER = 3; "A pointer argument is null, even if its length is zero.";
+    RM_GRAPHINV_PANIC = 4; "A caught Rust panic."; RM_GRAPHINV_UNKNOWN_ERROR = 5; "An error variant unknown to this version.";
+    RM_GRAPHINV_MAX_VERTICES = 32; "Maximum graph order."; RM_GRAPHINV_POLY_LEN = 33; "Polynomial coefficient capacity.";
+    RM_GRAPHINV_MAX_TUTTE_EDGES = 24; "Maximum Tutte edge count."; RM_GRAPHINV_TUTTE_LEN = 25; "Tutte coefficient capacity per variable.";
 }
 macro_rules! record {
     ($name:ident, $doc:literal, $($field:ident: $ty:ty => $desc:literal),* $(,)?) => {
@@ -76,24 +71,14 @@ macro_rules! conversion {
         pub fn $name($arg: $ty) -> $out { $out { $($field: $value),* } }
     };
 }
-conversion! { "Converts a core graph.", pub fn graph_of(g: &Graph) -> RmGraphinvGraph {
-    n: u32::try_from(g.order()).unwrap_or(0), adjacency: core::array::from_fn(|v| g.neighbors(v))
-} }
-conversion! { "Splits a signed integer into two's complement halves.", pub fn i128_of(v: i128) -> RmGraphinvI128 {
-    lo: u64::from_le_bytes(half(v.to_le_bytes(), 0)), hi: i64::from_le_bytes(half(v.to_le_bytes(), 8))
-} }
-conversion! { "Splits an unsigned integer into halves.", pub fn u128_of(v: u128) -> RmGraphinvU128 {
-    lo: u64::from_le_bytes(half(v.to_le_bytes(), 0)), hi: u64::from_le_bytes(half(v.to_le_bytes(), 8))
-} }
+conversion! { "Converts a core graph.", pub fn graph_of(g: &Graph) -> RmGraphinvGraph { n: u32::try_from(g.order()).unwrap_or(0), adjacency: core::array::from_fn(|v| g.neighbors(v)) } }
+conversion! { "Splits a signed integer into two's complement halves.", pub fn i128_of(v: i128) -> RmGraphinvI128 { lo: u64::from_le_bytes(half(v.to_le_bytes(), 0)), hi: i64::from_le_bytes(half(v.to_le_bytes(), 8)) } }
+conversion! { "Splits an unsigned integer into halves.", pub fn u128_of(v: u128) -> RmGraphinvU128 { lo: u64::from_le_bytes(half(v.to_le_bytes(), 0)), hi: u64::from_le_bytes(half(v.to_le_bytes(), 8)) } }
 fn half(bytes: [u8; 16], offset: usize) -> [u8; 8] {
     core::array::from_fn(|i| bytes.get(i + offset).copied().unwrap_or(0))
 }
-conversion! { "Converts an integer polynomial, retaining zero padding.", pub fn poly_of(p: &IntPoly) -> RmGraphinvPoly {
-    degree: u32::try_from(p.degree()).unwrap_or(0), coefficients: core::array::from_fn(|k| i128_of(p.coefficient(k)))
-} }
-conversion! { "Converts a Tutte polynomial into the fixed stride C layout.", pub fn tutte_of(t: &TuttePoly) -> RmGraphinvTutte {
-    x_degree: u32::try_from(t.x_degree()).unwrap_or(0), y_degree: u32::try_from(t.y_degree()).unwrap_or(0), coefficients: core::array::from_fn(|k| t.coefficient(k / 25, k % 25))
-} }
+conversion! { "Converts an integer polynomial, retaining zero padding.", pub fn poly_of(p: &IntPoly) -> RmGraphinvPoly { degree: u32::try_from(p.degree()).unwrap_or(0), coefficients: core::array::from_fn(|k| i128_of(p.coefficient(k))) } }
+conversion! { "Converts a Tutte polynomial into the fixed stride C layout.", pub fn tutte_of(t: &TuttePoly) -> RmGraphinvTutte { x_degree: u32::try_from(t.x_degree()).unwrap_or(0), y_degree: u32::try_from(t.y_degree()).unwrap_or(0), coefficients: core::array::from_fn(|k| t.coefficient(k / 25, k % 25)) } }
 /// Encodes an error kind and the position of its named input, when present.
 #[must_use]
 pub fn error_code(e: &Error, inputs: &[&str]) -> i32 {
@@ -287,12 +272,10 @@ mod tests {
                     let n = core(g, &mut expected).unwrap();
                     // SAFETY: separate live buffers provide sufficient capacity.
                     let code = unsafe { export(&raw const input, actual.as_mut_ptr(), 32, &raw mut count) };
-                    assert_eq!((code, count), (0, n));
-                    assert_eq!(actual.map(<$ty>::to_bits), expected.map(<$ty>::to_bits));
+                    assert_eq!((code, count), (0, n)); assert_eq!(actual.map(<$ty>::to_bits), expected.map(<$ty>::to_bits));
                     // SAFETY: the output buffer remains valid with a shorter declared length.
                     let code = unsafe { export(&raw const input, actual.as_mut_ptr(), 0, &raw mut count) };
-                    assert_eq!(code, if n == 0 { 0 } else { 513 });
-                    assert_eq!(count, n);
+                    assert_eq!(code, if n == 0 { 0 } else { 513 }); assert_eq!(count, n);
                     assert_eq!(actual.map(<$ty>::to_bits), expected.map(<$ty>::to_bits));
                 }
             }
@@ -309,8 +292,7 @@ mod tests {
                 let code = unsafe { $export($($arg,)* &raw mut out) };
                 match $expected {
                     Ok(g) => {
-                        assert_eq!((code, out), (0, graph_of(&g)));
-                        assert_eq!(build(&out), Ok(g)); spectra64(&g); spectra32(&g);
+                        assert_eq!((code, out), (0, graph_of(&g))); assert_eq!(build(&out), Ok(g)); spectra64(&g); spectra32(&g);
                     }
                     Err(expected) => { assert_eq!(code, expected); assert_eq!(out, before); }
                 }
@@ -362,36 +344,28 @@ mod tests {
             g.adjacency[..3].copy_from_slice(&adjacency);
             check!(&raw const g, out.as_mut_ptr(), 32, &raw mut count, 257);
         }
-        assert_eq!(out.map(f64::to_bits), [17.0_f64.to_bits(); 32]);
-        assert_eq!(count, 99);
+        assert_eq!(out.map(f64::to_bits), [17.0_f64.to_bits(); 32]); assert_eq!(count, 99);
     }
     }
     test_case! { conversions_codes_and_layouts {
-        assert_eq!(i128_of(-1), RmGraphinvI128 { lo: u64::MAX, hi: -1 });
-        assert_eq!(u128_of(1 << 64), RmGraphinvU128 { lo: 0, hi: 1 });
+        assert_eq!(i128_of(-1), RmGraphinvI128 { lo: u64::MAX, hi: -1 }); assert_eq!(u128_of(1 << 64), RmGraphinvU128 { lo: 0, hi: 1 });
         let p = poly_of(&IntPoly::from_coefficients(&[0, -1, 1]).unwrap());
-        assert_eq!(p.degree, 2);
-        assert_eq!(p.coefficients[1], i128_of(-1));
+        assert_eq!(p.degree, 2); assert_eq!(p.coefficients[1], i128_of(-1));
         assert!(p.coefficients[3..].iter().all(|v| *v == i128_of(0)));
         let t = tutte_of(&TuttePoly::from_coefficients(2, 1, &[0, 1, 1, 0, 1, 0]).unwrap());
         assert_eq!((t.x_degree, t.y_degree), (2, 1));
         for (i, v) in t.coefficients.iter().enumerate() { assert_eq!(*v, u64::from([1, 25, 50].contains(&i))); }
         assert_eq!(error_code(&Error::NoValue { reason: "r" }, &[]), 2);
         let e = Error::InvalidInput { name: "x", reason: "r" };
-        assert_eq!(error_code(&e, &["a", "x"]), 513);
-        assert_eq!(error_code(&e, &["a"]), 1);
+        assert_eq!(error_code(&e, &["a", "x"]), 513); assert_eq!(error_code(&e, &["a"]), 1);
         for (code, name) in [(0, c"ok"), (1, c"invalid_input"), (2, c"no_value"), (3, c"null_pointer"), (4, c"panic"), (5, c"unknown_error"), (257, c"invalid_input"), (99, c"unknown")] {
             // SAFETY: the export returns a static nul-terminated string.
-            assert_eq!(unsafe { CStr::from_ptr(rm_graphinv_error_kind_name(code)) }, name);
-            assert_eq!(rm_graphinv_error_kind(code), code & 255);
+            assert_eq!(unsafe { CStr::from_ptr(rm_graphinv_error_kind_name(code)) }, name); assert_eq!(rm_graphinv_error_kind(code), code & 255);
         }
         // SAFETY: the export returns a static nul-terminated string.
-        assert_eq!(unsafe { CStr::from_ptr(rm_graphinv_version()) }.to_str().unwrap(), ricemath_graph_invariants::VERSION);
-        assert_eq!((size_of::<RmGraphinvGraph>(), offset_of!(RmGraphinvGraph, adjacency)), (132, 4));
-        assert_eq!((size_of::<RmGraphinvI128>(), offset_of!(RmGraphinvI128, hi)), (16, 8));
-        assert_eq!((size_of::<RmGraphinvU128>(), offset_of!(RmGraphinvU128, hi)), (16, 8));
-        assert_eq!((size_of::<RmGraphinvPoly>(), offset_of!(RmGraphinvPoly, coefficients)), (536, 8));
-        assert_eq!((size_of::<RmGraphinvTutte>(), offset_of!(RmGraphinvTutte, y_degree), offset_of!(RmGraphinvTutte, coefficients)), (5008, 4, 8));
+        assert_eq!(unsafe { CStr::from_ptr(rm_graphinv_version()) }.to_str().unwrap(), ricemath_graph_invariants::VERSION); assert_eq!((size_of::<RmGraphinvGraph>(), offset_of!(RmGraphinvGraph, adjacency)), (132, 4));
+        assert_eq!((size_of::<RmGraphinvI128>(), offset_of!(RmGraphinvI128, hi)), (16, 8)); assert_eq!((size_of::<RmGraphinvU128>(), offset_of!(RmGraphinvU128, hi)), (16, 8));
+        assert_eq!((size_of::<RmGraphinvPoly>(), offset_of!(RmGraphinvPoly, coefficients)), (536, 8)); assert_eq!((size_of::<RmGraphinvTutte>(), offset_of!(RmGraphinvTutte, y_degree), offset_of!(RmGraphinvTutte, coefficients)), (5008, 4, 8));
     }
     }
 }
