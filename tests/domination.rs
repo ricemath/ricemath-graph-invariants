@@ -10,10 +10,8 @@ use ricemath_graph_invariants::{Error, Graph};
 #[test]
 fn replay() {
     let mut rows = 0;
-    for line in include_str!("data/domination.tsv")
-        .lines()
-        .filter(|s| !s.starts_with('#'))
-    {
+    let data = include_str!("data/domination.tsv");
+    for line in data.lines().filter(|s| !s.starts_with('#')) {
         let fields: Vec<_> = line.split('\t').collect();
         let [function, case, encoded, _, error, o, x] = fields.as_slice() else {
             panic!("bad row")
@@ -46,6 +44,9 @@ fn replay() {
             assert_eq!(*error, "InvalidInput:g");
             assert!(matches!(got, Err(Error::InvalidInput { name: "g", .. })));
         }
+        if *case == "petersen" {
+            assert_eq!(domination_number(&g), Ok(3));
+        }
         rows += 1;
     }
     assert_eq!(rows, 33);
@@ -57,10 +58,8 @@ fn family_identities() {
         let gamma = n.div_ceil(3);
         let complete = domination_polynomial(&Graph::complete(n).unwrap()).unwrap();
         for x in 1_i128..=3 {
-            assert_eq!(
-                complete.evaluate(x),
-                Ok((1 + x).pow(u32::try_from(n).unwrap()) - i128::from(n != 0))
-            );
+            let want = (1 + x).pow(u32::try_from(n).unwrap()) - i128::from(n != 0);
+            assert_eq!(complete.evaluate(x), Ok(want));
         }
         let empty = Graph::empty(n).unwrap();
         let p = domination_polynomial(&empty).unwrap();
@@ -85,10 +84,8 @@ fn family_identities() {
     let largest = Graph::complete(MAX_DOMINATION_VERTICES).unwrap();
     assert_eq!(domination_number(&largest), Ok(1));
     for g in [Graph::empty(32).unwrap(), Graph::complete(32).unwrap()] {
-        assert!(matches!(
-            domination_polynomial(&g),
-            Err(Error::InvalidInput { name: "g", .. })
-        ));
+        let result = domination_polynomial(&g);
+        assert!(matches!(result, Err(Error::InvalidInput { name: "g", .. })));
         assert_eq!(independent_domination_number(&g), independence_number(&g));
     }
 }

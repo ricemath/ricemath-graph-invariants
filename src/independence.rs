@@ -231,13 +231,11 @@ fn domination_terms(
 /// The polynomial counting dominating vertex subsets by cardinality.
 /// # Usage
 /// Use for exact counts: `D(G,x) = sum_{N[S]=V} x^|S|`; no vertices gives `1`.
-/// Inclusion-exclusion walks subsets `T` carrying `N[T]`, then sums
-/// `(-1)^|T| C(n - |N[T]|, k)` with checked integers. Cost is
-/// `O(2^n + n^2)` time and `O(n)` stack space, without allocation.
+/// Inclusion-exclusion walks `T` carrying `N[T]`, summing `(-1)^|T| C(n - |N[T]|, k)`.
+/// Checked integer arithmetic costs `O(2^n + n^2)` time and `O(n)` stack; no allocation.
 /// # Errors
-/// Returns [`crate::Error::InvalidInput`] named `g` above
-/// [`MAX_DOMINATION_VERTICES`], before computing; integer overflow is
-/// [`crate::Error::NoValue`].
+/// [`crate::Error::InvalidInput`] named `g` above [`MAX_DOMINATION_VERTICES`],
+/// before computing; checked integer overflow is [`crate::Error::NoValue`].
 /// # Examples
 /// ```
 /// use ricemath_graph_invariants::{Graph, independence::domination_polynomial};
@@ -277,8 +275,7 @@ pub fn domination_polynomial(g: &Graph) -> Result<IntPoly, crate::Error> {
 }
 /// The least size of a dominating set (zero for no vertices).
 /// # Usage
-/// Finds the first positive coefficient of [`domination_polynomial`], with the
-/// same exponential time and linear stack cost.
+/// First positive coefficient of [`domination_polynomial`]; same time and stack cost.
 /// # Errors
 /// [`crate::Error::InvalidInput`] named `g` above [`MAX_DOMINATION_VERTICES`];
 /// [`crate::Error::NoValue`] on checked integer overflow.
@@ -315,8 +312,8 @@ fn independent_dominating(g: &Graph, available: u32, undominated: u32) -> usize 
 }
 /// The least cardinality of a maximal independent vertex set.
 /// # Usage
-/// Every graph is accepted; no vertices gives zero. Vertex recursion tracks
-/// available and undominated vertices in `O(2^n)` time and `O(n)` stack space.
+/// Vertex recursion tracks available and undominated vertices: `O(2^n)` time, `O(n)` stack.
+/// Every graph is accepted; no vertices gives zero.
 /// # Errors
 /// None; every finite graph has a maximal independent set.
 /// # Examples
