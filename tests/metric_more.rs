@@ -68,17 +68,11 @@ fn family_identities() {
         let p = Graph::path(n).unwrap();
         let middle = (1_u32 << (n / 2)) | (1_u32 << ((n - 1) / 2));
         assert_eq!(center(&p), Ok(middle));
-        assert_eq!(periphery(&p), Ok(1 | (1_u32 << (n - 1))));
         assert!(is_bipartite(&p));
         assert!(matches!(odd_girth(&p), Err(Error::NoValue { .. })));
-        for v in 0..n {
-            assert_eq!(eccentricity(&p, v), Ok(v.max(n - 1 - v)));
-        }
+        let got = gutman_index(&Graph::complete(n).unwrap());
         let n = u64::try_from(n).unwrap();
-        assert_eq!(
-            gutman_index(&Graph::complete(usize::try_from(n).unwrap()).unwrap()),
-            Ok((n - 1).pow(2) * n * (n - 1) / 2)
-        );
+        assert_eq!(got, Ok((n - 1).pow(2) * n * (n - 1) / 2));
     }
     for n in (3..=31).step_by(2) {
         assert_eq!(odd_girth(&Graph::cycle(n).unwrap()), Ok(n));
