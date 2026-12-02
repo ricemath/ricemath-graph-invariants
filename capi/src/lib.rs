@@ -29,7 +29,7 @@ macro_rules! record {
         pub struct $name { $(#[doc = $desc] pub $field: $ty),* }
     };
 }
-record!(RmGraphinvGraph, "Simple undirected graph.", n: u32 => "Vertex count, at most 32.", adjacency: [u32; 32] => "Bit v of adjacency[u] denotes edge {u, v}; zero above n.");
+record!(RmGraphinvGraph, "Simple undirected graph.", n: u32 => "Vertex count, at most 32.", adjacency: [u32; 32] => "Bit v of `adjacency[u]` denotes edge {u, v}; zero above n.");
 record!(RmGraphinvI128, "Signed value hi * 2^64 + lo (two's complement).", lo: u64 => "Low half.", hi: i64 => "Signed high half.");
 record!(RmGraphinvU128, "Unsigned value hi * 2^64 + lo.", lo: u64 => "Low half.", hi: u64 => "High half.");
 record!(RmGraphinvPoly, "Integer polynomial.", degree: u32 => "Largest nonzero power (zero for constants).", coefficients: [RmGraphinvI128; 33] => "Coefficient of x^k at k; zero above degree.");
@@ -48,12 +48,9 @@ pub fn build(g: &RmGraphinvGraph) -> Result<Graph, Error> {
     for (u, &bits) in g.adjacency.iter().enumerate() {
         for v in 0..32 {
             let set = bits & (1 << v) != 0;
-            if set
-                && (u >= n
-                    || v >= n
-                    || u == v
-                    || g.adjacency.get(v).copied().unwrap_or(0) & (1 << u) == 0)
-            {
+            let outside = u >= n || v >= n;
+            let reverse = g.adjacency.get(v).copied().unwrap_or(0) & (1 << u) != 0;
+            if set && (outside || u == v || !reverse) {
                 return Err(invalid(
                     "adjacency must be symmetric, without loops and without bits at or above n",
                 ));
@@ -106,13 +103,13 @@ fn boundary<T>(
     };
     #[cfg(not(feature = "std"))]
     let result = action();
-    match result {
-        Ok(value) => {
+    result.map_or_else(
+        |e| error_code(&e, inputs),
+        |value| {
             write(value);
             RM_GRAPHINV_OK
-        }
-        Err(e) => error_code(&e, inputs),
-    }
+        },
+    )
 }
 /// Returns the low-byte error kind.
 #[unsafe(no_mangle)]
@@ -345,8 +342,7 @@ mod tests {
             check!(&raw const g, out.as_mut_ptr(), 32, &raw mut count, 257);
         }
         assert_eq!(out.map(f64::to_bits), [17.0_f64.to_bits(); 32]); assert_eq!(count, 99);
-    }
-    }
+    } }
     test_case! { conversions_codes_and_layouts {
         assert_eq!(i128_of(-1), RmGraphinvI128 { lo: u64::MAX, hi: -1 }); assert_eq!(u128_of(1 << 64), RmGraphinvU128 { lo: 0, hi: 1 });
         let p = poly_of(&IntPoly::from_coefficients(&[0, -1, 1]).unwrap());
@@ -366,6 +362,5 @@ mod tests {
         assert_eq!(unsafe { CStr::from_ptr(rm_graphinv_version()) }.to_str().unwrap(), ricemath_graph_invariants::VERSION); assert_eq!((size_of::<RmGraphinvGraph>(), offset_of!(RmGraphinvGraph, adjacency)), (132, 4));
         assert_eq!((size_of::<RmGraphinvI128>(), offset_of!(RmGraphinvI128, hi)), (16, 8)); assert_eq!((size_of::<RmGraphinvU128>(), offset_of!(RmGraphinvU128, hi)), (16, 8));
         assert_eq!((size_of::<RmGraphinvPoly>(), offset_of!(RmGraphinvPoly, coefficients)), (536, 8)); assert_eq!((size_of::<RmGraphinvTutte>(), offset_of!(RmGraphinvTutte, y_degree), offset_of!(RmGraphinvTutte, coefficients)), (5008, 4, 8));
-    }
-    }
+    } }
 }
