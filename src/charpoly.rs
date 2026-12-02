@@ -335,18 +335,12 @@ pub fn distance_characteristic_polynomial(g: &Graph) -> Result<IntPoly, Error> {
 }
 
 /// The characteristic polynomial `det(x I - S)` for `S = J - I - 2A`.
-///
 /// # Usage
-///
 /// Read exact coefficients in ascending degree. No vertices gives the constant 1.
 /// Uses checked `i128` Faddeev-LeVerrier in `O(n^4)` time and fixed stack storage.
-///
 /// # Errors
-///
 /// Returns [`Error::NoValue`] if any recurrence intermediate overflows `i128`.
-///
 /// # Examples
-///
 /// ```
 /// use ricemath_graph_invariants::{Graph, charpoly::seidel_characteristic_polynomial};
 /// let p = seidel_characteristic_polynomial(&Graph::path(2).unwrap()).unwrap();
@@ -355,7 +349,6 @@ pub fn distance_characteristic_polynomial(g: &Graph) -> Result<IntPoly, Error> {
 pub fn seidel_characteristic_polynomial(g: &Graph) -> Result<IntPoly, Error> {
     leverrier(&matrix(g, Kind::Seidel)?, g.order())
 }
-
 /// Apply the adjacency matrix `k` times to a vector, checking every addition.
 fn walk_vector(
     g: &Graph,
@@ -377,20 +370,13 @@ fn walk_vector(
     }
     Ok(v)
 }
-
 /// The sum of all entries of `A^k`, counting walks with ordered endpoints.
-///
 /// # Usage
-///
 /// Pass `k <= 128`; length zero gives the vertex count. Iterates from the all-ones
 /// vector in `O(k(n + m))` time using fixed stack arrays and checked `u128` sums.
-///
 /// # Errors
-///
 /// Returns [`Error::InvalidInput`] named `k` above 128, or [`Error::NoValue`] on overflow.
-///
 /// # Examples
-///
 /// ```
 /// use ricemath_graph_invariants::{Graph, charpoly::walk_count};
 /// assert_eq!(walk_count(&Graph::path(3).unwrap(), 1).unwrap(), 4);
@@ -402,20 +388,13 @@ pub fn walk_count(g: &Graph, k: u32) -> Result<u128, Error> {
         .take(g.order())
         .try_fold(0_u128, |sum, v| sum.checked_add(*v).ok_or_else(overflow))
 }
-
 /// The trace of `A^k`, counting walks returning to their starting vertex.
-///
 /// # Usage
-///
 /// Pass `k <= 128`; length zero gives the vertex count. Iterates from each unit
 /// vector in `O(n k(n + m))` time with checked `u128` sums and fixed stack storage.
-///
 /// # Errors
-///
 /// Returns [`Error::InvalidInput`] named `k` above 128, or [`Error::NoValue`] on overflow.
-///
 /// # Examples
-///
 /// ```
 /// use ricemath_graph_invariants::{Graph, charpoly::closed_walk_count};
 /// assert_eq!(closed_walk_count(&Graph::path(3).unwrap(), 2).unwrap(), 4);
@@ -435,7 +414,6 @@ pub fn closed_walk_count(g: &Graph, k: u32) -> Result<u128, Error> {
     }
     Ok(total)
 }
-
 /// Validate the length even for the graph with no vertices.
 fn check_walk_length(k: u32) -> Result<(), Error> {
     if k > 128 {

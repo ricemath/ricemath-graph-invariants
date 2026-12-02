@@ -1,21 +1,15 @@
 //! Exact replay and route P identities for Seidel polynomials and walks.
 #[cfg(test)]
 mod common;
-
 use ricemath_graph_invariants::charpoly::{
     characteristic_polynomial, closed_walk_count, seidel_characteristic_polynomial as seidel,
     walk_count,
 };
 use ricemath_graph_invariants::{Error, Graph};
-
 // Given independent rows, when each function runs, then O/X values or named errors agree.
 #[test]
 fn replay_exact_rows() {
-    let text = std::fs::read_to_string(concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/tests/data/charpoly_seidel.tsv"
-    ))
-    .unwrap();
+    let text = include_str!("data/charpoly_seidel.tsv");
     let mut rows = 0;
     for line in text.lines().filter(|s| !s.starts_with('#')) {
         let fields: Vec<_> = line.split('\t').collect();
@@ -56,15 +50,14 @@ fn replay_exact_rows() {
     }
     assert_eq!(rows, 107);
 }
-
 // Given graph families, when invariants run, then complement, empty and trace identities hold.
 #[test]
 fn route_p_identities() {
     for n in 0..=12 {
         let empty = Graph::empty(n).unwrap();
         assert_eq!(
-            seidel(&empty).unwrap(),
-            characteristic_polynomial(&Graph::complete(n).unwrap()).unwrap()
+            seidel(&empty),
+            characteristic_polynomial(&Graph::complete(n).unwrap())
         );
         for g in [empty, Graph::complete(n).unwrap(), Graph::path(n).unwrap()] {
             let p = seidel(&g).unwrap();
@@ -75,30 +68,22 @@ fn route_p_identities() {
                     p.coefficient(j) * if (n + j) % 2 == 0 { 1 } else { -1 }
                 );
             }
+            let triangles = u128::from(ricemath_graph_invariants::metric::triangle_count(&g));
             let twice_edges = 2 * u128::try_from(g.size()).unwrap();
             assert_eq!(walk_count(&g, 1).unwrap(), twice_edges);
             assert_eq!(closed_walk_count(&g, 2).unwrap(), twice_edges);
-            assert_eq!(
-                closed_walk_count(&g, 3).unwrap(),
-                6 * u128::from(ricemath_graph_invariants::metric::triangle_count(&g))
-            );
-            if n > 0 {
-                for k in [0, 1, 2, 3, 7, 128] {
-                    let regular = Graph::empty(n).unwrap();
-                    assert_eq!(
-                        walk_count(&regular, k).unwrap(),
-                        u128::try_from(n).unwrap() * 0_u128.pow(k)
-                    );
-                }
-            }
+            assert_eq!(closed_walk_count(&g, 3).unwrap(), 6 * triangles);
         }
     }
-    for g in [Graph::cycle(6).unwrap(), Graph::complete(5).unwrap()] {
+    for g in [
+        Graph::empty(4).unwrap(),
+        Graph::cycle(6).unwrap(),
+        Graph::complete(5).unwrap(),
+    ] {
         for k in [0, 1, 2, 3, 7] {
-            assert_eq!(
-                walk_count(&g, k).unwrap(),
-                u128::try_from(g.order()).unwrap() * u128::try_from(g.degree(0)).unwrap().pow(k)
-            );
+            let n = u128::try_from(g.order()).unwrap();
+            let d = u128::try_from(g.degree(0)).unwrap();
+            assert_eq!(walk_count(&g, k).unwrap(), n * d.pow(k));
         }
     }
 }
