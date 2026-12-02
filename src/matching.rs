@@ -26,7 +26,8 @@
 //! Recursion depth is at most `n`; each frame holds one `IntPoly` (no allocation). The
 //! coefficients fit `i128` and the perfect matching count fits `u128` for 32 vertices.
 
-use crate::Graph;
+use crate::error::{invalid, no_value};
+use crate::{Error, Graph};
 use crate::graph::{bit, lowest};
 use crate::poly::IntPoly;
 
@@ -134,4 +135,143 @@ fn perfect_on(g: &Graph, set: u32) -> u128 {
         count += perfect_on(g, rest & !bit(u));
     }
     count
+}
+
+/// The size of a maximum matching.
+///
+/// # Usage
+///
+/// `g` may be any graph on 0 to 32 vertices. Exponential-time recursion on
+/// vertex bitsets; no allocation.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_graph_invariants::{Graph, matching::matching_number};
+/// assert_eq!(matching_number(&Graph::path(5).unwrap()), 2);
+/// ```
+#[must_use]
+pub fn matching_number(g: &Graph) -> usize {
+    nu_on(g, g.vertex_set())
+}
+
+fn popcount(set: u32) -> usize {
+    set.count_ones() as usize
+}
+
+fn nu_on(g: &Graph, set: u32) -> usize {
+    if set == 0 {
+        return 0;
+    }
+    let v = lowest(set);
+    let rest = set & !bit(v);
+    let bound = popcount(set) / 2;
+    let mut best = 0;
+    let mut neighbors = g.neighbors(v) & rest;
+    while neighbors != 0 && best < bound {
+        let u = lowest(neighbors);
+        neighbors &= !bit(u);
+        best = best.max(1 + nu_on(g, rest & !bit(u)));
+    }
+    if best < bound {
+        best = best.max(nu_on(g, rest));
+    }
+    best
+}
+
+/// Writes a maximum matching to `out` as pairs `[u, v]` with `u < v` and
+/// returns its size.
+///
+/// # Usage
+///
+/// `out` must hold at least `g.order() / 2` pairs. Entries past the returned
+/// size are left unchanged. Exponential time, no allocation.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] named `out` when `out` is shorter than `g.order() / 2`.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_graph_invariants::{Graph, matching::maximum_matching};
+/// let mut out = [[0; 2]; 2];
+/// assert_eq!(maximum_matching(&Graph::path(4).unwrap(), &mut out), Ok(2));
+/// ```
+pub fn maximum_matching(g: &Graph, out: &mut [[usize; 2]]) -> Result<usize, Error> {
+    if out.len() < g.order() / 2 {
+        return Err(invalid("out", "must hold at least order / 2 pairs"));
+    }
+    let mut set = g.vertex_set();
+    let mut target = nu_on(g, set);
+    let mut count = 0;
+    let mut slots = out.iter_mut();
+    while target > 0 {
+        let v = lowest(set);
+        let rest = set & !bit(v);
+        if nu_on(g, rest) == target {
+            set = rest;
+            continue;
+        }
+        let mut neighbors = g.neighbors(v) & rest;
+        while neighbors != 0 {
+            let u = lowest(neighbors);
+            neighbors &= !bit(u);
+            if 1 + nu_on(g, rest & !bit(u)) == target {
+                if let Some(slot) = slots.next() {
+                    *slot = [v, u];
+                }
+                count += 1;
+                target -= 1;
+                set = rest & !bit(u);
+                break;
+            }
+        }
+    }
+    Ok(count)
+}
+
+/// The number of matchings of a graph, the empty matching included.
+///
+/// # Usage
+///
+/// Sum of the absolute values of the coefficients of [`matching_polynomial`].
+/// Fits `u128` for at most 32 vertices.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_graph_invariants::{Graph, matching::hosoya_index};
+/// assert_eq!(hosoya_index(&Graph::path(4).unwrap()), 5);
+/// ```
+#[must_use]
+pub fn hosoya_index(g: &Graph) -> u128 {
+    matching_polynomial(g)
+        .coefficients()
+        .iter()
+        .map(|c| c.unsigned_abs())
+        .sum()
+}
+
+/// The least number of edges that cover every vertex.
+///
+/// # Usage
+///
+/// Gallai: `n - matching_number`. No vertices gives 0.
+///
+/// # Errors
+///
+/// [`Error::NoValue`] when a vertex is isolated.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_graph_invariants::{Graph, matching::edge_cover_number};
+/// assert_eq!(edge_cover_number(&Graph::path(4).unwrap()), Ok(2));
+/// ```
+pub fn edge_cover_number(g: &Graph) -> Result<usize, Error> {
+    if (0..g.order()).any(|v| g.degree(v) == 0) {
+        return Err(no_value("a graph with an isolated vertex has no edge cover"));
+    }
+    Ok(g.order() - matching_number(g))
 }
