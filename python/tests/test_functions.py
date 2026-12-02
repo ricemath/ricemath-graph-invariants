@@ -67,7 +67,6 @@ def test_errors() -> None:
         ("grid", (1, 3), 3, (2, 5, 2)),
         ("grid", (2, 2), 4, (6, 9, 9, 6)),
         ("petersen", (), 10, (50, 69, 138, 276, 521, 385, 770, 548, 104, 208)),
-        ("petersen", (), 10, (50, 69, 138, 276, 521, 385, 770, 548, 104, 208)),
         ("from_edges", (3, [(0, 1)]), 3, (2, 1)),
         ("from_edges", (4, [(1, 2)]), 4, (0, 4, 2)),
     ],
@@ -104,8 +103,7 @@ def test_integers(name: str, first: int, second: int) -> None:
         result = getattr(gi, name)(
             n
             if name.endswith("graph_count")
-            or name.endswith("tree_count")
-            and name != "spanning_tree_count"
+            or (name.endswith("tree_count") and name != "spanning_tree_count")
             else gi.cycle(n)
         )
         assert type(result) is int

@@ -77,8 +77,10 @@ for _names, _parameter, _type in (
     ("triangle_count wiener_index", "g", ct.c_uint64),
     ("perfect_matching_count spanning_tree_count", "g", U128),
     (
-        "labeled_graph_count connected_labeled_graph_count labeled_tree_count "
-        "unlabeled_graph_count unlabeled_tree_count",
+        (
+            "labeled_graph_count connected_labeled_graph_count labeled_tree_count "
+            "unlabeled_graph_count unlabeled_tree_count"
+        ),
         "n",
         U128,
     ),

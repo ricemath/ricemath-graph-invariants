@@ -10,9 +10,9 @@ __all__ = [
     "Graph",
     "GraphInvariantsError",
     "InvalidInputError",
+    "LibraryNotFoundError",
     "NoValueError",
     "NullPointerError",
-    "LibraryNotFoundError",
     "__version__",
 ]
 __all__ += list(CONSTRUCTORS) + list(INTEGERS)
