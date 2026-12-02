@@ -1,6 +1,7 @@
 """Generate exact matching fixtures (number, maximum, Hosoya, edge cover) without the crate."""
 
 import argparse
+import functools
 import itertools
 import pathlib
 import platform
@@ -41,6 +42,7 @@ def recursion(n: int, edges: Edges) -> tuple[int, int]:
         adj[u] |= 1 << v
         adj[v] |= 1 << u
 
+    @functools.cache
     def nu(s: int) -> int:
         if s == 0:
             return 0
@@ -52,6 +54,7 @@ def recursion(n: int, edges: Edges) -> tuple[int, int]:
                 best = max(best, 1 + nu(rest & ~(1 << u)))
         return best
 
+    @functools.cache
     def count(s: int) -> int:
         if s == 0:
             return 1
