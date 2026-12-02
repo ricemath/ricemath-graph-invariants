@@ -24,9 +24,7 @@ func graphMake(t *testing.T, build func(int) (Graph, error), n int) Graph {
 	return graphOK(t, g, err)
 }
 func TestGraphBits(t *testing.T) {
-	if lowBits(0) != 0 || lowBits(3) != 7 || lowBits(32) != math.MaxUint32 || bit(31) != 1<<31 || bit(32) != 0 || lowest(8) != 3 || lowest(0) != 32 {
-		t.Fatal("bit helpers")
-	}
+	graphCheck(t, !(lowBits(0) != 0 || lowBits(3) != 7 || lowBits(32) != math.MaxUint32 || bit(31) != 1<<31 || bit(32) != 0 || lowest(8) != 3 || lowest(0) != 32), "bit helpers")
 }
 func TestGraphConstructorsCheckTheirInputs(t *testing.T) {
 	graphMake(t, GraphEmpty, MaxVertices)
@@ -70,27 +68,19 @@ func TestGraphFamiliesHaveTheirSizes(t *testing.T) {
 		it := tc.g.Edges()
 		for e, ok := it.Next(); ok; e, ok = it.Next() {
 			count++
-			if e[0] >= e[1] || !tc.g.HasEdge(e[1], e[0]) {
-				t.Fatal("edge symmetry")
-			}
+			graphCheck(t, !(e[0] >= e[1] || !tc.g.HasEdge(e[1], e[0])), "edge symmetry")
 		}
 		if tc.g.Order() != tc.n || tc.g.Size() != tc.m || count != tc.m {
 			t.Fatalf("family: %v", tc)
 		}
 		for v := 0; v < tc.n; v++ {
-			if tc.g.Neighbors(v)&bit(v) != 0 {
-				t.Fatal("loop")
-			}
+			graphCheck(t, !(tc.g.Neighbors(v)&bit(v) != 0), "loop")
 		}
 	}
 	for v := 0; v < 10; v++ {
-		if GraphPetersen().Degree(v) != 3 {
-			t.Fatal("Petersen degree")
-		}
+		graphCheck(t, !(GraphPetersen().Degree(v) != 3), "Petersen degree")
 	}
-	if !graphMake(t, GraphCycle, 4).HasEdge(0, 3) || !graphMake(t, GraphWheel, 5).HasEdge(1, 4) {
-		t.Fatal("closing edges")
-	}
+	graphCheck(t, !(!graphMake(t, GraphCycle, 4).HasEdge(0, 3) || !graphMake(t, GraphWheel, 5).HasEdge(1, 4)), "closing edges")
 }
 func TestGraphEditsAndComplementAndAccessors(t *testing.T) {
 	p := graphMake(t, GraphPath, 4)
@@ -103,26 +93,18 @@ func TestGraphEditsAndComplementAndAccessors(t *testing.T) {
 		{p.WithEdge(0, 0), p}, {p.WithEdge(-1, 2), p}, {p.WithEdge(0, 32), p}, {p.Contract(0, 0), p}, {p.Contract(0, 40), p},
 		{p.WithoutEdge(0, 40), p}, {p.Complement().Complement(), p},
 	} {
-		if tc.got != tc.want {
-			t.Fatal("graph edit")
-		}
+		graphCheck(t, !(tc.got != tc.want), "graph edit")
 	}
 	g, err := GraphFromEdges(4, [][2]int{{0, 1}, {2, 3}})
 	g = graphOK(t, g, err)
-	if p.WithoutEdge(1, 2).Size() != 2 || g.Complement().Size() != 4 || g.VertexSet() != 15 || g.Neighbors(40) != 0 || g.Degree(40) != 0 || g.HasEdge(0, 40) || k.Complement().Size() != 0 {
-		t.Fatal("accessors")
-	}
+	graphCheck(t, !(p.WithoutEdge(1, 2).Size() != 2 || g.Complement().Size() != 4 || g.VertexSet() != 15 || g.Neighbors(40) != 0 || g.Degree(40) != 0 || g.HasEdge(0, 40) || k.Complement().Size() != 0), "accessors")
 	it := graphMake(t, GraphComplete, 3).Edges()
 	for _, want := range [][2]int{{0, 1}, {0, 2}, {1, 2}} {
 		got, ok := it.Next()
-		if !ok || got != want {
-			t.Fatal("iteration order")
-		}
+		graphCheck(t, !(!ok || got != want), "iteration order")
 	}
 	for i := 0; i < 2; i++ {
-		if _, ok := it.Next(); ok {
-			t.Fatal("exhaustion")
-		}
+		graphCheck(t, !(_, ok := it.Next(); ok), "exhaustion")
 	}
 }
 func TestGraphFixtureReplay(t *testing.T) {
@@ -138,19 +120,12 @@ func TestGraphFixtureReplay(t *testing.T) {
 				continue
 			}
 			parts := strings.SplitN(text, ":", 2)
-			n, err := strconv.Atoi(parts[0])
-			if err != nil {
-				t.Fatal(err)
-			}
+			n := graphInt(t, parts[0])
 			edges := [][2]int{}
 			if parts[1] != "" {
 				for _, pair := range strings.Split(parts[1], ",") {
 					uv := strings.Split(pair, "-")
-					u, e1 := strconv.Atoi(uv[0])
-					v, e2 := strconv.Atoi(uv[1])
-					if e1 != nil || e2 != nil {
-						t.Fatal("fixture endpoint")
-					}
+					u, v := graphInt(t, uv[0]), graphInt(t, uv[1])
 					edges = append(edges, [2]int{u, v})
 				}
 			}
@@ -171,23 +146,23 @@ func TestGraphFixtureReplay(t *testing.T) {
 }
 func TestGraphFloatHelpers(t *testing.T) {
 	type single float32
-	if !is32[single]() || is32[float64]() || math.Float64bits(float64(epsilon[float32]())) != math.Float64bits(math.Ldexp(1, -23)) || math.Float64bits(epsilon[float64]()) != math.Float64bits(math.Ldexp(1, -52)) {
-		t.Fatal("precision")
-	}
-	if math.Float64bits(float64(sqrt(float32(9)))) != math.Float64bits(3) || math.Float64bits(sqrt(2.0)) != math.Float64bits(math.Sqrt2) || math.Float64bits(abs(math.Copysign(0, -1))) != 0 {
-		t.Fatal("float wrappers")
-	}
-	if math.Float64bits(float64(fromF64[float32](0.5))) != math.Float64bits(0.5) || math.Float64bits(fromUsize[float64](^uint(0))) != math.Float64bits(float64(math.MaxUint32)) || math.Float64bits(toF64(fromU32[float32](7))) != math.Float64bits(7) {
-		t.Fatal("conversions")
-	}
-	if !isFinite(1.0) || isFinite(math.NaN()) || isFinite(math.Inf(1)) || isFinite(math.Inf(-1)) {
-		t.Fatal("finite")
-	}
-	if checkOut(make([]float32, 4), 3) != nil || checkOut([]float64{}, 0) != nil {
-		t.Fatal("valid output")
-	}
+	graphCheck(t, !(!is32[single]() || is32[float64]() || math.Float64bits(float64(epsilon[float32]())) != math.Float64bits(math.Ldexp(1, -23)) || math.Float64bits(epsilon[float64]()) != math.Float64bits(math.Ldexp(1, -52))), "precision")
+	graphCheck(t, !(math.Float64bits(float64(sqrt(float32(9)))) != math.Float64bits(3) || math.Float64bits(sqrt(2.0)) != math.Float64bits(math.Sqrt2) || math.Float64bits(abs(math.Copysign(0, -1))) != 0), "float wrappers")
+	graphCheck(t, !(math.Float64bits(float64(fromF64[float32](0.5))) != math.Float64bits(0.5) || math.Float64bits(fromUsize[float64](^uint(0))) != math.Float64bits(float64(math.MaxUint32)) || math.Float64bits(toF64(fromU32[float32](7))) != math.Float64bits(7)), "conversions")
+	graphCheck(t, !(!isFinite(1.0) || isFinite(math.NaN()) || isFinite(math.Inf(1)) || isFinite(math.Inf(-1))), "finite")
+	graphCheck(t, !(checkOut(make([]float32, 4), 3) != nil || checkOut([]float64{}, 0) != nil), "valid output")
 	var invalid *InvalidInputError
-	if !errors.As(checkOut(make([]float64, 2), 3), &invalid) || invalid.Name != "out" || invalid.Reason != "must hold at least one value per vertex" {
-		t.Fatal("short output")
-	}
+	graphCheck(t, !(!errors.As(checkOut(make([]float64, 2), 3), &invalid) || invalid.Name != "out" || invalid.Reason != "must hold at least one value per vertex"), "short output")
+}
+
+func graphCheck(t *testing.T, ok bool, message string) {
+ t.Helper()
+ if !ok { t.Fatal(message) }
+}
+
+func graphInt(t *testing.T, text string) int {
+ t.Helper()
+ v, err := strconv.Atoi(text)
+ if err != nil { t.Fatal(err) }
+ return v
 }
