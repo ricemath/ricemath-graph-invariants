@@ -77,15 +77,15 @@ functions and returns Float64Array values that exactly represent the computed f3
 | `call` | name, u32 words, single = false | BigUint64Array copy of raw result words |
 | `graphs` | property | the 11 constructors below |
 | `f32` | property | the four spectrum members below |
-| `graphs.empty` | n (dimension for hypercube) | Graph |
-| `graphs.path` | n (dimension for hypercube) | Graph |
-| `graphs.cycle` | n (dimension for hypercube) | Graph |
-| `graphs.complete` | n (dimension for hypercube) | Graph |
-| `graphs.star` | n (dimension for hypercube) | Graph |
-| `graphs.wheel` | n (dimension for hypercube) | Graph |
-| `graphs.hypercube` | n (dimension for hypercube) | Graph |
-| `graphs.completeBipartite` | a, b (rows, columns for grid) | Graph |
-| `graphs.grid` | a, b (rows, columns for grid) | Graph |
+| `graphs.empty` | n | Graph |
+| `graphs.path` | n | Graph |
+| `graphs.cycle` | n | Graph |
+| `graphs.complete` | n | Graph |
+| `graphs.star` | n | Graph |
+| `graphs.wheel` | n | Graph |
+| `graphs.hypercube` | d | Graph |
+| `graphs.completeBipartite` | a, b | Graph |
+| `graphs.grid` | r, c | Graph |
 | `graphs.petersen` | none | Graph |
 | `graphs.fromEdges` | n, edges: [u, v][] | Graph |
 | `adjacencySpectrum` | g | Float64Array |
@@ -110,11 +110,11 @@ functions and returns Float64Array values that exactly represent the computed f3
 | `wienerIndex` | g | bigint |
 | `perfectMatchingCount` | g | bigint |
 | `spanningTreeCount` | g | bigint |
-| `labeledGraphCount` | n (dimension for hypercube) | bigint |
-| `connectedLabeledGraphCount` | n (dimension for hypercube) | bigint |
-| `labeledTreeCount` | n (dimension for hypercube) | bigint |
-| `unlabeledGraphCount` | n (dimension for hypercube) | bigint |
-| `unlabeledTreeCount` | n (dimension for hypercube) | bigint |
+| `labeledGraphCount` | n | bigint |
+| `connectedLabeledGraphCount` | n | bigint |
+| `labeledTreeCount` | n | bigint |
+| `unlabeledGraphCount` | n | bigint |
+| `unlabeledTreeCount` | n | bigint |
 
 `call` resolves module function names from `functionNames`; it contains no numeric
 function table. Spectrum calls pass an output capacity of 32. `GraphError` exposes

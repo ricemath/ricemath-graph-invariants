@@ -26,9 +26,9 @@ export interface Graphs {
   complete(n: number): Graph;
   star(n: number): Graph;
   wheel(n: number): Graph;
-  hypercube(n: number): Graph;
+  hypercube(d: number): Graph;
   completeBipartite(a: number, b: number): Graph;
-  grid(a: number, b: number): Graph;
+  grid(r: number, c: number): Graph;
   petersen(): Graph;
   fromEdges(n: number, edges: [number, number][]): Graph;
 }
