@@ -1,5 +1,3 @@
-"""Typed public graph constructors and exact integer invariants."""
-
 from collections.abc import Sequence
 from dataclasses import dataclass
 
