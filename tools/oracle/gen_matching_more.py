@@ -5,15 +5,16 @@ import functools
 import itertools
 import pathlib
 import platform
-import random
 from collections.abc import Iterator
+
+import numpy as np
 
 Edges = list[tuple[int, int]]
 
 
 def cases() -> Iterator[tuple[str, int, Edges]]:
     """Yield named simple graphs from their defining edge predicates."""
-    rng = random.Random(20261201)
+    rng = np.random.default_rng(20261201)
     definitions = [
         ("null", 0, lambda _u, _v: False), ("K1", 1, lambda _u, _v: True),
         ("K2", 2, lambda _u, _v: True), ("P5", 5, lambda u, v: v == u + 1),
