@@ -5,6 +5,7 @@ import (
 	"bufio"
 	"fmt"
 	"os"
+	"path/filepath"
 	"strconv"
 	"strings"
 )
@@ -16,15 +17,20 @@ type Table struct {
 }
 
 // Read loads a table and rejects rows whose field count differs from the header.
-func Read(path string) (*Table, error) {
-	file, err := os.Open(path) //nolint:gosec // The caller selects the fixture file to read.
+func Read(path string) (table *Table, err error) {
+	file, err := os.Open(filepath.Clean(path))
 	if err != nil {
 		return nil, fmt.Errorf("open fixture: %w", err)
 	}
-	defer file.Close() //nolint:errcheck // The file is read-only; scanner errors are checked below.
+	defer func() {
+		if closeErr := file.Close(); err == nil && closeErr != nil {
+			table = nil
+			err = fmt.Errorf("close fixture: %w", closeErr)
+		}
+	}()
 	scanner := bufio.NewScanner(file)
 	scanner.Buffer(make([]byte, 4096), 16*1024*1024)
-	table := &Table{}
+	table = &Table{}
 	for line := 1; scanner.Scan(); line++ {
 		text := scanner.Text()
 		if strings.HasPrefix(text, "#") {
