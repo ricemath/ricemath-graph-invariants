@@ -6,61 +6,38 @@
 #ifdef __cplusplus
 extern "C" {
 #endif
-/* Status: 0 success; otherwise kind + 256 * (k + 1), where k is the
- * zero-based position of the named argument (no argument: kind alone).
- * Kinds: 1 invalid_input, 2 no_value, 3 null_pointer, 4 panic, 5 unknown_error.
- * Code 0 writes each output once; any other code leaves outputs untouched.
- * Every pointer is required even with length 0, except detail may be null.
+/* Status: 0 success; else kind + 256 * (k + 1), k the zero-based named
+ * argument position (no argument: kind alone). Kinds: 1 invalid_input,
+ * 2 no_value, 3 null_pointer, 4 panic, 5 unknown_error.
+ * Success writes each output once; errors leave outputs untouched.
+ * Every pointer is required even at length 0, except detail may be null.
  * Each call rebuilds the graph; an invalid rm_graphinv_graph gives 257.
- * Integers: hi * 2^64 + lo; signed hi represents two's complement.
- * No shared state: calls may run concurrently. Supports a no_std static library.
- * Returned strings are static and must not be freed.
- * A nonnull detail is written once on each outcome, all zero on success.
- * Its field is the core input name. Use one separate, aligned, writable detail
- * per call in progress; it must not overlap any other argument or output.
- */
-/* Success. */
-#define RM_GRAPHINV_OK 0
-/* `Error::InvalidInput`. */
-#define RM_GRAPHINV_INVALID_INPUT 1
-/* `Error::NoValue`. */
-#define RM_GRAPHINV_NO_VALUE 2
-/* A pointer argument is null, even if its length is zero. */
-#define RM_GRAPHINV_NULL_POINTER 3
-/* A caught Rust panic. */
-#define RM_GRAPHINV_PANIC 4
-/* An error variant unknown to this version. */
-#define RM_GRAPHINV_UNKNOWN_ERROR 5
-/* Maximum graph order. */
-#define RM_GRAPHINV_MAX_VERTICES 32
-/* Polynomial coefficient capacity. */
-#define RM_GRAPHINV_POLY_LEN 33
-/* Maximum Tutte edge count. */
-#define RM_GRAPHINV_MAX_TUTTE_EDGES 24
-/* Tutte coefficient capacity per variable. */
-#define RM_GRAPHINV_TUTTE_LEN 25
-/* The expected count is present. */
-#define RM_GRAPHINV_DETAIL_EXPECTED 1u
-/* The found count is present. */
-#define RM_GRAPHINV_DETAIL_FOUND 2u
-/* The index is present. */
-#define RM_GRAPHINV_DETAIL_INDEX 4u
-/* The expected floating value is present. */
-#define RM_GRAPHINV_DETAIL_EXPECTED_VALUE 8u
-/* The found floating value is present. */
-#define RM_GRAPHINV_DETAIL_FOUND_VALUE 16u
-/* Simple undirected graph. */
-typedef struct rm_graphinv_graph { uint32_t n; uint32_t adjacency[32]; } rm_graphinv_graph;
-/* Signed value hi * 2^64 + lo (two's complement). */
-typedef struct rm_graphinv_i128 { uint64_t lo; int64_t hi; } rm_graphinv_i128;
-/* Unsigned value hi * 2^64 + lo. */
-typedef struct rm_graphinv_u128 { uint64_t lo; uint64_t hi; } rm_graphinv_u128;
-/* Integer polynomial. */
-typedef struct rm_graphinv_poly { uint32_t degree; rm_graphinv_i128 coefficients[33]; } rm_graphinv_poly;
-/* Tutte polynomial. */
-typedef struct rm_graphinv_tutte { uint32_t x_degree; uint32_t y_degree; uint64_t coefficients[625]; } rm_graphinv_tutte;
-/* Caller-owned error information; numeric fields are valid only when their set bit is present. */
-typedef struct rm_graphinv_error_detail { int32_t code; uint32_t set; uint64_t expected; uint64_t found; uint64_t index; double expected_value; double found_value; char field[32]; char reason[128]; } rm_graphinv_error_detail;
+ * Integers: hi * 2^64 + lo (signed hi uses two's complement).
+ * No shared state; concurrent calls supported, including a no_std static library.
+ * Returned strings are static; never free them. A nonnull detail is written
+ * once per outcome, zero on success; field is the core input name. Use a separate
+ * aligned writable detail per call in progress, overlapping no argument/output. */
+#define RM_GRAPHINV_OK 0 /* Success. */
+#define RM_GRAPHINV_INVALID_INPUT 1 /* `Error::InvalidInput`. */
+#define RM_GRAPHINV_NO_VALUE 2 /* `Error::NoValue`. */
+#define RM_GRAPHINV_NULL_POINTER 3 /* A pointer argument is null, even if its length is zero. */
+#define RM_GRAPHINV_PANIC 4 /* A caught Rust panic. */
+#define RM_GRAPHINV_UNKNOWN_ERROR 5 /* An error variant unknown to this version. */
+#define RM_GRAPHINV_MAX_VERTICES 32 /* Maximum graph order. */
+#define RM_GRAPHINV_POLY_LEN 33 /* Polynomial coefficient capacity. */
+#define RM_GRAPHINV_MAX_TUTTE_EDGES 24 /* Maximum Tutte edge count. */
+#define RM_GRAPHINV_TUTTE_LEN 25 /* Tutte coefficient capacity per variable. */
+#define RM_GRAPHINV_DETAIL_EXPECTED 1u /* The expected count is present. */
+#define RM_GRAPHINV_DETAIL_FOUND 2u /* The found count is present. */
+#define RM_GRAPHINV_DETAIL_INDEX 4u /* The index is present. */
+#define RM_GRAPHINV_DETAIL_EXPECTED_VALUE 8u /* The expected floating value is present. */
+#define RM_GRAPHINV_DETAIL_FOUND_VALUE 16u /* The found floating value is present. */
+/* Simple undirected graph. */ typedef struct rm_graphinv_graph { uint32_t n; uint32_t adjacency[32]; } rm_graphinv_graph;
+/* Signed value hi * 2^64 + lo (two's complement). */ typedef struct rm_graphinv_i128 { uint64_t lo; int64_t hi; } rm_graphinv_i128;
+/* Unsigned value hi * 2^64 + lo. */ typedef struct rm_graphinv_u128 { uint64_t lo; uint64_t hi; } rm_graphinv_u128;
+/* Integer polynomial. */ typedef struct rm_graphinv_poly { uint32_t degree; rm_graphinv_i128 coefficients[33]; } rm_graphinv_poly;
+/* Tutte polynomial. */ typedef struct rm_graphinv_tutte { uint32_t x_degree; uint32_t y_degree; uint64_t coefficients[625]; } rm_graphinv_tutte;
+/* Caller-owned error information; numeric fields are valid only when their set bit is present. */ typedef struct rm_graphinv_error_detail { int32_t code; uint32_t set; uint64_t expected; uint64_t found; uint64_t index; double expected_value; double found_value; char field[32]; char reason[128]; } rm_graphinv_error_detail;
 /* Returns the low-byte error kind. */
 int32_t rm_graphinv_error_kind(int32_t code);
 /* Returns a static nul-terminated name for the error kind. */
