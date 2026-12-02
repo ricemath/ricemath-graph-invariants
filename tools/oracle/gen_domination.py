@@ -97,4 +97,3 @@ if __name__ == "__main__":
     lines.extend(f"{name}\tp25\t{encoded}\t-\tInvalidInput:g\t-\t-" for name in names[:2])
     pathlib.Path(__file__).resolve().parents[2].joinpath("tests/data/domination.tsv").write_text(
         "\n".join(lines) + "\n", encoding="utf-8")
-
