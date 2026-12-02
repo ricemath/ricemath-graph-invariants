@@ -97,18 +97,8 @@ _TABLE = [
 for _name in _words("adjacency laplacian signless_laplacian normalized_laplacian"):
     for _suffix, _scalar in (("", f64), ("_f32", f32)):
         _args = [ptr(Graph), ptr(_scalar), size]
-        _TABLE.append(
-            (
-                _name + "_spectrum" + _suffix,
-                [*_args, ptr(size), ptr(Detail)],
-                i32,
-            )
-        )
-_TABLE += [
-    ("error_kind", [i32], i32),
-    ("error_kind_name", [i32], string),
-    ("version", [], string),
-]
+        _TABLE.append((_name + "_spectrum" + _suffix, [*_args, ptr(size), ptr(Detail)], i32))
+_TABLE += [("error_kind", [i32], i32), ("error_kind_name", [i32], string), ("version", [], string)]
 for _name, _args, _out in _TABLE:
     _function = getattr(LIB, "rm_graphinv_" + _name)
     _function.argtypes, _function.restype = _args, _out
