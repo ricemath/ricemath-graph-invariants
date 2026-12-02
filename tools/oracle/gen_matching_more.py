@@ -10,7 +10,8 @@ import numpy as np
 
 seed = importlib.util.spec_from_file_location(
     "formulas", pathlib.Path(__file__).with_name("formulas.py"))
-assert seed is not None and seed.loader is not None
+assert seed is not None, "missing seed oracle"
+assert seed.loader is not None, "missing loader"
 F = importlib.util.module_from_spec(seed)
 seed.loader.exec_module(F)
 Edges = list[tuple[int, int]]
@@ -19,35 +20,24 @@ Edges = list[tuple[int, int]]
 def cases() -> list[tuple[str, int, Edges]]:
     """Return named simple graphs as (name, order, edges)."""
     rng = np.random.default_rng(20261201)
-
-    def pairs(n: int) -> Edges:
-        return list(itertools.combinations(range(n), 2))
-
-    def path(n: int) -> Edges:
-        return [(u, u + 1) for u in range(n - 1)]
-
-    def rand(n: int, p: float) -> Edges:
-        return [e for e in pairs(n) if rng.random() < p]
-
-    return [
-        ("null", 0, []), ("K1", 1, []), ("K2", 2, pairs(2)), ("P5", 5, path(5)),
-        ("C6", 6, [*path(6), (0, 5)]), ("C7", 7, [*path(7), (0, 6)]), ("K5", 5, pairs(5)),
-        ("K3_4", 7, [(u, v) for u, v in pairs(7) if u < 3 <= v]),
-        ("star7", 7, [(0, v) for v in range(1, 7)]),
-        ("Petersen", 10, [*path(5), (0, 4), *[(u, u + 5) for u in range(5)],
-                          *[(5 + u, 5 + (u + 2) % 5) for u in range(5)]]),
-        ("grid3_4", 12, [(u, u + 4) for u in range(8)]
-         + [(u, u + 1) for u in range(12) if u % 4 != 3]),
-        ("random9", 9, rand(9, 0.3)), ("random12", 12, rand(12, 0.2)),
-        ("isolated", 6, path(4)), ("P32", 32, path(32)), ("C32", 32, [*path(32), (0, 31)]),
-    ]
-
-
-def recursion(n: int, edges: Edges) -> tuple[int, int]:
-    """Route O: matching number and Hosoya index from formulas.matching_o."""
-    poly = F.matching_o(F.adjacency((n, edges)), frozenset(range(n)))
-    low = next(i for i, c in enumerate(poly) if c)
-    return (n - low) // 2, sum(abs(c) for c in poly)
+    sizes = {"null": 0, "K1": 1, "K2": 2, "P5": 5, "C6": 6, "C7": 7, "K5": 5, "K3_4": 7,
+             "star7": 7, "Petersen": 10, "grid3_4": 12, "random9": 9, "random12": 12,
+             "isolated": 6, "P32": 32, "C32": 32}
+    full = {k: list(itertools.combinations(range(n), 2)) for k, n in sizes.items()}
+    path = {k: [(u, u + 1) for u in range(n - 1)] for k, n in sizes.items()}
+    edges = {"null": [], "K1": [], "K2": full["K2"], "P5": path["P5"],
+             "C6": [*path["C6"], (0, 5)], "C7": [*path["C7"], (0, 6)], "K5": full["K5"],
+             "K3_4": [(u, v) for u, v in full["K3_4"] if u < 3 <= v],
+             "star7": [(0, v) for v in range(1, 7)],
+             "Petersen": [*path["P5"], (0, 4), *[(u, u + 5) for u in range(5)],
+                          *[(5 + u, 5 + (u + 2) % 5) for u in range(5)]],
+             "grid3_4": [(u, u + 4) for u in range(8)]
+             + [(u, u + 1) for u in range(12) if u % 4 != 3],
+             "random9": [e for e in full["random9"] if rng.random() < 0.3],
+             "random12": [e for e in full["random12"] if rng.random() < 0.2],
+             "isolated": path["isolated"][:3], "P32": path["P32"],
+             "C32": [*path["C32"], (0, 31)]}
+    return [(k, n, edges[k]) for k, n in sizes.items()]
 
 
 def brute(n: int, edges: Edges) -> tuple[int, int, int]:
@@ -75,7 +65,9 @@ def main() -> None:
              "# function\tcase\tgraph\tints\terror\to\tx"]
     for name, n, edges in cases():
         encoded = f"{n}:" + (",".join(f"{u}-{v}" for u, v in edges) or "-")
-        nu, count = recursion(n, edges)
+        poly = F.matching_o(F.adjacency((n, edges)), frozenset(range(n)))
+        nu = (n - next(i for i, c in enumerate(poly) if c)) // 2
+        count = sum(abs(c) for c in poly)
         x = brute(n, edges) if len(edges) <= 20 else None
         if x is not None:
             assert x[:2] == (nu, count), f"O/X mismatch: {name}"

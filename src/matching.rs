@@ -159,17 +159,13 @@ pub fn matching_number(g: &Graph) -> usize {
     nu_on(g, g.vertex_set())
 }
 
-fn popcount(set: u32) -> usize {
-    set.count_ones() as usize
-}
-
 fn nu_on(g: &Graph, set: u32) -> usize {
     if set == 0 {
         return 0;
     }
     let v = lowest(set);
     let rest = set & !bit(v);
-    let bound = popcount(set) / 2;
+    let bound = (set.count_ones() as usize) / 2;
     let mut best = 0;
     let mut neighbors = g.neighbors(v) & rest;
     while neighbors != 0 && best < bound {
