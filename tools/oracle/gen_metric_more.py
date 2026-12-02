@@ -49,8 +49,14 @@ def main() -> None:
                    "two_triangles": (6, ((0, 1), (1, 2), (2, 0), (3, 4), (4, 5), (5, 3))),
                    "null": (0, ()), "isolates": (3, ()),
                    "triangle_after_isolate": (4, ((1, 2), (2, 3), (3, 1)))})
-    versions = "; ".join(f"{p} {importlib.metadata.version(p)}"
-                         for p in ("mpmath", "numpy", "scipy", "sympy"))
+    versions = []
+    for package in ("mpmath", "numpy", "scipy", "sympy"):
+        try:
+            version = importlib.metadata.version(package)
+        except importlib.metadata.PackageNotFoundError:
+            version = "not installed (not used)"
+        versions.append(f"{package} {version}")
+    versions = "; ".join(versions)
     lines = [f"# gen_metric_more.py version 1.0; Python {platform.python_version()}; {versions}",
              f"# date {args.date}; precision exact integers; rule exact equality; "
              "o: Python BFS; x: scipy shortest_path; columns function case graph ints error o x"]
