@@ -22,6 +22,11 @@ fn replay_exact_rows() {
             "labeled_bicoloured_graph_count" => labeled_bicoloured_graph_count,
             other => panic!("unknown function {other}"),
         };
+        assert_eq!(function(0), Ok(1));
+        assert!(matches!(
+            function(usize::MAX),
+            Err(Error::InvalidInput { name: "n", .. })
+        ));
         let result = function(fields[3].parse().unwrap());
         if fields[4] == "-" {
             assert_eq!(result, Ok(fields[5].parse().unwrap()), "{line}");
@@ -47,17 +52,5 @@ fn route_p_bounds() {
     }
     for n in 0..=20 {
         assert!(labeled_bicoloured_graph_count(n).unwrap() >= 2u128.pow(u32::try_from(n).unwrap()));
-    }
-    for function in [
-        unlabeled_connected_graph_count,
-        unlabeled_forest_count,
-        labeled_even_graph_count,
-        labeled_bicoloured_graph_count,
-    ] {
-        assert_eq!(function(0), Ok(1));
-        assert!(matches!(
-            function(usize::MAX),
-            Err(Error::InvalidInput { name: "n", .. })
-        ));
     }
 }
