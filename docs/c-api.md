@@ -210,3 +210,12 @@ and shared libraries and compares each output with this block.
 
 <!-- expected output of capi/examples/example.c -->
 ```text
+spanning_tree_count: 2000
+chromatic_number: 3
+chromatic_polynomial: 0 -704 2606 -4305 4275 -2861 1353 -455 105 -15 1
+tutte_polynomial(1,1): 2000
+adjacency_spectrum: -2 -2 -2 -2 0.999999999999999 1 1 1 1 3
+adjacency_spectrum_f32: -2 -2 -2 -2 0.999999 1 1 1 1 3
+labeled_tree_count(10): 100000000
+diameter(empty): 2 2 no_value the graph has no vertices
+```
