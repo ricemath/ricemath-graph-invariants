@@ -58,7 +58,7 @@ macro_rules! invoke {
     };
     (graph, $c:ident, $a:ident, $s:ident, $o:ident, $d:ident) => {
         // SAFETY: input is a live graph; run supplies separate output and detail.
-        run($o, $d, |v, d| unsafe { $c(&raw const graph($a), v, d) })
+        run($o, $d, |v, d| unsafe { $c(&graph($a), v, d) })
     };
     (edges, $c:ident, $a:ident, $s:ident, $o:ident, $d:ident) => {{
         let pairs: Vec<usize> = $a.iter().skip(2).map(|v| *v as usize).collect();
