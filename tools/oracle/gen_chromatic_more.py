@@ -138,8 +138,8 @@ def main() -> None:
             versions.append(f"{package} not installed (not used)")
     versions = "; ".join(versions)
     lines = [f"# gen_chromatic_more.py version 1.0; Python {platform.python_version()}; {versions}",
-             f"# date {args.date}; precision exact integers; rule exact equality; "
-             "o: edge-subset expansion; x: brute-force route S",
+             (f"# date {args.date}; precision exact integers; rule exact equality; "
+              "o: edge-subset expansion; x: brute-force route S"),
              "# columns function case graph ints error o x"]
     for case, (n, raw) in graphs.items():
         edges = tuple(sorted((min(u, v), max(u, v)) for u, v in raw))
