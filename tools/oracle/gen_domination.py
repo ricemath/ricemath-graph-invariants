@@ -7,8 +7,9 @@ import pathlib
 import platform
 
 
-def exact(n: int, edges: tuple) -> tuple:
-    """Route O: inclusion-exclusion and independent-set recursion."""
+def references(n: int, edges: tuple) -> tuple:
+    """Independent routes O (inclusion-exclusion/recursion) and S (subset census)."""
+    assert n <= 16
     closed = [1 << v for v in range(n)]
     for u, v in edges:
         closed[u] |= 1 << v
@@ -31,11 +32,8 @@ def exact(n: int, edges: tuple) -> tuple:
         c, d = independent(available & ~closed[v], covered | closed[v], size + 1)
         return min(a, c), max(b, d)
     minimum, alpha = independent((1 << n) - 1, 0, 0)
-    return poly, next(k for k, value in enumerate(poly) if value), minimum, n - alpha
-
-def census(n: int, edges: tuple) -> tuple:
-    """Route S: direct vertex subsets, testing domination and independence by definition."""
-    assert n <= 16
+    o = poly, next(k for k, value in enumerate(poly) if value), minimum, n - alpha
+    # Route S starts afresh from the edges, without route O's neighbourhoods or recursion.
     poly, minimum, alpha = [0] * (n + 1), n + 1, 0
     for bits in range(1 << n):
         chosen = {v for v in range(n) if bits & (1 << v)}
@@ -48,7 +46,8 @@ def census(n: int, edges: tuple) -> tuple:
             poly[len(chosen)] += 1
             if independent:
                 minimum = min(minimum, len(chosen))
-    return poly, next(k for k, value in enumerate(poly) if value), minimum, n - alpha
+    s = poly, next(k for k, value in enumerate(poly) if value), minimum, n - alpha
+    return o, s
 
 def main() -> None:
     """Compare routes and write data with exact-equality provenance metadata."""
@@ -86,7 +85,7 @@ def main() -> None:
     names = ("domination_polynomial", "domination_number",
              "independent_domination_number", "vertex_cover_number")
     for case, (n, edges) in graphs.items():
-        o, x = exact(n, edges), census(n, edges)
+        o, x = references(n, edges)
         assert o == x, case
         encoded = f"{n}:" + ",".join(f"{u}-{v}" for u, v in edges)
         for function, result in zip(names, o, strict=True):
