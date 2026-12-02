@@ -109,9 +109,7 @@ def main() -> None:
                                        for n in range(1, 18)], coloured]
     brute = [census(n) for n in range(7)]
     lines = [f"# generator: tools/oracle/gen_families_euler.py version 1.0; date {args.date}",
-             f"# Python {platform.python_version()}; precision exact integers; tolerance equality",
-             "# mpmath, numpy, scipy, sympy: not used (standard-library-only generator)",
-             "# routes O recurrences; S exact Euler products; X census n<=6",
+             f"# Python {platform.python_version()}; exact equality; mpmath/numpy/scipy/sympy unused",
              "# limits: " + "; ".join(f"{name}={len(v)-1}" for name, v in
                                       zip(NAMES, values, strict=True)),
              "# function\tcase\tgraph\tints\terror\to\tx"]
