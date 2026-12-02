@@ -84,7 +84,7 @@ mod threads {
         rows.push(Row { function: "diameter", case: "asymmetric", graph: bad, n: 0, f32: false });
         rows.push(Row { function: "laplacian_spectrum", case: "short", graph: graph_of(&Graph::petersen()), n: 9, f32: false });
         let serial: Vec<_> = rows.iter().map(run).collect();
-        for (function, case, code) in [("diameter", "empty0", 2), ("tutte_polynomial", "k8", 257), ("labeled_tree_count", "limit", 257), ("laplacian_spectrum", "short", 513), ("diameter", "asymmetric", 257)] {
+        for (function, case, code) in [("diameter", "null", 2), ("tutte_polynomial", "k8", 257), ("labeled_tree_count", "limit", 257), ("laplacian_spectrum", "short", 513), ("diameter", "asymmetric", 257)] {
             assert!(rows.iter().zip(&serial).any(|(r, s)| r.function == function && r.case == case && s.code == code), "missing error {function} {case}");
         }
         std::thread::scope(|scope| {
