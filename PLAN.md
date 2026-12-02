@@ -128,6 +128,7 @@ owner then decides on a new generator run.
 | RELEASE-0-1-DRY-RUN | README table, CHANGELOG, PLAN status, version 0.1.0, `docs/release-checklist-0.1.md` (the owner publishes) | report row | done |
 | C-LIBRARY-1 to -7 | C library `capi/`: C functions for the graph constructors and all 27 functions, error details, generated header, C test, fixture replay through C, input checks, thread test, docs/c-api.md | RELEASE-0-1-DRY-RUN | open |
 | WASM-1 to -4 | WebAssembly module `wasm/` with a plain C ABI over the C library, JavaScript wrapper `wasm/js/` with `.d.ts`, types check, fixture replay under Node with equal words, docs/wasm.md | C-LIBRARY-1 to -7 | done |
+| PYTHON-1 to -4 | Python package `python/ricemath_graph_invariants` (ctypes over the C library), stubs, fixture replay, thread test, docs/python.md | WASM-1 to -4 | done |
 
 Each function row edits only its own module file and spec file and creates its own test file, so the
 seven rows run in parallel with disjoint file sets. They call only the public API, the seed functions
