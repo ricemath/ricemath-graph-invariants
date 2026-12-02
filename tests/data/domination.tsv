@@ -1,6 +1,5 @@
 # gen_domination.py version 1.0; Python 3.14.4; mpmath 1.4.1; numpy 2.5.5; scipy 1.18.1; sympy not installed (not used)
-# date 2026-12-01; precision exact Python integers; rule exact equality; o: inclusion-exclusion/independent recursion; x: route S subset census
-# columns function case graph ints error o x
+# date 2026-12-01; precision exact Python integers; rule exact equality; o: inclusion-exclusion/independent recursion; x: route S subset census; columns function case graph ints error o x
 domination_polynomial	k0	0:	-	-	1	1
 domination_polynomial	k1	1:	-	-	0,1	0,1
 domination_polynomial	k2	2:0-1	-	-	0,2,1	0,2,1

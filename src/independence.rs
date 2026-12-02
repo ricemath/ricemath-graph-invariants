@@ -206,7 +206,6 @@ pub fn clique_number(g: &Graph) -> usize {
 
 /// Largest order accepted by the domination polynomial and domination number.
 pub const MAX_DOMINATION_VERTICES: usize = 24;
-/// Sum inclusion-exclusion signs by the number of vertices outside `N[T]`.
 fn domination_terms(
     g: &Graph,
     remaining: u32,
@@ -293,7 +292,6 @@ pub fn domination_number(g: &Graph) -> Result<usize, crate::Error> {
         .position(|&c| c > 0)
         .unwrap_or(0))
 }
-/// Vertex recursion; an independent set is maximal exactly when it dominates.
 fn independent_dominating(g: &Graph, available: u32, undominated: u32) -> usize {
     if undominated == 0 {
         return 0;

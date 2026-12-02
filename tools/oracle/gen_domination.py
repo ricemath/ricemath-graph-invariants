@@ -81,8 +81,8 @@ def main() -> None:
     lines = [(f"# gen_domination.py version 1.0; Python {platform.python_version()}; "
               + "; ".join(versions)),
              (f"# date {args.date}; precision exact Python integers; rule exact equality; "
-              "o: inclusion-exclusion/independent recursion; x: route S subset census"),
-             "# columns function case graph ints error o x"]
+              "o: inclusion-exclusion/independent recursion; x: route S subset census; "
+              "columns function case graph ints error o x")]
     names = ("domination_polynomial", "domination_number",
              "independent_domination_number", "vertex_cover_number")
     for case, (n, edges) in graphs.items():
