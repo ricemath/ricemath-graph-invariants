@@ -306,6 +306,7 @@ pub fn triangle_count(g: &Graph) -> u64 {
 /// # Errors
 /// Returns `InvalidInput` named `v` if out of range, then `NoValue` if disconnected.
 /// # Examples
+///
 ///     use ricemath_graph_invariants::{Graph, metric::eccentricity};
 ///     assert_eq!(eccentricity(&Graph::path(4).unwrap(), 1), Ok(2));
 /// # See also
@@ -344,6 +345,7 @@ fn extremal_vertices(g: &Graph, minimum: bool) -> Result<u32, Error> {
 /// # Errors
 /// Returns `NoValue` for an empty or disconnected graph.
 /// # Examples
+///
 ///     use ricemath_graph_invariants::{Graph, metric::center};
 ///     assert_eq!(center(&Graph::path(4).unwrap()), Ok(6));
 /// # See also
@@ -358,6 +360,7 @@ pub fn center(g: &Graph) -> Result<u32, Error> {
 /// # Errors
 /// Returns `NoValue` for an empty or disconnected graph.
 /// # Examples
+///
 ///     use ricemath_graph_invariants::{Graph, metric::periphery};
 ///     assert_eq!(periphery(&Graph::path(4).unwrap()), Ok(9));
 /// # See also
@@ -370,30 +373,14 @@ pub fn periphery(g: &Graph) -> Result<u32, Error> {
 /// # Usage
 /// Includes the empty graph. Frontier BFS costs O(n(n + m)) time and O(n) space.
 /// # Examples
+///
 ///     use ricemath_graph_invariants::{Graph, metric::is_bipartite};
 ///     assert!(is_bipartite(&Graph::path(4).unwrap()));
 /// # See also
 /// [`odd_girth`] finds the shortest obstruction.
 #[must_use]
 pub fn is_bipartite(g: &Graph) -> bool {
-    let mut remaining = g.vertex_set();
-    while remaining != 0 {
-        let ds = distances(g, lowest(remaining));
-        for (v, &d) in ds.iter().enumerate().take(g.order()) {
-            if d != usize::MAX {
-                remaining &= !bit(v);
-            }
-        }
-        for [u, v] in g.edges() {
-            if ds
-                .get(u)
-                .is_some_and(|&d| d != usize::MAX && Some(&d) == ds.get(v))
-            {
-                return false;
-            }
-        }
-    }
-    true
+    odd_girth(g).is_err()
 }
 
 /// Length of the shortest odd cycle in any component.
@@ -403,6 +390,7 @@ pub fn is_bipartite(g: &Graph) -> bool {
 /// # Errors
 /// Returns `NoValue` for a bipartite graph, including the empty graph.
 /// # Examples
+///
 ///     use ricemath_graph_invariants::{Graph, metric::odd_girth};
 ///     assert_eq!(odd_girth(&Graph::cycle(5).unwrap()), Ok(5));
 /// # See also
@@ -464,6 +452,7 @@ fn weighted_distances(g: &Graph, kind: u8) -> Result<u64, Error> {
 /// # Errors
 /// Returns `NoValue` for an empty or disconnected graph or checked u64 overflow.
 /// # Examples
+///
 ///     use ricemath_graph_invariants::{Graph, metric::hyper_wiener_index};
 ///     assert_eq!(hyper_wiener_index(&Graph::path(3).unwrap()), Ok(5));
 /// # See also
@@ -478,6 +467,7 @@ pub fn hyper_wiener_index(g: &Graph) -> Result<u64, Error> {
 /// # Errors
 /// Returns `NoValue` for an empty or disconnected graph or checked u64 overflow.
 /// # Examples
+///
 ///     use ricemath_graph_invariants::{Graph, metric::degree_distance};
 ///     assert_eq!(degree_distance(&Graph::path(3).unwrap()), Ok(12));
 /// # See also
@@ -492,6 +482,7 @@ pub fn degree_distance(g: &Graph) -> Result<u64, Error> {
 /// # Errors
 /// Returns `NoValue` for an empty or disconnected graph or checked u64 overflow.
 /// # Examples
+///
 ///     use ricemath_graph_invariants::{Graph, metric::gutman_index};
 ///     assert_eq!(gutman_index(&Graph::path(3).unwrap()), Ok(6));
 /// # See also
