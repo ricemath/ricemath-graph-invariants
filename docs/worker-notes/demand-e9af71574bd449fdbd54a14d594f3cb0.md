@@ -4,3 +4,4 @@ Check graph capacity, checked evaluation and colouring identities, then run the 
 Initial integration test added; expect unresolved imports before implementation. CodeGraph index is empty; read the assigned module and existing replay patterns directly.
 Four APIs implemented. Added exact saturation-ordered colourability search so chromatic_index can handle dense line graphs without polynomial expansion; oracle generator written with independent checks.
 Generated 173 rows using the specified interpreter with standard-library-only independent routes; all route pairs agree. Full replay and family property tests are now running.
+Focused tests pass (173 exact rows plus identities and limits, about one second). Clippy found two test-style issues, now fixed; gate requested See also rustdoc sections, now added.

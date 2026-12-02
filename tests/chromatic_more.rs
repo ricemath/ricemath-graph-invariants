@@ -62,7 +62,7 @@ fn replay() {
         } else {
             match error {
                 "InvalidInput:g" => {
-                    assert!(matches!(got, Err(Error::InvalidInput { name: "g", .. })))
+                    assert!(matches!(got, Err(Error::InvalidInput { name: "g", .. })));
                 }
                 "NoValue" => assert!(matches!(got, Err(Error::NoValue { .. }))),
                 _ => panic!("unknown error {error}"),
@@ -105,6 +105,10 @@ fn family_identities() {
             Ok(1 << (n - 1))
         );
     }
+}
+
+#[test]
+fn capacity_and_zero_counts() {
     let g = Graph::cycle(32).unwrap();
     let line = line_graph(&g).unwrap();
     assert_eq!(line.order(), 32);

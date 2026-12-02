@@ -155,6 +155,10 @@ fn colourable(g: &Graph, k: usize, classes: &mut [u32; MAX_VERTICES], used: usiz
 /// use ricemath_graph_invariants::{Graph, chromatic::line_graph};
 /// assert_eq!(line_graph(&Graph::path(3).unwrap()), Graph::path(2));
 /// ```
+///
+/// # See also
+///
+/// - [`chromatic_index`]: a related graph colouring invariant.
 pub fn line_graph(g: &Graph) -> Result<Graph, Error> {
     if g.size() > MAX_VERTICES {
         return Err(invalid("g", "the line graph exceeds MAX_VERTICES"));
@@ -187,6 +191,10 @@ pub fn line_graph(g: &Graph) -> Result<Graph, Error> {
 /// use ricemath_graph_invariants::{Graph, chromatic::chromatic_index};
 /// assert_eq!(chromatic_index(&Graph::cycle(5).unwrap()), Ok(3));
 /// ```
+///
+/// # See also
+///
+/// - [`line_graph`]: a related graph colouring invariant.
 pub fn chromatic_index(g: &Graph) -> Result<usize, Error> {
     Ok(chromatic_number(&line_graph(g)?))
 }
@@ -208,6 +216,10 @@ pub fn chromatic_index(g: &Graph) -> Result<usize, Error> {
 /// use ricemath_graph_invariants::{Graph, chromatic::acyclic_orientation_count};
 /// assert_eq!(acyclic_orientation_count(&Graph::complete(3).unwrap()), Ok(6));
 /// ```
+///
+/// # See also
+///
+/// - [`proper_colouring_count`]: a related graph colouring invariant.
 pub fn acyclic_orientation_count(g: &Graph) -> Result<u128, Error> {
     let value = chromatic_polynomial(g).evaluate(-1)?;
     u128::try_from(value.checked_abs().ok_or_else(overflow)?).map_err(|_| overflow())
@@ -230,6 +242,10 @@ pub fn acyclic_orientation_count(g: &Graph) -> Result<u128, Error> {
 /// use ricemath_graph_invariants::{Graph, chromatic::proper_colouring_count};
 /// assert_eq!(proper_colouring_count(&Graph::path(3).unwrap(), 3), Ok(12));
 /// ```
+///
+/// # See also
+///
+/// - [`acyclic_orientation_count`]: a related graph colouring invariant.
 pub fn proper_colouring_count(g: &Graph, k: u32) -> Result<u128, Error> {
     u128::try_from(chromatic_polynomial(g).evaluate(i128::from(k))?).map_err(|_| overflow())
 }
