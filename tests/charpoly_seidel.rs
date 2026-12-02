@@ -12,6 +12,8 @@ use ricemath_graph_invariants::{Error, Graph};
 fn replay_exact_rows() {
     let text = include_str!("data/charpoly_seidel.tsv");
     let mut rows = 0;
+    assert_eq!(walk_count(&Graph::path(2).unwrap(), 128).unwrap(), 2);
+    assert_eq!(closed_walk_count(&Graph::path(2).unwrap(), 128).unwrap(), 2);
     for line in text.lines().filter(|s| !s.starts_with('#')) {
         let fields: Vec<_> = line.split('\t').collect();
         let [function, case, encoded, ints, error, oracle, external] = fields.as_slice() else {
@@ -46,7 +48,7 @@ fn replay_exact_rows() {
         }
         rows += 1;
     }
-    assert_eq!(rows, 105);
+    assert_eq!(rows, 103);
 }
 // Given graph families, when invariants run, then complement, empty and trace identities hold.
 #[test]
