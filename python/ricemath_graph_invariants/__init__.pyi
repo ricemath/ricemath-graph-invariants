@@ -1,13 +1,13 @@
 from collections.abc import Sequence
 from dataclasses import dataclass
 
-__version__: str
-
 from ._errors import GraphInvariantsError as GraphInvariantsError
 from ._errors import InvalidInputError as InvalidInputError
 from ._errors import NoValueError as NoValueError
 from ._errors import NullPointerError as NullPointerError
 from ._native import LibraryNotFoundError as LibraryNotFoundError
+
+__version__: str
 
 @dataclass(frozen=True)
 class Graph:

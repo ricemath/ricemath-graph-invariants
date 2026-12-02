@@ -47,17 +47,9 @@ Detail = _struct(
 )
 
 
-def _words(text: str) -> list[str]:
-    return text.split()
-
-
-CONSTRUCTORS = dict(
-    item.split(":")
-    for item in _words(
-        "empty:n path:n cycle:n complete:n star:n wheel:n hypercube:d "
-        "complete_bipartite:a,b grid:r,c petersen: from_edges:n,edges"
-    )
-)
+_CONSTRUCTORS = """empty:n path:n cycle:n complete:n star:n wheel:n hypercube:d
+complete_bipartite:a,b grid:r,c petersen: from_edges:n,edges"""
+CONSTRUCTORS = dict(item.split(":") for item in _CONSTRUCTORS.split())
 INTEGERS = {}
 for _names, _parameter, _type in (
     ("chromatic_number independence_number clique_number component_count", "g", size),
@@ -67,7 +59,7 @@ for _names, _parameter, _type in (
     ("labeled_graph_count connected_labeled_graph_count", "n", U128),
     ("labeled_tree_count unlabeled_graph_count unlabeled_tree_count", "n", U128),
 ):
-    INTEGERS.update(dict.fromkeys(_words(_names), (_parameter, _type)))
+    INTEGERS.update(dict.fromkeys(_names.split(), (_parameter, _type)))
 LIB = load()
 _TYPES = {"z": size, "g": ptr(Graph), "e": ptr(size)}
 _PROTOTYPES = [
@@ -76,16 +68,15 @@ _PROTOTYPES = [
 ]
 _PROTOTYPES[-1] = ("graph_from_edges", "zez", Graph)
 _PROTOTYPES += [(name, "g" if arg == "g" else "z", out) for name, (arg, out) in INTEGERS.items()]
-_POLYNOMIALS = _words(
-    "characteristic laplacian_characteristic chromatic matching independence clique"
-)
-_PROTOTYPES += [(name + "_polynomial", "g", Poly) for name in _POLYNOMIALS]
+_POLYS = "characteristic laplacian_characteristic chromatic matching independence clique"
+_PROTOTYPES += [(name + "_polynomial", "g", Poly) for name in _POLYS.split()]
 _PROTOTYPES += [("tutte_polynomial", "g", Tutte)]
 _TABLE = [
     (name, [_TYPES[p] for p in args] + [ptr(out), ptr(Detail)], i32)
     for name, args, out in _PROTOTYPES
 ]
-for _name in _words("adjacency laplacian signless_laplacian normalized_laplacian"):
+_SPECTRA = "adjacency laplacian signless_laplacian normalized_laplacian"
+for _name in _SPECTRA.split():
     for _suffix, _scalar in (("", f64), ("_f32", f32)):
         _args = [ptr(Graph), ptr(_scalar), size]
         _TABLE.append((_name + "_spectrum" + _suffix, [*_args, ptr(size), ptr(Detail)], i32))
