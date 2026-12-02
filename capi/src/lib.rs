@@ -307,7 +307,7 @@ mod tests {
                 let input = graph_of(g);
                 let cases: [(Export<$ty>, Spectrum<$ty>); 4] = [$(($export, $core)),*];
                 for (export, core) in cases {
-                    let mut actual = [<$ty>::from(17); 32];
+                    let mut actual = [<$ty>::from(17_u8); 32];
                     let mut expected = actual;
                     let mut count = 99;
                     let n = core(g, &mut expected).unwrap();
@@ -397,15 +397,11 @@ mod tests {
         assert_eq!(out.map(f64::to_bits), [17.0_f64.to_bits(); 32]);
         assert_eq!(count, 99);
     }
-    #[test]
-    fn conversions_codes_and_layouts() {
-        assert_eq!(
-            i128_of(-1),
-            RmGraphinvI128 {
-                lo: u64::MAX,
-                hi: -1
-            }
-        );
+    macro_rules! test_case {
+        ($name:ident $body:block) => { #[test] fn $name() $body };
+    }
+    test_case! { conversions_codes_and_layouts {
+        assert_eq!(i128_of(-1), RmGraphinvI128 { lo: u64::MAX, hi: -1 });
         assert_eq!(u128_of(1 << 64), RmGraphinvU128 { lo: 0, hi: 1 });
         let p = poly_of(&IntPoly::from_coefficients(&[0, -1, 1]).unwrap());
         assert_eq!(p.degree, 2);
@@ -413,69 +409,23 @@ mod tests {
         assert!(p.coefficients[3..].iter().all(|v| *v == i128_of(0)));
         let t = tutte_of(&TuttePoly::from_coefficients(2, 1, &[0, 1, 1, 0, 1, 0]).unwrap());
         assert_eq!((t.x_degree, t.y_degree), (2, 1));
-        for (i, v) in t.coefficients.iter().enumerate() {
-            assert_eq!(*v, u64::from([1, 25, 50].contains(&i)));
-        }
+        for (i, v) in t.coefficients.iter().enumerate() { assert_eq!(*v, u64::from([1, 25, 50].contains(&i))); }
         assert_eq!(error_code(&Error::NoValue { reason: "r" }, &[]), 2);
-        let e = Error::InvalidInput {
-            name: "x",
-            reason: "r",
-        };
+        let e = Error::InvalidInput { name: "x", reason: "r" };
         assert_eq!(error_code(&e, &["a", "x"]), 513);
         assert_eq!(error_code(&e, &["a"]), 1);
-        for (code, name) in [
-            (0, c"ok"),
-            (1, c"invalid_input"),
-            (2, c"no_value"),
-            (3, c"null_pointer"),
-            (4, c"panic"),
-            (5, c"unknown_error"),
-            (257, c"invalid_input"),
-            (99, c"unknown"),
-        ] {
+        for (code, name) in [(0, c"ok"), (1, c"invalid_input"), (2, c"no_value"), (3, c"null_pointer"), (4, c"panic"), (5, c"unknown_error"), (257, c"invalid_input"), (99, c"unknown")] {
             // SAFETY: the export returns a static nul-terminated string.
-            assert_eq!(
-                unsafe { CStr::from_ptr(rm_graphinv_error_kind_name(code)) },
-                name
-            );
+            assert_eq!(unsafe { CStr::from_ptr(rm_graphinv_error_kind_name(code)) }, name);
             assert_eq!(rm_graphinv_error_kind(code), code & 255);
         }
         // SAFETY: the export returns a static nul-terminated string.
-        assert_eq!(
-            unsafe { CStr::from_ptr(rm_graphinv_version()) }
-                .to_str()
-                .unwrap(),
-            ricemath_graph_invariants::VERSION
-        );
-        assert_eq!(
-            (
-                size_of::<RmGraphinvGraph>(),
-                offset_of!(RmGraphinvGraph, adjacency)
-            ),
-            (132, 4)
-        );
-        assert_eq!(
-            (size_of::<RmGraphinvI128>(), offset_of!(RmGraphinvI128, hi)),
-            (16, 8)
-        );
-        assert_eq!(
-            (size_of::<RmGraphinvU128>(), offset_of!(RmGraphinvU128, hi)),
-            (16, 8)
-        );
-        assert_eq!(
-            (
-                size_of::<RmGraphinvPoly>(),
-                offset_of!(RmGraphinvPoly, coefficients)
-            ),
-            (536, 8)
-        );
-        assert_eq!(
-            (
-                size_of::<RmGraphinvTutte>(),
-                offset_of!(RmGraphinvTutte, y_degree),
-                offset_of!(RmGraphinvTutte, coefficients)
-            ),
-            (5008, 4, 8)
-        );
+        assert_eq!(unsafe { CStr::from_ptr(rm_graphinv_version()) }.to_str().unwrap(), ricemath_graph_invariants::VERSION);
+        assert_eq!((size_of::<RmGraphinvGraph>(), offset_of!(RmGraphinvGraph, adjacency)), (132, 4));
+        assert_eq!((size_of::<RmGraphinvI128>(), offset_of!(RmGraphinvI128, hi)), (16, 8));
+        assert_eq!((size_of::<RmGraphinvU128>(), offset_of!(RmGraphinvU128, hi)), (16, 8));
+        assert_eq!((size_of::<RmGraphinvPoly>(), offset_of!(RmGraphinvPoly, coefficients)), (536, 8));
+        assert_eq!((size_of::<RmGraphinvTutte>(), offset_of!(RmGraphinvTutte, y_degree), offset_of!(RmGraphinvTutte, coefficients)), (5008, 4, 8));
+    }
     }
 }
