@@ -32,9 +32,8 @@ def _graph(value: Graph) -> native.Graph:
 
 
 def _factory(name: str, parameters: str, output: type, *, constructor: bool) -> Callable:
-    signature = Signature(
-        Parameter(p, Parameter.POSITIONAL_OR_KEYWORD) for p in filter(None, parameters.split(","))
-    )
+    names = filter(None, parameters.split(","))
+    signature = Signature(Parameter(p, Parameter.POSITIONAL_OR_KEYWORD) for p in names)
     function = getattr(native.LIB, "rm_graphinv_" + ("graph_" if constructor else "") + name)
 
     def call(
