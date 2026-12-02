@@ -101,7 +101,7 @@ fn identities() {
             (n > 1).then_some(n)
         );
         let (mut a, mut b) = (1_u128, 1_u128);
-        for _ in 0..n {
+        for _ in 1..n {
             (a, b) = (b, a + b);
         }
         assert_eq!(hosoya_index(&p), b, "fibonacci n={n}");
