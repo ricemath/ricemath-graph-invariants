@@ -111,15 +111,28 @@ pub fn chromatic_number(g: &Graph) -> usize {
 /// Test colourability with colour symmetry removed and saturation vertex ordering.
 fn colourable(g: &Graph, k: usize, classes: &mut [u32; MAX_VERTICES], used: usize) -> bool {
     let occupied = classes.iter().fold(0, |a, &b| a | b);
-    let vertex = (0..g.order()).filter(|&v| occupied & bit(v) == 0).max_by_key(|&v| {
-        (classes.iter().filter(|&&c| c & g.neighbors(v) != 0).count(), g.degree(v))
-    });
-    let Some(v) = vertex else { return true; };
+    let vertex = (0..g.order())
+        .filter(|&v| occupied & bit(v) == 0)
+        .max_by_key(|&v| {
+            (
+                classes.iter().filter(|&&c| c & g.neighbors(v) != 0).count(),
+                g.degree(v),
+            )
+        });
+    let Some(v) = vertex else {
+        return true;
+    };
     for c in 0..k.min(used + 1) {
         if classes.get(c).is_some_and(|&set| set & g.neighbors(v) == 0) {
-            if let Some(set) = classes.get_mut(c) { *set |= bit(v); }
-            if colourable(g, k, classes, used.max(c + 1)) { return true; }
-            if let Some(set) = classes.get_mut(c) { *set &= !bit(v); }
+            if let Some(set) = classes.get_mut(c) {
+                *set |= bit(v);
+            }
+            if colourable(g, k, classes, used.max(c + 1)) {
+                return true;
+            }
+            if let Some(set) = classes.get_mut(c) {
+                *set &= !bit(v);
+            }
         }
     }
     false
