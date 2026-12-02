@@ -1,0 +1,29 @@
+name: matching_more
+module: matching
+status: implemented
+row: GRAPHINV-MATCHING-NUMBER-HOSOYA-EDGE-COVER
+functions: [matching_number, maximum_matching, hosoya_index, edge_cover_number]
+signatures: |
+  pub fn matching_number(g: &Graph) -> usize
+  pub fn maximum_matching(g: &Graph, out: &mut [[usize; 2]]) -> Result<usize, Error>
+  pub fn hosoya_index(g: &Graph) -> u128
+  pub fn edge_cover_number(g: &Graph) -> Result<usize, Error>
+summary: "matching number, a maximum matching, the number of all matchings and the edge cover number"
+fixture: ../data/matching_more.tsv matching_number
+formula: "nu(S) = max(nu(S - v), 1 + nu(S - v - u) for u in N(v)); Hosoya index = sum of |coefficients| of the matching polynomial; edge cover = n - nu (Gallai)"
+range_note: "at most 32 vertices; out must hold order / 2 pairs; an isolated vertex gives NoValue for the edge cover number; exponential time, no allocation"
+citations:
+  - source: "Lovasz, L. and Plummer, M. D., Matching Theory"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "Python memoised recursion on the lowest vertex"
+    test: tests/matching_more.rs
+  - route: X
+    what: "brute force over all edge subsets (at most 20 edges)"
+    test: tests/matching_more.rs
+  - route: P
+    what: "output is a matching of size nu; nu = n/2 iff a perfect matching exists; Hosoya of paths is Fibonacci, of complete graphs the involution counts; cover + nu = n"
+    test: tests/matching_more.rs
+types: [usize, u128]
