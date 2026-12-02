@@ -19,35 +19,17 @@ mod replay {
         error: &'a str,
     }
 
+    #[rustfmt::skip]
     fn rows(text: &str) -> Vec<Row<'_>> {
-        let mut lines = text
-            .lines()
-            .filter(|l| !l.starts_with('#') && !l.is_empty());
+        let mut lines = text.lines().filter(|l| !l.starts_with('#') && !l.is_empty());
         let head: Vec<&str> = lines.next().expect("header").split('\t').collect();
         let col = |name: &str| head.iter().position(|h| *h == name).expect("column");
-        let (f, c, g, i, e) = (
-            col("function"),
-            col("case"),
-            col("graph"),
-            col("ints"),
-            col("error"),
-        );
-        lines
-            .map(|l| {
-                let v: Vec<&str> = l.split('\t').collect();
-                Row {
-                    function: v[f],
-                    case: v[c],
-                    graph: v[g],
-                    ints: if v[i] == "-" {
-                        vec![]
-                    } else {
-                        v[i].split(';').map(|x| x.parse().expect("int")).collect()
-                    },
-                    error: v[e],
-                }
-            })
-            .collect()
+        let (f, c, g, i, e) = (col("function"), col("case"), col("graph"), col("ints"), col("error"));
+        lines.map(|l| {
+            let v: Vec<&str> = l.split('\t').collect();
+            let ints = if v[i] == "-" { vec![] } else { v[i].split(';').map(|x| x.parse().expect("int")).collect() };
+            Row { function: v[f], case: v[c], graph: v[g], ints, error: v[e] }
+        }).collect()
     }
 
     /// Builds the core graph and the C graph of a row; checks the conversion.
@@ -86,70 +68,28 @@ mod replay {
         (core, out)
     }
 
-    fn zero_detail() -> RmGraphinvErrorDetail {
-        let mut d = dirty();
-        d.code = 0;
-        d.set = 0;
-        d.expected = 0;
-        d.found = 0;
-        d.index = 0;
-        d.expected_value = 0.0;
-        d.found_value = 0.0;
-        d.field = [0; 32];
-        d.reason = [0; 128];
-        d
+    #[rustfmt::skip]
+    fn detail_of(dirty: bool) -> RmGraphinvErrorDetail {
+        let (n, f, r) = if dirty { (7, 65, 66) } else { (0, 0, 0) };
+        RmGraphinvErrorDetail { code: -i32::from(dirty) * 7, set: n * 3, expected: u64::from(n), found: u64::from(n) * 2, index: u64::from(n) * 3, expected_value: f64::from(n) / 2.0, found_value: f64::from(n) / 3.0, field: [f; 32], reason: [r; 128] }
     }
-
     fn dirty() -> RmGraphinvErrorDetail {
-        RmGraphinvErrorDetail {
-            code: -7,
-            set: 0xff,
-            expected: 11,
-            found: 12,
-            index: 13,
-            expected_value: 1.5,
-            found_value: 2.5,
-            field: [65; 32],
-            reason: [66; 128],
-        }
+        detail_of(true)
+    }
+    fn zero_detail() -> RmGraphinvErrorDetail {
+        detail_of(false)
     }
 
     /// A marker value that a C function must leave in place on error.
     trait Marker: Copy + PartialEq + Debug {
         fn marker() -> Self;
     }
-    impl Marker for usize {
-        fn marker() -> Self {
-            987_654_321
-        }
+    macro_rules! marker {
+        ($($t:ty => $v:expr),*) => { $(impl Marker for $t { fn marker() -> Self { $v } })* };
     }
-    impl Marker for u64 {
-        fn marker() -> Self {
-            987_654_321
-        }
-    }
-    impl Marker for RmGraphinvU128 {
-        fn marker() -> Self {
-            u128_of(0x1234_5678_9abc_def0_1234)
-        }
-    }
-    impl Marker for RmGraphinvPoly {
-        fn marker() -> Self {
-            RmGraphinvPoly {
-                degree: 77,
-                coefficients: [i128_of(-5); 33],
-            }
-        }
-    }
-    impl Marker for RmGraphinvTutte {
-        fn marker() -> Self {
-            RmGraphinvTutte {
-                x_degree: 77,
-                y_degree: 78,
-                coefficients: [9; 625],
-            }
-        }
-    }
+    marker!(usize => 987_654_321, u64 => 987_654_321, RmGraphinvU128 => u128_of(0x1234_5678_9abc_def0_1234),
+        RmGraphinvPoly => RmGraphinvPoly { degree: 77, coefficients: [i128_of(-5); 33] },
+        RmGraphinvTutte => RmGraphinvTutte { x_degree: 77, y_degree: 78, coefficients: [9; 625] });
 
     /// Makes a plain core value or a core result into a result.
     trait Lift<V> {
