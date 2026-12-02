@@ -21,13 +21,16 @@ class Tutte:
     coefficients: tuple[tuple[int, ...], ...]
 
 def characteristic_polynomial(g: Graph) -> tuple[int, ...]: ...
+
 laplacian_characteristic_polynomial = characteristic_polynomial
 chromatic_polynomial = characteristic_polynomial
 matching_polynomial = characteristic_polynomial
 independence_polynomial = characteristic_polynomial
 clique_polynomial = characteristic_polynomial
+
 def tutte_polynomial(g: Graph) -> Tutte: ...
 def adjacency_spectrum(g: Graph) -> tuple[float, ...]: ...
+
 laplacian_spectrum = adjacency_spectrum
 signless_laplacian_spectrum = adjacency_spectrum
 normalized_laplacian_spectrum = adjacency_spectrum
@@ -35,6 +38,7 @@ adjacency_spectrum_f32 = adjacency_spectrum
 laplacian_spectrum_f32 = adjacency_spectrum
 signless_laplacian_spectrum_f32 = adjacency_spectrum
 normalized_laplacian_spectrum_f32 = adjacency_spectrum
+
 def empty(n: int) -> Graph: ...
 def path(n: int) -> Graph: ...
 def cycle(n: int) -> Graph: ...
