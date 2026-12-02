@@ -1,0 +1,33 @@
+name: metric_more
+module: metric
+status: implemented
+row: GRAPHINV-ECCENTRICITY-AND-DEGREE-DISTANCES
+functions: [eccentricity, center, periphery, is_bipartite, odd_girth, hyper_wiener_index, degree_distance, gutman_index]
+signatures: |
+  pub fn eccentricity(g: &Graph, v: usize) -> Result<usize, Error>
+  pub fn center(g: &Graph) -> Result<u32, Error>
+  pub fn periphery(g: &Graph) -> Result<u32, Error>
+  pub fn is_bipartite(g: &Graph) -> bool
+  pub fn odd_girth(g: &Graph) -> Result<usize, Error>
+  pub fn hyper_wiener_index(g: &Graph) -> Result<u64, Error>
+  pub fn degree_distance(g: &Graph) -> Result<u64, Error>
+  pub fn gutman_index(g: &Graph) -> Result<u64, Error>
+summary: "eccentricities, extremal vertex sets, bipartiteness, odd girth and weighted distance sums"
+fixture: ../data/metric_more.tsv eccentricity
+formula: "ecc(v)=max_u d(v,u); center/periphery select minimum/maximum ecc; bipartite iff no same-layer edge in any component; odd girth=min_s,{u,v}:d(s,u)=d(s,v) 2d(s,u)+1; unordered pairs: hyper-Wiener=sum (d²+d)/2, degree distance=sum (deg(u)+deg(v))d, Gutman=sum deg(u)deg(v)d"
+range_note: "eccentricity checks v first (InvalidInput v); empty or disconnected distance invariants: NoValue; bipartite graphs: odd_girth NoValue; is_bipartite accepts every graph; checked u64 overflow: NoValue"
+citations:
+  - source: "Bondy, J. A. and Murty, U. S. R., Graph Theory"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "gen_metric_more.py exact Python BFS; replay compares all rows and named errors"
+    test: tests/metric_more.rs
+  - route: X
+    what: "scipy sparse.csgraph.shortest_path distances, independently checked against BFS before evaluating definitions"
+    test: tests/metric_more.rs
+  - route: P
+    what: "family_identities: path centers, peripheries and eccentricities through 32; odd cycles; Petersen center/periphery; complete graph Gutman formula"
+    test: tests/metric_more.rs
+types: [usize, u32, bool, u64]
