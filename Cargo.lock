@@ -21,3 +21,11 @@ version = "0.1.0"
 dependencies = [
  "ricemath-graph-invariants",
 ]
+
+[[package]]
+name = "ricemath-graph-invariants-wasm"
+version = "0.1.0"
+dependencies = [
+ "ricemath-graph-invariants",
+ "ricemath-graph-invariants-capi",
+]
