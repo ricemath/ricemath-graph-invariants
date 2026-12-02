@@ -4,6 +4,10 @@ from __future__ import annotations
 
 import argparse
 import re
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from collections.abc import Iterator
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -85,7 +89,7 @@ class Reader:
             self.fail(f"{name} must have last argument detail: *mut RmGraphinvErrorDetail")
         params = ", ".join(self.declaration(field) for field in fields) or "void"
         ret = self.ctype(result)
-        return f"/* {doc} */\n{ret}{'' if ret.endswith('*') else ' '}{name}({params});\n"
+        return f"/* {doc} */ {ret}{'' if ret.endswith('*') else ' '}{name}({params});\n"
 
     def record(self, name: str, fields: str, doc: str) -> str:
         """Render a C record with the source field order."""
@@ -101,64 +105,56 @@ class Reader:
     ) -> str:
         """Expand a known export invocation using its actual Rust signatures."""
         parts = [part.strip() for part in tail.split(",")]
-        if shape not in {"builder", "spectrum", "exact"}:
-            self.fail(f"unsupported export macro {shape}")
-        if ((shape == "builder" and len(parts) < 2) or
-                (shape == "spectrum" and len(parts) != 3) or
-                (shape == "exact" and len(parts) != 6)):
+        arity = {"builder": max(len(parts), 2), "spectrum": 3, "exact": 6}
+        if len(parts) != arity.get(shape):
             self.fail(f"unreadable {shape} export")
         signatures = templates.get(shape, [])
         expected = 2 if shape == "exact" else 1
         if len(signatures) != expected:
             self.fail(f"unreadable {shape} macro signature")
-        name, args, result = signatures[0]
+        name, args, result = parts[0], signatures[0][1], signatures[0][2]
         if shape == "builder":
-            name = parts[0]
             args = args.replace("$($arg: usize,)*", "".join(f"{p}: usize," for p in parts[2:]))
         elif shape == "spectrum":
             return "".join(self.function(n, args.replace("$ty", t), result, doc)
                            for n, t in zip(parts[:2], ("f64", "f32"), strict=True))
         else:
-            name = parts[0]
             arg, ty = parts[1].split(":", 1)
             _, args, result = signatures[ty.strip() == "usize"]
             args = args.replace("$arg", arg).replace("$ty", parts[2])
         return self.function(name, args, result, doc)
+
+    def matches(self, pattern: str | re.Pattern[str]) -> Iterator[re.Match[str]]:
+        """Track every recognized item and its diagnostic location."""
+        for match in re.finditer(pattern, self.source):
+            self.position = match.start()
+            self.seen.add(match.start())
+            yield match
 
     def generate(self) -> str:
         """Read all supported ABI items; fail rather than omit an unknown export."""
         templates = {m[1]: SIGNATURE.findall(m[2]) for m in
                      re.finditer(r"(?ms)^macro_rules! (\w+) \{(.*?)^\}", self.source)}
         records, constants, functions = [], [], []
-        for match in re.finditer(r'(?m)^(\w+)!\s*[({]\s*"([^"]*)",\s*(.*)[)}];?$', self.source):
-            self.position = match.start()
-            self.seen.add(match.start())
+        for match in self.matches(r'(?m)^(\w+)!\s*[({]\s*"([^"]*)",\s*(.*)[)}];?$'):
             shape, doc, tail = match.groups()
             if shape != "conversion":
                 functions.append((match.start(), self.exports(shape, tail, doc, templates)))
-        for match in re.finditer(r'(?m)^record!\((\w+), "([^"]*)", (.*)\);$', self.source):
-            self.position = match.start()
-            self.seen.add(match.start())
-            records.append(self.record(match[1], match[3], match[2]))
-        for match in re.finditer(
-            r"(?ms)^#\[repr\(C\)\]\n(?:#\[.*?\]\n)*pub struct (\w+) \{(.*?)^\}", self.source,
-        ):
-            self.position = match.start()
-            self.seen.add(match.start())
-            records.append(self.record(match[1], match[2], self.doc(match.start())))
+        records.extend(self.record(m[1], m[3], m[2]) for m in
+                       self.matches(r'(?m)^record!\((\w+), "([^"]*)", (.*)\);$'))
+        records.extend(self.record(m[1], m[2], self.doc(m.start())) for m in self.matches(
+            r"(?ms)^#\[repr\(C\)\]\n(?:#\[.*?\]\n)*pub struct (\w+) \{(.*?)^\}",
+        ))
         constants.extend(f"#define {m[1]} {m[2]} /* {m[3]} */\n" for m in
                          re.finditer(r'(?m)\b(RM_\w+) = (\d+); "([^"]*)";', self.source))
-        for match in re.finditer(r"(?m)^pub const (RM_\w+): (\w+) = (\d+);$", self.source):
-            self.position = match.start()
-            self.seen.add(match.start())
+        for match in self.matches(r"(?m)^pub const (RM_\w+): (\w+) = (\d+);$"):
             self.ctype(match[2])
             suffix = "u" if match[2].startswith("u") else ""
-            constants.append(f"#define {match[1]} {match[3]}{suffix} /* {self.doc(match.start())} */\n")
-        for match in SIGNATURE.finditer(self.source):
-            self.seen.add(match.start())
+            doc = self.doc(match.start())
+            constants.append(f"#define {match[1]} {match[3]}{suffix} /* {doc} */\n")
+        for match in self.matches(SIGNATURE):
             if match[1].startswith("$"):
                 continue
-            self.position = match.start()
             functions.append((match.start(),
                               self.function(match[1], match[2], match[3], self.doc(match.start()))))
         self.validate()
