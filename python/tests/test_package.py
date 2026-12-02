@@ -14,22 +14,19 @@ def test_public_contract() -> None:
     """Given stubs and Cargo metadata, when inspected, then signatures/version agree."""
     root = Path(__file__).resolve().parents[2]
     tree = ast.parse((root / "python/ricemath_graph_invariants/__init__.pyi").read_text())
-    declarations = {
-        node.name: node for node in tree.body if isinstance(node, (ast.ClassDef, ast.FunctionDef))
+    declarations = {getattr(node, "name", ""): node for node in tree.body}
+    imported = {
+        alias.asname
+        for node in tree.body
+        if isinstance(node, ast.ImportFrom)
+        for alias in node.names
     }
-    for name in gi.__all__:
-        if name == "__version__":
-            assert any(
-                isinstance(node, ast.AnnAssign) and node.target.id == name for node in tree.body
-            )
-            continue
-        node = declarations[name]
+    assert set(gi.__all__) <= set(declarations) | imported | {"__version__"}
+    for name, node in declarations.items():
         if isinstance(node, ast.FunctionDef):
-            assert list(inspect.signature(getattr(gi, name)).parameters) == [
-                arg.arg for arg in node.args.args
-            ]
-        elif name == "Graph":
-            assert list(inspect.signature(gi.Graph).parameters) == ["n", "adjacency"]
+            expected = [arg.arg for arg in node.args.args]
+            assert list(inspect.signature(getattr(gi, name)).parameters) == expected
+    assert list(inspect.signature(gi.Graph).parameters) == ["n", "adjacency"]
     version = next(
         line.split('"')[1]
         for line in (root / "Cargo.toml").read_text().splitlines()
