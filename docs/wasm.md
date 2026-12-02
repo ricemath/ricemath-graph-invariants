@@ -8,7 +8,7 @@
 |---|---|---|
 | 1 | Crate wasm/: call exports for the graph constructors and all 27 functions | done |
 | 2 | JavaScript wrapper wasm/js/ with types | done |
-| 3 | Gate step: build, types check, fixture replay under Node with equal words | planned |
+| 3 | Gate step: build, types check, fixture replay under Node with equal words | done |
 | 4 | Document, Node example, README | planned |
 
 ## Module ABI
@@ -132,3 +132,21 @@ const g = m.graphs.petersen();
 console.log(m.spanningTreeCount(g)); // 2000n
 console.log(m.adjacencySpectrum(g)); // Float64Array
 ```
+
+## Tests and proof of equal words
+
+After the C library steps, `tools/gate.sh` builds the release module and runs
+`wasm/tests/check-types.mjs`, `wasm/examples/fixture_results.rs`, and
+`wasm/tests/replay.mjs`. Missing Node or `wasm32-unknown-unknown` prints a `SKIPPED:` line.
+The types check compares JavaScript exports, value declarations, all API member names,
+and package metadata. The native example compares every dispatcher call with the core,
+including graph construction, spectrum bits, exact result words and error kinds/fields.
+It reads fixture inputs only; oracle columns remain checked by the core tests.
+
+The native stream has tab-separated `R`, type (`int`, `f64`, `f32`), function,
+`file:line`, decimal argument words joined by commas, status code, 16-digit hexadecimal
+result words joined by commas, and detail field. Empty lists/fields use `-`.
+The last line is `END 1327`. Node checks imports are empty and replays the raw exports,
+then checks named wrappers, errors and version. Success prints `types check: 3 exports,
+8 declarations, 48 members match` and `wasm replay: 1327 fixture rows with equal words
+(int 903, f64 212, f32 212), 23 wrapper checks`.
