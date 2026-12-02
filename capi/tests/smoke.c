@@ -112,9 +112,24 @@ static void errors(rm_graphinv_graph *g) {
     CHECK(strcmp(rm_graphinv_error_kind_name(99), "unknown") == 0);
     CHECK(strlen(rm_graphinv_version()) > 0);
 }
+static void error_details(void) {
+    rm_graphinv_error_detail detail;
+    rm_graphinv_graph g = {0}; double values[10] = {0}; size_t count = 0;
+    const unsigned char *bytes = (const unsigned char *)&detail;
+    memset(&detail, 0xff, sizeof(detail));
+    CHECK(rm_graphinv_graph_cycle(2, &g, &detail) == 257);
+    CHECK(detail.code == 257 && detail.set == 0);
+    CHECK(strcmp(detail.field, "n") == 0 && detail.reason[0] != '\0');
+    OK(rm_graphinv_graph_petersen(&g, NULL));
+    CHECK(rm_graphinv_adjacency_spectrum(&g, values, 3, &count, &detail) == 513);
+    CHECK(detail.code == 513 && detail.set == 0);
+    CHECK(strcmp(detail.field, "out") == 0 && detail.reason[0] != '\0');
+    OK(rm_graphinv_adjacency_spectrum(&g, values, 10, &count, &detail));
+    for (size_t i = 0; i < sizeof(detail); ++i) { CHECK(bytes[i] == 0); }
+}
 int main(void) {
     rm_graphinv_graph g = {0};
-    layouts(); constructors(&g); exact(&g); spectra(&g); errors(&g);
+    layouts(); constructors(&g); exact(&g); spectra(&g); errors(&g); error_details();
     printf("%u checks\n", checks);
     return status;
 }

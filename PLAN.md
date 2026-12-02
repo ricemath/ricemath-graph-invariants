@@ -53,7 +53,7 @@ Later, not in 0.1: graphs above 32 vertices (a bitset of `u64` or slices), multi
 graphs as inputs, weighted graphs, graph isomorphism and canonical forms, the Tutte polynomial above 24
 edges (a faster method), the flow and reliability polynomials, more enumerations, eigenvectors, a
 `petgraph` adapter (a separate crate: no dependency here), the Python package (its own repository),
-calculator pages, a C ABI and other languages, the platform matrix of the owner decision of 2026-11-28.
+calculator pages, other languages, the platform matrix of the owner decision of 2026-11-28.
 
 ## Design points
 
@@ -126,6 +126,7 @@ owner then decides on a new generator run.
 | DISTANCE-INVARIANTS | `metric`: 6 functions | - | done |
 | ROOT-RE-EXPORTS-AND-VALIDATION-REPORT | Root re-exports, `examples/validation_report.rs`, `docs/validation-report.json`, gate step | all rows above | done |
 | RELEASE-0-1-DRY-RUN | README table, CHANGELOG, PLAN status, version 0.1.0, `docs/release-checklist-0.1.md` (the owner publishes) | report row | done |
+| C-LIBRARY-1 to -7 | C library `capi/`: C functions for the graph constructors and all 27 functions, error details, generated header, C test, fixture replay through C, input checks, thread test, docs/c-api.md | RELEASE-0-1-DRY-RUN | open |
 
 Each function row edits only its own module file and spec file and creates its own test file, so the
 seven rows run in parallel with disjoint file sets. They call only the public API, the seed functions
