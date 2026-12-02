@@ -4,6 +4,9 @@ use ricemath_graph_invariants::{self as core_fns, Error, Float, Graph, IntPoly, 
 use ricemath_graph_invariants_capi::{self as capi, RmGraphinvErrorDetail};
 use ricemath_graph_invariants_wasm::{FUNCTION_NAMES, call};
 use std::io::{self, Write};
+const EXACT: &str = include_str!("../../tests/fixtures/exact.tsv");
+const F64: &str = include_str!("../../tests/fixtures/values.tsv");
+const F32: &str = include_str!("../../tests/fixtures/values_f32.tsv");
 type Failure = Box<dyn core::error::Error>;
 trait Packed {
     fn packed(self) -> Result<Vec<u64>, Error>;
@@ -207,9 +210,6 @@ fn main() -> Result<(), Failure> {
     let mut err = io::stderr().lock();
     let mut total = 0;
     let mut failed = false;
-    const EXACT: &str = include_str!("../../tests/fixtures/exact.tsv");
-    const F64: &str = include_str!("../../tests/fixtures/values.tsv");
-    const F32: &str = include_str!("../../tests/fixtures/values_f32.tsv");
     for (kind, file, text, expected) in [
         ("int", "exact.tsv", EXACT, 903),
         ("f64", "values.tsv", F64, 212),
