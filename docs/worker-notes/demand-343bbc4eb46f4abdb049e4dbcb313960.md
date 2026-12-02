@@ -20,3 +20,4 @@ Full gate passed Rust, no_std, C, WebAssembly, and 85 Python tests, then stopped
 - 2026-12-02T17:57:42Z launcher: no commit for 60 s; 765 s elapsed. Files changed so far: docs/worker-notes/demand-343bbc4eb46f4abdb049e4dbcb313960.md, go/float.go, go/graph.go, go/graph_test.go.
 Gate rerun has passed the Rust and no_std tests again; no implementation changes since final focused race/lint success; waiting for binding checks and Go cross builds.
 Gate Go formatting, vet, staticcheck, golangci-lint, and race tests passed with writable caches; awaiting benchmark smoke run and cross builds.
+Finished: tools/gate.sh exited 0 with final line GATE GREEN using writable caches; focused race tests and 1216 graph fixture rows pass; only the three assigned Go files and required worker notes differ from the dependency head.
