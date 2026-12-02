@@ -211,7 +211,7 @@ mod replay {
             fn exact_input_checks() {
                 let good = graph_of(&Graph::petersen());
                 $(for g in bad_graphs() {
-                    let expected = fault_of(&build(&g).unwrap_err(), &["g", "out"]).detail();
+                    let expected = graph_fault(&g);
                     // SAFETY: separate live graph, marker output and detail.
                     check_call(257, expected, Marker::marker(), |o, d| unsafe { $c(&raw const g, o, d) });
                 }
@@ -281,7 +281,7 @@ mod replay {
                             let code = if null_g { 259 } else if null_out { 515 } else if null_count { 1027 } else if bad { 257 } else if len < 10 { 513 } else { 0 };
                             let expected = if null_g || null_out || null_count {
                                 null_detail(code, if null_g { "g" } else if null_out { "out" } else { "count" })
-                            } else if bad { fault_of(&build(&graph).unwrap_err(), &["g", "out"]).detail() }
+                            } else if bad { graph_fault(&graph) }
                             else if len < 10 {
                                 let error = core_fns::laplacian_spectrum(&Graph::petersen(), &mut vec![<$ty>::from(0_u8); len]).unwrap_err();
                                 fault_of(&error, &["g", "out", "out_len", "count"]).detail()
@@ -404,6 +404,12 @@ mod replay {
         bad
     }
     #[rustfmt::skip]
+    fn graph_fault(g: &RmGraphinvGraph) -> RmGraphinvErrorDetail {
+        let reason = if g.n > 32 { "n must be at most 32" }
+            else { "adjacency must be symmetric, without loops and without bits at or above n" };
+        fault_of(&Error::InvalidInput { name: "g", reason }, &["g", "out"]).detail()
+    }
+    #[rustfmt::skip]
     fn null_detail(code: i32, field: &'static str) -> RmGraphinvErrorDetail {
         let mut detail = fault_of(&Error::InvalidInput { name: field, reason: "the pointer is null" }, &[]).detail();
         detail.code = code; detail
@@ -432,7 +438,7 @@ mod replay {
                 check_call(257, expected, Marker::marker(), |o, d| unsafe { $c($($bad,)* o, d) });
                 // SAFETY: output and detail are separate live objects.
                 check_call(0, zero_detail(), graph_of(&Graph::$core($($good),*).unwrap()), |o, d| unsafe { $c($($good,)* o, d) });
-                let code = 3 + 256 * (1 + [$(stringify!($name)),*].len() as i32);
+                let code = 3 + 256 * (1 + i32::try_from([$($name),*].len()).expect("argument count"));
                 // SAFETY: null output is rejected; detail is writable or null.
                 check_call::<RmGraphinvGraph>(code, null_detail(code, "out"), Marker::marker(), |_, d| unsafe { $c($($good,)* core::ptr::null_mut(), d) });
             }};
