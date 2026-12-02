@@ -254,25 +254,24 @@ pub fn domination_polynomial(g: &Graph) -> Result<IntPoly, crate::Error> {
     }
     let mut terms = [0_i128; MAX_DOMINATION_VERTICES + 1];
     domination_terms(g, g.vertex_set(), 0, 1, &mut terms)?;
-    let mut coefficients = [0_i128; MAX_DOMINATION_VERTICES + 1];
+    let mut out = IntPoly::zero();
     for (m, term) in terms.into_iter().enumerate().take(g.order() + 1) {
         let mut choose = 1_i128;
-        for (k, coefficient) in coefficients.iter_mut().enumerate().take(m + 1) {
+        for k in 0..=m {
             let value = term
                 .checked_mul(choose)
                 .ok_or_else(crate::error::overflow)?;
-            *coefficient = coefficient
-                .checked_add(value)
-                .ok_or_else(crate::error::overflow)?;
+            out.set(
+                k,
+                out.coefficient(k)
+                    .checked_add(value)
+                    .ok_or_else(crate::error::overflow)?,
+            );
             choose = choose
                 .checked_mul(i128::try_from(m - k).unwrap_or(0))
                 .ok_or_else(crate::error::overflow)?
                 / i128::try_from(k + 1).unwrap_or(1);
         }
-    }
-    let mut out = IntPoly::zero();
-    for (k, coefficient) in coefficients.into_iter().enumerate().take(g.order() + 1) {
-        out.set(k, coefficient);
     }
     Ok(out)
 }

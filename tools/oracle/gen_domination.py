@@ -8,7 +8,7 @@ import platform
 
 
 def exact(n: int, edges: tuple) -> tuple:
-    """Route O: inclusion-exclusion, with a separate independent-set recursion."""
+    """Route O: inclusion-exclusion and independent-set recursion."""
     closed = [1 << v for v in range(n)]
     for u, v in edges:
         closed[u] |= 1 << v
@@ -78,7 +78,8 @@ def main() -> None:
             versions.append(f"{name} {importlib.metadata.version(name)}")
         except importlib.metadata.PackageNotFoundError:
             versions.append(f"{name} not installed (not used)")
-    lines = [f"# gen_domination.py version 1.0; Python {platform.python_version()}; " + "; ".join(versions),
+    lines = [(f"# gen_domination.py version 1.0; Python {platform.python_version()}; "
+              + "; ".join(versions)),
              (f"# date {args.date}; precision exact Python integers; rule exact equality; "
               "o: inclusion-exclusion/independent recursion; x: route S subset census"),
              "# columns function case graph ints error o x"]
