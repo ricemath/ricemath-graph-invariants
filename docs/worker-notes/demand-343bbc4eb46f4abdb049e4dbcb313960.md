@@ -17,3 +17,4 @@ Reused one checked-result test helper for graph constructors and integer parsing
 Final compact implementation preserves all requested cases and replay reports; completing race tests, lint, and full gate on these files.
 Final focused race tests passed (1216 fixture graph rows, replay 0.13s); golangci-lint reports 0 issues; source/test files total 400 lines. Scope includes only the three Go files plus the explicitly required worker notes.
 Full gate passed Rust, no_std, C, WebAssembly, and 85 Python tests, then stopped on staticcheck cache permissions; rerun with XDG_CACHE_HOME under /tmp, without code changes.
+- 2026-12-02T17:57:42Z launcher: no commit for 60 s; 765 s elapsed. Files changed so far: docs/worker-notes/demand-343bbc4eb46f4abdb049e4dbcb313960.md, go/float.go, go/graph.go, go/graph_test.go.
