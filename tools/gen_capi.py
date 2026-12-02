@@ -174,6 +174,12 @@ class Reader:
             if match.start() not in self.seen:
                 self.position = match.start()
                 self.fail("unreadable ABI item")
+        for match in re.finditer(r"(?ms)^constants! \{(.*?)^\}", self.source):
+            entries = re.compile(r'\s*RM_\w+ = \d+; "[^"]*";')
+            rest = entries.sub("", match[1])
+            if rest.strip():
+                self.position = match.start(1) + len(match[1]) - len(rest)
+                self.fail("unreadable constant")
 
     def doc(self, position: int) -> str:
         """Read the first doc sentence immediately preceding an item."""
