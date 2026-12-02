@@ -316,7 +316,11 @@ pub fn eccentricity(g: &Graph, v: usize) -> Result<usize, Error> {
     if v >= g.order() {
         return Err(invalid("v", "must be less than the graph order"));
     }
-    let maximum = distances(g, v).into_iter().take(g.order()).max().unwrap_or(0);
+    let maximum = distances(g, v)
+        .into_iter()
+        .take(g.order())
+        .max()
+        .unwrap_or(0);
     if maximum == usize::MAX {
         Err(no_value("the graph is not connected"))
     } else {
@@ -326,7 +330,9 @@ pub fn eccentricity(g: &Graph, v: usize) -> Result<usize, Error> {
 
 /// Select the extremal eccentricity bitset; reject empty or disconnected graphs.
 fn extremal_vertices(g: &Graph, minimum: bool) -> Result<u32, Error> {
-    if g.order() == 0 { return Err(no_value("the graph has no vertices")); }
+    if g.order() == 0 {
+        return Err(no_value("the graph has no vertices"));
+    }
     let mut best = if minimum { usize::MAX } else { 0 };
     let mut vertices = 0;
     for v in 0..g.order() {
@@ -335,7 +341,9 @@ fn extremal_vertices(g: &Graph, minimum: bool) -> Result<u32, Error> {
             best = e;
             vertices = 0;
         }
-        if e == best { vertices |= bit(v); }
+        if e == best {
+            vertices |= bit(v);
+        }
     }
     Ok(vertices)
 }
@@ -352,7 +360,9 @@ fn extremal_vertices(g: &Graph, minimum: bool) -> Result<u32, Error> {
 /// ```
 /// # See also
 /// [`periphery`] selects the opposite extremum.
-pub fn center(g: &Graph) -> Result<u32, Error> { extremal_vertices(g, true) }
+pub fn center(g: &Graph) -> Result<u32, Error> {
+    extremal_vertices(g, true)
+}
 
 /// Bitset of the vertices whose eccentricity is the diameter.
 /// # Usage
@@ -366,7 +376,9 @@ pub fn center(g: &Graph) -> Result<u32, Error> { extremal_vertices(g, true) }
 /// ```
 /// # See also
 /// [`center`] selects the minimum eccentricity.
-pub fn periphery(g: &Graph) -> Result<u32, Error> { extremal_vertices(g, false) }
+pub fn periphery(g: &Graph) -> Result<u32, Error> {
+    extremal_vertices(g, false)
+}
 
 /// Whether every component admits two vertex colors with no monochromatic edge.
 /// # Usage
@@ -390,7 +402,9 @@ pub fn is_bipartite(g: &Graph) -> bool {
             while frontier != 0 {
                 let v = lowest(frontier);
                 frontier &= frontier - 1;
-                if g.neighbors(v) & layer != 0 { return false; }
+                if g.neighbors(v) & layer != 0 {
+                    return false;
+                }
                 next |= g.neighbors(v);
             }
             frontier = next & remaining;
@@ -419,29 +433,45 @@ pub fn odd_girth(g: &Graph) -> Result<usize, Error> {
         let ds = distances(g, s);
         for [u, v] in g.edges() {
             if let (Some(&a), Some(&b)) = (ds.get(u), ds.get(v)) {
-                if a != usize::MAX && a == b { best = best.min(2 * a + 1); }
+                if a != usize::MAX && a == b {
+                    best = best.min(2 * a + 1);
+                }
             }
         }
     }
-    if best == usize::MAX { Err(no_value("the graph has no odd cycle")) } else { Ok(best) }
+    if best == usize::MAX {
+        Err(no_value("the graph has no odd cycle"))
+    } else {
+        Ok(best)
+    }
 }
 
 /// Checked unordered pair sums, weighted by distance and optionally degrees.
 fn weighted_distances(g: &Graph, kind: u8) -> Result<u64, Error> {
-    if g.order() == 0 { return Err(no_value("the graph has no vertices")); }
+    if g.order() == 0 {
+        return Err(no_value("the graph has no vertices"));
+    }
     let mut total = 0_u64;
     for u in 0..g.order() {
         for (v, d) in distances(g, u).into_iter().enumerate().take(g.order()) {
-            if d == usize::MAX { return Err(no_value("the graph is not connected")); }
-            if v <= u { continue; }
+            if d == usize::MAX {
+                return Err(no_value("the graph is not connected"));
+            }
+            if v <= u {
+                continue;
+            }
             let d = u64::try_from(d).map_err(|_| overflow())?;
             let a = u64::try_from(g.degree(u)).map_err(|_| overflow())?;
             let b = u64::try_from(g.degree(v)).map_err(|_| overflow())?;
             let value = match kind {
-                0 => d.checked_mul(d).and_then(|x| x.checked_add(d)).map(|x| x / 2),
+                0 => d
+                    .checked_mul(d)
+                    .and_then(|x| x.checked_add(d))
+                    .map(|x| x / 2),
                 1 => a.checked_add(b).and_then(|x| x.checked_mul(d)),
                 _ => a.checked_mul(b).and_then(|x| x.checked_mul(d)),
-            }.ok_or_else(overflow)?;
+            }
+            .ok_or_else(overflow)?;
             total = total.checked_add(value).ok_or_else(overflow)?;
         }
     }
@@ -460,7 +490,9 @@ fn weighted_distances(g: &Graph, kind: u8) -> Result<u64, Error> {
 /// ```
 /// # See also
 /// [`wiener_index`] gives a related distance sum.
-pub fn hyper_wiener_index(g: &Graph) -> Result<u64, Error> { weighted_distances(g, 0) }
+pub fn hyper_wiener_index(g: &Graph) -> Result<u64, Error> {
+    weighted_distances(g, 0)
+}
 
 /// Sum of (deg(u) + deg(v)) d over unordered vertex pairs.
 /// # Usage
@@ -474,7 +506,9 @@ pub fn hyper_wiener_index(g: &Graph) -> Result<u64, Error> { weighted_distances(
 /// ```
 /// # See also
 /// [`gutman_index`] gives a related distance sum.
-pub fn degree_distance(g: &Graph) -> Result<u64, Error> { weighted_distances(g, 1) }
+pub fn degree_distance(g: &Graph) -> Result<u64, Error> {
+    weighted_distances(g, 1)
+}
 
 /// Sum of deg(u) deg(v) d over unordered vertex pairs.
 /// # Usage
@@ -488,4 +522,6 @@ pub fn degree_distance(g: &Graph) -> Result<u64, Error> { weighted_distances(g, 
 /// ```
 /// # See also
 /// [`degree_distance`] gives a related distance sum.
-pub fn gutman_index(g: &Graph) -> Result<u64, Error> { weighted_distances(g, 2) }
+pub fn gutman_index(g: &Graph) -> Result<u64, Error> {
+    weighted_distances(g, 2)
+}
