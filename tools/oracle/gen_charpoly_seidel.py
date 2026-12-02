@@ -1,0 +1,83 @@
+"""Generate independent Seidel polynomial and exact walk reference rows."""
+import argparse
+import ast
+import importlib.metadata
+import itertools
+import pathlib
+import platform
+from collections.abc import Iterator
+from fractions import Fraction
+from types import FunctionType, ModuleType
+
+import numpy as np
+
+
+def load(name: str, names: tuple[str, ...]) -> ModuleType:
+    """Load needed definitions by path without importing unused optional libraries."""
+    path = pathlib.Path(__file__).with_name(name + ".py")
+    tree = ast.parse(path.read_text(encoding="utf-8"))
+    tree.body = [node for node in tree.body
+                 if isinstance(node, ast.FunctionDef) and node.name in names]
+    module = ModuleType(name)
+    module.__dict__.update(Fraction=Fraction, itertools=itertools, np=np, Iterator=Iterator)
+    FunctionType(compile(tree, str(path), "exec"), module.__dict__)()
+    return module
+F = load("formulas", ("adj_matrix", "det_fraction", "interpolate"))
+M = load("gen_charpoly_more", ("cases", "leverrier"))
+def walks(a: list[list[int]], k: int, *, closed: bool) -> tuple[int, bool]:
+    """Route O: integer vector iteration, tracking each u128 intermediate and total."""
+    n, total, fits = len(a), 0, True
+    for source in range(n) if closed else [None]:
+        v = [int(source is None or source == i) for i in range(n)]
+        for _ in range(k):
+            v = [sum(a[i][j] * v[j] for j in range(n)) for i in range(n)]
+            fits &= all(x < 1 << 128 for x in v)
+        total += sum(v) if source is None else v[source]
+        fits &= total < 1 << 128
+    return total, fits
+def main() -> None:
+    """Write only after exact O/S and O/X checks agree."""
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--date", required=True)
+    args = parser.parse_args()
+    installed = {d.metadata["Name"].lower(): d.version for d in importlib.metadata.distributions()}
+    versions = "; ".join(f"{p} {installed.get(p, 'not-installed (not used)')}"
+                         for p in ("mpmath", "numpy", "scipy", "sympy"))
+    lines = [("# gen_charpoly_seidel.py v1; integer/Fraction; O: i128 LeVerrier/u128 vectors; "
+             "S: determinant interpolation; X: numpy.poly(eigvalsh) n<=12/object matrix_power"),
+             f"# date {args.date}; Python {platform.python_version()}; {versions}",
+             "# function\tcase\tgraph\tints\terror\to\tx"]
+    def row(fn: str, k: str | int, value: str | int, external: str | int,
+            *, fits: bool) -> None:
+        error = "InvalidInput:k" if isinstance(k, int) and k > 128 else "-" if fits else "NoValue"
+        lines.append("\t".join(map(str, (fn, name, graph, k, error,
+                                      value if error == "-" else "-",
+                                      external if error == "-" else "-"))))
+    for index, (name, n, edges) in enumerate(M.cases()):
+        graph = f"{n}:" + ",".join(f"{u}-{v}" for u, v in edges)
+        adjacency = F.adj_matrix((n, edges))
+        a = [[0 if i == j else 1 - 2 * adjacency[i][j] for j in range(n)] for i in range(n)]
+        oracle, fits = M.leverrier(a)
+        samples = [(x, F.det_fraction([[(x if i == j else 0) - a[i][j]
+                    for j in range(n)] for i in range(n)])) for x in range(n + 1)]
+        assert oracle == F.interpolate(samples), f"O/S mismatch: {name}"
+        external = "-"
+        if fits and n <= 12:
+            eigen = np.linalg.eigvalsh(np.array(a, dtype=float).reshape(n, n))
+            values = [round(v) for v in np.atleast_1d(np.poly(eigen))[::-1]]
+            assert oracle == values, f"O/X mismatch: {name}"
+            external = ",".join(map(str, values))
+        row("seidel_characteristic_polynomial", "-",
+            ",".join(map(str, oracle)), external, fits=fits)
+        lengths = [25, 26, 129] if name == "K32" else [0, 1, 2, 3, 7] if index < 8 else []
+        for k in lengths:
+            power = np.linalg.matrix_power(np.array(adjacency, dtype=object).reshape(n, n), k)
+            for closed in (False, True):
+                value, fits = walks(adjacency, k, closed=closed)
+                external = int(np.trace(power) if closed else np.sum(power))
+                assert value == external, f"walk O/X mismatch: {name} {k}"
+                row("closed_walk_count" if closed else "walk_count", k, value, external, fits=fits)
+    target = pathlib.Path(__file__).resolve().parents[2] / "tests/data/charpoly_seidel.tsv"
+    target.write_text("\n".join(lines) + "\n", encoding="utf-8")
+if __name__ == "__main__":
+    main()
