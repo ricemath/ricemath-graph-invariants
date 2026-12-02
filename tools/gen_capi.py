@@ -109,7 +109,10 @@ class Reader:
                 (shape == "spectrum" and len(parts) != 3) or
                 (shape == "exact" and len(parts) != 6)):
             self.fail(f"unreadable {shape} export")
-        signatures = templates[shape]
+        signatures = templates.get(shape, [])
+        expected = 2 if shape == "exact" else 1
+        if len(signatures) != expected:
+            self.fail(f"unreadable {shape} macro signature")
         name, args, result = signatures[0]
         if shape == "builder":
             name = parts[0]
