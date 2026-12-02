@@ -49,10 +49,9 @@ def main() -> None:
     installed = {d.metadata["Name"].lower(): d.version for d in importlib.metadata.distributions()}
     versions = "; ".join(f"{p} {installed.get(p, 'not-installed (not used)')}"
                          for p in ("mpmath", "numpy", "scipy", "sympy"))
-    lines = ["# gen_charpoly_seidel.py version 1; exact equality; integer/Fraction precision",
+    lines = [("# gen_charpoly_seidel.py v1; integer/Fraction; O: i128 LeVerrier/u128 vectors; "
+             "S: determinant interpolation; X: numpy.poly(eigvalsh) n<=12/object matrix_power"),
              f"# date {args.date}; Python {platform.python_version()}; {versions}",
-             "# O: i128 LeVerrier; u128 vectors; S: Fraction determinant interpolation",
-             "# X: rounded numpy.poly(eigvalsh) n <= 12; object-integer matrix_power for walks",
              "# function\tcase\tgraph\tints\terror\to\tx"]
     def row(fn: str, k: str | int, value: str | int, external: str | int,
             *, fits: bool) -> None:
@@ -76,9 +75,7 @@ def main() -> None:
             external = ",".join(map(str, values))
         row("seidel_characteristic_polynomial", "-",
             ",".join(map(str, oracle)), external, fits=fits)
-        lengths = [0, 1, 2, 3, 7] if index < 8 else []
-        if name == "K32":
-            lengths += [25, 26, 129]
+        lengths = [25, 26, 129] if name == "K32" else [0, 1, 2, 3, 7] if index < 8 else []
         for k in lengths:
             power = np.linalg.matrix_power(np.array(adjacency, dtype=object).reshape(n, n), k)
             for closed in (False, True):
