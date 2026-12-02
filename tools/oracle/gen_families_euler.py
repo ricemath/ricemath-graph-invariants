@@ -56,7 +56,8 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
     args = parser.parse_args()
-    oracle = argparse.Namespace(**runpy.run_path(str(pathlib.Path(__file__).with_name("formulas.py"))))
+    oracle_path = pathlib.Path(__file__).with_name("formulas.py")
+    oracle = argparse.Namespace(**runpy.run_path(str(oracle_path)))
     all_graphs = [oracle.unlabeled_o(n) for n in range(17)]
     connected, logarithm = [1], [0]
     for n in range(1, 17):
