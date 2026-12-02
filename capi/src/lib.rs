@@ -352,4 +352,136 @@ mod tests {
         assert_eq!((size_of::<RmGraphinvI128>(), offset_of!(RmGraphinvI128, hi)), (16, 8)); assert_eq!((size_of::<RmGraphinvU128>(), offset_of!(RmGraphinvU128, hi)), (16, 8));
         assert_eq!((size_of::<RmGraphinvPoly>(), offset_of!(RmGraphinvPoly, coefficients)), (536, 8)); assert_eq!((size_of::<RmGraphinvTutte>(), offset_of!(RmGraphinvTutte, y_degree), offset_of!(RmGraphinvTutte, coefficients)), (5008, 4, 8));
     } }
+    fn dirty_detail() -> RmGraphinvErrorDetail {
+        RmGraphinvErrorDetail { code: -1, set: u32::MAX, expected: 1, found: 2, index: 3,
+            expected_value: 4.0, found_value: 5.0, field: [1; 32], reason: [1; 128] }
+    }
+    fn check_detail(d: &RmGraphinvErrorDetail, code: i32, field: &str, reason: &str) {
+        assert_eq!((d.code, d.set, d.expected, d.found, d.index), (code, 0, 0, 0, 0));
+        assert_eq!((d.expected_value.to_bits(), d.found_value.to_bits()), (0, 0));
+        for (text, buffer) in [(field, d.field.as_slice()), (reason, d.reason.as_slice())] {
+            let mut bytes = text.bytes().chain(core::iter::repeat(0));
+            assert!(buffer.iter().all(|b| *b == c_char::from_ne_bytes([bytes.next().unwrap_or(0)])));
+        }
+    }
+    test_case! { detail_layout {
+        assert_eq!(size_of::<RmGraphinvErrorDetail>(), 208);
+        assert_eq!([offset_of!(RmGraphinvErrorDetail, code), offset_of!(RmGraphinvErrorDetail, set),
+            offset_of!(RmGraphinvErrorDetail, expected), offset_of!(RmGraphinvErrorDetail, found),
+            offset_of!(RmGraphinvErrorDetail, index), offset_of!(RmGraphinvErrorDetail, expected_value),
+            offset_of!(RmGraphinvErrorDetail, found_value), offset_of!(RmGraphinvErrorDetail, field),
+            offset_of!(RmGraphinvErrorDetail, reason)], [0, 4, 8, 16, 24, 32, 40, 48, 80]);
+        assert_eq!([RM_GRAPHINV_DETAIL_EXPECTED, RM_GRAPHINV_DETAIL_FOUND, RM_GRAPHINV_DETAIL_INDEX,
+            RM_GRAPHINV_DETAIL_EXPECTED_VALUE, RM_GRAPHINV_DETAIL_FOUND_VALUE], [1, 2, 4, 8, 16]);
+    } }
+    test_case! { core_fault_details_and_text {
+        let e = Error::NoValue { reason: "the Jacobi method did not converge" };
+        check_detail(&fault_of(&e, &[]).detail(), 2, "", "the Jacobi method did not converge");
+        let e = Error::InvalidInput { name: "edges", reason: "an edge is repeated" };
+        check_detail(&fault_of(&e, &["n", "edges", "edge_count", "out"]).detail(), 513, "edges", "an edge is repeated");
+        check_detail(&fault_of(&e, &["g"]).detail(), 1, "edges", "an edge is repeated");
+        for (text, clipped) in [("1234567890123456789012345678901", "1234567890123456789012345678901"),
+            ("12345678901234567890123456789012", "1234567890123456789012345678901"),
+            ("1234567890123456789012345678901234567890", "1234567890123456789012345678901"),
+            ("123456789012345678901234567890é", "123456789012345678901234567890")] {
+            let d = Fault { code: 1, field: text, reason: text }.detail();
+            check_detail(&d, 1, clipped, text);
+            let bytes = d.field.map(|b| b.to_ne_bytes()[0]);
+            assert!(core::str::from_utf8(&bytes).is_ok());
+        }
+        let long = "x".repeat(126) + "é";
+        let mut buffer = [0; 128]; copy_text(&mut buffer, &long);
+        assert!(buffer.iter().take(126).all(|b| *b == c_char::from_ne_bytes([b'x'])));
+        assert!(buffer.iter().skip(126).all(|b| *b == 0));
+    } }
+    macro_rules! detail_spectrum_test {
+        ($test:ident, $ty:ty, $adj:ident, $lap:ident) => {
+            test_case! { $test {
+                for with_detail in [true, false] {
+                    for case in 0..3 {
+                        let mut d = dirty_detail(); let mut out = [17.0 as $ty; 32]; let mut count = 99;
+                        let mut g = graph_of(&Graph::petersen());
+                        if case == 1 { g.n = 33; }
+                        let detail = if with_detail { &raw mut d } else { ptr::null_mut() };
+                        // SAFETY: pointers address separate live values or are null for the tested argument.
+                        let code = unsafe { if case == 2 {
+                            $lap(&raw const g, out.as_mut_ptr(), 32, ptr::null_mut(), detail)
+                        } else { $adj(&raw const g, out.as_mut_ptr(), if case == 0 { 3 } else { 32 }, &raw mut count, detail) } };
+                        let (expected, field, reason) = match case {
+                            0 => (513, "out", "must hold at least one value per vertex"),
+                            1 => (257, "g", "n must be at most 32"),
+                            _ => (1027, "count", "the pointer is null"),
+                        };
+                        assert_eq!((code, count), (expected, 99));
+                        assert_eq!(out.map(<$ty>::to_bits), [<$ty>::from(17_u8).to_bits(); 32]);
+                        if with_detail {
+                            check_detail(&d, expected, field, reason);
+                            // SAFETY: separate live buffers have sufficient capacity.
+                            assert_eq!(unsafe { $adj(&raw const graph_of(&Graph::petersen()), out.as_mut_ptr(), 32, &raw mut count, &raw mut d) }, 0);
+                            check_detail(&d, 0, "", "");
+                        } else { assert_eq!(d, dirty_detail()); }
+                    }
+                }
+            } }
+        };
+    }
+    detail_spectrum_test!(detail_spectrum64, f64, rm_graphinv_adjacency_spectrum, rm_graphinv_laplacian_spectrum);
+    detail_spectrum_test!(detail_spectrum32, f32, rm_graphinv_adjacency_spectrum_f32, rm_graphinv_laplacian_spectrum_f32);
+    test_case! { detail_constructors {
+        for with_detail in [true, false] {
+            for case in 0..4 {
+                let mut d = dirty_detail(); let before = graph_of(&Graph::petersen()); let mut out = before;
+                let detail = if with_detail { &raw mut d } else { ptr::null_mut() };
+                // SAFETY: pointers address separate live values; oversized edge count is rejected before reading.
+                let code = unsafe { match case {
+                    0 => rm_graphinv_graph_cycle(2, &raw mut out, detail),
+                    1 => rm_graphinv_graph_from_edges(3, [0, 1, 1, 0].as_ptr(), 2, &raw mut out, detail),
+                    2 => rm_graphinv_graph_from_edges(3, [0, 1].as_ptr(), 497, &raw mut out, detail),
+                    _ => rm_graphinv_graph_from_edges(3, ptr::null(), 0, &raw mut out, detail),
+                } };
+                let (expected, field, reason) = match case {
+                    0 => (257, "n", "a cycle needs at least 3 vertices"),
+                    1 => (513, "edges", "an edge is repeated"),
+                    2 => (513, "edges", "at most 496 pairs"),
+                    _ => (515, "edges", "the pointer is null"),
+                };
+                assert_eq!((code, out), (expected, before));
+                if with_detail {
+                    check_detail(&d, expected, field, reason);
+                    // SAFETY: output and detail are separate live values.
+                    assert_eq!(unsafe { rm_graphinv_graph_cycle(3, &raw mut out, &raw mut d) }, 0);
+                    check_detail(&d, 0, "", "");
+                } else { assert_eq!(d, dirty_detail()); }
+            }
+        }
+    } }
+    #[cfg(feature = "std")]
+    test_case! { detail_panic_and_threads {
+        let mut d = dirty_detail();
+        let result = boundary::<()>(&[], || panic!("test panic"), |()| {});
+        assert_eq!(finish(result, &raw mut d), 4);
+        check_detail(&d, 4, "", "the library had an internal error");
+        std::thread::scope(|scope| {
+            let handles = core::array::from_fn::<_, 4, _>(|case| scope.spawn(move || {
+                let mut d = dirty_detail(); let mut out = graph_of(&Graph::petersen());
+                let mut values = [17.0; 32]; let mut count = 99;
+                // SAFETY: each thread owns separate live buffers and detail.
+                let code = unsafe { match case {
+                    0 => rm_graphinv_graph_cycle(2, &raw mut out, &raw mut d),
+                    1 => rm_graphinv_graph_hypercube(6, &raw mut out, &raw mut d),
+                    2 => rm_graphinv_graph_grid(5, 7, &raw mut out, &raw mut d),
+                    _ => rm_graphinv_adjacency_spectrum(&raw const out, values.as_mut_ptr(), 3, &raw mut count, &raw mut d),
+                } };
+                let (expected, field, reason) = match case {
+                    0 => (257, "n", "a cycle needs at least 3 vertices"),
+                    1 => (257, "d", "2^d must be at most MAX_VERTICES"),
+                    2 => (257, "r", "r * c must be at most MAX_VERTICES"),
+                    _ => (513, "out", "must hold at least one value per vertex"),
+                };
+                assert_eq!(code, expected); check_detail(&d, code, field, reason);
+            }));
+            for handle in handles { handle.join().unwrap(); }
+        });
+    } }
+
 }
