@@ -7,7 +7,7 @@
 | Part | Content | Status |
 |---|---|---|
 | 1 | Crate wasm/: call exports for the graph constructors and all 27 functions | done |
-| 2 | JavaScript wrapper wasm/js/ with types | planned |
+| 2 | JavaScript wrapper wasm/js/ with types | done |
 | 3 | Gate step: build, types check, fixture replay under Node with equal words | planned |
 | 4 | Document, Node example, README | planned |
 
@@ -52,3 +52,83 @@ C codes and details pass through unchanged: status is kind + 256 * (position + 1
 | 16 | `laplacian_characteristic_polynomial` | 35 | `labeled_tree_count` |
 | 17 | `chromatic_polynomial` | 36 | `unlabeled_graph_count` |
 | 18 | `matching_polynomial` | 37 | `unlabeled_tree_count` |
+
+## JavaScript wrapper
+
+`wasm/js/graph-invariants.js` is an ES module for Node 22 and browsers. Its exports
+are `KIND`, `GraphError`, and `load`. No package install or network access is needed.
+`await load(source)` accepts an ArrayBuffer, typed array, or WebAssembly.Module,
+instantiates with no imports, and returns the 33-member API below. The caller supplies
+the module bytes; the private package contains no `.wasm` file.
+
+Graphs are frozen objects `{ n, adjacency }`, where `adjacency` is a Uint32Array
+of 32 bitsets. The typed array remains mutable; subsequent calls validate graph data
+in the module. Results are copies and remain valid after later calls or memory growth.
+Exact u64, u128 and i128 values are always JavaScript `bigint`, including polynomial
+coefficients (constant term first). Tutte coefficients use `coefficients[i][j]` for
+x^i y^j. The `f32` object has the same four spectrum members: it calls the C `_f32`
+functions and returns Float64Array values that exactly represent the computed f32 values.
+
+| Member | Arguments | Result type |
+|---|---|---|
+| `version` | property | string |
+| `exports` | property | raw WebAssembly exports, including memory |
+| `functionNames` | property | frozen array of 38 module names |
+| `call` | name, u32 words, single = false | BigUint64Array copy of raw result words |
+| `graphs` | property | the 11 constructors below |
+| `f32` | property | the four spectrum members below |
+| `graphs.empty` | n (dimension for hypercube) | Graph |
+| `graphs.path` | n (dimension for hypercube) | Graph |
+| `graphs.cycle` | n (dimension for hypercube) | Graph |
+| `graphs.complete` | n (dimension for hypercube) | Graph |
+| `graphs.star` | n (dimension for hypercube) | Graph |
+| `graphs.wheel` | n (dimension for hypercube) | Graph |
+| `graphs.hypercube` | n (dimension for hypercube) | Graph |
+| `graphs.completeBipartite` | a, b (rows, columns for grid) | Graph |
+| `graphs.grid` | a, b (rows, columns for grid) | Graph |
+| `graphs.petersen` | none | Graph |
+| `graphs.fromEdges` | n, edges: [u, v][] | Graph |
+| `adjacencySpectrum` | g | Float64Array |
+| `laplacianSpectrum` | g | Float64Array |
+| `signlessLaplacianSpectrum` | g | Float64Array |
+| `normalizedLaplacianSpectrum` | g | Float64Array |
+| `characteristicPolynomial` | g | bigint[] |
+| `laplacianCharacteristicPolynomial` | g | bigint[] |
+| `chromaticPolynomial` | g | bigint[] |
+| `matchingPolynomial` | g | bigint[] |
+| `independencePolynomial` | g | bigint[] |
+| `cliquePolynomial` | g | bigint[] |
+| `tuttePolynomial` | g | Tutte |
+| `chromaticNumber` | g | number |
+| `independenceNumber` | g | number |
+| `cliqueNumber` | g | number |
+| `componentCount` | g | number |
+| `diameter` | g | number |
+| `radius` | g | number |
+| `girth` | g | number |
+| `triangleCount` | g | bigint |
+| `wienerIndex` | g | bigint |
+| `perfectMatchingCount` | g | bigint |
+| `spanningTreeCount` | g | bigint |
+| `labeledGraphCount` | n (dimension for hypercube) | bigint |
+| `connectedLabeledGraphCount` | n (dimension for hypercube) | bigint |
+| `labeledTreeCount` | n (dimension for hypercube) | bigint |
+| `unlabeledGraphCount` | n (dimension for hypercube) | bigint |
+| `unlabeledTreeCount` | n (dimension for hypercube) | bigint |
+
+`call` resolves module function names from `functionNames`; it contains no numeric
+function table. Spectrum calls pass an output capacity of 32. `GraphError` exposes
+`code`, `kind`, `kindName`, `position`, `field`, and `reason`. The kind name comes
+from the module; field and reason stop at their first zero byte. Position is the
+zero-based C argument position, or -1 when absent. Its message includes the kind,
+full code, and any detail texts. Unknown names and non-u32 words throw code 100
+(`KIND.BAD_CALL`) before invoking a numbered call.
+
+```js
+import { load } from './wasm/js/graph-invariants.js';
+// bytes is an ArrayBuffer or typed array supplied by the application.
+const m = await load(bytes);
+const g = m.graphs.petersen();
+console.log(m.spanningTreeCount(g)); // 2000n
+console.log(m.adjacencySpectrum(g)); // Float64Array
+```
