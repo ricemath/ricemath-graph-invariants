@@ -360,6 +360,61 @@ spectrum! { "Writes the adjacency spectrum.", rm_graphinv_adjacency_spectrum, rm
 spectrum! { "Writes the Laplacian spectrum.", rm_graphinv_laplacian_spectrum, rm_graphinv_laplacian_spectrum_f32, ricemath_graph_invariants::spectrum::laplacian_spectrum }
 spectrum! { "Writes the signless Laplacian spectrum.", rm_graphinv_signless_laplacian_spectrum, rm_graphinv_signless_laplacian_spectrum_f32, ricemath_graph_invariants::spectrum::signless_laplacian_spectrum }
 spectrum! { "Writes the normalized Laplacian spectrum.", rm_graphinv_normalized_laplacian_spectrum, rm_graphinv_normalized_laplacian_spectrum_f32, ricemath_graph_invariants::spectrum::normalized_laplacian_spectrum }
+macro_rules! exact {
+    ($doc:literal, $name:ident, $arg:ident: *const RmGraphinvGraph, $ty:ty, $conv:expr, $wrap:path, $call:path) => {
+        #[doc = $doc] #[doc = "# Safety\n g must be readable for one graph. out must be aligned and writable for one output value. Both must be nonnull and not overlap. detail is null, or aligned and valid for a write of one struct, and it does not overlap another argument. The library does not check overlap. A thread or task uses its own struct for each call in progress."]
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $name($arg: *const RmGraphinvGraph, out: *mut $ty, detail: *mut RmGraphinvErrorDetail) -> i32 {
+            if $arg.is_null() { return finish(Err(null_fault(259, "g")), detail); }
+            if out.is_null() { return finish(Err(null_fault(515, "out")), detail); }
+            let result = boundary(&["g", "out"], || {
+                // SAFETY: caller supplies a readable graph, checked nonnull.
+                let input = unsafe { $arg.read() };
+                $wrap($call(&build(&input)?))
+            }, |v| {
+                // SAFETY: caller supplies a writable output, checked nonnull.
+                unsafe { out.write($conv(v)); }
+            });
+            finish(result, detail)
+        }
+    };
+    ($doc:literal, $name:ident, $arg:ident: usize, $ty:ty, $conv:expr, $wrap:path, $call:path) => {
+        #[doc = $doc] #[doc = "# Safety\n out must be aligned, writable for one output value and nonnull. detail is null, or aligned and valid for a write of one struct, and it does not overlap another argument. The library does not check overlap. A thread or task uses its own struct for each call in progress."]
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $name($arg: usize, out: *mut $ty, detail: *mut RmGraphinvErrorDetail) -> i32 {
+            if out.is_null() { return finish(Err(null_fault(515, "out")), detail); }
+            let result = boundary(&["n", "out"], || $wrap($call($arg)), |v| {
+                // SAFETY: caller supplies a writable output, checked nonnull.
+                unsafe { out.write($conv(v)); }
+            });
+            finish(result, detail)
+        }
+    };
+}
+use ricemath_graph_invariants as core_fns;
+exact! { "Characteristic polynomial of the adjacency matrix.", rm_graphinv_characteristic_polynomial, g: *const RmGraphinvGraph, RmGraphinvPoly, |v| poly_of(&v), core::convert::identity, core_fns::charpoly::characteristic_polynomial }
+exact! { "Characteristic polynomial of the Laplacian matrix.", rm_graphinv_laplacian_characteristic_polynomial, g: *const RmGraphinvGraph, RmGraphinvPoly, |v| poly_of(&v), core::convert::identity, core_fns::charpoly::laplacian_characteristic_polynomial }
+exact! { "Chromatic polynomial.", rm_graphinv_chromatic_polynomial, g: *const RmGraphinvGraph, RmGraphinvPoly, |v| poly_of(&v), Ok, core_fns::chromatic::chromatic_polynomial }
+exact! { "Matching polynomial.", rm_graphinv_matching_polynomial, g: *const RmGraphinvGraph, RmGraphinvPoly, |v| poly_of(&v), Ok, core_fns::matching::matching_polynomial }
+exact! { "Independence polynomial.", rm_graphinv_independence_polynomial, g: *const RmGraphinvGraph, RmGraphinvPoly, |v| poly_of(&v), Ok, core_fns::independence::independence_polynomial }
+exact! { "Clique polynomial.", rm_graphinv_clique_polynomial, g: *const RmGraphinvGraph, RmGraphinvPoly, |v| poly_of(&v), Ok, core_fns::independence::clique_polynomial }
+exact! { "Tutte polynomial.", rm_graphinv_tutte_polynomial, g: *const RmGraphinvGraph, RmGraphinvTutte, |v| tutte_of(&v), core::convert::identity, core_fns::tutte::tutte_polynomial }
+exact! { "Chromatic number.", rm_graphinv_chromatic_number, g: *const RmGraphinvGraph, usize, core::convert::identity, Ok, core_fns::chromatic::chromatic_number }
+exact! { "Independence number.", rm_graphinv_independence_number, g: *const RmGraphinvGraph, usize, core::convert::identity, Ok, core_fns::independence::independence_number }
+exact! { "Clique number.", rm_graphinv_clique_number, g: *const RmGraphinvGraph, usize, core::convert::identity, Ok, core_fns::independence::clique_number }
+exact! { "Number of connected components.", rm_graphinv_component_count, g: *const RmGraphinvGraph, usize, core::convert::identity, Ok, core_fns::metric::component_count }
+exact! { "Diameter.", rm_graphinv_diameter, g: *const RmGraphinvGraph, usize, core::convert::identity, core::convert::identity, core_fns::metric::diameter }
+exact! { "Radius.", rm_graphinv_radius, g: *const RmGraphinvGraph, usize, core::convert::identity, core::convert::identity, core_fns::metric::radius }
+exact! { "Girth.", rm_graphinv_girth, g: *const RmGraphinvGraph, usize, core::convert::identity, core::convert::identity, core_fns::metric::girth }
+exact! { "Triangle count.", rm_graphinv_triangle_count, g: *const RmGraphinvGraph, u64, core::convert::identity, Ok, core_fns::metric::triangle_count }
+exact! { "Wiener index.", rm_graphinv_wiener_index, g: *const RmGraphinvGraph, u64, core::convert::identity, core::convert::identity, core_fns::metric::wiener_index }
+exact! { "Perfect matching count.", rm_graphinv_perfect_matching_count, g: *const RmGraphinvGraph, RmGraphinvU128, u128_of, Ok, core_fns::matching::perfect_matching_count }
+exact! { "Spanning tree count.", rm_graphinv_spanning_tree_count, g: *const RmGraphinvGraph, RmGraphinvU128, u128_of, core::convert::identity, core_fns::trees::spanning_tree_count }
+exact! { "Number of labeled graphs on n vertices.", rm_graphinv_labeled_graph_count, n: usize, RmGraphinvU128, u128_of, core::convert::identity, core_fns::families::labeled_graph_count }
+exact! { "Number of connected labeled graphs on n vertices.", rm_graphinv_connected_labeled_graph_count, n: usize, RmGraphinvU128, u128_of, core::convert::identity, core_fns::families::connected_labeled_graph_count }
+exact! { "Number of labeled trees on n vertices.", rm_graphinv_labeled_tree_count, n: usize, RmGraphinvU128, u128_of, core::convert::identity, core_fns::families::labeled_tree_count }
+exact! { "Number of unlabeled graphs on n vertices.", rm_graphinv_unlabeled_graph_count, n: usize, RmGraphinvU128, u128_of, core::convert::identity, core_fns::families::unlabeled_graph_count }
+exact! { "Number of unlabeled trees on n vertices.", rm_graphinv_unlabeled_tree_count, n: usize, RmGraphinvU128, u128_of, core::convert::identity, core_fns::families::unlabeled_tree_count }
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -649,5 +704,224 @@ mod tests {
             }));
             for handle in handles { handle.join().unwrap(); }
         });
+    } }
+    type GraphExport<T> =
+        unsafe extern "C" fn(*const RmGraphinvGraph, *mut T, *mut RmGraphinvErrorDetail) -> i32;
+    type Core = fn(usize) -> Result<u128, Error>;
+    type Family =
+        unsafe extern "C" fn(usize, *mut RmGraphinvU128, *mut RmGraphinvErrorDetail) -> i32;
+    fn call<T>(
+        export: GraphExport<T>,
+        g: *const RmGraphinvGraph,
+        out: *mut T,
+        d: *mut RmGraphinvErrorDetail,
+    ) -> i32 {
+        // SAFETY: each caller passes null or pointers to separate live values.
+        unsafe { export(g, out, d) }
+    }
+    fn call_family(
+        export: Family,
+        n: usize,
+        out: *mut RmGraphinvU128,
+        d: *mut RmGraphinvErrorDetail,
+    ) -> i32 {
+        // SAFETY: each caller passes null or pointers to separate live values.
+        unsafe { export(n, out, d) }
+    }
+    fn same<T: Copy + core::fmt::Debug + PartialEq>(
+        export: GraphExport<T>,
+        g: &Graph,
+        marker: T,
+        expected: Result<T, Error>,
+    ) {
+        let input = graph_of(g);
+        let mut out = marker;
+        let code = call(export, &raw const input, &raw mut out, ptr::null_mut());
+        match expected {
+            Ok(v) => assert_eq!((code, out), (0, v)),
+            Err(e) => assert_eq!((code, out), (error_code(&e, &["g", "out"]), marker)),
+        }
+    }
+    fn poly_marker() -> RmGraphinvPoly {
+        RmGraphinvPoly {
+            degree: 99,
+            ..poly_of(&IntPoly::from_coefficients(&[0]).unwrap())
+        }
+    }
+    fn zero_tutte() -> TuttePoly {
+        TuttePoly::from_coefficients(0, 0, &[0]).unwrap()
+    }
+    fn tutte_marker() -> RmGraphinvTutte {
+        RmGraphinvTutte {
+            x_degree: 99,
+            ..tutte_of(&zero_tutte())
+        }
+    }
+    fn polys(g: &Graph) {
+        use ricemath_graph_invariants::{charpoly, chromatic, independence, matching};
+        let m = poly_marker();
+        let p = |r: IntPoly| Ok(poly_of(&r));
+        same(
+            rm_graphinv_characteristic_polynomial,
+            g,
+            m,
+            charpoly::characteristic_polynomial(g).and_then(p),
+        );
+        same(
+            rm_graphinv_laplacian_characteristic_polynomial,
+            g,
+            m,
+            charpoly::laplacian_characteristic_polynomial(g).and_then(p),
+        );
+        same(
+            rm_graphinv_chromatic_polynomial,
+            g,
+            m,
+            p(chromatic::chromatic_polynomial(g)),
+        );
+        same(
+            rm_graphinv_matching_polynomial,
+            g,
+            m,
+            p(matching::matching_polynomial(g)),
+        );
+        same(
+            rm_graphinv_independence_polynomial,
+            g,
+            m,
+            p(independence::independence_polynomial(g)),
+        );
+        same(
+            rm_graphinv_clique_polynomial,
+            g,
+            m,
+            p(independence::clique_polynomial(g)),
+        );
+        same(
+            rm_graphinv_tutte_polynomial,
+            g,
+            tutte_marker(),
+            ricemath_graph_invariants::tutte::tutte_polynomial(g).map(|t| tutte_of(&t)),
+        );
+    }
+    fn integers(g: &Graph) {
+        use ricemath_graph_invariants::{chromatic, independence, matching, metric, trees};
+        let ok = |v: usize| Ok::<usize, Error>(v);
+        same(
+            rm_graphinv_chromatic_number,
+            g,
+            99,
+            ok(chromatic::chromatic_number(g)),
+        );
+        same(
+            rm_graphinv_independence_number,
+            g,
+            99,
+            ok(independence::independence_number(g)),
+        );
+        same(
+            rm_graphinv_clique_number,
+            g,
+            99,
+            ok(independence::clique_number(g)),
+        );
+        same(
+            rm_graphinv_component_count,
+            g,
+            99,
+            ok(metric::component_count(g)),
+        );
+        same(rm_graphinv_diameter, g, 99, metric::diameter(g));
+        same(rm_graphinv_radius, g, 99, metric::radius(g));
+        same(rm_graphinv_girth, g, 99, metric::girth(g));
+        same(
+            rm_graphinv_triangle_count,
+            g,
+            99,
+            Ok(metric::triangle_count(g)),
+        );
+        same(rm_graphinv_wiener_index, g, 99, metric::wiener_index(g));
+        same(
+            rm_graphinv_perfect_matching_count,
+            g,
+            u128_of(99),
+            Ok(u128_of(matching::perfect_matching_count(g))),
+        );
+        same(
+            rm_graphinv_spanning_tree_count,
+            g,
+            u128_of(99),
+            trees::spanning_tree_count(g).map(u128_of),
+        );
+    }
+    test_case! { exact_graph_functions {
+        let graphs = [Graph::path(4).unwrap(), Graph::cycle(5).unwrap(), Graph::complete(4).unwrap(), Graph::petersen(),
+            Graph::complete_bipartite(3, 3).unwrap(), Graph::empty(3).unwrap(), Graph::empty(0).unwrap()];
+        for g in &graphs { polys(g); integers(g); }
+    } }
+    test_case! { exact_family_counts {
+        use ricemath_graph_invariants::families::*;
+        let cases: [(Family, Core, usize); 5] = [
+            (rm_graphinv_labeled_graph_count, labeled_graph_count, 17), (rm_graphinv_connected_labeled_graph_count, connected_labeled_graph_count, 17),
+            (rm_graphinv_labeled_tree_count, labeled_tree_count, 29), (rm_graphinv_unlabeled_graph_count, unlabeled_graph_count, 17),
+            (rm_graphinv_unlabeled_tree_count, unlabeled_tree_count, 85)];
+        for (export, core, limit) in cases {
+            for n in (0..=16).chain([limit - 1, limit]) {
+                let marker = u128_of(7); let mut out = marker;
+                let code = call_family(export, n, &raw mut out, ptr::null_mut());
+                match core(n) { Ok(v) => assert_eq!((code, out), (0, u128_of(v))), Err(_) => assert_eq!((code, out), (257, marker)) }
+            }
+            assert_eq!(call_family(export, 3, ptr::null_mut(), ptr::null_mut()), 515);
+        }
+    } }
+    test_case! { exact_special_cases_and_nulls {
+        let (empty, k8, k32) = (graph_of(&Graph::empty(0).unwrap()), graph_of(&Graph::complete(8).unwrap()), graph_of(&Graph::complete(32).unwrap()));
+        let (k3, c3) = (graph_of(&Graph::complete(3).unwrap()), graph_of(&Graph::cycle(3).unwrap()));
+        let (mut p, mut t, mut k, mut w, mut u) = (poly_marker(), tutte_marker(), 99usize, 99u64, u128_of(99));
+        let n = ptr::null_mut();
+        assert_eq!(call(rm_graphinv_diameter, &raw const empty, &raw mut k, n), 2);
+        assert_eq!(call(rm_graphinv_radius, &raw const empty, &raw mut k, n), 2);
+        assert_eq!(call(rm_graphinv_girth, &raw const empty, &raw mut k, n), 2);
+        assert_eq!(call(rm_graphinv_wiener_index, &raw const empty, &raw mut w, n), 2);
+        assert_eq!(call(rm_graphinv_tutte_polynomial, &raw const k8, &raw mut t, n), 257);
+        assert_eq!(call(rm_graphinv_spanning_tree_count, &raw const k32, &raw mut u, n), 2);
+        assert_eq!(call(rm_graphinv_laplacian_characteristic_polynomial, &raw const k32, &raw mut p, n), 2);
+        assert_eq!((k, w, u, p, t), (99, 99, u128_of(99), poly_marker(), tutte_marker()));
+        assert_eq!(call(rm_graphinv_chromatic_polynomial, &raw const k3, &raw mut p, n), 0);
+        assert_eq!(p.degree, 3); assert_eq!(p.coefficients[..4], [i128_of(0), i128_of(2), i128_of(-3), i128_of(1)]);
+        assert_eq!(p.coefficients[2].hi, -1);
+        assert_eq!(call(rm_graphinv_tutte_polynomial, &raw const c3, &raw mut t, n), 0);
+        for (i, v) in t.coefficients.iter().enumerate() { assert_eq!(*v, u64::from([1, 25, 50].contains(&i))); }
+        assert_eq!(call(rm_graphinv_chromatic_number, ptr::null(), &raw mut k, n), 259);
+        assert_eq!(call(rm_graphinv_chromatic_number, &raw const k3, ptr::null_mut(), n), 515);
+        assert_eq!(call(rm_graphinv_triangle_count, ptr::null(), &raw mut w, n), 259);
+        assert_eq!(call(rm_graphinv_spanning_tree_count, &raw const k3, ptr::null_mut(), n), 515);
+        assert_eq!(call(rm_graphinv_matching_polynomial, ptr::null(), &raw mut p, n), 259);
+        assert_eq!(call(rm_graphinv_tutte_polynomial, &raw const k3, ptr::null_mut(), n), 515);
+    } }
+    test_case! { exact_details {
+        let (empty, k8, k3) = (graph_of(&Graph::empty(0).unwrap()), graph_of(&Graph::complete(8).unwrap()), graph_of(&Graph::complete(3).unwrap()));
+        for with_detail in [true, false] {
+            let mut d = dirty_detail(); let detail = if with_detail { &raw mut d } else { ptr::null_mut() };
+            let (mut u, mut t, mut k) = (u128_of(5), tutte_marker(), 5usize);
+            let codes = [call_family(rm_graphinv_labeled_graph_count, 17, &raw mut u, detail),
+                call(rm_graphinv_tutte_polynomial, &raw const k8, &raw mut t, detail),
+                call(rm_graphinv_diameter, &raw const empty, &raw mut k, detail),
+                call(rm_graphinv_chromatic_number, &raw const k3, ptr::null_mut(), detail)];
+            assert_eq!(codes, [257, 257, 2, 515]); assert_eq!((u, t, k), (u128_of(5), tutte_marker(), 5));
+            if !with_detail { assert_eq!(d, dirty_detail()); }
+        }
+        let expected = [(257, "n", "n is above the largest value of this function"), (257, "g", "must have at most MAX_TUTTE_EDGES edges"),
+            (2, "", "the graph has no vertices"), (515, "out", "the pointer is null")];
+        let (mut u, mut t, mut k) = (u128_of(5), tutte_marker(), 5usize); let mut d = dirty_detail();
+        for (case, (code, field, reason)) in expected.into_iter().enumerate() {
+            let actual = match case {
+                0 => call_family(rm_graphinv_labeled_graph_count, 17, &raw mut u, &raw mut d),
+                1 => call(rm_graphinv_tutte_polynomial, &raw const k8, &raw mut t, &raw mut d),
+                2 => call(rm_graphinv_diameter, &raw const empty, &raw mut k, &raw mut d),
+                _ => call(rm_graphinv_chromatic_number, &raw const k3, ptr::null_mut(), &raw mut d),
+            };
+            assert_eq!(actual, code); check_detail(&d, code, field, reason); d = dirty_detail();
+        }
     } }
 }
