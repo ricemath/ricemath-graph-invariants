@@ -75,7 +75,7 @@ for _names, _parameter, _type in (
 ):
     INTEGERS.update(dict.fromkeys(_words(_names), (_parameter, _type)))
 LIB = load()
-_TYPES = dict(z=ct.c_size_t, g=ct.POINTER(Graph), e=ct.POINTER(ct.c_size_t))
+_TYPES = {"z": ct.c_size_t, "g": ct.POINTER(Graph), "e": ct.POINTER(ct.c_size_t)}
 _PROTOTYPES = [
     ("graph_" + name, "z" * len(params.split(",")) if params else "", Graph)
     for name, params in CONSTRUCTORS.items()

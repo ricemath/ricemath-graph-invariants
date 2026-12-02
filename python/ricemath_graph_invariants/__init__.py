@@ -6,7 +6,15 @@ from ._functions import Graph
 from ._native import CONSTRUCTORS, INTEGERS, LIB, LibraryNotFoundError
 
 __version__ = LIB.rm_graphinv_version().decode()
-_PUBLIC = "Graph GraphInvariantsError InvalidInputError LibraryNotFoundError NoValueError NullPointerError"
-__all__ = [*_PUBLIC.split(), "__version__", *CONSTRUCTORS, *INTEGERS]
+__all__ = [
+    "Graph",
+    "GraphInvariantsError",
+    "InvalidInputError",
+    "LibraryNotFoundError",
+    "NoValueError",
+    "NullPointerError",
+    "__version__",
+]
+__all__ += list(CONSTRUCTORS) + list(INTEGERS)
 for _name in (*CONSTRUCTORS, *INTEGERS):
     globals()[_name] = getattr(_functions, _name)
