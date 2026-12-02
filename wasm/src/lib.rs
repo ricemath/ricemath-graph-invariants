@@ -8,17 +8,13 @@ use ricemath_graph_invariants_capi::{
 /// Malformed numbered call, before entering the C library.
 pub const RM_GRAPHINV_WASM_BAD_CALL: i32 = 100;
 fn clear_detail() -> RmGraphinvErrorDetail {
-    RmGraphinvErrorDetail {
-        code: 0,
-        set: 0,
-        expected: 0,
-        found: 0,
-        index: 0,
-        expected_value: 0.0,
-        found_value: 0.0,
-        field: [0; 32],
-        reason: [0; 128],
-    }
+    let mut d = capi::fault_of(
+        &ricemath_graph_invariants::Error::NoValue { reason: "" },
+        &[],
+    )
+    .detail();
+    d.code = 0;
+    d
 }
 trait Words {
     fn zero() -> Self;
@@ -72,7 +68,7 @@ macro_rules! invoke {
         // SAFETY: arguments are live and validated; run supplies separate aligned output/detail values.
         run($o, $d, |v, d| unsafe { capi::$c($($arg,)* v, d) })
     };
-    (spectrum, $c:ident, ($a:ident), $s:ident, $o:ident, $d:ident, $f:ident) => {{
+    (spectrum, $c:ident, ($a:expr), $s:ident, $o:ident, $d:ident, $f:ident) => {{
         let g = graph($a); let mut count = 0;
         if $s {
             let mut values = [0.0_f32; 32];
@@ -257,28 +253,27 @@ mod tests {
     }
     }
     macro_rules! expected {
-        (graph, $v:ident) => {
-            core::iter::once(u64::from($v.n))
-                .chain($v.adjacency.map(u64::from))
-                .collect::<Vec<_>>()
-        };
-        (poly, $v:ident) => {
-            core::iter::once(u64::from($v.degree))
-                .chain(
-                    $v.coefficients[..=$v.degree as usize]
-                        .iter()
-                        .flat_map(|c| [c.lo, u64::from_ne_bytes(c.hi.to_ne_bytes())]),
-                )
-                .collect::<Vec<_>>()
-        };
-        (tutte, $v:ident) => {
-            core::iter::once(u64::from($v.x_degree))
-                .chain([u64::from($v.y_degree)])
-                .chain((0..=$v.x_degree as usize).flat_map(|x| {
-                    (0..=$v.y_degree as usize).map(move |y| $v.coefficients[x * 25 + y])
-                }))
-                .collect::<Vec<_>>()
-        };
+        (graph, $v:ident) => {{
+            let mut words = vec![u64::from($v.n)];
+            words.extend($v.adjacency.map(u64::from));
+            words
+        }};
+        (poly, $v:ident) => {{
+            let mut words = vec![u64::from($v.degree)];
+            for c in &$v.coefficients[..=$v.degree as usize] {
+                words.extend([c.lo, u64::from_ne_bytes(c.hi.to_ne_bytes())]);
+            }
+            words
+        }};
+        (tutte, $v:ident) => {{
+            let mut words = vec![u64::from($v.x_degree), u64::from($v.y_degree)];
+            for x in 0..=$v.x_degree as usize {
+                for y in 0..=$v.y_degree as usize {
+                    words.push($v.coefficients[x * 25 + y]);
+                }
+            }
+            words
+        }};
     }
     macro_rules! check {
         ($id:literal, $args:expr, $c:ident($($arg:expr),*), $ty:ty, $v:ident, $expected:expr) => {{
@@ -378,14 +373,7 @@ mod tests {
         STATE.with_borrow(|s| assert_eq!(s.args, [0]));
     } }
     fn assert_detail(a: &RmGraphinvErrorDetail, b: &RmGraphinvErrorDetail) {
-        assert_eq!(
-            (
-                a.code, a.set, a.expected, a.found, a.index, a.field, a.reason
-            ),
-            (
-                b.code, b.set, b.expected, b.found, b.index, b.field, b.reason
-            )
-        );
+        assert_eq!(a, b);
         assert_eq!(
             (a.expected_value.to_bits(), a.found_value.to_bits()),
             (b.expected_value.to_bits(), b.found_value.to_bits())
