@@ -530,7 +530,7 @@ mod tests {
         }
         let long = "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxé";
         let mut buffer = [0; 128]; copy_text(&mut buffer, long);
-        assert!(buffer.iter().take(126).all(|b| *b == c_char::from_ne_bytes([b'x'])));
+        assert!(buffer.iter().take(126).all(|b| *b == c_char::from_ne_bytes(*b"x")));
         assert!(buffer.iter().skip(126).all(|b| *b == 0));
     } }
     macro_rules! detail_spectrum_test {
@@ -542,10 +542,13 @@ mod tests {
                         let mut g = graph_of(&Graph::petersen());
                         if case == 1 { g.n = 33; }
                         let detail = if with_detail { &raw mut d } else { ptr::null_mut() };
-                        // SAFETY: pointers address separate live values or are null for the tested argument.
-                        let code = unsafe { if case == 2 {
-                            $lap(&raw const g, out.as_mut_ptr(), 32, ptr::null_mut(), detail)
-                        } else { $adj(&raw const g, out.as_mut_ptr(), if case == 0 { 3 } else { 32 }, &raw mut count, detail) } };
+                        let code = if case == 2 {
+                            // SAFETY: separate live buffers; null count is checked before use.
+                            unsafe { $lap(&raw const g, out.as_mut_ptr(), 32, ptr::null_mut(), detail) }
+                        } else {
+                            // SAFETY: pointers address separate live values of sufficient capacity.
+                            unsafe { $adj(&raw const g, out.as_mut_ptr(), if case == 0 { 3 } else { 32 }, &raw mut count, detail) }
+                        };
                         let (expected, field, reason) = match case {
                             0 => (513, "out", "must hold at least one value per vertex"),
                             1 => (257, "g", "n must be at most 32"),
@@ -582,13 +585,16 @@ mod tests {
             for case in 0..4 {
                 let mut d = dirty_detail(); let before = graph_of(&Graph::petersen()); let mut out = before;
                 let detail = if with_detail { &raw mut d } else { ptr::null_mut() };
-                // SAFETY: pointers address separate live values; oversized edge count is rejected before reading.
-                let code = unsafe { match case {
-                    0 => rm_graphinv_graph_cycle(2, &raw mut out, detail),
-                    1 => rm_graphinv_graph_from_edges(3, [0, 1, 1, 0].as_ptr(), 2, &raw mut out, detail),
-                    2 => rm_graphinv_graph_from_edges(3, [0, 1].as_ptr(), 497, &raw mut out, detail),
-                    _ => rm_graphinv_graph_from_edges(3, ptr::null(), 0, &raw mut out, detail),
-                } };
+                let code = match case {
+                    // SAFETY: output and detail are separate live values.
+                    0 => unsafe { rm_graphinv_graph_cycle(2, &raw mut out, detail) },
+                    // SAFETY: the edge array, output and detail are separate live values.
+                    1 => unsafe { rm_graphinv_graph_from_edges(3, [0, 1, 1, 0].as_ptr(), 2, &raw mut out, detail) },
+                    // SAFETY: oversized edge count is rejected before reading the array.
+                    2 => unsafe { rm_graphinv_graph_from_edges(3, [0, 1].as_ptr(), 497, &raw mut out, detail) },
+                    // SAFETY: null edges are rejected before reading; outputs are separate live values.
+                    _ => unsafe { rm_graphinv_graph_from_edges(3, ptr::null(), 0, &raw mut out, detail) },
+                };
                 let (expected, field, reason) = match case {
                     0 => (257, "n", "a cycle needs at least 3 vertices"),
                     1 => (513, "edges", "an edge is repeated"),
@@ -615,13 +621,24 @@ mod tests {
             let handles = core::array::from_fn::<_, 4, _>(|case| scope.spawn(move || {
                 let mut d = dirty_detail(); let mut out = graph_of(&Graph::petersen());
                 let mut values = [17.0; 32]; let mut count = 99;
-                // SAFETY: each thread owns separate live buffers and detail.
-                let code = unsafe { match case {
-                    0 => rm_graphinv_graph_cycle(2, &raw mut out, &raw mut d),
-                    1 => rm_graphinv_graph_hypercube(6, &raw mut out, &raw mut d),
-                    2 => rm_graphinv_graph_grid(5, 7, &raw mut out, &raw mut d),
-                    _ => rm_graphinv_adjacency_spectrum(&raw const out, values.as_mut_ptr(), 3, &raw mut count, &raw mut d),
-                } };
+                let code = match case {
+                    // SAFETY: each thread owns separate live output and detail.
+                    0 => unsafe { rm_graphinv_graph_cycle(2, &raw mut out, &raw mut d) },
+                    // SAFETY: each thread owns separate live output and detail.
+                    1 => unsafe { rm_graphinv_graph_hypercube(6, &raw mut out, &raw mut d) },
+                    // SAFETY: each thread owns separate live output and detail.
+                    2 => unsafe { rm_graphinv_graph_grid(5, 7, &raw mut out, &raw mut d) },
+                    _ => {
+                        let mut narrow = [17.0_f32; 32];
+                        // SAFETY: each thread owns separate live graph, values, count and detail.
+                        let code = unsafe { rm_graphinv_adjacency_spectrum_f32(&raw const out, narrow.as_mut_ptr(), 3, &raw mut count, &raw mut d) };
+                        assert_eq!(code, 513);
+                        check_detail(&d, code, "out", "must hold at least one value per vertex");
+                        d = dirty_detail();
+                        // SAFETY: each thread owns separate live graph, values, count and detail.
+                        unsafe { rm_graphinv_adjacency_spectrum(&raw const out, values.as_mut_ptr(), 3, &raw mut count, &raw mut d) }
+                    }
+                };
                 let (expected, field, reason) = match case {
                     0 => (257, "n", "a cycle needs at least 3 vertices"),
                     1 => (257, "d", "must be at most 5"),
