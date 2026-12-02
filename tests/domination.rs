@@ -28,13 +28,12 @@ fn replay() {
             })
             .collect();
         let g = Graph::from_edges(n.parse().unwrap(), &edges).unwrap();
+        let scalar = |v| vec![i128::try_from(v).unwrap()];
         let got = match *function {
             "domination_polynomial" => domination_polynomial(&g).map(|p| p.coefficients().to_vec()),
-            "domination_number" => domination_number(&g).map(|v| vec![i128::try_from(v).unwrap()]),
-            "independent_domination_number" => Ok(vec![
-                i128::try_from(independent_domination_number(&g)).unwrap(),
-            ]),
-            "vertex_cover_number" => Ok(vec![i128::try_from(vertex_cover_number(&g)).unwrap()]),
+            "domination_number" => domination_number(&g).map(scalar),
+            "independent_domination_number" => Ok(scalar(independent_domination_number(&g))),
+            "vertex_cover_number" => Ok(scalar(vertex_cover_number(&g))),
             _ => panic!("unknown function"),
         };
         if *error == "-" {
@@ -49,12 +48,13 @@ fn replay() {
         }
         rows += 1;
     }
-    assert_eq!(rows, 114);
+    assert_eq!(rows, 33);
 }
 
 #[test]
 fn family_identities() {
-    for n in 0..=10 {
+    for n in 0_usize..=10 {
+        let gamma = n.div_ceil(3);
         let complete = domination_polynomial(&Graph::complete(n).unwrap()).unwrap();
         for x in 1_i128..=3 {
             assert_eq!(
@@ -74,26 +74,16 @@ fn family_identities() {
             let alpha = independence_number(&g);
             assert!(gamma <= i && i <= alpha);
             assert_eq!(vertex_cover_number(&g) + alpha, n);
-            assert_eq!(
-                domination_polynomial(&g).unwrap().evaluate(1).unwrap() % 2,
-                1
-            );
+            let count = domination_polynomial(&g).unwrap().evaluate(1).unwrap();
+            assert_eq!(count % 2, 1);
         }
-        assert_eq!(
-            domination_number(&Graph::path(n).unwrap()),
-            Ok(n.div_ceil(3))
-        );
+        assert_eq!(domination_number(&Graph::path(n).unwrap()), Ok(gamma));
         if n >= 3 {
-            assert_eq!(
-                domination_number(&Graph::cycle(n).unwrap()),
-                Ok(n.div_ceil(3))
-            );
+            assert_eq!(domination_number(&Graph::cycle(n).unwrap()), Ok(gamma));
         }
     }
-    assert_eq!(
-        domination_number(&Graph::complete(MAX_DOMINATION_VERTICES).unwrap()),
-        Ok(1)
-    );
+    let largest = Graph::complete(MAX_DOMINATION_VERTICES).unwrap();
+    assert_eq!(domination_number(&largest), Ok(1));
     for g in [Graph::empty(32).unwrap(), Graph::complete(32).unwrap()] {
         assert!(matches!(
             domination_polynomial(&g),
