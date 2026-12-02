@@ -118,7 +118,7 @@ def main() -> None:
     coloured = []
     for n in itertools.count():
         terms = [math.comb(n, k) * 2 ** (k * (n - k)) for k in range(n + 1)]
-        if max(terms + [sum(terms)]) > U128:
+        if max([*terms, sum(terms)]) > U128:
             break
         coloured.append(sum(terms))
     values = [connected, forests, [1] + [2 ** ((n - 1) * (n - 2) // 2)
@@ -127,7 +127,8 @@ def main() -> None:
     lines = [f"# generator: tools/oracle/gen_families_euler.py version 1.0; date {args.date}",
              f"# Python {platform.python_version()}; precision exact integers; tolerance equality",
              "# routes O recurrences; S exact Euler products; X census n<=6",
-             "# limits: " + "; ".join(f"{name}={len(v)-1}" for name, v in zip(NAMES, values, strict=True)),
+             "# limits: " + "; ".join(f"{name}={len(v)-1}" for name, v in
+                                      zip(NAMES, values, strict=True)),
              "# function\tcase\tgraph\tints\terror\to\tx"]
     for index, (name, seq) in enumerate(zip(NAMES, values, strict=True)):
         assert all(0 <= v <= U128 for v in seq)
