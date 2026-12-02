@@ -400,7 +400,7 @@ exact! { "Independence polynomial.", rm_graphinv_independence_polynomial, g: *co
 exact! { "Clique polynomial.", rm_graphinv_clique_polynomial, g: *const RmGraphinvGraph, RmGraphinvPoly, |v| poly_of(&v), Ok, core_fns::independence::clique_polynomial }
 exact! { "Tutte polynomial.", rm_graphinv_tutte_polynomial, g: *const RmGraphinvGraph, RmGraphinvTutte, |v| tutte_of(&v), core::convert::identity, core_fns::tutte::tutte_polynomial }
 exact! { "Chromatic number.", rm_graphinv_chromatic_number, g: *const RmGraphinvGraph, usize, core::convert::identity, Ok, core_fns::chromatic::chromatic_number }
-exact! { "Independence number.", rm_graphinv_independence_number, g: *const RmGraphinvGraph, usize, core::convert::identity, Ok, core_fns::independence::independence_number }
+exact! { "Independence number.", rm_graphinv_independence_number, g: *const RmGraphinvGraph, usize, core::convert::identity, Ok, core_fns::independence::clique_number }
 exact! { "Clique number.", rm_graphinv_clique_number, g: *const RmGraphinvGraph, usize, core::convert::identity, Ok, core_fns::independence::clique_number }
 exact! { "Number of connected components.", rm_graphinv_component_count, g: *const RmGraphinvGraph, usize, core::convert::identity, Ok, core_fns::metric::component_count }
 exact! { "Diameter.", rm_graphinv_diameter, g: *const RmGraphinvGraph, usize, core::convert::identity, core::convert::identity, core_fns::metric::diameter }
