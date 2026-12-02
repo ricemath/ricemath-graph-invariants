@@ -207,25 +207,13 @@ fn main() -> Result<(), Failure> {
     let mut err = io::stderr().lock();
     let mut total = 0;
     let mut failed = false;
+    const EXACT: &str = include_str!("../../tests/fixtures/exact.tsv");
+    const F64: &str = include_str!("../../tests/fixtures/values.tsv");
+    const F32: &str = include_str!("../../tests/fixtures/values_f32.tsv");
     for (kind, file, text, expected) in [
-        (
-            "int",
-            "exact.tsv",
-            include_str!("../../tests/fixtures/exact.tsv"),
-            903,
-        ),
-        (
-            "f64",
-            "values.tsv",
-            include_str!("../../tests/fixtures/values.tsv"),
-            212,
-        ),
-        (
-            "f32",
-            "values_f32.tsv",
-            include_str!("../../tests/fixtures/values_f32.tsv"),
-            212,
-        ),
+        ("int", "exact.tsv", EXACT, 903),
+        ("f64", "values.tsv", F64, 212),
+        ("f32", "values_f32.tsv", F32, 212),
     ] {
         let mut lines = text
             .lines()
