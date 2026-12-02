@@ -31,7 +31,7 @@
 //! triangles: sum over edges {u, v} with u < v of popcount(N(u) & N(v) & (vertices above v))
 //! ```
 
-use crate::error::{Error, no_value, overflow};
+use crate::error::{Error, invalid, no_value, overflow};
 use crate::graph::{Graph, MAX_VERTICES, bit, low_bits, lowest};
 
 /// Breadth-first distances; unreachable vertices retain `usize::MAX`.
@@ -299,3 +299,193 @@ pub fn triangle_count(g: &Graph) -> u64 {
         .map(|[u, v]| u64::from((g.neighbors(u) & g.neighbors(v) & !low_bits(v + 1)).count_ones()))
         .sum()
 }
+
+/// Largest distance from `v`, computed by frontier BFS.
+/// # Usage
+/// Use on a connected graph; costs O(n + m) time and O(n) space.
+/// # Errors
+/// Returns `InvalidInput` named `v` if out of range, then `NoValue` if disconnected.
+/// # Examples
+/// ```
+/// use ricemath_graph_invariants::{Graph, metric::eccentricity};
+/// assert_eq!(eccentricity(&Graph::path(4).unwrap(), 1), Ok(2));
+/// ```
+/// # See also
+/// [`center`] selects vertices with minimum eccentricity.
+pub fn eccentricity(g: &Graph, v: usize) -> Result<usize, Error> {
+    if v >= g.order() {
+        return Err(invalid("v", "must be less than the graph order"));
+    }
+    let maximum = distances(g, v).into_iter().take(g.order()).max().unwrap_or(0);
+    if maximum == usize::MAX {
+        Err(no_value("the graph is not connected"))
+    } else {
+        Ok(maximum)
+    }
+}
+
+/// Select the extremal eccentricity bitset; reject empty or disconnected graphs.
+fn extremal_vertices(g: &Graph, minimum: bool) -> Result<u32, Error> {
+    if g.order() == 0 { return Err(no_value("the graph has no vertices")); }
+    let mut best = if minimum { usize::MAX } else { 0 };
+    let mut vertices = 0;
+    for v in 0..g.order() {
+        let e = eccentricity(g, v)?;
+        if (minimum && e < best) || (!minimum && e > best) {
+            best = e;
+            vertices = 0;
+        }
+        if e == best { vertices |= bit(v); }
+    }
+    Ok(vertices)
+}
+
+/// Bitset of the vertices whose eccentricity is the radius.
+/// # Usage
+/// Costs O(n(n + m)) time and O(n) space using frontier BFS.
+/// # Errors
+/// Returns `NoValue` for an empty or disconnected graph.
+/// # Examples
+/// ```
+/// use ricemath_graph_invariants::{Graph, metric::center};
+/// assert_eq!(center(&Graph::path(4).unwrap()), Ok(6));
+/// ```
+/// # See also
+/// [`periphery`] selects the opposite extremum.
+pub fn center(g: &Graph) -> Result<u32, Error> { extremal_vertices(g, true) }
+
+/// Bitset of the vertices whose eccentricity is the diameter.
+/// # Usage
+/// Costs O(n(n + m)) time and O(n) space using frontier BFS.
+/// # Errors
+/// Returns `NoValue` for an empty or disconnected graph.
+/// # Examples
+/// ```
+/// use ricemath_graph_invariants::{Graph, metric::periphery};
+/// assert_eq!(periphery(&Graph::path(4).unwrap()), Ok(9));
+/// ```
+/// # See also
+/// [`center`] selects the minimum eccentricity.
+pub fn periphery(g: &Graph) -> Result<u32, Error> { extremal_vertices(g, false) }
+
+/// Whether every component admits two vertex colors with no monochromatic edge.
+/// # Usage
+/// Includes the empty graph. Frontier BFS costs O(n + m) time and O(1) space.
+/// # Examples
+/// ```
+/// use ricemath_graph_invariants::{Graph, metric::is_bipartite};
+/// assert!(is_bipartite(&Graph::path(4).unwrap()));
+/// ```
+/// # See also
+/// [`odd_girth`] finds the shortest obstruction.
+#[must_use]
+pub fn is_bipartite(g: &Graph) -> bool {
+    let mut remaining = g.vertex_set();
+    while remaining != 0 {
+        let mut frontier = bit(lowest(remaining));
+        remaining &= !frontier;
+        while frontier != 0 {
+            let layer = frontier;
+            let mut next = 0;
+            while frontier != 0 {
+                let v = lowest(frontier);
+                frontier &= frontier - 1;
+                if g.neighbors(v) & layer != 0 { return false; }
+                next |= g.neighbors(v);
+            }
+            frontier = next & remaining;
+            remaining &= !frontier;
+        }
+    }
+    true
+}
+
+/// Length of the shortest odd cycle in any component.
+/// # Usage
+/// Minimize 2d + 1 over edges within a BFS layer from every source.
+/// Costs O(n(n + m)) time and O(n) space.
+/// # Errors
+/// Returns `NoValue` for a bipartite graph, including the empty graph.
+/// # Examples
+/// ```
+/// use ricemath_graph_invariants::{Graph, metric::odd_girth};
+/// assert_eq!(odd_girth(&Graph::cycle(5).unwrap()), Ok(5));
+/// ```
+/// # See also
+/// [`is_bipartite`] tests whether an odd cycle exists.
+pub fn odd_girth(g: &Graph) -> Result<usize, Error> {
+    let mut best = usize::MAX;
+    for s in 0..g.order() {
+        let ds = distances(g, s);
+        for [u, v] in g.edges() {
+            if let (Some(&a), Some(&b)) = (ds.get(u), ds.get(v)) {
+                if a != usize::MAX && a == b { best = best.min(2 * a + 1); }
+            }
+        }
+    }
+    if best == usize::MAX { Err(no_value("the graph has no odd cycle")) } else { Ok(best) }
+}
+
+/// Checked unordered pair sums, weighted by distance and optionally degrees.
+fn weighted_distances(g: &Graph, kind: u8) -> Result<u64, Error> {
+    if g.order() == 0 { return Err(no_value("the graph has no vertices")); }
+    let mut total = 0_u64;
+    for u in 0..g.order() {
+        for (v, d) in distances(g, u).into_iter().enumerate().take(g.order()) {
+            if d == usize::MAX { return Err(no_value("the graph is not connected")); }
+            if v <= u { continue; }
+            let d = u64::try_from(d).map_err(|_| overflow())?;
+            let a = u64::try_from(g.degree(u)).map_err(|_| overflow())?;
+            let b = u64::try_from(g.degree(v)).map_err(|_| overflow())?;
+            let value = match kind {
+                0 => d.checked_mul(d).and_then(|x| x.checked_add(d)).map(|x| x / 2),
+                1 => a.checked_add(b).and_then(|x| x.checked_mul(d)),
+                _ => a.checked_mul(b).and_then(|x| x.checked_mul(d)),
+            }.ok_or_else(overflow)?;
+            total = total.checked_add(value).ok_or_else(overflow)?;
+        }
+    }
+    Ok(total)
+}
+
+/// Sum of (d² + d)/2 over unordered vertex pairs.
+/// # Usage
+/// Frontier BFS costs O(n(n + m)) time and O(n) space; a singleton gives zero.
+/// # Errors
+/// Returns `NoValue` for an empty or disconnected graph or checked u64 overflow.
+/// # Examples
+/// ```
+/// use ricemath_graph_invariants::{Graph, metric::hyper_wiener_index};
+/// assert_eq!(hyper_wiener_index(&Graph::path(3).unwrap()), Ok(5));
+/// ```
+/// # See also
+/// [`wiener_index`] gives a related distance sum.
+pub fn hyper_wiener_index(g: &Graph) -> Result<u64, Error> { weighted_distances(g, 0) }
+
+/// Sum of (deg(u) + deg(v)) d over unordered vertex pairs.
+/// # Usage
+/// Frontier BFS costs O(n(n + m)) time and O(n) space; a singleton gives zero.
+/// # Errors
+/// Returns `NoValue` for an empty or disconnected graph or checked u64 overflow.
+/// # Examples
+/// ```
+/// use ricemath_graph_invariants::{Graph, metric::degree_distance};
+/// assert_eq!(degree_distance(&Graph::path(3).unwrap()), Ok(12));
+/// ```
+/// # See also
+/// [`gutman_index`] gives a related distance sum.
+pub fn degree_distance(g: &Graph) -> Result<u64, Error> { weighted_distances(g, 1) }
+
+/// Sum of deg(u) deg(v) d over unordered vertex pairs.
+/// # Usage
+/// Frontier BFS costs O(n(n + m)) time and O(n) space; a singleton gives zero.
+/// # Errors
+/// Returns `NoValue` for an empty or disconnected graph or checked u64 overflow.
+/// # Examples
+/// ```
+/// use ricemath_graph_invariants::{Graph, metric::gutman_index};
+/// assert_eq!(gutman_index(&Graph::path(3).unwrap()), Ok(6));
+/// ```
+/// # See also
+/// [`degree_distance`] gives a related distance sum.
+pub fn gutman_index(g: &Graph) -> Result<u64, Error> { weighted_distances(g, 2) }
