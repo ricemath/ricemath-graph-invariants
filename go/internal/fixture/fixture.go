@@ -17,7 +17,7 @@ type Table struct {
 
 // Read loads a table and rejects rows whose field count differs from the header.
 func Read(path string) (*Table, error) {
-	file, err := os.Open(path)
+	file, err := os.Open(path) //nolint:gosec // The caller selects the fixture file to read.
 	if err != nil {
 		return nil, fmt.Errorf("open fixture: %w", err)
 	}
