@@ -16,3 +16,4 @@ Reduced family-test setup and vertex deletion copying while preserving all Rust 
 Reused one checked-result test helper for graph constructors and integer parsing; all specified coverage remains, with final race and lint checks next.
 Final compact implementation preserves all requested cases and replay reports; completing race tests, lint, and full gate on these files.
 Final focused race tests passed (1216 fixture graph rows, replay 0.13s); golangci-lint reports 0 issues; source/test files total 400 lines. Scope includes only the three Go files plus the explicitly required worker notes.
+Full gate passed Rust, no_std, C, WebAssembly, and 85 Python tests, then stopped on staticcheck cache permissions; rerun with XDG_CACHE_HOME under /tmp, without code changes.
