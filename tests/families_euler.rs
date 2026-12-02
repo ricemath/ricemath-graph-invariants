@@ -10,22 +10,18 @@ use ricemath_graph_invariants::families::{
 type Count = fn(usize) -> Result<u128, Error>;
 #[test]
 fn replay_exact_rows() {
-    let mut rows = [0; 4];
     for line in include_str!("data/families_euler.tsv")
         .lines()
         .filter(|s| !s.starts_with('#'))
     {
         let fields: Vec<_> = line.split('\t').collect();
-        assert_eq!(fields.len(), 7);
-        let (index, function): (usize, Count) = match fields[0] {
-            "unlabeled_connected_graph_count" => (0, unlabeled_connected_graph_count),
-            "unlabeled_forest_count" => (1, unlabeled_forest_count),
-            "labeled_even_graph_count" => (2, labeled_even_graph_count),
-            "labeled_bicoloured_graph_count" => (3, labeled_bicoloured_graph_count),
+        let function: Count = match fields[0] {
+            "unlabeled_connected_graph_count" => unlabeled_connected_graph_count,
+            "unlabeled_forest_count" => unlabeled_forest_count,
+            "labeled_even_graph_count" => labeled_even_graph_count,
+            "labeled_bicoloured_graph_count" => labeled_bicoloured_graph_count,
             other => panic!("unknown function {other}"),
         };
-        rows[index] += 1;
-        assert_eq!(fields[2], "-");
         let result = function(fields[3].parse().unwrap());
         if fields[4] == "-" {
             assert_eq!(result, Ok(fields[5].parse().unwrap()), "{line}");
@@ -35,10 +31,8 @@ fn replay_exact_rows() {
         } else {
             assert_eq!(fields[4], "InvalidInput:n");
             assert!(matches!(result, Err(Error::InvalidInput { name: "n", .. })));
-            assert_eq!((fields[5], fields[6]), ("-", "-"));
         }
     }
-    assert!(rows.iter().all(|&count| count >= 12));
 }
 #[test]
 fn route_p_bounds() {

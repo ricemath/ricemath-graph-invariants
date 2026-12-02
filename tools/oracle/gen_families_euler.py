@@ -46,39 +46,24 @@ def census(n: int) -> list[int]:
     maps = [[positions[tuple(sorted((p[u], p[v])))] for u, v in edges]
             for p in itertools.permutations(range(n))]
     seen: set[int] = set()
-    connected, forests, even, coloured = 0, 0, 0, 0
+    connected = forests = even = coloured = 0
     for mask in range(1 << len(edges)):
         selected = [i for i in range(len(edges)) if mask & (1 << i)]
-        adj = [set() for _ in range(n)]
-        for i in selected:
-            u, v = edges[i]
-            adj[u].add(v)
-            adj[v].add(u)
-        components, colours = 0, {}
-        bipartite = True
-        for root in range(n):
-            if root in colours:
-                continue
-            components += 1
-            colours[root] = 0
-            stack = [root]
-            while stack:
-                u = stack.pop()
-                for v in adj[u]:
-                    if v not in colours:
-                        colours[v] = 1 - colours[u]
-                        stack.append(v)
-                    elif colours[v] == colours[u]:
-                        bipartite = False
-        even += int(all(len(a) % 2 == 0 for a in adj))
-        coloured += 2**components if bipartite else 0
+        chosen = [edges[i] for i in selected]
+        groups = [{v} for v in range(n)]
+        for u, v in chosen:
+            merged = set.union(*(g for g in groups if u in g or v in g))
+            groups = [g for g in groups if u not in g and v not in g] + [merged]
+        even += int(all(sum(v in edge for edge in chosen) % 2 == 0 for v in range(n)))
+        coloured += sum(all((c >> u & 1) != (c >> v & 1) for u, v in chosen)
+                        for c in range(1 << n))
         if mask not in seen:
             orbit = {sum(1 << mapping[i] for i in selected) for mapping in maps}
             canonical = min(orbit)
             assert canonical == mask
             seen.update(orbit)
-            connected += int(components == 1 or n == 0)
-            forests += int(len(selected) == n - components)
+            connected += int(len(groups) == 1 or n == 0)
+            forests += int(len(selected) == n - len(groups))
     return [connected, forests, even, coloured]
 
 
