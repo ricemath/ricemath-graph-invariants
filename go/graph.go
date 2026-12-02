@@ -6,7 +6,6 @@ import "math/bits"
 const MaxVertices = 32
 
 // Graph is a simple undirected graph on vertices 0..n; its zero value has no vertices.
-// Bit v of adj[u] represents {u,v}; copies have independent fixed-size storage.
 type Graph struct {
 	n   int
 	adj [MaxVertices]uint32
@@ -94,8 +93,7 @@ func (g Graph) Complement() Graph {
 	return h
 }
 
-// Edges iterates pairs u<v in lexicographic order; no errors. Its precision
-// parameter is float64 by default because vertex labels are integers.
+// Edges returns lexicographically ordered integer pairs u<v as Edges[float64]; no errors.
 func (g Graph) Edges() Edges[float64] {
 	return Edges[float64]{g: g, rest: g.Neighbors(0) &^ lowBits(1)}
 }
@@ -136,8 +134,7 @@ func (g Graph) WithoutVertex(v int) Graph {
 	return h
 }
 
-// Contract merges higher endpoint into lower, then deletes it; invalid or equal
-// labels leave the graph unchanged. Parallel edges coalesce; loops disappear.
+// Contract merges the higher label into the lower; equal or invalid labels are ignored.
 func (g Graph) Contract(u, v int) Graph {
 	a, b := min(u, v), max(u, v)
 	if a < 0 || a == b || b >= g.n {
@@ -172,17 +169,13 @@ func GraphPath(n int) (Graph, error) { return graphBuild(n, func(u, v int) bool 
 
 // GraphCycle closes the n-vertex path; InvalidInputError names n unless 3<=n<=32.
 func GraphCycle(n int) (Graph, error) {
-	if n < 3 {
-		return Graph{}, &InvalidInputError{"n", "a cycle needs at least 3 vertices"}
-	}
-	return graphBuild(n, func(u, v int) bool { return v == u+1 || (u == 0 && v == n-1) })
+	return graphFamily(n, 3, "a cycle needs at least 3 vertices", func(u, v int) bool { return v == u+1 || (u == 0 && v == n-1) })
 }
 
 // GraphComplete constructs K_n, n(n-1)/2 edges; invalid n gives InvalidInputError.
 func GraphComplete(n int) (Graph, error) { return graphBuild(n, func(_, _ int) bool { return true }) }
 
-// GraphCompleteBipartite constructs K_a,b with a*b edges and parts 0..a, a..a+b.
-// InvalidInputError names a when either count is negative or their sum exceeds 32.
+// GraphCompleteBipartite builds K_a,b, a*b edges; InvalidInputError names a for invalid counts.
 func GraphCompleteBipartite(a, b int) (Graph, error) {
 	if a < 0 || b < 0 || a > MaxVertices || b > MaxVertices-a {
 		return Graph{}, &InvalidInputError{"a", "a + b must be at most MAX_VERTICES"}
@@ -192,23 +185,15 @@ func GraphCompleteBipartite(a, b int) (Graph, error) {
 
 // GraphStar constructs K_1,n-1 with centre 0; InvalidInputError names n outside 1..32.
 func GraphStar(n int) (Graph, error) {
-	if n < 1 {
-		return Graph{}, &InvalidInputError{"n", "a star needs at least 1 vertex"}
-	}
-	return graphBuild(n, func(u, _ int) bool { return u == 0 })
+	return graphFamily(n, 1, "a star needs at least 1 vertex", func(u, _ int) bool { return u == 0 })
 }
 
-// GraphWheel constructs a hub 0 and rim 1..n-1, 2(n-1) edges; n must be 4..32.
-// InvalidInputError names n when its vertex count is invalid.
+// GraphWheel builds hub 0 and rim 1..n-1, 2(n-1) edges; InvalidInputError names n outside 4..32.
 func GraphWheel(n int) (Graph, error) {
-	if n < 4 {
-		return Graph{}, &InvalidInputError{"n", "a wheel needs at least 4 vertices"}
-	}
-	return graphBuild(n, func(u, v int) bool { return u == 0 || v == u+1 || (u == 1 && v == n-1) })
+	return graphFamily(n, 4, "a wheel needs at least 4 vertices", func(u, v int) bool { return u == 0 || v == u+1 || (u == 1 && v == n-1) })
 }
 
-// GraphHypercube constructs Q_d on 2^d vertices with one-bit-different labels.
-// InvalidInputError names d outside 0..5; d counts dimensions.
+// GraphHypercube builds Q_d with 2^d vertices; InvalidInputError names d outside 0..5 dimensions.
 func GraphHypercube(d int) (Graph, error) {
 	if d < 0 || d > 5 {
 		return Graph{}, &InvalidInputError{"d", "must be at most 5"}
@@ -216,8 +201,7 @@ func GraphHypercube(d int) (Graph, error) {
 	return graphBuild(1<<d, func(u, v int) bool { return bits.OnesCount(uint(u^v)) == 1 })
 }
 
-// GraphGrid constructs r*c vertices labelled i*c+j with orthogonal edges.
-// InvalidInputError names r for negative counts or a product exceeding 32.
+// GraphGrid builds r*c vertices labelled i*c+j; InvalidInputError names r for invalid counts.
 func GraphGrid(r, c int) (Graph, error) {
 	if r < 0 || c < 0 || (c != 0 && r > MaxVertices/c) {
 		return Graph{}, &InvalidInputError{"r", "r * c must be at most MAX_VERTICES"}
@@ -237,8 +221,7 @@ func GraphPetersen() Graph {
 	return g
 }
 
-// Edges is a snapshot iterator over integer endpoint pairs, independent of T's
-// precision. The zero value is exhausted; Next reports exhaustion without error.
+// Edges iterates integer endpoint pairs independently of T; the zero value is exhausted.
 type Edges[T Float] struct {
 	g    Graph
 	u    int
@@ -248,10 +231,7 @@ type Edges[T Float] struct {
 // Next returns the next pair u<v and true, or a zero pair and false at exhaustion.
 func (e *Edges[T]) Next() ([2]int, bool) {
 	for e.rest == 0 {
-		if e.u >= e.g.n {
-			return [2]int{}, false
-		}
-		e.u++
+		e.u = min(e.u+1, e.g.n)
 		if e.u >= e.g.n {
 			return [2]int{}, false
 		}
@@ -260,4 +240,11 @@ func (e *Edges[T]) Next() ([2]int, bool) {
 	v := lowest(e.rest)
 	e.rest &= e.rest - 1
 	return [2]int{e.u, v}, true
+}
+
+func graphFamily(n, minimum int, reason string, edge func(int, int) bool) (Graph, error) {
+	if n < minimum {
+		return Graph{}, &InvalidInputError{"n", reason}
+	}
+	return graphBuild(n, edge)
 }

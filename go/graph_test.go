@@ -26,7 +26,7 @@ func graphMake(t *testing.T, build func(int) (Graph, error), n int) Graph {
 }
 
 func TestGraphBits(t *testing.T) {
-	graphCheck(t, !(lowBits(0) != 0 || lowBits(3) != 7 || lowBits(32) != math.MaxUint32 || bit(31) != 1<<31 || bit(32) != 0 || lowest(8) != 3 || lowest(0) != 32), "bit helpers")
+	graphReject(t, lowBits(0) != 0 || lowBits(3) != 7 || lowBits(32) != math.MaxUint32 || bit(31) != 1<<31 || bit(32) != 0 || lowest(8) != 3 || lowest(0) != 32, "bit helpers")
 }
 
 func TestGraphConstructorsCheckTheirInputs(t *testing.T) {
@@ -50,9 +50,7 @@ func TestGraphConstructorsCheckTheirInputs(t *testing.T) {
 	} {
 		_, err := tc.build()
 		var got *InvalidInputError
-		if !errors.Is(err, ErrInvalidInput) || !errors.As(err, &got) || got.Name != tc.name || got.Reason != tc.reason {
-			t.Fatalf("%s: %v", tc.name, err)
-		}
+		graphReject(t, !errors.Is(err, ErrInvalidInput) || !errors.As(err, &got) || got.Name != tc.name || got.Reason != tc.reason, "graph property")
 	}
 }
 
@@ -80,19 +78,17 @@ func TestGraphFamiliesHaveTheirSizes(t *testing.T) {
 		it := tc.g.Edges()
 		for e, ok := it.Next(); ok; e, ok = it.Next() {
 			count++
-			graphCheck(t, !(e[0] >= e[1] || !tc.g.HasEdge(e[1], e[0])), "edge symmetry")
+			graphReject(t, e[0] >= e[1] || !tc.g.HasEdge(e[1], e[0]), "edge symmetry")
 		}
-		if tc.g.Order() != tc.n || tc.g.Size() != tc.m || count != tc.m {
-			t.Fatalf("family: %v", tc)
-		}
+		graphReject(t, tc.g.Order() != tc.n || tc.g.Size() != tc.m || count != tc.m, "graph property")
 		for v := 0; v < tc.n; v++ {
-			graphCheck(t, !(tc.g.Neighbors(v)&bit(v) != 0), "loop")
+			graphReject(t, tc.g.Neighbors(v)&bit(v) != 0, "loop")
 		}
 	}
 	for v := 0; v < 10; v++ {
-		graphCheck(t, !(GraphPetersen().Degree(v) != 3), "Petersen degree")
+		graphReject(t, GraphPetersen().Degree(v) != 3, "Petersen degree")
 	}
-	graphCheck(t, !(!graphMake(t, GraphCycle, 4).HasEdge(0, 3) || !graphMake(t, GraphWheel, 5).HasEdge(1, 4)), "closing edges")
+	graphReject(t, !graphMake(t, GraphCycle, 4).HasEdge(0, 3) || !graphMake(t, GraphWheel, 5).HasEdge(1, 4), "closing edges")
 }
 
 func TestGraphEditsAndComplementAndAccessors(t *testing.T) {
@@ -115,19 +111,19 @@ func TestGraphEditsAndComplementAndAccessors(t *testing.T) {
 		{p.WithoutEdge(0, 40), p},
 		{p.Complement().Complement(), p},
 	} {
-		graphCheck(t, !(tc.got != tc.want), "graph edit")
+		graphReject(t, tc.got != tc.want, "graph edit")
 	}
 	g, err := GraphFromEdges(4, [][2]int{{0, 1}, {2, 3}})
 	g = graphOK(t, g, err)
-	graphCheck(t, !(p.WithoutEdge(1, 2).Size() != 2 || g.Complement().Size() != 4 || g.VertexSet() != 15 || g.Neighbors(40) != 0 || g.Degree(40) != 0 || g.HasEdge(0, 40) || k.Complement().Size() != 0), "accessors")
+	graphReject(t, p.WithoutEdge(1, 2).Size() != 2 || g.Complement().Size() != 4 || g.VertexSet() != 15 || g.Neighbors(40) != 0 || g.Degree(40) != 0 || g.HasEdge(0, 40) || k.Complement().Size() != 0, "accessors")
 	it := graphMake(t, GraphComplete, 3).Edges()
 	for _, want := range [][2]int{{0, 1}, {0, 2}, {1, 2}} {
 		got, ok := it.Next()
-		graphCheck(t, !(!ok || got != want), "iteration order")
+		graphReject(t, !ok || got != want, "iteration order")
 	}
 	for i := 0; i < 2; i++ {
 		_, ok := it.Next()
-		graphCheck(t, !ok, "exhaustion")
+		graphReject(t, ok, "exhaustion")
 	}
 }
 
@@ -143,15 +139,11 @@ func TestGraphFixtureReplay(t *testing.T) {
 			if text == "-" {
 				continue
 			}
-			parts := strings.SplitN(text, ":", 2)
+			parts := strings.FieldsFunc(text, func(r rune) bool { return r == ':' || r == '-' || r == ',' })
 			n := graphInt(t, parts[0])
 			edges := [][2]int{}
-			if parts[1] != "" {
-				for _, pair := range strings.Split(parts[1], ",") {
-					uv := strings.Split(pair, "-")
-					u, v := graphInt(t, uv[0]), graphInt(t, uv[1])
-					edges = append(edges, [2]int{u, v})
-				}
+			for i := 1; i < len(parts); i += 2 {
+				edges = append(edges, [2]int{graphInt(t, parts[i]), graphInt(t, parts[i+1])})
 			}
 			g, err := GraphFromEdges(n, edges)
 			g = graphOK(t, g, err)
@@ -160,9 +152,7 @@ func TestGraphFixtureReplay(t *testing.T) {
 			for e, ok := it.Next(); ok; e, ok = it.Next() {
 				got = append(got, e)
 			}
-			if g.Order() != n || g.Size() != len(edges) || !reflect.DeepEqual(got, edges) || g.Complement().Complement() != g {
-				t.Fatalf("%s: %s", file, text)
-			}
+			graphReject(t, g.Order() != n || g.Size() != len(edges) || !reflect.DeepEqual(got, edges) || g.Complement().Complement() != g, "graph property")
 			count++
 		}
 		t.Logf("%s graph replay: %d rows checked", file, count)
@@ -171,18 +161,18 @@ func TestGraphFixtureReplay(t *testing.T) {
 
 func TestGraphFloatHelpers(t *testing.T) {
 	type single float32
-	graphCheck(t, !(!is32[single]() || is32[float64]() || math.Float64bits(float64(epsilon[float32]())) != math.Float64bits(math.Ldexp(1, -23)) || math.Float64bits(epsilon[float64]()) != math.Float64bits(math.Ldexp(1, -52))), "precision")
-	graphCheck(t, !(math.Float64bits(float64(sqrt(float32(9)))) != math.Float64bits(3) || math.Float64bits(sqrt(2.0)) != math.Float64bits(math.Sqrt2) || math.Float64bits(abs(math.Copysign(0, -1))) != 0), "float wrappers")
-	graphCheck(t, !(math.Float64bits(float64(fromF64[float32](0.5))) != math.Float64bits(0.5) || math.Float64bits(fromUsize[float64](^uint(0))) != math.Float64bits(float64(math.MaxUint32)) || math.Float64bits(toF64(fromU32[float32](7))) != math.Float64bits(7)), "conversions")
-	graphCheck(t, !(!isFinite(1.0) || isFinite(math.NaN()) || isFinite(math.Inf(1)) || isFinite(math.Inf(-1))), "finite")
-	graphCheck(t, !(checkOut(make([]float32, 4), 3) != nil || checkOut([]float64{}, 0) != nil), "valid output")
+	graphReject(t, !is32[single]() || is32[float64]() || math.Float64bits(float64(epsilon[float32]())) != math.Float64bits(math.Ldexp(1, -23)) || math.Float64bits(epsilon[float64]()) != math.Float64bits(math.Ldexp(1, -52)), "precision")
+	graphReject(t, math.Float64bits(float64(sqrt(float32(9)))) != math.Float64bits(3) || math.Float64bits(sqrt(2.0)) != math.Float64bits(math.Sqrt2) || math.Float64bits(abs(math.Copysign(0, -1))) != 0, "float wrappers")
+	graphReject(t, math.Float64bits(float64(fromF64[float32](0.5))) != math.Float64bits(0.5) || math.Float64bits(fromUsize[float64](^uint(0))) != math.Float64bits(float64(math.MaxUint32)) || math.Float64bits(toF64(fromU32[float32](7))) != math.Float64bits(7), "conversions")
+	graphReject(t, !isFinite(1.0) || isFinite(math.NaN()) || isFinite(math.Inf(1)) || isFinite(math.Inf(-1)), "finite")
+	graphReject(t, checkOut(make([]float32, 4), 3) != nil || checkOut([]float64{}, 0) != nil, "valid output")
 	var invalid *InvalidInputError
-	graphCheck(t, !(!errors.As(checkOut(make([]float64, 2), 3), &invalid) || invalid.Name != "out" || invalid.Reason != "must hold at least one value per vertex"), "short output")
+	graphReject(t, !errors.As(checkOut(make([]float64, 2), 3), &invalid) || invalid.Name != "out" || invalid.Reason != "must hold at least one value per vertex", "short output")
 }
 
-func graphCheck(t *testing.T, ok bool, message string) {
+func graphReject(t *testing.T, bad bool, message string) {
 	t.Helper()
-	if !ok {
+	if bad {
 		t.Fatal(message)
 	}
 }
