@@ -7,3 +7,4 @@ Implementation and 114 generated rows pass the focused test in 0.36 seconds. The
 Fixed generator lint findings and reduced duplicate number rows while retaining all 28 polynomial cases and Petersen number references. Rechecking the focused test and full gate after these edits.
 The gate passed all lint checks and is running the existing Rust suite. Regenerated data after source cleanup and added an explicit Petersen domination-number identity; finishing the scope and line-budget review.
 Final source passes lint, fixture integrity and spec checks; both feature modes pass the new tests. Waiting for the final full gate to finish documentation and target checks.
+Complete: final gate ended GATE GREEN, including default/no_std tests, doctests, validation report, lint and microcontroller build; generated references agree and only assigned files plus this required record were changed.
