@@ -357,15 +357,18 @@ pub fn seidel_characteristic_polynomial(g: &Graph) -> Result<IntPoly, Error> {
 }
 
 /// Apply the adjacency matrix `k` times to a vector, checking every addition.
-fn walk_vector(g: &Graph, k: u32, mut v: [u128; MAX_VERTICES])
-    -> Result<[u128; MAX_VERTICES], Error>
-{
+fn walk_vector(
+    g: &Graph,
+    k: u32,
+    mut v: [u128; MAX_VERTICES],
+) -> Result<[u128; MAX_VERTICES], Error> {
     for _ in 0..k {
         let mut next = [0_u128; MAX_VERTICES];
         for (i, slot) in next.iter_mut().enumerate().take(g.order()) {
             let mut neighbors = g.neighbors(i);
             while neighbors != 0 {
-                *slot = slot.checked_add(v.get(lowest(neighbors)).copied().unwrap_or(0))
+                *slot = slot
+                    .checked_add(v.get(lowest(neighbors)).copied().unwrap_or(0))
                     .ok_or_else(overflow)?;
                 neighbors &= neighbors - 1;
             }
@@ -394,7 +397,9 @@ fn walk_vector(g: &Graph, k: u32, mut v: [u128; MAX_VERTICES])
 /// ```
 pub fn walk_count(g: &Graph, k: u32) -> Result<u128, Error> {
     check_walk_length(k)?;
-    walk_vector(g, k, [1; MAX_VERTICES])?.iter().take(g.order())
+    walk_vector(g, k, [1; MAX_VERTICES])?
+        .iter()
+        .take(g.order())
         .try_fold(0_u128, |sum, v| sum.checked_add(*v).ok_or_else(overflow))
 }
 
@@ -424,7 +429,9 @@ pub fn closed_walk_count(g: &Graph, k: u32) -> Result<u128, Error> {
             *slot = 1;
         }
         let v = walk_vector(g, k, v)?;
-        total = total.checked_add(v.get(source).copied().unwrap_or(0)).ok_or_else(overflow)?;
+        total = total
+            .checked_add(v.get(source).copied().unwrap_or(0))
+            .ok_or_else(overflow)?;
     }
     Ok(total)
 }
