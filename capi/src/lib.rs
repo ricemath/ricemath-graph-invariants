@@ -73,53 +73,30 @@ pub fn build(g: &RmGraphinvGraph) -> Result<Graph, Error> {
     }
     Ok(graph)
 }
-/// Converts a core graph into its C representation.
-#[must_use]
-pub fn graph_of(g: &Graph) -> RmGraphinvGraph {
-    RmGraphinvGraph {
-        n: u32::try_from(g.order()).unwrap_or(0),
-        adjacency: core::array::from_fn(|v| g.neighbors(v)),
-    }
+macro_rules! conversion {
+    ($doc:literal, pub fn $name:ident($arg:ident: $ty:ty) -> $out:ident { $($field:ident: $value:expr),* $(,)? }) => {
+        #[doc = $doc] #[must_use]
+        pub fn $name($arg: $ty) -> $out { $out { $($field: $value),* } }
+    };
 }
-/// Splits a signed integer into two's complement halves.
-#[must_use]
-pub fn i128_of(v: i128) -> RmGraphinvI128 {
-    let bytes = v.to_le_bytes();
-    RmGraphinvI128 {
-        lo: u64::from_le_bytes(core::array::from_fn(|i| bytes.get(i).copied().unwrap_or(0))),
-        hi: i64::from_le_bytes(core::array::from_fn(|i| {
-            bytes.get(i + 8).copied().unwrap_or(0)
-        })),
-    }
+conversion! { "Converts a core graph.", pub fn graph_of(g: &Graph) -> RmGraphinvGraph {
+    n: u32::try_from(g.order()).unwrap_or(0), adjacency: core::array::from_fn(|v| g.neighbors(v))
+} }
+conversion! { "Splits a signed integer into two's complement halves.", pub fn i128_of(v: i128) -> RmGraphinvI128 {
+    lo: u64::from_le_bytes(half(v.to_le_bytes(), 0)), hi: i64::from_le_bytes(half(v.to_le_bytes(), 8))
+} }
+conversion! { "Splits an unsigned integer into halves.", pub fn u128_of(v: u128) -> RmGraphinvU128 {
+    lo: u64::from_le_bytes(half(v.to_le_bytes(), 0)), hi: u64::from_le_bytes(half(v.to_le_bytes(), 8))
+} }
+fn half(bytes: [u8; 16], offset: usize) -> [u8; 8] {
+    core::array::from_fn(|i| bytes.get(i + offset).copied().unwrap_or(0))
 }
-/// Splits an unsigned integer into halves.
-#[must_use]
-pub fn u128_of(v: u128) -> RmGraphinvU128 {
-    let bytes = v.to_le_bytes();
-    RmGraphinvU128 {
-        lo: u64::from_le_bytes(core::array::from_fn(|i| bytes.get(i).copied().unwrap_or(0))),
-        hi: u64::from_le_bytes(core::array::from_fn(|i| {
-            bytes.get(i + 8).copied().unwrap_or(0)
-        })),
-    }
-}
-/// Converts an integer polynomial, retaining zero padding.
-#[must_use]
-pub fn poly_of(p: &IntPoly) -> RmGraphinvPoly {
-    RmGraphinvPoly {
-        degree: u32::try_from(p.degree()).unwrap_or(0),
-        coefficients: core::array::from_fn(|k| i128_of(p.coefficient(k))),
-    }
-}
-/// Converts a Tutte polynomial into the fixed stride C layout.
-#[must_use]
-pub fn tutte_of(t: &TuttePoly) -> RmGraphinvTutte {
-    RmGraphinvTutte {
-        x_degree: u32::try_from(t.x_degree()).unwrap_or(0),
-        y_degree: u32::try_from(t.y_degree()).unwrap_or(0),
-        coefficients: core::array::from_fn(|k| t.coefficient(k / 25, k % 25)),
-    }
-}
+conversion! { "Converts an integer polynomial, retaining zero padding.", pub fn poly_of(p: &IntPoly) -> RmGraphinvPoly {
+    degree: u32::try_from(p.degree()).unwrap_or(0), coefficients: core::array::from_fn(|k| i128_of(p.coefficient(k)))
+} }
+conversion! { "Converts a Tutte polynomial into the fixed stride C layout.", pub fn tutte_of(t: &TuttePoly) -> RmGraphinvTutte {
+    x_degree: u32::try_from(t.x_degree()).unwrap_or(0), y_degree: u32::try_from(t.y_degree()).unwrap_or(0), coefficients: core::array::from_fn(|k| t.coefficient(k / 25, k % 25))
+} }
 /// Encodes an error kind and the position of its named input, when present.
 #[must_use]
 pub fn error_code(e: &Error, inputs: &[&str]) -> i32 {
@@ -371,8 +348,10 @@ mod tests {
     error_case! { large_bipartite, rm_graphinv_graph_complete_bipartite, 257, 20, 20 }
     error_case! { large_grid, rm_graphinv_graph_grid, 257, 5, 7 }
     error_case! { large_cube, rm_graphinv_graph_hypercube, 257, 6 }
-    #[test]
-    fn spectrum_errors() {
+    macro_rules! test_case {
+        ($name:ident $body:block) => { #[test] fn $name() $body };
+    }
+    test_case! { spectrum_errors {
         let mut out = [17.0_f64; 32];
         let mut count = 99;
         let mut g = graph_of(&Graph::petersen());
@@ -397,8 +376,6 @@ mod tests {
         assert_eq!(out.map(f64::to_bits), [17.0_f64.to_bits(); 32]);
         assert_eq!(count, 99);
     }
-    macro_rules! test_case {
-        ($name:ident $body:block) => { #[test] fn $name() $body };
     }
     test_case! { conversions_codes_and_layouts {
         assert_eq!(i128_of(-1), RmGraphinvI128 { lo: u64::MAX, hi: -1 });
