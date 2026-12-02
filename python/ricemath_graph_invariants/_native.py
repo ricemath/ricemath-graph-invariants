@@ -28,44 +28,21 @@ def load() -> ct.CDLL:
         raise LibraryNotFoundError(message) from error
 
 
-class Graph(ct.Structure):
-    """rm_graphinv_graph."""
-
-    _fields_ = (("n", ct.c_uint32), ("adjacency", ct.c_uint32 * 32))
+def _struct(name: str, fields: tuple) -> type[ct.Structure]:
+    return type(name, (ct.Structure,), {"__doc__": name, "_fields_": fields})
 
 
-class I128(ct.Structure):
-    """rm_graphinv_i128."""
-
-    _fields_ = (("lo", ct.c_uint64), ("hi", ct.c_int64))
-
-
-class U128(ct.Structure):
-    """rm_graphinv_u128."""
-
-    _fields_ = (("lo", ct.c_uint64), ("hi", ct.c_uint64))
-
-
-class Poly(ct.Structure):
-    """rm_graphinv_poly."""
-
-    _fields_ = (("degree", ct.c_uint32), ("coefficients", I128 * 33))
-
-
-class Tutte(ct.Structure):
-    """rm_graphinv_tutte."""
-
-    _fields_ = (
-        ("x_degree", ct.c_uint32),
-        ("y_degree", ct.c_uint32),
-        ("coefficients", ct.c_uint64 * 625),
-    )
-
-
-class Detail(ct.Structure):
-    """rm_graphinv_error_detail."""
-
-    _fields_ = (
+Graph = _struct("rm_graphinv_graph", (("n", ct.c_uint32), ("adjacency", ct.c_uint32 * 32)))
+I128 = _struct("rm_graphinv_i128", (("lo", ct.c_uint64), ("hi", ct.c_int64)))
+U128 = _struct("rm_graphinv_u128", (("lo", ct.c_uint64), ("hi", ct.c_uint64)))
+Poly = _struct("rm_graphinv_poly", (("degree", ct.c_uint32), ("coefficients", I128 * 33)))
+Tutte = _struct(
+    "rm_graphinv_tutte",
+    (("x_degree", ct.c_uint32), ("y_degree", ct.c_uint32), ("coefficients", ct.c_uint64 * 625)),
+)
+Detail = _struct(
+    "rm_graphinv_error_detail",
+    (
         ("code", ct.c_int32),
         ("set", ct.c_uint32),
         ("expected", ct.c_uint64),
@@ -75,51 +52,38 @@ class Detail(ct.Structure):
         ("found_value", ct.c_double),
         ("field", ct.c_char * 32),
         ("reason", ct.c_char * 128),
-    )
+    ),
+)
+
+
+def _words(text: str) -> list[str]:
+    return text.split()
 
 
 CONSTRUCTORS = dict(
     item.split(":")
-    for item in [
-        "empty:n",
-        "path:n",
-        "cycle:n",
-        "complete:n",
-        "star:n",
-        "wheel:n",
-        "hypercube:d",
-        "complete_bipartite:a,b",
-        "grid:r,c",
-        "petersen:",
-        "from_edges:n,edges",
-    ]
-)
-INTEGERS = dict.fromkeys(
-    [
-        "chromatic_number",
-        "independence_number",
-        "clique_number",
-        "component_count",
-        "diameter",
-        "radius",
-        "girth",
-    ],
-    ("g", ct.c_size_t),
-)
-INTEGERS.update(dict.fromkeys(["triangle_count", "wiener_index"], ("g", ct.c_uint64)))
-INTEGERS.update(dict.fromkeys(["perfect_matching_count", "spanning_tree_count"], ("g", U128)))
-INTEGERS.update(
-    dict.fromkeys(
-        [
-            "labeled_graph_count",
-            "connected_labeled_graph_count",
-            "labeled_tree_count",
-            "unlabeled_graph_count",
-            "unlabeled_tree_count",
-        ],
-        ("n", U128),
+    for item in _words(
+        "empty:n path:n cycle:n complete:n star:n wheel:n hypercube:d "
+        "complete_bipartite:a,b grid:r,c petersen: from_edges:n,edges"
     )
 )
+INTEGERS = {}
+for _names, _parameter, _type in (
+    (
+        "chromatic_number independence_number clique_number component_count diameter radius girth",
+        "g",
+        ct.c_size_t,
+    ),
+    ("triangle_count wiener_index", "g", ct.c_uint64),
+    ("perfect_matching_count spanning_tree_count", "g", U128),
+    (
+        "labeled_graph_count connected_labeled_graph_count labeled_tree_count "
+        "unlabeled_graph_count unlabeled_tree_count",
+        "n",
+        U128,
+    ),
+):
+    INTEGERS.update(dict.fromkeys(_words(_names), (_parameter, _type)))
 LIB = load()
 _PROTOTYPES = [
     ("graph_" + name, [ct.c_size_t] * len(params.split(",")) if params else [], Graph)
@@ -132,14 +96,9 @@ _PROTOTYPES += [
 ]
 _PROTOTYPES += [
     (name + "_polynomial", [ct.POINTER(Graph)], Poly)
-    for name in [
-        "characteristic",
-        "laplacian_characteristic",
-        "chromatic",
-        "matching",
-        "independence",
-        "clique",
-    ]
+    for name in _words(
+        "characteristic laplacian_characteristic chromatic matching independence clique"
+    )
 ]
 _PROTOTYPES += [("tutte_polynomial", [ct.POINTER(Graph)], Tutte)]
 for _name, _args, _out in _PROTOTYPES:
