@@ -4,7 +4,7 @@ use ricemath_graph_invariants::{self as core_fns, Error, Float, Graph, IntPoly, 
 use ricemath_graph_invariants_capi::{self as capi, RmGraphinvErrorDetail};
 use ricemath_graph_invariants_wasm::{FUNCTION_NAMES, call};
 use std::io::{self, Write};
-type Failure = Box<dyn std::error::Error>;
+type Failure = Box<dyn core::error::Error>;
 trait Packed {
     fn packed(self) -> Result<Vec<u64>, Error>;
 }
