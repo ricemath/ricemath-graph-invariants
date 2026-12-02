@@ -9,7 +9,13 @@ import pytest
 import ricemath_graph_invariants as gi
 from ricemath_graph_invariants import _native as native
 from ricemath_graph_invariants._errors import check
-from test_replay import FUNCTIONS, FixtureRow, _short_spectrum, compare_row, load_fixture_rows
+from test_replay import (
+    FUNCTIONS,
+    FixtureRow,
+    _short_spectrum,
+    compare_row,
+    load_fixture_rows,
+)
 
 
 def _outcome(row: FixtureRow) -> tuple:
