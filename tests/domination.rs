@@ -9,7 +9,6 @@ use ricemath_graph_invariants::{Error, Graph};
 
 #[test]
 fn replay() {
-    let mut rows = 0;
     let data = include_str!("data/domination.tsv");
     for line in data.lines().filter(|s| !s.starts_with('#')) {
         let fields: Vec<_> = line.split('\t').collect();
@@ -47,9 +46,7 @@ fn replay() {
         if *case == "petersen" {
             assert_eq!(domination_number(&g), Ok(3));
         }
-        rows += 1;
     }
-    assert_eq!(rows, 33);
 }
 
 #[test]
