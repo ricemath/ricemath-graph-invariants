@@ -9,18 +9,26 @@ trait Packed {
     fn packed(self) -> Result<Vec<u64>, Error>;
 }
 impl<T: Packed> Packed for Result<T, Error> {
-    fn packed(self) -> Result<Vec<u64>, Error> { self?.packed() }
+    fn packed(self) -> Result<Vec<u64>, Error> {
+        self?.packed()
+    }
 }
 macro_rules! pack {
     ($ty:ty, $v:ident, $body:expr) => {
         impl Packed for $ty {
-            fn packed(self) -> Result<Vec<u64>, Error> { let $v = self; Ok($body) }
+            fn packed(self) -> Result<Vec<u64>, Error> {
+                let $v = self;
+                Ok($body)
+            }
         }
     };
 }
 pack!(usize, v, vec![u64::try_from(v).unwrap_or(0)]);
 pack!(u64, v, vec![v]);
-pack!(u128, v, { let c = capi::u128_of(v); vec![c.lo, c.hi] });
+pack!(u128, v, {
+    let c = capi::u128_of(v);
+    vec![c.lo, c.hi]
+});
 pack!(IntPoly, v, {
     let p = capi::poly_of(&v);
     let mut words = vec![u64::from(p.degree)];
@@ -41,23 +49,39 @@ fn detail() -> RmGraphinvErrorDetail {
     capi::fault_of(&Error::NoValue { reason: "" }, &[]).detail()
 }
 fn field(d: &RmGraphinvErrorDetail) -> String {
-    d.field.iter().take_while(|b| **b != 0).map(|b| char::from(u8::from_ne_bytes(c_char::to_ne_bytes(*b)))).collect()
+    d.field
+        .iter()
+        .take_while(|b| **b != 0)
+        .map(|b| char::from(u8::from_ne_bytes(c_char::to_ne_bytes(*b))))
+        .collect()
 }
 fn graphs(text: &str) -> Result<(Graph, Vec<u32>), Failure> {
     let (n, edges) = text.split_once(':').ok_or("missing graph separator")?;
     let n = n.parse::<u32>()?;
-    let pairs: Vec<[usize; 2]> = edges.split(',').filter(|s| !s.is_empty()).map(|s| {
-        let (a, b) = s.split_once('-').ok_or("missing edge separator")?;
-        Ok([a.parse()?, b.parse()?])
-    }).collect::<Result<_, Failure>>()?;
+    let pairs: Vec<[usize; 2]> = edges
+        .split(',')
+        .filter(|s| !s.is_empty())
+        .map(|s| {
+            let (a, b) = s.split_once('-').ok_or("missing edge separator")?;
+            Ok([a.parse()?, b.parse()?])
+        })
+        .collect::<Result<_, Failure>>()?;
     let g = Graph::from_edges(n as usize, &pairs)?;
     let c = capi::graph_of(&g);
     let mut args = vec![n, u32::try_from(pairs.len())?];
-    for pair in pairs { for v in pair { args.push(u32::try_from(v)?); } }
+    for pair in pairs {
+        for v in pair {
+            args.push(u32::try_from(v)?);
+        }
+    }
     let mut out = Vec::new();
-    if call(10, false, &args, &mut out, &mut detail()) != 0 { return Err("graph_from_edges failed".into()); }
+    if call(10, false, &args, &mut out, &mut detail()) != 0 {
+        return Err("graph_from_edges failed".into());
+    }
     let words: Vec<u32> = core::iter::once(c.n).chain(c.adjacency).collect();
-    if out != words.iter().map(|v| u64::from(*v)).collect::<Vec<_>>() { return Err("graph words differ".into()); }
+    if out != words.iter().map(|v| u64::from(*v)).collect::<Vec<_>>() {
+        return Err("graph words differ".into());
+    }
     Ok((g, words))
 }
 macro_rules! exact {
@@ -85,46 +109,97 @@ fn spectrum<T: Float>(name: &str, g: &Graph, len: usize) -> Result<Vec<u64>, Err
     let count = match name {
         "adjacency_spectrum" => core_fns::spectrum::adjacency_spectrum(g, &mut out),
         "laplacian_spectrum" => core_fns::spectrum::laplacian_spectrum(g, &mut out),
-        "signless_laplacian_spectrum" => core_fns::spectrum::signless_laplacian_spectrum(g, &mut out),
-        "normalized_laplacian_spectrum" => core_fns::spectrum::normalized_laplacian_spectrum(g, &mut out),
-        _ => Err(Error::NoValue { reason: "unknown spectrum" }),
+        "signless_laplacian_spectrum" => {
+            core_fns::spectrum::signless_laplacian_spectrum(g, &mut out)
+        }
+        "normalized_laplacian_spectrum" => {
+            core_fns::spectrum::normalized_laplacian_spectrum(g, &mut out)
+        }
+        _ => Err(Error::NoValue {
+            reason: "unknown spectrum",
+        }),
     }?;
-    Ok(out.iter().take(count).map(|v| v.to_f64().to_bits()).collect())
+    Ok(out
+        .iter()
+        .take(count)
+        .map(|v| v.to_f64().to_bits())
+        .collect())
 }
 fn joined<T>(values: &[T], render: impl Fn(&T) -> String) -> String {
-    if values.is_empty() { "-".into() } else { values.iter().map(render).collect::<Vec<_>>().join(",") }
+    if values.is_empty() {
+        "-".into()
+    } else {
+        values.iter().map(render).collect::<Vec<_>>().join(",")
+    }
 }
-fn replay_row(kind: &str, cells: &[&str], header: &[&str], id: &str, out: &mut impl Write) -> Result<(), Failure> {
+fn replay_row(
+    kind: &str,
+    cells: &[&str],
+    header: &[&str],
+    id: &str,
+    out: &mut impl Write,
+) -> Result<(), Failure> {
     let col = |name| -> Result<&str, Failure> {
-        let i = header.iter().position(|v| *v == name).ok_or("missing column")?;
+        let i = header
+            .iter()
+            .position(|v| *v == name)
+            .ok_or("missing column")?;
         Ok(cells.get(i).ok_or("missing cell")?)
     };
     let name = col("function")?;
-    let number = FUNCTION_NAMES.iter().position(|v| v.to_bytes() == name.as_bytes()).ok_or("unknown function")?;
-    let (g, mut args) = if col("graph")? == "-" { (Graph::empty(0)?, vec![]) } else { graphs(col("graph")?)? };
+    let number = FUNCTION_NAMES
+        .iter()
+        .position(|v| v.to_bytes() == name.as_bytes())
+        .ok_or("unknown function")?;
+    let (g, mut args) = if col("graph")? == "-" {
+        (Graph::empty(0)?, vec![])
+    } else {
+        graphs(col("graph")?)?
+    };
     let ints = col("ints")?;
-    let ints: Vec<u32> = if ints == "-" { vec![] } else { ints.split(';').map(str::parse).collect::<Result<_, _>>()? };
+    let ints: Vec<u32> = if ints == "-" {
+        vec![]
+    } else {
+        ints.split(';').map(str::parse).collect::<Result<_, _>>()?
+    };
     args.extend(&ints);
     let n = ints.first().copied().unwrap_or(0) as usize;
     let reference = match kind {
-        "int" => exact(name, &g, n), "f32" => spectrum::<f32>(name, &g, n), _ => spectrum::<f64>(name, &g, n),
+        "int" => exact(name, &g, n),
+        "f32" => spectrum::<f32>(name, &g, n),
+        _ => spectrum::<f64>(name, &g, n),
     };
     let mut words = Vec::new();
     let mut d = detail();
-    let code = call(u32::try_from(number)?, kind == "f32", &args, &mut words, &mut d);
+    let code = call(
+        u32::try_from(number)?,
+        kind == "f32",
+        &args,
+        &mut words,
+        &mut d,
+    );
     let field = field(&d);
     match reference {
-        Ok(want) if code == 0 && want == words => {},
+        Ok(want) if code == 0 && want == words => {}
         Err(e) => {
             let (kind, name) = match e {
-                Error::InvalidInput { name, .. } => (1, name), Error::NoValue { .. } => (2, ""),
+                Error::InvalidInput { name, .. } => (1, name),
+                Error::NoValue { .. } => (2, ""),
                 _ => return Err("unknown core error".into()),
             };
-            if code == 100 || code & 255 != kind || field != name { return Err(format!("core error differs: code {code}, field {field}").into()); }
-        },
+            if code == 100 || code & 255 != kind || field != name {
+                return Err(format!("core error differs: code {code}, field {field}").into());
+            }
+        }
         _ => return Err("core result words or status differ".into()),
     }
-    writeln!(out, "R\t{kind}\t{name}\t{id}\t{}\t{code}\t{}\t{}", joined(&args, ToString::to_string), joined(&words, |v| format!("{v:016x}")), if field.is_empty() { "-" } else { &field })?;
+    writeln!(
+        out,
+        "R\t{kind}\t{name}\t{id}\t{}\t{code}\t{}\t{}",
+        joined(&args, ToString::to_string),
+        joined(&words, |v| format!("{v:016x}")),
+        if field.is_empty() { "-" } else { &field }
+    )?;
     Ok(())
 }
 fn main() -> Result<(), Failure> {
@@ -133,25 +208,54 @@ fn main() -> Result<(), Failure> {
     let mut total = 0;
     let mut failed = false;
     for (kind, file, text, expected) in [
-        ("int", "exact.tsv", include_str!("../../tests/fixtures/exact.tsv"), 903),
-        ("f64", "values.tsv", include_str!("../../tests/fixtures/values.tsv"), 212),
-        ("f32", "values_f32.tsv", include_str!("../../tests/fixtures/values_f32.tsv"), 212),
+        (
+            "int",
+            "exact.tsv",
+            include_str!("../../tests/fixtures/exact.tsv"),
+            903,
+        ),
+        (
+            "f64",
+            "values.tsv",
+            include_str!("../../tests/fixtures/values.tsv"),
+            212,
+        ),
+        (
+            "f32",
+            "values_f32.tsv",
+            include_str!("../../tests/fixtures/values_f32.tsv"),
+            212,
+        ),
     ] {
-        let mut lines = text.lines().enumerate().filter(|(_, l)| !l.starts_with('#') && !l.is_empty());
-        let header: Vec<_> = lines.next().ok_or("missing header")?.1.split('\t').collect();
+        let mut lines = text
+            .lines()
+            .enumerate()
+            .filter(|(_, l)| !l.starts_with('#') && !l.is_empty());
+        let header: Vec<_> = lines
+            .next()
+            .ok_or("missing header")?
+            .1
+            .split('\t')
+            .collect();
         let mut count = 0;
         for (line, row) in lines {
             let id = format!("{file}:{}", line + 1);
             let cells: Vec<_> = row.split('\t').collect();
             if let Err(e) = replay_row(kind, &cells, &header, &id, &mut out) {
-                writeln!(err, "{kind} {id} {row}: {e}")?; failed = true;
+                writeln!(err, "{kind} {id} {row}: {e}")?;
+                failed = true;
             }
             count += 1;
         }
-        if count != expected { writeln!(err, "{file}: {count} rows, expected {expected}")?; failed = true; }
+        if count != expected {
+            writeln!(err, "{file}: {count} rows, expected {expected}")?;
+            failed = true;
+        }
         total += count;
     }
     writeln!(out, "END {total}")?;
-    if failed { std::process::exit(1); }
+    if failed {
+        std::process::exit(1);
+    }
     Ok(())
 }
