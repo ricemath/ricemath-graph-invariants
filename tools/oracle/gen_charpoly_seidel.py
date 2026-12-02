@@ -7,8 +7,7 @@ import pathlib
 import platform
 from collections.abc import Iterator
 from fractions import Fraction
-from importlib.machinery import SourceFileLoader
-from types import CodeType, ModuleType
+from types import FunctionType, ModuleType
 
 import numpy as np
 
@@ -16,17 +15,12 @@ import numpy as np
 def load(name: str, names: tuple[str, ...]) -> ModuleType:
     """Load needed definitions by path without importing unused optional libraries."""
     path = pathlib.Path(__file__).with_name(name + ".py")
-    class Loader(SourceFileLoader):
-        """Compile only the requested functions from the existing oracle."""
-
-        def get_code(self, _fullname: str) -> CodeType:
-            tree = ast.parse(path.read_text(encoding="utf-8"))
-            tree.body = [node for node in tree.body
-                         if isinstance(node, ast.FunctionDef) and node.name in names]
-            return compile(tree, str(path), "exec")
+    tree = ast.parse(path.read_text(encoding="utf-8"))
+    tree.body = [node for node in tree.body
+                 if isinstance(node, ast.FunctionDef) and node.name in names]
     module = ModuleType(name)
     module.__dict__.update(Fraction=Fraction, itertools=itertools, np=np, Iterator=Iterator)
-    Loader(name, str(path)).exec_module(module)
+    FunctionType(compile(tree, str(path), "exec"), module.__dict__)()
     return module
 F = load("formulas", ("adj_matrix", "det_fraction", "interpolate"))
 M = load("gen_charpoly_more", ("cases", "leverrier"))
@@ -38,7 +32,7 @@ def walks(a: list[list[int]], k: int, *, closed: bool) -> tuple[int, bool]:
         for _ in range(k):
             v = [sum(a[i][j] * v[j] for j in range(n)) for i in range(n)]
             fits &= all(x < 1 << 128 for x in v)
-        total += v[source] if closed else sum(v)
+        total += sum(v) if source is None else v[source]
         fits &= total < 1 << 128
     return total, fits
 def main() -> None:
@@ -55,7 +49,7 @@ def main() -> None:
              "# function\tcase\tgraph\tints\terror\to\tx"]
     def row(fn: str, k: str | int, value: str | int, external: str | int,
             *, fits: bool) -> None:
-        error = "InvalidInput:k" if k != "-" and k > 128 else "-" if fits else "NoValue"
+        error = "InvalidInput:k" if isinstance(k, int) and k > 128 else "-" if fits else "NoValue"
         lines.append("\t".join(map(str, (fn, name, graph, k, error,
                                       value if error == "-" else "-",
                                       external if error == "-" else "-"))))

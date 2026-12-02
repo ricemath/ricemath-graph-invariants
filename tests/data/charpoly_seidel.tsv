@@ -1,5 +1,5 @@
 # gen_charpoly_seidel.py v1; integer/Fraction; O: i128 LeVerrier/u128 vectors; S: determinant interpolation; X: numpy.poly(eigvalsh) n<=12/object matrix_power
-# date 2026-12-01; Python 3.14.4; mpmath 1.4.1; numpy 2.5.5; scipy 1.18.1; sympy not-installed (not used)
+# date 2026-12-01; Python 3.14.4; mpmath not-installed (not used); numpy 2.3.5; scipy not-installed (not used); sympy not-installed (not used)
 # function	case	graph	ints	error	o	x
 seidel_characteristic_polynomial	null	0:	-	-	1	1
 walk_count	null	0:	0	-	0	0
