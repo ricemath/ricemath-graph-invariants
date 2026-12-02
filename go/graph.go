@@ -78,11 +78,10 @@ func (g Graph) VertexSet() uint32 { return lowBits(g.n) }
 
 // Complement reverses adjacency of distinct vertices, retaining n; no errors.
 func (g Graph) Complement() Graph {
-	h := Graph{n: g.n}
 	for v := 0; v < g.n; v++ {
-		h.adj[v] = g.VertexSet() &^ g.Neighbors(v) &^ bit(v)
+		g.adj[v] = g.VertexSet() &^ g.Neighbors(v) &^ bit(v)
 	}
-	return h
+	return g
 }
 
 // Edges returns lexicographically ordered integer pairs u<v as Edges[float64]; no errors.
@@ -200,8 +199,7 @@ func GraphGrid(r, c int) (Graph, error) {
 	return graphBuild(r*c, 0, graphOrderReason, func(u, v int) bool { return (v == u+1 && v%c != 0) || v == u+c })
 }
 
-// GraphPetersen constructs the ten-vertex, fifteen-edge graph: outer cycle 0..4,
-// spokes i-(i+5), and inner pentagram (5+i)-(5+(i+2)%5); no errors.
+// GraphPetersen builds outer cycle 0..4, spokes i-(i+5), inner star (5+i)-(5+(i+2)%5); no errors.
 func GraphPetersen() Graph {
 	g := Graph{n: 10}
 	for i := 0; i < 5; i++ {

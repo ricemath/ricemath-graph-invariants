@@ -14,13 +14,11 @@ func epsilon[T Float]() T {
 }
 func fromF64[T Float](v float64) T { return T(v) }
 func fromU32[T Float](v uint32) T  { return fromF64[T](float64(v)) }
-func fromUsize[T Float](v uint) T {
-	return fromU32[T](uint32(min(v, math.MaxUint32)))
-}
-func toF64[T Float](v T) float64 { return float64(v) }
-func abs[T Float](x T) T         { return T(math.Abs(float64(x))) }
-func sqrt[T Float](x T) T        { return T(math.Sqrt(float64(x))) }
-func isFinite[T Float](x T) bool { return !math.IsInf(float64(x), 0) && !math.IsNaN(float64(x)) }
+func fromUsize[T Float](v uint) T  { return fromU32[T](uint32(min(v, math.MaxUint32))) }
+func toF64[T Float](v T) float64   { return float64(v) }
+func abs[T Float](x T) T           { return T(math.Abs(float64(x))) }
+func sqrt[T Float](x T) T          { return T(math.Sqrt(float64(x))) }
+func isFinite[T Float](x T) bool   { return !math.IsInf(float64(x), 0) && !math.IsNaN(float64(x)) }
 func checkOut[T any](out []T, n int) error {
 	if len(out) < n {
 		return &InvalidInputError{Name: "out", Reason: "must hold at least one value per vertex"}
