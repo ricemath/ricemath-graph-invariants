@@ -20,13 +20,14 @@ def load(name: str, names: tuple[str, ...]) -> ModuleType:
     class Loader(SourceFileLoader):
         """Compile only the requested functions from the existing oracle."""
 
-        def get_code(self, fullname: str) -> CodeType:
+        def get_code(self, _fullname: str) -> CodeType:
             tree = ast.parse(path.read_text(encoding="utf-8"))
             tree.body = [node for node in tree.body
                          if isinstance(node, ast.FunctionDef) and node.name in names]
             return compile(tree, str(path), "exec")
     spec = importlib.util.spec_from_loader(name, Loader(name, str(path)))
-    assert spec is not None and spec.loader is not None
+    assert spec is not None
+    assert spec.loader is not None
     module = importlib.util.module_from_spec(spec)
     module.__dict__.update(Fraction=Fraction, itertools=itertools, np=np, Iterator=Iterator)
     spec.loader.exec_module(module)
@@ -37,7 +38,7 @@ F = load("formulas", ("adj_matrix", "det_fraction", "interpolate"))
 M = load("gen_charpoly_more", ("cases", "leverrier"))
 
 
-def walks(a: list[list[int]], k: int, closed: bool) -> tuple[int, bool]:
+def walks(a: list[list[int]], k: int, *, closed: bool) -> tuple[int, bool]:
     """Route O: integer vector iteration, tracking each u128 intermediate and total."""
     n, total, fits = len(a), 0, True
     for source in range(n) if closed else [None]:
@@ -55,27 +56,22 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
     args = parser.parse_args()
-    versions = []
-    for package in ("mpmath", "numpy", "scipy", "sympy"):
-        try:
-            version = importlib.metadata.version(package)
-        except importlib.metadata.PackageNotFoundError:
-            version = "not-installed (not used)"
-        versions.append(f"{package} {version}")
-    versions = "; ".join(versions)
+    installed = {d.metadata["Name"].lower(): d.version for d in importlib.metadata.distributions()}
+    versions = "; ".join(f"{p} {installed.get(p, 'not-installed (not used)')}"
+                         for p in ("mpmath", "numpy", "scipy", "sympy"))
     lines = ["# gen_charpoly_seidel.py version 1; exact equality; integer/Fraction precision",
              f"# date {args.date}; Python {platform.python_version()}; {versions}",
-             "# O: i128-checked LeVerrier; u128-checked vectors; S: Fraction determinant interpolation",
+             "# O: i128 LeVerrier; u128 vectors; S: Fraction determinant interpolation",
              "# X: rounded numpy.poly(eigvalsh) n <= 12; object-integer matrix_power for walks",
              "# function\tcase\tgraph\tints\terror\to\tx"]
-    def row(fn: str, name: str, n: int, edges: list[tuple[int, int]], k: str | int,
-            value: str | int, fits: bool, external: str | int) -> None:
-        graph = f"{n}:" + ",".join(f"{u}-{v}" for u, v in edges)
+    def row(fn: str, k: str | int, value: str | int, external: str | int,
+            *, fits: bool) -> None:
         error = "InvalidInput:k" if k != "-" and k > 128 else "-" if fits else "NoValue"
         lines.append("\t".join(map(str, (fn, name, graph, k, error,
                                       value if error == "-" else "-",
                                       external if error == "-" else "-"))))
     for index, (name, n, edges) in enumerate(M.cases()):
+        graph = f"{n}:" + ",".join(f"{u}-{v}" for u, v in edges)
         adjacency = F.adj_matrix((n, edges))
         a = [[0 if i == j else 1 - 2 * adjacency[i][j] for j in range(n)] for i in range(n)]
         oracle, fits = M.leverrier(a)
@@ -88,19 +84,18 @@ def main() -> None:
             values = [round(v) for v in np.atleast_1d(np.poly(eigen))[::-1]]
             assert oracle == values, f"O/X mismatch: {name}"
             external = ",".join(map(str, values))
-        row("seidel_characteristic_polynomial", name, n, edges, "-",
-            ",".join(map(str, oracle)), fits, external)
+        row("seidel_characteristic_polynomial", "-",
+            ",".join(map(str, oracle)), external, fits=fits)
         lengths = [0, 1, 2, 3, 7] if index < 8 else []
         if name == "K32":
             lengths += [25, 26, 27, 128, 129]
         for k in lengths:
             power = np.linalg.matrix_power(np.array(adjacency, dtype=object).reshape(n, n), k)
             for closed in (False, True):
-                value, fits = walks(adjacency, k, closed)
+                value, fits = walks(adjacency, k, closed=closed)
                 external = int(np.trace(power) if closed else np.sum(power))
                 assert value == external, f"walk O/X mismatch: {name} {k}"
-                row("closed_walk_count" if closed else "walk_count", name, n, edges,
-                    k, value, fits, external)
+                row("closed_walk_count" if closed else "walk_count", k, value, external, fits=fits)
     target = pathlib.Path(__file__).resolve().parents[2] / "tests/data/charpoly_seidel.tsv"
     target.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
