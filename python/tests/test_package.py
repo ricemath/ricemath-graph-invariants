@@ -14,16 +14,13 @@ def test_public_contract() -> None:
     """Given stubs and Cargo metadata, when inspected, then signatures/version agree."""
     root = Path(__file__).resolve().parents[2]
     tree = ast.parse((root / "python/ricemath_graph_invariants/__init__.pyi").read_text())
-    declarations = {getattr(node, "name", ""): node for node in tree.body}
-    names = {
-        getattr(node, "name", getattr(node, "id", getattr(node, "asname", "")))
-        for node in ast.walk(tree)
-    }
+    nodes = list(ast.walk(tree))
+    names = {getattr(n, "name", getattr(n, "id", getattr(n, "asname", ""))) for n in nodes}
     assert set(gi.__all__) <= names
-    for name, node in declarations.items():
+    for node in nodes:
         if isinstance(node, ast.FunctionDef):
             expected = [arg.arg for arg in node.args.args]
-            assert list(inspect.signature(getattr(gi, name)).parameters) == expected
+            assert list(inspect.signature(getattr(gi, node.name)).parameters) == expected
     assert list(inspect.signature(gi.Graph).parameters) == ["n", "adjacency"]
     metadata = (root / "Cargo.toml").read_text()
     assert gi.__version__ == metadata.split('version = "', 1)[1].split('"', 1)[0]
@@ -40,6 +37,6 @@ def test_missing_library(tmp_path: Path) -> None:
         check=False,
     )
     assert result.returncode != 0
-    assert "LibraryNotFoundError" in result.stderr
-    assert missing in result.stderr
-    assert "target/release/" in result.stderr
+    assert all(
+        text in result.stderr for text in ("LibraryNotFoundError", missing, "target/release/")
+    )

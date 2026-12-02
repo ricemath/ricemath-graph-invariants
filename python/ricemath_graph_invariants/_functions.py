@@ -46,6 +46,7 @@ def _factory(name: str, parameters: str, output: type, *, constructor: bool) -> 
             values = [ct.byref(_graph(values[0]))]
         elif name == "from_edges":
             n, edges = values
+            edges = tuple(edges)
             flat = [_size(v) for edge in edges for v in edge]
             if any(len(edge) != 2 for edge in edges):
                 message = "each edge must have two endpoints"
