@@ -186,15 +186,21 @@ mod replay {
             None => -1,
         };
         if want != rc {
-            diffs.push(format!(
-                "{file} {} {}: error column {} vs code {rc}",
-                row.function, row.case, row.error
-            ));
+            note(
+                diffs,
+                file,
+                row,
+                &format!("error column {} vs code {rc}", row.error),
+            );
         }
         rc
     }
 
     type Diffs = Vec<String>;
+
+    fn note(diffs: &mut Diffs, file: &str, row: &Row<'_>, msg: &str) {
+        diffs.push(format!("{file} {} {}: {msg}", row.function, row.case));
+    }
 
     /// Compares one exact C call against the core result.
     fn compare<T: Marker, V>(
@@ -209,8 +215,7 @@ mod replay {
         let mut out = T::marker();
         let mut detail = dirty();
         let rc = call(&raw mut out, &raw mut detail);
-        let mut bad =
-            |what: &str| diffs.push(format!("{file} {} {}: {what}", row.function, row.case));
+        let mut bad = |what: &str| note(diffs, file, row, what);
         let is_err = core.is_err();
         match core {
             Ok(v) => {
@@ -224,23 +229,19 @@ mod replay {
             Err(e) => {
                 let want = expected_code(row, &e, names, diffs, file);
                 if rc != want || out != T::marker() {
-                    diffs.push(format!(
-                        "{file} {} {}: code {rc} vs {want}, or output changed",
-                        row.function, row.case
-                    ));
+                    note(
+                        diffs,
+                        file,
+                        row,
+                        &format!("code {rc} vs {want}, or output changed"),
+                    );
                 }
                 if detail != fault_of(&e, names).detail() {
-                    diffs.push(format!(
-                        "{file} {} {}: detail differs",
-                        row.function, row.case
-                    ));
+                    note(diffs, file, row, "detail differs");
                 }
                 let mut fresh = T::marker();
                 if call(&raw mut fresh, core::ptr::null_mut()) != want || fresh != T::marker() {
-                    diffs.push(format!(
-                        "{file} {} {}: null detail call differs",
-                        row.function, row.case
-                    ));
+                    note(diffs, file, row, "null detail call differs");
                 }
             }
         }
