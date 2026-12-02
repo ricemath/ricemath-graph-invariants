@@ -148,5 +148,5 @@ The native stream has tab-separated `R`, type (`int`, `f64`, `f32`), function,
 result words joined by commas, and detail field. Empty lists/fields use `-`.
 The last line is `END 1327`. Node checks imports are empty and replays the raw exports,
 then checks named wrappers, errors and version. Success prints `types check: 3 exports,
-7 declarations, 48 members match` and `wasm replay: 1327 fixture rows with equal words
+8 declarations, 48 members match` and `wasm replay: 1327 fixture rows with equal words
 (int 903, f64 212, f32 212), 23 wrapper checks`.
