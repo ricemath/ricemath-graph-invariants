@@ -8,3 +8,4 @@ Implemented float conversions, checks, bitset graph constructors, immutable edit
 Focused race tests passed, including 1199 graph fixture rows across three tables; reducing repeated test assertions to satisfy the row line budget before linting.
 Corrected replay total: 1216 graph rows. Refactoring repeated assertions and checking lint before the full gate.
 - 2026-12-02T17:50:32Z launcher: no commit for 60 s; 334 s elapsed. Files changed so far: docs/worker-notes/demand-343bbc4eb46f4abdb049e4dbcb313960.md, go/float.go, go/graph.go, go/graph_test.go.
+Lint found only assertion negation style issues; changed to failure predicates and shared minimum checks, with temporary writable lint cache.

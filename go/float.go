@@ -17,10 +17,7 @@ func epsilon[T Float]() T {
 func fromF64[T Float](v float64) T { return T(v) }
 func fromU32[T Float](v uint32) T  { return fromF64[T](float64(v)) }
 func fromUsize[T Float](v uint) T {
-	if v > math.MaxUint32 {
-		return fromU32[T](math.MaxUint32)
-	}
-	return fromU32[T](uint32(v))
+	return fromU32[T](uint32(min(v, math.MaxUint32)))
 }
 func toF64[T Float](v T) float64 { return float64(v) }
 func abs[T Float](x T) T         { return T(math.Abs(float64(x))) }
