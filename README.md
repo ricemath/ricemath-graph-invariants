@@ -113,6 +113,12 @@ Route P checks identities and closed forms in Rust; [the specs](spec/) describe 
 Spectrum rows use max absolute eigenvalue error ≤ k × epsilon × max(1, max absolute oracle eigenvalue); the report's largest measured normalized error is 5.971 and largest k is 64.
 These are fixture measurements, not error guarantees for every graph; [PLAN.md](PLAN.md) records limits and validation design.
 
+## C library
+
+The C library `capi/` gives every function to C, with spectra in f64 and f32 bit for bit.
+It uses `unsafe` only at the C boundary; the Rust crate has no unsafe code.
+It also builds without `std` and is not published; see [docs/c-api.md](docs/c-api.md).
+
 ## Citations and licence
 
 The specs record the following citations with `read: none` and `locator: missing`;
