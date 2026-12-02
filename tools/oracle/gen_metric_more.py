@@ -25,6 +25,14 @@ def values(n: int, edges: tuple, d: list, v: int) -> list:
             sum(degree[u] * degree[w] * d[u][w] for u, w in pairs)]
 
 
+def version(package: str) -> str:
+    """Report optional package metadata without requiring unused SymPy."""
+    try:
+        return importlib.metadata.version(package)
+    except importlib.metadata.PackageNotFoundError:
+        return "not installed (not used)"
+
+
 def main() -> None:
     """Check the independent distance routes and emit exact rows and errors."""
     parser = argparse.ArgumentParser(description=__doc__)
@@ -49,17 +57,10 @@ def main() -> None:
                    "two_triangles": (6, ((0, 1), (1, 2), (2, 0), (3, 4), (4, 5), (5, 3))),
                    "null": (0, ()), "isolates": (3, ()),
                    "triangle_after_isolate": (4, ((1, 2), (2, 3), (3, 1)))})
-    versions = []
-    for package in ("mpmath", "numpy", "scipy", "sympy"):
-        try:
-            version = importlib.metadata.version(package)
-        except importlib.metadata.PackageNotFoundError:
-            version = "not installed (not used)"
-        versions.append(f"{package} {version}")
-    versions = "; ".join(versions)
+    versions = "; ".join(f"{p} {version(p)}" for p in ("mpmath", "numpy", "scipy", "sympy"))
     lines = [f"# gen_metric_more.py version 1.0; Python {platform.python_version()}; {versions}",
-             f"# date {args.date}; precision exact integers; rule exact equality; "
-             "o: Python BFS; x: scipy shortest_path; columns function case graph ints error o x"]
+             (f"# date {args.date}; precision exact integers; rule exact equality; "
+             "o: Python BFS; x: scipy shortest_path; columns function case graph ints error o x")]
     functions = ("eccentricity", "center", "periphery", "is_bipartite", "odd_girth",
                  "hyper_wiener_index", "degree_distance", "gutman_index")
     for case, (n, edges) in graphs.items():
@@ -87,8 +88,8 @@ def main() -> None:
                 error = "InvalidInput:v" if not n and i == 0 else "NoValue" if o is None else "-"
                 lines.append(f"{fn}\t{case}\t{encoded}\t{v if i == 0 else '-'}\t{error}\t"
                              f"{o if error == '-' else '-'}\t{second if error == '-' else '-'}")
-        for v in (n, 32):
-            lines.append(f"eccentricity\t{case}_range\t{encoded}\t{v}\tInvalidInput:v\t-\t-")
+        lines.extend(f"eccentricity\t{case}_range\t{encoded}\t{v}\tInvalidInput:v\t-\t-"
+                     for v in (n, 32))
     target = pathlib.Path(__file__).resolve().parents[2] / "tests/data/metric_more.tsv"
     target.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
