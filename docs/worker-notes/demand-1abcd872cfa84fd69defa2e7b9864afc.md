@@ -5,3 +5,4 @@ Keep changes within the assigned files plus this required worker record.
 Read the shared APIs and gate checks; added the replay and property tests before implementation. Next generate independent reference rows and confirm missing-function failure.
 The generator ran successfully with the requested Python; inclusion-exclusion and brute-force census agreed for all 28 graphs. The focused Rust test fails on the five missing public items as required; implement them next.
 Implementation and 114 generated rows pass the focused test in 0.36 seconds. The gate has passed fixture integrity, specs, and docs; checking lint and the complete test suite next.
+Fixed generator lint findings and reduced duplicate number rows while retaining all 28 polynomial cases and Petersen number references. Rechecking the focused test and full gate after these edits.
