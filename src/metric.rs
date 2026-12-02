@@ -315,11 +315,8 @@ pub fn eccentricity(g: &Graph, v: usize) -> Result<usize, Error> {
     if v >= g.order() {
         return Err(invalid("v", "must be less than the graph order"));
     }
-    let maximum = distances(g, v)
-        .into_iter()
-        .take(g.order())
-        .max()
-        .unwrap_or(0);
+    let ds = distances(g, v);
+    let maximum = ds.into_iter().take(g.order()).max().unwrap_or(0);
     if maximum == usize::MAX {
         Err(no_value("the graph is not connected"))
     } else {
@@ -469,7 +466,7 @@ pub fn hyper_wiener_index(g: &Graph) -> Result<u64, Error> {
 /// # Examples
 ///
 ///     use ricemath_graph_invariants::{Graph, metric::degree_distance};
-///     assert_eq!(degree_distance(&Graph::path(3).unwrap()), Ok(12));
+///     assert_eq!(degree_distance(&Graph::path(3).unwrap()), Ok(10));
 /// # See also
 /// [`gutman_index`] gives a related distance sum.
 pub fn degree_distance(g: &Graph) -> Result<u64, Error> {
