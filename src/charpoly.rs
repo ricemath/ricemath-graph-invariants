@@ -18,7 +18,7 @@
 //! The matrices are stack arrays `[[i128; MAX_VERTICES]; MAX_VERTICES]` (no allocation). Three
 //! Laplacian rows of 32 vertices (`K_32`, `K_16,16` and a dense random graph) are `NoValue`.
 
-use crate::error::{Error, no_value, overflow};
+use crate::error::{Error, invalid, no_value, overflow};
 use crate::graph::{Graph, MAX_VERTICES, bit, lowest};
 use crate::poly::IntPoly;
 
@@ -36,6 +36,8 @@ enum Kind {
     Signless,
     /// The shortest-path distance matrix.
     Distance,
+    /// The Seidel matrix `J - I - 2A`.
+    Seidel,
 }
 
 /// The entry `(i, j)` (0 when out of range).
@@ -61,7 +63,8 @@ fn entry(kind: Kind, degree: i128, diagonal: bool, edge: bool) -> i128 {
         Kind::Adjacency | Kind::Signless if !diagonal => i128::from(edge),
         Kind::Laplacian | Kind::Signless if diagonal => degree,
         Kind::Laplacian => -i128::from(edge),
-        Kind::Adjacency | Kind::Signless | Kind::Distance => 0,
+        Kind::Seidel if !diagonal => 1 - 2 * i128::from(edge),
+        Kind::Adjacency | Kind::Signless | Kind::Distance | Kind::Seidel => 0,
     }
 }
 
@@ -329,4 +332,90 @@ pub fn signless_laplacian_characteristic_polynomial(g: &Graph) -> Result<IntPoly
 /// - [`crate::metric::diameter`]: the largest shortest-path distance.
 pub fn distance_characteristic_polynomial(g: &Graph) -> Result<IntPoly, Error> {
     leverrier(&matrix(g, Kind::Distance)?, g.order())
+}
+
+/// The characteristic polynomial `det(x I - S)` for `S = J - I - 2A`.
+/// # Usage
+/// Ascending coefficients; no vertices gives 1. Checked `i128` Faddeev-LeVerrier takes `O(n^4)` time.
+/// # Errors
+/// Returns [`Error::NoValue`] if any recurrence intermediate overflows `i128`.
+/// # Examples
+/// ```
+/// use ricemath_graph_invariants::{Graph, charpoly::seidel_characteristic_polynomial};
+/// let p = seidel_characteristic_polynomial(&Graph::path(2).unwrap()).unwrap();
+/// assert_eq!(p.coefficients(), &[-1, 0, 1]);
+/// ```
+/// # See also
+/// [`characteristic_polynomial`] for the adjacency matrix.
+pub fn seidel_characteristic_polynomial(g: &Graph) -> Result<IntPoly, Error> {
+    leverrier(&matrix(g, Kind::Seidel)?, g.order())
+}
+/// A fixed vector of walk counts.
+type WalkVector = [u128; MAX_VERTICES];
+/// Apply the adjacency matrix `k` times to a vector, checking every addition.
+fn walk_vector(g: &Graph, k: u32, mut v: WalkVector) -> Result<WalkVector, Error> {
+    for _ in 0..k {
+        let mut next = [0_u128; MAX_VERTICES];
+        for (i, slot) in next.iter_mut().enumerate().take(g.order()) {
+            let mut neighbors = g.neighbors(i);
+            while neighbors != 0 {
+                *slot = slot
+                    .checked_add(v.get(lowest(neighbors)).copied().unwrap_or(0))
+                    .ok_or_else(overflow)?;
+                neighbors &= neighbors - 1;
+            }
+        }
+        v = next;
+    }
+    Ok(v)
+}
+/// The sum of all entries of `A^k`, counting walks with ordered endpoints.
+/// # Usage
+/// Pass `k <= 128`; length zero gives the vertex count. Iterates from the all-ones
+/// vector in `O(k(n + m))` time using fixed stack arrays and checked `u128` sums.
+/// # Errors
+/// Returns [`Error::InvalidInput`] named `k` above 128, or [`Error::NoValue`] on overflow.
+/// # Examples
+/// ```
+/// use ricemath_graph_invariants::{Graph, charpoly::walk_count};
+/// assert_eq!(walk_count(&Graph::path(3).unwrap(), 1).unwrap(), 4);
+/// ```
+/// # See also
+/// [`closed_walk_count`] for walks returning to their origin.
+pub fn walk_count(g: &Graph, k: u32) -> Result<u128, Error> {
+    check_walk_length(k)?;
+    walk_vector(g, k, [1; MAX_VERTICES])?
+        .iter()
+        .take(g.order())
+        .try_fold(0_u128, |sum, v| sum.checked_add(*v).ok_or_else(overflow))
+}
+/// The trace of `A^k`, counting walks returning to their starting vertex.
+/// # Usage
+/// Pass `k <= 128`; length zero gives the vertex count. Iterates from each unit
+/// vector in `O(n k(n + m))` time with checked `u128` sums and fixed stack storage.
+/// # Errors
+/// Returns [`Error::InvalidInput`] named `k` above 128, or [`Error::NoValue`] on overflow.
+/// # Examples
+/// ```
+/// use ricemath_graph_invariants::{Graph, charpoly::closed_walk_count};
+/// assert_eq!(closed_walk_count(&Graph::path(3).unwrap(), 2).unwrap(), 4);
+/// ```
+/// # See also
+/// [`walk_count`] for walks with any endpoints.
+pub fn closed_walk_count(g: &Graph, k: u32) -> Result<u128, Error> {
+    check_walk_length(k)?;
+    (0..g.order()).try_fold(0_u128, |total, source| {
+        let v = core::array::from_fn(|i| u128::from(i == source));
+        let v = walk_vector(g, k, v)?;
+        total
+            .checked_add(v.get(source).copied().unwrap_or(0))
+            .ok_or_else(overflow)
+    })
+}
+/// Validate the length even for the graph with no vertices.
+fn check_walk_length(k: u32) -> Result<(), Error> {
+    if k > 128 {
+        return Err(invalid("k", "walk length must be at most 128"));
+    }
+    Ok(())
 }
