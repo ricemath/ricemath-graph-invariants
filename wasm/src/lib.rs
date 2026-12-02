@@ -87,7 +87,24 @@ macro_rules! functions {
     ($a:ident, $g:ident, $pairs:ident; $($id:literal $name:literal $kind:ident $c:ident ($($arg:expr),*) $( $f:ident)?;)*) => {
         /// C function names without the prefix, in header order.
         pub const FUNCTION_NAMES: [&CStr; 38] = [$($name),*];
-        fn dispatch(function: u32, single: bool, $a: &[u32], out: &mut Vec<u64>, detail: &mut RmGraphinvErrorDetail) -> i32 {
+        /// Calls a numbered C export, packing success as u64 words and forwarding C error details.
+        /// Malformed arguments return 100, with empty results and the fault text in detail.
+        pub fn call(function: u32, single: bool, $a: &[u32], out: &mut Vec<u64>, detail: &mut RmGraphinvErrorDetail) -> i32 {
+            out.clear();
+            let expected = match function {
+                0..=6 | 33..=37 => 1, 7 | 8 => 2, 9 => 0, 10 => 2 + 2 * word($a, 1).min(497),
+                11..=14 => 34, 15..=32 => 33, _ => usize::MAX,
+            };
+            let reason = match function {
+                38.. => "unknown function number", 10 if word($a, 1) > 496 => "at most 496 edge pairs",
+                _ if single && !(11..=14).contains(&function) => "single precision requires a spectrum",
+                _ if $a.len() != expected => "wrong argument count", _ => "",
+            };
+            if !reason.is_empty() {
+                *detail = clear_detail(); detail.code = RM_GRAPHINV_WASM_BAD_CALL;
+                for (slot, byte) in detail.reason.iter_mut().zip(reason.bytes()) { *slot = c_char::from_ne_bytes([byte]); }
+                return RM_GRAPHINV_WASM_BAD_CALL;
+            }
             let $g = graph($a);
             let $pairs: Vec<usize> = if function == 10 { $a.iter().skip(2).map(|v| *v as usize).collect() } else { Vec::new() };
             match function { $($id => invoke!($kind, $c, ($($arg),*), single, out, detail $(, $f)?),)* _ => RM_GRAPHINV_WASM_BAD_CALL }
@@ -133,42 +150,6 @@ functions! { args, g, pairs;
     35 c"labeled_tree_count" plain rm_graphinv_labeled_tree_count (word(args, 0));
     36 c"unlabeled_graph_count" plain rm_graphinv_unlabeled_graph_count (word(args, 0));
     37 c"unlabeled_tree_count" plain rm_graphinv_unlabeled_tree_count (word(args, 0));
-}
-/// Calls a numbered C export and packs successful results as u64 words.
-/// Malformed calls return 100; C errors and their complete details pass through unchanged.
-pub fn call(
-    function: u32,
-    single: bool,
-    args: &[u32],
-    out: &mut Vec<u64>,
-    detail: &mut RmGraphinvErrorDetail,
-) -> i32 {
-    out.clear();
-    let expected = match function {
-        0..=6 | 33..=37 => 1,
-        7 | 8 => 2,
-        9 => 0,
-        10 => 2 + 2 * word(args, 1).min(497),
-        11..=14 => 34,
-        15..=32 => 33,
-        _ => usize::MAX,
-    };
-    let reason = match function {
-        38.. => "unknown function number",
-        10 if word(args, 1) > 496 => "at most 496 edge pairs",
-        _ if single && !(11..=14).contains(&function) => "single precision requires a spectrum",
-        _ if args.len() != expected => "wrong argument count",
-        _ => "",
-    };
-    if !reason.is_empty() {
-        *detail = clear_detail();
-        detail.code = RM_GRAPHINV_WASM_BAD_CALL;
-        for (slot, byte) in detail.reason.iter_mut().zip(reason.bytes()) {
-            *slot = c_char::from_ne_bytes([byte]);
-        }
-        return RM_GRAPHINV_WASM_BAD_CALL;
-    }
-    dispatch(function, single, args, out, detail)
 }
 struct State {
     args: Vec<u32>,
