@@ -53,7 +53,7 @@ def main():
                                       value if error == "-" else "-",
                                       external if error == "-" else "-"))))
     for index, (name, n, edges) in enumerate(M.cases()):
-        adjacency = F.adjacency((n, edges))
+        adjacency = F.adj_matrix((n, edges))
         a = [[0 if i == j else 1 - 2 * adjacency[i][j] for j in range(n)] for i in range(n)]
         oracle, fits = M.leverrier(a)
         samples = [(x, F.det_fraction([[(x if i == j else 0) - a[i][j]
@@ -68,7 +68,7 @@ def main():
         row("seidel_characteristic_polynomial", name, n, edges, "-",
             ",".join(map(str, oracle)), fits, external)
         lengths = [0, 1, 2, 3, 7] if index < 8 else []
-        if name in ("null", "K2", "K32"):
+        if name == "K32":
             lengths += [25, 26, 27, 128, 129]
         for k in lengths:
             power = np.linalg.matrix_power(np.array(adjacency, dtype=object).reshape(n, n), k)

@@ -1,0 +1,28 @@
+name: charpoly_seidel
+module: charpoly
+status: implemented
+row: GRAPHINV-SEIDEL-CHARPOLY-AND-WALK-COUNTS
+functions: [seidel_characteristic_polynomial, walk_count, closed_walk_count]
+signatures: |
+  pub fn seidel_characteristic_polynomial(g: &Graph) -> Result<IntPoly, Error>
+  pub fn walk_count(g: &Graph, k: u32) -> Result<u128, Error>
+  pub fn closed_walk_count(g: &Graph, k: u32) -> Result<u128, Error>
+summary: "exact Seidel characteristic polynomial and adjacency walk counts"
+fixture: ../data/charpoly_seidel.tsv seidel_characteristic_polynomial
+formula: "S = J - I - 2A; det(x I - S) by checked i128 Faddeev-LeVerrier; walks sum A^k; closed walks trace A^k; checked u128 vector iteration"
+range_note: "n <= 32; k <= 128 else InvalidInput:k; overflowing intermediates or totals give NoValue; empty polynomial is 1; k=0 counts n; fixed stack arrays"
+citations:
+  - source: "Biggs, N., Algebraic Graph Theory"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "Python integer LeVerrier tracks i128 intermediates; S Fraction determinant interpolation; integer vectors track u128 intermediates and totals"
+    test: tests/charpoly_seidel.rs
+  - route: X
+    what: "rounded numpy.poly(eigvalsh) for n <= 12; object-integer numpy.matrix_power for walks"
+    test: tests/charpoly_seidel.rs
+  - route: P
+    what: "Seidel complement sign identity; empty Seidel equals complete adjacency; walk length 1 and closed length 2 equal 2m; closed length 3 equals 6 triangles; regular walks n d^k"
+    test: tests/charpoly_seidel.rs
+types: [i128, u128]
