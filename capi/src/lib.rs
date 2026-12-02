@@ -2,6 +2,10 @@
 //! Kinds: 0 success, 1 invalid input, 2 no value, 3 null pointer, 4 panic, 5 unknown error.
 //! Errors leave all outputs untouched; success writes each output once.
 #![cfg_attr(not(feature = "std"), no_std)]
+// Host static libraries need a panic runtime even when the core uses no_std.
+// Firmware targets supply the handler below instead.
+#[cfg(all(not(feature = "std"), not(target_os = "none")))]
+extern crate std;
 use core::ffi::c_char;
 use ricemath_graph_invariants::{Error, Graph, IntPoly, TuttePoly};
 // The core functions return errors and do not panic; a static library is the last Rust
@@ -524,8 +528,8 @@ mod tests {
             let bytes = d.field.map(|b| b.to_ne_bytes()[0]);
             assert!(core::str::from_utf8(&bytes).is_ok());
         }
-        let long = "x".repeat(126) + "é";
-        let mut buffer = [0; 128]; copy_text(&mut buffer, &long);
+        let long = "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxé";
+        let mut buffer = [0; 128]; copy_text(&mut buffer, long);
         assert!(buffer.iter().take(126).all(|b| *b == c_char::from_ne_bytes([b'x'])));
         assert!(buffer.iter().skip(126).all(|b| *b == 0));
     } }
@@ -551,8 +555,9 @@ mod tests {
                         assert_eq!(out.map(<$ty>::to_bits), [<$ty>::from(17_u8).to_bits(); 32]);
                         if with_detail {
                             check_detail(&d, expected, field, reason);
+                            g = graph_of(&Graph::petersen());
                             // SAFETY: separate live buffers have sufficient capacity.
-                            assert_eq!(unsafe { $adj(&raw const graph_of(&Graph::petersen()), out.as_mut_ptr(), 32, &raw mut count, &raw mut d) }, 0);
+                            assert_eq!(unsafe { $adj(&raw const g, out.as_mut_ptr(), 32, &raw mut count, &raw mut d) }, 0);
                             check_detail(&d, 0, "", "");
                         } else { assert_eq!(d, dirty_detail()); }
                     }
