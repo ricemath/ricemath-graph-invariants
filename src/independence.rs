@@ -203,3 +203,142 @@ pub fn independence_number(g: &Graph) -> usize {
 pub fn clique_number(g: &Graph) -> usize {
     clique_polynomial(g).degree()
 }
+
+/// Largest order accepted by the domination polynomial and domination number.
+pub const MAX_DOMINATION_VERTICES: usize = 24;
+fn domination_terms(
+    g: &Graph,
+    remaining: u32,
+    covered: u32,
+    sign: i128,
+    terms: &mut [i128; MAX_DOMINATION_VERTICES + 1],
+) -> Result<(), crate::Error> {
+    if remaining == 0 {
+        let free = g.order() - usize::try_from(covered.count_ones()).unwrap_or(0);
+        if let Some(term) = terms.get_mut(free) {
+            *term = term.checked_add(sign).ok_or_else(crate::error::overflow)?;
+        }
+    } else if covered != g.vertex_set() {
+        // When already covered, the remaining signed subsets cancel in pairs.
+        let v = lowest(remaining);
+        let rest = remaining & !bit(v);
+        domination_terms(g, rest, covered, sign, terms)?;
+        domination_terms(g, rest, covered | bit(v) | g.neighbors(v), -sign, terms)?;
+    }
+    Ok(())
+}
+/// The polynomial counting dominating vertex subsets by cardinality.
+/// # Usage
+/// Use for exact counts: `D(G,x) = sum_{N[S]=V} x^|S|`; no vertices gives `1`.
+/// Inclusion-exclusion walks `T` carrying `N[T]`, summing `(-1)^|T| C(n - |N[T]|, k)`.
+/// Checked integer arithmetic costs `O(2^n + n^2)` time and `O(n)` stack; no allocation.
+/// # Errors
+/// [`crate::Error::InvalidInput`] named `g` above [`MAX_DOMINATION_VERTICES`],
+/// before computing; checked integer overflow is [`crate::Error::NoValue`].
+/// # Examples
+/// ```
+/// use ricemath_graph_invariants::{Graph, independence::domination_polynomial};
+/// assert_eq!(domination_polynomial(&Graph::path(2).unwrap()).unwrap().coefficients(), &[0, 2, 1]);
+/// ```
+/// # See also
+/// [`domination_number`] gives the least size counted.
+pub fn domination_polynomial(g: &Graph) -> Result<IntPoly, crate::Error> {
+    if g.order() > MAX_DOMINATION_VERTICES {
+        return Err(crate::error::invalid(
+            "g",
+            "order exceeds MAX_DOMINATION_VERTICES",
+        ));
+    }
+    let mut terms = [0_i128; MAX_DOMINATION_VERTICES + 1];
+    domination_terms(g, g.vertex_set(), 0, 1, &mut terms)?;
+    let mut out = IntPoly::zero();
+    for (m, term) in terms.into_iter().enumerate().take(g.order() + 1) {
+        let mut choose = 1_i128;
+        for k in 0..=m {
+            let value = term
+                .checked_mul(choose)
+                .ok_or_else(crate::error::overflow)?;
+            out.set(
+                k,
+                out.coefficient(k)
+                    .checked_add(value)
+                    .ok_or_else(crate::error::overflow)?,
+            );
+            choose = choose
+                .checked_mul(i128::try_from(m - k).unwrap_or(0))
+                .ok_or_else(crate::error::overflow)?
+                / i128::try_from(k + 1).unwrap_or(1);
+        }
+    }
+    Ok(out)
+}
+/// The least size of a dominating set (zero for no vertices).
+/// # Usage
+/// First positive coefficient of [`domination_polynomial`]; same time and stack cost.
+/// # Errors
+/// [`crate::Error::InvalidInput`] named `g` above [`MAX_DOMINATION_VERTICES`];
+/// [`crate::Error::NoValue`] on checked integer overflow.
+/// # Examples
+/// ```
+/// use ricemath_graph_invariants::{Graph, independence::domination_number};
+/// assert_eq!(domination_number(&Graph::path(4).unwrap()), Ok(2));
+/// ```
+/// # See also
+/// [`independent_domination_number`] requires the set to be independent too.
+pub fn domination_number(g: &Graph) -> Result<usize, crate::Error> {
+    Ok(domination_polynomial(g)?
+        .coefficients()
+        .iter()
+        .position(|&c| c > 0)
+        .unwrap_or(0))
+}
+fn independent_dominating(g: &Graph, available: u32, undominated: u32) -> usize {
+    if undominated == 0 {
+        return 0;
+    }
+    if available == 0 {
+        return g.order() + 1;
+    }
+    let v = lowest(available);
+    let rest = available & !bit(v);
+    let closed = bit(v) | g.neighbors(v);
+    let take = 1 + independent_dominating(g, available & !closed, undominated & !closed);
+    if undominated & bit(v) != 0 && g.neighbors(v) & rest == 0 {
+        return take;
+    }
+    take.min(independent_dominating(g, rest, undominated))
+}
+/// The least cardinality of a maximal independent vertex set.
+/// # Usage
+/// Vertex recursion tracks available and undominated vertices: `O(2^n)` time, `O(n)` stack.
+/// Every graph is accepted; no vertices gives zero.
+/// # Errors
+/// None; every finite graph has a maximal independent set.
+/// # Examples
+/// ```
+/// use ricemath_graph_invariants::{Graph, independence::independent_domination_number};
+/// assert_eq!(independent_domination_number(&Graph::path(3).unwrap()), 1);
+/// ```
+/// # See also
+/// [`domination_number`] and [`independence_number`] bound this number.
+#[must_use]
+pub fn independent_domination_number(g: &Graph) -> usize {
+    independent_dominating(g, g.vertex_set(), g.vertex_set())
+}
+/// The least cardinality of a vertex set meeting every edge.
+/// # Usage
+/// Every graph is accepted; no vertices gives zero. Computes `n - alpha(G)`
+/// using [`independence_number`], with exponential time and linear stack space.
+/// # Errors
+/// None; every graph has a vertex cover.
+/// # Examples
+/// ```
+/// use ricemath_graph_invariants::{Graph, independence::vertex_cover_number};
+/// assert_eq!(vertex_cover_number(&Graph::path(3).unwrap()), 1);
+/// ```
+/// # See also
+/// [`independence_number`] gives the size of its independent complement.
+#[must_use]
+pub fn vertex_cover_number(g: &Graph) -> usize {
+    g.order() - independence_number(g)
+}
