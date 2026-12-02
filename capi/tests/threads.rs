@@ -35,9 +35,13 @@ mod threads {
         let code = match row.function {
             "spanning_tree_count" | "labeled_tree_count" => {
                 let mut out = u128_of(987_654_321);
-                // SAFETY: graph, output and detail are separate live aligned objects.
-                let rc = unsafe { if row.function == "spanning_tree_count" { rm_graphinv_spanning_tree_count(graph, &raw mut out, d) }
-                    else { rm_graphinv_labeled_tree_count(row.n, &raw mut out, d) } };
+                let rc = if row.function == "spanning_tree_count" {
+                    // SAFETY: graph, output and detail are separate live aligned objects.
+                    unsafe { rm_graphinv_spanning_tree_count(graph, &raw mut out, d) }
+                } else {
+                    // SAFETY: output and detail are separate live aligned objects.
+                    unsafe { rm_graphinv_labeled_tree_count(row.n, &raw mut out, d) }
+                };
                 bytes!(out.lo, out.hi); rc
             }
             "chromatic_polynomial" => {

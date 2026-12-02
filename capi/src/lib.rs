@@ -53,8 +53,8 @@ pub fn build(g: &RmGraphinvGraph) -> Result<Graph, Error> {
         for v in 0..32 {
             let set = bits & (1 << v) != 0;
             let outside = u >= n || v >= n;
-            let _reverse = g.adjacency.get(v).copied().unwrap_or(0) & (1 << u) != 0;
-            if set && (outside || u == v) {
+            let reverse = g.adjacency.get(v).copied().unwrap_or(0) & (1 << u) != 0;
+            if set && (outside || u == v || !reverse) {
                 return Err(invalid(
                     "adjacency must be symmetric, without loops and without bits at or above n",
                 ));
