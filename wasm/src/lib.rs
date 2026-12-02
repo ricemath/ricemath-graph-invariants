@@ -1,11 +1,24 @@
 //! Numbered WebAssembly calls over the C library. One instance per thread; a panic is a trap.
-use core::ffi::{CStr, c_char};
-use ricemath_graph_invariants_capi::{self as capi, RmGraphinvErrorDetail, RmGraphinvGraph, RmGraphinvI128, RmGraphinvPoly, RmGraphinvTutte, RmGraphinvU128};
 use core::cell::RefCell;
+use core::ffi::{CStr, c_char};
+use ricemath_graph_invariants_capi::{
+    self as capi, RmGraphinvErrorDetail, RmGraphinvGraph, RmGraphinvI128, RmGraphinvPoly,
+    RmGraphinvTutte, RmGraphinvU128,
+};
 /// Malformed numbered call, before entering the C library.
 pub const RM_GRAPHINV_WASM_BAD_CALL: i32 = 100;
 fn clear_detail() -> RmGraphinvErrorDetail {
-    RmGraphinvErrorDetail { code: 0, set: 0, expected: 0, found: 0, index: 0, expected_value: 0.0, found_value: 0.0, field: [0; 32], reason: [0; 128] }
+    RmGraphinvErrorDetail {
+        code: 0,
+        set: 0,
+        expected: 0,
+        found: 0,
+        index: 0,
+        expected_value: 0.0,
+        found_value: 0.0,
+        field: [0; 32],
+        reason: [0; 128],
+    }
 }
 trait Words {
     fn zero() -> Self;
@@ -19,29 +32,89 @@ macro_rules! output {
         }
     };
 }
-output!(RmGraphinvGraph, RmGraphinvGraph { n: 0, adjacency: [0; 32] }, self, out, {
-    out.push(u64::from(self.n)); out.extend(self.adjacency.map(u64::from));
+output!(
+    RmGraphinvGraph,
+    RmGraphinvGraph {
+        n: 0,
+        adjacency: [0; 32]
+    },
+    self,
+    out,
+    {
+        out.push(u64::from(self.n));
+        out.extend(self.adjacency.map(u64::from));
+    }
+);
+output!(
+    RmGraphinvPoly,
+    RmGraphinvPoly {
+        degree: 0,
+        coefficients: [RmGraphinvI128 { lo: 0, hi: 0 }; 33]
+    },
+    self,
+    out,
+    {
+        out.push(u64::from(self.degree));
+        for c in self.coefficients.iter().take(self.degree as usize + 1) {
+            out.extend([c.lo, u64::from_ne_bytes(c.hi.to_ne_bytes())]);
+        }
+    }
+);
+output!(
+    RmGraphinvTutte,
+    RmGraphinvTutte {
+        x_degree: 0,
+        y_degree: 0,
+        coefficients: [0; 625]
+    },
+    self,
+    out,
+    {
+        out.extend([u64::from(self.x_degree), u64::from(self.y_degree)]);
+        for row in self
+            .coefficients
+            .chunks(25)
+            .take(self.x_degree as usize + 1)
+        {
+            out.extend(row.iter().take(self.y_degree as usize + 1));
+        }
+    }
+);
+output!(
+    RmGraphinvU128,
+    RmGraphinvU128 { lo: 0, hi: 0 },
+    self,
+    out,
+    {
+        out.extend([self.lo, self.hi]);
+    }
+);
+output!(usize, 0, self, out, {
+    out.push(u64::try_from(*self).unwrap_or(0));
 });
-output!(RmGraphinvPoly, RmGraphinvPoly { degree: 0, coefficients: [RmGraphinvI128 { lo: 0, hi: 0 }; 33] }, self, out, {
-    out.push(u64::from(self.degree));
-    for c in self.coefficients.iter().take(self.degree as usize + 1) { out.extend([c.lo, u64::from_ne_bytes(c.hi.to_ne_bytes())]); }
+output!(u64, 0, self, out, {
+    out.push(*self);
 });
-output!(RmGraphinvTutte, RmGraphinvTutte { x_degree: 0, y_degree: 0, coefficients: [0; 625] }, self, out, {
-    out.extend([u64::from(self.x_degree), u64::from(self.y_degree)]);
-    for row in self.coefficients.chunks(25).take(self.x_degree as usize + 1) { out.extend(row.iter().take(self.y_degree as usize + 1)); }
-});
-output!(RmGraphinvU128, RmGraphinvU128 { lo: 0, hi: 0 }, self, out, { out.extend([self.lo, self.hi]); });
-output!(usize, 0, self, out, { out.push(u64::try_from(*self).unwrap_or(0)); });
-output!(u64, 0, self, out, { out.push(*self); });
-fn run<T: Words>(out: &mut Vec<u64>, detail: &mut RmGraphinvErrorDetail, action: impl FnOnce(*mut T, *mut RmGraphinvErrorDetail) -> i32) -> i32 {
+fn run<T: Words>(
+    out: &mut Vec<u64>,
+    detail: &mut RmGraphinvErrorDetail,
+    action: impl FnOnce(*mut T, *mut RmGraphinvErrorDetail) -> i32,
+) -> i32 {
     let mut value = T::zero();
     let code = action(&raw mut value, detail);
-    if code == 0 { value.words(out); }
+    if code == 0 {
+        value.words(out);
+    }
     code
 }
-fn word(args: &[u32], i: usize) -> usize { args.get(i).copied().unwrap_or(0) as usize }
+fn word(args: &[u32], i: usize) -> usize {
+    args.get(i).copied().unwrap_or(0) as usize
+}
 fn graph(args: &[u32]) -> RmGraphinvGraph {
-    RmGraphinvGraph { n: args.first().copied().unwrap_or(0), adjacency: core::array::from_fn(|i| args.get(i + 1).copied().unwrap_or(0)) }
+    RmGraphinvGraph {
+        n: args.first().copied().unwrap_or(0),
+        adjacency: core::array::from_fn(|i| args.get(i + 1).copied().unwrap_or(0)),
+    }
 }
 macro_rules! invoke {
     (one, $c:ident, $a:ident, $s:ident, $o:ident, $d:ident) => {
@@ -131,25 +204,62 @@ functions! {
 }
 /// Calls a numbered C export and packs successful results as u64 words.
 /// Malformed calls return 100; C errors and their complete details pass through unchanged.
-pub fn call(function: u32, single: bool, args: &[u32], out: &mut Vec<u64>, detail: &mut RmGraphinvErrorDetail) -> i32 {
+pub fn call(
+    function: u32,
+    single: bool,
+    args: &[u32],
+    out: &mut Vec<u64>,
+    detail: &mut RmGraphinvErrorDetail,
+) -> i32 {
     out.clear();
-    let expected = match function { 0..=6 | 33..=37 => 1, 7 | 8 => 2, 9 => 0, 10 => 2 + 2 * word(args, 1).min(497), 11..=14 => 34, 15..=32 => 33, _ => usize::MAX };
-    let reason = if function > 37 { "unknown function number" } else if single && !(11..=14).contains(&function) { "single precision requires a spectrum" } else if function == 10 && word(args, 1) > 496 { "at most 496 edge pairs" } else if args.len() != expected { "wrong argument count" } else { "" };
+    let expected = match function {
+        0..=6 | 33..=37 => 1,
+        7 | 8 => 2,
+        9 => 0,
+        10 => 2 + 2 * word(args, 1).min(497),
+        11..=14 => 34,
+        15..=32 => 33,
+        _ => usize::MAX,
+    };
+    let reason = if function > 37 {
+        "unknown function number"
+    } else if single && !(11..=14).contains(&function) {
+        "single precision requires a spectrum"
+    } else if function == 10 && word(args, 1) > 496 {
+        "at most 496 edge pairs"
+    } else if args.len() != expected {
+        "wrong argument count"
+    } else {
+        ""
+    };
     if !reason.is_empty() {
-        *detail = clear_detail(); detail.code = RM_GRAPHINV_WASM_BAD_CALL;
-        for (slot, byte) in detail.reason.iter_mut().zip(reason.bytes()) { *slot = c_char::from_ne_bytes([byte]); }
+        *detail = clear_detail();
+        detail.code = RM_GRAPHINV_WASM_BAD_CALL;
+        for (slot, byte) in detail.reason.iter_mut().zip(reason.bytes()) {
+            *slot = c_char::from_ne_bytes([byte]);
+        }
         return RM_GRAPHINV_WASM_BAD_CALL;
     }
     dispatch(function, single, args, out, detail)
 }
-struct State { args: Vec<u32>, out: Vec<u64>, detail: RmGraphinvErrorDetail }
+struct State {
+    args: Vec<u32>,
+    out: Vec<u64>,
+    detail: RmGraphinvErrorDetail,
+}
 std::thread_local! { static STATE: RefCell<State> = RefCell::new(State { args: Vec::new(), out: Vec::new(), detail: clear_detail() }); }
 fn state_call(function: u32, single: bool) -> i32 {
     STATE.with_borrow_mut(|s| call(function, single, &s.args, &mut s.out, &mut s.detail))
 }
-fn address<T>(ptr: *const T) -> u32 { u32::try_from(ptr as usize & 0xffff_ffff).unwrap_or(0) }
+fn address<T>(ptr: *const T) -> u32 {
+    u32::try_from(ptr as usize & 0xffff_ffff).unwrap_or(0)
+}
 fn kind_name(code: i32) -> *const c_char {
-    if code == RM_GRAPHINV_WASM_BAD_CALL { c"bad_call".as_ptr() } else { capi::rm_graphinv_error_kind_name(code) }
+    if code == RM_GRAPHINV_WASM_BAD_CALL {
+        c"bad_call".as_ptr()
+    } else {
+        capi::rm_graphinv_error_kind_name(code)
+    }
 }
 macro_rules! export {
     ($($doc:literal $name:ident ($($arg:ident: $ty:ty),*) -> $ret:ty $body:block)*) => {
@@ -164,7 +274,7 @@ export! {
     "Runs a numbered spectrum call in f32 precision." rm_graphinv_wasm_call_f32(function: u32) -> i32 { state_call(function, true) }
     "Returns the result address." rm_graphinv_wasm_result_ptr() -> u32 { STATE.with_borrow(|s| address(s.out.as_ptr())) }
     "Returns the result length in u64 words." rm_graphinv_wasm_result_len() -> u32 { STATE.with_borrow(|s| u32::try_from(s.out.len()).unwrap_or(0)) }
-    "Returns the last call's error-detail address." rm_graphinv_wasm_detail_ptr() -> u32 { STATE.with_borrow(|s| address((&raw const s.detail))) }
+    "Returns the last call's error-detail address." rm_graphinv_wasm_detail_ptr() -> u32 { STATE.with_borrow(|s| address(&raw const s.detail)) }
     "Returns the number of callable functions." rm_graphinv_wasm_function_count() -> u32 { 38 }
     "Returns a static C function name, or zero for an unknown number." rm_graphinv_wasm_function_name(function: u32) -> u32 { FUNCTION_NAMES.get(function as usize).map_or(0, |s| address(s.as_ptr())) }
     "Returns a static C error-kind name." rm_graphinv_wasm_kind_name(code: i32) -> u32 { address(kind_name(code)) }
@@ -173,13 +283,16 @@ export! {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use capi::{graph_of, rm_graphinv_diameter, rm_graphinv_labeled_graph_count, rm_graphinv_adjacency_spectrum};
+    use capi::{
+        graph_of, rm_graphinv_adjacency_spectrum, rm_graphinv_diameter,
+        rm_graphinv_labeled_graph_count,
+    };
     macro_rules! case { ($name:ident $body:block) => { #[test] fn $name() $body }; }
     case! { bad_calls_and_exact_high_word {
         let mut out = vec![99]; let mut d = clear_detail();
         for (number, single, args) in [(38, false, vec![]), (15, false, vec![0; 32]), (15, true, vec![0; 33]), (10, false, vec![5, 497])] {
             assert_eq!(call(number, single, &args, &mut out, &mut d), 100);
-            assert_eq!(out, [] as [u64; 0]); assert_eq!(d.code, 100); assert!(d.field.iter().all(|b| *b == 0)); assert_ne!(d.reason[0], 0);
+            assert_eq!(out, []); assert_eq!(d.code, 100); assert!(d.field.iter().all(|b| *b == 0)); assert_ne!(d.reason[0], 0);
         }
         assert_eq!(call(33, false, &[16], &mut out, &mut d), 0);
         assert_eq!(out, [0, 1 << 56]); assert_eq!(d.code, 0);
@@ -191,7 +304,7 @@ mod tests {
         let mut g = RmGraphinvGraph { n: 33, adjacency: [0; 32] }; let mut value = 0; let mut direct = clear_detail();
         // SAFETY: graph, output and detail are separate live values.
         assert_eq!(unsafe { rm_graphinv_diameter(&raw const g, &raw mut value, &raw mut direct) }, 257);
-        assert_eq!(call(26, false, &graph, &mut out, &mut d), 257); assert_detail(&d, &direct); assert_eq!(out, [] as [u64; 0]);
+        assert_eq!(call(26, false, &graph, &mut out, &mut d), 257); assert_detail(&d, &direct); assert_eq!(out, []);
         g.n = 0; graph[0] = 0;
         // SAFETY: graph, output and detail are separate live values.
         assert_eq!(unsafe { rm_graphinv_diameter(&raw const g, &raw mut value, &raw mut direct) }, 2);
@@ -245,8 +358,8 @@ mod tests {
         check!(26, &args, rm_graphinv_diameter(&raw const g), usize, v, [u64::try_from(v).unwrap()]);
         check!(27, &args, rm_graphinv_radius(&raw const g), usize, v, [u64::try_from(v).unwrap()]);
         check!(28, &args, rm_graphinv_girth(&raw const g), usize, v, [u64::try_from(v).unwrap()]);
-        check!(29, &args, rm_graphinv_triangle_count(&raw const g), u64, v, [u64::try_from(v).unwrap()]);
-        check!(30, &args, rm_graphinv_wiener_index(&raw const g), u64, v, [u64::try_from(v).unwrap()]);
+        check!(29, &args, rm_graphinv_triangle_count(&raw const g), u64, v, [v]);
+        check!(30, &args, rm_graphinv_wiener_index(&raw const g), u64, v, [v]);
         check!(31, &args, rm_graphinv_perfect_matching_count(&raw const g), RmGraphinvU128, v, [v.lo, v.hi]);
         check!(32, &args, rm_graphinv_spanning_tree_count(&raw const g), RmGraphinvU128, v, [v.lo, v.hi]);
         check!(33, &[5], rm_graphinv_labeled_graph_count(5), RmGraphinvU128, v, [v.lo, v.hi]);
@@ -255,22 +368,52 @@ mod tests {
         check!(36, &[5], rm_graphinv_unlabeled_graph_count(5), RmGraphinvU128, v, [v.lo, v.hi]);
         check!(37, &[5], rm_graphinv_unlabeled_tree_count(5), RmGraphinvU128, v, [v.lo, v.hi]);
     } }
-    fn graph_words(v: &RmGraphinvGraph) -> Vec<u64> { core::iter::once(u64::from(v.n)).chain(v.adjacency.map(u64::from)).collect() }
+    fn graph_words(v: &RmGraphinvGraph) -> Vec<u64> {
+        core::iter::once(u64::from(v.n))
+            .chain(v.adjacency.map(u64::from))
+            .collect()
+    }
     fn poly_words(v: &RmGraphinvPoly) -> Vec<u64> {
-        core::iter::once(u64::from(v.degree)).chain(v.coefficients[..=v.degree as usize].iter().flat_map(|c| [c.lo, u64::from_ne_bytes(c.hi.to_ne_bytes())])).collect()
+        core::iter::once(u64::from(v.degree))
+            .chain(
+                v.coefficients[..=v.degree as usize]
+                    .iter()
+                    .flat_map(|c| [c.lo, u64::from_ne_bytes(c.hi.to_ne_bytes())]),
+            )
+            .collect()
     }
     fn tutte_words(v: &RmGraphinvTutte) -> Vec<u64> {
-        core::iter::once(u64::from(v.x_degree)).chain([u64::from(v.y_degree)]).chain((0..=v.x_degree as usize).flat_map(|x| (0..=v.y_degree as usize).map(move |y| v.coefficients[x * 25 + y]))).collect()
+        core::iter::once(u64::from(v.x_degree))
+            .chain([u64::from(v.y_degree)])
+            .chain(
+                (0..=v.x_degree as usize).flat_map(|x| {
+                    (0..=v.y_degree as usize).map(move |y| v.coefficients[x * 25 + y])
+                }),
+            )
+            .collect()
     }
     macro_rules! spectra_check {
         ($id:literal, $c:ident, $ty:ty, $single:literal) => {{
-            let g = graph_of(&ricemath_graph_invariants::Graph::petersen()); let mut v = [0.0 as $ty; 32]; let mut count = 0;
-            let mut d = clear_detail(); let mut out = vec![];
-            let mut args: Vec<u32> = core::iter::once(g.n).chain(g.adjacency).collect(); args.push(32);
+            let g = graph_of(&ricemath_graph_invariants::Graph::petersen());
+            let mut v = [<$ty>::from(0_u8); 32];
+            let mut count = 0;
+            let mut d = clear_detail();
+            let mut out = vec![];
+            let mut args: Vec<u32> = core::iter::once(g.n).chain(g.adjacency).collect();
+            args.push(32);
             // SAFETY: separate live buffers hold the declared 32 values.
-            assert_eq!(unsafe { capi::$c(&raw const g, v.as_mut_ptr(), 32, &raw mut count, &raw mut d) }, 0);
+            assert_eq!(
+                unsafe { capi::$c(&raw const g, v.as_mut_ptr(), 32, &raw mut count, &raw mut d) },
+                0
+            );
             assert_eq!(call($id, $single, &args, &mut out, &mut d), 0);
-            assert_eq!(out, v[..count].iter().map(|x| f64::from(*x).to_bits()).collect::<Vec<_>>());
+            assert_eq!(
+                out,
+                v[..count]
+                    .iter()
+                    .map(|x| f64::from(*x).to_bits())
+                    .collect::<Vec<_>>()
+            );
         }};
     }
     case! { spectra_both_precisions {
@@ -300,7 +443,17 @@ mod tests {
         STATE.with_borrow(|s| assert_eq!(s.args, [0]));
     } }
     fn assert_detail(a: &RmGraphinvErrorDetail, b: &RmGraphinvErrorDetail) {
-        assert_eq!((a.code, a.set, a.expected, a.found, a.index, a.field, a.reason), (b.code, b.set, b.expected, b.found, b.index, b.field, b.reason));
-        assert_eq!((a.expected_value.to_bits(), a.found_value.to_bits()), (b.expected_value.to_bits(), b.found_value.to_bits()));
+        assert_eq!(
+            (
+                a.code, a.set, a.expected, a.found, a.index, a.field, a.reason
+            ),
+            (
+                b.code, b.set, b.expected, b.found, b.index, b.field, b.reason
+            )
+        );
+        assert_eq!(
+            (a.expected_value.to_bits(), a.found_value.to_bits()),
+            (b.expected_value.to_bits(), b.found_value.to_bits())
+        );
     }
 }
