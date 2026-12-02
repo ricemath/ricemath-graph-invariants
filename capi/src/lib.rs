@@ -624,7 +624,7 @@ mod tests {
                 } };
                 let (expected, field, reason) = match case {
                     0 => (257, "n", "a cycle needs at least 3 vertices"),
-                    1 => (257, "d", "2^d must be at most MAX_VERTICES"),
+                    1 => (257, "d", "must be at most 5"),
                     2 => (257, "r", "r * c must be at most MAX_VERTICES"),
                     _ => (513, "out", "must hold at least one value per vertex"),
                 };
