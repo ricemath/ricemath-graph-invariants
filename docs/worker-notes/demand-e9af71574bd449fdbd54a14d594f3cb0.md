@@ -2,3 +2,4 @@ Implement the four chromatic helpers within the assigned file set.
 Start with failing Rust integration tests; generate exact oracle data independently.
 Check graph capacity, checked evaluation and colouring identities, then run the gate.
 Initial integration test added; expect unresolved imports before implementation. CodeGraph index is empty; read the assigned module and existing replay patterns directly.
+Four APIs implemented. Added exact saturation-ordered colourability search so chromatic_index can handle dense line graphs without polynomial expansion; oracle generator written with independent checks.
