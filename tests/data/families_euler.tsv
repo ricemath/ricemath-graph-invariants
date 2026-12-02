@@ -1,5 +1,5 @@
 # generator: tools/oracle/gen_families_euler.py version 1.0; date 2026-12-01
-# Python 3.14.4; exact equality; mpmath/numpy/scipy/sympy unused
+# Python 3.14.4; exact match; mpmath/numpy/scipy/sympy unused
 # limits: unlabeled_connected_graph_count=16; unlabeled_forest_count=84; labeled_even_graph_count=17; labeled_bicoloured_graph_count=20
 # function	case	graph	ints	error	o	x
 unlabeled_connected_graph_count	n0	-	0	-	1	1
