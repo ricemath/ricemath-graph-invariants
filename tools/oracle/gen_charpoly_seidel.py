@@ -1,32 +1,43 @@
 """Generate independent Seidel polynomial and exact walk reference rows."""
 import argparse
-import importlib.metadata
 import ast
+import importlib.metadata
+import importlib.util
 import itertools
-from collections.abc import Iterator
-from fractions import Fraction
-from types import SimpleNamespace
 import pathlib
 import platform
+from collections.abc import Iterator
+from fractions import Fraction
+from importlib.machinery import SourceFileLoader
+from types import CodeType, ModuleType
 
 import numpy as np
 
 
-def load(name, names):
-    """Load selected local oracle definitions by path, avoiding unused optional imports."""
+def load(name: str, names: tuple[str, ...]) -> ModuleType:
+    """Load needed definitions by path without importing unused optional libraries."""
     path = pathlib.Path(__file__).with_name(name + ".py")
-    tree = ast.parse(path.read_text(encoding="utf-8"))
-    tree.body = [node for node in tree.body if isinstance(node, ast.FunctionDef) and node.name in names]
-    namespace = {"Fraction": Fraction, "itertools": itertools, "np": np, "Iterator": Iterator}
-    exec(compile(tree, str(path), "exec"), namespace)
-    return SimpleNamespace(**namespace)
+    class Loader(SourceFileLoader):
+        """Compile only the requested functions from the existing oracle."""
+
+        def get_code(self, fullname: str) -> CodeType:
+            tree = ast.parse(path.read_text(encoding="utf-8"))
+            tree.body = [node for node in tree.body
+                         if isinstance(node, ast.FunctionDef) and node.name in names]
+            return compile(tree, str(path), "exec")
+    spec = importlib.util.spec_from_loader(name, Loader(name, str(path)))
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    module.__dict__.update(Fraction=Fraction, itertools=itertools, np=np, Iterator=Iterator)
+    spec.loader.exec_module(module)
+    return module
 
 
 F = load("formulas", ("adj_matrix", "det_fraction", "interpolate"))
 M = load("gen_charpoly_more", ("cases", "leverrier"))
 
 
-def walks(a, k, closed):
+def walks(a: list[list[int]], k: int, closed: bool) -> tuple[int, bool]:
     """Route O: integer vector iteration, tracking each u128 intermediate and total."""
     n, total, fits = len(a), 0, True
     for source in range(n) if closed else [None]:
@@ -39,7 +50,7 @@ def walks(a, k, closed):
     return total, fits
 
 
-def main():
+def main() -> None:
     """Write only after exact O/S and O/X checks agree."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
@@ -57,7 +68,8 @@ def main():
              "# O: i128-checked LeVerrier; u128-checked vectors; S: Fraction determinant interpolation",
              "# X: rounded numpy.poly(eigvalsh) n <= 12; object-integer matrix_power for walks",
              "# function\tcase\tgraph\tints\terror\to\tx"]
-    def row(fn, name, n, edges, k, value, fits, external):
+    def row(fn: str, name: str, n: int, edges: list[tuple[int, int]], k: str | int,
+            value: str | int, fits: bool, external: str | int) -> None:
         graph = f"{n}:" + ",".join(f"{u}-{v}" for u, v in edges)
         error = "InvalidInput:k" if k != "-" and k > 128 else "-" if fits else "NoValue"
         lines.append("\t".join(map(str, (fn, name, graph, k, error,
