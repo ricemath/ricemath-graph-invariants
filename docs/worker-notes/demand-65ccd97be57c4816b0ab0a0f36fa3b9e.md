@@ -2,3 +2,4 @@ Implement the JavaScript wrapper and declarations from the existing WebAssembly 
 Read the repository plan and ABI before writing, keeping changes within the task paths plus this required note.
 Validate the named Node examples, strict JavaScript type checking, and the project gate.
 Leave git writes and publication to the launcher.
+Read the ABI and lint settings; initial Node import fails with ERR_MODULE_NOT_FOUND as expected. Implemented the table-driven wrapper; next add declarations and run build/type checks.
