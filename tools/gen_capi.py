@@ -96,7 +96,10 @@ class Reader:
         cname = self.ctype(name)
         return f"/* {doc} */\ntypedef struct {cname} {{ {members}; }} {cname};\n"
 
-    def exports(self, shape: str, tail: str, doc: str, templates: dict[str, list[tuple[str, str, str]]]) -> str:
+    def exports(
+        self, shape: str, tail: str, doc: str,
+        templates: dict[str, list[tuple[str, str, str]]],
+    ) -> str:
         """Expand a known export invocation using its actual Rust signatures."""
         parts = [part.strip() for part in tail.split(",")]
         if shape not in {"builder", "spectrum", "exact"}:
@@ -121,16 +124,17 @@ class Reader:
         templates = {m[1]: SIGNATURE.findall(m[2]) for m in
                      re.finditer(r"(?ms)^macro_rules! (\w+) \{(.*?)^\}", self.source)}
         records, constants, functions = [], [], []
-        for match in re.finditer(r'(?m)^(\w+)![({]\s*"([^"]*)",\s*(.*)[)}];?$', self.source):
+        for match in re.finditer(r'(?m)^(\w+)!\s*[({]\s*"([^"]*)",\s*(.*)[)}];?$', self.source):
             self.position = match.start()
             shape, doc, tail = match.groups()
-            if shape == "record":
-                name, fields = tail.split(",", 1)
-                records.append(self.record(name, fields, doc))
-            elif shape != "conversion":
+            if shape != "conversion":
                 functions.append((match.start(), self.exports(shape, tail, doc, templates)))
-        for match in re.finditer(r"(?ms)^#\[repr\(C\)\]\n(?:#\[.*?\]\n)*pub struct (\w+) \{(.*?)^\}",
-                                 self.source):
+        for match in re.finditer(r'(?m)^record!\((\w+), "([^"]*)", (.*)\);$', self.source):
+            self.position = match.start()
+            records.append(self.record(match[1], match[3], match[2]))
+        for match in re.finditer(
+            r"(?ms)^#\[repr\(C\)\]\n(?:#\[.*?\]\n)*pub struct (\w+) \{(.*?)^\}", self.source,
+        ):
             self.position = match.start()
             records.append(self.record(match[1], match[2], self.doc(match.start())))
         constants.extend(f"/* {m[3]} */\n#define {m[1]} {m[2]}\n" for m in
