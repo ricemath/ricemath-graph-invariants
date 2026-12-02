@@ -124,9 +124,7 @@ def _short_spectrum(row: FixtureRow, graph: gi.Graph) -> tuple[float, ...]:
     c_graph = native.Graph(graph.n, (native.u32 * 32)(*graph.adjacency))
     values, count, detail = (scalar * 32)(), native.size(), native.Detail()
     check(
-        function(
-            ct.byref(c_graph), values, row.arguments[33], ct.byref(count), ct.byref(detail)
-        ),
+        function(ct.byref(c_graph), values, row.arguments[33], ct.byref(count), ct.byref(detail)),
         detail,
     )
     return tuple(values[: count.value])
@@ -165,7 +163,9 @@ def test_fixture_rows_replay() -> None:
     """Given Rust rows, when replayed, then each result word, code and error field agrees."""
     rows, _ = load_fixture_rows()
     differences = [difference for row in rows if (difference := compare_row(row)) is not None]
-    assert not differences, f"{len(differences)} replay differences:\n" + "\n".join(differences[:10])
+    assert not differences, f"{len(differences)} replay differences:\n" + "\n".join(
+        differences[:10]
+    )
 
 
 def test_every_function_covered() -> None:
