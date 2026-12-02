@@ -362,13 +362,13 @@ mod tests {
                 assert_eq!(out, graph_of(&g));
                 assert_eq!(build(&out), Ok(g));
                 macro_rules! spectra {
-                    ($ty:ty, $export:ident, $core:ident) => {{
+                    ($ty:ty, $s_export:ident, $s_core:ident) => {{
                         let mut actual = [17.0; 32];
                         let mut expected = actual;
                         let mut count = 99;
-                        let n = $core(&g, &mut expected).unwrap();
+                        let n = $s_core(&g, &mut expected).unwrap();
                         // SAFETY: all pointers refer to live, separate buffers of sufficient length.
-                        assert_eq!(unsafe { $export(&raw const out, actual.as_mut_ptr(), 32, &raw mut count) }, 0);
+                        assert_eq!(unsafe { $s_export(&raw const out, actual.as_mut_ptr(), 32, &raw mut count) }, 0);
                         assert_eq!(count, n);
                         assert_eq!(actual.map(<$ty>::to_bits), expected.map(<$ty>::to_bits));
                     }};
