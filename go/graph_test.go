@@ -18,14 +18,17 @@ func graphOK(t *testing.T, g Graph, err error) Graph {
 	}
 	return g
 }
+
 func graphMake(t *testing.T, build func(int) (Graph, error), n int) Graph {
 	t.Helper()
 	g, err := build(n)
 	return graphOK(t, g, err)
 }
+
 func TestGraphBits(t *testing.T) {
 	graphCheck(t, !(lowBits(0) != 0 || lowBits(3) != 7 || lowBits(32) != math.MaxUint32 || bit(31) != 1<<31 || bit(32) != 0 || lowest(8) != 3 || lowest(0) != 32), "bit helpers")
 }
+
 func TestGraphConstructorsCheckTheirInputs(t *testing.T) {
 	graphMake(t, GraphEmpty, MaxVertices)
 	for _, tc := range []struct {
@@ -52,6 +55,7 @@ func TestGraphConstructorsCheckTheirInputs(t *testing.T) {
 		}
 	}
 }
+
 func TestGraphFamiliesHaveTheirSizes(t *testing.T) {
 	bip, err := GraphCompleteBipartite(3, 4)
 	bip = graphOK(t, bip, err)
@@ -61,8 +65,16 @@ func TestGraphFamiliesHaveTheirSizes(t *testing.T) {
 		g    Graph
 		n, m int
 	}{
-		{graphMake(t, GraphPath, 6), 6, 5}, {graphMake(t, GraphCycle, 5), 5, 5}, {graphMake(t, GraphComplete, 32), 32, 496},
-		{bip, 7, 12}, {graphMake(t, GraphStar, 6), 6, 5}, {graphMake(t, GraphWheel, 6), 6, 10}, {graphMake(t, GraphHypercube, 5), 32, 80}, {grid, 12, 17}, {GraphPetersen(), 10, 15}, {graphMake(t, GraphPath, 0), 0, 0},
+		{graphMake(t, GraphPath, 6), 6, 5},
+		{graphMake(t, GraphCycle, 5), 5, 5},
+		{graphMake(t, GraphComplete, 32), 32, 496},
+		{bip, 7, 12},
+		{graphMake(t, GraphStar, 6), 6, 5},
+		{graphMake(t, GraphWheel, 6), 6, 10},
+		{graphMake(t, GraphHypercube, 5), 32, 80},
+		{grid, 12, 17},
+		{GraphPetersen(), 10, 15},
+		{graphMake(t, GraphPath, 0), 0, 0},
 	} {
 		count := 0
 		it := tc.g.Edges()
@@ -82,16 +94,26 @@ func TestGraphFamiliesHaveTheirSizes(t *testing.T) {
 	}
 	graphCheck(t, !(!graphMake(t, GraphCycle, 4).HasEdge(0, 3) || !graphMake(t, GraphWheel, 5).HasEdge(1, 4)), "closing edges")
 }
+
 func TestGraphEditsAndComplementAndAccessors(t *testing.T) {
 	p := graphMake(t, GraphPath, 4)
 	c := graphMake(t, GraphCycle, 4)
 	k := graphMake(t, GraphComplete, 32)
 	for _, tc := range []struct{ got, want Graph }{
-		{p.WithEdge(0, 3), c}, {p.WithoutVertex(0), graphMake(t, GraphPath, 3)}, {p.WithoutVertex(9), p},
-		{c.Contract(0, 1), graphMake(t, GraphComplete, 3)}, {graphMake(t, GraphComplete, 4).Contract(3, 2), graphMake(t, GraphComplete, 3)},
-		{k.WithoutVertex(31), graphMake(t, GraphComplete, 31)}, {k.WithoutVertex(0), graphMake(t, GraphComplete, 31)},
-		{p.WithEdge(0, 0), p}, {p.WithEdge(-1, 2), p}, {p.WithEdge(0, 32), p}, {p.Contract(0, 0), p}, {p.Contract(0, 40), p},
-		{p.WithoutEdge(0, 40), p}, {p.Complement().Complement(), p},
+		{p.WithEdge(0, 3), c},
+		{p.WithoutVertex(0), graphMake(t, GraphPath, 3)},
+		{p.WithoutVertex(9), p},
+		{c.Contract(0, 1), graphMake(t, GraphComplete, 3)},
+		{graphMake(t, GraphComplete, 4).Contract(3, 2), graphMake(t, GraphComplete, 3)},
+		{k.WithoutVertex(31), graphMake(t, GraphComplete, 31)},
+		{k.WithoutVertex(0), graphMake(t, GraphComplete, 31)},
+		{p.WithEdge(0, 0), p},
+		{p.WithEdge(-1, 2), p},
+		{p.WithEdge(0, 32), p},
+		{p.Contract(0, 0), p},
+		{p.Contract(0, 40), p},
+		{p.WithoutEdge(0, 40), p},
+		{p.Complement().Complement(), p},
 	} {
 		graphCheck(t, !(tc.got != tc.want), "graph edit")
 	}
@@ -104,9 +126,11 @@ func TestGraphEditsAndComplementAndAccessors(t *testing.T) {
 		graphCheck(t, !(!ok || got != want), "iteration order")
 	}
 	for i := 0; i < 2; i++ {
-		graphCheck(t, !(_, ok := it.Next(); ok), "exhaustion")
+		_, ok := it.Next()
+		graphCheck(t, !ok, "exhaustion")
 	}
 }
+
 func TestGraphFixtureReplay(t *testing.T) {
 	for _, file := range []string{"exact.tsv", "values.tsv", "values_f32.tsv"} {
 		table, err := fixture.Read("../tests/fixtures/" + file)
@@ -144,6 +168,7 @@ func TestGraphFixtureReplay(t *testing.T) {
 		t.Logf("%s graph replay: %d rows checked", file, count)
 	}
 }
+
 func TestGraphFloatHelpers(t *testing.T) {
 	type single float32
 	graphCheck(t, !(!is32[single]() || is32[float64]() || math.Float64bits(float64(epsilon[float32]())) != math.Float64bits(math.Ldexp(1, -23)) || math.Float64bits(epsilon[float64]()) != math.Float64bits(math.Ldexp(1, -52))), "precision")
@@ -156,13 +181,17 @@ func TestGraphFloatHelpers(t *testing.T) {
 }
 
 func graphCheck(t *testing.T, ok bool, message string) {
- t.Helper()
- if !ok { t.Fatal(message) }
+	t.Helper()
+	if !ok {
+		t.Fatal(message)
+	}
 }
 
 func graphInt(t *testing.T, text string) int {
- t.Helper()
- v, err := strconv.Atoi(text)
- if err != nil { t.Fatal(err) }
- return v
+	t.Helper()
+	v, err := strconv.Atoi(text)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return v
 }
