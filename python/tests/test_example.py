@@ -23,8 +23,9 @@ def _expected(document: str, example: str) -> str:
 
 def test_example_output() -> None:
     """Given the example, when run, then Python and C documented outputs agree."""
-    result = subprocess.run(  # The command is the local example, with the gate environment.
-        [sys.executable, str(ROOT / "python/examples/example.py")],
+    result = subprocess.run(
+        [sys.executable, "python/examples/example.py"],
+        cwd=ROOT,
         check=True,
         capture_output=True,
         text=True,
