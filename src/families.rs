@@ -476,6 +476,11 @@ pub fn unlabeled_rooted_tree_count(n: usize) -> Result<u128, Error> {
     at(&rooted_counts(n)?, n)
 }
 
+/// A checked product for the Euler-transform counts.
+fn times(a: u128, b: u128) -> Result<u128, Error> {
+    a.checked_mul(b).ok_or_else(overflow)
+}
+
 /// Connected unlabeled graphs, obtained by the inverse Euler transform; `n = 0` gives 1.
 /// # Usage
 /// Count connected graph shapes on 0 through 16 vertices, ignoring vertex labels.
@@ -495,20 +500,16 @@ pub fn unlabeled_connected_graph_count(n: usize) -> Result<u128, Error> {
     for m in 1..=n {
         put(&mut graphs, m, unlabeled_graph_count(m)?)?;
         let mm = u128::try_from(m).map_err(|_| overflow())?;
-        let mut a = mm.checked_mul(at(&graphs, m)?).ok_or_else(overflow)?;
+        let mut a = times(mm, at(&graphs, m)?)?;
         for k in 1..m {
-            let term = at(&logarithm, k)?
-                .checked_mul(at(&graphs, m - k)?)
-                .ok_or_else(overflow)?;
+            let term = times(at(&logarithm, k)?, at(&graphs, m - k)?)?;
             a = a.checked_sub(term).ok_or_else(overflow)?;
         }
         put(&mut logarithm, m, a)?;
         for d in 1..m {
             if m % d == 0 {
-                let term = u128::try_from(d)
-                    .map_err(|_| overflow())?
-                    .checked_mul(at(&connected, d)?)
-                    .ok_or_else(overflow)?;
+                let dd = u128::try_from(d).map_err(|_| overflow())?;
+                let term = times(dd, at(&connected, d)?)?;
                 a = a.checked_sub(term).ok_or_else(overflow)?;
             }
         }
@@ -539,26 +540,19 @@ pub fn unlabeled_forest_count(n: usize) -> Result<u128, Error> {
         let mut divisor_sum = 0u128;
         for d in 1..=m {
             if m % d == 0 {
-                let term = u128::try_from(d)
-                    .map_err(|_| overflow())?
-                    .checked_mul(at(&trees, d)?)
-                    .ok_or_else(overflow)?;
+                let dd = u128::try_from(d).map_err(|_| overflow())?;
+                let term = times(dd, at(&trees, d)?)?;
                 divisor_sum = divisor_sum.checked_add(term).ok_or_else(overflow)?;
             }
         }
         put(&mut b, m, divisor_sum)?;
         let mut sum = 0u128;
         for k in 1..=m {
-            let term = at(&b, k)?
-                .checked_mul(at(&forests, m - k)?)
-                .ok_or_else(overflow)?;
+            let term = times(at(&b, k)?, at(&forests, m - k)?)?;
             sum = sum.checked_add(term).ok_or_else(overflow)?;
         }
-        put(
-            &mut forests,
-            m,
-            sum / u128::try_from(m).map_err(|_| overflow())?,
-        )?;
+        let mm = u128::try_from(m).map_err(|_| overflow())?;
+        put(&mut forests, m, sum / mm)?;
     }
     at(&forests, n)
 }
@@ -577,9 +571,8 @@ pub fn unlabeled_forest_count(n: usize) -> Result<u128, Error> {
 pub fn labeled_even_graph_count(n: usize) -> Result<u128, Error> {
     check_n(n, 17)?;
     let exponent = n.saturating_sub(1) * n.saturating_sub(2) / 2;
-    2u128
-        .checked_pow(u32::try_from(exponent).map_err(|_| overflow())?)
-        .ok_or_else(overflow)
+    let exponent = u32::try_from(exponent).map_err(|_| overflow())?;
+    2u128.checked_pow(exponent).ok_or_else(overflow)
 }
 
 /// Labeled graphs with a chosen proper two-colouring; `n = 0` gives 1.
@@ -599,9 +592,8 @@ pub fn labeled_bicoloured_graph_count(n: usize) -> Result<u128, Error> {
     let mut sum = 0u128;
     for k in 0..=n {
         let exponent = u32::try_from(k * (n - k)).map_err(|_| overflow())?;
-        let term = binomial(n, k)?
-            .checked_mul(2u128.checked_pow(exponent).ok_or_else(overflow)?)
-            .ok_or_else(overflow)?;
+        let power = 2u128.checked_pow(exponent).ok_or_else(overflow)?;
+        let term = times(binomial(n, k)?, power)?;
         sum = sum.checked_add(term).ok_or_else(overflow)?;
     }
     Ok(sum)

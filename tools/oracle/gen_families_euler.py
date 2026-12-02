@@ -59,8 +59,7 @@ def census(n: int) -> list[int]:
                         for c in range(1 << n))
         if mask not in seen:
             orbit = {sum(1 << mapping[i] for i in selected) for mapping in maps}
-            canonical = min(orbit)
-            assert canonical == mask
+            assert min(orbit) == mask
             seen.update(orbit)
             connected += int(len(groups) == 1 or n == 0)
             forests += int(len(selected) == n - len(groups))

@@ -10,10 +10,10 @@ use ricemath_graph_invariants::families::{
 type Count = fn(usize) -> Result<u128, Error>;
 #[test]
 fn replay_exact_rows() {
-    for line in include_str!("data/families_euler.tsv")
-        .lines()
-        .filter(|s| !s.starts_with('#'))
-    {
+    for line in include_str!("data/families_euler.tsv").lines() {
+        if line.starts_with('#') {
+            continue;
+        }
         let fields: Vec<_> = line.split('\t').collect();
         let function: Count = match fields[0] {
             "unlabeled_connected_graph_count" => unlabeled_connected_graph_count,
