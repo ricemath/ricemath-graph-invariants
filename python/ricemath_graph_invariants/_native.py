@@ -28,28 +28,31 @@ def load() -> ct.CDLL:
         raise LibraryNotFoundError(message) from error
 
 
+u32, u64, i64, i32 = ct.c_uint32, ct.c_uint64, ct.c_int64, ct.c_int32
+size, f64, f32, char, string = ct.c_size_t, ct.c_double, ct.c_float, ct.c_char, ct.c_char_p
+ptr = ct.POINTER
+
+
 def _struct(name: str, **fields: type) -> type[ct.Structure]:
     return type(name, (ct.Structure,), {"__doc__": name, "_fields_": tuple(fields.items())})
 
 
-Graph = _struct("rm_graphinv_graph", n=ct.c_uint32, adjacency=ct.c_uint32 * 32)
-I128 = _struct("rm_graphinv_i128", lo=ct.c_uint64, hi=ct.c_int64)
-U128 = _struct("rm_graphinv_u128", lo=ct.c_uint64, hi=ct.c_uint64)
-Poly = _struct("rm_graphinv_poly", degree=ct.c_uint32, coefficients=I128 * 33)
-Tutte = _struct(
-    "rm_graphinv_tutte", x_degree=ct.c_uint32, y_degree=ct.c_uint32, coefficients=ct.c_uint64 * 625
-)
+Graph = _struct("rm_graphinv_graph", n=u32, adjacency=u32 * 32)
+I128 = _struct("rm_graphinv_i128", lo=u64, hi=i64)
+U128 = _struct("rm_graphinv_u128", lo=u64, hi=u64)
+Poly = _struct("rm_graphinv_poly", degree=u32, coefficients=I128 * 33)
+Tutte = _struct("rm_graphinv_tutte", x_degree=u32, y_degree=u32, coefficients=u64 * 625)
 Detail = _struct(
     "rm_graphinv_error_detail",
-    code=ct.c_int32,
-    set=ct.c_uint32,
-    expected=ct.c_uint64,
-    found=ct.c_uint64,
-    index=ct.c_uint64,
-    expected_value=ct.c_double,
-    found_value=ct.c_double,
-    field=ct.c_char * 32,
-    reason=ct.c_char * 128,
+    code=i32,
+    set=u32,
+    expected=u64,
+    found=u64,
+    index=u64,
+    expected_value=f64,
+    found_value=f64,
+    field=char * 32,
+    reason=char * 128,
 )
 
 
@@ -66,16 +69,16 @@ CONSTRUCTORS = dict(
 )
 INTEGERS = {}
 for _names, _parameter, _type in (
-    ("chromatic_number independence_number clique_number component_count", "g", ct.c_size_t),
-    ("diameter radius girth", "g", ct.c_size_t),
-    ("triangle_count wiener_index", "g", ct.c_uint64),
+    ("chromatic_number independence_number clique_number component_count", "g", size),
+    ("diameter radius girth", "g", size),
+    ("triangle_count wiener_index", "g", u64),
     ("perfect_matching_count spanning_tree_count", "g", U128),
     ("labeled_graph_count connected_labeled_graph_count", "n", U128),
     ("labeled_tree_count unlabeled_graph_count unlabeled_tree_count", "n", U128),
 ):
     INTEGERS.update(dict.fromkeys(_words(_names), (_parameter, _type)))
 LIB = load()
-_TYPES = {"z": ct.c_size_t, "g": ct.POINTER(Graph), "e": ct.POINTER(ct.c_size_t)}
+_TYPES = {"z": size, "g": ptr(Graph), "e": ptr(size)}
 _PROTOTYPES = [
     ("graph_" + name, "z" * len(params.split(",")) if params else "", Graph)
     for name, params in CONSTRUCTORS.items()
@@ -88,23 +91,23 @@ _POLYNOMIALS = _words(
 _PROTOTYPES += [(name + "_polynomial", "g", Poly) for name in _POLYNOMIALS]
 _PROTOTYPES += [("tutte_polynomial", "g", Tutte)]
 _TABLE = [
-    (name, [_TYPES[p] for p in args] + [ct.POINTER(out), ct.POINTER(Detail)], ct.c_int32)
+    (name, [_TYPES[p] for p in args] + [ptr(out), ptr(Detail)], i32)
     for name, args, out in _PROTOTYPES
 ]
 for _name in _words("adjacency laplacian signless_laplacian normalized_laplacian"):
-    for _suffix, _scalar in (("", ct.c_double), ("_f32", ct.c_float)):
-        _args = [ct.POINTER(Graph), ct.POINTER(_scalar), ct.c_size_t]
+    for _suffix, _scalar in (("", f64), ("_f32", f32)):
+        _args = [ptr(Graph), ptr(_scalar), size]
         _TABLE.append(
             (
                 _name + "_spectrum" + _suffix,
-                [*_args, ct.POINTER(ct.c_size_t), ct.POINTER(Detail)],
-                ct.c_int32,
+                [*_args, ptr(size), ptr(Detail)],
+                i32,
             )
         )
 _TABLE += [
-    ("error_kind", [ct.c_int32], ct.c_int32),
-    ("error_kind_name", [ct.c_int32], ct.c_char_p),
-    ("version", [], ct.c_char_p),
+    ("error_kind", [i32], i32),
+    ("error_kind_name", [i32], string),
+    ("version", [], string),
 ]
 for _name, _args, _out in _TABLE:
     _function = getattr(LIB, "rm_graphinv_" + _name)
