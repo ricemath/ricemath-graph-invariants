@@ -21,9 +21,7 @@ func bit(v int) uint32 {
 func lowest(set uint32) int { return bits.TrailingZeros32(set) }
 
 // GraphEmpty constructs n isolated vertices; InvalidInputError names n outside 0..32.
-func GraphEmpty(n int) (Graph, error) {
-	return graphBuild(n, 0, "must be at most MAX_VERTICES", func(_, _ int) bool { return false })
-}
+func GraphEmpty(n int) (Graph, error) { return graphBuild(n, 0, "must be at most MAX_VERTICES", nil) }
 
 // GraphFromEdges constructs n vertices with undirected endpoint pairs. Checks n,
 // then edges in order: range, loop, repeat; InvalidInputError names n or edges.
@@ -34,17 +32,13 @@ func GraphFromEdges(n int, edges [][2]int) (Graph, error) {
 	}
 	for _, e := range edges {
 		u, v := e[0], e[1]
-		reason := ""
 		switch {
 		case u < 0 || v < 0 || u >= n || v >= n:
-			reason = "a vertex is out of range"
+			return Graph{}, &InvalidInputError{"edges", "a vertex is out of range"}
 		case u == v:
-			reason = "a loop is not allowed"
+			return Graph{}, &InvalidInputError{"edges", "a loop is not allowed"}
 		case g.HasEdge(u, v):
-			reason = "an edge is repeated"
-		}
-		if reason != "" {
-			return Graph{}, &InvalidInputError{"edges", reason}
+			return Graph{}, &InvalidInputError{"edges", "an edge is repeated"}
 		}
 		g.join(u, v)
 	}
@@ -156,7 +150,7 @@ func graphBuild(n, minimum int, reason string, edge func(int, int) bool) (Graph,
 	g := Graph{n: n}
 	for u := 0; u < n; u++ {
 		for v := u + 1; v < n; v++ {
-			if edge(u, v) {
+			if edge != nil && edge(u, v) {
 				g.join(u, v)
 			}
 		}
@@ -166,7 +160,7 @@ func graphBuild(n, minimum int, reason string, edge func(int, int) bool) (Graph,
 
 // GraphPath constructs 0-1-...-(n-1), n vertices; invalid n gives InvalidInputError.
 func GraphPath(n int) (Graph, error) {
-	return graphBuild(n, 0, "must be at most MAX_VERTICES", func(u, v int) bool { return v == u+1 })
+	return graphBuild(n, 0, "must be at most MAX_VERTICES", pathEdge)
 }
 
 // GraphCycle closes the n-vertex path; InvalidInputError names n unless 3<=n<=32.
@@ -176,7 +170,7 @@ func GraphCycle(n int) (Graph, error) {
 
 // GraphComplete constructs K_n, n(n-1)/2 edges; invalid n gives InvalidInputError.
 func GraphComplete(n int) (Graph, error) {
-	return graphBuild(n, 0, "must be at most MAX_VERTICES", func(_, _ int) bool { return true })
+	return graphBuild(n, 0, "must be at most MAX_VERTICES", completeEdge)
 }
 
 // GraphCompleteBipartite builds K_a,b, a*b edges; InvalidInputError names a for invalid counts.
@@ -189,7 +183,7 @@ func GraphCompleteBipartite(a, b int) (Graph, error) {
 
 // GraphStar constructs K_1,n-1 with centre 0; InvalidInputError names n outside 1..32.
 func GraphStar(n int) (Graph, error) {
-	return graphBuild(n, 1, "a star needs at least 1 vertex", func(u, _ int) bool { return u == 0 })
+	return graphBuild(n, 1, "a star needs at least 1 vertex", starEdge)
 }
 
 // GraphWheel builds hub 0 and rim 1..n-1, 2(n-1) edges; InvalidInputError names n outside 4..32.
@@ -245,3 +239,7 @@ func (e *Edges[T]) Next() ([2]int, bool) {
 	e.rest &= e.rest - 1
 	return [2]int{e.u, v}, true
 }
+
+func pathEdge(u, v int) bool     { return v == u+1 }
+func completeEdge(_, _ int) bool { return true }
+func starEdge(u, _ int) bool     { return u == 0 }
