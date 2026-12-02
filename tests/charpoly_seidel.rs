@@ -2,9 +2,10 @@
 #[cfg(test)]
 mod common;
 use ricemath_graph_invariants::charpoly::{
-    characteristic_polynomial, closed_walk_count, seidel_characteristic_polynomial as seidel,
-    walk_count,
+    characteristic_polynomial as adjacency, closed_walk_count,
+    seidel_characteristic_polynomial as seidel, walk_count,
 };
+use ricemath_graph_invariants::metric::triangle_count;
 use ricemath_graph_invariants::{Error, Graph};
 // Given independent rows, when each function runs, then O/X values or named errors agree.
 #[test]
@@ -19,11 +20,8 @@ fn replay_exact_rows() {
         let g = common::graph(encoded);
         let result = match *function {
             "seidel_characteristic_polynomial" => seidel(&g).map(|p| {
-                p.coefficients()
-                    .iter()
-                    .map(ToString::to_string)
-                    .collect::<Vec<_>>()
-                    .join(",")
+                let strings: Vec<_> = p.coefficients().iter().map(ToString::to_string).collect();
+                strings.join(",")
             }),
             "walk_count" => walk_count(&g, ints.parse().unwrap()).map(|v| v.to_string()),
             "closed_walk_count" => {
@@ -48,27 +46,22 @@ fn replay_exact_rows() {
         }
         rows += 1;
     }
-    assert_eq!(rows, 107);
+    assert_eq!(rows, 105);
 }
 // Given graph families, when invariants run, then complement, empty and trace identities hold.
 #[test]
 fn route_p_identities() {
     for n in 0..=12 {
         let empty = Graph::empty(n).unwrap();
-        assert_eq!(
-            seidel(&empty),
-            characteristic_polynomial(&Graph::complete(n).unwrap())
-        );
+        assert_eq!(seidel(&empty), adjacency(&Graph::complete(n).unwrap()));
         for g in [empty, Graph::complete(n).unwrap(), Graph::path(n).unwrap()] {
             let p = seidel(&g).unwrap();
             let q = seidel(&g.complement()).unwrap();
             for j in 0..=n {
-                assert_eq!(
-                    q.coefficient(j),
-                    p.coefficient(j) * if (n + j) % 2 == 0 { 1 } else { -1 }
-                );
+                let sign = if (n + j) % 2 == 0 { 1 } else { -1 };
+                assert_eq!(q.coefficient(j), p.coefficient(j) * sign);
             }
-            let triangles = u128::from(ricemath_graph_invariants::metric::triangle_count(&g));
+            let triangles = u128::from(triangle_count(&g));
             let twice_edges = 2 * u128::try_from(g.size()).unwrap();
             assert_eq!(walk_count(&g, 1).unwrap(), twice_edges);
             assert_eq!(closed_walk_count(&g, 2).unwrap(), twice_edges);

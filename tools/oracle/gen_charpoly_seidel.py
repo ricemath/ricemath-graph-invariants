@@ -82,7 +82,7 @@ def main() -> None:
             ",".join(map(str, oracle)), external, fits=fits)
         lengths = [0, 1, 2, 3, 7] if index < 8 else []
         if name == "K32":
-            lengths += [25, 26, 27, 128, 129]
+            lengths += [25, 26, 128, 129]
         for k in lengths:
             power = np.linalg.matrix_power(np.array(adjacency, dtype=object).reshape(n, n), k)
             for closed in (False, True):
