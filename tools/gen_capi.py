@@ -44,6 +44,7 @@ class Reader:
         """Keep the source and current item location for diagnostics."""
         self.source = source
         self.position = 0
+        self.seen: set[int] = set()
 
     def fail(self, text: str) -> None:
         """Reject an unsupported item at the current source line."""
@@ -104,6 +105,10 @@ class Reader:
         parts = [part.strip() for part in tail.split(",")]
         if shape not in {"builder", "spectrum", "exact"}:
             self.fail(f"unsupported export macro {shape}")
+        if ((shape == "builder" and len(parts) < 2) or
+                (shape == "spectrum" and len(parts) != 3) or
+                (shape == "exact" and len(parts) != 6)):
+            self.fail(f"unreadable {shape} export")
         signatures = templates[shape]
         name, args, result = signatures[0]
         if shape == "builder":
@@ -126,34 +131,49 @@ class Reader:
         records, constants, functions = [], [], []
         for match in re.finditer(r'(?m)^(\w+)!\s*[({]\s*"([^"]*)",\s*(.*)[)}];?$', self.source):
             self.position = match.start()
+            self.seen.add(match.start())
             shape, doc, tail = match.groups()
             if shape != "conversion":
                 functions.append((match.start(), self.exports(shape, tail, doc, templates)))
         for match in re.finditer(r'(?m)^record!\((\w+), "([^"]*)", (.*)\);$', self.source):
             self.position = match.start()
+            self.seen.add(match.start())
             records.append(self.record(match[1], match[3], match[2]))
         for match in re.finditer(
             r"(?ms)^#\[repr\(C\)\]\n(?:#\[.*?\]\n)*pub struct (\w+) \{(.*?)^\}", self.source,
         ):
             self.position = match.start()
+            self.seen.add(match.start())
             records.append(self.record(match[1], match[2], self.doc(match.start())))
         constants.extend(f"/* {m[3]} */\n#define {m[1]} {m[2]}\n" for m in
                          re.finditer(r'(?m)\b(RM_\w+) = (\d+); "([^"]*)";', self.source))
         for match in re.finditer(r"(?m)^pub const (RM_\w+): (\w+) = (\d+);$", self.source):
             self.position = match.start()
+            self.seen.add(match.start())
             self.ctype(match[2])
             suffix = "u" if match[2].startswith("u") else ""
             constants.append(f"/* {self.doc(match.start())} */\n"
                              f"#define {match[1]} {match[3]}{suffix}\n")
         for match in SIGNATURE.finditer(self.source):
+            self.seen.add(match.start())
             if match[1].startswith("$"):
                 continue
             self.position = match.start()
             functions.append((match.start(),
                               self.function(*match.groups(), self.doc(match.start()))))
+        self.validate()
         return (PRELUDE + "".join(constants + records) +
                 "".join(text for _, text in sorted(functions)) +
                 "#ifdef __cplusplus\n}\n#endif\n#endif /* RICEMATH_GRAPHINV_H */\n")
+
+    def validate(self) -> None:
+        """Reject ABI lines omitted by the restricted grammar, with their line number."""
+        pattern = (r"(?m)^(?:pub const RM_|(?:record|builder|spectrum|exact)!|"
+                   r"#\[repr\(C\)\])|#\[unsafe\(no_mangle\)\]")
+        for match in re.finditer(pattern, self.source):
+            if match.start() not in self.seen:
+                self.position = match.start()
+                self.fail("unreadable ABI item")
 
     def doc(self, position: int) -> str:
         """Read the first doc sentence immediately preceding an item."""

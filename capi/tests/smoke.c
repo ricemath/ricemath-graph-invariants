@@ -84,7 +84,9 @@ static void spectra(const rm_graphinv_graph *g) {
     OK(rm_graphinv_adjacency_spectrum(g, out, 32, &count, NULL)); CHECK(count == 10);
     OK(rm_graphinv_adjacency_spectrum_f32(g, narrow, 32, &count, NULL)); CHECK(count == 10);
     for (size_t i = 0; i < 10; ++i) {
-        const double expected = i < 4 ? -2.0 : (i < 9 ? 1.0 : 3.0);
+        double expected = 3.0;
+        if (i < 4) { expected = -2.0; }
+        else if (i < 9) { expected = 1.0; }
         CHECK(fabs(out[i] - expected) <= 1e-12);
         CHECK(fabs((double)narrow[i] - expected) <= 1e-5);
     }
