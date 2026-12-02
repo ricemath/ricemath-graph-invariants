@@ -1,7 +1,6 @@
 """Generate exact chromatic data with independent enumeration checks."""
 import argparse
 import importlib.metadata
-import importlib.util
 import itertools
 import pathlib
 import platform
@@ -78,16 +77,42 @@ def orientations(n: int, edges: tuple) -> int:
     return count
 
 
+def subset_value(n: int, edges: tuple, k: int) -> int:
+    """Evaluate P(G,k) by inclusion-exclusion over every edge subset."""
+    total = 0
+    for mask in range(1 << len(edges)):
+        labels = list(range(n))
+        for i, (u, v) in enumerate(edges):
+            if mask >> i & 1:
+                a, b = labels[u], labels[v]
+                labels = [a if label == b else label for label in labels]
+        total += (-1) ** mask.bit_count() * k ** len(set(labels))
+    return total
+
+
+def colourings(n: int, edges: tuple, k: int) -> int:
+    """Count all proper labelled vertex assignments by backtracking."""
+    colours = [-1] * n
+
+    def search(v: int) -> int:
+        if v == n:
+            return 1
+        total = 0
+        for c in range(k):
+            if all(colours[u] != c for u, w in edges if w == v):
+                colours[v] = c
+                total += search(v + 1)
+        colours[v] = -1
+        return total
+
+    return search(0)
+
+
 def main() -> None:
     """Compare independent exact routes before writing the fixture."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
     args = parser.parse_args()
-    spec = importlib.util.spec_from_file_location("formulas", pathlib.Path(__file__).with_name("formulas.py"))
-    assert spec is not None
-    assert spec.loader is not None
-    oracle = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(oracle)
     graphs = {f"k{n}": (n, tuple(itertools.combinations(range(n), 2))) for n in (1, 2, 4, 5, 6)}
     graphs.update({f"c{n}": (n, tuple((i, (i + 1) % n) for i in range(n))) for n in (4, 5, 7)})
     cycle = tuple((i, (i + 1) % 5) for i in range(5))
@@ -105,10 +130,16 @@ def main() -> None:
                    "tree": (7, ((0, 1), (0, 2), (1, 3), (1, 4), (2, 5), (2, 6))),
                    "two_triangles": (6, ((0, 1), (0, 2), (1, 2), (3, 4), (3, 5), (4, 5))),
                    "null": (0, ()), "isolates": (3, ())})
-    versions = "; ".join(f"{p} {importlib.metadata.version(p)}"
-                         for p in ("mpmath", "numpy", "scipy", "sympy"))
+    versions = []
+    for package in ("mpmath", "numpy", "scipy", "sympy"):
+        try:
+            versions.append(f"{package} {importlib.metadata.version(package)}")
+        except importlib.metadata.PackageNotFoundError:
+            versions.append(f"{package} not installed (not used)")
+    versions = "; ".join(versions)
     lines = [f"# gen_chromatic_more.py version 1.0; Python {platform.python_version()}; {versions}",
-             f"# date {args.date}; precision exact integers; rule exact equality; o: exact Python; x: brute-force route S",
+             f"# date {args.date}; precision exact integers; rule exact equality; "
+             "o: edge-subset expansion; x: brute-force route S",
              "# columns function case graph ints error o x"]
     for case, (n, raw) in graphs.items():
         edges = tuple(sorted((min(u, v), max(u, v)) for u, v in raw))
@@ -116,12 +147,12 @@ def main() -> None:
                      if i < j and (e[0] in f or e[1] in f))
         second = tuple((i, j) for i, j in itertools.combinations(range(len(edges)), 2)
                        if set(edges[i]) & set(edges[j]))
-        poly = oracle.chromatic_o(n, frozenset(edges))
+        values = [subset_value(n, edges, k) for k in (-1, *range(6))]
         pairs = [("line_graph", "-", encode(len(edges), line), encode(len(edges), second)),
                  ("chromatic_index", "-", vertex_index(len(edges), line), edge_index(n, edges)),
-                 ("acyclic_orientation_count", "-", abs(oracle.poly_value(poly, -1)), orientations(n, edges))]
-        pairs.extend(("proper_colouring_count", str(k), oracle.poly_value(poly, k),
-                      oracle.colourings((n, edges), k)) for k in range(6))
+                 ("acyclic_orientation_count", "-", abs(values[0]), orientations(n, edges))]
+        pairs.extend(("proper_colouring_count", str(k), values[k + 1],
+                      colourings(n, edges, k)) for k in range(6))
         for function, ints, o, x in pairs:
             assert o == x, (case, function, ints, o, x)
             lines.append(f"{function}\t{case}\t{encode(n, edges)}\t{ints}\t-\t{o}\t{x}")
