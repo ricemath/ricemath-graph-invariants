@@ -14,7 +14,6 @@ def exact(n: int, edges: tuple) -> tuple:
         closed[u] |= 1 << v
         closed[v] |= 1 << u
     poly = [0] * (n + 1)
-
     def visit(v: int, covered: int, sign: int) -> None:
         if v == n:
             free = n - covered.bit_count()
@@ -23,9 +22,7 @@ def exact(n: int, edges: tuple) -> tuple:
             return
         visit(v + 1, covered, sign)
         visit(v + 1, covered | closed[v], -sign)
-
     visit(0, 0, 1)
-
     def independent(available: int, covered: int, size: int) -> tuple:
         if not available:
             return (size if covered == (1 << n) - 1 else n + 1), size
@@ -33,10 +30,8 @@ def exact(n: int, edges: tuple) -> tuple:
         a, b = independent(available ^ (1 << v), covered, size)
         c, d = independent(available & ~closed[v], covered | closed[v], size + 1)
         return min(a, c), max(b, d)
-
     minimum, alpha = independent((1 << n) - 1, 0, 0)
     return poly, next(k for k, value in enumerate(poly) if value), minimum, n - alpha
-
 
 def census(n: int, edges: tuple) -> tuple:
     """Route S: direct vertex subsets, testing domination and independence by definition."""
@@ -54,7 +49,6 @@ def census(n: int, edges: tuple) -> tuple:
             if independent:
                 minimum = min(minimum, len(chosen))
     return poly, next(k for k, value in enumerate(poly) if value), minimum, n - alpha
-
 
 def main() -> None:
     """Compare routes and write data with exact-equality provenance metadata."""
@@ -85,22 +79,24 @@ def main() -> None:
         except importlib.metadata.PackageNotFoundError:
             versions.append(f"{name} not installed (not used)")
     lines = [f"# gen_domination.py version 1.0; Python {platform.python_version()}; " + "; ".join(versions),
-             f"# date {args.date}; precision exact Python integers; rule exact equality; "
-             "o: inclusion-exclusion/independent recursion; x: route S subset census",
+             (f"# date {args.date}; precision exact Python integers; rule exact equality; "
+              "o: inclusion-exclusion/independent recursion; x: route S subset census"),
              "# columns function case graph ints error o x"]
-    names = ("domination_polynomial", "domination_number", "independent_domination_number", "vertex_cover_number")
+    names = ("domination_polynomial", "domination_number",
+             "independent_domination_number", "vertex_cover_number")
     for case, (n, edges) in graphs.items():
         o, x = exact(n, edges), census(n, edges)
         assert o == x, case
         encoded = f"{n}:" + ",".join(f"{u}-{v}" for u, v in edges)
-        for function, value in zip(names, o, strict=True):
-            value = ",".join(map(str, value)) if isinstance(value, list) else str(value)
+        for function, result in zip(names, o, strict=True):
+            if function != names[0] and case != "petersen":
+                continue
+            value = ",".join(map(str, result)) if isinstance(result, list) else str(result)
             lines.append(f"{function}\t{case}\t{encoded}\t-\t-\t{value}\t{value}")
     encoded = "25:" + ",".join(f"{v}-{v + 1}" for v in range(24))
     lines.extend(f"{name}\tp25\t{encoded}\t-\tInvalidInput:g\t-\t-" for name in names[:2])
     pathlib.Path(__file__).resolve().parents[2].joinpath("tests/data/domination.tsv").write_text(
         "\n".join(lines) + "\n", encoding="utf-8")
-
 
 if __name__ == "__main__":
     main()

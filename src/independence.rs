@@ -206,7 +206,6 @@ pub fn clique_number(g: &Graph) -> usize {
 
 /// Largest order accepted by the domination polynomial and domination number.
 pub const MAX_DOMINATION_VERTICES: usize = 24;
-
 /// Sum inclusion-exclusion signs by the number of vertices outside `N[T]`.
 fn domination_terms(
     g: &Graph,
@@ -229,9 +228,7 @@ fn domination_terms(
     }
     Ok(())
 }
-
 /// The polynomial counting dominating vertex subsets by cardinality.
-///
 /// # Usage
 /// Use for exact counts: `D(G,x) = sum_{N[S]=V} x^|S|`; no vertices gives `1`.
 /// Inclusion-exclusion walks subsets `T` carrying `N[T]`, then sums
@@ -279,7 +276,6 @@ pub fn domination_polynomial(g: &Graph) -> Result<IntPoly, crate::Error> {
     }
     Ok(out)
 }
-
 /// The least size of a dominating set (zero for no vertices).
 /// # Usage
 /// Finds the first positive coefficient of [`domination_polynomial`], with the
@@ -301,7 +297,6 @@ pub fn domination_number(g: &Graph) -> Result<usize, crate::Error> {
         .position(|&c| c > 0)
         .unwrap_or(0))
 }
-
 /// Vertex recursion; an independent set is maximal exactly when it dominates.
 fn independent_dominating(g: &Graph, available: u32, undominated: u32) -> usize {
     if undominated == 0 {
@@ -319,7 +314,6 @@ fn independent_dominating(g: &Graph, available: u32, undominated: u32) -> usize 
     }
     take.min(independent_dominating(g, rest, undominated))
 }
-
 /// The least cardinality of a maximal independent vertex set.
 /// # Usage
 /// Every graph is accepted; no vertices gives zero. Vertex recursion tracks
@@ -337,7 +331,6 @@ fn independent_dominating(g: &Graph, available: u32, undominated: u32) -> usize 
 pub fn independent_domination_number(g: &Graph) -> usize {
     independent_dominating(g, g.vertex_set(), g.vertex_set())
 }
-
 /// The least cardinality of a vertex set meeting every edge.
 /// # Usage
 /// Every graph is accepted; no vertices gives zero. Computes `n - alpha(G)`
