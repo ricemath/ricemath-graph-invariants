@@ -47,27 +47,17 @@ def test_errors() -> None:
 
 
 # Expected values copied from one Rust core run (not Python binding calls).
-_CONSTRUCTORS = """empty|(3,)|3|()
-empty|(4,)|4|()
-path|(3,)|3|(2,5,2)
-path|(4,)|4|(2,5,10,4)
-cycle|(3,)|3|(6,5,3)
-cycle|(4,)|4|(10,5,10,5)
-complete|(3,)|3|(6,5,3)
-complete|(4,)|4|(14,13,11,7)
-star|(3,)|3|(6,1,1)
-star|(4,)|4|(14,1,1,1)
-wheel|(4,)|4|(14,13,11,7)
-wheel|(5,)|5|(30,21,11,21,11)
-hypercube|(1,)|2|(2,1)
-hypercube|(2,)|4|(6,9,9,6)
-complete_bipartite|(1,2)|3|(6,1,1)
-complete_bipartite|(2,2)|4|(12,12,3,3)
-grid|(1,3)|3|(2,5,2)
-grid|(2,2)|4|(6,9,9,6)
-petersen|()|10|(50,69,138,276,521,385,770,548,104,208)
-from_edges|(3,[(0,1)])|3|(2,1)
-from_edges|(4,[(1,2)])|4|(0,4,2)"""
+_CONSTRUCTORS = """empty|[((3,),3,()),((4,),4,())]
+path|[((3,),3,(2,5,2)),((4,),4,(2,5,10,4))]
+cycle|[((3,),3,(6,5,3)),((4,),4,(10,5,10,5))]
+complete|[((3,),3,(6,5,3)),((4,),4,(14,13,11,7))]
+star|[((3,),3,(6,1,1)),((4,),4,(14,1,1,1))]
+wheel|[((4,),4,(14,13,11,7)),((5,),5,(30,21,11,21,11))]
+hypercube|[((1,),2,(2,1)),((2,),4,(6,9,9,6))]
+complete_bipartite|[((1,2),3,(6,1,1)),((2,2),4,(12,12,3,3))]
+grid|[((1,3),3,(2,5,2)),((2,2),4,(6,9,9,6))]
+petersen|[((),10,(50,69,138,276,521,385,770,548,104,208))]
+from_edges|[((3,[(0,1)]),3,(2,1)),((4,[(1,2)]),4,(0,4,2))]"""
 _COUNTS = """chromatic_number:3,2 independence_number:1,2 clique_number:3,2 component_count:1,1
  diameter:1,2 radius:1,2 girth:3,4 triangle_count:1,0 wiener_index:3,8
  perfect_matching_count:0,2 spanning_tree_count:3,4 labeled_graph_count:8,64
@@ -78,11 +68,9 @@ _COUNTS = """chromatic_number:3,2 independence_number:1,2 clique_number:3,2 comp
 @pytest.mark.parametrize("row", _CONSTRUCTORS.splitlines())
 def test_constructors(row: str) -> None:
     """Given core inputs, when constructed, then all adjacency words agree."""
-    name, args, n, words = row.split("|")
-    adjacency = ast.literal_eval(words)
-    assert getattr(gi, name)(*ast.literal_eval(args)) == gi.Graph(
-        int(n), adjacency + (0,) * (32 - len(adjacency))
-    )
+    name, cases = row.split("|")
+    for args, n, words in ast.literal_eval(cases):
+        assert getattr(gi, name)(*args) == gi.Graph(n, words + (0,) * (32 - len(words)))
 
 
 @pytest.mark.parametrize("row", _COUNTS.split())
