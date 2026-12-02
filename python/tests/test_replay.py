@@ -5,6 +5,7 @@ import os
 import struct
 from collections import Counter
 from dataclasses import dataclass, replace
+from itertools import chain
 from pathlib import Path
 
 import pytest
@@ -32,7 +33,7 @@ def _tutte_words(value: gi.Tutte) -> tuple[int, ...]:
     return (
         value.x_degree,
         value.y_degree,
-        *(c for coefficients in value.coefficients for c in coefficients),
+        *chain.from_iterable(value.coefficients),
     )
 
 
