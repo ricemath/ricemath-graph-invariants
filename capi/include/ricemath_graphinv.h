@@ -38,51 +38,96 @@ extern "C" {
 /* Integer polynomial. */ typedef struct rm_graphinv_poly { uint32_t degree; rm_graphinv_i128 coefficients[33]; } rm_graphinv_poly;
 /* Tutte polynomial. */ typedef struct rm_graphinv_tutte { uint32_t x_degree; uint32_t y_degree; uint64_t coefficients[625]; } rm_graphinv_tutte;
 /* Caller-owned error information; numeric fields are valid only when their set bit is present. */ typedef struct rm_graphinv_error_detail { int32_t code; uint32_t set; uint64_t expected; uint64_t found; uint64_t index; double expected_value; double found_value; char field[32]; char reason[128]; } rm_graphinv_error_detail;
-/* Returns the low-byte error kind. */ int32_t rm_graphinv_error_kind(int32_t code);
-/* Returns a static nul-terminated name for the error kind. */ const char *rm_graphinv_error_kind_name(int32_t code);
-/* Returns the core version as a static nul-terminated string. */ const char *rm_graphinv_version(void);
-/* Builds an empty graph. */ int32_t rm_graphinv_graph_empty(size_t n, rm_graphinv_graph *out, rm_graphinv_error_detail *detail);
-/* Builds a path. */ int32_t rm_graphinv_graph_path(size_t n, rm_graphinv_graph *out, rm_graphinv_error_detail *detail);
-/* Builds a cycle. */ int32_t rm_graphinv_graph_cycle(size_t n, rm_graphinv_graph *out, rm_graphinv_error_detail *detail);
-/* Builds a complete graph. */ int32_t rm_graphinv_graph_complete(size_t n, rm_graphinv_graph *out, rm_graphinv_error_detail *detail);
-/* Builds a star. */ int32_t rm_graphinv_graph_star(size_t n, rm_graphinv_graph *out, rm_graphinv_error_detail *detail);
-/* Builds a wheel. */ int32_t rm_graphinv_graph_wheel(size_t n, rm_graphinv_graph *out, rm_graphinv_error_detail *detail);
-/* Builds a hypercube. */ int32_t rm_graphinv_graph_hypercube(size_t d, rm_graphinv_graph *out, rm_graphinv_error_detail *detail);
-/* Builds a complete bipartite graph. */ int32_t rm_graphinv_graph_complete_bipartite(size_t a, size_t b, rm_graphinv_graph *out, rm_graphinv_error_detail *detail);
-/* Builds a rectangular grid. */ int32_t rm_graphinv_graph_grid(size_t r, size_t c, rm_graphinv_graph *out, rm_graphinv_error_detail *detail);
-/* Builds the Petersen graph. */ int32_t rm_graphinv_graph_petersen(rm_graphinv_graph *out, rm_graphinv_error_detail *detail);
-/* Builds a graph from `edge_count` pairs in edges. */ int32_t rm_graphinv_graph_from_edges(size_t n, const size_t *edges, size_t edge_count, rm_graphinv_graph *out, rm_graphinv_error_detail *detail);
-/* Writes the adjacency spectrum. */ int32_t rm_graphinv_adjacency_spectrum(const rm_graphinv_graph *g, double *out, size_t out_len, size_t *count, rm_graphinv_error_detail *detail);
-/* Writes the adjacency spectrum. */ int32_t rm_graphinv_adjacency_spectrum_f32(const rm_graphinv_graph *g, float *out, size_t out_len, size_t *count, rm_graphinv_error_detail *detail);
-/* Writes the Laplacian spectrum. */ int32_t rm_graphinv_laplacian_spectrum(const rm_graphinv_graph *g, double *out, size_t out_len, size_t *count, rm_graphinv_error_detail *detail);
-/* Writes the Laplacian spectrum. */ int32_t rm_graphinv_laplacian_spectrum_f32(const rm_graphinv_graph *g, float *out, size_t out_len, size_t *count, rm_graphinv_error_detail *detail);
-/* Writes the signless Laplacian spectrum. */ int32_t rm_graphinv_signless_laplacian_spectrum(const rm_graphinv_graph *g, double *out, size_t out_len, size_t *count, rm_graphinv_error_detail *detail);
-/* Writes the signless Laplacian spectrum. */ int32_t rm_graphinv_signless_laplacian_spectrum_f32(const rm_graphinv_graph *g, float *out, size_t out_len, size_t *count, rm_graphinv_error_detail *detail);
-/* Writes the normalized Laplacian spectrum. */ int32_t rm_graphinv_normalized_laplacian_spectrum(const rm_graphinv_graph *g, double *out, size_t out_len, size_t *count, rm_graphinv_error_detail *detail);
-/* Writes the normalized Laplacian spectrum. */ int32_t rm_graphinv_normalized_laplacian_spectrum_f32(const rm_graphinv_graph *g, float *out, size_t out_len, size_t *count, rm_graphinv_error_detail *detail);
-/* Characteristic polynomial of the adjacency matrix. */ int32_t rm_graphinv_characteristic_polynomial(const rm_graphinv_graph *g, rm_graphinv_poly *out, rm_graphinv_error_detail *detail);
-/* Characteristic polynomial of the Laplacian matrix. */ int32_t rm_graphinv_laplacian_characteristic_polynomial(const rm_graphinv_graph *g, rm_graphinv_poly *out, rm_graphinv_error_detail *detail);
-/* Chromatic polynomial. */ int32_t rm_graphinv_chromatic_polynomial(const rm_graphinv_graph *g, rm_graphinv_poly *out, rm_graphinv_error_detail *detail);
-/* Matching polynomial. */ int32_t rm_graphinv_matching_polynomial(const rm_graphinv_graph *g, rm_graphinv_poly *out, rm_graphinv_error_detail *detail);
-/* Independence polynomial. */ int32_t rm_graphinv_independence_polynomial(const rm_graphinv_graph *g, rm_graphinv_poly *out, rm_graphinv_error_detail *detail);
-/* Clique polynomial. */ int32_t rm_graphinv_clique_polynomial(const rm_graphinv_graph *g, rm_graphinv_poly *out, rm_graphinv_error_detail *detail);
-/* Tutte polynomial. */ int32_t rm_graphinv_tutte_polynomial(const rm_graphinv_graph *g, rm_graphinv_tutte *out, rm_graphinv_error_detail *detail);
-/* Chromatic number. */ int32_t rm_graphinv_chromatic_number(const rm_graphinv_graph *g, size_t *out, rm_graphinv_error_detail *detail);
-/* Independence number. */ int32_t rm_graphinv_independence_number(const rm_graphinv_graph *g, size_t *out, rm_graphinv_error_detail *detail);
-/* Clique number. */ int32_t rm_graphinv_clique_number(const rm_graphinv_graph *g, size_t *out, rm_graphinv_error_detail *detail);
-/* Number of connected components. */ int32_t rm_graphinv_component_count(const rm_graphinv_graph *g, size_t *out, rm_graphinv_error_detail *detail);
-/* Diameter. */ int32_t rm_graphinv_diameter(const rm_graphinv_graph *g, size_t *out, rm_graphinv_error_detail *detail);
-/* Radius. */ int32_t rm_graphinv_radius(const rm_graphinv_graph *g, size_t *out, rm_graphinv_error_detail *detail);
-/* Girth. */ int32_t rm_graphinv_girth(const rm_graphinv_graph *g, size_t *out, rm_graphinv_error_detail *detail);
-/* Triangle count. */ int32_t rm_graphinv_triangle_count(const rm_graphinv_graph *g, uint64_t *out, rm_graphinv_error_detail *detail);
-/* Wiener index. */ int32_t rm_graphinv_wiener_index(const rm_graphinv_graph *g, uint64_t *out, rm_graphinv_error_detail *detail);
-/* Perfect matching count. */ int32_t rm_graphinv_perfect_matching_count(const rm_graphinv_graph *g, rm_graphinv_u128 *out, rm_graphinv_error_detail *detail);
-/* Spanning tree count. */ int32_t rm_graphinv_spanning_tree_count(const rm_graphinv_graph *g, rm_graphinv_u128 *out, rm_graphinv_error_detail *detail);
-/* Number of labeled graphs on n vertices. */ int32_t rm_graphinv_labeled_graph_count(size_t n, rm_graphinv_u128 *out, rm_graphinv_error_detail *detail);
-/* Number of connected labeled graphs on n vertices. */ int32_t rm_graphinv_connected_labeled_graph_count(size_t n, rm_graphinv_u128 *out, rm_graphinv_error_detail *detail);
-/* Number of labeled trees on n vertices. */ int32_t rm_graphinv_labeled_tree_count(size_t n, rm_graphinv_u128 *out, rm_graphinv_error_detail *detail);
-/* Number of unlabeled graphs on n vertices. */ int32_t rm_graphinv_unlabeled_graph_count(size_t n, rm_graphinv_u128 *out, rm_graphinv_error_detail *detail);
-/* Number of unlabeled trees on n vertices. */ int32_t rm_graphinv_unlabeled_tree_count(size_t n, rm_graphinv_u128 *out, rm_graphinv_error_detail *detail);
+/* Returns the low-byte error kind. */
+int32_t rm_graphinv_error_kind(int32_t code);
+/* Returns a static nul-terminated name for the error kind. */
+const char *rm_graphinv_error_kind_name(int32_t code);
+/* Returns the core version as a static nul-terminated string. */
+const char *rm_graphinv_version(void);
+/* Builds an empty graph. */
+int32_t rm_graphinv_graph_empty(size_t n, rm_graphinv_graph *out, rm_graphinv_error_detail *detail);
+/* Builds a path. */
+int32_t rm_graphinv_graph_path(size_t n, rm_graphinv_graph *out, rm_graphinv_error_detail *detail);
+/* Builds a cycle. */
+int32_t rm_graphinv_graph_cycle(size_t n, rm_graphinv_graph *out, rm_graphinv_error_detail *detail);
+/* Builds a complete graph. */
+int32_t rm_graphinv_graph_complete(size_t n, rm_graphinv_graph *out, rm_graphinv_error_detail *detail);
+/* Builds a star. */
+int32_t rm_graphinv_graph_star(size_t n, rm_graphinv_graph *out, rm_graphinv_error_detail *detail);
+/* Builds a wheel. */
+int32_t rm_graphinv_graph_wheel(size_t n, rm_graphinv_graph *out, rm_graphinv_error_detail *detail);
+/* Builds a hypercube. */
+int32_t rm_graphinv_graph_hypercube(size_t d, rm_graphinv_graph *out, rm_graphinv_error_detail *detail);
+/* Builds a complete bipartite graph. */
+int32_t rm_graphinv_graph_complete_bipartite(size_t a, size_t b, rm_graphinv_graph *out, rm_graphinv_error_detail *detail);
+/* Builds a rectangular grid. */
+int32_t rm_graphinv_graph_grid(size_t r, size_t c, rm_graphinv_graph *out, rm_graphinv_error_detail *detail);
+/* Builds the Petersen graph. */
+int32_t rm_graphinv_graph_petersen(rm_graphinv_graph *out, rm_graphinv_error_detail *detail);
+/* Builds a graph from `edge_count` pairs in edges. */
+int32_t rm_graphinv_graph_from_edges(size_t n, const size_t *edges, size_t edge_count, rm_graphinv_graph *out, rm_graphinv_error_detail *detail);
+/* Writes the adjacency spectrum. */
+int32_t rm_graphinv_adjacency_spectrum(const rm_graphinv_graph *g, double *out, size_t out_len, size_t *count, rm_graphinv_error_detail *detail);
+/* Writes the adjacency spectrum. */
+int32_t rm_graphinv_adjacency_spectrum_f32(const rm_graphinv_graph *g, float *out, size_t out_len, size_t *count, rm_graphinv_error_detail *detail);
+/* Writes the Laplacian spectrum. */
+int32_t rm_graphinv_laplacian_spectrum(const rm_graphinv_graph *g, double *out, size_t out_len, size_t *count, rm_graphinv_error_detail *detail);
+/* Writes the Laplacian spectrum. */
+int32_t rm_graphinv_laplacian_spectrum_f32(const rm_graphinv_graph *g, float *out, size_t out_len, size_t *count, rm_graphinv_error_detail *detail);
+/* Writes the signless Laplacian spectrum. */
+int32_t rm_graphinv_signless_laplacian_spectrum(const rm_graphinv_graph *g, double *out, size_t out_len, size_t *count, rm_graphinv_error_detail *detail);
+/* Writes the signless Laplacian spectrum. */
+int32_t rm_graphinv_signless_laplacian_spectrum_f32(const rm_graphinv_graph *g, float *out, size_t out_len, size_t *count, rm_graphinv_error_detail *detail);
+/* Writes the normalized Laplacian spectrum. */
+int32_t rm_graphinv_normalized_laplacian_spectrum(const rm_graphinv_graph *g, double *out, size_t out_len, size_t *count, rm_graphinv_error_detail *detail);
+/* Writes the normalized Laplacian spectrum. */
+int32_t rm_graphinv_normalized_laplacian_spectrum_f32(const rm_graphinv_graph *g, float *out, size_t out_len, size_t *count, rm_graphinv_error_detail *detail);
+/* Characteristic polynomial of the adjacency matrix. */
+int32_t rm_graphinv_characteristic_polynomial(const rm_graphinv_graph *g, rm_graphinv_poly *out, rm_graphinv_error_detail *detail);
+/* Characteristic polynomial of the Laplacian matrix. */
+int32_t rm_graphinv_laplacian_characteristic_polynomial(const rm_graphinv_graph *g, rm_graphinv_poly *out, rm_graphinv_error_detail *detail);
+/* Chromatic polynomial. */
+int32_t rm_graphinv_chromatic_polynomial(const rm_graphinv_graph *g, rm_graphinv_poly *out, rm_graphinv_error_detail *detail);
+/* Matching polynomial. */
+int32_t rm_graphinv_matching_polynomial(const rm_graphinv_graph *g, rm_graphinv_poly *out, rm_graphinv_error_detail *detail);
+/* Independence polynomial. */
+int32_t rm_graphinv_independence_polynomial(const rm_graphinv_graph *g, rm_graphinv_poly *out, rm_graphinv_error_detail *detail);
+/* Clique polynomial. */
+int32_t rm_graphinv_clique_polynomial(const rm_graphinv_graph *g, rm_graphinv_poly *out, rm_graphinv_error_detail *detail);
+/* Tutte polynomial. */
+int32_t rm_graphinv_tutte_polynomial(const rm_graphinv_graph *g, rm_graphinv_tutte *out, rm_graphinv_error_detail *detail);
+/* Chromatic number. */
+int32_t rm_graphinv_chromatic_number(const rm_graphinv_graph *g, size_t *out, rm_graphinv_error_detail *detail);
+/* Independence number. */
+int32_t rm_graphinv_independence_number(const rm_graphinv_graph *g, size_t *out, rm_graphinv_error_detail *detail);
+/* Clique number. */
+int32_t rm_graphinv_clique_number(const rm_graphinv_graph *g, size_t *out, rm_graphinv_error_detail *detail);
+/* Number of connected components. */
+int32_t rm_graphinv_component_count(const rm_graphinv_graph *g, size_t *out, rm_graphinv_error_detail *detail);
+/* Diameter. */
+int32_t rm_graphinv_diameter(const rm_graphinv_graph *g, size_t *out, rm_graphinv_error_detail *detail);
+/* Radius. */
+int32_t rm_graphinv_radius(const rm_graphinv_graph *g, size_t *out, rm_graphinv_error_detail *detail);
+/* Girth. */
+int32_t rm_graphinv_girth(const rm_graphinv_graph *g, size_t *out, rm_graphinv_error_detail *detail);
+/* Triangle count. */
+int32_t rm_graphinv_triangle_count(const rm_graphinv_graph *g, uint64_t *out, rm_graphinv_error_detail *detail);
+/* Wiener index. */
+int32_t rm_graphinv_wiener_index(const rm_graphinv_graph *g, uint64_t *out, rm_graphinv_error_detail *detail);
+/* Perfect matching count. */
+int32_t rm_graphinv_perfect_matching_count(const rm_graphinv_graph *g, rm_graphinv_u128 *out, rm_graphinv_error_detail *detail);
+/* Spanning tree count. */
+int32_t rm_graphinv_spanning_tree_count(const rm_graphinv_graph *g, rm_graphinv_u128 *out, rm_graphinv_error_detail *detail);
+/* Number of labeled graphs on n vertices. */
+int32_t rm_graphinv_labeled_graph_count(size_t n, rm_graphinv_u128 *out, rm_graphinv_error_detail *detail);
+/* Number of connected labeled graphs on n vertices. */
+int32_t rm_graphinv_connected_labeled_graph_count(size_t n, rm_graphinv_u128 *out, rm_graphinv_error_detail *detail);
+/* Number of labeled trees on n vertices. */
+int32_t rm_graphinv_labeled_tree_count(size_t n, rm_graphinv_u128 *out, rm_graphinv_error_detail *detail);
+/* Number of unlabeled graphs on n vertices. */
+int32_t rm_graphinv_unlabeled_graph_count(size_t n, rm_graphinv_u128 *out, rm_graphinv_error_detail *detail);
+/* Number of unlabeled trees on n vertices. */
+int32_t rm_graphinv_unlabeled_tree_count(size_t n, rm_graphinv_u128 *out, rm_graphinv_error_detail *detail);
 #ifdef __cplusplus
 }
 #endif
