@@ -50,7 +50,7 @@ def _polynomial_factory(name: str, output: type) -> Callable:
     return call
 
 
-def _spectrum_factory(name: str, scalar: type) -> Callable:
+def _spectrum_factory(name: str, scalar: type[ct.c_double] | type[ct.c_float]) -> Callable:
     function = getattr(native.LIB, "rm_graphinv_" + name)
 
     def call(g: Graph) -> tuple[float, ...]:

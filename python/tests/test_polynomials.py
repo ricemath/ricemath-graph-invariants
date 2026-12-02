@@ -65,7 +65,10 @@ _CORE = {
 @pytest.mark.parametrize(("name", "n"), _CORE)
 def test_core_values(name: str, n: int) -> None:
     """Given two Rust inputs per function, when wrapped, then values agree bit for bit."""
-    result = getattr(gi, name)(g=gi.cycle(n))
+    function = getattr(gi, name)
+    assert function.__name__ == name
+    assert list(inspect.signature(function).parameters) == ["g"]
+    result = function(g=gi.cycle(n))
     expected = _CORE[name, n]
     if "spectrum" in name:
         fmt = "<f" if name.endswith("_f32") else "<d"
@@ -135,5 +138,6 @@ def test_tutte_value() -> None:
         "y_degree",
         "coefficients",
     ]
-    with pytest.raises(FrozenInstanceError):
-        result.x_degree = 1
+    for field in ("x_degree", "y_degree", "coefficients"):
+        with pytest.raises(FrozenInstanceError):
+            setattr(result, field, 1)
