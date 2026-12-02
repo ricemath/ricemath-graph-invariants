@@ -267,9 +267,10 @@ mod tests {
                     // SAFETY: separate live buffers provide sufficient capacity.
                     let code = unsafe { export(&raw const input, actual.as_mut_ptr(), 32, &raw mut count) };
                     assert_eq!((code, count), (0, n)); assert_eq!(actual.map(<$ty>::to_bits), expected.map(<$ty>::to_bits));
-                    // SAFETY: the output buffer remains valid with a shorter declared length.
-                    let code = unsafe { export(&raw const input, actual.as_mut_ptr(), 0, &raw mut count) };
-                    assert_eq!(code, if n == 0 { 0 } else { 513 }); assert_eq!(count, n);
+                    actual.fill(<$ty>::from(17_u8)); count = 99; let expected = actual;
+                    // SAFETY: live output buffers remain valid with a shorter declared length.
+                    let code = unsafe { export(&raw const input, actual.as_mut_ptr(), n.saturating_sub(1).min(3), &raw mut count) };
+                    assert_eq!(code, if n == 0 { 0 } else { 513 }); assert_eq!(count, if n == 0 { 0 } else { 99 });
                     assert_eq!(actual.map(<$ty>::to_bits), expected.map(<$ty>::to_bits));
                 }
             }
@@ -292,6 +293,7 @@ mod tests {
             }
         };
     }
+    case! { zero_vertices, rm_graphinv_graph_empty, Ok(Graph::empty(0).unwrap()), 0 }
     case! { empty, rm_graphinv_graph_empty, Ok(Graph::empty(3).unwrap()), 3 }
     case! { path, rm_graphinv_graph_path, Ok(Graph::path(5).unwrap()), 5 }
     case! { cycle, rm_graphinv_graph_cycle, Ok(Graph::cycle(5).unwrap()), 5 }
