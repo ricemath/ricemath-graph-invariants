@@ -22,10 +22,7 @@ func lowest(set uint32) int { return bits.TrailingZeros32(set) }
 
 // GraphEmpty constructs n isolated vertices; InvalidInputError names n outside 0..32.
 func GraphEmpty(n int) (Graph, error) {
-	if n < 0 || n > MaxVertices {
-		return Graph{}, &InvalidInputError{"n", "must be at most MAX_VERTICES"}
-	}
-	return Graph{n: n}, nil
+	return graphBuild(n, 0, "must be at most MAX_VERTICES", func(_, _ int) bool { return false })
 }
 
 // GraphFromEdges constructs n vertices with undirected endpoint pairs. Checks n,
@@ -149,11 +146,14 @@ func (g Graph) Contract(u, v int) Graph {
 	return g.WithoutVertex(b)
 }
 
-func graphBuild(n int, edge func(int, int) bool) (Graph, error) {
-	g, err := GraphEmpty(n)
-	if err != nil {
-		return Graph{}, err
+func graphBuild(n, minimum int, reason string, edge func(int, int) bool) (Graph, error) {
+	if n < minimum {
+		return Graph{}, &InvalidInputError{"n", reason}
 	}
+	if n > MaxVertices {
+		return Graph{}, &InvalidInputError{"n", "must be at most MAX_VERTICES"}
+	}
+	g := Graph{n: n}
 	for u := 0; u < n; u++ {
 		for v := u + 1; v < n; v++ {
 			if edge(u, v) {
@@ -165,32 +165,36 @@ func graphBuild(n int, edge func(int, int) bool) (Graph, error) {
 }
 
 // GraphPath constructs 0-1-...-(n-1), n vertices; invalid n gives InvalidInputError.
-func GraphPath(n int) (Graph, error) { return graphBuild(n, func(u, v int) bool { return v == u+1 }) }
+func GraphPath(n int) (Graph, error) {
+	return graphBuild(n, 0, "must be at most MAX_VERTICES", func(u, v int) bool { return v == u+1 })
+}
 
 // GraphCycle closes the n-vertex path; InvalidInputError names n unless 3<=n<=32.
 func GraphCycle(n int) (Graph, error) {
-	return graphFamily(n, 3, "a cycle needs at least 3 vertices", func(u, v int) bool { return v == u+1 || (u == 0 && v == n-1) })
+	return graphBuild(n, 3, "a cycle needs at least 3 vertices", func(u, v int) bool { return v == u+1 || (u == 0 && v == n-1) })
 }
 
 // GraphComplete constructs K_n, n(n-1)/2 edges; invalid n gives InvalidInputError.
-func GraphComplete(n int) (Graph, error) { return graphBuild(n, func(_, _ int) bool { return true }) }
+func GraphComplete(n int) (Graph, error) {
+	return graphBuild(n, 0, "must be at most MAX_VERTICES", func(_, _ int) bool { return true })
+}
 
 // GraphCompleteBipartite builds K_a,b, a*b edges; InvalidInputError names a for invalid counts.
 func GraphCompleteBipartite(a, b int) (Graph, error) {
 	if a < 0 || b < 0 || a > MaxVertices || b > MaxVertices-a {
 		return Graph{}, &InvalidInputError{"a", "a + b must be at most MAX_VERTICES"}
 	}
-	return graphBuild(a+b, func(u, v int) bool { return u < a && v >= a })
+	return graphBuild(a+b, 0, "must be at most MAX_VERTICES", func(u, v int) bool { return u < a && v >= a })
 }
 
 // GraphStar constructs K_1,n-1 with centre 0; InvalidInputError names n outside 1..32.
 func GraphStar(n int) (Graph, error) {
-	return graphFamily(n, 1, "a star needs at least 1 vertex", func(u, _ int) bool { return u == 0 })
+	return graphBuild(n, 1, "a star needs at least 1 vertex", func(u, _ int) bool { return u == 0 })
 }
 
 // GraphWheel builds hub 0 and rim 1..n-1, 2(n-1) edges; InvalidInputError names n outside 4..32.
 func GraphWheel(n int) (Graph, error) {
-	return graphFamily(n, 4, "a wheel needs at least 4 vertices", func(u, v int) bool { return u == 0 || v == u+1 || (u == 1 && v == n-1) })
+	return graphBuild(n, 4, "a wheel needs at least 4 vertices", func(u, v int) bool { return u == 0 || v == u+1 || (u == 1 && v == n-1) })
 }
 
 // GraphHypercube builds Q_d with 2^d vertices; InvalidInputError names d outside 0..5 dimensions.
@@ -198,7 +202,7 @@ func GraphHypercube(d int) (Graph, error) {
 	if d < 0 || d > 5 {
 		return Graph{}, &InvalidInputError{"d", "must be at most 5"}
 	}
-	return graphBuild(1<<d, func(u, v int) bool { return bits.OnesCount(uint(u^v)) == 1 })
+	return graphBuild(1<<d, 0, "must be at most MAX_VERTICES", func(u, v int) bool { return bits.OnesCount(uint(u^v)) == 1 })
 }
 
 // GraphGrid builds r*c vertices labelled i*c+j; InvalidInputError names r for invalid counts.
@@ -206,7 +210,7 @@ func GraphGrid(r, c int) (Graph, error) {
 	if r < 0 || c < 0 || (c != 0 && r > MaxVertices/c) {
 		return Graph{}, &InvalidInputError{"r", "r * c must be at most MAX_VERTICES"}
 	}
-	return graphBuild(r*c, func(u, v int) bool { return (v == u+1 && v%c != 0) || v == u+c })
+	return graphBuild(r*c, 0, "must be at most MAX_VERTICES", func(u, v int) bool { return (v == u+1 && v%c != 0) || v == u+c })
 }
 
 // GraphPetersen constructs the ten-vertex, fifteen-edge graph: outer cycle 0..4,
@@ -240,11 +244,4 @@ func (e *Edges[T]) Next() ([2]int, bool) {
 	v := lowest(e.rest)
 	e.rest &= e.rest - 1
 	return [2]int{e.u, v}, true
-}
-
-func graphFamily(n, minimum int, reason string, edge func(int, int) bool) (Graph, error) {
-	if n < minimum {
-		return Graph{}, &InvalidInputError{"n", reason}
-	}
-	return graphBuild(n, edge)
 }
