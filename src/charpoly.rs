@@ -349,12 +349,10 @@ pub fn distance_characteristic_polynomial(g: &Graph) -> Result<IntPoly, Error> {
 pub fn seidel_characteristic_polynomial(g: &Graph) -> Result<IntPoly, Error> {
     leverrier(&matrix(g, Kind::Seidel)?, g.order())
 }
+/// A fixed vector of walk counts.
+type WalkVector = [u128; MAX_VERTICES];
 /// Apply the adjacency matrix `k` times to a vector, checking every addition.
-fn walk_vector(
-    g: &Graph,
-    k: u32,
-    mut v: [u128; MAX_VERTICES],
-) -> Result<[u128; MAX_VERTICES], Error> {
+fn walk_vector(g: &Graph, k: u32, mut v: WalkVector) -> Result<WalkVector, Error> {
     for _ in 0..k {
         let mut next = [0_u128; MAX_VERTICES];
         for (i, slot) in next.iter_mut().enumerate().take(g.order()) {
