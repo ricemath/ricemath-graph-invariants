@@ -26,11 +26,8 @@ def test_errors() -> None:
     """Given invalid inputs, when called, then only that call's detail is returned."""
     with pytest.raises(gi.NoValueError) as error:
         gi.diameter(gi.empty(0))
-    assert (error.value.code, error.value.kind_name, error.value.reason) == (
-        2,
-        "no_value",
-        "the graph has no vertices",
-    )
+    assert (error.value.code, error.value.kind_name) == (2, "no_value")
+    assert error.value.reason == "the graph has no vertices"
     assert error.value.position is None
     for call, field in (
         (lambda: gi.labeled_graph_count(17), "n"),
@@ -78,13 +75,7 @@ def test_integers(row: str) -> None:
     """Given two core inputs, when evaluated, then exact Python integers agree."""
     name, values = row.split(":")
     for n, expected in zip((3, 4), map(int, values.split(",")), strict=True):
-        scalar = name in (
-            "labeled_graph_count",
-            "connected_labeled_graph_count",
-            "labeled_tree_count",
-            "unlabeled_graph_count",
-            "unlabeled_tree_count",
-        )
+        scalar = name.endswith(("graph_count", "tree_count")) and name != "spanning_tree_count"
         result = getattr(gi, name)(n if scalar else gi.cycle(n))
         assert type(result) is int
         assert result == expected
