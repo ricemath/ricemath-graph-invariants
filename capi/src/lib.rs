@@ -18,8 +18,8 @@ macro_rules! constants {
 }
 constants! {
     RM_GRAPHINV_OK = 0; "Success.";
-    RM_GRAPHINV_INVALID_INPUT = 1; "Error::InvalidInput.";
-    RM_GRAPHINV_NO_VALUE = 2; "Error::NoValue.";
+    RM_GRAPHINV_INVALID_INPUT = 1; "`Error::InvalidInput`.";
+    RM_GRAPHINV_NO_VALUE = 2; "`Error::NoValue`.";
     RM_GRAPHINV_NULL_POINTER = 3; "A pointer argument is null, even if its length is zero.";
     RM_GRAPHINV_PANIC = 4; "A caught Rust panic.";
     RM_GRAPHINV_UNKNOWN_ERROR = 5; "An error variant unknown to this version.";
@@ -41,8 +41,8 @@ record!(RmGraphinvPoly, "Integer polynomial.", degree: u32 => "Largest nonzero p
 record!(RmGraphinvTutte, "Tutte polynomial.", x_degree: u32 => "Degree in x.", y_degree: u32 => "Degree in y.", coefficients: [u64; 625] => "Coefficient of x^i y^j at i * 25 + j; zero outside degrees.");
 /// Validates the plain representation and rebuilds the core graph.
 /// # Errors
-/// Returns InvalidInput named g for an invalid order or adjacency.
-#[must_use]
+/// Returns `InvalidInput` named g for an invalid order or adjacency.
+#[must_use = "check graph validation before using the result"]
 pub fn build(g: &RmGraphinvGraph) -> Result<Graph, Error> {
     if g.n > 32 {
         return Err(Error::InvalidInput {
@@ -142,9 +142,8 @@ fn boundary<T>(
     write: impl FnOnce(T),
 ) -> i32 {
     #[cfg(feature = "std")]
-    let result = match std::panic::catch_unwind(core::panic::AssertUnwindSafe(action)) {
-        Ok(v) => v,
-        Err(_) => return RM_GRAPHINV_PANIC,
+    let Ok(result) = std::panic::catch_unwind(core::panic::AssertUnwindSafe(action)) else {
+        return RM_GRAPHINV_PANIC;
     };
     #[cfg(not(feature = "std"))]
     let result = action();
@@ -205,50 +204,19 @@ macro_rules! builder {
         }
     };
 }
-builder!(
-    "Builds an empty graph.",
-    rm_graphinv_graph_empty,
-    Graph::empty,
-    n
-);
-builder!("Builds a path.", rm_graphinv_graph_path, Graph::path, n);
-builder!("Builds a cycle.", rm_graphinv_graph_cycle, Graph::cycle, n);
-builder!(
-    "Builds a complete graph.",
-    rm_graphinv_graph_complete,
-    Graph::complete,
-    n
-);
-builder!("Builds a star.", rm_graphinv_graph_star, Graph::star, n);
-builder!("Builds a wheel.", rm_graphinv_graph_wheel, Graph::wheel, n);
-builder!(
-    "Builds a hypercube.",
-    rm_graphinv_graph_hypercube,
-    Graph::hypercube,
-    d
-);
-builder!(
-    "Builds a complete bipartite graph.",
-    rm_graphinv_graph_complete_bipartite,
-    Graph::complete_bipartite,
-    a,
-    b
-);
-builder!(
-    "Builds a rectangular grid.",
-    rm_graphinv_graph_grid,
-    Graph::grid,
-    r,
-    c
-);
-builder!(
-    "Builds the Petersen graph.",
-    rm_graphinv_graph_petersen,
-    || Ok(Graph::petersen())
-);
-/// Builds a graph from edge_count pairs in edges.
+builder! { "Builds an empty graph.", rm_graphinv_graph_empty, Graph::empty, n }
+builder! { "Builds a path.", rm_graphinv_graph_path, Graph::path, n }
+builder! { "Builds a cycle.", rm_graphinv_graph_cycle, Graph::cycle, n }
+builder! { "Builds a complete graph.", rm_graphinv_graph_complete, Graph::complete, n }
+builder! { "Builds a star.", rm_graphinv_graph_star, Graph::star, n }
+builder! { "Builds a wheel.", rm_graphinv_graph_wheel, Graph::wheel, n }
+builder! { "Builds a hypercube.", rm_graphinv_graph_hypercube, Graph::hypercube, d }
+builder! { "Builds a complete bipartite graph.", rm_graphinv_graph_complete_bipartite, Graph::complete_bipartite, a, b }
+builder! { "Builds a rectangular grid.", rm_graphinv_graph_grid, Graph::grid, r, c }
+builder! { "Builds the Petersen graph.", rm_graphinv_graph_petersen, || Ok(Graph::petersen()) }
+/// Builds a graph from `edge_count` pairs in edges.
 /// # Safety
-/// edges must be aligned and readable for 2 * edge_count usize values (at most 496 pairs
+/// edges must be aligned and readable for 2 * `edge_count` usize values (at most 496 pairs
 /// are read). out must be aligned and writable for one graph. Pointers must be nonnull.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_graphinv_graph_from_edges(
@@ -296,7 +264,7 @@ macro_rules! spectrum {
         spectrum!(@one $doc, $f32, $core, f32);
     };
     (@one $doc:literal, $name:ident, $core:path, $ty:ty) => {
-        #[doc = $doc] #[doc = "# Safety\n g must be readable for one graph. out must be writable for out_len values and count for one usize, aligned and nonnull. Output regions must not overlap."]
+        #[doc = $doc] #[doc = "# Safety\n g must be readable for one graph. out must be writable for `out_len` values and count for one usize, aligned and nonnull. Output regions must not overlap."]
         #[unsafe(no_mangle)]
         pub unsafe extern "C" fn $name(g: *const RmGraphinvGraph, out: *mut $ty, out_len: usize, count: *mut usize) -> i32 {
             if g.is_null() { return 259; }
@@ -310,7 +278,7 @@ macro_rules! spectrum {
                 let n = $core(&graph, values.get_mut(..out_len.min(32)).unwrap_or(&mut []))?;
                 Ok((values, n))
             }, |(values, n)| {
-                // SAFETY: caller supplies room for out_len values; n <= out_len, no overlap with local values.
+                // SAFETY: caller supplies room for `out_len` values; n <= out_len, no overlap with local values.
                 unsafe { core::ptr::copy_nonoverlapping(values.as_ptr(), out, n); }
                 // SAFETY: caller supplies a writable, separate count, checked nonnull.
                 unsafe { count.write(n); }
@@ -318,30 +286,10 @@ macro_rules! spectrum {
         }
     };
 }
-spectrum!(
-    "Writes the adjacency spectrum.",
-    rm_graphinv_adjacency_spectrum,
-    rm_graphinv_adjacency_spectrum_f32,
-    ricemath_graph_invariants::spectrum::adjacency_spectrum
-);
-spectrum!(
-    "Writes the Laplacian spectrum.",
-    rm_graphinv_laplacian_spectrum,
-    rm_graphinv_laplacian_spectrum_f32,
-    ricemath_graph_invariants::spectrum::laplacian_spectrum
-);
-spectrum!(
-    "Writes the signless Laplacian spectrum.",
-    rm_graphinv_signless_laplacian_spectrum,
-    rm_graphinv_signless_laplacian_spectrum_f32,
-    ricemath_graph_invariants::spectrum::signless_laplacian_spectrum
-);
-spectrum!(
-    "Writes the normalized Laplacian spectrum.",
-    rm_graphinv_normalized_laplacian_spectrum,
-    rm_graphinv_normalized_laplacian_spectrum_f32,
-    ricemath_graph_invariants::spectrum::normalized_laplacian_spectrum
-);
+spectrum! { "Writes the adjacency spectrum.", rm_graphinv_adjacency_spectrum, rm_graphinv_adjacency_spectrum_f32, ricemath_graph_invariants::spectrum::adjacency_spectrum }
+spectrum! { "Writes the Laplacian spectrum.", rm_graphinv_laplacian_spectrum, rm_graphinv_laplacian_spectrum_f32, ricemath_graph_invariants::spectrum::laplacian_spectrum }
+spectrum! { "Writes the signless Laplacian spectrum.", rm_graphinv_signless_laplacian_spectrum, rm_graphinv_signless_laplacian_spectrum_f32, ricemath_graph_invariants::spectrum::signless_laplacian_spectrum }
+spectrum! { "Writes the normalized Laplacian spectrum.", rm_graphinv_normalized_laplacian_spectrum, rm_graphinv_normalized_laplacian_spectrum_f32, ricemath_graph_invariants::spectrum::normalized_laplacian_spectrum }
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -351,111 +299,100 @@ mod tests {
         ptr,
     };
     use ricemath_graph_invariants::spectrum::*;
-    #[test]
-    fn builders_and_spectra() {
-        macro_rules! check {
-            ($export:ident, $core:expr $(, $arg:expr)*) => {{
+    macro_rules! spectra {
+        ($name:ident, $ty:ty, $($export:ident => $core:ident),*) => {
+            fn $name(g: &Graph) {
+                let input = graph_of(g);
+                for (export, core) in [$(($export as unsafe extern "C" fn(_, _, _, _) -> _, $core as fn(_, _) -> _)),*] {
+                    let mut actual = [<$ty>::from(17); 32];
+                    let mut expected = actual;
+                    let mut count = 99;
+                    let n = core(g, &mut expected).unwrap();
+                    // SAFETY: separate live buffers provide sufficient capacity.
+                    let code = unsafe { export(&raw const input, actual.as_mut_ptr(), 32, &raw mut count) };
+                    assert_eq!((code, count), (0, n));
+                    assert_eq!(actual.map(<$ty>::to_bits), expected.map(<$ty>::to_bits));
+                    // SAFETY: the output buffer remains valid with a shorter declared length.
+                    let code = unsafe { export(&raw const input, actual.as_mut_ptr(), 0, &raw mut count) };
+                    assert_eq!(code, if n == 0 { 0 } else { 513 });
+                    assert_eq!(count, n);
+                    assert_eq!(actual.map(<$ty>::to_bits), expected.map(<$ty>::to_bits));
+                }
+            }
+        };
+    }
+    spectra! { spectra64, f64, rm_graphinv_adjacency_spectrum => adjacency_spectrum, rm_graphinv_laplacian_spectrum => laplacian_spectrum, rm_graphinv_signless_laplacian_spectrum => signless_laplacian_spectrum, rm_graphinv_normalized_laplacian_spectrum => normalized_laplacian_spectrum }
+    spectra! { spectra32, f32, rm_graphinv_adjacency_spectrum_f32 => adjacency_spectrum, rm_graphinv_laplacian_spectrum_f32 => laplacian_spectrum, rm_graphinv_signless_laplacian_spectrum_f32 => signless_laplacian_spectrum, rm_graphinv_normalized_laplacian_spectrum_f32 => normalized_laplacian_spectrum }
+    macro_rules! builder_case {
+        ($test:ident, $export:ident, $core:expr $(, $arg:expr)*) => {
+            #[test] fn $test() {
                 let g = $core;
                 let mut out = graph_of(&Graph::empty(0).unwrap());
-                // SAFETY: out is writable and all scalar arguments are valid.
-                assert_eq!(unsafe { $export($($arg,)* &raw mut out) }, 0);
+                // SAFETY: out is writable; any input arrays live through the call.
+                let code = unsafe { $export($($arg,)* &raw mut out) };
+                assert_eq!(code, 0);
                 assert_eq!(out, graph_of(&g));
                 assert_eq!(build(&out), Ok(g));
-                macro_rules! spectra {
-                    ($ty:ty, $s_export:ident, $s_core:ident) => {{
-                        let mut actual = [17.0; 32];
-                        let mut expected = actual;
-                        let mut count = 99;
-                        let n = $s_core(&g, &mut expected).unwrap();
-                        // SAFETY: all pointers refer to live, separate buffers of sufficient length.
-                        assert_eq!(unsafe { $s_export(&raw const out, actual.as_mut_ptr(), 32, &raw mut count) }, 0);
-                        assert_eq!(count, n);
-                        assert_eq!(actual.map(<$ty>::to_bits), expected.map(<$ty>::to_bits));
-                    }};
-                }
-                spectra!(f64, rm_graphinv_adjacency_spectrum, adjacency_spectrum);
-                spectra!(f32, rm_graphinv_adjacency_spectrum_f32, adjacency_spectrum);
-                spectra!(f64, rm_graphinv_laplacian_spectrum, laplacian_spectrum);
-                spectra!(f32, rm_graphinv_laplacian_spectrum_f32, laplacian_spectrum);
-                spectra!(f64, rm_graphinv_signless_laplacian_spectrum, signless_laplacian_spectrum);
-                spectra!(f32, rm_graphinv_signless_laplacian_spectrum_f32, signless_laplacian_spectrum);
-                spectra!(f64, rm_graphinv_normalized_laplacian_spectrum, normalized_laplacian_spectrum);
-                spectra!(f32, rm_graphinv_normalized_laplacian_spectrum_f32, normalized_laplacian_spectrum);
-            }};
-        }
-        check!(rm_graphinv_graph_empty, Graph::empty(3).unwrap(), 3);
-        check!(rm_graphinv_graph_path, Graph::path(5).unwrap(), 5);
-        check!(rm_graphinv_graph_cycle, Graph::cycle(5).unwrap(), 5);
-        check!(rm_graphinv_graph_complete, Graph::complete(6).unwrap(), 6);
-        check!(rm_graphinv_graph_star, Graph::star(6).unwrap(), 6);
-        check!(rm_graphinv_graph_wheel, Graph::wheel(6).unwrap(), 6);
-        check!(rm_graphinv_graph_hypercube, Graph::hypercube(3).unwrap(), 3);
-        check!(
-            rm_graphinv_graph_complete_bipartite,
-            Graph::complete_bipartite(3, 3).unwrap(),
-            3,
-            3
-        );
-        check!(rm_graphinv_graph_grid, Graph::grid(3, 4).unwrap(), 3, 4);
-        check!(rm_graphinv_graph_petersen, Graph::petersen());
-        check!(
-            rm_graphinv_graph_from_edges,
-            Graph::path(4).unwrap(),
-            4,
-            [0, 1, 1, 2, 2, 3].as_ptr(),
-            3
-        );
+                spectra64(&g); spectra32(&g);
+            }
+        };
     }
+    builder_case! { empty, rm_graphinv_graph_empty, Graph::empty(3).unwrap(), 3 }
+    builder_case! { path, rm_graphinv_graph_path, Graph::path(5).unwrap(), 5 }
+    builder_case! { cycle, rm_graphinv_graph_cycle, Graph::cycle(5).unwrap(), 5 }
+    builder_case! { complete, rm_graphinv_graph_complete, Graph::complete(6).unwrap(), 6 }
+    builder_case! { star, rm_graphinv_graph_star, Graph::star(6).unwrap(), 6 }
+    builder_case! { wheel, rm_graphinv_graph_wheel, Graph::wheel(6).unwrap(), 6 }
+    builder_case! { hypercube, rm_graphinv_graph_hypercube, Graph::hypercube(3).unwrap(), 3 }
+    builder_case! { bipartite, rm_graphinv_graph_complete_bipartite, Graph::complete_bipartite(3, 3).unwrap(), 3, 3 }
+    builder_case! { grid, rm_graphinv_graph_grid, Graph::grid(3, 4).unwrap(), 3, 4 }
+    builder_case! { petersen, rm_graphinv_graph_petersen, Graph::petersen() }
+    builder_case! { edges, rm_graphinv_graph_from_edges, Graph::path(4).unwrap(), 4, [0, 1, 1, 2, 2, 3].as_ptr(), 3 }
+    macro_rules! error_case {
+        ($test:ident, $export:ident, $code:expr $(, $arg:expr)*) => {
+            #[test] fn $test() {
+                let mut g = graph_of(&Graph::petersen());
+                let before = g;
+                // SAFETY: g is writable; arrays are live, rejected oversized arrays are never read.
+                let code = unsafe { $export($($arg,)* &raw mut g) };
+                assert_eq!(code, $code); assert_eq!(g, before);
+            }
+        };
+    }
+    error_case! { edges_n, rm_graphinv_graph_from_edges, 257, 33, [0, 1].as_ptr(), 1 }
+    error_case! { repeat, rm_graphinv_graph_from_edges, 513, 3, [0, 1, 1, 0].as_ptr(), 2 }
+    error_case! { loop_edge, rm_graphinv_graph_from_edges, 513, 3, [0, 0].as_ptr(), 1 }
+    error_case! { null_edges, rm_graphinv_graph_from_edges, 515, 0, ptr::null(), 0 }
+    error_case! { many_edges, rm_graphinv_graph_from_edges, 513, 3, [0, 1].as_ptr(), 497 }
+    error_case! { short_cycle, rm_graphinv_graph_cycle, 257, 2 }
+    error_case! { large_bipartite, rm_graphinv_graph_complete_bipartite, 257, 20, 20 }
+    error_case! { large_grid, rm_graphinv_graph_grid, 257, 5, 7 }
+    error_case! { large_cube, rm_graphinv_graph_hypercube, 257, 6 }
     #[test]
-    fn errors_preserve_outputs() {
+    fn spectrum_errors() {
         let mut out = [17.0_f64; 32];
         let mut count = 99;
         let mut g = graph_of(&Graph::petersen());
-        macro_rules! spectrum {
+        macro_rules! check {
             ($g:expr, $out:expr, $len:expr, $count:expr, $code:expr) => {{
-                // SAFETY: pointers are null or refer to the live local buffers.
-                assert_eq!(
-                    unsafe { rm_graphinv_adjacency_spectrum($g, $out, $len, $count) },
-                    $code
-                );
-                assert_eq!(out.map(f64::to_bits), [17.0_f64.to_bits(); 32]);
-                assert_eq!(count, 99);
+                // SAFETY: all pointers are null or refer to separate live buffers.
+                let code = unsafe { rm_graphinv_adjacency_spectrum($g, $out, $len, $count) };
+                assert_eq!(code, $code);
             }};
         }
-        spectrum!(&raw const g, out.as_mut_ptr(), 3, &raw mut count, 513);
-        spectrum!(ptr::null(), out.as_mut_ptr(), 32, &raw mut count, 259);
-        spectrum!(&raw const g, ptr::null_mut(), 0, &raw mut count, 515);
-        spectrum!(&raw const g, out.as_mut_ptr(), 32, ptr::null_mut(), 1027);
+        check!(&raw const g, out.as_mut_ptr(), 3, &raw mut count, 513);
+        check!(ptr::null(), out.as_mut_ptr(), 32, &raw mut count, 259);
+        check!(&raw const g, ptr::null_mut(), 0, &raw mut count, 515);
+        check!(&raw const g, out.as_mut_ptr(), 32, ptr::null_mut(), 1027);
         g.n = 33;
-        spectrum!(&raw const g, out.as_mut_ptr(), 32, &raw mut count, 257);
+        check!(&raw const g, out.as_mut_ptr(), 32, &raw mut count, 257);
         for adjacency in [[2, 0, 0], [8, 0, 0], [1, 0, 0], [0, 0, 1]] {
             g = graph_of(&Graph::empty(2).unwrap());
             g.adjacency[..3].copy_from_slice(&adjacency);
-            spectrum!(&raw const g, out.as_mut_ptr(), 32, &raw mut count, 257);
+            check!(&raw const g, out.as_mut_ptr(), 32, &raw mut count, 257);
         }
-        macro_rules! builder {
-            ($name:ident, $code:expr $(, $arg:expr)*) => {{
-                let before = g;
-                // SAFETY: g is writable; input arrays, if present, live through the call.
-                assert_eq!(unsafe { $name($($arg,)* &raw mut g) }, $code);
-                assert_eq!(g, before);
-            }};
-        }
-        builder!(rm_graphinv_graph_from_edges, 257, 33, [0, 1].as_ptr(), 1);
-        builder!(
-            rm_graphinv_graph_from_edges,
-            513,
-            3,
-            [0, 1, 1, 0].as_ptr(),
-            2
-        );
-        builder!(rm_graphinv_graph_from_edges, 513, 3, [0, 0].as_ptr(), 1);
-        builder!(rm_graphinv_graph_from_edges, 515, 0, ptr::null(), 0);
-        builder!(rm_graphinv_graph_from_edges, 513, 3, [0, 1].as_ptr(), 497);
-        builder!(rm_graphinv_graph_cycle, 257, 2);
-        builder!(rm_graphinv_graph_complete_bipartite, 257, 20, 20);
-        builder!(rm_graphinv_graph_grid, 257, 5, 7);
-        builder!(rm_graphinv_graph_hypercube, 257, 6);
+        assert_eq!(out.map(f64::to_bits), [17.0_f64.to_bits(); 32]);
+        assert_eq!(count, 99);
     }
     #[test]
     fn conversions_codes_and_layouts() {
