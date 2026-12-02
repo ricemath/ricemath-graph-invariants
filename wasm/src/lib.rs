@@ -333,8 +333,10 @@ mod tests {
             let mut args: Vec<u32> = core::iter::once(g.n).chain(g.adjacency).collect();
             args.push(32);
             // SAFETY: separate live buffers hold the declared 32 values.
-            let code =
-                unsafe { capi::$c(&raw const g, v.as_mut_ptr(), 32, &raw mut count, &raw mut d) };
+            let code = unsafe {
+                // SAFETY: separate live buffers hold the declared 32 values.
+                capi::$c(&raw const g, v.as_mut_ptr(), 32, &raw mut count, &raw mut d)
+            };
             assert_eq!(code, 0);
             assert_eq!(call($id, $single, &args, &mut out, &mut d), 0);
             assert_eq!(
