@@ -260,12 +260,9 @@ mod tests {
     macro_rules! spectra {
         ($name:ident, $ty:ty, $($export:ident => $core:ident),*) => {
             fn $name(g: &Graph) {
-                let input = graph_of(g);
-                let cases: [(Export<$ty>, Spectrum<$ty>); 4] = [$(($export, $core)),*];
+                let input = graph_of(g); let cases: [(Export<$ty>, Spectrum<$ty>); 4] = [$(($export, $core)),*];
                 for (export, core) in cases {
-                    let mut actual = [<$ty>::from(17_u8); 32];
-                    let mut expected = actual;
-                    let mut count = 99;
+                    let mut actual = [<$ty>::from(17_u8); 32]; let mut expected = actual; let mut count = 99;
                     let n = core(g, &mut expected).unwrap();
                     // SAFETY: separate live buffers provide sufficient capacity.
                     let code = unsafe { export(&raw const input, actual.as_mut_ptr(), 32, &raw mut count) };
@@ -283,8 +280,7 @@ mod tests {
     macro_rules! case {
         ($test:ident, $export:ident, $expected:expr $(, $arg:expr)*) => {
             #[test] fn $test() {
-                let before = graph_of(&Graph::empty(0).unwrap());
-                let mut out = before;
+                let before = graph_of(&Graph::empty(0).unwrap()); let mut out = before;
                 // SAFETY: output is writable; input arrays are live or rejected before reading.
                 let code = unsafe { $export($($arg,)* &raw mut out) };
                 match $expected {
@@ -320,9 +316,7 @@ mod tests {
         ($name:ident $body:block) => { #[test] fn $name() $body };
     }
     test_case! { spectrum_errors {
-        let mut out = [17.0_f64; 32];
-        let mut count = 99;
-        let mut g = graph_of(&Graph::petersen());
+        let mut out = [17.0_f64; 32]; let mut count = 99; let mut g = graph_of(&Graph::petersen());
         macro_rules! check {
             ($g:expr, $out:expr, $len:expr, $count:expr, $code:expr) => {{
                 // SAFETY: all pointers are null or refer to separate live buffers.
@@ -330,30 +324,23 @@ mod tests {
                 assert_eq!(code, $code);
             }};
         }
-        check!(&raw const g, out.as_mut_ptr(), 3, &raw mut count, 513);
-        check!(ptr::null(), out.as_mut_ptr(), 32, &raw mut count, 259);
-        check!(&raw const g, ptr::null_mut(), 0, &raw mut count, 515);
-        check!(&raw const g, out.as_mut_ptr(), 32, ptr::null_mut(), 1027);
-        g.n = 33;
-        check!(&raw const g, out.as_mut_ptr(), 32, &raw mut count, 257);
+        check!(&raw const g, out.as_mut_ptr(), 3, &raw mut count, 513); check!(ptr::null(), out.as_mut_ptr(), 32, &raw mut count, 259);
+        check!(&raw const g, ptr::null_mut(), 0, &raw mut count, 515); check!(&raw const g, out.as_mut_ptr(), 32, ptr::null_mut(), 1027);
+        g.n = 33; check!(&raw const g, out.as_mut_ptr(), 32, &raw mut count, 257);
         for adjacency in [[2, 0, 0], [8, 0, 0], [1, 0, 0], [0, 0, 1]] {
-            g = graph_of(&Graph::empty(2).unwrap());
-            g.adjacency[..3].copy_from_slice(&adjacency);
+            g = graph_of(&Graph::empty(2).unwrap()); g.adjacency[..3].copy_from_slice(&adjacency);
             check!(&raw const g, out.as_mut_ptr(), 32, &raw mut count, 257);
         }
         assert_eq!(out.map(f64::to_bits), [17.0_f64.to_bits(); 32]); assert_eq!(count, 99);
     } }
     test_case! { conversions_codes_and_layouts {
         assert_eq!(i128_of(-1), RmGraphinvI128 { lo: u64::MAX, hi: -1 }); assert_eq!(u128_of(1 << 64), RmGraphinvU128 { lo: 0, hi: 1 });
-        let p = poly_of(&IntPoly::from_coefficients(&[0, -1, 1]).unwrap());
-        assert_eq!(p.degree, 2); assert_eq!(p.coefficients[1], i128_of(-1));
+        let p = poly_of(&IntPoly::from_coefficients(&[0, -1, 1]).unwrap()); assert_eq!(p.degree, 2); assert_eq!(p.coefficients[1], i128_of(-1));
         assert!(p.coefficients[3..].iter().all(|v| *v == i128_of(0)));
-        let t = tutte_of(&TuttePoly::from_coefficients(2, 1, &[0, 1, 1, 0, 1, 0]).unwrap());
-        assert_eq!((t.x_degree, t.y_degree), (2, 1));
+        let t = tutte_of(&TuttePoly::from_coefficients(2, 1, &[0, 1, 1, 0, 1, 0]).unwrap()); assert_eq!((t.x_degree, t.y_degree), (2, 1));
         for (i, v) in t.coefficients.iter().enumerate() { assert_eq!(*v, u64::from([1, 25, 50].contains(&i))); }
         assert_eq!(error_code(&Error::NoValue { reason: "r" }, &[]), 2);
-        let e = Error::InvalidInput { name: "x", reason: "r" };
-        assert_eq!(error_code(&e, &["a", "x"]), 513); assert_eq!(error_code(&e, &["a"]), 1);
+        let e = Error::InvalidInput { name: "x", reason: "r" }; assert_eq!(error_code(&e, &["a", "x"]), 513); assert_eq!(error_code(&e, &["a"]), 1);
         for (code, name) in [(0, c"ok"), (1, c"invalid_input"), (2, c"no_value"), (3, c"null_pointer"), (4, c"panic"), (5, c"unknown_error"), (257, c"invalid_input"), (99, c"unknown")] {
             // SAFETY: the export returns a static nul-terminated string.
             assert_eq!(unsafe { CStr::from_ptr(rm_graphinv_error_kind_name(code)) }, name); assert_eq!(rm_graphinv_error_kind(code), code & 255);
