@@ -299,11 +299,14 @@ mod tests {
         ptr,
     };
     use ricemath_graph_invariants::spectrum::*;
+    type Export<T> = unsafe extern "C" fn(*const RmGraphinvGraph, *mut T, usize, *mut usize) -> i32;
+    type Spectrum<T> = fn(&Graph, &mut [T]) -> Result<usize, Error>;
     macro_rules! spectra {
         ($name:ident, $ty:ty, $($export:ident => $core:ident),*) => {
             fn $name(g: &Graph) {
                 let input = graph_of(g);
-                for (export, core) in [$(($export as unsafe extern "C" fn(_, _, _, _) -> _, $core as fn(_, _) -> _)),*] {
+                let cases: [(Export<$ty>, Spectrum<$ty>); 4] = [$(($export, $core)),*];
+                for (export, core) in cases {
                     let mut actual = [<$ty>::from(17); 32];
                     let mut expected = actual;
                     let mut count = 99;
