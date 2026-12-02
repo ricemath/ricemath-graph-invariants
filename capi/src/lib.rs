@@ -44,11 +44,9 @@ record!(RmGraphinvTutte, "Tutte polynomial.", x_degree: u32 => "Degree in x.", y
 /// Returns `InvalidInput` named g for an invalid order or adjacency.
 #[must_use = "check graph validation before using the result"]
 pub fn build(g: &RmGraphinvGraph) -> Result<Graph, Error> {
+    let invalid = |reason| Error::InvalidInput { name: "g", reason };
     if g.n > 32 {
-        return Err(Error::InvalidInput {
-            name: "g",
-            reason: "n must be at most 32",
-        });
+        return Err(invalid("n must be at most 32"));
     }
     let n = usize::try_from(g.n).unwrap_or(0);
     let mut graph = Graph::empty(n)?;
@@ -61,10 +59,9 @@ pub fn build(g: &RmGraphinvGraph) -> Result<Graph, Error> {
                     || u == v
                     || g.adjacency.get(v).copied().unwrap_or(0) & (1 << u) == 0)
             {
-                return Err(Error::InvalidInput {
-                    name: "g",
-                    reason: "adjacency must be symmetric, without loops and without bits at or above n",
-                });
+                return Err(invalid(
+                    "adjacency must be symmetric, without loops and without bits at or above n",
+                ));
             }
             if set && u < v {
                 graph = graph.with_edge(u, v);
@@ -303,51 +300,43 @@ mod tests {
     }
     spectra! { spectra64, f64, rm_graphinv_adjacency_spectrum => adjacency_spectrum, rm_graphinv_laplacian_spectrum => laplacian_spectrum, rm_graphinv_signless_laplacian_spectrum => signless_laplacian_spectrum, rm_graphinv_normalized_laplacian_spectrum => normalized_laplacian_spectrum }
     spectra! { spectra32, f32, rm_graphinv_adjacency_spectrum_f32 => adjacency_spectrum, rm_graphinv_laplacian_spectrum_f32 => laplacian_spectrum, rm_graphinv_signless_laplacian_spectrum_f32 => signless_laplacian_spectrum, rm_graphinv_normalized_laplacian_spectrum_f32 => normalized_laplacian_spectrum }
-    macro_rules! builder_case {
-        ($test:ident, $export:ident, $core:expr $(, $arg:expr)*) => {
+    macro_rules! case {
+        ($test:ident, $export:ident, $expected:expr $(, $arg:expr)*) => {
             #[test] fn $test() {
-                let g = $core;
-                let mut out = graph_of(&Graph::empty(0).unwrap());
-                // SAFETY: out is writable; any input arrays live through the call.
+                let before = graph_of(&Graph::empty(0).unwrap());
+                let mut out = before;
+                // SAFETY: output is writable; input arrays are live or rejected before reading.
                 let code = unsafe { $export($($arg,)* &raw mut out) };
-                assert_eq!(code, 0);
-                assert_eq!(out, graph_of(&g));
-                assert_eq!(build(&out), Ok(g));
-                spectra64(&g); spectra32(&g);
+                match $expected {
+                    Ok(g) => {
+                        assert_eq!((code, out), (0, graph_of(&g)));
+                        assert_eq!(build(&out), Ok(g)); spectra64(&g); spectra32(&g);
+                    }
+                    Err(expected) => { assert_eq!(code, expected); assert_eq!(out, before); }
+                }
             }
         };
     }
-    builder_case! { empty, rm_graphinv_graph_empty, Graph::empty(3).unwrap(), 3 }
-    builder_case! { path, rm_graphinv_graph_path, Graph::path(5).unwrap(), 5 }
-    builder_case! { cycle, rm_graphinv_graph_cycle, Graph::cycle(5).unwrap(), 5 }
-    builder_case! { complete, rm_graphinv_graph_complete, Graph::complete(6).unwrap(), 6 }
-    builder_case! { star, rm_graphinv_graph_star, Graph::star(6).unwrap(), 6 }
-    builder_case! { wheel, rm_graphinv_graph_wheel, Graph::wheel(6).unwrap(), 6 }
-    builder_case! { hypercube, rm_graphinv_graph_hypercube, Graph::hypercube(3).unwrap(), 3 }
-    builder_case! { bipartite, rm_graphinv_graph_complete_bipartite, Graph::complete_bipartite(3, 3).unwrap(), 3, 3 }
-    builder_case! { grid, rm_graphinv_graph_grid, Graph::grid(3, 4).unwrap(), 3, 4 }
-    builder_case! { petersen, rm_graphinv_graph_petersen, Graph::petersen() }
-    builder_case! { edges, rm_graphinv_graph_from_edges, Graph::path(4).unwrap(), 4, [0, 1, 1, 2, 2, 3].as_ptr(), 3 }
-    macro_rules! error_case {
-        ($test:ident, $export:ident, $code:expr $(, $arg:expr)*) => {
-            #[test] fn $test() {
-                let mut g = graph_of(&Graph::petersen());
-                let before = g;
-                // SAFETY: g is writable; arrays are live, rejected oversized arrays are never read.
-                let code = unsafe { $export($($arg,)* &raw mut g) };
-                assert_eq!(code, $code); assert_eq!(g, before);
-            }
-        };
-    }
-    error_case! { edges_n, rm_graphinv_graph_from_edges, 257, 33, [0, 1].as_ptr(), 1 }
-    error_case! { repeat, rm_graphinv_graph_from_edges, 513, 3, [0, 1, 1, 0].as_ptr(), 2 }
-    error_case! { loop_edge, rm_graphinv_graph_from_edges, 513, 3, [0, 0].as_ptr(), 1 }
-    error_case! { null_edges, rm_graphinv_graph_from_edges, 515, 0, ptr::null(), 0 }
-    error_case! { many_edges, rm_graphinv_graph_from_edges, 513, 3, [0, 1].as_ptr(), 497 }
-    error_case! { short_cycle, rm_graphinv_graph_cycle, 257, 2 }
-    error_case! { large_bipartite, rm_graphinv_graph_complete_bipartite, 257, 20, 20 }
-    error_case! { large_grid, rm_graphinv_graph_grid, 257, 5, 7 }
-    error_case! { large_cube, rm_graphinv_graph_hypercube, 257, 6 }
+    case! { empty, rm_graphinv_graph_empty, Ok(Graph::empty(3).unwrap()), 3 }
+    case! { path, rm_graphinv_graph_path, Ok(Graph::path(5).unwrap()), 5 }
+    case! { cycle, rm_graphinv_graph_cycle, Ok(Graph::cycle(5).unwrap()), 5 }
+    case! { complete, rm_graphinv_graph_complete, Ok(Graph::complete(6).unwrap()), 6 }
+    case! { star, rm_graphinv_graph_star, Ok(Graph::star(6).unwrap()), 6 }
+    case! { wheel, rm_graphinv_graph_wheel, Ok(Graph::wheel(6).unwrap()), 6 }
+    case! { hypercube, rm_graphinv_graph_hypercube, Ok(Graph::hypercube(3).unwrap()), 3 }
+    case! { bipartite, rm_graphinv_graph_complete_bipartite, Ok(Graph::complete_bipartite(3, 3).unwrap()), 3, 3 }
+    case! { grid, rm_graphinv_graph_grid, Ok(Graph::grid(3, 4).unwrap()), 3, 4 }
+    case! { petersen, rm_graphinv_graph_petersen, Ok(Graph::petersen()) }
+    case! { edges, rm_graphinv_graph_from_edges, Ok(Graph::path(4).unwrap()), 4, [0, 1, 1, 2, 2, 3].as_ptr(), 3 }
+    case! { edges_n, rm_graphinv_graph_from_edges, Err(257), 33, [0, 1].as_ptr(), 1 }
+    case! { repeat, rm_graphinv_graph_from_edges, Err(513), 3, [0, 1, 1, 0].as_ptr(), 2 }
+    case! { loop_edge, rm_graphinv_graph_from_edges, Err(513), 3, [0, 0].as_ptr(), 1 }
+    case! { null_edges, rm_graphinv_graph_from_edges, Err(515), 0, ptr::null(), 0 }
+    case! { many_edges, rm_graphinv_graph_from_edges, Err(513), 3, [0, 1].as_ptr(), 497 }
+    case! { short_cycle, rm_graphinv_graph_cycle, Err(257), 2 }
+    case! { large_bipartite, rm_graphinv_graph_complete_bipartite, Err(257), 20, 20 }
+    case! { large_grid, rm_graphinv_graph_grid, Err(257), 5, 7 }
+    case! { large_cube, rm_graphinv_graph_hypercube, Err(257), 6 }
     macro_rules! test_case {
         ($name:ident $body:block) => { #[test] fn $name() $body };
     }
