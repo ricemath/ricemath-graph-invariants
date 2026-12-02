@@ -179,9 +179,10 @@ class Reader:
                 self.fail("unreadable ABI item")
         for match in re.finditer(r"(?ms)^constants! \{(.*?)^\}", self.source):
             entries = re.compile(r'\s*RM_\w+ = \d+; "[^"]*";')
-            rest = entries.sub("", match[1])
-            if rest.strip():
-                self.position = match.start(1) + len(match[1]) - len(rest)
+            rest = entries.sub(lambda item: re.sub(r"[^\n]", " ", item[0]), match[1])
+            bad = re.search(r"\S", rest)
+            if bad:
+                self.position = match.start(1) + bad.start()
                 self.fail("unreadable constant")
 
     def doc(self, position: int) -> str:
