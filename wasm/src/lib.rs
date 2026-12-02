@@ -153,16 +153,12 @@ pub fn call(
         15..=32 => 33,
         _ => usize::MAX,
     };
-    let reason = if function > 37 {
-        "unknown function number"
-    } else if single && !(11..=14).contains(&function) {
-        "single precision requires a spectrum"
-    } else if function == 10 && word(args, 1) > 496 {
-        "at most 496 edge pairs"
-    } else if args.len() != expected {
-        "wrong argument count"
-    } else {
-        ""
+    let reason = match function {
+        38.. => "unknown function number",
+        10 if word(args, 1) > 496 => "at most 496 edge pairs",
+        _ if single && !(11..=14).contains(&function) => "single precision requires a spectrum",
+        _ if args.len() != expected => "wrong argument count",
+        _ => "",
     };
     if !reason.is_empty() {
         *detail = clear_detail();
@@ -215,10 +211,7 @@ export! {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use capi::{
-        graph_of, rm_graphinv_adjacency_spectrum, rm_graphinv_diameter,
-        rm_graphinv_labeled_graph_count,
-    };
+    use capi::graph_of;
     macro_rules! case { ($name:ident $body:block) => { #[test] fn $name() $body }; }
     case! { bad_calls_and_exact_high_word {
         let mut out = vec![99]; let mut d = clear_detail();
@@ -231,50 +224,23 @@ mod tests {
     }
     }
     case! { c_errors_are_forwarded {
-        let mut out = vec![99]; let mut d = clear_detail();
-        let mut graph = vec![0; 33]; graph[0] = 33;
-        let mut g = RmGraphinvGraph { n: 33, adjacency: [0; 32] }; let mut value = 0; let mut direct = clear_detail();
-        // SAFETY: graph, output and detail are separate live values.
-        assert_eq!(unsafe { rm_graphinv_diameter(&raw const g, &raw mut value, &raw mut direct) }, 257);
-        assert_eq!(call(26, false, &graph, &mut out, &mut d), 257); assert_detail(&d, &direct); assert_eq!(out, []);
-        g.n = 0; graph[0] = 0;
-        // SAFETY: graph, output and detail are separate live values.
-        assert_eq!(unsafe { rm_graphinv_diameter(&raw const g, &raw mut value, &raw mut direct) }, 2);
-        assert_eq!(call(26, false, &graph, &mut out, &mut d), 2); assert_detail(&d, &direct);
-        let mut integer = RmGraphinvU128 { lo: 0, hi: 0 };
-        // SAFETY: output and detail are separate live values.
-        assert_eq!(unsafe { rm_graphinv_labeled_graph_count(17, &raw mut integer, &raw mut direct) }, 257);
-        assert_eq!(call(33, false, &[17], &mut out, &mut d), 257); assert_detail(&d, &direct);
-        let g = graph_of(&ricemath_graph_invariants::Graph::petersen()); let mut values = [0.0; 32]; let mut count = 0;
-        // SAFETY: separate live buffers hold at least the declared nine values.
-        assert_eq!(unsafe { rm_graphinv_adjacency_spectrum(&raw const g, values.as_mut_ptr(), 9, &raw mut count, &raw mut direct) }, 513);
+        macro_rules! fault {
+            ($number:literal, $args:expr, $expected:literal, $c:ident($($arg:expr),*)) => {{
+                let mut value = <_ as Words>::zero(); let mut direct = clear_detail(); let mut d = clear_detail(); let mut out = vec![99];
+                // SAFETY: inputs and output/detail are separate live values with the required capacity.
+                assert_eq!(unsafe { capi::$c($($arg,)* &raw mut value, &raw mut direct) }, $expected);
+                assert_eq!(call($number, false, $args, &mut out, &mut d), $expected); assert_detail(&d, &direct); assert_eq!(out, []);
+            }};
+        }
+        let mut g = RmGraphinvGraph { n: 33, adjacency: [0; 32] };
+        let mut args = vec![0; 33]; args[0] = 33;
+        fault!(26, &args, 257, rm_graphinv_diameter(&raw const g));
+        g.n = 0; args[0] = 0; fault!(26, &args, 2, rm_graphinv_diameter(&raw const g));
+        fault!(33, &[17], 257, rm_graphinv_labeled_graph_count(17));
+        let g = graph_of(&ricemath_graph_invariants::Graph::petersen()); let mut values = [0.0; 32];
         let mut args = vec![g.n]; args.extend(g.adjacency); args.push(9);
-        assert_eq!(call(11, false, &args, &mut out, &mut d), 513); assert_detail(&d, &direct);
-    }
-    }
-    macro_rules! expected {
-        (graph, $v:ident) => {{
-            let mut words = vec![u64::from($v.n)];
-            words.extend($v.adjacency.map(u64::from));
-            words
-        }};
-        (poly, $v:ident) => {{
-            let mut words = vec![u64::from($v.degree)];
-            for c in &$v.coefficients[..=$v.degree as usize] {
-                words.extend([c.lo, u64::from_ne_bytes(c.hi.to_ne_bytes())]);
-            }
-            words
-        }};
-        (tutte, $v:ident) => {{
-            let mut words = vec![u64::from($v.x_degree), u64::from($v.y_degree)];
-            for x in 0..=$v.x_degree as usize {
-                for y in 0..=$v.y_degree as usize {
-                    words.push($v.coefficients[x * 25 + y]);
-                }
-            }
-            words
-        }};
-    }
+        fault!(11, &args, 513, rm_graphinv_adjacency_spectrum(&raw const g, values.as_mut_ptr(), 9));
+    } }
     macro_rules! check {
         ($id:literal, $args:expr, $c:ident($($arg:expr),*), $ty:ty, $v:ident, $expected:expr) => {{
             let mut $v = <$ty as Words>::zero(); let mut d = clear_detail(); let mut out = vec![99];
@@ -288,24 +254,24 @@ mod tests {
     case! { every_number_matches_direct_c {
         let g = graph_of(&ricemath_graph_invariants::Graph::petersen());
         let args: Vec<u32> = core::iter::once(g.n).chain(g.adjacency).collect();
-        check!(0, &[5], rm_graphinv_graph_empty(5), RmGraphinvGraph, v, expected!(graph, v));
-        check!(1, &[5], rm_graphinv_graph_path(5), RmGraphinvGraph, v, expected!(graph, v));
-        check!(2, &[5], rm_graphinv_graph_cycle(5), RmGraphinvGraph, v, expected!(graph, v));
-        check!(3, &[5], rm_graphinv_graph_complete(5), RmGraphinvGraph, v, expected!(graph, v));
-        check!(4, &[5], rm_graphinv_graph_star(5), RmGraphinvGraph, v, expected!(graph, v));
-        check!(5, &[5], rm_graphinv_graph_wheel(5), RmGraphinvGraph, v, expected!(graph, v));
-        check!(6, &[3], rm_graphinv_graph_hypercube(3), RmGraphinvGraph, v, expected!(graph, v));
-        check!(7, &[3, 4], rm_graphinv_graph_complete_bipartite(3, 4), RmGraphinvGraph, v, expected!(graph, v));
-        check!(8, &[3, 4], rm_graphinv_graph_grid(3, 4), RmGraphinvGraph, v, expected!(graph, v));
-        check!(9, &[], rm_graphinv_graph_petersen(), RmGraphinvGraph, v, expected!(graph, v));
-        check!(10, &[5, 5, 0, 1, 1, 2, 2, 3, 3, 4, 4, 0], rm_graphinv_graph_from_edges(5, [0, 1, 1, 2, 2, 3, 3, 4, 4, 0].as_ptr(), 5), RmGraphinvGraph, v, expected!(graph, v));
-        check!(15, &args, rm_graphinv_characteristic_polynomial(&raw const g), RmGraphinvPoly, v, expected!(poly, v));
-        check!(16, &args, rm_graphinv_laplacian_characteristic_polynomial(&raw const g), RmGraphinvPoly, v, expected!(poly, v));
-        check!(17, &args, rm_graphinv_chromatic_polynomial(&raw const g), RmGraphinvPoly, v, expected!(poly, v));
-        check!(18, &args, rm_graphinv_matching_polynomial(&raw const g), RmGraphinvPoly, v, expected!(poly, v));
-        check!(19, &args, rm_graphinv_independence_polynomial(&raw const g), RmGraphinvPoly, v, expected!(poly, v));
-        check!(20, &args, rm_graphinv_clique_polynomial(&raw const g), RmGraphinvPoly, v, expected!(poly, v));
-        check!(21, &args, rm_graphinv_tutte_polynomial(&raw const g), RmGraphinvTutte, v, expected!(tutte, v));
+        check!(0, &[5], rm_graphinv_graph_empty(5), RmGraphinvGraph, v, core::iter::once(u64::from(v.n)).chain(v.adjacency.map(u64::from)).collect::<Vec<_>>());
+        check!(1, &[5], rm_graphinv_graph_path(5), RmGraphinvGraph, v, core::iter::once(u64::from(v.n)).chain(v.adjacency.map(u64::from)).collect::<Vec<_>>());
+        check!(2, &[5], rm_graphinv_graph_cycle(5), RmGraphinvGraph, v, core::iter::once(u64::from(v.n)).chain(v.adjacency.map(u64::from)).collect::<Vec<_>>());
+        check!(3, &[5], rm_graphinv_graph_complete(5), RmGraphinvGraph, v, core::iter::once(u64::from(v.n)).chain(v.adjacency.map(u64::from)).collect::<Vec<_>>());
+        check!(4, &[5], rm_graphinv_graph_star(5), RmGraphinvGraph, v, core::iter::once(u64::from(v.n)).chain(v.adjacency.map(u64::from)).collect::<Vec<_>>());
+        check!(5, &[5], rm_graphinv_graph_wheel(5), RmGraphinvGraph, v, core::iter::once(u64::from(v.n)).chain(v.adjacency.map(u64::from)).collect::<Vec<_>>());
+        check!(6, &[3], rm_graphinv_graph_hypercube(3), RmGraphinvGraph, v, core::iter::once(u64::from(v.n)).chain(v.adjacency.map(u64::from)).collect::<Vec<_>>());
+        check!(7, &[3, 4], rm_graphinv_graph_complete_bipartite(3, 4), RmGraphinvGraph, v, core::iter::once(u64::from(v.n)).chain(v.adjacency.map(u64::from)).collect::<Vec<_>>());
+        check!(8, &[3, 4], rm_graphinv_graph_grid(3, 4), RmGraphinvGraph, v, core::iter::once(u64::from(v.n)).chain(v.adjacency.map(u64::from)).collect::<Vec<_>>());
+        check!(9, &[], rm_graphinv_graph_petersen(), RmGraphinvGraph, v, core::iter::once(u64::from(v.n)).chain(v.adjacency.map(u64::from)).collect::<Vec<_>>());
+        check!(10, &[5, 5, 0, 1, 1, 2, 2, 3, 3, 4, 4, 0], rm_graphinv_graph_from_edges(5, [0, 1, 1, 2, 2, 3, 3, 4, 4, 0].as_ptr(), 5), RmGraphinvGraph, v, core::iter::once(u64::from(v.n)).chain(v.adjacency.map(u64::from)).collect::<Vec<_>>());
+        check!(15, &args, rm_graphinv_characteristic_polynomial(&raw const g), RmGraphinvPoly, v, core::iter::once(u64::from(v.degree)).chain(v.coefficients[..=v.degree as usize].iter().flat_map(|c| [c.lo, u64::from_ne_bytes(c.hi.to_ne_bytes())])).collect::<Vec<_>>());
+        check!(16, &args, rm_graphinv_laplacian_characteristic_polynomial(&raw const g), RmGraphinvPoly, v, core::iter::once(u64::from(v.degree)).chain(v.coefficients[..=v.degree as usize].iter().flat_map(|c| [c.lo, u64::from_ne_bytes(c.hi.to_ne_bytes())])).collect::<Vec<_>>());
+        check!(17, &args, rm_graphinv_chromatic_polynomial(&raw const g), RmGraphinvPoly, v, core::iter::once(u64::from(v.degree)).chain(v.coefficients[..=v.degree as usize].iter().flat_map(|c| [c.lo, u64::from_ne_bytes(c.hi.to_ne_bytes())])).collect::<Vec<_>>());
+        check!(18, &args, rm_graphinv_matching_polynomial(&raw const g), RmGraphinvPoly, v, core::iter::once(u64::from(v.degree)).chain(v.coefficients[..=v.degree as usize].iter().flat_map(|c| [c.lo, u64::from_ne_bytes(c.hi.to_ne_bytes())])).collect::<Vec<_>>());
+        check!(19, &args, rm_graphinv_independence_polynomial(&raw const g), RmGraphinvPoly, v, core::iter::once(u64::from(v.degree)).chain(v.coefficients[..=v.degree as usize].iter().flat_map(|c| [c.lo, u64::from_ne_bytes(c.hi.to_ne_bytes())])).collect::<Vec<_>>());
+        check!(20, &args, rm_graphinv_clique_polynomial(&raw const g), RmGraphinvPoly, v, core::iter::once(u64::from(v.degree)).chain(v.coefficients[..=v.degree as usize].iter().flat_map(|c| [c.lo, u64::from_ne_bytes(c.hi.to_ne_bytes())])).collect::<Vec<_>>());
+        check!(21, &args, rm_graphinv_tutte_polynomial(&raw const g), RmGraphinvTutte, v, core::iter::once(u64::from(v.x_degree)).chain([u64::from(v.y_degree)]).chain((0..=v.x_degree as usize).flat_map(|x| (0..=v.y_degree as usize).map(move |y| v.coefficients[x * 25 + y]))).collect::<Vec<_>>());
         check!(22, &args, rm_graphinv_chromatic_number(&raw const g), usize, v, [u64::try_from(v).unwrap()]);
         check!(23, &args, rm_graphinv_independence_number(&raw const g), usize, v, [u64::try_from(v).unwrap()]);
         check!(24, &args, rm_graphinv_clique_number(&raw const g), usize, v, [u64::try_from(v).unwrap()]);
@@ -323,32 +289,18 @@ mod tests {
         check!(36, &[5], rm_graphinv_unlabeled_graph_count(5), RmGraphinvU128, v, [v.lo, v.hi]);
         check!(37, &[5], rm_graphinv_unlabeled_tree_count(5), RmGraphinvU128, v, [v.lo, v.hi]);
     } }
-    macro_rules! spectra_check {
-        ($id:literal, $c:ident, $ty:ty, $single:literal) => {{
-            let g = graph_of(&ricemath_graph_invariants::Graph::petersen());
-            let mut v = [<$ty>::from(0_u8); 32];
-            let mut count = 0;
-            let mut d = clear_detail();
-            let mut out = vec![];
-            let mut args: Vec<u32> = core::iter::once(g.n).chain(g.adjacency).collect();
-            args.push(32);
-            // SAFETY: separate live buffers hold the declared 32 values.
-            let code = unsafe {
-                // SAFETY: separate live buffers hold the declared 32 values.
-                capi::$c(&raw const g, v.as_mut_ptr(), 32, &raw mut count, &raw mut d)
-            };
-            assert_eq!(code, 0);
-            assert_eq!(call($id, $single, &args, &mut out, &mut d), 0);
-            assert_eq!(
-                out,
-                v[..count]
-                    .iter()
-                    .map(|x| f64::from(*x).to_bits())
-                    .collect::<Vec<_>>()
-            );
-        }};
-    }
     case! { spectra_both_precisions {
+        macro_rules! spectra_check {
+            ($id:literal, $c:ident, $ty:ty, $single:literal) => {{
+                let g = graph_of(&ricemath_graph_invariants::Graph::petersen()); let mut v = [<$ty>::from(0_u8); 32]; let mut count = 0;
+                let mut d = clear_detail(); let mut out = vec![];
+                let mut args: Vec<u32> = core::iter::once(g.n).chain(g.adjacency).collect(); args.push(32);
+                // SAFETY: separate live buffers hold the declared 32 values.
+                let code = unsafe { capi::$c(&raw const g, v.as_mut_ptr(), 32, &raw mut count, &raw mut d) };
+                assert_eq!(code, 0); assert_eq!(call($id, $single, &args, &mut out, &mut d), 0);
+                assert_eq!(out, v[..count].iter().map(|x| f64::from(*x).to_bits()).collect::<Vec<_>>());
+            }};
+        }
         spectra_check!(11, rm_graphinv_adjacency_spectrum, f64, false);
         spectra_check!(11, rm_graphinv_adjacency_spectrum_f32, f32, true);
         spectra_check!(12, rm_graphinv_laplacian_spectrum, f64, false);
