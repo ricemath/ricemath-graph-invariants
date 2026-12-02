@@ -1,5 +1,6 @@
 # generator: tools/oracle/gen_families_euler.py version 1.0; date 2026-12-01
 # Python 3.14.4; precision exact integers; tolerance equality
+# mpmath, numpy, scipy, sympy: not used (standard-library-only generator)
 # routes O recurrences; S exact Euler products; X census n<=6
 # limits: unlabeled_connected_graph_count=16; unlabeled_forest_count=84; labeled_even_graph_count=17; labeled_bicoloured_graph_count=20
 # function	case	graph	ints	error	o	x
