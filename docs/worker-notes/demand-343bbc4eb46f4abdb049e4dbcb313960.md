@@ -19,3 +19,4 @@ Final focused race tests passed (1216 fixture graph rows, replay 0.13s); golangc
 Full gate passed Rust, no_std, C, WebAssembly, and 85 Python tests, then stopped on staticcheck cache permissions; rerun with XDG_CACHE_HOME under /tmp, without code changes.
 - 2026-12-02T17:57:42Z launcher: no commit for 60 s; 765 s elapsed. Files changed so far: docs/worker-notes/demand-343bbc4eb46f4abdb049e4dbcb313960.md, go/float.go, go/graph.go, go/graph_test.go.
 Gate rerun has passed the Rust and no_std tests again; no implementation changes since final focused race/lint success; waiting for binding checks and Go cross builds.
+Gate Go formatting, vet, staticcheck, golangci-lint, and race tests passed with writable caches; awaiting benchmark smoke run and cross builds.
