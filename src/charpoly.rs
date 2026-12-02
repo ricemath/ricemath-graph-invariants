@@ -346,6 +346,8 @@ pub fn distance_characteristic_polynomial(g: &Graph) -> Result<IntPoly, Error> {
 /// let p = seidel_characteristic_polynomial(&Graph::path(2).unwrap()).unwrap();
 /// assert_eq!(p.coefficients(), &[-1, 0, 1]);
 /// ```
+/// # See also
+/// [`characteristic_polynomial`] for the adjacency matrix.
 pub fn seidel_characteristic_polynomial(g: &Graph) -> Result<IntPoly, Error> {
     leverrier(&matrix(g, Kind::Seidel)?, g.order())
 }
@@ -379,6 +381,8 @@ fn walk_vector(g: &Graph, k: u32, mut v: WalkVector) -> Result<WalkVector, Error
 /// use ricemath_graph_invariants::{Graph, charpoly::walk_count};
 /// assert_eq!(walk_count(&Graph::path(3).unwrap(), 1).unwrap(), 4);
 /// ```
+/// # See also
+/// [`closed_walk_count`] for walks returning to their origin.
 pub fn walk_count(g: &Graph, k: u32) -> Result<u128, Error> {
     check_walk_length(k)?;
     walk_vector(g, k, [1; MAX_VERTICES])?
@@ -397,6 +401,8 @@ pub fn walk_count(g: &Graph, k: u32) -> Result<u128, Error> {
 /// use ricemath_graph_invariants::{Graph, charpoly::closed_walk_count};
 /// assert_eq!(closed_walk_count(&Graph::path(3).unwrap(), 2).unwrap(), 4);
 /// ```
+/// # See also
+/// [`walk_count`] for walks with any endpoints.
 pub fn closed_walk_count(g: &Graph, k: u32) -> Result<u128, Error> {
     check_walk_length(k)?;
     let mut total = 0_u128;

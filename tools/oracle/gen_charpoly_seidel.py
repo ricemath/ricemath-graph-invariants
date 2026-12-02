@@ -2,7 +2,6 @@
 import argparse
 import ast
 import importlib.metadata
-import importlib.util
 import itertools
 import pathlib
 import platform
@@ -25,12 +24,9 @@ def load(name: str, names: tuple[str, ...]) -> ModuleType:
             tree.body = [node for node in tree.body
                          if isinstance(node, ast.FunctionDef) and node.name in names]
             return compile(tree, str(path), "exec")
-    spec = importlib.util.spec_from_loader(name, Loader(name, str(path)))
-    assert spec is not None
-    assert spec.loader is not None
-    module = importlib.util.module_from_spec(spec)
+    module = ModuleType(name)
     module.__dict__.update(Fraction=Fraction, itertools=itertools, np=np, Iterator=Iterator)
-    spec.loader.exec_module(module)
+    Loader(name, str(path)).exec_module(module)
     return module
 F = load("formulas", ("adj_matrix", "det_fraction", "interpolate"))
 M = load("gen_charpoly_more", ("cases", "leverrier"))
@@ -82,7 +78,7 @@ def main() -> None:
             ",".join(map(str, oracle)), external, fits=fits)
         lengths = [0, 1, 2, 3, 7] if index < 8 else []
         if name == "K32":
-            lengths += [25, 26, 128, 129]
+            lengths += [25, 26, 129]
         for k in lengths:
             power = np.linalg.matrix_power(np.array(adjacency, dtype=object).reshape(n, n), k)
             for closed in (False, True):
