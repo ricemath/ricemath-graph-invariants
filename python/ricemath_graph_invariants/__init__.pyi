@@ -3,24 +3,11 @@ from dataclasses import dataclass
 
 __version__: str
 
-class LibraryNotFoundError(OSError): ...
-
-class GraphInvariantsError(Exception):
-    code: int
-    kind: int
-    kind_name: str
-    position: int | None
-    field: str
-    reason: str
-    expected: int | None
-    found: int | None
-    index: int | None
-    expected_value: float | None
-    found_value: float | None
-
-class InvalidInputError(GraphInvariantsError, ValueError): ...
-class NoValueError(GraphInvariantsError, ArithmeticError): ...
-class NullPointerError(GraphInvariantsError): ...
+from ._errors import GraphInvariantsError as GraphInvariantsError
+from ._errors import InvalidInputError as InvalidInputError
+from ._errors import NoValueError as NoValueError
+from ._errors import NullPointerError as NullPointerError
+from ._native import LibraryNotFoundError as LibraryNotFoundError
 
 @dataclass(frozen=True)
 class Graph:

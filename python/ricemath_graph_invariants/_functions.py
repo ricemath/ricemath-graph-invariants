@@ -3,8 +3,8 @@
 from __future__ import annotations
 
 import ctypes as ct
-import inspect
 from dataclasses import dataclass
+from inspect import Parameter, Signature
 from typing import TYPE_CHECKING
 
 from . import _native as native
@@ -37,12 +37,8 @@ def _graph(value: Graph) -> native.Graph:
 
 
 def _factory(name: str, parameters: str, output: type, *, constructor: bool) -> Callable:
-    signature = inspect.Signature(
-        [
-            inspect.Parameter(p, inspect.Parameter.POSITIONAL_OR_KEYWORD)
-            for p in parameters.split(",")
-            if p
-        ]
+    signature = Signature(
+        Parameter(p, Parameter.POSITIONAL_OR_KEYWORD) for p in filter(None, parameters.split(","))
     )
     function = getattr(native.LIB, "rm_graphinv_" + ("graph_" if constructor else "") + name)
 
