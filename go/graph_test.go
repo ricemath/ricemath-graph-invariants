@@ -18,14 +18,12 @@ func graphOK(g Graph, err error) Graph {
 	return g
 }
 
-func graphMake(build func(int) (Graph, error), n int) Graph { return graphOK(build(n)) }
-
 func TestGraphBits(t *testing.T) {
 	graphReject(t, "bit helpers", lowBits(0) != 0 || lowBits(3) != 7 || lowBits(32) != math.MaxUint32 || bit(31) != 1<<31 || bit(32) != 0 || lowest(8) != 3 || lowest(0) != 32)
 }
 
 func TestGraphConstructorsCheckTheirInputs(t *testing.T) {
-	graphMake(GraphEmpty, MaxVertices)
+	graphOK(GraphEmpty(MaxVertices))
 	for _, tc := range []struct {
 		build        func() (Graph, error)
 		name, reason string
@@ -52,52 +50,44 @@ func TestGraphConstructorsCheckTheirInputs(t *testing.T) {
 func TestGraphFamiliesHaveTheirSizes(t *testing.T) {
 	bip := graphOK(GraphCompleteBipartite(3, 4))
 	grid := graphOK(GraphGrid(3, 4))
-	for _, tc := range []struct {
-		g    Graph
-		n, m int
-	}{
-		{graphMake(GraphPath, 6), 6, 5},
-		{graphMake(GraphCycle, 5), 5, 5},
-		{graphMake(GraphComplete, 32), 32, 496},
-		{bip, 7, 12},
-		{graphMake(GraphStar, 6), 6, 5},
-		{graphMake(GraphWheel, 6), 6, 10},
-		{graphMake(GraphHypercube, 5), 32, 80},
-		{grid, 12, 17},
-		{GraphPetersen(), 10, 15},
-		{graphMake(GraphPath, 0), 0, 0},
-	} {
+	graphs := []Graph{
+		graphOK(GraphPath(6)), graphOK(GraphCycle(5)), graphOK(GraphComplete(32)), bip,
+		graphOK(GraphStar(6)), graphOK(GraphWheel(6)), graphOK(GraphHypercube(5)), grid, GraphPetersen(), graphOK(GraphPath(0)),
+	}
+	orders, sizes := []int{6, 5, 32, 7, 6, 6, 32, 12, 10, 0}, []int{5, 5, 496, 12, 5, 10, 80, 17, 15, 0}
+	for i, g := range graphs {
+		n, m := orders[i], sizes[i]
 		count := 0
-		it := tc.g.Edges()
+		it := g.Edges()
 		for e, ok := it.Next(); ok; e, ok = it.Next() {
 			count++
-			graphReject(t, "edge symmetry", e[0] >= e[1] || !tc.g.HasEdge(e[1], e[0]))
+			graphReject(t, "edge symmetry", e[0] >= e[1] || !g.HasEdge(e[1], e[0]))
 		}
-		graphReject(t, "graph property", tc.g.Order() != tc.n || tc.g.Size() != tc.m || count != tc.m)
-		for v := 0; v < tc.n; v++ {
-			graphReject(t, "loop", tc.g.Neighbors(v)&bit(v) != 0)
+		graphReject(t, "graph property", g.Order() != n || g.Size() != m || count != m)
+		for v := 0; v < n; v++ {
+			graphReject(t, "loop", g.Neighbors(v)&bit(v) != 0)
 		}
 	}
 	for v := 0; v < 10; v++ {
 		graphReject(t, "Petersen degree", GraphPetersen().Degree(v) != 3)
 	}
-	graphReject(t, "closing edges", !graphMake(GraphCycle, 4).HasEdge(0, 3) || !graphMake(GraphWheel, 5).HasEdge(1, 4))
+	graphReject(t, "closing edges", !graphOK(GraphCycle(4)).HasEdge(0, 3) || !graphOK(GraphWheel(5)).HasEdge(1, 4))
 }
 
 func TestGraphEditsAndComplementAndAccessors(t *testing.T) {
-	p := graphMake(GraphPath, 4)
-	c := graphMake(GraphCycle, 4)
-	k := graphMake(GraphComplete, 32)
+	p := graphOK(GraphPath(4))
+	c := graphOK(GraphCycle(4))
+	k := graphOK(GraphComplete(32))
 	graphReject(t, "graph edits",
-		p.WithEdge(0, 3) != c, p.WithoutVertex(0) != graphMake(GraphPath, 3), p.WithoutVertex(9) != p,
-		c.Contract(0, 1) != graphMake(GraphComplete, 3), graphMake(GraphComplete, 4).Contract(3, 2) != graphMake(GraphComplete, 3),
-		k.WithoutVertex(31) != graphMake(GraphComplete, 31), k.WithoutVertex(0) != graphMake(GraphComplete, 31),
+		p.WithEdge(0, 3) != c, p.WithoutVertex(0) != graphOK(GraphPath(3)), p.WithoutVertex(9) != p,
+		c.Contract(0, 1) != graphOK(GraphComplete(3)), graphOK(GraphComplete(4)).Contract(3, 2) != graphOK(GraphComplete(3)),
+		k.WithoutVertex(31) != graphOK(GraphComplete(31)), k.WithoutVertex(0) != graphOK(GraphComplete(31)),
 		p.WithEdge(0, 0) != p, p.WithEdge(-1, 2) != p, p.WithEdge(0, 32) != p,
 		p.Contract(0, 0) != p, p.Contract(0, 40) != p, p.WithoutEdge(0, 40) != p, p.Complement().Complement() != p)
 
 	g := graphOK(GraphFromEdges(4, [][2]int{{0, 1}, {2, 3}}))
 	graphReject(t, "accessors", p.WithoutEdge(1, 2).Size() != 2 || g.Complement().Size() != 4 || g.VertexSet() != 15 || g.Neighbors(40) != 0 || g.Degree(40) != 0 || g.HasEdge(0, 40) || k.Complement().Size() != 0)
-	it := graphMake(GraphComplete, 3).Edges()
+	it := graphOK(GraphComplete(3)).Edges()
 	for _, want := range [][2]int{{0, 1}, {0, 2}, {1, 2}} {
 		got, ok := it.Next()
 		graphReject(t, "iteration order", !ok || got != want)
