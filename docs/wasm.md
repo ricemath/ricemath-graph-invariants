@@ -25,21 +25,11 @@ Exports below use the prefix `rm_graphinv_wasm_`; addresses and lengths are u32,
 | `kind_name` | `code: i32` | Static nul-terminated error-kind name |
 | `version`, `function_count` | none | Static nul-terminated core version, or 38 respectively |
 
-Call `args(count)`, write the u32 argument words into exported `memory`, then call `call(number)` or `call_f32(number)`. On success read `result_len()` u64 words at `result_ptr()`; on error results are empty and `detail_ptr()` describes the fault.
-Resizing arguments can invalidate their address; another call can invalidate results. Recreate JavaScript memory views after memory growth.
-All words are little-endian; use BigInt for exact u64 words. Strings are static and must never be freed.
+Call `args(count)`, write the u32 argument words into exported `memory`, then call `call(number)` or `call_f32(number)`. On success read `result_len()` u64 words at `result_ptr()`; on error results are empty and `detail_ptr()` describes the fault. Resizing arguments can invalidate their address; another call can invalidate results. Recreate JavaScript memory views after memory growth. All words are little-endian; use BigInt for exact u64 words. Strings are static and must never be freed.
 
-Arguments: 0–6 take one size (6 takes the hypercube dimension), 7–8 two sizes, 9 none, 10 takes `n, edge_count` then `2 * edge_count` endpoints (at most 496 pairs).
-A graph is 33 u32 words: `n, adjacency[0..32]`; it is passed unchanged to C for validation. Calls 11–14 take a graph followed by `out_len`; 15–32 take a graph; 33–37 take `n`.
-Results: graphs are the same 33 words widened to u64; spectra contain count f64 bit patterns (f32 results first convert exactly to f64).
-Polynomials contain `degree`, then `lo, hi` for coefficients 0 through degree; hi contains the signed i64 two's-complement bits.
-Tutte results contain `x_degree, y_degree`, then coefficients of x^i y^j with i outer and j inner, through both degrees; C's stride of 25 is removed.
-Sizes and u64 counts return one word; u128 counts return `lo, hi`. Exact integers never pass through f64.
+Arguments: 0–6 take one size (6 takes the hypercube dimension), 7–8 two sizes, 9 none, 10 takes `n, edge_count` then `2 * edge_count` endpoints (at most 496 pairs). A graph is 33 u32 words: `n, adjacency[0..32]`; it is passed unchanged to C for validation. Calls 11–14 take a graph followed by `out_len`; 15–32 take a graph; 33–37 take `n`. Results: graphs are the same 33 words widened to u64; spectra contain count f64 bit patterns (f32 results first convert exactly to f64). Polynomials contain `degree`, then `lo, hi` for coefficients 0 through degree; hi contains the signed i64 two's-complement bits. Tutte results contain `x_degree, y_degree`, then coefficients of x^i y^j with i outer and j inner, through both degrees; C's stride of 25 is removed. Sizes and u64 counts return one word; u128 counts return `lo, hi`. Exact integers never pass through f64.
 
-C codes and details pass through unchanged: status is kind + 256 * (position + 1) for a named C argument, or kind alone. Kinds are 0 success, 1 invalid_input, 2 no_value, 3 null_pointer, 4 panic, 5 unknown_error.
-Malformed calls return 100 (`bad_call`): unknown number, wrong word count, f32 outside 11–14, or over 496 pairs; detail has code 100, empty field, and fault text in reason.
-The [C detail layout](c-api.md#status-and-caller-owned-error-detail) is 208 bytes: code i32 at 0, set u32 at 4, expected/found/index u64 at 8/16/24, expected_value/found_value f64 at 32/40, field char[32] at 48, reason char[128] at 80.
-Detail is completely zero after success; strings are nul-terminated UTF-8, and numeric fields are valid only under their set bits (1, 2, 4, 8, 16 respectively).
+C codes and details pass through unchanged: status is kind + 256 * (position + 1) for a named C argument, or kind alone. Kinds are 0 success, 1 invalid_input, 2 no_value, 3 null_pointer, 4 panic, 5 unknown_error. Malformed calls return 100 (`bad_call`): unknown number, wrong word count, f32 outside 11–14, or over 496 pairs; detail has code 100, empty field, and fault text in reason. The [C detail layout](c-api.md#status-and-caller-owned-error-detail) is 208 bytes: code i32 at 0, set u32 at 4, expected/found/index u64 at 8/16/24, expected_value/found_value f64 at 32/40, field char[32] at 48, reason char[128] at 80. Detail is completely zero after success; strings are nul-terminated UTF-8, and numeric fields are valid only under their set bits (1, 2, 4, 8, 16 respectively).
 
 | Number | Function | Number | Function |
 |---:|---|---:|---|
