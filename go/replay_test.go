@@ -212,7 +212,7 @@ func replayExactFile(t replayTesting, file, name string, f func(*Graph, []int) (
 			continue
 		}
 		r.Rows++
-		at := replayLocation(file, name, field("case"), field("ints"))
+		at := fmt.Sprintf("%s %s case=%s ints=%s", file, name, field("case"), field("ints"))
 		g := graph(field("graph"))
 		got, err := f(&g, ints(field("ints")))
 		if field("error") != "-" {
@@ -246,7 +246,7 @@ func replayExactFile(t replayTesting, file, name string, f func(*Graph, []int) (
 	return r
 }
 
-// Adapters cover graph, graph-plus-length, scalar-argument and two-argument exact functions.
+// Adapters cover graph, graph-plus-length, scalar-argument exact functions.
 func replayPolynomial(t replayTesting, name string, f func(*Graph) (IntPoly, error)) report {
 	return replayExact(t, name, func(g *Graph, _ []int) ([]*big.Int, error) { p, err := f(g); return poly(p), err })
 }
@@ -298,7 +298,7 @@ func replayFloat[T Float](t replayTesting, name string, f func(*Graph, []int) ([
 			continue
 		}
 		r.Rows++
-		at := replayLocation(file, name, field("case"), field("ints"))
+		at := fmt.Sprintf("%s %s case=%s ints=%s", file, name, field("case"), field("ints"))
 		g := graph(field("graph"))
 		got, err := f(&g, ints(field("ints")))
 		if field("error") != "-" {
@@ -392,10 +392,6 @@ func TestReplayGuards(t *testing.T) {
 	if within(math.NaN(), 1) || !math.IsInf(maxDiff([]float64{1}, nil), 1) || !closeValue(float64(1), 1, 0) || eps[float32]() <= eps[float64]() {
 		t.Fatal("float helper rules")
 	}
-}
-
-func replayLocation(file, name, c, i string) string {
-	return fmt.Sprintf("%s %s case=%s ints=%s", file, name, c, i)
 }
 
 func floatValues[T Float](v []T) []float64 {
