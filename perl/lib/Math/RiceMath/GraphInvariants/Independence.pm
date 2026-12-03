@@ -33,30 +33,18 @@ sub _independence_of {
     return _add_times_x( $skip, _independence_of( $g, $far ) );
 }
 
-sub _poly {
-    my ($list) = @_;
-    return Math::RiceMath::GraphInvariants::IntPoly->from_coefficients($list);
-}
+sub _poly { return Math::RiceMath::GraphInvariants::IntPoly->from_coefficients(@_); }
 
 sub independence_polynomial {
     my ($g) = @_;
     return _poly( _independence_of( $g, $g->vertex_set ) );
 }
 
-sub clique_polynomial {
-    my ($g) = @_;
-    return independence_polynomial( $g->complement );
-}
+sub clique_polynomial { my ($g) = @_; return independence_polynomial( $g->complement ); }
 
-sub independence_number {
-    my ($g) = @_;
-    return independence_polynomial($g)->degree;
-}
+sub independence_number { my ($g) = @_; return independence_polynomial($g)->degree; }
 
-sub clique_number {
-    my ($g) = @_;
-    return clique_polynomial($g)->degree;
-}
+sub clique_number { my ($g) = @_; return clique_polynomial($g)->degree; }
 
 sub _popcount {
     my ($vertices) = @_;
@@ -128,10 +116,7 @@ sub independent_domination_number {
     return _independent_dominating( $g, $g->vertex_set, $g->vertex_set );
 }
 
-sub vertex_cover_number {
-    my ($g) = @_;
-    return $g->order - independence_number($g);
-}
+sub vertex_cover_number { my ($g) = @_; return $g->order - independence_number($g); }
 1;
 
 __END__
@@ -140,47 +125,24 @@ __END__
 
 Math::RiceMath::GraphInvariants::Independence - Independence, clique and domination invariants
 
-=head1 SYNOPSIS
-
-    use Math::RiceMath::GraphInvariants::Independence qw(independence_number);
-    my $n = independence_number($graph);
-
 =head1 DESCRIPTION
 
-Port of F<src/independence.rs>. Each function takes a graph.
+All functions take a Graph. Vertex recursions have exponential cost and depth at most 32.
+C<independence_polynomial(g)> and C<clique_polynomial(g)> return an IntPoly counting
+independent sets and cliques by cardinality, including the empty set.
+C<independence_number(g)> and C<clique_number(g)> return their degrees.
 
-=over 4
+C<domination_polynomial(g)> returns an IntPoly counting dominating sets by size.
+C<domination_number(g)> returns the least size of a dominating set.
+Both throw InvalidInput named C<g> above 24 vertices, before computation.
+Inclusion-exclusion and binomial expansion use exact native integer arithmetic.
 
-=item independence_polynomial, clique_polynomial
-
-An IntPoly whose coefficient C<k> counts the independent sets (cliques) of C<k> vertices.
-
-=item independence_number, clique_number
-
-The degrees of these polynomials.
-
-=item domination_polynomial
-
-An IntPoly counting dominating sets by size. It throws InvalidInput C<g> above 24 vertices.
-
-=item domination_number
-
-The least size of a dominating set. It throws InvalidInput C<g> above 24 vertices.
-
-=item independent_domination_number
-
-The least size of an independent dominating set.
-
-=item vertex_cover_number
-
-The order minus the independence number.
-
-=back
+C<independent_domination_number(g)> returns the least size of a maximal independent set.
+C<vertex_cover_number(g)> returns the order minus the independence number.
+For no vertices, polynomials are C<1> and numbers are zero.
 
 =head1 LICENSE
 
-Copyright Kevin J. Rice.
-
-This software is available under MIT OR Apache-2.0.
+Copyright Kevin J. Rice. Available under MIT OR Apache-2.0.
 
 =cut
