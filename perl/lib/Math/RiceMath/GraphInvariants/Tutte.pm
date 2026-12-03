@@ -1,8 +1,8 @@
 package Math::RiceMath::GraphInvariants::Tutte;
 use strict;
 use warnings;
-use Exporter qw(import);
-use Math::RiceMath::GraphInvariants::Poly qw(sum mul);
+use Exporter                                qw(import);
+use Math::RiceMath::GraphInvariants::Poly   qw(sum mul);
 use Math::RiceMath::GraphInvariants::Metric qw(component_count);
 our @EXPORT_OK = qw(tutte_polynomial flow_polynomial reliability_polynomial);
 
@@ -14,14 +14,18 @@ sub _without {
     $out[$idx] = $out[-1];
     pop @out;
     return \@out if !$contract;
-    return [ map { [ map { $_ == $v ? $u : $_ } @{$_} ] } @out ];
+    return [
+        map {
+            [ map { $_ == $v ? $u : $_ } @{$_} ]
+        } @out
+    ];
 }
 
 sub _bridge {
     my ( $edges, $idx ) = @_;
-    my ( $u, $v ) = @{ $edges->[$idx] };
+    my ( $u,     $v )   = @{ $edges->[$idx] };
     return 0 if $u == $v;
-    my %seen = ( $u => 1 );
+    my %seen  = ( $u => 1 );
     my @stack = ($u);
     while (@stack) {
         my $x = pop @stack;
@@ -78,12 +82,13 @@ sub _terms {
 sub tutte_polynomial {
     my ($g) = @_;
     Math::RiceMath::GraphInvariants::Error::InvalidInput->throw(
-        name => 'g', reason => 'must have at most MAX_TUTTE_EDGES edges'
+        name   => 'g',
+        reason => 'must have at most MAX_TUTTE_EDGES edges'
     ) if $g->size > 24;
     my ( $it, @edges ) = ( $g->edges );
     while ( my $edge = $it->next_edge ) { push @edges, $edge; }
     my $terms = _terms( \@edges );
-    my $out = Math::RiceMath::GraphInvariants::TuttePoly->new;
+    my $out   = Math::RiceMath::GraphInvariants::TuttePoly->new;
     for my $key ( keys %{$terms} ) {
         my ( $i, $j ) = split /,/xms, $key;
         $out->add( $i, $j, $terms->{$key} );
@@ -92,6 +97,7 @@ sub tutte_polynomial {
 }
 
 sub _expand {
+    use integer;
     my ( $out, $offset, $power, $scale ) = @_;
     my $term = $scale;
     for my $k ( 0 .. $power ) {
@@ -103,8 +109,8 @@ sub _expand {
 }
 
 sub flow_polynomial {
-    my ($g) = @_;
-    my $t = tutte_polynomial($g);
+    my ($g)  = @_;
+    my $t    = tutte_polynomial($g);
     my $sign = ( $g->size + component_count($g) - $g->order ) % 2 ? -1 : 1;
     my @out;
     for my $j ( 0 .. $t->y_degree ) {
@@ -116,10 +122,11 @@ sub flow_polynomial {
 sub reliability_polynomial {
     my ($g) = @_;
     my $t = tutte_polynomial($g);
-    return Math::RiceMath::GraphInvariants::IntPoly->from_coefficients([1]) if $g->order <= 1;
-    return Math::RiceMath::GraphInvariants::IntPoly->from_coefficients([0]) if component_count($g) != 1;
+    return Math::RiceMath::GraphInvariants::IntPoly->from_coefficients( [1] ) if $g->order <= 1;
+    return Math::RiceMath::GraphInvariants::IntPoly->from_coefficients( [0] )
+        if component_count($g) != 1;
     my $nullity = $g->size + 1 - $g->order;
-    my @out = (0) x ( $g->size + 1 );
+    my @out     = (0) x ( $g->size + 1 );
     for my $j ( 0 .. $t->y_degree ) {
         my $scale = 0;
         $scale = sum( $scale, $t->coefficient( $_, $j ), 0 ) for 0 .. $t->x_degree;

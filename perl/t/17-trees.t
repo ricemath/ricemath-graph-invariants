@@ -1,22 +1,26 @@
 package main;
 use strict;
 use warnings;
+
 BEGIN {
-    if ( eval { require Test2::V0; 1; } ) { Test2::V0->import; }
+    if ( eval { require Test2::V0; 1; } ) {
+        Test2::V0->import;
+    }
     else { require Test::More; Test::More::plan( skip_all => 'Test2::V0 is not installed' ); }
 }
-use Carp qw(croak);
+use Carp    qw(croak);
 use FindBin qw($RealBin);
 use lib "$RealBin/lib";
 use Fixture;
 use Math::RiceMath::GraphInvariants qw(
     spanning_tree_count tutte_polynomial flow_polynomial reliability_polynomial
 );
-my $G = 'Math::RiceMath::GraphInvariants::Graph';
+my $G      = 'Math::RiceMath::GraphInvariants::Graph';
 my %wanted = map { $_ => 1 } qw(
     spanning_tree_count tutte_polynomial flow_polynomial reliability_polynomial
 );
 my @rows;
+
 for my $file (qw(exact.tsv values.tsv values_f32.tsv)) {
     push @rows, grep { $wanted{ $_->{function} } } @{ Fixture::read_table($file) };
 }
@@ -62,23 +66,30 @@ for my $row (@rows) {
         is( text($got), $row->{$col}, "$label $col" );
     }
 }
-is( \%counts, { spanning_tree_count => 51, tutte_polynomial => 35,
-    flow_polynomial => 17, reliability_polynomial => 17 }, '120 fixture rows replayed' );
+is( \%counts,
+    {   spanning_tree_count    => 51,
+        tutte_polynomial       => 35,
+        flow_polynomial        => 17,
+        reliability_polynomial => 17
+    },
+    '120 fixture rows replayed'
+);
 
 # Given Rust edge inputs, when each export runs, then its boundary convention agrees.
-is( "" . spanning_tree_count( $G->empty(0) ), '0', 'empty tree count' );
-is( text( tutte_polynomial( $G->empty(3) ) ), '0;0;1', 'edgeless Tutte' );
-is( text( flow_polynomial( $G->path(25) ) ), '0', 'bridge flow at edge limit' );
-is( text( reliability_polynomial( $G->empty(0) ) ), '1', 'empty reliability' );
+is( "" . spanning_tree_count( $G->empty(0) ),       '0',     'empty tree count' );
+is( text( tutte_polynomial( $G->empty(3) ) ),       '0;0;1', 'edgeless Tutte' );
+is( text( flow_polynomial( $G->path(25) ) ),        '0',     'bridge flow at edge limit' );
+is( text( reliability_polynomial( $G->empty(0) ) ), '1',     'empty reliability' );
 for my $name (qw(tutte_polynomial flow_polynomial reliability_polynomial)) {
-    my $fn = Math::RiceMath::GraphInvariants->can($name);
+    my $fn  = Math::RiceMath::GraphInvariants->can($name);
     my $err = dies { $fn->( $G->complete(8) ) };
     ok( Fixture::error_ok( 'InvalidInput:g', $err ), "$name edge limit" );
 }
+
 # Given a connected graph, when T is evaluated at (1,1), then it equals its tree count.
 for my $g ( $G->path(25), $G->cycle(24), $G->complete(5), $G->petersen ) {
     is( "" . tutte_polynomial($g)->evaluate( 1, 1 ), "" . spanning_tree_count($g), 'T(1,1)' );
-    is( "" . tutte_polynomial($g)->evaluate( 2, 2 ), "" . 2**$g->size, 'T(2,2)' );
+    is( "" . tutte_polynomial($g)->evaluate( 2, 2 ), "" . 2**$g->size,             'T(2,2)' );
 }
 done_testing();
 1;

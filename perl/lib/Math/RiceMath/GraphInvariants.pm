@@ -42,7 +42,8 @@ use Math::RiceMath::GraphInvariants::Spectrum qw(
     adjacency_spectrum laplacian_spectrum signless_laplacian_spectrum normalized_laplacian_spectrum
 );
 use Math::RiceMath::GraphInvariants::Trees qw(spanning_tree_count);
-use Math::RiceMath::GraphInvariants::Tutte qw(tutte_polynomial flow_polynomial reliability_polynomial);
+use Math::RiceMath::GraphInvariants::Tutte
+    qw(tutte_polynomial flow_polynomial reliability_polynomial);
 our @EXPORT_OK = (
     @Math::RiceMath::GraphInvariants::Charpoly::EXPORT_OK,
     @Math::RiceMath::GraphInvariants::Chromatic::EXPORT_OK,

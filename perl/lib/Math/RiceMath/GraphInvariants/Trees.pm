@@ -5,8 +5,8 @@ use Exporter qw(import);
 use Math::BigInt lib => 'FastCalc';
 use Math::RiceMath::GraphInvariants::Poly qw(checked);
 our @EXPORT_OK = qw(spanning_tree_count);
-my @PRIMES = map { Math::BigInt->new($_) }
-    qw(4611686018427387847 4611686018427387817 4611686018427387787);
+my @PRIMES
+    = map { Math::BigInt->new($_) } qw(4611686018427387847 4611686018427387817 4611686018427387787);
 
 # Reduced Laplacian elimination modulo p, with the Rust pivot and update order.
 sub _det_mod {
@@ -14,8 +14,14 @@ sub _det_mod {
     my $k = $g->order - 1;
     my @m = map {
         my $i = $_;
-        [ map { Math::BigInt->new( $i == $_ ? $g->degree($i + 1)
-            : $g->has_edge($i + 1, $_ + 1) ? -1 : 0 )->bmod($p) } 0 .. $k - 1 ]
+        [   map {
+                Math::BigInt->new(
+                      $i == $_                       ? $g->degree( $i + 1 )
+                    : $g->has_edge( $i + 1, $_ + 1 ) ? -1
+                    : 0
+                )->bmod($p)
+            } 0 .. $k - 1
+        ]
     } 0 .. $k - 1;
     my $det = Math::BigInt->bone;
     for my $c ( 0 .. $k - 1 ) {
@@ -23,17 +29,17 @@ sub _det_mod {
         $r++ while $r < $k && $m[$r][$c]->is_zero;
         return Math::BigInt->bzero if $r == $k;
         if ( $r != $c ) {
-            @m[$r, $c] = @m[$c, $r];
+            @m[ $r, $c ] = @m[ $c, $r ];
             $det->bneg->bmod($p);
         }
         my @pivot = @{ $m[$c] };
-        $det->bmul($pivot[$c])->bmod($p);
+        $det->bmul( $pivot[$c] )->bmod($p);
         my $inv = $pivot[$c]->copy->bmodpow( $p->copy->bsub(2), $p );
         for my $row ( $c + 1 .. $k - 1 ) {
             my $f = $m[$row][$c]->copy->bmul($inv)->bmod($p);
             next if $f->is_zero;
             for my $j ( $c .. $k - 1 ) {
-                $m[$row][$j]->badd($p)->bsub( $f->copy->bmul($pivot[$j])->bmod($p) )->bmod($p);
+                $m[$row][$j]->badd($p)->bsub( $f->copy->bmul( $pivot[$j] )->bmod($p) )->bmod($p);
             }
         }
     }
@@ -45,11 +51,17 @@ sub spanning_tree_count {
     return 0 if !$g->order;
     my ( $p1, $p2, $p3 ) = @PRIMES;
     my ( $a1, $a2, $a3 ) = map { _det_mod( $g, $_ ) } @PRIMES;
-    my $t2 = $a2->copy->badd($p2)->bsub( $a1->copy->bmod($p2) )->bmod($p2)
+    my $t2
+        = $a2->copy->badd($p2)
+        ->bsub( $a1->copy->bmod($p2) )
+        ->bmod($p2)
         ->bmul( $p1->copy->bmod($p2)->bmodpow( $p2->copy->bsub(2), $p2 ) )->bmod($p2);
     my $x12 = $p1->copy->bmul($t2)->badd($a1);
     my $p12 = $p1->copy->bmul($p2);
-    my $t3 = $a3->copy->badd($p3)->bsub( $x12->copy->bmod($p3) )->bmod($p3)
+    my $t3
+        = $a3->copy->badd($p3)
+        ->bsub( $x12->copy->bmod($p3) )
+        ->bmod($p3)
         ->bmul( $p12->copy->bmod($p3)->bmodpow( $p3->copy->bsub(2), $p3 ) )->bmod($p3);
     return checked( $p12->bmul($t3)->badd($x12), 128 );
 }
