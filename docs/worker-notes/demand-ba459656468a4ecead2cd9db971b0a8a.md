@@ -6,3 +6,4 @@ Read Rust methods and Perl polynomial/error helpers; preparing tests for 121 rel
 Replay test failed as required on missing exports; implemented modular CRT trees and Tutte reductions, exports and manifest.
 Focused replay is running; checking formatting, complexity, and exact expansion arithmetic next.
 First replay finished in 20 seconds: numeric results agree; fixed test serialization separators next. Perlcritic found four small style issues.
+Corrected fixture serialization and lint issues; rerunning focused replay and distribution checks before the full gate.

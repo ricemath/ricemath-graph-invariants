@@ -8,12 +8,12 @@ our @EXPORT_OK = qw(tutte_polynomial flow_polynomial reliability_polynomial);
 
 # Swap-remove the selected edge; contraction also renames its second endpoint.
 sub _without {
-    my ( $edges, $idx, $contract ) = @_;
+    my ( $edges, $idx, $contract_edge ) = @_;
     my ( $u, $v ) = @{ $edges->[$idx] };
     my @out = @{$edges};
     $out[$idx] = $out[-1];
     pop @out;
-    return \@out if !$contract;
+    return \@out if !$contract_edge;
     return [
         map {
             [ map { $_ == $v ? $u : $_ } @{$_} ]
@@ -97,8 +97,8 @@ sub tutte_polynomial {
 }
 
 sub _expand {
-    use integer;
     my ( $out, $offset, $power, $scale ) = @_;
+    use integer;
     my $term = $scale;
     for my $k ( 0 .. $power ) {
         my $d = $offset + $k;

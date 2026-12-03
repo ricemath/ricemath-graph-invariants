@@ -12,17 +12,18 @@ my @PRIMES
 sub _det_mod {
     my ( $g, $p ) = @_;
     my $k = $g->order - 1;
-    my @m = map {
-        my $i = $_;
-        [   map {
+    my @m;
+    for my $i ( 0 .. $k - 1 ) {
+        push @m, [
+            map {
                 Math::BigInt->new(
                       $i == $_                       ? $g->degree( $i + 1 )
                     : $g->has_edge( $i + 1, $_ + 1 ) ? -1
                     : 0
                 )->bmod($p)
             } 0 .. $k - 1
-        ]
-    } 0 .. $k - 1;
+        ];
+    }
     my $det = Math::BigInt->bone;
     for my $c ( 0 .. $k - 1 ) {
         my $r = $c;
