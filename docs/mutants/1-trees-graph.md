@@ -2,9 +2,11 @@ Previously uncaught: 38; killed by this row: 19; equivalent: 18; unresolved: 1.
 
 Locations below use the supplied audit's production-source line numbers. Production
 code is unchanged. The focused cargo-mutants run selects exactly these 38 mutations
-and runs all crate tests. Two attempts at the full 634-case command were interrupted
-because their observed cost exceeded the session budget; full-campaign verification
-remains outstanding. The classifications below concern the supplied 38 survivors.
+and runs the library unit tests and `tests/mutants_1_trees_graph.rs`. The full
+634-case command was interrupted after 19 outcomes (15 caught, four unviable),
+because rebuilding all integration tests for every mutation exceeded the session
+budget; full-campaign verification remains outstanding. The classifications below
+concern the supplied 38 survivors.
 
 ## Distinguishable mutations
 
@@ -70,6 +72,9 @@ public function; unused scratch-array cells are not outputs.
 for K27 and K28, including reversed residue order, but does not distinguish
 this survivor. No valid graph exhibiting the possible underflow is known here;
 the earlier unconditional equivalence claim is therefore withdrawn.
+For example, the integer `p2 * ((1 + 17*p1) / 30)` fits `u128` and has residues
+`a1 = p1 - 1`, `a2 = 0`, making the mutated intermediate subtraction underflow;
+this integer has not been established as the spanning-tree count of a valid graph.
 
 ## Timeout audit
 
