@@ -2,3 +2,5 @@ Port the independence and matching APIs to the core-only Perl distribution.
 Read the repository plan and existing implementations, then write replay and edge tests first.
 Keep edits within the named Perl files and the required worker notes; verify the focused suite and full gate.
 The launcher owns commits; record fixture replay counts here for its commit message.
+Inherited both implemented modules and replay tests; found the stale 25-export assertion. Reviewing exact arithmetic and inherited coverage before the authorized count fix.
+Focused run confirmed the only failure was 25 versus 39 exports; the 325-row replay passed. Corrected only the authorized export count and label; next run the distribution suite and full gate.
