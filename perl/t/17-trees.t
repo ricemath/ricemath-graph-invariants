@@ -37,13 +37,13 @@ close $fh or croak "close: $!";
 
 sub text {
     my ($got) = @_;
-    return join q{,}, @{ $got->coefficients } if ref $got && $got->can('coefficients');
+    return join q{;}, @{ $got->coefficients } if ref $got && $got->can('coefficients');
     if ( ref $got && $got->can('x_degree') ) {
         my @c;
         for my $i ( 0 .. $got->x_degree ) {
             push @c, map { $got->coefficient( $i, $_ ) } 0 .. $got->y_degree;
         }
-        return join q{;}, $got->x_degree, $got->y_degree, join q{,}, @c;
+        return join q{;}, $got->x_degree, $got->y_degree, @c;
     }
     return "$got";
 }
@@ -63,7 +63,8 @@ for my $row (@rows) {
     ok( !$err, "$label succeeds" ) or next;
     for my $col (qw(o x)) {
         next if !defined $row->{$col};
-        is( text($got), $row->{$col}, "$label $col" );
+        ( my $want = $row->{$col} ) =~ tr/,/;/;
+        is( text($got), $want, "$label $col" );
     }
 }
 is( \%counts,
@@ -89,7 +90,8 @@ for my $name (qw(tutte_polynomial flow_polynomial reliability_polynomial)) {
 # Given a connected graph, when T is evaluated at (1,1), then it equals its tree count.
 for my $g ( $G->path(25), $G->cycle(24), $G->complete(5), $G->petersen ) {
     is( "" . tutte_polynomial($g)->evaluate( 1, 1 ), "" . spanning_tree_count($g), 'T(1,1)' );
-    is( "" . tutte_polynomial($g)->evaluate( 2, 2 ), "" . 2**$g->size,             'T(2,2)' );
+    my $subsets = 2**$g->size;
+    is( "" . tutte_polynomial($g)->evaluate( 2, 2 ), "$subsets", 'T(2,2)' );
 }
 done_testing();
 1;
