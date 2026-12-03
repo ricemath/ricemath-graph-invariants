@@ -23,37 +23,30 @@ sub checked {
     return "$v";
 }
 
-sub add {
-    my ( $a, $b, $kind ) = @_;
-    if ( !ref $a && !ref $b && abs($a) <= 2**60 && abs($b) <= 2**60 ) {
+sub calculate {
+    my ( $a, $b, $kind, $multiply ) = @_;
+    if ($multiply) {
+        return 0  if !$a || !$b;
+        return $b if $a == 1;
+        return $a if $b == 1;
+        if ( abs($a) <= 2**30 && abs($b) <= 2**30 || abs($a) <= 32 && abs($b) <= 2**56 ) {
+            use integer;
+            return $a * $b;
+        }
+    }
+    elsif ( abs($a) <= 2**60 && abs($b) <= 2**60 ) {
         use integer;
         return $a + $b;
     }
-    my $key = "$a;$b;$kind";
+    my $key = "$multiply;$a;$b;$kind";
     return $CACHE->{$key} if $CACHE && exists $CACHE->{$key};
-    my $v = checked( Math::BigInt->new("$a")->badd($b), $kind );
+    my $v = Math::BigInt->new("$a");
+    $v = checked( $multiply ? $v->bmul($b) : $v->badd($b), $kind );
     $CACHE->{$key} = $v if $CACHE;
     return $v;
 }
-
-sub mul {
-    my ( $a, $b ) = @_;
-    return 0  if !$a || !$b;
-    return $b if $a == 1;
-    return $a if $b == 1;
-    if (   !ref $a
-        && !ref $b
-        && ( ( abs($a) <= 2**30 && abs($b) <= 2**30 ) || ( abs($a) <= 32 && abs($b) <= 2**56 ) ) )
-    {
-        use integer;
-        return $a * $b;
-    }
-    my $key = "m$a;$b";
-    return $CACHE->{$key} if $CACHE && exists $CACHE->{$key};
-    my $v = checked(Math::BigInt->new("$a")->bmul($b),0);
-    $CACHE->{$key} = $v if $CACHE;
-    return $v;
-}
+sub add { my ( $a, $b, $kind ) = @_; return calculate( $a, $b, $kind, 0 ); }
+sub mul { my ( $a, $b ) = @_; return calculate( $a, $b, 0, 1 ); }
 
 sub invalid {
     my ($reason) = @_;
@@ -83,14 +76,13 @@ sub from_coefficients {
 
 sub coefficients {
     my ($self) = @_;
-    return [ map { ref $_ ? $_->copy : $_ } @{ $self->{coeffs} } ];
+    return [ @{ $self->{coeffs} } ];
 }
 
 sub coefficient {
     my ( $self, $k ) = @_;
     return 0 if $k < 0 || $k >= $self->{len};
-    my $v = $self->{coeffs}[$k];
-    return ref $v ? $v->copy : $v;
+    return $self->{coeffs}[$k];
 }
 sub degree { my ($self) = @_; return $self->{len} - 1; }
 
@@ -139,8 +131,7 @@ sub add {
 sub coefficient {
     my ( $self, $i, $j ) = @_;
     return 0 if $i < 0 || $j < 0 || $i > $self->{dx} || $j > $self->{dy};
-    my $v = $self->{coeffs}[$i][$j] // 0;
-    return ref $v ? $v->copy : $v;
+    return $self->{coeffs}[$i][$j] // 0;
 }
 sub x_degree { my ($self) = @_; return $self->{dx}; }
 sub y_degree { my ($self) = @_; return $self->{dy}; }
