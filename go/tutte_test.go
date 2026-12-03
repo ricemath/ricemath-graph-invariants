@@ -3,6 +3,7 @@ package graphinvariants
 import (
 	"math/big"
 	"os"
+	"path/filepath"
 	"reflect"
 	"regexp"
 	"strings"
@@ -183,6 +184,10 @@ func TestFlowPolynomialReliabilityPolynomialFamilyIdentities(t *testing.T) {
 			t.Fatal(got, e)
 		}
 	}
+}
+
+// Given paths, when specialized, then flow is zero and reliability is p^(n-1).
+func TestFlowPolynomialReliabilityPolynomialPaths(t *testing.T) {
 	for n := 2; n <= 25; n++ {
 		g, _ := GraphPath(n)
 		f, e := FlowPolynomial(&g)
@@ -278,7 +283,7 @@ func checkRustFunctionPorts(t *testing.T, ports map[string]any) {
 	found := map[string]bool{}
 	pattern := regexp.MustCompile(`(?m)^pub fn ([a-z_]+)`)
 	for _, module := range strings.Fields("charpoly chromatic families independence matching metric spectrum trees tutte") {
-		data, e := os.ReadFile("../src/" + module + ".rs")
+		data, e := os.ReadFile(filepath.Clean("../src/" + module + ".rs"))
 		if e != nil {
 			t.Fatal(e)
 		}
