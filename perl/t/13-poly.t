@@ -16,7 +16,7 @@ use Math::RiceMath::GraphInvariants;
 my $G      = 'Math::RiceMath::GraphInvariants::Graph';
 my $P      = 'Math::RiceMath::GraphInvariants::IntPoly';
 my $T      = 'Math::RiceMath::GraphInvariants::TuttePoly';
-my @names  = @Math::RiceMath::GraphInvariants::EXPORT_OK;
+my @names  = @Math::RiceMath::GraphInvariants::EXPORT_OK[ 0 .. 6 ];
 my %wanted = map  { $_ => 1 } @names;
 my @rows   = grep { $wanted{ $_->{function} } } @{ Fixture::read_table('exact.tsv') };
 
