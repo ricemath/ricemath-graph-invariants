@@ -154,48 +154,23 @@ __END__
 
 Math::RiceMath::GraphInvariants::Matching - Matching polynomial and matching numbers
 
-=head1 SYNOPSIS
-
-    use Math::RiceMath::GraphInvariants::Matching qw(matching_number);
-    my $nu = matching_number($graph);
-
 =head1 DESCRIPTION
 
-Port of F<src/matching.rs>. Each function takes a graph.
+All functions take a Graph. Vertex recursions have exponential cost and depth at most 32.
+C<matching_polynomial(g)> returns a monic IntPoly of degree C<n>, with coefficient
+C<(-1)^k m_k> at degree C<n-2k>. C<perfect_matching_count(g)> counts perfect matchings:
+zero for odd order, one for no vertices. C<matching_number(g)> gives the maximum size.
+C<hosoya_index(g)> counts all matchings, including the empty matching.
+Counts use checked exact arithmetic (Math::BigInt when needed); overflow throws NoValue.
 
-=over 4
-
-=item matching_polynomial
-
-An IntPoly, monic of degree n, with coefficient C<(-1)^k m_k> at C<x^(n-2k)>.
-
-=item perfect_matching_count
-
-The number of perfect matchings (0 for odd order, 1 for no vertex). It throws NoValue on overflow of 128 bits.
-
-=item matching_number
-
-The size of a maximum matching.
-
-=item maximum_matching
-
-C<maximum_matching($g, $out)> fills the array ref C<$out> with pairs C<[v, u]> and gives their count.
-It throws InvalidInput C<out> if C<$out> holds fewer than order / 2 slots.
-
-=item hosoya_index
-
-The number of matchings, the sum of the absolute coefficients.
-
-=item edge_cover_number
-
-Order minus matching number. It throws NoValue for a graph with an isolated vertex.
-
-=back
+C<maximum_matching(g, out)> writes ordered vertex pairs to an array reference and returns
+its size. Entries beyond that size remain unchanged. InvalidInput named C<out> is thrown
+before writing if the array holds fewer than C<int(n/2)> slots.
+C<edge_cover_number(g)> gives C<n - matching_number(g)>; an isolated vertex throws NoValue.
+For no vertices the polynomial is C<1>, both counts are one and both sizes are zero.
 
 =head1 LICENSE
 
-Copyright Kevin J. Rice.
-
-This software is available under MIT OR Apache-2.0.
+Copyright Kevin J. Rice. Available under MIT OR Apache-2.0.
 
 =cut
