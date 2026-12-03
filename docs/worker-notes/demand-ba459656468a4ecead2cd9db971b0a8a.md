@@ -13,3 +13,4 @@ Added the Rust small-prime butterfly case to exercise modular row swaps; full ga
 Kept the butterfly test on the public API to obey private-sub lint without exceptions; Perlcritic clean. Gate Rust tests passing.
 Full gate passed Rust workspace tests and validation report; no_std and remaining language checks are running.
 Reviewed base diff: 368 added lines including required notes; only named Perl files plus mandated worker notes changed. No whitespace errors.
+Gate passed no_std host tests, Rust docs, C smoke (987 checks), Python tests (85); cross targets absent and skipped by gate. Go and Perl checks remain.
