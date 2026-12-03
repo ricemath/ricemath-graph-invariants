@@ -4,89 +4,111 @@ use warnings;
 use Math::BigInt;
 use Math::RiceMath::GraphInvariants::Error ();
 ## no critic (Modules::ProhibitMultiplePackages) -- result classes share the Rust poly module
-my $MAX = Math::BigInt->new(2)->bpow(127)->bdec;
-my $MIN = Math::BigInt->new(2)->bpow(127)->bneg;
+my $MAX  = Math::BigInt->new(2)->bpow(127)->bdec;
+my $MIN  = Math::BigInt->new(2)->bpow(127)->bneg;
 my $U128 = Math::BigInt->new(2)->bpow(128)->bdec;
-my $U64 = Math::BigInt->new(2)->bpow(64)->bdec;
+my $U64  = Math::BigInt->new(2)->bpow(64)->bdec;
+
 sub checked {
-    my ($v, $kind) = @_;
-    my $lo = $kind ? 0 : $MIN;
+    my ( $v, $kind ) = @_;
+    my $lo = $kind  ? 0    : $MIN;
     my $hi = !$kind ? $MAX : $kind == 64 ? $U64 : $U128;
     Math::RiceMath::GraphInvariants::Error::NoValue->overflow if $v < $lo || $v > $hi;
-    return $v->numify if ref $v && $v >= -(2**60) && $v <= 2**60;
+    return $v->numify if ref $v && $v >= -( 2**60 ) && $v <= 2**60;
     return $v;
 }
+
 sub add {
-    my ($a,$b,$kind) = @_;
-    if (!ref $a && !ref $b && abs($a) <= 2**60 && abs($b) <= 2**60) {
+    my ( $a, $b, $kind ) = @_;
+    if ( !ref $a && !ref $b && abs($a) <= 2**60 && abs($b) <= 2**60 ) {
         use integer;
         return $a + $b;
     }
-    return checked(Math::BigInt->new("$a")->badd($b), $kind);
+    return checked( Math::BigInt->new("$a")->badd($b), $kind );
 }
+
 sub mul {
-    my ($a,$b) = @_;
+    my ( $a, $b ) = @_;
     return 0 if !$a || !$b;
-    if (!ref $a && !ref $b && abs($a) <= 2**30 && abs($b) <= 2**30) {
+    if ( !ref $a && !ref $b && abs($a) <= 2**30 && abs($b) <= 2**30 ) {
         use integer;
         return $a * $b;
     }
-    return checked(Math::BigInt->new("$a")->bmul($b), 0);
+    return checked( Math::BigInt->new("$a")->bmul($b), 0 );
 }
+
 sub invalid {
     my ($reason) = @_;
-    Math::RiceMath::GraphInvariants::Error::InvalidInput->throw(name => 'c', reason => $reason);
+    Math::RiceMath::GraphInvariants::Error::InvalidInput->throw( name => 'c', reason => $reason );
 }
+
 package Math::RiceMath::GraphInvariants::IntPoly;
+
 sub new {
-    my ($class, %field) = @_;
-    return $class->from_coefficients($field{coeffs} // []);
+    my ( $class, %field ) = @_;
+    return $class->from_coefficients( $field{coeffs} // [] );
 }
+
 sub from_coefficients {
-    my ($class,$c) = @_;
-    Math::RiceMath::GraphInvariants::Poly::invalid('has more than MAX_VERTICES + 1 values') if @{$c} > 33;
-    my @v = map { Math::RiceMath::GraphInvariants::Poly::checked(Math::BigInt->new("$_"),0) } @{$c};
+    my ( $class, $c ) = @_;
+    Math::RiceMath::GraphInvariants::Poly::invalid('has more than MAX_VERTICES + 1 values')
+        if @{$c} > 33;
+    my @v = map { Math::RiceMath::GraphInvariants::Poly::checked( Math::BigInt->new("$_"), 0 ) }
+        @{$c};
     pop @v while @v > 1 && !$v[-1];
     @v = (0) if !@v;
-    return bless {coeffs => \@v, len => scalar @v}, $class;
+    return bless { coeffs => \@v, len => scalar @v }, $class;
 }
+
 sub coefficients {
     my ($self) = @_;
-    return [map { ref $_ ? $_->copy : $_ } @{$self->{coeffs}}];
+    return [ map { ref $_ ? $_->copy : $_ } @{ $self->{coeffs} } ];
 }
+
 sub coefficient {
-    my ($self,$k) = @_;
+    my ( $self, $k ) = @_;
     return 0 if $k < 0 || $k >= $self->{len};
     my $v = $self->{coeffs}[$k];
     return ref $v ? $v->copy : $v;
 }
-sub degree { my ($self) = @_; return $self->{len}-1; }
+sub degree { my ($self) = @_; return $self->{len} - 1; }
+
 sub evaluate {
-    my ($self,$x) = @_;
+    my ( $self, $x ) = @_;
     my $acc = 0;
-    for my $c (reverse @{$self->{coeffs}}) {
-        $acc = Math::RiceMath::GraphInvariants::Poly::add(Math::RiceMath::GraphInvariants::Poly::mul($acc,$x),$c,0);
+    for my $c ( reverse @{ $self->{coeffs} } ) {
+        $acc
+            = Math::RiceMath::GraphInvariants::Poly::add(
+            Math::RiceMath::GraphInvariants::Poly::mul( $acc, $x ),
+            $c, 0 );
     }
     return $acc;
 }
+
 package Math::RiceMath::GraphInvariants::TuttePoly;
+
 sub new {
-    my ($class,%field) = @_;
-    return $class->from_coefficients($field{dx} // 0,$field{dy} // 0,$field{coeffs} // [0]);
+    my ( $class, %field ) = @_;
+    return $class->from_coefficients( $field{dx} // 0, $field{dy} // 0, $field{coeffs} // [0] );
 }
+
 sub from_coefficients {
-    my ($class,$dx,$dy,$c) = @_;
+    my ( $class, $dx, $dy, $c ) = @_;
     Math::RiceMath::GraphInvariants::Poly::invalid('does not match the degrees')
-        if $dx < 0 || $dy < 0 || $dx > 24 || $dy > 24 || @{$c} != ($dx+1)*($dy+1);
-    my $self = bless {coeffs => [], dx => 0, dy => 0},$class;
-    for my $i (0..$dx) { for my $j (0..$dy) { $self->add($i,$j,$c->[$i*($dy+1)+$j]); } }
+        if $dx < 0 || $dy < 0 || $dx > 24 || $dy > 24 || @{$c} != ( $dx + 1 ) * ( $dy + 1 );
+    my $self = bless { coeffs => [], dx => 0, dy => 0 }, $class;
+    for my $i ( 0 .. $dx ) {
+        for my $j ( 0 .. $dy ) { $self->add( $i, $j, $c->[ $i * ( $dy + 1 ) + $j ] ); }
+    }
     return $self;
 }
+
 sub add {
-    my ($self,$i,$j,$v) = @_;
-    Math::RiceMath::GraphInvariants::Error::NoValue->overflow if $i < 0 || $j < 0 || $i > 24 || $j > 24;
-    my $b = Math::RiceMath::GraphInvariants::Poly::checked(Math::BigInt->new("$v"),64);
-    my $sum = Math::RiceMath::GraphInvariants::Poly::add($self->{coeffs}[$i][$j] // 0,$b,64);
+    my ( $self, $i, $j, $v ) = @_;
+    Math::RiceMath::GraphInvariants::Error::NoValue->overflow
+        if $i < 0 || $j < 0 || $i > 24 || $j > 24;
+    my $b   = Math::RiceMath::GraphInvariants::Poly::checked( Math::BigInt->new("$v"), 64 );
+    my $sum = Math::RiceMath::GraphInvariants::Poly::add( $self->{coeffs}[$i][$j] // 0, $b, 64 );
     $self->{coeffs}[$i][$j] = $sum;
     if ($sum) {
         $self->{dx} = $i if $i > $self->{dx};
@@ -94,23 +116,31 @@ sub add {
     }
     return;
 }
+
 sub coefficient {
-    my ($self,$i,$j) = @_;
+    my ( $self, $i, $j ) = @_;
     return 0 if $i < 0 || $j < 0 || $i > $self->{dx} || $j > $self->{dy};
     my $v = $self->{coeffs}[$i][$j] // 0;
     return ref $v ? $v->copy : $v;
 }
 sub x_degree { my ($self) = @_; return $self->{dx}; }
 sub y_degree { my ($self) = @_; return $self->{dy}; }
+
 sub evaluate {
-    my ($self,$x,$y) = @_;
+    my ( $self, $x, $y ) = @_;
     my $acc = 0;
-    for my $i (reverse 0..$self->{dx}) {
+    for my $i ( reverse 0 .. $self->{dx} ) {
         my $row = 0;
-        for my $j (reverse 0..$self->{dy}) {
-            $row = Math::RiceMath::GraphInvariants::Poly::add(Math::RiceMath::GraphInvariants::Poly::mul($row,$y),$self->coefficient($i,$j),0);
+        for my $j ( reverse 0 .. $self->{dy} ) {
+            $row
+                = Math::RiceMath::GraphInvariants::Poly::add(
+                Math::RiceMath::GraphInvariants::Poly::mul( $row, $y ),
+                $self->coefficient( $i, $j ), 0 );
         }
-        $acc = Math::RiceMath::GraphInvariants::Poly::add(Math::RiceMath::GraphInvariants::Poly::mul($acc,$x),$row,0);
+        $acc
+            = Math::RiceMath::GraphInvariants::Poly::add(
+            Math::RiceMath::GraphInvariants::Poly::mul( $acc, $x ),
+            $row, 0 );
     }
     return $acc;
 }

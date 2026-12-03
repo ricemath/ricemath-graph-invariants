@@ -55,7 +55,7 @@ my $cargo = read_text( File::Spec->catfile( $dist, '..', 'Cargo.toml' ) );
 my ($version) = $cargo =~ /^version\s*=\s*"([^"]+)"/xms;
 ok( defined $version, 'Cargo version exists' );
 is( $Math::RiceMath::GraphInvariants::VERSION,    $version, 'Version matches Cargo.toml' );
-is( \@Math::RiceMath::GraphInvariants::EXPORT_OK, [],       'Scaffold exports no functions' );
+is( scalar @Math::RiceMath::GraphInvariants::EXPORT_OK, 7, 'Seven optional functions' );
 
 done_testing();
 
