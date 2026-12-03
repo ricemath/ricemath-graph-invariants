@@ -139,8 +139,7 @@ mod tests {
     #[test]
     fn zero_exponent_and_small_prime_pivoting() {
         assert_eq!(pow_mod(3, 0, 5), 1);
-        // Cayley's formula gives 4^(4-2) trees, even when a diagonal
-        // vanishes modulo a small prime and elimination must swap rows.
+        // Cayley's formula gives 4^(4-2) trees for these prime moduli.
         let g = Graph::complete(4).unwrap();
         for p in [5, 7] {
             assert_eq!(super::det_mod(&g, p), 4_u64.pow(2) % p);
