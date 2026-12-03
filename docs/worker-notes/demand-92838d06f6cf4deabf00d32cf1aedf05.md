@@ -9,3 +9,4 @@ Focused race tests pass: 51 tree rows, 35 Tutte rows, 34 flow/reliability rows, 
 The gate passed initial lint and the Rust workspace tests so far. Split the Rust-port comparison helper to keep the map-bearing test below the 80-line function limit; no functional changes.
 The gate passed Rust workspace/no_std tests, documentation, embedded target builds and C smoke tests. Reused the existing bounded degree conversion in the tree matrix and removed an avoidable unsigned conversion in a test before Go lint.
 The first gate stopped at staticcheck because its default cache is read-only in this sandbox. Redirecting lint caches to /tmp without changing repository configuration, then rerunning the gate.
+The gate rerun is progressing with writable lint caches; all changes remain the four assigned Go files plus this mandatory worker note. Final Go source/test size is 735 lines.
