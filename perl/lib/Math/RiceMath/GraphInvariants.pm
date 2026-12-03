@@ -41,6 +41,9 @@ use Math::RiceMath::GraphInvariants::Metric qw(
 use Math::RiceMath::GraphInvariants::Spectrum qw(
     adjacency_spectrum laplacian_spectrum signless_laplacian_spectrum normalized_laplacian_spectrum
 );
+use Math::RiceMath::GraphInvariants::Trees qw(spanning_tree_count);
+use Math::RiceMath::GraphInvariants::Tutte
+    qw(tutte_polynomial flow_polynomial reliability_polynomial);
 our @EXPORT_OK = (
     @Math::RiceMath::GraphInvariants::Charpoly::EXPORT_OK,
     @Math::RiceMath::GraphInvariants::Chromatic::EXPORT_OK,
@@ -49,6 +52,8 @@ our @EXPORT_OK = (
     @Math::RiceMath::GraphInvariants::Matching::EXPORT_OK,
     @Math::RiceMath::GraphInvariants::Metric::EXPORT_OK,
     @Math::RiceMath::GraphInvariants::Spectrum::EXPORT_OK,
+    @Math::RiceMath::GraphInvariants::Trees::EXPORT_OK,
+    @Math::RiceMath::GraphInvariants::Tutte::EXPORT_OK,
 );
 
 1;
@@ -76,6 +81,13 @@ add the independence, domination and matching functions.
 
 L<Math::RiceMath::GraphInvariants::Metric> documents distance and cycle exports;
 L<Math::RiceMath::GraphInvariants::Spectrum> documents the four spectrum exports.
+
+C<spanning_tree_count(g)> counts spanning trees exactly; see
+L<Math::RiceMath::GraphInvariants::Trees>.
+C<tutte_polynomial(g)> returns the bivariate TuttePoly,
+C<flow_polynomial(g)> the nowhere-zero flow IntPoly, and
+C<reliability_polynomial(g)> the all-terminal reliability IntPoly; see
+L<Math::RiceMath::GraphInvariants::Tutte> for limits and errors.
 
 =head1 LICENSE
 
