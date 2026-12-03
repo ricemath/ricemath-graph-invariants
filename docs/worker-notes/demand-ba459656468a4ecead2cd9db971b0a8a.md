@@ -7,3 +7,5 @@ Replay test failed as required on missing exports; implemented modular CRT trees
 Focused replay is running; checking formatting, complexity, and exact expansion arithmetic next.
 First replay finished in 20 seconds: numeric results agree; fixed test serialization separators next. Perlcritic found four small style issues.
 Corrected fixture serialization and lint issues; rerunning focused replay and distribution checks before the full gate.
+Focused replay and dist tests passed: 120 fixture rows, 363 assertions across two files, 19 seconds. Perlcritic clean; full tools/gate.sh started.
+Reviewed arithmetic and boundary order against Rust; full gate has passed fixture/spec checks, rustfmt, clippy and lint baselines.
