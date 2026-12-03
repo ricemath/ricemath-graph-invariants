@@ -7,3 +7,4 @@ Wrote fixture replays and the Rust property-test ports first; checking the expec
 Confirmed the new tests fail on missing APIs. Implemented all 14 functions with Rust recursion, checked domination arithmetic, and matching output preservation; formatted total is 672 lines.
 Focused tests found only stale expected replay counts: actual supplemental tables have 33 domination and 58 matching rows (packet says 32/57). Corrected assertions to cover all existing rows; race tests and lint are running.
 All focused value checks pass. Lint identified one overly complex family test; splitting its boundary/error checks into a separate test before the full gate.
+Focused race tests passed all 325 fixture rows and property ports; slowest new test was 4.46 seconds. Split domination limit checks to satisfy complexity, and started the full declared gate with lint cache in writable temporary storage.
