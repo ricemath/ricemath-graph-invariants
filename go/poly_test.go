@@ -59,8 +59,8 @@ func TestIntPoly(t *testing.T) {
 	if q.Coefficient(32).Int64() != 1 {
 		t.Fatal("constructor aliases input")
 	}
-	copy := q.Coefficients()
-	copy[32].SetInt64(8)
+	copied := q.Coefficients()
+	copied[32].SetInt64(8)
 	v = q.Coefficient(32)
 	v.SetInt64(9)
 	if q.Coefficient(32).Int64() != 1 {
@@ -68,12 +68,15 @@ func TestIntPoly(t *testing.T) {
 	}
 	var zero IntPoly
 	requireInts(t, zero.Coefficients(), bigs(0))
-	max := new(big.Int).Sub(new(big.Int).Lsh(big.NewInt(1), 127), big.NewInt(1))
-	if _, err = IntPolyFromCoefficients([]*big.Int{new(big.Int).Add(max, big.NewInt(1))}); !errorOK("InvalidInput:c", err) {
+}
+
+func TestIntPolyIntermediateOverflow(t *testing.T) {
+	limit := new(big.Int).Sub(new(big.Int).Lsh(big.NewInt(1), 127), big.NewInt(1))
+	if _, err := IntPolyFromCoefficients([]*big.Int{new(big.Int).Add(limit, big.NewInt(1))}); !errorOK("InvalidInput:c", err) {
 		t.Fatal(err)
 	}
-	p, _ = IntPolyFromCoefficients([]*big.Int{new(big.Int).Neg(max), big.NewInt(2)})
-	if _, err = p.Evaluate(max); !errors.Is(err, ErrNoValue) {
+	p, _ := IntPolyFromCoefficients([]*big.Int{new(big.Int).Neg(limit), big.NewInt(2)})
+	if _, err := p.Evaluate(limit); !errors.Is(err, ErrNoValue) {
 		t.Fatal("intermediate multiplication must overflow", err)
 	}
 }
