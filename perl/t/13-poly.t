@@ -94,7 +94,7 @@ if ( $P->can('new') ) {
         [ 2, 1, '8', 0 ], 'TuttePoly' );
     error_is( 'InvalidInput:c', sub { $T->from_coefficients( 1, 1, [1] ) }, 'Tutte dimensions' );
     my $max = Math::BigInt->new(2)->bpow(127)->bdec;
-    error_is('NoValue',sub { $t->evaluate($max,2) },'Tutte overflow');
+    error_is( 'NoValue', sub { $t->evaluate( $max, 2 ) }, 'Tutte overflow' );
     $t->add( 0, 0, '18446744073709551615' );
     error_is( 'NoValue', sub { $t->add( 0, 0, 1 ) }, 'u64 overflow' );
 }
