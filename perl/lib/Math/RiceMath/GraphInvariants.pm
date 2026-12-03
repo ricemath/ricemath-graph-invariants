@@ -42,13 +42,13 @@ use Math::RiceMath::GraphInvariants::Spectrum qw(
     adjacency_spectrum laplacian_spectrum signless_laplacian_spectrum normalized_laplacian_spectrum
 );
 our @EXPORT_OK = (
-    @Math::RiceMath::GraphInvariants::Metric::EXPORT_OK,
-    @Math::RiceMath::GraphInvariants::Spectrum::EXPORT_OK,
     @Math::RiceMath::GraphInvariants::Charpoly::EXPORT_OK,
     @Math::RiceMath::GraphInvariants::Chromatic::EXPORT_OK,
     @Math::RiceMath::GraphInvariants::Families::EXPORT_OK,
     @Math::RiceMath::GraphInvariants::Independence::EXPORT_OK,
     @Math::RiceMath::GraphInvariants::Matching::EXPORT_OK,
+    @Math::RiceMath::GraphInvariants::Metric::EXPORT_OK,
+    @Math::RiceMath::GraphInvariants::Spectrum::EXPORT_OK,
 );
 
 1;
