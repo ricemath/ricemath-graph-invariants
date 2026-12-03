@@ -585,23 +585,19 @@ def metric_x(fn: str, g: tuple) -> object:
     """Route X: scipy.sparse.csgraph (components, shortest paths), numpy (triangles)."""
     n = g[0]
     if n == 0:
-        return 0 if fn in {"component_count"} else None
+        return 0 if fn == "component_count" else None
     a = np.array(adj_matrix(g), dtype=float)
     if fn == "component_count":
         return int(csgraph.connected_components(a, directed=False)[0])
     if fn == "triangle_count":
-        return int(round(np.trace(a @ a @ a) / 6))
-    if fn == "girth":
-        return None
-    d = csgraph.shortest_path(a, unweighted=True, directed=False)
-    if not np.isfinite(d).all():
+        return round(np.trace(a @ a @ a) / 6)
+    d = None if fn == "girth" else csgraph.shortest_path(a, unweighted=True, directed=False)
+    if d is None or not np.isfinite(d).all():
         return None
     ecc = d.max(axis=1)
     if fn == "diameter":
         return int(ecc.max())
-    if fn == "radius":
-        return int(ecc.min())
-    return int(d.sum() // 2)
+    return int(ecc.min()) if fn == "radius" else int(d.sum() // 2)
 
 
 # ---------------------------------------------------------------- enumerations
@@ -644,9 +640,7 @@ def brute_graphs(n: int) -> tuple:
         edges = [p for i, p in enumerate(pairs) if mask >> i & 1]
         connected = len(components((n, edges))) == 1
         conn += connected
-        forms = []
-        for p in perms:
-            forms.append(tuple(sorted(tuple(sorted((p[u], p[v]))) for u, v in edges)))
+        forms = [tuple(sorted(tuple(sorted((p[u], p[v]))) for u, v in edges)) for p in perms]
         form = min(forms)
         canon.add(form)
         if connected and len(edges) == n - 1:

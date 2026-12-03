@@ -184,9 +184,13 @@ def check(fn: str, case: str, o: object, s: object, x: object = None) -> None:
             raise SystemExit(msg)
 
 
-def add_exact(fn: str, case: str, g: tuple | None, o: object, s: object = None,
-              x: object = None, ints: str = "-") -> None:
-    """Add a value row (o None: a NoValue row) after the route checks."""
+def add_exact(fn: str, case: str, g: tuple | None, o: object, *routes: object,
+              ints: str = "-") -> None:
+    """Add a value row (o None: a NoValue row) after the route checks.
+
+    routes holds the optional route S value, then the optional route X value.
+    """
+    s, x = (*routes, None, None)[:2]
     check(fn, case, o, s, x)
     graph = "-" if g is None else gtext(g)
     if o is None:
@@ -325,7 +329,7 @@ def family_rows() -> None:
         x = brute[n][1] if n in brute else None
         add_exact("unlabeled_graph_count", f"n{n}", None, F.unlabeled_o(n) if n else 1, s, x,
                   ints=str(n))
-    for n in list(range(13)) + [20, 30, 40, 50, 60, 70, 80, 84]:
+    for n in [*range(13), 20, 30, 40, 50, 60, 70, 80, 84]:
         x = brute[n][2] if n in brute else None
         add_exact("unlabeled_tree_count", f"n{n}", None, F.unlabeled_trees_o(n),
                   F.unlabeled_trees_s(n), x, ints=str(n))
@@ -391,7 +395,8 @@ def spectrum_rows() -> None:
                 if gap > S_TOL:
                     msg = f"{fn} {case}: routes O and S differ by {gap}"
                     raise SystemExit(msg)
-            x = sorted(np.linalg.eigvalsh(np.array([[float(v) for v in r] for r in m]))) if n else []
+            x = sorted(np.linalg.eigvalsh(np.array([[float(v) for v in r] for r in m]))) \
+                if n else []
             errs = {}
             for ty, t in TYPES.items():
                 y = M.spectrum(kind, g, t)
@@ -457,7 +462,7 @@ def write_exact(date: str) -> pathlib.Path:
     for r in EXACT:
         o = ";".join(str(v) for v in r.o) if r.o else "-"
         x = ";".join(str(v) for v in r.x) if r.x else "-"
-        lines.append("\t".join([r.fn, r.case, r.graph, r.ints, r.error, o, x]))
+        lines.append(f"{r.fn}\t{r.case}\t{r.graph}\t{r.ints}\t{r.error}\t{o}\t{x}")
     path = FIX / "exact.tsv"
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
     return path
@@ -483,7 +488,7 @@ def write_float(ty: str, date: str) -> pathlib.Path:
     ]
     for r in SPEC_ROWS:
         if r.error != "-":
-            lines.append("\t".join([r.fn, r.case, r.graph, r.ints, r.error, "-", "-", "-", "-"]))
+            lines.append(f"{r.fn}\t{r.case}\t{r.graph}\t{r.ints}\t{r.error}\t-\t-\t-\t-")
             continue
         k = max(K_FLOOR, pow2_at_least(K_FACTOR * r.errs[ty]))
         sc = max([1.0] + [abs(v) for v in r.o])
