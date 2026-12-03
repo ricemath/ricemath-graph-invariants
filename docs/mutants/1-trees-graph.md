@@ -12,6 +12,8 @@ The final focused run with cargo-mutants 27.1.0 completed all 38 cases in four
 minutes: 18 caught, 20 missed, zero timeouts and zero unviable mutations. Every
 missed mutation is listed below: 19 equivalent and one unresolved. All new
 tests pass on the original code and each finishes in under five seconds.
+`XDG_CACHE_HOME="$PWD/target/cache" nice -n 10 tools/gate.sh` exits zero and
+ends with `GATE GREEN`; the cache override avoids a read-only default Go lint cache.
 
 ## Distinguishable mutations
 
