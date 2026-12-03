@@ -9,9 +9,12 @@ import (
 func TestMatchingPolynomialPerfectMatchingCountHosoyaIndexEdgeCoverNumberReplay(t *testing.T) {
 	total := 0
 	for _, tc := range []struct{ name, file string }{
-		{"matching_polynomial", "../tests/fixtures/exact.tsv"}, {"perfect_matching_count", "../tests/fixtures/exact.tsv"},
-		{"matching_number", "../tests/data/matching_more.tsv"}, {"maximum_matching", "../tests/data/matching_more.tsv"},
-		{"hosoya_index", "../tests/data/matching_more.tsv"}, {"edge_cover_number", "../tests/data/matching_more.tsv"},
+		{"matching_polynomial", "../tests/fixtures/exact.tsv"},
+		{"perfect_matching_count", "../tests/fixtures/exact.tsv"},
+		{"matching_number", "../tests/data/matching_more.tsv"},
+		{"maximum_matching", "../tests/data/matching_more.tsv"},
+		{"hosoya_index", "../tests/data/matching_more.tsv"},
+		{"edge_cover_number", "../tests/data/matching_more.tsv"},
 	} {
 		r := replayExactFile(t, tc.file, tc.name, func(g *Graph, _ []int) ([]*big.Int, error) {
 			switch tc.name {
@@ -33,7 +36,7 @@ func TestMatchingPolynomialPerfectMatchingCountHosoyaIndexEdgeCoverNumberReplay(
 		t.Logf("%s: %+v", tc.name, r)
 		total += r.Rows
 	}
-	requirePort(t, total == 127, total)
+	requirePort(t, total == 128, total)
 }
 
 func checkMaximumMatching(t *testing.T, g *Graph) int {
