@@ -34,7 +34,7 @@ sub calculate {
             return $a * $b;
         }
     }
-    elsif ( !ref $a && !ref $b && (abs($a) <= 2**60 && abs($b) <= 2**60 ) {
+    elsif ( !ref $a && !ref $b && abs($a) <= 2**60 && abs($b) <= 2**60 ) {
         use integer;
         return $a + $b;
     }
