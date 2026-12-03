@@ -36,6 +36,15 @@ func TestReplayCharacteristicPolynomial(t *testing.T) {
 			r := replayExactFile(t, "../tests/data/"+file, name, func(g *Graph, i []int) ([]*big.Int, error) {
 				if f, ok := polynomialFunctions[name]; ok {
 					p, err := f(g)
+					if err == nil && g.n > 0 {
+						trace := int64(0)
+						if name == "signless_laplacian_characteristic_polynomial" {
+							trace = -2 * int64(g.Size())
+						}
+						if p.Degree() != g.n || p.Coefficient(g.n-1).Int64() != trace {
+							t.Fatalf("trace/degree: %s", name)
+						}
+					}
 					return poly(p), err
 				}
 				f := WalkCount
@@ -230,5 +239,22 @@ func TestSeidelCharacteristicPolynomialRoutePIdentities(t *testing.T) {
 		if err != nil || v.Int64() != 2 {
 			t.Fatal(v, err)
 		}
+	}
+}
+
+func TestSignlessLaplacianCharacteristicPolynomialBipartite(t *testing.T) {
+	p, _ := GraphPath(5)
+	c, _ := GraphCycle(6)
+	k, _ := GraphCompleteBipartite(3, 4)
+	s, _ := GraphStar(7)
+	q, _ := GraphHypercube(4)
+	grid, _ := GraphGrid(3, 4)
+	for _, g := range []Graph{p, c, k, s, q, grid} {
+		a, ea := SignlessLaplacianCharacteristicPolynomial(&g)
+		b, eb := LaplacianCharacteristicPolynomial(&g)
+		if ea != nil || eb != nil {
+			t.Fatal(ea, eb)
+		}
+		requireInts(t, a.Coefficients(), b.Coefficients())
 	}
 }

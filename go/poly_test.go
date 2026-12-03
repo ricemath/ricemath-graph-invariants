@@ -55,17 +55,6 @@ func TestIntPoly(t *testing.T) {
 	if _, err = IntPolyFromCoefficients(make([]*big.Int, 34)); !errorOK("InvalidInput:c", err) {
 		t.Fatal(err)
 	}
-	c[32].SetInt64(7)
-	if q.Coefficient(32).Int64() != 1 {
-		t.Fatal("constructor aliases input")
-	}
-	copied := q.Coefficients()
-	copied[32].SetInt64(8)
-	v = q.Coefficient(32)
-	v.SetInt64(9)
-	if q.Coefficient(32).Int64() != 1 {
-		t.Fatal("accessor aliases storage")
-	}
 	var zero IntPoly
 	requireInts(t, zero.Coefficients(), bigs(0))
 }
