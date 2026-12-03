@@ -56,7 +56,7 @@ func TestDocsGoHoldsTheExample(t *testing.T) {
 	if !ok {
 		t.Fatal("missing marked text block")
 	}
-	actual, _, ok := strings.Cut(after, "```" )
+	actual, _, ok := strings.Cut(after, "```")
 	if !ok {
 		t.Fatal("unterminated text block")
 	}
