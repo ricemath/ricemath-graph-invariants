@@ -168,6 +168,9 @@ func TestDominationNumberDominationPolynomialFamilyIdentities(t *testing.T) {
 			requirePort(t, e == nil && gamma == (n+2)/3, n, gamma, e)
 		}
 	}
+}
+
+func TestDominationNumberLimitsAndErrors(t *testing.T) {
 	g, _ := GraphComplete(MaxDominationVertices)
 	gamma, e := DominationNumber(&g)
 	requirePort(t, e == nil && gamma == 1, gamma, e)
