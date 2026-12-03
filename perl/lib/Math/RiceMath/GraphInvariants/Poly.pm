@@ -2,7 +2,7 @@ package Math::RiceMath::GraphInvariants::Poly;
 use strict;
 use warnings;
 use Exporter qw(import);
-BEGIN { our @EXPORT_OK = qw(checked add mul invalid); }
+BEGIN { our @EXPORT_OK = qw(checked sum mul invalid); }
 use Math::BigInt lib => 'FastCalc';
 our $CACHE;
 use Math::RiceMath::GraphInvariants::Error ();
@@ -29,7 +29,10 @@ sub calculate {
         return 0  if !$a || !$b;
         return $b if $a == 1;
         return $a if $b == 1;
-        if ( !ref $a && !ref $b && (abs($a) <= 2**30 && abs($b) <= 2**30 || abs($a) <= 32 && abs($b) <= 2**56) ) {
+        if (   !ref $a
+            && !ref $b
+            && ( abs($a) <= 2**30 && abs($b) <= 2**30 || abs($a) <= 32 && abs($b) <= 2**56 ) )
+        {
             use integer;
             return $a * $b;
         }
@@ -45,7 +48,7 @@ sub calculate {
     $CACHE->{$key} = $v if $CACHE;
     return $v;
 }
-sub add { my ( $a, $b, $kind ) = @_; return calculate( $a, $b, $kind, 0 ); }
+sub sum { my ( $a, $b, $kind ) = @_; return calculate( $a, $b, $kind, 0 ); }
 sub mul { my ( $a, $b ) = @_; return calculate( $a, $b, 0, 1 ); }
 
 sub invalid {
@@ -57,12 +60,9 @@ sub invalid {
 }
 
 package Math::RiceMath::GraphInvariants::IntPoly;
-BEGIN { Math::RiceMath::GraphInvariants::Poly->import(qw(checked add mul invalid)); }
+BEGIN { Math::RiceMath::GraphInvariants::Poly->import(qw(checked sum mul invalid)); }
 
-sub new {
-    my ( $class, %field ) = @_;
-    return $class->from_coefficients( $field{coeffs} // [] );
-}
+sub new { my ( $c, %f ) = @_; return $c->from_coefficients( $f{coeffs} // [] ); }
 
 sub from_coefficients {
     my ( $class, $c ) = @_;
@@ -75,8 +75,8 @@ sub from_coefficients {
 }
 
 sub coefficients {
-    my ($self) = @_;
-    return [map { "$_" } @{ $self->{coeffs} }];
+    my ($p) = @_;
+    return [ map {"$_"} @{ $p->{coeffs} } ];
 }
 
 sub coefficient {
@@ -90,13 +90,13 @@ sub evaluate {
     my ( $self, $x ) = @_;
     my $acc = 0;
     for my $c ( reverse @{ $self->{coeffs} } ) {
-        $acc = add( mul( $acc, $x ), $c, 0 );
+        $acc = sum( mul( $acc, $x ), $c, 0 );
     }
     return $acc;
 }
 
 package Math::RiceMath::GraphInvariants::TuttePoly;
-BEGIN { Math::RiceMath::GraphInvariants::Poly->import(qw(checked mul invalid)); }
+BEGIN { Math::RiceMath::GraphInvariants::Poly->import(qw(checked sum mul invalid)); }
 
 sub new {
     my ( $class, %field ) = @_;
@@ -119,7 +119,7 @@ sub add {
     Math::RiceMath::GraphInvariants::Error::NoValue->overflow
         if $i < 0 || $j < 0 || $i > 24 || $j > 24;
     my $b   = checked( Math::BigInt->new("$v"), 64 );
-    my $sum = Math::RiceMath::GraphInvariants::Poly::add( $self->{coeffs}[$i][$j] // 0, $b, 64 );
+    my $sum = sum( $self->{coeffs}[$i][$j] // 0, $b, 64 );
     $self->{coeffs}[$i][$j] = $sum;
     if ($sum) {
         $self->{dx} = $i if $i > $self->{dx};
@@ -131,7 +131,7 @@ sub add {
 sub coefficient {
     my ( $self, $i, $j ) = @_;
     return 0 if $i < 0 || $j < 0 || $i > $self->{dx} || $j > $self->{dy};
-    return q{} . ($self->{coeffs}[$i][$j] // 0);
+    return q{} . ( $self->{coeffs}[$i][$j] // 0 );
 }
 sub x_degree { my ($self) = @_; return $self->{dx}; }
 sub y_degree { my ($self) = @_; return $self->{dy}; }
@@ -142,10 +142,9 @@ sub evaluate {
     for my $i ( reverse 0 .. $self->{dx} ) {
         my $row = 0;
         for my $j ( reverse 0 .. $self->{dy} ) {
-            $row = Math::RiceMath::GraphInvariants::Poly::add( mul( $row, $y ),
-                $self->coefficient( $i, $j ), 0 );
+            $row = sum( mul( $row, $y ), $self->coefficient( $i, $j ), 0 );
         }
-        $acc = Math::RiceMath::GraphInvariants::Poly::add( mul( $acc, $x ), $row, 0 );
+        $acc = sum( mul( $acc, $x ), $row, 0 );
     }
     return $acc;
 }

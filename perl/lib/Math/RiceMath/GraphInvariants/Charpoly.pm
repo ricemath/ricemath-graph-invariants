@@ -1,7 +1,7 @@
 package Math::RiceMath::GraphInvariants::Charpoly;
 use strict;
 use warnings;
-use Math::RiceMath::GraphInvariants::Poly qw(add mul checked);
+use Math::RiceMath::GraphInvariants::Poly qw(sum mul checked);
 use Exporter                              qw(import);
 our @EXPORT_OK = qw(characteristic_polynomial laplacian_characteristic_polynomial
     signless_laplacian_characteristic_polynomial distance_characteristic_polynomial
@@ -47,7 +47,7 @@ sub dot {
     my $sum = 0;
     for my $t ( 0 .. $n - 1 ) {
         next if !$a->[$i][$t] || !$prev->[$t][$j];
-        $sum = add( $sum, mul( $a->[$i][$t], $prev->[$t][$j] ), 0 );
+        $sum = sum( $sum, mul( $a->[$i][$t], $prev->[$t][$j] ), 0 );
     }
     return $sum;
 }
@@ -63,13 +63,13 @@ sub characteristic {
         my @prod;
         for my $i ( 0 .. $n - 1 ) {
             my @row = map { dot( $m, $prev, $i, $_, $n ) } 0 .. $n - 1;
-            $row[$i] = add( $row[$i], $c[ $n + 1 - $k ], 0 );
+            $row[$i] = sum( $row[$i], $c[ $n + 1 - $k ], 0 );
             push @prod, \@row;
         }
         $prev = \@prod;
         my $trace = 0;
         for my $i ( 0 .. $n - 1 ) {
-            $trace = add( $trace, dot( $m, $prev, $i, $i, $n ), 0 );
+            $trace = sum( $trace, dot( $m, $prev, $i, $i, $n ), 0 );
         }
         my ( $q, $r ) = Math::BigInt->new("$trace")->bdiv($k);
         Math::RiceMath::GraphInvariants::Error::NoValue->overflow if !$r->is_zero;
@@ -106,14 +106,14 @@ sub walks {
             my @next;
             for my $i ( 0 .. $n - 1 ) {
                 my $sum = 0;
-                $sum = add( $sum, $v[$_], 128 )
+                $sum = sum( $sum, $v[$_], 128 )
                     for @{ $neighbors[$i] };
                 push @next, $sum;
             }
             @v = @next;
         }
         for my $i ( $closed ? ($source) : ( 0 .. $n - 1 ) ) {
-            $total = add( $total, $v[$i], 128 );
+            $total = sum( $total, $v[$i], 128 );
         }
     }
     return $total;

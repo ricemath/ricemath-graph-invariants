@@ -93,11 +93,8 @@ if ( $P->can('new') ) {
     is( [ $t->x_degree, $t->y_degree, "" . $t->evaluate( 2, 2 ), $t->coefficient( 30, 0 ) ],
         [ 2, 1, '8', 0 ], 'TuttePoly' );
     error_is( 'InvalidInput:c', sub { $T->from_coefficients( 1, 1, [1] ) }, 'Tutte dimensions' );
-    error_is(
-        'NoValue',
-        sub { $t->evaluate( '170141183460469231731687303715884105727', 2 ) },
-        'Tutte overflow'
-    );
+    my $max = Math::BigInt->new(2)->bpow(127)->bdec;
+    error_is('NoValue',sub { $t->evaluate($max,2) },'Tutte overflow');
     $t->add( 0, 0, '18446744073709551615' );
     error_is( 'NoValue', sub { $t->add( 0, 0, 1 ) }, 'u64 overflow' );
 }
