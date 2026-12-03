@@ -96,7 +96,7 @@ rm_graphinv_error_detail *detail`; earlier arguments are listed in order.
 Endpoints must be in range, with no loops or repeated undirected edges. For
 constructor size limits, see the [Rust graph API](../src/graph.rs).
 
-The 27 invariant functions follow. For every nonspectrum row the full argument
+The 32 invariant functions follow. For every nonspectrum row the full argument
 list is the listed input, then `OUTPUT_TYPE *out`, then
 `rm_graphinv_error_detail *detail`. Here `g` means `const rm_graphinv_graph *g`
 and `n` means `size_t n`. Spectrum argument lists are
@@ -132,6 +132,15 @@ use `float *out` for `_f32`.
 | metric | `wiener_index` | g | `uint64_t` |
 | metric | `girth` | g | `size_t` |
 | metric | `triangle_count` | g | `uint64_t` |
+| charpoly | `signless_laplacian_characteristic_polynomial` | g | `rm_graphinv_poly` |
+| charpoly | `distance_characteristic_polynomial` | g | `rm_graphinv_poly` |
+| charpoly | `seidel_characteristic_polynomial` | g | `rm_graphinv_poly` |
+| charpoly | `walk_count` | g, `uint32_t k` | `rm_graphinv_u128` |
+| charpoly | `closed_walk_count` | g, `uint32_t k` | `rm_graphinv_u128` |
+
+Walk lengths above 128 give `invalid_input` named `k`; disconnected distance
+polynomials give `no_value`. These five exact exports use the same integer
+records in both floating-point modes.
 
 Spectra write the first n entries in ascending order and set `*count = n`.
 `out_len` must be at least n; entries after n are untouched. Exact arithmetic
