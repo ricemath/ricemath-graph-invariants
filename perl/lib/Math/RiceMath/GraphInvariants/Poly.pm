@@ -26,7 +26,6 @@ sub checked {
 sub calculate {
     my ( $a, $b, $kind, $multiply ) = @_;
     if ($multiply) {
-        return 0  if !$a || !$b;
         return $b if $a == 1;
         if ( !ref $a && !ref $b && abs($a) * abs($b) <= 2**60 ) {
             use integer;
