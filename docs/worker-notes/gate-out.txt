@@ -1,0 +1,405 @@
+
+== fixtures match tests/fixtures/MANIFEST (standard-library check)
+check_fixtures: 6 files match tests/fixtures/MANIFEST
+
+== each public function is in a spec, each spec names a function module (standard-library check)
+check_specs: 18 specs, 61 functions, 61 implemented, all consistent
+
+== public function rustdoc sections (standard-library check)
+public function rustdoc sections: ok
+
+== cargo fmt --check
+
+== cargo clippy -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.05s
+
+== lint standard v1
+lint standard v1: ok, 6 baseline exceptions
+lint standard v1: self-test ok
+
+== C lint v1
+    Finished `release` profile [optimized] target(s) in 0.05s
+[1/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-72319-d366f2ca538446848f47991e8d2d3521/demand-7fc777bdb2e6472186551f6d4c418dbf-20261203-085916/work/capi/examples/example.c.
+1650 warnings generated.
+[2/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-72319-d366f2ca538446848f47991e8d2d3521/demand-7fc777bdb2e6472186551f6d4c418dbf-20261203-085916/work/capi/tests/smoke.c.
+3918 warnings generated.
+
+== JavaScript lint v1
+
+== Python lint v1
+All checks passed!
+
+== shell lint v1
+
+== cargo test
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.01s
+     Running unittests src/lib.rs (target/debug/build/ricemath-graph-invariants/fa3ad4dd3e1eb3de/out/ricemath_graph_invariants-fa3ad4dd3e1eb3de)
+
+running 23 tests
+test chromatic::tests::is_complete_false_when_an_edge_is_missing ... ok
+test chromatic::tests::is_complete_true_for_complete_and_empty_order ... ok
+test eigen::tests::large_finite_theta_keeps_small_rotation ... ok
+test eigen::tests::short_output_and_empty_matrix ... ok
+test eigen::tests::sorting_preserves_equal_signed_zero_order ... ok
+test eigen::tests::tiny_off_diagonal_entry ... ok
+test eigen::tests::two_by_two_and_diagonal ... ok
+test error::tests::checks ... ok
+test error::tests::errors_display ... ok
+test float::tests::conversions_and_constants ... ok
+test float::tests::libm_sqrt_is_used ... ok
+test graph::tests::bits ... ok
+test graph::tests::complement_and_accessors ... ok
+test graph::tests::constructors_check_their_inputs ... ok
+test graph::tests::edits ... ok
+test graph::tests::families_have_their_sizes ... ok
+test poly::tests::int_poly ... ok
+test poly::tests::tutte_poly ... ok
+test tests::version_is_set ... ok
+test trees::tests::modular_helpers ... ok
+test spectrum::tests::matrices ... ok
+test trees::tests::zero_exponent_and_small_prime_pivoting ... ok
+test trees::tests::small_cases ... ok
+
+test result: ok. 23 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/charpoly.rs (target/debug/build/ricemath-graph-invariants/754ae7d85fac328c/out/charpoly-754ae7d85fac328c)
+
+running 7 tests
+test adjacency_edge_and_triangle_coefficients ... ok
+test complete_32_laplacian_has_no_value ... ok
+test complete_4_closed_forms ... ok
+test empty_graph_is_one ... ok
+test laplacian_constant_and_tree_coefficient ... ok
+test common::common_helpers_are_used ... ok
+test replay ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.88s
+
+     Running tests/charpoly_more.rs (target/debug/build/ricemath-graph-invariants/117c688097de4555/out/charpoly_more-117c688097de4555)
+
+running 2 tests
+test complete_distance_equals_adjacency ... ok
+test replay_exact_rows ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.95s
+
+     Running tests/charpoly_seidel.rs (target/debug/build/ricemath-graph-invariants/b8402e88c28ee1ee/out/charpoly_seidel-b8402e88c28ee1ee)
+
+running 3 tests
+test common::common_helpers_are_used ... ok
+test route_p_identities ... ok
+test replay_exact_rows ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.38s
+
+     Running tests/chromatic.rs (target/debug/build/ricemath-graph-invariants/5dc1552fa104c636/out/chromatic-5dc1552fa104c636)
+
+running 8 tests
+test chromatic_numbers_of_named_graphs ... ok
+test complete_is_falling_factorial ... ok
+test cycle_closed_form ... ok
+test path_is_tree_polynomial ... ok
+test polynomial_matches_colouring_count ... ok
+test replay_chromatic_number ... ok
+test common::common_helpers_are_used ... ok
+test replay_chromatic_polynomial ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.21s
+
+     Running tests/chromatic_more.rs (target/debug/build/ricemath-graph-invariants/0c1ec82c1e13ff45/out/chromatic_more-0c1ec82c1e13ff45)
+
+running 5 tests
+test common::common_helpers_are_used ... ok
+test empty_and_limits ... ok
+test family_identities ... ok
+test capacity_and_zero_counts ... ok
+test replay ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.00s
+
+     Running tests/doc_examples.rs (target/debug/build/ricemath-graph-invariants/638e97226e1ea997/out/doc_examples-638e97226e1ea997)
+
+running 11 tests
+A and L: ([-2, -3, 0, 1], [0, 9, -6, 1])
+test compute_characteristic_polynomials_block_1 ... ok
+([0, -3, 6, -4, 1], 18, 2, 4)
+test compute_chromatic_and_tutte_polynomials_block_1 ... ok
+diameter, radius, Wiener, girth: (3, 3, 27, 6)
+test compute_graph_distances_and_cycles_block_1 ... ok
+adjacency: [-1.4142135623730951, 8.606515501382957e-17, 1.4142135623730951]
+Laplacian: [1.62245288148074e-16, 0.9999999999999999, 3.0]
+signless Laplacian: [1.62245288148074e-16, 0.9999999999999999, 3.0]
+normalized Laplacian: [1.7688609799720933e-16, 1.0, 2.0]
+test compute_graph_spectra_block_1 ... ok
+64 38 125 11 6
+test count_graph_and_tree_families_block_1 ... ok
+matchings: ([2, 0, -4, 0, 1], 2)
+independent, cliques: ([1, 4, 2], [1, 4, 4])
+largest sizes: (2, 2)
+test count_matchings_independent_sets_and_cliques_block_1 ... ok
+spanning trees: 16
+test count_spanning_trees_block_1 ... ok
+test guide_and_readme_links_resolve ... ok
+test readme_block_1_count_spanning_trees ... ok
+test readme_covers_root_functions_and_runs_each_rust_block ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+
+     Running tests/domination.rs (target/debug/build/ricemath-graph-invariants/bcb99a32490f299d/out/domination-bcb99a32490f299d)
+
+running 3 tests
+test family_identities ... ok
+test replay ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.19s
+
+     Running tests/families.rs (target/debug/build/ricemath-graph-invariants/054686c9cbbbf6ad/out/families-054686c9cbbbf6ad)
+
+running 10 tests
+test connected_sum_identity ... ok
+test labeled_bounds_unlabeled ... ok
+test limits ... ok
+test replay_connected_labeled_graph_count ... ok
+test replay_labeled_graph_count ... ok
+test replay_labeled_tree_count ... ok
+test replay_unlabeled_graph_count ... ok
+test replay_unlabeled_tree_count ... ok
+test small_values ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+
+     Running tests/families_euler.rs (target/debug/build/ricemath-graph-invariants/9759cd9350662087/out/families_euler-9759cd9350662087)
+
+running 3 tests
+test replay_exact_rows ... ok
+test common::common_helpers_are_used ... ok
+test route_p_bounds ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.40s
+
+     Running tests/families_more.rs (target/debug/build/ricemath-graph-invariants/3496f000faca7a6e/out/families_more-3496f000faca7a6e)
+
+running 2 tests
+test replay_exact_rows ... ok
+test route_p_identities ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/fixtures.rs (target/debug/build/ricemath-graph-invariants/47a7c4fd1f4b444d/out/fixtures-47a7c4fd1f4b444d)
+
+running 5 tests
+test exact_rows_have_values_and_error_rows_have_none ... ok
+test float_rows_have_a_bound_and_error_rows_have_none ... ok
+test the_files_hold_the_plan ... ok
+test the_hard_cases_have_rows ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+
+     Running tests/fn_docs.rs (target/debug/build/ricemath-graph-invariants/3e03ca15b749700b/out/fn_docs-3e03ca15b749700b)
+
+running 7 tests
+test crate_public_functions_have_required_docs ... ok
+test common::common_helpers_are_used ... ok
+test docs_cannot_leak_from_previous_item_or_code_fence ... ok
+test ignores_nonpublic_functions_comments_and_strings ... ok
+test each_required_section_is_enforced ... ok
+test missing_sections_report_function_and_line ... ok
+test result_requires_errors_even_with_multiline_signature_and_attribute ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.36s
+
+     Running tests/independence.rs (target/debug/build/ricemath-graph-invariants/63190337f4ce6b5f/out/independence-63190337f4ce6b5f)
+
+running 10 tests
+test replay_clique_number ... ok
+test replay_clique_polynomial ... ok
+test replay_independence_number ... ok
+test replay_independence_polynomial ... ok
+test route_p_clique_x2_is_size ... ok
+test route_p_complement ... ok
+test route_p_complete_and_empty ... ok
+test route_p_path_fibonacci ... ok
+test route_p_petersen ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
+
+     Running tests/lint_standard.rs (target/debug/build/ricemath-graph-invariants/060dd74421b29ca0/out/lint_standard-060dd74421b29ca0)
+
+running 2 tests
+test cfg_attr_checks_every_lint_and_ignores_quoted_reasons ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+
+     Running tests/matching.rs (target/debug/build/ricemath-graph-invariants/920c661fbd0533ab/out/matching-920c661fbd0533ab)
+
+running 8 tests
+test complete_perfect_matchings ... ok
+test edge_coefficient_and_parity ... ok
+test forest_characteristic_determinants ... ok
+test path_characteristic_recurrence ... ok
+test perfect_matching_edge_cases ... ok
+test replay_perfect_count ... ok
+test replay_polynomial ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+
+     Running tests/matching_more.rs (target/debug/build/ricemath-graph-invariants/f15c19510b6f3ca0/out/matching_more-f15c19510b6f3ca0)
+
+running 3 tests
+test common::common_helpers_are_used ... ok
+test replay ... ok
+test identities ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.16s
+
+     Running tests/metric.rs (target/debug/build/ricemath-graph-invariants/3f2794f7f2f7ac85/out/metric-3f2794f7f2f7ac85)
+
+running 11 tests
+test cycle_and_complete_identities ... ok
+test eccentricity_bounds ... ok
+test empty_and_disconnected_graphs ... ok
+test path_identities ... ok
+test replay_components ... ok
+test replay_diameter ... ok
+test replay_girth ... ok
+test replay_radius ... ok
+test replay_triangles ... ok
+test replay_wiener ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+
+     Running tests/metric_more.rs (target/debug/build/ricemath-graph-invariants/462dc67bf403acd3/out/metric_more-462dc67bf403acd3)
+
+running 3 tests
+test family_identities ... ok
+test replay ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.21s
+
+     Running tests/mutants_1_trees_graph.rs (target/debug/build/ricemath-graph-invariants/add8d7358c9b6efb/out/mutants_1_trees_graph-add8d7358c9b6efb)
+
+running 6 tests
+test coefficient_capacity_is_inclusive ... ok
+test contraction_preserves_equal_and_invalid_labels ... ok
+test edge_insertions_preserve_invalid_inputs ... ok
+test large_complete_graph_tree_counts_fit_u128 ... ok
+test smallest_wheel_and_finite_edge_iteration ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.20s
+
+     Running tests/replay_guard.rs (target/debug/build/ricemath-graph-invariants/f7938686ab014a73/out/replay_guard-f7938686ab014a73)
+
+running 11 tests
+test exact_helper_accepts_the_oracle ... ok
+test exact_replay_rejects_a_value_for_an_error_row - should panic ... ok
+test exact_replay_rejects_a_wrong_error_name - should panic ... ok
+test exact_replay_rejects_an_off_by_one_count - should panic ... ok
+test float_helper_accepts_the_f32_oracle ... ok
+test common::common_helpers_are_used ... ok
+test float_helper_accepts_the_f64_oracle ... ok
+test float_replay_rejects_a_missing_input_check - should panic ... ok
+test float_replay_rejects_a_result_of_the_wrong_length - should panic ... ok
+test float_replay_rejects_a_value_off_by_a_small_factor - should panic ... ok
+test float_replay_rejects_an_f32_value_off_by_a_small_factor - should panic ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.56s
+
+     Running tests/spectrum.rs (target/debug/build/ricemath-graph-invariants/df1bec444dc67d99/out/spectrum-df1bec444dc67d99)
+
+running 6 tests
+test adjacency_properties ... ok
+test laplacian_properties ... ok
+test common::common_helpers_are_used ... ok
+test replay_f32 ... ok
+test types_and_slices ... ok
+test replay_f64 ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.89s
+
+     Running tests/trees.rs (target/debug/build/ricemath-graph-invariants/7b698fd302e34530/out/trees-7b698fd302e34530)
+
+running 4 tests
+test closed_forms ... ok
+test deletion_contraction ... ok
+test replay ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.20s
+
+     Running tests/tutte.rs (target/debug/build/ricemath-graph-invariants/046c57eb68e6ce73/out/tutte-046c57eb68e6ce73)
+
+running 7 tests
+test cycles ... ok
+test edge_limit_and_empty ... ok
+test replay ... ok
+test trees_are_powers_of_x ... ok
+test value_at_one_one ... ok
+test value_at_two_two ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s
+
+     Running tests/tutte_more.rs (target/debug/build/ricemath-graph-invariants/07a4beac65afd4bd/out/tutte_more-07a4beac65afd4bd)
+
+running 2 tests
+test replay ... ok
+test family_identities ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running unittests src/lib.rs (target/debug/build/ricemath-graph-invariants-capi/fec8665b7bc69460/out/ricemath_graph_invariants_capi-fec8665b7bc69460)
+
+running 33 tests
+test tests::complete ... ok
+test tests::conversions_codes_and_layouts ... ok
+test tests::bipartite ... ok
+test tests::core_fault_details_and_text ... ok
+test tests::detail_constructors ... ok
+test tests::detail_layout ... ok
+test tests::detail_panic_and_threads ... ok
+test tests::cycle ... ok
+test tests::detail_spectrum32 ... ok
+test tests::edges ... ok
+test tests::edges_n ... ok
+test tests::empty ... ok
+test tests::detail_spectrum64 ... ok
+test tests::exact_details ... ok
+test tests::exact_family_counts ... ok
+test tests::exact_special_cases_and_nulls ... ok
+test tests::grid ... ok
+test tests::hypercube ... ok
+test tests::large_bipartite ... ok
+test tests::large_cube ... ok
+test tests::large_grid ... ok
+test tests::loop_edge ... ok
+test tests::many_edges ... ok
+test tests::null_edges ... ok
+test tests::path ... ok
+test tests::petersen ... ok
+test tests::repeat ... ok
+test tests::short_cycle ... ok
+test tests::spectrum_errors ... ok
+test tests::star ... ok
+test tests::wheel ... ok
+test tests::zero_vertices ... ok
+test tests::exact_graph_functions ... ok
+
+test result: ok. 33 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.27s
+
+     Running tests/replay.rs (target/debug/build/ricemath-graph-invariants-capi/a8838df779db0c84/out/replay-a8838df779db0c84)
+
+running 5 tests
+test replay::builder_input_checks ... ok
+test replay::exact_input_checks ... ok
+test replay::spectrum32_input_checks ... ok
+test replay::spectrum64_input_checks ... ok
