@@ -10,3 +10,5 @@ All focused value checks pass. Lint identified one overly complex family test; s
 Focused race tests passed all 325 fixture rows and property ports; slowest new test was 4.46 seconds. Split domination limit checks to satisfy complexity, and started the full declared gate with lint cache in writable temporary storage.
 Go lint now reports zero issues. Scope review shows only the four Go files plus this required worker note; all requested Rust property ports fit in 684 Go lines, with no omissions. Gate Rust workspace tests have passed.
 Gate validation report matches the committed report; no_std tests are in progress. No code changes remain pending unless a gate check exposes a failure.
+Full gate passed Rust/no_std/docs, C, WASM, and Python, then stopped because staticcheck's default cache is read-only. Rerunning the unchanged gate with XDG and lint caches under /tmp; no repository configuration edits.
+Second gate run uses writable caches and has restarted cleanly. The implementation and all Go property ports remain complete; waiting for the final gate result.
