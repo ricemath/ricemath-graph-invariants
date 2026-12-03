@@ -16,3 +16,4 @@ Reviewed base diff: 368 added lines including required notes; only named Perl fi
 Gate passed no_std host tests, Rust docs, C smoke (987 checks), Python tests (85); cross targets absent and skipped by gate. Go and Perl checks remain.
 Gate stopped at staticcheck because its default cache is read-only; rerun with cache paths in /tmp, with no repository configuration changes.
 Cache-directed gate rerun is passing the Rust suites again; waiting for remaining Go and Perl checks.
+Writable cache paths resolved staticcheck; Go staticcheck/golangci-lint report zero issues. Gate now runs race tests and remaining checks.
