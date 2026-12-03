@@ -38,7 +38,7 @@ sub additional_rows {
 
 push @rows, additional_rows($_) for qw(chromatic_more.tsv families_more.tsv families_euler.tsv);
 
-sub call {
+sub run_row {
     my ($row) = @_;
     my $fn    = Math::RiceMath::GraphInvariants->can( $row->{function} )
         // Math::RiceMath::GraphInvariants::Chromatic->can( $row->{function} )

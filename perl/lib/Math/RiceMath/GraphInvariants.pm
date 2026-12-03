@@ -16,23 +16,21 @@ use Math::RiceMath::GraphInvariants::Charpoly qw(
     signless_laplacian_characteristic_polynomial distance_characteristic_polynomial
     seidel_characteristic_polynomial walk_count closed_walk_count
 );
-use Math::RiceMath::GraphInvariants::Chromatic ();
-use Math::RiceMath::GraphInvariants::Families  ();
+use Math::RiceMath::GraphInvariants::Chromatic qw(
+    chromatic_polynomial chromatic_number line_graph chromatic_index
+    acyclic_orientation_count proper_colouring_count
+);
+use Math::RiceMath::GraphInvariants::Families qw(
+    labeled_graph_count connected_labeled_graph_count labeled_tree_count
+    unlabeled_graph_count unlabeled_tree_count labeled_rooted_tree_count
+    labeled_forest_count unlabeled_rooted_tree_count unlabeled_connected_graph_count
+    unlabeled_forest_count labeled_even_graph_count labeled_bicoloured_graph_count
+);
 our @EXPORT_OK = (
     @Math::RiceMath::GraphInvariants::Charpoly::EXPORT_OK,
     @Math::RiceMath::GraphInvariants::Chromatic::EXPORT_OK,
     @Math::RiceMath::GraphInvariants::Families::EXPORT_OK,
 );
-
-# Re-export the functions of the loaded modules from this package.
-for my $name (@EXPORT_OK) {
-    no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict)
-    for my $module (qw(Charpoly Chromatic Families)) {
-        my $code = "Math::RiceMath::GraphInvariants::${module}"->can($name) or next;
-        *{$name} = $code;
-        last;
-    }
-}
 
 1;
 
