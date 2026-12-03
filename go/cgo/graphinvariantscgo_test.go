@@ -111,13 +111,17 @@ func parseGraph(t testing.TB, text string) pure.Graph {
 	return must(pure.GraphFromEdges(must(strconv.Atoi(n)), edges))
 }
 
-func invoke(f any,args ...any)(any,error) {
- in:=make([]reflect.Value,len(args))
- for i,a:=range args { in[i]=reflect.ValueOf(a) }
- out:=reflect.ValueOf(f).Call(in)
- var err error
- if len(out)>1 { err,_=out[1].Interface().(error) }
- return out[0].Interface(),err
+func invoke(f any, args ...any) (any, error) {
+	in := make([]reflect.Value, len(args))
+	for i, a := range args {
+		in[i] = reflect.ValueOf(a)
+	}
+	out := reflect.ValueOf(f).Call(in)
+	var err error
+	if len(out) > 1 {
+		err, _ = out[1].Interface().(error)
+	}
+	return out[0].Interface(), err
 }
 
 func flatten(v any) []string {
