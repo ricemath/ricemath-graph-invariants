@@ -37,6 +37,7 @@ for my $row (@rows) {
     ok(!$err, "$label succeeds") or next;
     is("$got", $row->{$_}, "$label $_") for grep { defined $row->{$_} } qw(o x);
 }
+is(scalar @rows, 767, 'all exact metric rows replayed');
 my $count = scalar @rows;
 # Given both spectrum tables, when called, then each oracle bound is met.
 for my $file (qw(values.tsv values_f32.tsv)) {
@@ -58,6 +59,7 @@ for my $file (qw(values.tsv values_f32.tsv)) {
         }
     }
 }
+is($count, 1191, 'all metric and spectrum fixture rows replayed');
 note("Replayed $count fixture rows");
 my $G = 'Math::RiceMath::GraphInvariants::Graph';
 # Given empty or singleton graphs, when each metric runs, then its boundary contract holds.
