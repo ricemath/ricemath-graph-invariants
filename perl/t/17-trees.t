@@ -95,8 +95,8 @@ for my $g ( $G->path(25), $G->cycle(24), $G->complete(5), $G->petersen ) {
 }
 
 # Given the Rust butterfly graph, when trees are counted, then the two cycles contribute 3*3.
-my $butterfly = $G->from_edges( 5, [ [0,1], [1,2], [2,0], [2,3], [3,4], [4,2] ] );
-my $product = 3 * 3;
+my $butterfly = $G->from_edges( 5, [ [ 0, 1 ], [ 1, 2 ], [ 2, 0 ], [ 2, 3 ], [ 3, 4 ], [ 4, 2 ] ] );
+my $product   = 3 * 3;
 is( "" . spanning_tree_count($butterfly), "$product", 'butterfly tree count' );
 done_testing();
 1;

@@ -10,3 +10,5 @@ Corrected fixture serialization and lint issues; rerunning focused replay and di
 Focused replay and dist tests passed: 120 fixture rows, 363 assertions across two files, 19 seconds. Perlcritic clean; full tools/gate.sh started.
 Reviewed arithmetic and boundary order against Rust; full gate has passed fixture/spec checks, rustfmt, clippy and lint baselines.
 Added the Rust small-prime butterfly case to exercise modular row swaps; full gate continues through Rust tests.
+Kept the butterfly test on the public API to obey private-sub lint without exceptions; Perlcritic clean. Gate Rust tests passing.
+Full gate passed Rust workspace tests and validation report; no_std and remaining language checks are running.
