@@ -16,11 +16,7 @@ use Math::RiceMath::GraphInvariants::Charpoly qw(
     signless_laplacian_characteristic_polynomial distance_characteristic_polynomial
     seidel_characteristic_polynomial walk_count closed_walk_count
 );
-our @EXPORT_OK = qw(
-    characteristic_polynomial laplacian_characteristic_polynomial
-    signless_laplacian_characteristic_polynomial distance_characteristic_polynomial
-    seidel_characteristic_polynomial walk_count closed_walk_count
-);
+our @EXPORT_OK = @Math::RiceMath::GraphInvariants::Charpoly::EXPORT_OK;
 
 1;
 
@@ -40,11 +36,8 @@ A pure-Perl port of RiceMath graph invariants, with no runtime dependency
 outside the Perl core. It loads L<Math::RiceMath::GraphInvariants::Error> (the
 error classes) and L<Math::RiceMath::GraphInvariants::Graph> (the graph type).
 L<Math::RiceMath::GraphInvariants::Poly> supplies IntPoly and TuttePoly.
-The seven optional function exports are documented in
-L<Math::RiceMath::GraphInvariants::Charpoly>: C<characteristic_polynomial>,
-C<laplacian_characteristic_polynomial>, C<signless_laplacian_characteristic_polynomial>,
-C<distance_characteristic_polynomial>, C<seidel_characteristic_polynomial>,
-C<walk_count> and C<closed_walk_count>.
+The seven optional exports and their contracts are documented in
+L<Math::RiceMath::GraphInvariants::Charpoly>.
 
 =head1 LICENSE
 
