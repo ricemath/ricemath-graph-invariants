@@ -3,7 +3,7 @@ package Fixture;
 use strict;
 use warnings;
 
-use Carp qw(croak);
+use Carp           qw(croak);
 use File::Basename qw(dirname);
 use File::Spec;
 use Math::RiceMath::GraphInvariants::Graph ();
@@ -12,9 +12,9 @@ my $INF = 9**9**9;
 
 sub num {
     my ($field) = @_;
-    return $INF        if $field eq 'inf';
-    return -$INF       if $field eq '-inf';
-    return $INF - $INF if $field eq 'nan';
+    return $INF                 if $field eq 'inf';
+    return -$INF                if $field eq '-inf';
+    return $INF - $INF          if $field eq 'nan';
     croak "bad number '$field'" if $field !~ /\A[-+]?\d+(?:[.]\d+)?(?:e[-+]?\d+)?\z/xms;
     return 0 + $field;
 }
@@ -38,7 +38,7 @@ sub graph {
     return $class->empty(0) if $field eq q{-};
     my ( $n, $list ) = split /:/xms, $field, 2;
     croak "bad graph '$field'" if !defined $list;
-    my @pair = map { [ split /-/xms ] } grep { length } split /,/xms, $list;
+    my @pair = map { [ split /-/xms ] } grep {length} split /,/xms, $list;
     return $class->from_edges( $n, \@pair );
 }
 
@@ -54,6 +54,7 @@ sub read_table {
     close $handle or croak "Cannot close $path: $!";
     my @column = split /\t/xms, shift @line;
     my @row;
+
     for my $text (@line) {
         my @field = split /\t/xms, $text, -1;
         croak "$name: bad row '$text'" if @field != @column;
