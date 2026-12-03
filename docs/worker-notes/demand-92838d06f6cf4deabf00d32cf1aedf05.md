@@ -7,3 +7,4 @@ Read the Rust algorithms and Go replay/arithmetic helpers; wrote replay and prop
 Confirmed the new tests fail before implementation with missing function errors. Implemented all four functions and all requested Rust property ports (730 Go lines); focused race tests are compiling/running before the full gate.
 Focused race tests pass: 51 tree rows, 35 Tutte rows, 34 flow/reliability rows, all family identities and the 61-function coverage check. No requested property ports omitted. Formatted all four files and started tools/gate.sh.
 The gate passed initial lint and the Rust workspace tests so far. Split the Rust-port comparison helper to keep the map-bearing test below the 80-line function limit; no functional changes.
+The gate passed Rust workspace/no_std tests, documentation, embedded target builds and C smoke tests. Reused the existing bounded degree conversion in the tree matrix and removed an avoidable unsigned conversion in a test before Go lint.
