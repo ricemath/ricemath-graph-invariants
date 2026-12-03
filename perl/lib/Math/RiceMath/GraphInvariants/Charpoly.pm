@@ -132,8 +132,7 @@ C<laplacian_characteristic_polynomial(g)> /
 C<signless_laplacian_characteristic_polynomial(g)> use D-A / D+A.
 C<distance_characteristic_polynomial(g)> uses edge distances (NoValue if disconnected).
 C<seidel_characteristic_polynomial(g)> uses J-I-2A.
-Ascending IntPoly results give one for empty input. Checked i128 Faddeev-LeVerrier
-follows Rust operation order in O(n^4) time.
+Ascending IntPoly; empty gives one. Rust checked i128 LeVerrier order, O(n^4).
 C<walk_count(g,k)> sums A^k; C<closed_walk_count(g,k)> takes its trace, using
 checked u128 vectors in O(k(n+m)) and O(nk(n+m)) time respectively.
 Length zero gives vertex count. k above 128 throws InvalidInput named C<k>;
