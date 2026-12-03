@@ -12,3 +12,4 @@ Full gate passed no_std host tests, Rust docs, microcontroller builds and C smok
 Gate stopped at Go staticcheck because its default cache is read-only in the sandbox. Rerunning unchanged gate with XDG/staticcheck/golangci caches directed to writable /tmp paths; all prior tests passed.
 Rerun passed Rust, C, WebAssembly and Python checks and reached Go static analysis with writable cache overrides. Waiting for its result and final Perl gate checks.
 Writable cache overrides resolved the sandbox failure: Go static analysis reports zero issues and race tests passed. Gate is cross-building Go targets before final Perl syntax, POD and prove steps.
+Cross-platform Go builds and Perl syntax/POD validation passed. Gate explicitly skipped unavailable perlcritic and perltidy; final prove run is active (the separate full distribution run already passed).
