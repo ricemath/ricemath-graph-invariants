@@ -1,38 +1,33 @@
 package Math::RiceMath::GraphInvariants::Independence;
-
 use strict;
 use warnings;
-
 use Exporter                               qw(import);
 use Math::RiceMath::GraphInvariants::Error ();
 use Math::RiceMath::GraphInvariants::Graph ();
 use Math::RiceMath::GraphInvariants::Poly  ();
-
 our $VERSION   = '0.1.0';
 our @EXPORT_OK = qw(
     independence_polynomial clique_polynomial independence_number clique_number
     domination_polynomial domination_number independent_domination_number
     vertex_cover_number
 );
-
-use constant MAX_DOMINATION_VERTICES => 24;
-
-my $bit    = \&Math::RiceMath::GraphInvariants::Graph::bit;
-my $lowest = \&Math::RiceMath::GraphInvariants::Graph::lowest;
+my $MAX_DOMINATION_VERTICES = 24;
+my $bit                     = \&Math::RiceMath::GraphInvariants::Graph::bit;
+my $lowest                  = \&Math::RiceMath::GraphInvariants::Graph::lowest;
 
 # a + x b on coefficient lists (counts stay below 2**32, so plain integers).
 sub _add_times_x {
     my ( $a, $b ) = @_;
-    my $last = @{$a} > @{$b} + 1 ? $#{$a} : scalar @{$b};
-    return [ map { ( $a->[$_] // 0 ) + ( $_ ? $b->[ $_ - 1 ] // 0 : 0 ) } 0 .. $last ];
+    my $highest = @{$a} > @{$b} + 1 ? $#{$a} : scalar @{$b};
+    return [ map { ( $a->[$_] // 0 ) + ( $_ ? $b->[ $_ - 1 ] // 0 : 0 ) } 0 .. $highest ];
 }
 
 sub _independence_of {
-    my ( $g, $set ) = @_;
-    return [1] if !$set;
-    my $v    = $lowest->($set);
-    my $rest = $set & ~$bit->($v);
-    my $far  = $set & ~( $bit->($v) | $g->neighbors($v) );
+    my ( $g, $vertices ) = @_;
+    return [1] if !$vertices;
+    my $v    = $lowest->($vertices);
+    my $rest = $vertices & ~$bit->($v);
+    my $far  = $vertices & ~( $bit->($v) | $g->neighbors($v) );
     my $skip = _independence_of( $g, $rest );
     return _add_times_x( $skip, $skip ) if $far == $rest;
     return _add_times_x( $skip, _independence_of( $g, $far ) );
@@ -45,7 +40,6 @@ sub _poly {
 
 sub independence_polynomial {
     my ($g) = @_;
-    no warnings 'recursion';    ## no critic (TestingAndDebugging::ProhibitNoWarnings) -- depth is at most 32
     return _poly( _independence_of( $g, $g->vertex_set ) );
 }
 
@@ -65,9 +59,9 @@ sub clique_number {
 }
 
 sub _popcount {
-    my ($set) = @_;
+    my ($vertices) = @_;
     my $n = 0;
-    while ($set) { $n += $set & 1; $set >>= 1; }
+    while ($vertices) { $n += $vertices & 1; $vertices >>= 1; }
     return $n;
 }
 
@@ -79,7 +73,7 @@ sub _domination_terms {
     elsif ( $covered != $g->vertex_set ) {
         my $v    = $lowest->($remaining);
         my $rest = $remaining & ~$bit->($v);
-        _domination_terms( $g, $rest, $covered, $sign, $terms );
+        _domination_terms( $g, $rest, $covered,                                  $sign,  $terms );
         _domination_terms( $g, $rest, $covered | $bit->($v) | $g->neighbors($v), -$sign, $terms );
     }
     return;
@@ -87,14 +81,14 @@ sub _domination_terms {
 
 sub domination_polynomial {
     my ($g) = @_;
-    if ( $g->order > MAX_DOMINATION_VERTICES ) {
+    if ( $g->order > $MAX_DOMINATION_VERTICES ) {
         Math::RiceMath::GraphInvariants::Error::InvalidInput->throw(
             name   => 'g',
             reason => 'order exceeds MAX_DOMINATION_VERTICES'
         );
     }
-    my @terms = (0) x ( MAX_DOMINATION_VERTICES + 1 );
-    no warnings 'recursion';    ## no critic (TestingAndDebugging::ProhibitNoWarnings) -- depth is at most 24
+    use integer;
+    my @terms = (0) x ( $MAX_DOMINATION_VERTICES + 1 );
     _domination_terms( $g, $g->vertex_set, 0, 1, \@terms );
     my @out = (0) x ( $g->order + 1 );
     for my $m ( 0 .. $g->order ) {
@@ -118,7 +112,7 @@ sub domination_number {
 
 sub _independent_dominating {
     my ( $g, $available, $undominated ) = @_;
-    return 0              if !$undominated;
+    return 0             if !$undominated;
     return $g->order + 1 if !$available;
     my $v      = $lowest->($available);
     my $rest   = $available & ~$bit->($v);
@@ -131,7 +125,6 @@ sub _independent_dominating {
 
 sub independent_domination_number {
     my ($g) = @_;
-    no warnings 'recursion';    ## no critic (TestingAndDebugging::ProhibitNoWarnings) -- depth is at most 32
     return _independent_dominating( $g, $g->vertex_set, $g->vertex_set );
 }
 
@@ -139,7 +132,6 @@ sub vertex_cover_number {
     my ($g) = @_;
     return $g->order - independence_number($g);
 }
-
 1;
 
 __END__
