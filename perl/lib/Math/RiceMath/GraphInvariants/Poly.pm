@@ -41,7 +41,7 @@ sub calculate {
         use integer;
         return $a + $b;
     }
-    my $key = "$multiply;$a;$b;$kind";
+    my $key = $CACHE ? "$multiply;$a;$b;$kind" : q{};
     return $CACHE->{$key} if $CACHE && exists $CACHE->{$key};
     my $v = ref $a ? $a->copy : Math::BigInt->new("$a");
     $v = checked( $multiply ? $v->bmul($b) : $v->badd($b), $kind );
