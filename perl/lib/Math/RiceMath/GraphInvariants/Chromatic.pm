@@ -3,10 +3,10 @@ package Math::RiceMath::GraphInvariants::Chromatic;
 use strict;
 use warnings;
 
-use Exporter qw(import);
+use Exporter                               qw(import);
 use Math::RiceMath::GraphInvariants::Error ();
 use Math::RiceMath::GraphInvariants::Graph ();
-use Math::RiceMath::GraphInvariants::Poly qw(sum mul);
+use Math::RiceMath::GraphInvariants::Poly  qw(sum mul);
 
 our $VERSION   = '0.1.0';
 our @EXPORT_OK = qw(
@@ -25,8 +25,8 @@ sub _power_poly {
 
 # The coefficient list of k (k - 1) ... (k - n + 1).
 sub _falling {
-    my ($n)  = @_;
-    my @cur  = (1);
+    my ($n) = @_;
+    my @cur = (1);
     for my $step ( 0 .. $n - 1 ) {
         my @next;
         for my $k ( 0 .. $step + 1 ) {
@@ -47,21 +47,24 @@ sub _is_complete {
 
 # Deletion-contraction on the first edge; coefficients are plain integers or Math::BigInt.
 sub _coefficients {
-    my ($g) = @_;
-    my $n = $g->order;
+    my ( $g, $cache ) = @_;
+    my $n   = $g->order;
+    my $key = join q{,}, $n, map { $g->neighbors($_) } 0 .. $n - 1;
+    return $cache->{$key}  if exists $cache->{$key};
     return _power_poly($n) if $g->size == 0;
     return _falling($n)    if _is_complete($g);
     my ( $u, $v ) = @{ $g->edges->next_edge };
-    my $deleted    = _coefficients( $g->without_edge( $u, $v ) );
-    my $contracted = _coefficients( $g->contract( $u, $v ) );
+    my $deleted    = _coefficients( $g->without_edge( $u, $v ), $cache );
+    my $contracted = _coefficients( $g->contract( $u, $v ),     $cache );
     my $last       = @{$deleted} > @{$contracted} ? $#{$deleted} : $#{$contracted};
-    return [ map { sum( $deleted->[$_] // 0, -( $contracted->[$_] // 0 ), 0 ) } 0 .. $last ];
+    return $cache->{$key}
+        = [ map { sum( $deleted->[$_] // 0, -( $contracted->[$_] // 0 ), 0 ) } 0 .. $last ];
 }
 
 sub chromatic_polynomial {
     my ($g) = @_;
     no warnings 'recursion';    ## no critic (TestingAndDebugging::ProhibitNoWarnings) -- depth is the edge count
-    return Math::RiceMath::GraphInvariants::IntPoly->from_coefficients( _coefficients($g) );
+    return Math::RiceMath::GraphInvariants::IntPoly->from_coefficients( _coefficients( $g, {} ) );
 }
 
 # Test colourability with k colours: colour classes as vertex masks, saturation order.
