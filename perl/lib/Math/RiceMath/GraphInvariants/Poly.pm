@@ -39,7 +39,7 @@ sub mul {
 
 sub invalid {
     my ($reason) = @_;
-    Math::RiceMath::GraphInvariants::Error::InvalidInput->throw( name => 'c', reason => $reason );
+    return Math::RiceMath::GraphInvariants::Error::InvalidInput->throw( name => 'c', reason => $reason );
 }
 
 package Math::RiceMath::GraphInvariants::IntPoly;
