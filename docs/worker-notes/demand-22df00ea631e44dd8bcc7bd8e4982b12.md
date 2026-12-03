@@ -11,3 +11,4 @@ Full gate passed Rust, no_std, C and 85 Python tests; Go checks are running. Fin
 Full gate stopped in existing Go staticcheck because its home cache is read-only. Rerunning with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under ignored target/; repository configuration stays unchanged.
 The cache-adjusted gate rerun passed all early checks and is replaying existing tests; no code changes are needed for the cache failure.
 Cache-adjusted rerun remains green through workspace replay and is completing no_std replay; optional target skips are unchanged.
+- 2026-12-03T06:22:44Z launcher: no commit for 60 s; 514 s elapsed. Files changed so far: AGENTS.md, docs/worker-notes/demand-22df00ea631e44dd8bcc7bd8e4982b12.md, perl/.perlcriticrc, perl/.perltidyrc, perl/MANIFEST, perl/Makefile.PL, perl/lib/Math/RiceMath/GraphInvariants.pm, perl/t/00-dist.t, tools/gate.sh.
