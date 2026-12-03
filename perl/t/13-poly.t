@@ -73,33 +73,24 @@ for my $name ( @names[ 5 .. 6 ] ) {
     is( "" . $fn->( $G->path(2), 128 ), '2', "$name length 128" );
 }
 
-# Given result types, when constructed and evaluated, then Rust unit-test contracts hold.
-if ( $P->can('new') ) {
-    my $p = $P->from_coefficients( [ 0, -2, 3, -1 ] );
-    is( [ $p->degree, $p->coefficient(40), "" . $p->evaluate(3) ], [ 3, 0, '-6' ], 'IntPoly' );
-    is( $P->new->coefficients,                                     [0], 'zero polynomial' );
-    is( $P->from_coefficients( [ 1, 0, 0 ] )->degree,              0,   'trailing zeros' );
-    ok( Fixture::error_ok( 'InvalidInput:c', dies { $P->from_coefficients( [ (1) x 34 ] ) } ),
-        'too long' );
-    ok( Fixture::error_ok(
-            'NoValue',
-            dies { $P->from_coefficients( [ (0) x 32, 1 ] )->evaluate(16) }
-        ),
-        'Horner overflow'
-    );
-    my $t = $T->from_coefficients( 2, 1, [ 0, 1, 1, 0, 1, 0 ] );
-    is( [ $t->x_degree, $t->y_degree, "" . $t->evaluate( 2, 2 ), $t->coefficient( 30, 0 ) ],
-        [ 2, 1, '8', 0 ], 'TuttePoly' );
-    ok( Fixture::error_ok( 'InvalidInput:c', dies { $T->from_coefficients( 1, 1, [1] ) } ),
-        'Tutte dimensions' );
-    ok( Fixture::error_ok(
-            'NoValue',
-            dies { $t->evaluate( '170141183460469231731687303715884105727', 2 ) }
-        ),
-        'Tutte overflow'
-    );
-    $t->add( 0, 0, '18446744073709551615' );
-    ok( Fixture::error_ok( 'NoValue', dies { $t->add( 0, 0, 1 ) } ), 'u64 overflow' );
+# Given result types, when evaluated, then Rust unit-test values and errors agree.
+sub error_is {
+    my ($kind,$code,$label) = @_;
+    ok(Fixture::error_ok($kind, dies { $code->() }),$label);
+}
+if ($P->can('new')) {
+    my $p = $P->from_coefficients([0,-2,3,-1]);
+    is([$p->degree,$p->coefficient(40),"".$p->evaluate(3)],[3,0,'-6'],'IntPoly');
+    is($P->new->coefficients,[0],'zero polynomial');
+    is($P->from_coefficients([1,0,0])->degree,0,'trailing zeros');
+    error_is('InvalidInput:c',sub { $P->from_coefficients([(1)x34]) },'too long');
+    error_is('NoValue',sub { $P->from_coefficients([(0)x32,1])->evaluate(16) },'Horner overflow');
+    my $t = $T->from_coefficients(2,1,[0,1,1,0,1,0]);
+    is([$t->x_degree,$t->y_degree,"".$t->evaluate(2,2),$t->coefficient(30,0)],[2,1,'8',0],'TuttePoly');
+    error_is('InvalidInput:c',sub { $T->from_coefficients(1,1,[1]) },'Tutte dimensions');
+    error_is('NoValue',sub { $t->evaluate('170141183460469231731687303715884105727',2) },'Tutte overflow');
+    $t->add(0,0,'18446744073709551615');
+    error_is('NoValue',sub { $t->add(0,0,1) },'u64 overflow');
 }
 done_testing();
 1;
