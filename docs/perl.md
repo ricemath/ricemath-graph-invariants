@@ -60,13 +60,14 @@ repeated undirected edges. Graph edits return a new graph.
 | Method | Arguments | Result |
 |---|---|---|
 | `G->empty`, `G->complete` | n, 0..32 | Graph |
-| `G->path`, `G->star` | n, 1..32 | Graph |
+| `G->path` | n, 0..32 | Graph |
+| `G->star` | n, 1..32 | Graph |
 | `G->cycle` | n, 3..32 | Graph |
 | `G->wheel` | n, 4..32 | Graph |
 | `G->from_edges` | n, `[[u,v], ...]` | Graph |
 | `G->complete_bipartite` | a, b; a+b <= 32 | Graph |
 | `G->hypercube` | d, 0..5 | Graph with 2^d vertices |
-| `G->grid` | r, c; positive, r*c <= 32 | Graph |
+| `G->grid` | r, c; nonnegative, r*c <= 32 | Graph |
 | `G->petersen` | none | Graph on 10 vertices |
 | `G->new` | `n => n, adj => ARRAY` | Raw Graph |
 | `order`, `size` | none | Vertex count, edge count |
@@ -114,18 +115,18 @@ overflow can also give NoValue. The supported n ranges are listed below.
 
 | Function | Arguments | Result |
 |---|---|---|
-| `labeled_graph_count` | n | Labeled simple graph count |
-| `connected_labeled_graph_count` | n | Connected labeled graph count |
-| `labeled_tree_count` | n | Labeled tree count |
-| `unlabeled_graph_count` | n | Unlabeled simple graph count |
-| `unlabeled_tree_count` | n | Unlabeled unrooted tree count |
-| `labeled_rooted_tree_count` | n | Labeled rooted tree count |
-| `labeled_forest_count` | n | Labeled forest count |
-| `unlabeled_rooted_tree_count` | n | Unlabeled rooted tree count |
-| `unlabeled_connected_graph_count` | n | Connected unlabeled graph count |
-| `unlabeled_forest_count` | n | Unlabeled forest count |
-| `labeled_even_graph_count` | n | Labeled graphs with all degrees even |
-| `labeled_bicoloured_graph_count` | n | Labeled graphs with a designated proper two-colouring |
+| `labeled_graph_count` | n in 0..16 | Labeled simple graph count |
+| `connected_labeled_graph_count` | n in 0..16 | Connected labeled graph count |
+| `labeled_tree_count` | n in 0..28 | Labeled tree count |
+| `unlabeled_graph_count` | n in 0..16 | Unlabeled simple graph count |
+| `unlabeled_tree_count` | n in 0..84 | Unlabeled unrooted tree count |
+| `labeled_rooted_tree_count` | n in 0..27 | Labeled rooted tree count |
+| `labeled_forest_count` | n in 0..28 | Labeled forest count |
+| `unlabeled_rooted_tree_count` | n in 0..84 | Unlabeled rooted tree count |
+| `unlabeled_connected_graph_count` | n in 0..16 | Connected unlabeled graph count |
+| `unlabeled_forest_count` | n in 0..84 | Unlabeled forest count |
+| `labeled_even_graph_count` | n in 0..17 | Labeled graphs with all degrees even |
+| `labeled_bicoloured_graph_count` | n in 0..20 | Labeled graphs with a designated proper two-colouring |
 
 ### Independence, domination and matching
 
@@ -210,9 +211,9 @@ and use `ref` and `->isa` as in the example. Errors stringify to their message;
 all expose `kind` and `message`.
 
 - `Math::RiceMath::GraphInvariants::Error::InvalidInput` has kind
-  `invalid_input`, plus `name` and `reason`. Constructors reject invalid sizes,
+  `InvalidInput`, plus `name` and `reason`. Constructors reject invalid sizes,
   loops and repeated edges; short output arrays are rejected before writing.
-- `Math::RiceMath::GraphInvariants::Error::NoValue` has kind `no_value` and
+- `Math::RiceMath::GraphInvariants::Error::NoValue` has kind `NoValue` and
   `reason`. It covers missing distances or cycles, isolated vertices for edge
   covers, checked integer overflow, and failure of Jacobi to converge in 64 sweeps.
 
@@ -251,3 +252,39 @@ This is a local packaging check; nothing is uploaded to CPAN.
 calls from five modules and catches an empty-graph diameter error. The Perl block
 below is checked byte for byte against the script by `perl/t/20-docs.t`.
 
+```perl
+package main;
+use strict;
+use warnings;
+
+use Math::RiceMath::GraphInvariants qw(
+    spanning_tree_count chromatic_polynomial independence_number labeled_tree_count diameter
+);
+use Math::RiceMath::GraphInvariants::Graph ();
+
+my $graph = Math::RiceMath::GraphInvariants::Graph->cycle(4);
+printf "spanning_tree_count: %s\n", spanning_tree_count($graph);
+printf "chromatic_polynomial: %s\n", join q{ }, @{ chromatic_polynomial($graph)->coefficients };
+printf "independence_number: %s\n", independence_number($graph);
+printf "labeled_tree_count(10): %s\n", labeled_tree_count(10);
+printf "diameter: %s\n", diameter($graph);
+
+my $error;
+eval { diameter( Math::RiceMath::GraphInvariants::Graph->empty(0) ); 1; } or $error = $@;
+if ( ref $error && $error->isa('Math::RiceMath::GraphInvariants::Error::NoValue') ) {
+    printf "diameter(empty): %s %s\n", $error->kind, $error->reason;
+}
+else {
+    die "Expected a NoValue error\n";
+}
+```
+
+<!-- expected output of perl/examples/example.pl -->
+```text
+spanning_tree_count: 4
+chromatic_polynomial: 0 -3 6 -4 1
+independence_number: 2
+labeled_tree_count(10): 100000000
+diameter: 2
+diameter(empty): NoValue the graph has no vertices
+```
