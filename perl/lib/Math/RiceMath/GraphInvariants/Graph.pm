@@ -1,6 +1,6 @@
 package Math::RiceMath::GraphInvariants::Graph;
 
-## no critic (Modules::ProhibitMultiplePackages) -- the graph and its edge iterator, one file
+## no critic (Modules::ProhibitMultiplePackages, ValuesAndExpressions::ProhibitConstantPragma, NamingConventions::ProhibitAmbiguousNames) -- Rust names, no Readonly in the core, two classes in one file
 
 use strict;
 use warnings;
@@ -37,20 +37,20 @@ sub bit {
 
 # The lowest vertex of a set; MAX_VERTICES for the empty set.
 sub lowest {
-    my ($set) = @_;
+    my ($members) = @_;
     my $v = 0;
-    while ( $v < MAX_VERTICES && !( $set & ( 1 << $v ) ) ) {
+    while ( $v < MAX_VERTICES && !( $members & ( 1 << $v ) ) ) {
         $v++;
     }
     return $v;
 }
 
 sub _count_ones {
-    my ($set) = @_;
+    my ($members) = @_;
     my $count = 0;
-    while ($set) {
-        $count += $set & 1;
-        $set >>= 1;
+    while ($members) {
+        $count += $members & 1;
+        $members >>= 1;
     }
     return $count;
 }
@@ -216,10 +216,10 @@ sub complete {
 }
 
 sub complete_bipartite {
-    my ( $class, $left, $right ) = @_;
-    my $n = _is_count($left) && _is_count($right) ? $left + $right : MAX_VERTICES + 1;
+    my ( $class, $size_a, $size_b ) = @_;
+    my $n = _is_count($size_a) && _is_count($size_b) ? $size_a + $size_b : MAX_VERTICES + 1;
     _invalid( 'a', 'a + b must be at most MAX_VERTICES' ) if $n > MAX_VERTICES;
-    return $class->_build( $n, sub { my ( $u, $v ) = @_; return $u < $left && $v >= $left; } );
+    return $class->_build( $n, sub { my ( $u, $v ) = @_; return $u < $size_a && $v >= $size_a; } );
 }
 
 sub star {
