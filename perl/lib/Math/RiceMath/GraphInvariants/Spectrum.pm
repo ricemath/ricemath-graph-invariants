@@ -6,43 +6,44 @@ use Math::RiceMath::GraphInvariants::Error ();
 our $VERSION = '0.1.0';
 our @EXPORT_OK = qw(adjacency_spectrum laplacian_spectrum signless_laplacian_spectrum
     normalized_laplacian_spectrum);
+sub _entry {
+    my ($g, $kind, $i, $j) = @_;
+    my $di = $g->degree($i);
+    return $kind == 3 && $di > 0 ? 1 : $kind == 0 || $kind == 3 ? 0 : $di
+        if $i == $j;
+    return 0 if !$g->has_edge($i, $j);
+    return -(1 / sqrt($di * $g->degree($j))) if $kind == 3;
+    return $kind == 1 ? -1 : 1;
+}
 sub _matrix {
     my ($g, $kind) = @_;
-    my @a;
+    my @matrix;
     for my $i (0 .. $g->order - 1) {
-        my $di = $g->degree($i);
         for my $j (0 .. $g->order - 1) {
-            my $edge = $g->has_edge($i, $j);
-            my $v = 0;
-            if (($kind == 1 || $kind == 2) && $i == $j) { $v = $di; }
-            elsif (($kind == 0 || $kind == 2) && $edge) { $v = 1; }
-            elsif ($kind == 1 && $edge) { $v = -1; }
-            elsif ($kind == 3 && $i == $j && $di > 0) { $v = 1; }
-            elsif ($kind == 3 && $edge) { $v = -(1 / sqrt($di * $g->degree($j))); }
-            $a[$i][$j] = $v;
+            $matrix[$i][$j] = _entry($g, $kind, $i, $j);
         }
     }
-    return \@a;
+    return \@matrix;
 }
 sub _rotate {
-    my ($a, $n, $p, $q) = @_;
-    my $apq = $a->[$p][$q];
+    my ($matrix, $n, $p, $q) = @_;
+    my $apq = $matrix->[$p][$q];
     return if abs($apq) <= 0;
-    my ($app, $aqq) = ($a->[$p][$p], $a->[$q][$q]);
+    my ($app, $aqq) = ($matrix->[$p][$p], $matrix->[$q][$q]);
     my $theta = ($aqq - $app) / ($apq + $apq);
     my $t = abs($theta) > 2**52 ? 0.5 / $theta
         : ($theta >= 0 ? 1 : -1) / (abs($theta) + sqrt($theta * $theta + 1));
     my $c = 1 / sqrt($t * $t + 1);
     my ($s, $tap) = ($t * $c, $t * $apq);
-    $a->[$p][$p] = $app - $tap;
-    $a->[$q][$q] = $aqq + $tap;
-    $a->[$p][$q] = $a->[$q][$p] = 0;
+    $matrix->[$p][$p] = $app - $tap;
+    $matrix->[$q][$q] = $aqq + $tap;
+    $matrix->[$p][$q] = $matrix->[$q][$p] = 0;
     for my $r (0 .. $n - 1) {
         next if $r == $p || $r == $q;
-        my ($arp, $arq) = ($a->[$r][$p], $a->[$r][$q]);
+        my ($arp, $arq) = ($matrix->[$r][$p], $matrix->[$r][$q]);
         my ($x, $y) = ($c * $arp - $s * $arq, $s * $arp + $c * $arq);
-        $a->[$r][$p] = $a->[$p][$r] = $x;
-        $a->[$r][$q] = $a->[$q][$r] = $y;
+        $matrix->[$r][$p] = $matrix->[$p][$r] = $x;
+        $matrix->[$r][$q] = $matrix->[$q][$r] = $y;
     }
     return;
 }
@@ -63,7 +64,7 @@ sub _spectrum {
             for my $q ($p + 1 .. $n - 1) { $off = $off + $matrix->[$p][$q] * $matrix->[$p][$q]; }
         }
         if ($off <= $tol) {
-            @{$out}[0 .. $n - 1] = sort { $a <=> $b } map { $matrix->[$_][$_] } 0 .. $n - 1;
+            @{$out}[0 .. $n - 1] = sort { $matrix <=> $b } map { $matrix->[$_][$_] } 0 .. $n - 1;
             return $n;
         }
         for my $p (0 .. $n - 1) {
