@@ -6,6 +6,7 @@ use Exporter                              qw(import);
 our @EXPORT_OK = qw(characteristic_polynomial laplacian_characteristic_polynomial
     signless_laplacian_characteristic_polynomial distance_characteristic_polynomial
     seidel_characteristic_polynomial walk_count closed_walk_count);
+
 sub matrix {
     my ( $g, $kind ) = @_;
     my $n = $g->order;
@@ -40,6 +41,7 @@ sub matrix {
     }
     return \@m;
 }
+
 sub dot {
     my ( $a, $prev, $i, $j, $n ) = @_;
     my $sum = 0;
@@ -49,6 +51,7 @@ sub dot {
     }
     return $sum;
 }
+
 sub characteristic {
     my ( $g, $kind ) = @_;
     my $n    = $g->order;
@@ -75,12 +78,14 @@ sub characteristic {
 }
 sub characteristic_polynomial           { my ($g) = @_; return characteristic( $g, 'adjacency' ); }
 sub laplacian_characteristic_polynomial { my ($g) = @_; return characteristic( $g, 'laplacian' ); }
+
 sub signless_laplacian_characteristic_polynomial {
     my ($g) = @_;
     return characteristic( $g, 'signless' );
 }
 sub distance_characteristic_polynomial { my ($g) = @_; return characteristic( $g, 'distance' ); }
 sub seidel_characteristic_polynomial   { my ($g) = @_; return characteristic( $g, 'seidel' ); }
+
 sub walks {
     my ( $g, $k, $closed ) = @_;
     Math::RiceMath::GraphInvariants::Error::InvalidInput->throw(
