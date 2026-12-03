@@ -1050,3 +1050,56 @@ All checks passed!
 0 issues.
 
 == Go: tests with the race detector, benchmarks once
+ok  	github.com/ricemath/ricemath-graph-invariants-rust/go	26.373s
+ok  	github.com/ricemath/ricemath-graph-invariants-rust/go/cgo	6.252s
+?   	github.com/ricemath/ricemath-graph-invariants-rust/go/internal/fixture	[no test files]
+PASS
+ok  	github.com/ricemath/ricemath-graph-invariants-rust/go	0.017s
+goos: linux
+goarch: amd64
+pkg: github.com/ricemath/ricemath-graph-invariants-rust/go/cgo
+cpu: Intel(R) Xeon(R) CPU @ 2.80GHz
+BenchmarkSpanningTreeCountGo-32            	       1	      2987 ns/op
+BenchmarkSpanningTreeCountCgo-32           	       1	     24298 ns/op
+BenchmarkCharacteristicPolynomialGo-32     	       1	     81837 ns/op
+BenchmarkCharacteristicPolynomialCgo-32    	       1	     92171 ns/op
+PASS
+ok  	github.com/ricemath/ricemath-graph-invariants-rust/go/cgo	0.051s
+?   	github.com/ricemath/ricemath-graph-invariants-rust/go/internal/fixture	[no test files]
+
+== Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x
+
+== Perl: perl -c and podchecker (perl/)
+perl/Makefile.PL syntax OK
+perl/lib/Math/RiceMath/GraphInvariants/Error.pm syntax OK
+perl/lib/Math/RiceMath/GraphInvariants/Graph.pm syntax OK
+perl/lib/Math/RiceMath/GraphInvariants.pm syntax OK
+perl/t/lib/Fixture.pm syntax OK
+perl/t/12-graph.t syntax OK
+perl/t/00-dist.t syntax OK
+
+== Perl: perlcritic severity 3 with perl/.perlcriticrc
+perl/Makefile.PL source OK
+perl/lib/Math/RiceMath/GraphInvariants/Error.pm source OK
+perl/lib/Math/RiceMath/GraphInvariants/Graph.pm source OK
+perl/lib/Math/RiceMath/GraphInvariants.pm source OK
+perl/t/lib/Fixture.pm source OK
+perl/t/12-graph.t source OK
+perl/t/00-dist.t source OK
+
+== Perl: perltidy -st shows no change
+--- perl/t/12-graph.t	2026-12-03 09:29:46.149009897 -0600
++++ -	2026-12-03 09:39:05.104182881 -0600
+@@ -43,7 +43,11 @@
+ my $none = dies { $NOVALUE->throw( reason => 'r' ) };
+ is( "$none",                        'no value: r',      'NoValue text' );
+ is( [ $none->kind, $none->reason ], [ 'NoValue', 'r' ], 'NoValue fields' );
+-like( dies { $NOVALUE->overflow }, qr/does[ ]not[ ]fit[ ]the[ ]integer[ ]type/xms, 'overflow is NoValue' );
++like(
++    dies { $NOVALUE->overflow },
++    qr/does[ ]not[ ]fit[ ]the[ ]integer[ ]type/xms,
++    'overflow is NoValue'
++);
+ 
+ # Given the fixture files, the reader gives every row and the checks follow common/mod.rs.
+ my %count = ( 'exact.tsv' => 903, 'values.tsv' => 212, 'values_f32.tsv' => 212 );
