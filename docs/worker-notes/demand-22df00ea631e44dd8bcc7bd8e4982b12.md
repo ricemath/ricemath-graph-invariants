@@ -15,3 +15,4 @@ Cache-adjusted rerun remains green through workspace replay and is completing no
 Rerun passed Rust/no_std/C/Python again and reached Go static analysis with writable caches. Waiting for analysis, cross-builds and the appended Perl gate steps.
 Go static analysis reports zero issues with the cache override; existing race tests are running. Implementation and focused Perl verification are complete.
 Go race tests and benchmarks passed; existing cross-platform Go builds are running with the fresh writable cache. No further implementation changes are planned.
+Full gate reached Perl and found one perltidy alignment in the module. Applied it, verified all three Perl source files against perltidy, and reran all 11 dist assertions successfully; starting the final warmed-cache gate.
