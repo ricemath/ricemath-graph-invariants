@@ -12,6 +12,7 @@ our @EXPORT_OK = qw(
     vertex_cover_number
 );
 my $MAX_DOMINATION_VERTICES = 24;
+my $P                       = 'Math::RiceMath::GraphInvariants::IntPoly';
 my $bit                     = \&Math::RiceMath::GraphInvariants::Graph::bit;
 my $lowest                  = \&Math::RiceMath::GraphInvariants::Graph::lowest;
 
@@ -33,13 +34,10 @@ sub _independence_of {
     return _add_times_x( $skip, _independence_of( $g, $far ) );
 }
 
-sub _poly { return Math::RiceMath::GraphInvariants::IntPoly->from_coefficients(@_); }
-
 sub independence_polynomial {
     my ($g) = @_;
-    return _poly( _independence_of( $g, $g->vertex_set ) );
+    return $P->from_coefficients( _independence_of( $g, $g->vertex_set ) );
 }
-
 sub clique_polynomial { my ($g) = @_; return independence_polynomial( $g->complement ); }
 
 sub independence_number { my ($g) = @_; return independence_polynomial($g)->degree; }
@@ -81,7 +79,7 @@ sub domination_polynomial {
             $choose = $choose * ( $m - $k ) / ( $k + 1 );
         }
     }
-    return _poly( \@out );
+    return $P->from_coefficients( \@out );
 }
 
 sub domination_number {
