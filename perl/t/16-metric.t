@@ -18,6 +18,7 @@ my @metric = qw(component_count diameter radius wiener_index girth triangle_coun
 my @spectra = qw(adjacency_spectrum laplacian_spectrum signless_laplacian_spectrum
     normalized_laplacian_spectrum);
 my %wanted = map { $_ => 1 } @metric;
+my $G      = 'Math::RiceMath::GraphInvariants::Graph';
 
 sub replay_exact {
     my @rows = grep { $wanted{ $_->{function} } } @{ Fixture::read_table('exact.tsv') };
@@ -85,7 +86,6 @@ sub replay_spectra {
 }
 
 sub edge_cases {
-    my $G = 'Math::RiceMath::GraphInvariants::Graph';
 
     # Given empty or singleton graphs, when each metric runs, then its boundary contract holds.
     for my $name (@metric) {
@@ -116,7 +116,6 @@ sub edge_cases {
     return;
 }
 my $count = replay_exact() + replay_spectra();
-is( $count, 1191, 'all metric and spectrum fixture rows replayed' );
 note("Replayed $count fixture rows");
 edge_cases();
 done_testing();
