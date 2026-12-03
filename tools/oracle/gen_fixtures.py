@@ -60,27 +60,27 @@ RNG = np.random.default_rng(20261201)
 
 
 def norm(n: int, edges: list) -> tuple:
-    """A graph with sorted pairs u < v and no repeats."""
+    """Return a graph with sorted pairs u < v and no repeats."""
     return (n, sorted({(min(u, v), max(u, v)) for u, v in edges if u != v}))
 
 
 def path(n: int) -> tuple:
-    """The path on n vertices."""
+    """Return the path on n vertices."""
     return norm(n, [(i, i + 1) for i in range(n - 1)])
 
 
 def cycle(n: int) -> tuple:
-    """The cycle on n vertices."""
+    """Return the cycle on n vertices."""
     return norm(n, [(i, (i + 1) % n) for i in range(n)])
 
 
 def complete(n: int) -> tuple:
-    """The complete graph."""
+    """Return the complete graph."""
     return norm(n, list(itertools.combinations(range(n), 2)))
 
 
 def bipartite(a: int, b: int) -> tuple:
-    """The complete bipartite graph K_{a,b}."""
+    """Return the complete bipartite graph K_{a,b}."""
     return norm(a + b, [(i, a + j) for i in range(a) for j in range(b)])
 
 
@@ -90,31 +90,31 @@ def wheel(n: int) -> tuple:
 
 
 def cube(d: int) -> tuple:
-    """The hypercube Q_d."""
+    """Return the hypercube Q_d."""
     return norm(1 << d, [(v, v ^ (1 << b)) for v in range(1 << d) for b in range(d)])
 
 
 def grid(r: int, c: int) -> tuple:
-    """The r x c grid graph."""
+    """Return the r x c grid graph."""
     e = [(i * c + j, i * c + j + 1) for i in range(r) for j in range(c - 1)]
     e += [(i * c + j, (i + 1) * c + j) for i in range(r - 1) for j in range(c)]
     return norm(r * c, e)
 
 
 def petersen() -> tuple:
-    """The Petersen graph (outer 0..4, inner 5..9)."""
+    """Return the Petersen graph (outer 0..4, inner 5..9)."""
     e = [(i, (i + 1) % 5) for i in range(5)] + [(i, i + 5) for i in range(5)]
     e += [(5 + i, 5 + (i + 2) % 5) for i in range(5)]
     return norm(10, e)
 
 
 def gnp(n: int, p: float) -> tuple:
-    """A seeded random graph G(n, p)."""
+    """Return a seeded random graph G(n, p)."""
     return norm(n, [(u, v) for u, v in itertools.combinations(range(n), 2) if RNG.random() < p])
 
 
 def random_tree(n: int) -> tuple:
-    """A seeded random tree (each vertex joins an earlier one)."""
+    """Return a seeded random tree (each vertex joins an earlier one)."""
     return norm(n, [(int(RNG.integers(0, v)), v) for v in range(1, n)])
 
 
@@ -141,7 +141,7 @@ GRAPHS = {
 
 
 def gtext(g: tuple) -> str:
-    """The graph field: n:u-v,u-v,..."""
+    """Return the graph field: n:u-v,u-v,..."""
     return f"{g[0]}:" + ",".join(f"{u}-{v}" for u, v in g[1])
 
 
@@ -283,7 +283,7 @@ def matching_rows() -> None:
 
 
 def independence_rows() -> None:
-    """independence and clique polynomials and numbers."""
+    """Independence and clique polynomials and numbers."""
     for case, g in GRAPHS.items():
         if g[0] > 16:
             continue
@@ -306,7 +306,7 @@ def metric_rows() -> None:
 
 
 def family_rows() -> None:
-    """The enumerations, up to their limits, and the first n past each limit."""
+    """Return the enumerations, up to their limits, and the first n past each limit."""
     brute = {n: F.brute_graphs(n) for n in range(1, 6)}
     lim = F.LIMITS
     for n in range(lim["labeled_graph_count"] + 1):
@@ -356,7 +356,7 @@ S_GAP = [mp.mpf(0)]
 
 
 def oracle_matrix(kind: str, g: tuple) -> list:
-    """The exact matrix of a spectrum function at 60 digits."""
+    """Return the exact matrix of a spectrum function at 60 digits."""
     n, _ = g
     adj = F.adj_matrix(g)
     deg = [sum(r) for r in adj]
@@ -377,7 +377,7 @@ def oracle_matrix(kind: str, g: tuple) -> list:
 
 
 def spectrum_rows() -> None:
-    """The four spectra of every graph, and the short output slice error rows."""
+    """Return the four spectra of every graph, and the short output slice error rows."""
     for fn in SPECTRA:
         kind = fn.removesuffix("_spectrum")
         for case, g in GRAPHS.items():
@@ -431,7 +431,7 @@ def sha(path: pathlib.Path) -> str:
 
 
 def versions(date: str) -> str:
-    """The first header line."""
+    """Return the first header line."""
     return (f"# generator: tools/oracle/gen_fixtures.py {VERSION}; python "
             f"{platform.python_version()}; mpmath {mp.__version__}; numpy {np.__version__};"
             f" scipy {scipy.__version__}; sympy {sympy.__version__}; date {date}")
