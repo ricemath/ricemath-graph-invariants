@@ -1,4 +1,4 @@
-Previously uncaught: 38; killed by this row: 19; equivalent: 18; unresolved: 1.
+Previously uncaught: 38; killed by this row: 18; equivalent: 19; unresolved: 1.
 
 Locations below use the supplied audit's production-source line numbers. Production
 code is unchanged. The focused cargo-mutants run selects exactly these 38 mutations
@@ -34,7 +34,6 @@ tests are in the corresponding source module's `#[cfg(test)]` block.
 | trees.rs:69:22, det_mod | `-` to `+` | `zero_exponent_and_small_prime_pivoting` checks path determinants modulo small primes where pivot swaps change the sign. |
 | trees.rs:69:22, det_mod | `-` to `/` | `zero_exponent_and_small_prime_pivoting` checks the nine trees of two joined triangles modulo seven after a pivot swap. |
 | trees.rs:69:29, det_mod | `%` to `/` | `zero_exponent_and_small_prime_pivoting` catches a pivot swap incorrectly zeroing the determinant. |
-| trees.rs:75:48, det_mod | `+` to `*` | `zero_exponent_and_small_prime_pivoting` checks the exact nine-tree count of two joined triangles modulo small primes. |
 
 ## Equivalent mutations
 
@@ -51,6 +50,7 @@ public function; unused scratch-array cells are not outputs.
 | metric.rs:115:18, distance_stats | `>` to `>=` | Every added diagonal distance is zero. |
 | metric.rs:299:80, triangle_count | `+` to `*` | Including bit v adds nothing because N(v) excludes v. |
 | trees.rs:69:29, det_mod | `%` to `+` | The stored determinant changes by a multiple of p, and the next mul_mod reduces it before any return. |
+| trees.rs:75:48, det_mod | `+` to `*` | Changing `skip(c + 1)` to `skip(c * 1)` also eliminates the current pivot row after its values and determinant factor were copied, and that row is never read again. |
 | trees.rs:122:42, spanning_tree_count | `%` to `+` | mul_mod immediately reduces the congruent first argument modulo p2. |
 | trees.rs:122:59, spanning_tree_count | `%` to `+` | inv_mod reduces the congruent base through modular multiplication for its positive exponent. |
 | trees.rs:125:33, spanning_tree_count | `%` to `+` | mul_mod reduces p1+p3 to the same residue as p1%p3. |
