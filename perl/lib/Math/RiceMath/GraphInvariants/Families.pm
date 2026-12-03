@@ -195,11 +195,11 @@ sub unlabeled_connected_graph_count {
     @connected = (1) x 17;
     for my $m ( 1 .. $n ) {
         $graphs[$m] = unlabeled_graph_count($m);
-        my $a = _mul( $m, $graphs[$m] );
-        $a = _sub( $a, _mul( $log[$_], $graphs[ $m - $_ ] ) ) for 1 .. $m - 1;
-        $log[$m] = $a;
-        $a = _sub( $a, _mul( $_, $connected[$_] ) ) for grep { $m % $_ == 0 } 1 .. $m - 1;
-        $connected[$m] = _div( $a, $m );
+        my $count = _mul( $m, $graphs[$m] );
+        $count = _sub( $count, _mul( $log[$_], $graphs[ $m - $_ ] ) ) for 1 .. $m - 1;
+        $log[$m] = $count;
+        $count = _sub( $count, _mul( $_, $connected[$_] ) ) for grep { $m % $_ == 0 } 1 .. $m - 1;
+        $connected[$m] = _div( $count, $m );
     }
     return Math::BigInt->new( $connected[$n] );
 }
@@ -207,16 +207,16 @@ sub unlabeled_connected_graph_count {
 sub unlabeled_forest_count {
     my ($n) = @_;
     _check_n( $n, 84 );
-    my ( @trees, @b ) = (0) x 85;
-    @b = (0) x 85;
+    my ( @trees, @divisor_sums ) = (0) x 85;
+    @divisor_sums = (0) x 85;
     my @forests = (1) x 85;
     for my $m ( 1 .. $n ) {
         $trees[$m] = unlabeled_tree_count($m);
         my $divisor_sum = 0;
         $divisor_sum = _add( $divisor_sum, _mul( $_, $trees[$_] ) ) for grep { $m % $_ == 0 } 1 .. $m;
-        $b[$m] = $divisor_sum;
+        $divisor_sums[$m] = $divisor_sum;
         my $sum = 0;
-        $sum = _add( $sum, _mul( $b[$_], $forests[ $m - $_ ] ) ) for 1 .. $m;
+        $sum = _add( $sum, _mul( $divisor_sums[$_], $forests[ $m - $_ ] ) ) for 1 .. $m;
         $forests[$m] = _div( $sum, $m );
     }
     return Math::BigInt->new( $forests[$n] );
