@@ -50,13 +50,12 @@ sub _spectrum {
         name   => 'out',
         reason => 'must hold at least order values'
     ) if @{$out} < $n;
-    my $matrix = [
-        map {
-            my $i = $_;
-            [ map { _entry( $g, $kind, $i, $_ ) } 0 .. $n - 1 ]
-        } 0 .. $n - 1
-    ];
-    my $norm2 = 0;
+    my @matrix;
+    for my $i ( 0 .. $n - 1 ) {
+        push @matrix, [ map { _entry( $g, $kind, $i, $_ ) } 0 .. $n - 1 ];
+    }
+    my $matrix = \@matrix;
+    my $norm2  = 0;
     for my $i ( 0 .. $n - 1 ) {
         for my $j ( 0 .. $n - 1 ) { $norm2 = $norm2 + $matrix->[$i][$j] * $matrix->[$i][$j]; }
     }
@@ -93,11 +92,10 @@ C<adjacency_spectrum(g, out)> computes the eigenvalues of C<A>.
 C<laplacian_spectrum(g, out)> computes those of C<D-A>.
 C<signless_laplacian_spectrum(g, out)> computes those of C<D+A>.
 C<normalized_laplacian_spectrum(g, out)> uses C<I-D^(-1/2) A D^(-1/2)> with zero isolated diagonals.
-Each takes a Graph and an array reference with at least C<g-E<gt>order> slots, writes that many
-ascending eigenvalues and returns the count. Later slots remain unchanged. Short arrays throw
-InvalidInput named C<out> before any write. Failure to converge in 64 sweeps throws NoValue.
-Calculations use Perl double precision, Rust operation order and a squared off-diagonal norm
-threshold of C<epsilon**2 * norm**2>. Compare results with a tolerance scaled by double epsilon.
+Each takes a Graph and array reference, writes C<g-E<gt>order> ascending values and returns the count.
+Later slots stay intact. Short arrays throw InvalidInput named C<out> before writing.
+Cyclic Jacobi uses doubles in Rust operation order, stopping at C<epsilon**2 * norm**2>;
+failure to converge in 64 sweeps throws NoValue. Compare with a scaled double-epsilon bound.
 
 Copyright Kevin J. Rice. Available under MIT OR Apache-2.0.
 

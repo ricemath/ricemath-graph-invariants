@@ -112,7 +112,7 @@ sub _odd_cycle {
 sub odd_girth {
     my ($g) = @_;
     my $b = _odd_cycle($g);
-    return $b < 65 ? $b : _no_value('the graph has no odd cycle');
+    return $b < 65 ? $b : _no_value('no odd cycle');
 }
 sub is_bipartite { my ($g) = @_; return _odd_cycle($g) == 65 ? 1 : 0; }
 
@@ -152,9 +152,8 @@ C<center(g)> and C<periphery(g)> return bitsets selecting those extremal vertice
 C<wiener_index(g)> sums unordered pair distances; C<hyper_wiener_index(g)> sums C<(d*d+d)/2>.
 C<degree_distance(g)> sums C<(deg(u)+deg(v))*d>; C<gutman_index(g)> sums C<deg(u)*deg(v)*d>.
 These distance functions throw NoValue for empty or disconnected graphs (after checking C<v>).
-C<girth(g)> and C<odd_girth(g)> give the shortest cycle and shortest odd cycle in any component;
-an absent cycle throws NoValue. C<is_bipartite(g)> is true exactly when no odd cycle exists.
-Breadth-first searches use exact native integer arithmetic; all sums fit at order 32.
+C<girth(g)> and C<odd_girth(g)> give shortest cycle lengths; absent cycles throw NoValue.
+C<is_bipartite(g)> tests for no odd cycle. BFS uses exact integers; sums fit at order 32.
 
 Copyright Kevin J. Rice. Available under MIT OR Apache-2.0.
 
