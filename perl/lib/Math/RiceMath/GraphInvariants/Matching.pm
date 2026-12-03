@@ -59,12 +59,7 @@ sub perfect_matching_count {
     return _perfect_on( $g, $g->vertex_set );
 }
 
-sub _popcount {
-    my ($vertices) = @_;
-    my $n = 0;
-    while ($vertices) { $n += $vertices & 1; $vertices >>= 1; }
-    return $n;
-}
+sub _popcount { my ($vertices) = @_; return unpack '%32b*', pack 'L', $vertices; }
 
 sub _nu_on {
     my ( $g, $vertices ) = @_;
@@ -168,8 +163,6 @@ its size. Entries beyond that size remain unchanged. InvalidInput named C<out> i
 before writing if the array holds fewer than C<int(n/2)> slots.
 C<edge_cover_number(g)> gives C<n - matching_number(g)>; an isolated vertex throws NoValue.
 For no vertices the polynomial is C<1>, both counts are one and both sizes are zero.
-
-=head1 LICENSE
 
 Copyright Kevin J. Rice. Available under MIT OR Apache-2.0.
 

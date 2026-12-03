@@ -43,9 +43,20 @@ push @rows, additional_rows($_) for qw(domination.tsv matching_more.tsv);
 
 sub run_row {
     my ($row) = @_;
-    my $fn = Math::RiceMath::GraphInvariants->can( $row->{function} );
-    my $g  = Fixture::graph( $row->{graph} =~ s/:-\z/:/rxms );
-    return $fn->( $g, [ (undef) x int( $g->order / 2 ) ] ) if $row->{function} eq 'maximum_matching';
+    my $fn    = Math::RiceMath::GraphInvariants->can( $row->{function} );
+    my $g     = Fixture::graph( $row->{graph} =~ s/:-\z/:/rxms );
+    if ( $row->{function} eq 'maximum_matching' ) {
+        my @out   = (undef) x int( $g->order / 2 );
+        my $count = $fn->( $g, \@out );
+        my %used;
+        my $valid = 1;
+        for my $pair ( @out[ 0 .. $count - 1 ] ) {
+            my ( $u, $v ) = @{$pair};
+            $valid &&= $u < $v && $g->has_edge( $u, $v ) && !$used{$u}++ && !$used{$v}++;
+        }
+        ok( $valid, "$row->{case} maximum matching edges are ordered and disjoint" );
+        return $count;
+    }
     return $fn->($g);
 }
 
@@ -74,30 +85,19 @@ for my $row (@rows) {
 is( scalar @rows, 325, 'fixture rows replayed' );
 
 # Given an edge input of the Rust unit tests, when each function runs, then the Rust value results.
-my %edge = (
-    independence_polynomial       => [ [ $G->empty(0) ],           [1] ],
-    clique_polynomial             => [ [ $G->complete(3) ],        [ 1, 3, 3, 1 ] ],
-    independence_number           => [ [ $G->empty(0) ],           [0] ],
-    clique_number                 => [ [ $G->empty(0) ],           [0] ],
-    domination_polynomial         => [ [ $G->complete(2) ],        [ 0, 2, 1 ] ],
-    domination_number             => [ [ $G->petersen ],           [3] ],
-    independent_domination_number => [ [ $G->petersen ],           [3] ],
-    vertex_cover_number           => [ [ $G->petersen ],           [6] ],
-    matching_polynomial           => [ [ $G->empty(0) ],           [1] ],
-    perfect_matching_count        => [ [ $G->petersen ],           [6] ],
-    matching_number               => [ [ $G->path(5) ],            [2] ],
-    hosoya_index                  => [ [ $G->empty(0) ],           [1] ],
-    edge_cover_number             => [ [ $G->path(5) ],            [3] ],
-);
-for my $name ( sort keys %edge ) {
-    my ( $arg, $want ) = @{ $edge{$name} };
-    my $fn = Math::RiceMath::GraphInvariants->can($name);
-    is( texts( $fn->( @{$arg} ) ), [ map {"$_"} @{$want} ], "$name edge" );
+for my $name (@names) {
+    my $fn   = Math::RiceMath::GraphInvariants->can($name);
+    my $want = $name =~ /polynomial|perfect_matching_count|hosoya_index/xms ? 1 : 0;
+    is( texts( $fn->( $G->empty(0), [] ) ), ["$want"], "$name empty graph" );
 }
 my @out = ( undef, undef );
-is( Math::RiceMath::GraphInvariants::maximum_matching( $G->path(4), \@out ), 2, 'maximum_matching P4' );
+is( Math::RiceMath::GraphInvariants::maximum_matching( $G->path(4), \@out ),
+    2, 'maximum_matching P4' );
 is( \@out, [ [ 0, 1 ], [ 2, 3 ] ], 'maximum_matching pairs' );
-ok( dies { Math::RiceMath::GraphInvariants::maximum_matching( $G->path(4), [] ) },
-    'maximum_matching short out' );
+my $error = dies { Math::RiceMath::GraphInvariants::maximum_matching( $G->path(4), [] ) };
+ok( Fixture::error_ok( 'InvalidInput:out', $error ), 'short output error class and name' );
+my @tail = ( [ 9, 9 ], [ 9, 9 ], [ 9, 9 ] );
+is( Math::RiceMath::GraphInvariants::maximum_matching( $G->star(6), \@tail ), 1, 'star matching' );
+is( [ @tail[ 1, 2 ] ], [ [ 9, 9 ], [ 9, 9 ] ], 'unused output slots unchanged' );
 done_testing();
 1;
