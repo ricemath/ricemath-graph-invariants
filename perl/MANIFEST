@@ -8,3 +8,6 @@ lib/Math/RiceMath/GraphInvariants/Graph.pm
 t/00-dist.t
 t/12-graph.t
 t/lib/Fixture.pm
+lib/Math/RiceMath/GraphInvariants/Poly.pm
+lib/Math/RiceMath/GraphInvariants/Charpoly.pm
+t/13-poly.t
