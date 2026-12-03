@@ -21,7 +21,6 @@ my @names = qw(characteristic_polynomial laplacian_characteristic_polynomial
     seidel_characteristic_polynomial walk_count closed_walk_count);
 my %wanted = map  { $_ => 1 } @names;
 my @rows   = grep { $wanted{ $_->{function} } } @{ Fixture::read_table('exact.tsv') };
-
 sub additional_rows {
     my ($file) = @_;
     my @extra;

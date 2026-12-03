@@ -18,7 +18,7 @@ sub checked {
         if ( $kind && $negative )
         || length($digits) > length($limit)
         || ( length($digits) == length($limit) && $digits gt $limit );
-    return 0 + "$v" if length($digits) <= 18;
+    return $negative ? -int($digits) : int($digits) if length($digits) <= 18;
     return $v;
 }
 
