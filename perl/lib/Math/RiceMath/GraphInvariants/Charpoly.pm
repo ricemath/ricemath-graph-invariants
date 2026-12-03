@@ -81,12 +81,9 @@ sub poly {
 sub characteristic_polynomial           { my ($g) = @_; return poly( $g, 'adjacency' ); }
 sub laplacian_characteristic_polynomial { my ($g) = @_; return poly( $g, 'laplacian' ); }
 
-sub signless_laplacian_characteristic_polynomial {
-    my ($g) = @_;
-    return poly( $g, 'signless' );
-}
-sub distance_characteristic_polynomial { my ($g) = @_; return poly( $g, 'distance' ); }
-sub seidel_characteristic_polynomial   { my ($g) = @_; return poly( $g, 'seidel' ); }
+sub signless_laplacian_characteristic_polynomial { my ($g) = @_; return poly( $g, 'signless' ); }
+sub distance_characteristic_polynomial           { my ($g) = @_; return poly( $g, 'distance' ); }
+sub seidel_characteristic_polynomial             { my ($g) = @_; return poly( $g, 'seidel' ); }
 
 sub walks {
     my ( $g, $k, $closed ) = @_;

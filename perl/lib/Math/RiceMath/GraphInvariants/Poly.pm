@@ -28,10 +28,7 @@ sub calculate {
     if ($multiply) {
         return 0  if !$a || !$b;
         return $b if $a == 1;
-        if (   !ref $a
-            && !ref $b
-            && ( abs($a) <= 2**30 && abs($b) <= 2**30 || abs($a) <= 32 && abs($b) <= 2**56 ) )
-        {
+        if ( !ref $a && !ref $b && abs($a) * abs($b) <= 2**60 ) {
             use integer;
             return $a * $b;
         }
