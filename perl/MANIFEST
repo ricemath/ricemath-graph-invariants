@@ -20,3 +20,6 @@ t/15-independence.t
 lib/Math/RiceMath/GraphInvariants/Metric.pm
 lib/Math/RiceMath/GraphInvariants/Spectrum.pm
 t/16-metric.t
+lib/Math/RiceMath/GraphInvariants/Trees.pm
+lib/Math/RiceMath/GraphInvariants/Tutte.pm
+t/17-trees.t
