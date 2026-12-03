@@ -13,3 +13,5 @@ Gate validation report matches the committed report; no_std tests are in progres
 Full gate passed Rust/no_std/docs, C, WASM, and Python, then stopped because staticcheck's default cache is read-only. Rerunning the unchanged gate with XDG and lint caches under /tmp; no repository configuration edits.
 Second gate run uses writable caches and has restarted cleanly. The implementation and all Go property ports remain complete; waiting for the final gate result.
 Writable-cache gate rerun passed staticcheck and golangci-lint (zero issues). Full Go race tests, benchmarks, and cross builds are the remaining gate stages.
+Full Go race suite passed in 11.3 seconds; benchmark stage passed. Cross builds are running; no test or implementation changes were needed after the earlier complexity split.
+COMPLETE: tools/gate.sh exited 0 with final line GATE GREEN using writable /tmp caches. All 14 APIs, 234 exact rows, 33 domination rows, 58 matching rows, and all requested property ports are complete; no ports omitted. Only the four authorized Go files and required worker notes changed.
