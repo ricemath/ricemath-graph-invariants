@@ -41,22 +41,16 @@ func TestConnectedLabeledGraphCountLabeledForestCountReplay(t *testing.T) {
 		}
 		r := replayExactFile(t, file, tc.name, func(_ *Graph, i []int) ([]*big.Int, error) { v, e := tc.f(i[0]); return one(v), e })
 		t.Logf("%s: %+v", tc.name, r)
-		if r.Rows == 0 {
-			t.Fatal(tc.name)
-		}
+		requirePort(t, !(r.Rows == 0), tc.name)
 		totals[group] += r.Rows
 	}
-	if totals != [3]int{111, 62, 145} {
-		t.Fatal(totals)
-	}
+	requirePort(t, !(totals != [3]int{111, 62, 145}), totals)
 }
 
 func familyValue(t *testing.T, f familyCount, n int) *big.Int {
 	t.Helper()
 	v, e := f(n)
-	if e != nil {
-		t.Fatal(n, e)
-	}
+	requirePort(t, !(e != nil), n, e)
 	return v
 }
 
@@ -66,17 +60,13 @@ func TestLabeledGraphCountLimits(t *testing.T) {
 		familyValue(t, tc.f, tc.limit)
 		for _, n := range []int{-1, tc.limit + 1, int(^uint(0) >> 1)} {
 			_, e := tc.f(n)
-			if !errorOK("InvalidInput:n", e) {
-				t.Fatal(tc.name, n, e)
-			}
+			requirePort(t, !(!errorOK("InvalidInput:n", e)), tc.name, n, e)
 		}
 		want := int64(1)
 		if tc.name == "labeled_rooted_tree_count" || tc.name == "unlabeled_rooted_tree_count" {
 			want = 0
 		}
-		if familyValue(t, tc.f, 0).Cmp(big.NewInt(want)) != 0 {
-			t.Fatal(tc.name)
-		}
+		requirePort(t, !(familyValue(t, tc.f, 0).Cmp(big.NewInt(want)) != 0), tc.name)
 	}
 }
 
@@ -90,9 +80,7 @@ func TestConnectedLabeledGraphCountSumIdentity(t *testing.T) {
 			term.Mul(term, familyValue(t, LabeledGraphCount, n-k))
 			sum.Add(sum, term)
 		}
-		if sum.Cmp(familyValue(t, LabeledGraphCount, n)) != 0 {
-			t.Fatal(n, sum)
-		}
+		requirePort(t, !(sum.Cmp(familyValue(t, LabeledGraphCount, n)) != 0), n, sum)
 	}
 }
 
@@ -103,39 +91,32 @@ func TestLabeledEvenGraphCountLabeledBicolouredGraphCountBounds(t *testing.T) {
 		fact.Mul(fact, big.NewInt(int64(n)))
 		for _, pair := range [][2]familyCount{{LabeledGraphCount, UnlabeledGraphCount}, {LabeledTreeCount, UnlabeledTreeCount}} {
 			l, u := familyValue(t, pair[0], n), familyValue(t, pair[1], n)
-			if l.Cmp(u) < 0 || l.Cmp(new(big.Int).Mul(fact, u)) > 0 {
-				t.Fatal(n, l, u)
-			}
+			requirePort(t, !(l.Cmp(u) < 0 || l.Cmp(new(big.Int).Mul(fact, u)) > 0), n, l, u)
 		}
 	}
 	for n := 0; n <= 16; n++ {
-		if familyValue(t, UnlabeledConnectedGraphCount, n).Cmp(familyValue(t, UnlabeledGraphCount, n)) > 0 {
-			t.Fatal(n)
-		}
+		requirePort(t, !(familyValue(t, UnlabeledConnectedGraphCount, n).Cmp(familyValue(t, UnlabeledGraphCount, n)) > 0), n)
 	}
 	for n := 0; n <= 84; n++ {
 		trees := familyValue(t, UnlabeledTreeCount, n)
-		if familyValue(t, UnlabeledForestCount, n).Cmp(trees) < 0 {
-			t.Fatal(n)
-		}
-		if n > 0 && familyValue(t, UnlabeledRootedTreeCount, n).Cmp(trees) < 0 {
-			t.Fatal(n)
-		}
+		requirePort(t, !(familyValue(t, UnlabeledForestCount, n).Cmp(trees) < 0), n)
+		requirePort(t, !(n > 0 && familyValue(t, UnlabeledRootedTreeCount, n).Cmp(trees) < 0), n)
 	}
 	for n := 1; n <= 17; n++ {
-		if familyValue(t, LabeledEvenGraphCount, n).Cmp(familyValue(t, LabeledGraphCount, n-1)) != 0 {
-			t.Fatal(n)
-		}
+		requirePort(t, !(familyValue(t, LabeledEvenGraphCount, n).Cmp(familyValue(t, LabeledGraphCount, n-1)) != 0), n)
 	}
 	for n := 0; n <= 20; n++ {
-		if familyValue(t, LabeledBicolouredGraphCount, n).Cmp(new(big.Int).Lsh(big.NewInt(1), uint(n))) < 0 {
-			t.Fatal(n)
-		}
+		requirePort(t, !(familyValue(t, LabeledBicolouredGraphCount, n).Cmp(new(big.Int).Lsh(big.NewInt(1), uint(n))) < 0), n)
 	}
 	for n := 1; n <= 27; n++ {
 		want := new(big.Int).Mul(big.NewInt(int64(n)), familyValue(t, LabeledTreeCount, n))
-		if familyValue(t, LabeledRootedTreeCount, n).Cmp(want) != 0 {
-			t.Fatal(n)
-		}
+		requirePort(t, !(familyValue(t, LabeledRootedTreeCount, n).Cmp(want) != 0), n)
+	}
+}
+
+func requirePort(t *testing.T, condition bool, details ...any) {
+	t.Helper()
+	if !condition {
+		t.Fatal(details...)
 	}
 }
