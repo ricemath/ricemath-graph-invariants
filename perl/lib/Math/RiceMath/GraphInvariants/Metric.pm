@@ -67,7 +67,8 @@ sub periphery { my ($g) = @_; return _extreme($g, 0, 1); }
 sub girth {
     my ($g) = @_;
     my $best = 33;
-    for my $edge (@{$g->edges}) {
+    my $edges = $g->edges;
+    while (my $edge = $edges->next) {
         my ($u, $v) = @{$edge};
         my $d = _distances($g->without_edge($u, $v), $u)->[$v];
         $best = $d + 1 if $d >= 0 && $d + 1 < $best;
@@ -77,7 +78,8 @@ sub girth {
 sub triangle_count {
     my ($g) = @_;
     my $count = 0;
-    for my $edge (@{$g->edges}) {
+    my $edges = $g->edges;
+    while (my $edge = $edges->next) {
         my ($u, $v) = @{$edge};
         $count += $g->has_edge($u, $_) && $g->has_edge($v, $_) ? 1 : 0
             for $v + 1 .. $g->order - 1;
@@ -89,7 +91,8 @@ sub _odd_cycle {
     my $best = 65;
     for my $s (0 .. $g->order - 1) {
         my $ds = _distances($g, $s);
-        for my $edge (@{$g->edges}) {
+        my $edges = $g->edges;
+    while (my $edge = $edges->next) {
             my ($a, $b) = @{$ds}[@{$edge}];
             $best = 2 * $a + 1 if $a >= 0 && $a == $b && 2 * $a + 1 < $best;
         }
