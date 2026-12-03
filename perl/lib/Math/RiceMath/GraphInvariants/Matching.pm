@@ -1,28 +1,24 @@
 package Math::RiceMath::GraphInvariants::Matching;
-
 use strict;
 use warnings;
-
 use Exporter                               qw(import);
 use Math::RiceMath::GraphInvariants::Error ();
 use Math::RiceMath::GraphInvariants::Graph ();
 use Math::RiceMath::GraphInvariants::Poly  qw(sum);
-
 our $VERSION   = '0.1.0';
 our @EXPORT_OK = qw(
     matching_polynomial perfect_matching_count matching_number
     maximum_matching hosoya_index edge_cover_number
 );
-
 my $bit    = \&Math::RiceMath::GraphInvariants::Graph::bit;
 my $lowest = \&Math::RiceMath::GraphInvariants::Graph::lowest;
 
 # Coefficient lists hold plain integers or Math::BigInt (sum checks the i128 range).
 sub _polynomial_on {
-    my ( $g, $set ) = @_;
-    return [1] if !$set;
-    my $v      = $lowest->($set);
-    my $rest   = $set & ~$bit->($v);
+    my ( $g, $vertices ) = @_;
+    return [1] if !$vertices;
+    my $v      = $lowest->($vertices);
+    my $rest   = $vertices & ~$bit->($v);
     my @result = ( 0, @{ _polynomial_on( $g, $rest ) } );
     my $nb     = $g->neighbors($v) & $rest;
     while ($nb) {
@@ -38,16 +34,15 @@ sub _polynomial_on {
 
 sub matching_polynomial {
     my ($g) = @_;
-    no warnings 'recursion';    ## no critic (TestingAndDebugging::ProhibitNoWarnings) -- depth is at most 32
     return Math::RiceMath::GraphInvariants::IntPoly->from_coefficients(
         _polynomial_on( $g, $g->vertex_set ) );
 }
 
 sub _perfect_on {
-    my ( $g, $set ) = @_;
-    return 1 if !$set;
-    my $v     = $lowest->($set);
-    my $rest  = $set & ~$bit->($v);
+    my ( $g, $vertices ) = @_;
+    return 1 if !$vertices;
+    my $v     = $lowest->($vertices);
+    my $rest  = $vertices & ~$bit->($v);
     my $nb    = $g->neighbors($v) & $rest;
     my $count = 0;
     while ($nb) {
@@ -61,23 +56,22 @@ sub _perfect_on {
 sub perfect_matching_count {
     my ($g) = @_;
     return 0 if $g->order % 2;
-    no warnings 'recursion';    ## no critic (TestingAndDebugging::ProhibitNoWarnings) -- depth is at most 16
     return _perfect_on( $g, $g->vertex_set );
 }
 
 sub _popcount {
-    my ($set) = @_;
+    my ($vertices) = @_;
     my $n = 0;
-    while ($set) { $n += $set & 1; $set >>= 1; }
+    while ($vertices) { $n += $vertices & 1; $vertices >>= 1; }
     return $n;
 }
 
 sub _nu_on {
-    my ( $g, $set ) = @_;
-    return 0 if !$set;
-    my $v     = $lowest->($set);
-    my $rest  = $set & ~$bit->($v);
-    my $bound = int( _popcount($set) / 2 );
+    my ( $g, $vertices ) = @_;
+    return 0 if !$vertices;
+    my $v     = $lowest->($vertices);
+    my $rest  = $vertices & ~$bit->($v);
+    my $bound = int( _popcount($vertices) / 2 );
     my $best  = 0;
     my $nb    = $g->neighbors($v) & $rest;
     while ( $nb && $best < $bound ) {
@@ -95,7 +89,6 @@ sub _nu_on {
 
 sub matching_number {
     my ($g) = @_;
-    no warnings 'recursion';    ## no critic (TestingAndDebugging::ProhibitNoWarnings) -- depth is at most 32
     return _nu_on( $g, $g->vertex_set );
 }
 
@@ -119,19 +112,18 @@ sub maximum_matching {
             reason => 'must hold at least order / 2 pairs'
         );
     }
-    no warnings 'recursion';    ## no critic (TestingAndDebugging::ProhibitNoWarnings) -- depth is at most 32
-    my $set    = $g->vertex_set;
-    my $target = _nu_on( $g, $set );
-    my $count  = 0;
+    my $vertices = $g->vertex_set;
+    my $target   = _nu_on( $g, $vertices );
+    my $count    = 0;
     while ( $target > 0 ) {
-        my $v    = $lowest->($set);
-        my $rest = $set & ~$bit->($v);
-        if ( _nu_on( $g, $rest ) == $target ) { $set = $rest; next; }
+        my $v    = $lowest->($vertices);
+        my $rest = $vertices & ~$bit->($v);
+        if ( _nu_on( $g, $rest ) == $target ) { $vertices = $rest; next; }
         my $u = _partner( $g, $v, $rest, $target );
         next if !defined $u;
         $out->[ $count++ ] = [ $v, $u ];
         $target--;
-        $set = $rest & ~$bit->($u);
+        $vertices = $rest & ~$bit->($u);
     }
     return $count;
 }
@@ -154,7 +146,6 @@ sub edge_cover_number {
     }
     return $g->order - matching_number($g);
 }
-
 1;
 
 __END__
