@@ -28,8 +28,7 @@ use Math::RiceMath::GraphInvariants::Families qw(
 );
 use Math::RiceMath::GraphInvariants::Independence qw(
     independence_polynomial clique_polynomial independence_number clique_number
-    domination_polynomial domination_number independent_domination_number
-    vertex_cover_number
+    domination_polynomial domination_number independent_domination_number vertex_cover_number
 );
 use Math::RiceMath::GraphInvariants::Matching qw(
     matching_polynomial perfect_matching_count matching_number
