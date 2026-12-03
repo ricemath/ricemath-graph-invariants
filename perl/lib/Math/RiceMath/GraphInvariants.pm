@@ -10,7 +10,7 @@ use Math::RiceMath::GraphInvariants::Graph ();
 
 our $VERSION = '0.1.0';
 
-use Math::RiceMath::GraphInvariants::Poly ();
+use Math::RiceMath::GraphInvariants::Poly     ();
 use Math::RiceMath::GraphInvariants::Charpoly qw(
     characteristic_polynomial laplacian_characteristic_polynomial
     signless_laplacian_characteristic_polynomial distance_characteristic_polynomial

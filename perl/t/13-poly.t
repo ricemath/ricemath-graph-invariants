@@ -8,7 +8,7 @@ BEGIN {
     }
     else { require Test::More; Test::More::plan( skip_all => 'Test2::V0 is not installed' ); }
 }
-use Carp qw(croak);
+use Carp    qw(croak);
 use FindBin qw($RealBin);
 use lib "$RealBin/lib";
 use Fixture;
@@ -41,6 +41,7 @@ sub additional_rows {
 }
 
 push @rows, additional_rows($_) for qw(charpoly_more.tsv charpoly_seidel.tsv);
+
 # Given each independent row, when its function runs, then exact O/X values or errors agree.
 for my $row (@rows) {
     my $fn = Math::RiceMath::GraphInvariants->can( $row->{function} );
@@ -81,7 +82,8 @@ if ( $P->can('new') ) {
     ok( Fixture::error_ok( 'InvalidInput:c', dies { $P->from_coefficients( [ (1) x 34 ] ) } ),
         'too long' );
     ok( Fixture::error_ok(
-            'NoValue', dies { $P->from_coefficients( [ (0) x 32, 1 ] )->evaluate(16) }
+            'NoValue',
+            dies { $P->from_coefficients( [ (0) x 32, 1 ] )->evaluate(16) }
         ),
         'Horner overflow'
     );
@@ -91,7 +93,8 @@ if ( $P->can('new') ) {
     ok( Fixture::error_ok( 'InvalidInput:c', dies { $T->from_coefficients( 1, 1, [1] ) } ),
         'Tutte dimensions' );
     ok( Fixture::error_ok(
-            'NoValue', dies { $t->evaluate( '170141183460469231731687303715884105727', 2 ) }
+            'NoValue',
+            dies { $t->evaluate( '170141183460469231731687303715884105727', 2 ) }
         ),
         'Tutte overflow'
     );

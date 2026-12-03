@@ -2,20 +2,22 @@ package Math::RiceMath::GraphInvariants::Poly;
 use strict;
 use warnings;
 use Exporter qw(import);
-our @EXPORT_OK = qw(checked add mul invalid);
+BEGIN { our @EXPORT_OK = qw(checked add mul invalid); }
 use Math::BigInt lib => 'FastCalc';
 use Math::RiceMath::GraphInvariants::Error ();
 ## no critic (Modules::ProhibitMultiplePackages) -- result classes share the Rust poly module
-my @LIMIT = map { Math::BigInt->new(2)->bpow($_)->bdec->bstr } (127,64,128);
+my @LIMIT   = map { Math::BigInt->new(2)->bpow($_)->bdec->bstr } ( 127, 64, 128 );
 my $MIN_MAG = Math::BigInt->new(2)->bpow(127)->bstr;
+
 sub checked {
-    my ($v,$kind) = @_;
-    my $digits = "$v";
+    my ( $v, $kind ) = @_;
+    my $digits   = "$v";
     my $negative = $digits =~ s/\A-//xms;
-    my $limit = !$kind ? ($negative ? $MIN_MAG : $LIMIT[0]) : $kind == 64 ? $LIMIT[1] : $LIMIT[2];
+    my $limit = !$kind ? ( $negative ? $MIN_MAG : $LIMIT[0] ) : $kind == 64 ? $LIMIT[1] : $LIMIT[2];
     Math::RiceMath::GraphInvariants::Error::NoValue->overflow
-        if ($kind && $negative) || length($digits) > length($limit)
-        || (length($digits) == length($limit) && $digits gt $limit);
+        if ( $kind && $negative )
+        || length($digits) > length($limit)
+        || ( length($digits) == length($limit) && $digits gt $limit );
     return 0 + "$v" if length($digits) <= 18;
     return $v;
 }
@@ -31,10 +33,13 @@ sub add {
 
 sub mul {
     my ( $a, $b ) = @_;
-    return 0 if !$a || !$b;
+    return 0  if !$a || !$b;
     return $b if $a == 1;
     return $a if $b == 1;
-    if ( !ref $a && !ref $b && ((abs($a) <= 2**30 && abs($b) <= 2**30) || (abs($a) <= 32 && abs($b) <= 2**56)) ) {
+    if (   !ref $a
+        && !ref $b
+        && ( ( abs($a) <= 2**30 && abs($b) <= 2**30 ) || ( abs($a) <= 32 && abs($b) <= 2**56 ) ) )
+    {
         use integer;
         return $a * $b;
     }
@@ -43,7 +48,10 @@ sub mul {
 
 sub invalid {
     my ($reason) = @_;
-    return Math::RiceMath::GraphInvariants::Error::InvalidInput->throw( name => 'c', reason => $reason );
+    return Math::RiceMath::GraphInvariants::Error::InvalidInput->throw(
+        name   => 'c',
+        reason => $reason
+    );
 }
 
 package Math::RiceMath::GraphInvariants::IntPoly;
@@ -58,8 +66,7 @@ sub from_coefficients {
     my ( $class, $c ) = @_;
     invalid('has more than MAX_VERTICES + 1 values')
         if @{$c} > 33;
-    my @v = map { checked( Math::BigInt->new("$_"), 0 ) }
-        @{$c};
+    my @v = map { checked( Math::BigInt->new("$_"), 0 ) } @{$c};
     pop @v while @v > 1 && !$v[-1];
     @v = (0) if !@v;
     return bless { coeffs => \@v, len => scalar @v }, $class;
@@ -82,10 +89,7 @@ sub evaluate {
     my ( $self, $x ) = @_;
     my $acc = 0;
     for my $c ( reverse @{ $self->{coeffs} } ) {
-        $acc
-            = add(
-            mul( $acc, $x ),
-            $c, 0 );
+        $acc = add( mul( $acc, $x ), $c, 0 );
     }
     return $acc;
 }
@@ -138,15 +142,10 @@ sub evaluate {
     for my $i ( reverse 0 .. $self->{dx} ) {
         my $row = 0;
         for my $j ( reverse 0 .. $self->{dy} ) {
-            $row
-                = Math::RiceMath::GraphInvariants::Poly::add(
-                mul( $row, $y ),
+            $row = Math::RiceMath::GraphInvariants::Poly::add( mul( $row, $y ),
                 $self->coefficient( $i, $j ), 0 );
         }
-        $acc
-            = Math::RiceMath::GraphInvariants::Poly::add(
-            mul( $acc, $x ),
-            $row, 0 );
+        $acc = Math::RiceMath::GraphInvariants::Poly::add( mul( $acc, $x ), $row, 0 );
     }
     return $acc;
 }
