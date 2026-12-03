@@ -83,7 +83,7 @@ func TestTuttePolynomialValues(t *testing.T) {
 			t.Fatal(e)
 		}
 		got, e := p.Evaluate(big.NewInt(2), big.NewInt(2))
-		want := new(big.Int).Lsh(big.NewInt(1), uint(g.Size()))
+		want := new(big.Int).Exp(big.NewInt(2), big.NewInt(int64(g.Size())), nil)
 		if e != nil || got.Cmp(want) != 0 {
 			t.Fatal(g, got, want, e)
 		}

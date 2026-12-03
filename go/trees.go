@@ -33,7 +33,7 @@ func treeDetMod(g *Graph, p uint64) uint64 {
 	for i := 0; i < k; i++ {
 		for j := 0; j < k; j++ {
 			if i == j {
-				m[i][j] = uint64(g.Degree(i + 1))
+				m[i][j] = metricDegree(g, i+1)
 			} else if g.HasEdge(i+1, j+1) {
 				m[i][j] = p - 1
 			}
