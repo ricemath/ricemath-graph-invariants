@@ -52,7 +52,7 @@ sub dot {
     return $sum;
 }
 
-sub characteristic {
+sub poly {
     my ( $g, $kind ) = @_;
     local $Math::RiceMath::GraphInvariants::Poly::CACHE
         = ( grep { $g->degree($_) != $g->degree(0) } 0 .. $g->order - 1 ) ? undef : {};
@@ -78,15 +78,15 @@ sub characteristic {
     }
     return Math::RiceMath::GraphInvariants::IntPoly->from_coefficients( \@c );
 }
-sub characteristic_polynomial           { my ($g) = @_; return characteristic( $g, 'adjacency' ); }
-sub laplacian_characteristic_polynomial { my ($g) = @_; return characteristic( $g, 'laplacian' ); }
+sub characteristic_polynomial           { my ($g) = @_; return poly( $g, 'adjacency' ); }
+sub laplacian_characteristic_polynomial { my ($g) = @_; return poly( $g, 'laplacian' ); }
 
 sub signless_laplacian_characteristic_polynomial {
     my ($g) = @_;
-    return characteristic( $g, 'signless' );
+    return poly( $g, 'signless' );
 }
-sub distance_characteristic_polynomial { my ($g) = @_; return characteristic( $g, 'distance' ); }
-sub seidel_characteristic_polynomial   { my ($g) = @_; return characteristic( $g, 'seidel' ); }
+sub distance_characteristic_polynomial { my ($g) = @_; return poly( $g, 'distance' ); }
+sub seidel_characteristic_polynomial   { my ($g) = @_; return poly( $g, 'seidel' ); }
 
 sub walks {
     my ( $g, $k, $closed ) = @_;
@@ -136,9 +136,8 @@ C<signless_laplacian_characteristic_polynomial(g)> computes det(xI-(D+A)).
 C<distance_characteristic_polynomial(g)> uses shortest-path edge distances;
 it throws NoValue for a disconnected graph.
 C<seidel_characteristic_polynomial(g)> uses J-I-2A.
-All five return ascending IntPoly coefficients; the empty graph gives one.
-Checked i128 Faddeev-LeVerrier follows Rust operation order in O(n^4) time.
-
+All five return ascending IntPoly coefficients; empty gives one. Checked i128
+Faddeev-LeVerrier follows Rust operation order in O(n^4) time.
 C<walk_count(g,k)> sums A^k; C<closed_walk_count(g,k)> takes its trace.
 Checked u128 vectors cost O(k(n+m)) and O(nk(n+m)) respectively.
 Length zero gives the vertex count. k above 128 throws InvalidInput named C<k>.

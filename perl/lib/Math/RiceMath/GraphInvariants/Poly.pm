@@ -28,7 +28,6 @@ sub calculate {
     if ($multiply) {
         return 0  if !$a || !$b;
         return $b if $a == 1;
-        return $a if $b == 1;
         if (   !ref $a
             && !ref $b
             && ( abs($a) <= 2**30 && abs($b) <= 2**30 || abs($a) <= 32 && abs($b) <= 2**56 ) )
@@ -66,8 +65,7 @@ sub new { my ( $c, %f ) = @_; return $c->from_coefficients( $f{coeffs} // [] ); 
 
 sub from_coefficients {
     my ( $class, $c ) = @_;
-    invalid('has more than MAX_VERTICES + 1 values')
-        if @{$c} > 33;
+    invalid('has more than MAX_VERTICES + 1 values') if @{$c} > 33;
     my @v = map { checked( Math::BigInt->new("$_"), 0 ) } @{$c};
     pop @v while @v > 1 && !$v[-1];
     @v = (0) if !@v;
@@ -156,17 +154,16 @@ Math::RiceMath::GraphInvariants::Poly - Exact polynomial result classes
 
 =head1 DESCRIPTION
 
-IntPoly stores ascending i128 C<coeffs> and C<len> (degree at most 32).
+IntPoly stores ascending i128 C<coeffs> and C<len>, degree at most 32.
 C<new(coeffs =E<gt> ARRAY)> and C<from_coefficients(ARRAY)> trim trailing zeros.
-C<coefficients> copies the values; C<coefficient(k)> gives zero above C<degree>.
+C<coefficients> copies values; C<coefficient(k)> gives zero above C<degree>.
 C<evaluate(x)> uses checked i128 Horner arithmetic.
-
-TuttePoly stores u64 C<coeffs>, C<dx>, C<dy> (each degree at most 24).
+TuttePoly stores u64 C<coeffs>, C<dx>, C<dy>, each degree at most 24.
 C<new(dx =E<gt> DX, dy =E<gt> DY, coeffs =E<gt> ARRAY)> and
 C<from_coefficients(dx,dy,ARRAY)> accept row-major values, y fastest.
 C<coefficient(i,j)>, C<x_degree>, C<y_degree>, C<evaluate(x,y)> read results;
 C<add(i,j,v)> checks u64 addition. Evaluation checks i128 Horner steps.
-Empty constructors give zero. Bad shapes throw InvalidInput named C<c>;
+Empty constructors give zero; bad shapes throw InvalidInput named C<c>;
 overflow throws NoValue. Core Math::BigInt preserves all digits.
 
 =cut
