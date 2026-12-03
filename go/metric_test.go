@@ -62,7 +62,7 @@ func moreMetric(name string, g *Graph, i []int) (uint64, error) {
 	}
 }
 
-// Given the headerless additional fixture, when replayed, then all 460 rows match both routes.
+// Given the headerless additional fixture, when replayed, then all 461 rows match both routes.
 func TestEccentricityCenterPeripheryBipartiteOddGirthDegreeDistanceGutmanReplay(t *testing.T) {
 	table, e := fixture.Read("../tests/data/metric_more.tsv")
 	if e != nil {
@@ -90,7 +90,7 @@ func TestEccentricityCenterPeripheryBipartiteOddGirthDegreeDistanceGutmanReplay(
 		}
 	}
 	t.Logf("metric_more: %+v", r)
-	requirePort(t, r.Rows == 460, r)
+	requirePort(t, r.Rows == 461, r)
 }
 
 // Given graph families through order 32, when measured, then their closed forms hold.

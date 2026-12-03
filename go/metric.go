@@ -124,9 +124,12 @@ func Eccentricity(g *Graph, v int) (int, error) {
 }
 
 func extremalVertices(g *Graph, minimum bool) (uint32, error) {
-	best, e := Diameter(g)
+	var best int
+	var e error
 	if minimum {
 		best, e = Radius(g)
+	} else {
+		best, e = Diameter(g)
 	}
 	if e != nil {
 		return 0, e
