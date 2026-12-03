@@ -63,9 +63,10 @@ func exact(s string) []*big.Int {
 
 // ints parses nonnegative integer arguments, rejecting values outside the Go index range.
 func ints(s string) []int {
-	var out []int
-	for _, v := range exact(s) {
-		if !v.IsInt64() || v.Sign() < 0 || uint64(v.Int64()) > uint64(^uint(0)>>1) {
+	values := exact(s)
+	out := make([]int, 0, len(values))
+	for _, v := range values {
+		if v.Sign() < 0 || v.BitLen() > strconv.IntSize-1 {
 			panic("bad integer argument")
 		}
 		out = append(out, int(v.Int64()))
@@ -211,7 +212,7 @@ func replayExactFile(t replayTesting, file, name string, f func(*Graph, []int) (
 			continue
 		}
 		r.Rows++
-		at := fmt.Sprintf("%s %s case=%s ints=%s", file, name, field("case"), field("ints"))
+		at := replayLocation(file, name, field("case"), field("ints"))
 		g := graph(field("graph"))
 		got, err := f(&g, ints(field("ints")))
 		if field("error") != "-" {
@@ -301,7 +302,7 @@ func replayFloat[T Float](t replayTesting, name string, f func(*Graph, []int) ([
 			continue
 		}
 		r.Rows++
-		at := fmt.Sprintf("%s %s case=%s ints=%s", file, name, field("case"), field("ints"))
+		at := replayLocation(file, name, field("case"), field("ints"))
 		g := graph(field("graph"))
 		got, err := f(&g, ints(field("ints")))
 		if field("error") != "-" {
@@ -315,10 +316,7 @@ func replayFloat[T Float](t replayTesting, name string, f func(*Graph, []int) ([
 			failures = append(failures, fmt.Sprintf("%s: expected value, got %v", at, err))
 			continue
 		}
-		y := make([]float64, len(got))
-		for i, v := range got {
-			y[i] = float64(v)
-		}
+		y := floatValues(got)
 		o := nums(field("o"))
 		unit := eps[T]() * num(field("scale"))
 		bound := num(field("k")) * unit
@@ -343,7 +341,7 @@ func replayFloat[T Float](t replayTesting, name string, f func(*Graph, []int) ([
 }
 
 // close implements |a-b| <= k*eps*max(1,|b|), in f64 after converting T.
-func close[T Float](a, b T, k float64) bool {
+func closeValue[T Float](a, b T, k float64) bool {
 	return within(math.Abs(float64(a)-float64(b)), k*eps[T]()*math.Max(1, math.Abs(float64(b))))
 }
 
@@ -395,7 +393,38 @@ func TestReplayGuards(t *testing.T) {
 	if r.Rows == 0 || len(c.messages) != 1 || !strings.HasPrefix(c.messages[0], "failed rows") {
 		t.Fatal(r, c.messages)
 	}
-	if within(math.NaN(), 1) || !math.IsInf(maxDiff([]float64{1}, nil), 1) || !close(float64(1), 1, 0) || eps[float32]() <= eps[float64]() {
+	if within(math.NaN(), 1) || !math.IsInf(maxDiff([]float64{1}, nil), 1) || !closeValue(float64(1), 1, 0) || eps[float32]() <= eps[float64]() {
 		t.Fatal("float helper rules")
 	}
+}
+
+func replayLocation(file, name, c, i string) string {
+	return fmt.Sprintf("%s %s case=%s ints=%s", file, name, c, i)
+}
+
+func floatValues[T Float](v []T) []float64 {
+	out := make([]float64, len(v))
+	for i, x := range v {
+		out[i] = float64(x)
+	}
+	return out
+}
+
+// Given unused argument shapes, each adapter still rejects a function with no rows.
+func TestReplayHelperShapes(t *testing.T) {
+	c := new(replayCapture)
+	replayTutte(c, "missing", func(*Graph) (TuttePoly, error) { return TuttePoly{}, nil })
+	replayCount(c, "missing", func(*Graph) (*big.Int, error) { return big.NewInt(0), nil })
+	replayWalk(c, "missing", WalkCount)
+	replayInteger(c, "missing", func(int) (*big.Int, error) { return big.NewInt(0), nil })
+	replayPair(c, "missing", func(int, int) (*big.Int, error) { return big.NewInt(0), nil })
+	if len(c.messages) != 5 {
+		t.Fatal(c.messages)
+	}
+	g := graph("3:0-1,1-2")
+	values, err := spectrum(&g, []int{4}, func(_ *Graph, out []float64) (int, error) { out[0] = 7; return 1, nil })
+	if err != nil || len(values) != 1 || values[0] != 7 {
+		t.Fatal(values, err)
+	}
+	requireInts(t, tutte(TuttePoly{}), bigs(0, 0, 0))
 }
