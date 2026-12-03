@@ -87,18 +87,6 @@ sub matching_number {
     return _nu_on( $g, $g->vertex_set );
 }
 
-# The first neighbour u of v with a matching of size target through the edge v-u.
-sub _partner {
-    my ( $g, $v, $rest, $target ) = @_;
-    my $nb = $g->neighbors($v) & $rest;
-    while ($nb) {
-        my $u = $lowest->($nb);
-        $nb &= ~$bit->($u);
-        return $u if 1 + _nu_on( $g, $rest & ~$bit->($u) ) == $target;
-    }
-    return;
-}
-
 sub maximum_matching {
     my ( $g, $out ) = @_;
     if ( @{$out} < int( $g->order / 2 ) ) {
@@ -114,11 +102,16 @@ sub maximum_matching {
         my $v    = $lowest->($vertices);
         my $rest = $vertices & ~$bit->($v);
         if ( _nu_on( $g, $rest ) == $target ) { $vertices = $rest; next; }
-        my $u = _partner( $g, $v, $rest, $target );
-        next if !defined $u;
-        $out->[ $count++ ] = [ $v, $u ];
-        $target--;
-        $vertices = $rest & ~$bit->($u);
+        my $nb = $g->neighbors($v) & $rest;
+        while ($nb) {
+            my $u = $lowest->($nb);
+            $nb &= ~$bit->($u);
+            next if 1 + _nu_on( $g, $rest & ~$bit->($u) ) != $target;
+            $out->[ $count++ ] = [ $v, $u ];
+            $target--;
+            $vertices = $rest & ~$bit->($u);
+            last;
+        }
     }
     return $count;
 }

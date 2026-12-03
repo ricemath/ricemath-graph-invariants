@@ -38,7 +38,6 @@ sub additional_rows {
     }
     return @extra;
 }
-
 push @rows, additional_rows($_) for qw(domination.tsv matching_more.tsv);
 
 sub run_row {
