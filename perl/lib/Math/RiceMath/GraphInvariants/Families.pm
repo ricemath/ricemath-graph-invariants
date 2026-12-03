@@ -133,8 +133,11 @@ sub unlabeled_graph_count {
     return _div( $total, $fact );
 }
 
+my %rooted_counts;
+
 sub _rooted_counts {
     my ($n) = @_;
+    return $rooted_counts{$n} if exists $rooted_counts{$n};
     my ( @r, @s ) = (0) x 85;
     @s = (0) x 85;
     $r[1] = 1;
@@ -147,7 +150,7 @@ sub _rooted_counts {
         Math::RiceMath::GraphInvariants::Error::NoValue->overflow if $sum % $m != 0;
         $r[ $m + 1 ] = _div( $sum, $m );
     }
-    return \@r;
+    return $rooted_counts{$n} = \@r;
 }
 
 sub unlabeled_tree_count {
