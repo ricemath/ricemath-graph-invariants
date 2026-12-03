@@ -8,3 +8,5 @@ Reproduced an R3 gap: a second allow/expect inside one cfg_attr is missed; fix p
 Parser now checks every nested cfg_attr child and ignores quoted reason text; five parser regression cases pass. Ruff fixed two quote-style findings; existing S603 baseline remains unchanged.
 Focused checker and self-test pass; baseline remains 6. Initial gate has passed lint steps and workspace fixture tests so far.
 Added tests/lint_standard.rs to prove the reproduced parser failure through a Rust integration test; it waits for the gate's build lock. Workspace fixtures and validation report passed unchanged; no_std verification is running.
+Rust regression test passed (2 tests including the shared helper, 0.39 s). Checker, self-test, Ruff with the unchanged baseline, and rustfmt passed after edits; no_std tests and report comparison passed.
+Post-edit workspace Clippy passed with warnings denied. Gate passed microcontroller no_std build, generated C-header check, and C99 smoke test (969 checks); binding checks remain in progress.
