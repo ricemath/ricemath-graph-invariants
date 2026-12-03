@@ -112,16 +112,15 @@ __END__
 
 =head1 NAME
 
-Math::RiceMath::GraphInvariants::Independence - Independence, clique and domination invariants
+Math::RiceMath::GraphInvariants::Independence - Graph invariants
 
 =head1 DESCRIPTION
 
-All functions take a Graph; vertex recursion has exponential cost and depth at most 32.
+All functions take a Graph; exponential vertex recursion has depth at most 32.
 C<independence_polynomial(g)> and C<clique_polynomial(g)> return IntPoly counts by size,
 including the empty set. C<independence_number(g)> and C<clique_number(g)> give their degrees.
-C<domination_polynomial(g)> counts dominating sets by size; C<domination_number(g)> gives
-the least size. Both throw InvalidInput named C<g> above 24 vertices before computing;
-inclusion-exclusion and binomial expansion use exact native integer arithmetic.
+C<domination_polynomial(g)> counts dominating sets; C<domination_number(g)> gives their
+least size. Both throw InvalidInput named C<g> above 24 vertices; arithmetic is exact.
 C<independent_domination_number(g)> gives the least size of a maximal independent set.
 C<vertex_cover_number(g)> gives order minus independence number.
 For no vertices, polynomials are C<1> and numbers are zero.

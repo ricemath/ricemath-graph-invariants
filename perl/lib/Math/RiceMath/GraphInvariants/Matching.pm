@@ -132,21 +132,19 @@ __END__
 
 =head1 NAME
 
-Math::RiceMath::GraphInvariants::Matching - Matching polynomial and matching numbers
+Math::RiceMath::GraphInvariants::Matching - Graph invariants
 
 =head1 DESCRIPTION
 
-All functions take a Graph; vertex recursion has exponential cost and depth at most 32.
-C<matching_polynomial(g)> returns a monic IntPoly of degree C<n>, with coefficient
-C<(-1)^k m_k> at degree C<n-2k>. C<perfect_matching_count(g)> counts perfect matchings:
-zero for odd order, one for no vertices. C<matching_number(g)> gives the maximum size.
-C<hosoya_index(g)> counts all matchings, including the empty matching.
-Counts use checked exact arithmetic (Math::BigInt when needed); overflow throws NoValue.
-C<maximum_matching(g, out)> writes ordered vertex pairs to an array reference and returns
-its size, preserving later slots. InvalidInput named C<out> is thrown before writing if
-fewer than C<int(n/2)> slots exist. C<edge_cover_number(g)> gives C<n - matching_number(g)>;
-an isolated vertex throws NoValue. For no vertices the polynomial is C<1>, both counts
-are one and both sizes are zero.
+All functions take a Graph; exponential vertex recursion has depth at most 32.
+C<matching_polynomial(g)> returns an IntPoly with C<(-1)^k m_k> at degree C<n-2k>.
+C<perfect_matching_count(g)> counts perfect matchings (zero for odd order).
+C<matching_number(g)> gives the maximum size; C<hosoya_index(g)> counts all matchings.
+C<maximum_matching(g, out)> writes ordered pairs to an array reference, returns their
+count and preserves later slots. Fewer than C<int(n/2)> slots throws InvalidInput C<out>
+before writing. C<edge_cover_number(g)> gives C<n - matching_number(g)>; isolates throw NoValue.
+For no vertices the polynomial is C<1>, both counts are one and both sizes are zero.
+Checked exact arithmetic uses Math::BigInt when needed; overflow throws NoValue.
 
 Copyright Kevin J. Rice. Available under MIT OR Apache-2.0.
 
