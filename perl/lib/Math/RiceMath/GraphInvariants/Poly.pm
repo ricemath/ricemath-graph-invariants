@@ -4,6 +4,7 @@ use warnings;
 use Exporter qw(import);
 BEGIN { our @EXPORT_OK = qw(checked add mul invalid); }
 use Math::BigInt lib => 'FastCalc';
+our $CACHE;
 use Math::RiceMath::GraphInvariants::Error ();
 ## no critic (Modules::ProhibitMultiplePackages) -- result classes share the Rust poly module
 my @LIMIT   = map { Math::BigInt->new(2)->bpow($_)->bdec->bstr } ( 127, 64, 128 );
@@ -19,7 +20,7 @@ sub checked {
         || length($digits) > length($limit)
         || ( length($digits) == length($limit) && $digits gt $limit );
     return $negative ? -int($digits) : int($digits) if length($digits) <= 18;
-    return $v;
+    return "$v";
 }
 
 sub add {
@@ -28,7 +29,11 @@ sub add {
         use integer;
         return $a + $b;
     }
-    return checked( Math::BigInt->new("$a")->badd($b), $kind );
+    my $key = "$a;$b;$kind";
+    return $CACHE->{$key} if $CACHE && exists $CACHE->{$key};
+    my $v = checked(Math::BigInt->new("$a")->badd($b), $kind);
+    $CACHE->{$key} = $v if $CACHE;
+    return $v;
 }
 
 sub mul {

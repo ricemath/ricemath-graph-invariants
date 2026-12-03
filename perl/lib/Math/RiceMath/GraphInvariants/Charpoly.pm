@@ -53,6 +53,7 @@ sub dot {
 }
 
 sub characteristic {
+    local $Math::RiceMath::GraphInvariants::Poly::CACHE = {};
     my ( $g, $kind ) = @_;
     my $n    = $g->order;
     my $m    = matrix( $g, $kind );
@@ -87,6 +88,7 @@ sub distance_characteristic_polynomial { my ($g) = @_; return characteristic( $g
 sub seidel_characteristic_polynomial   { my ($g) = @_; return characteristic( $g, 'seidel' ); }
 
 sub walks {
+    local $Math::RiceMath::GraphInvariants::Poly::CACHE = {};
     my ( $g, $k, $closed ) = @_;
     Math::RiceMath::GraphInvariants::Error::InvalidInput->throw(
         name   => 'k',
