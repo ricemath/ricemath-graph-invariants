@@ -24,10 +24,7 @@ func TestChromaticPolynomialReplay(t *testing.T) {
 
 func TestChromaticIndexAcyclicOrientationCountReplay(t *testing.T) {
 	total := 0
-	for _, name := range []string{"line_graph", "chromatic_index", "acyclic_orientation_count", "proper_colouring_count"} {
-		if name == "line_graph" {
-			continue
-		}
+	for _, name := range []string{"chromatic_index", "acyclic_orientation_count", "proper_colouring_count"} {
 		r := replayExactFile(t, "../tests/data/chromatic_more.tsv", name, func(g *Graph, i []int) ([]*big.Int, error) {
 			if name == "chromatic_index" {
 				v, err := ChromaticIndex(g)
@@ -58,15 +55,16 @@ func TestChromaticIndexAcyclicOrientationCountReplay(t *testing.T) {
 		got, err := LineGraph(&g)
 		if row[4] != "-" {
 			r.ErrorRows++
-			requirePort(t, errorOK(row[4], err), "%s: %v", row[1], err)
+			requirePort(t, errorOK(row[4], err), row[1], err)
 			continue
 		}
 		requirePort(t, err == nil, err)
-		for _, want := range []string{row[5], row[6]} {
+		for route, want := range []string{row[5], row[6]} {
 			if want == "-" {
 				continue
 			}
-			requirePort(t, got == graph(want), "line graph %s", row[1])
+			r.XRows += route
+			requirePort(t, got == graph(want), "line graph", row[1])
 		}
 	}
 	t.Logf("line_graph: %+v", r)
@@ -75,33 +73,21 @@ func TestChromaticIndexAcyclicOrientationCountReplay(t *testing.T) {
 
 // Given complete graphs, cycles and paths, evaluation agrees with independent closed forms.
 func TestChromaticPolynomialClosedForms(t *testing.T) {
-	for _, family := range []string{"complete", "cycle", "path"} {
-		for n := 1; n <= 10; n++ {
-			var g Graph
-			switch family {
-			case "complete":
-				if n > 7 {
-					continue
-				}
-				g, _ = GraphComplete(n)
-			case "cycle":
-				if n < 3 || n > 9 {
-					continue
-				}
-				g, _ = GraphCycle(n)
-			default:
-				g, _ = GraphPath(n)
-			}
+	for family, build := range []func(int) (Graph, error){GraphComplete, GraphCycle, GraphPath} {
+		bounds := [][2]int{{1, 7}, {3, 9}, {1, 10}}[family]
+		for n := bounds[0]; n <= bounds[1]; n++ {
+			g, err := build(n)
+			requirePort(t, err == nil, err)
 			p := ChromaticPolynomial(&g)
 			requirePort(t, p.Degree() == n && p.Coefficient(n).Cmp(big.NewInt(1)) == 0, family, n)
 			for k := 0; k <= n; k++ {
 				want := big.NewInt(1)
 				switch family {
-				case "complete":
+				case 0:
 					for j := 0; j < n; j++ {
 						want.Mul(want, big.NewInt(int64(k-j)))
 					}
-				case "cycle":
+				case 1:
 					want.Exp(big.NewInt(int64(k-1)), big.NewInt(int64(n)), nil)
 					sign := int64(1)
 					if n%2 != 0 {
@@ -113,7 +99,7 @@ func TestChromaticPolynomialClosedForms(t *testing.T) {
 					want.Mul(want, big.NewInt(int64(k)))
 				}
 				got, err := p.Evaluate(big.NewInt(int64(k)))
-				requirePort(t, err == nil && got.Cmp(want) == 0, "%s n=%d k=%d: %v %v", family, n, k, got, err)
+				requirePort(t, err == nil && got.Cmp(want) == 0, family, n, k, got, err)
 			}
 		}
 	}
