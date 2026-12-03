@@ -3,3 +3,5 @@ Read the Rust methods and existing Perl error and fixture conventions first.
 Write replay and edge tests first, then verify their failure before implementation.
 Run focused Perl checks and the project gate; record replay counts and results here.
 Read Rust methods and Perl polynomial/error helpers; preparing tests for 121 relevant fixture rows and edge cases.
+Replay test failed as required on missing exports; implemented modular CRT trees and Tutte reductions, exports and manifest.
+Focused replay is running; checking formatting, complexity, and exact expansion arithmetic next.
