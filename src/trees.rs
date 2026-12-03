@@ -142,7 +142,7 @@ mod tests {
         // Cayley's formula gives 4^(4-2) trees, even when a diagonal
         // vanishes modulo a small prime and elimination must swap rows.
         let g = Graph::complete(4).unwrap();
-        for p in [5, 7] {
+        for p in [3, 5, 7] {
             assert_eq!(super::det_mod(&g, p), 4_u64.pow(2) % p);
         }
         for n in 2..=8 {
