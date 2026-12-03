@@ -3,3 +3,4 @@ Read PLAN.md and AGENTS.md before changes; preserve all existing gate steps.
 Start with the distribution test, demonstrate failure, then add the module and packaging.
 Run focused Perl checks and tools/gate.sh; leave git writes to the launcher.
 The new Test2 test fails on the absent MANIFEST as expected; added the six-file scaffold and will check strict lint before extending the gate.
+Focused Test2 tests and severity-3 lint pass. Gate checks are appended without changing existing steps; the test skips through core Test::More if Test2 is absent so perl -c can still run on every source.

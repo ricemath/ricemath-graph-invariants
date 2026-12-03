@@ -4,7 +4,16 @@ use strict;
 use warnings;
 
 use Carp qw(croak);
-use Test2::V0;
+
+BEGIN {
+    if ( eval { require Test2::V0; 1; } ) {
+        Test2::V0->import;
+    }
+    else {
+        require Test::More;
+        Test::More::plan( skip_all => 'Test2::V0 is not installed' );
+    }
+}
 use File::Find qw(find);
 use File::Spec;
 use FindBin qw($RealBin);
@@ -22,11 +31,10 @@ sub read_text {
 
 # Given the dist, every shipped file is listed and every listed file exists.
 my $manifest = read_text( File::Spec->catfile( $dist, 'MANIFEST' ) );
-my @listed = split /\n/xms, $manifest;
+my @listed   = split /\n/xms, $manifest;
 my @found;
 find(
-    {
-        no_chdir => 1,
+    {   no_chdir => 1,
         wanted   => sub {
             return if !-f $File::Find::name;
             push @found, File::Spec->abs2rel( $File::Find::name, $dist );
@@ -46,9 +54,9 @@ pass('Module loads');
 my $cargo = read_text( File::Spec->catfile( $dist, '..', 'Cargo.toml' ) );
 my ($version) = $cargo =~ /^version\s*=\s*"([^"]+)"/xms;
 ok( defined $version, 'Cargo version exists' );
-is( $Math::RiceMath::GraphInvariants::VERSION, $version, 'Version matches Cargo.toml' );
-is( \@Math::RiceMath::GraphInvariants::EXPORT_OK, [], 'Scaffold exports no functions' );
+is( $Math::RiceMath::GraphInvariants::VERSION,    $version, 'Version matches Cargo.toml' );
+is( \@Math::RiceMath::GraphInvariants::EXPORT_OK, [],       'Scaffold exports no functions' );
 
-done_testing;
+done_testing();
 
 1;
