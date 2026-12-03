@@ -278,6 +278,7 @@ if ( ref $error && $error->isa('Math::RiceMath::GraphInvariants::Error::NoValue'
 else {
     die "Expected a NoValue error\n";
 }
+1;
 ```
 
 <!-- expected output of perl/examples/example.pl -->
