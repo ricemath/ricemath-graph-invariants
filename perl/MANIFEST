@@ -11,3 +11,6 @@ t/lib/Fixture.pm
 lib/Math/RiceMath/GraphInvariants/Poly.pm
 lib/Math/RiceMath/GraphInvariants/Charpoly.pm
 t/13-poly.t
+lib/Math/RiceMath/GraphInvariants/Chromatic.pm
+lib/Math/RiceMath/GraphInvariants/Families.pm
+t/14-chromatic.t
