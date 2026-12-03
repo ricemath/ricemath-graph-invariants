@@ -112,7 +112,7 @@ sub _odd_cycle {
 sub odd_girth {
     my ($g) = @_;
     my $b = _odd_cycle($g);
-    return $b < 65 ? $b : _no_value('no odd cycle');
+    return $b < 65 ? $b : _no_value('the graph has no odd cycle');
 }
 sub is_bipartite { my ($g) = @_; return _odd_cycle($g) == 65 ? 1 : 0; }
 
