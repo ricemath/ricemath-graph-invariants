@@ -119,6 +119,8 @@ The C library `capi/` gives every function to C, with spectra in f64 and f32 bit
 It uses `unsafe` only at the C boundary; the Rust crate has no unsafe code.
 It also builds without `std` and is not published; see [docs/c-api.md](docs/c-api.md).
 
+A pure Go port of every function is in `go/` (package `graphinvariants`, standard library only, `float32` and `float64`); see [docs/go.md](docs/go.md).
+
 ## JavaScript and WebAssembly
 
 The WebAssembly module `wasm/` and JavaScript wrapper `wasm/js/` provide all graph
