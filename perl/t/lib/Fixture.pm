@@ -49,7 +49,8 @@ sub read_table {
     my $dir    = File::Spec->catdir( dirname(__FILE__), @up, 'tests', 'fixtures' );
     my $path   = File::Spec->catfile( $dir, $name );
     open my $handle, '<', $path or croak "Cannot read $path: $!";
-    my @line = grep { !/\A\#/xms } map { chomp; $_ } <$handle>;
+    my @line = grep { !/\A\#/xms } <$handle>;
+    chomp @line;
     close $handle or croak "Cannot close $path: $!";
     my @column = split /\t/xms, shift @line;
     my @row;
