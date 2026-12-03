@@ -3,6 +3,8 @@ package graphinvariants_test
 import (
 	"errors"
 	"fmt"
+
+	graphinvariants "github.com/ricemath/ricemath-graph-invariants-rust/go"
 )
 
 func ExampleCharacteristicPolynomial() {
