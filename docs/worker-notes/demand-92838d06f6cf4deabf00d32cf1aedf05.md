@@ -3,3 +3,5 @@ Read the Rust methods and existing Go conventions, then write failing tests firs
 Replay the generated fixtures and port property checks within the 800-line budget.
 Run focused Go tests and the declared project gate; preserve the authorized branch.
 - 2026-12-03T05:07:42Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: docs/worker-notes/demand-92838d06f6cf4deabf00d32cf1aedf05.md, go/trees_test.go, go/tutte_test.go.
+Read the Rust algorithms and Go replay/arithmetic helpers; wrote replay and property tests first. Supplemental fixture count is 34 (the packet said 33); retaining every generated row. Implementing the same modular and deletion-contraction steps next.
+Confirmed the new tests fail before implementation with missing function errors. Implemented all four functions and all requested Rust property ports (730 Go lines); focused race tests are compiling/running before the full gate.
