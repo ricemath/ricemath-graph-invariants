@@ -43,7 +43,11 @@ isa_ok( $bad, [$ERR], 'InvalidInput is an Error' );
 my $none = dies { $NOVALUE->throw( reason => 'r' ) };
 is( "$none",                        'no value: r',      'NoValue text' );
 is( [ $none->kind, $none->reason ], [ 'NoValue', 'r' ], 'NoValue fields' );
-like( dies { $NOVALUE->overflow }, qr/does[ ]not[ ]fit[ ]the[ ]integer[ ]type/xms, 'overflow is NoValue' );
+like(
+    dies { $NOVALUE->overflow },
+    qr/does[ ]not[ ]fit[ ]the[ ]integer[ ]type/xms,
+    'overflow is NoValue'
+);
 
 # Given the fixture files, the reader gives every row and the checks follow common/mod.rs.
 my %count = ( 'exact.tsv' => 903, 'values.tsv' => 212, 'values_f32.tsv' => 212 );
