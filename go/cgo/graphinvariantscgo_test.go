@@ -100,21 +100,16 @@ func parseGraph(t testing.TB, text string) pure.Graph {
 		return pure.Graph{}
 	}
 	n, pairs, _ := strings.Cut(text, ":")
-	order := must(strconv.Atoi(n))
 	var edges [][2]int
 	for _, pair := range strings.Split(pairs, ",") {
-		if pair == "-" || pair == "" {
+		if pair == "" || pair == "-" {
 			continue
 		}
-		a, b, _ := strings.Cut(pair, "-")
-		u, e1 := strconv.Atoi(a)
-		v, e2 := strconv.Atoi(b)
-		if e1 != nil || e2 != nil {
-			t.Fatal("bad fixture edge")
-		}
+		var u, v int
+		must(fmt.Sscanf(pair, "%d-%d", &u, &v))
 		edges = append(edges, [2]int{u, v})
 	}
-	return must(pure.GraphFromEdges(order, edges))
+	return must(pure.GraphFromEdges(must(strconv.Atoi(n)), edges))
 }
 
 func invoke(f any, args ...any) (any, error) {
@@ -124,10 +119,7 @@ func invoke(f any, args ...any) (any, error) {
 	}
 	out := reflect.ValueOf(f).Call(in)
 	if len(out) > 1 && !out[1].IsNil() {
-		err, ok := out[1].Interface().(error)
-		if !ok {
-			panic("non-error result")
-		}
+		err, _ := out[1].Interface().(error)
 		return nil, err
 	}
 	return out[0].Interface(), nil

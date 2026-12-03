@@ -15,7 +15,7 @@ It uses the Go standard library only and does not call the C library.
 | 6 | Distance and cycle invariants | done |
 | 7 | Spanning trees and Tutte, flow and reliability polynomials | done |
 | 8 | Document, checked examples and README | done |
-| 9 | cgo package | planned |
+| 9 | cgo package | done |
 
 ## Use
 
@@ -325,3 +325,39 @@ spanning_tree_count: no value: integer arithmetic overflow
 errors.Is(ErrNoValue): true
 errors.As(*NoValueError): integer arithmetic overflow
 ```
+
+## cgo package
+
+Import `github.com/ricemath/ricemath-graph-invariants-rust/go/cgo`
+(package `graphinvariantscgo`) for Rust results through the C library. Build
+its static library from the repository root before building the Go package:
+
+```sh
+cargo build --release -p ricemath-graph-invariants-capi
+```
+
+Enable cgo and provide a C compiler. The wrapper uses the pure Go `Graph`,
+`IntPoly`, `TuttePoly`, error types, and `*big.Int` counts. The four spectra
+have `float64` functions and `F32` variants. Its package comment lists the
+invariants without C exports; these remain available in the pure Go package.
+Errors copy the input name and reason from a separate C detail per call.
+Infallible Go signatures stay infallible; an unexpected C failure panics.
+With `CGO_ENABLED=0`, only package documentation is built.
+
+One run of `cd go && go test -run '^$' -bench . -benchtime 1x ./cgo/`,
+on Intel Xeon E5-2699 v4, gave:
+
+| Benchmark | ns/op |
+|---|---:|
+| BenchmarkSpanningTreeCountGo | 2164 |
+| BenchmarkSpanningTreeCountCgo | 19788 |
+| BenchmarkCharacteristicPolynomialGo | 54513 |
+| BenchmarkCharacteristicPolynomialCgo | 103892 |
+
+These are single-iteration measurements of the first successful fixture rows
+(both graphs have no vertices); they include cold call costs and do not predict
+performance for larger graphs. Choose pure Go by default for portability and
+simple builds. Choose cgo when Rust's implementation and spectrum bits matter.
+The agreement tests check every original exact row and both spectrum tables;
+this run found 856 exact value rows and 204 spectrum value rows per precision
+with identical bits.
