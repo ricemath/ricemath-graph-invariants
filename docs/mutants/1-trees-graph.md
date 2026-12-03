@@ -1,0 +1,101 @@
+Previously uncaught: 38; killed by this row: 19; equivalent: 19.
+
+Locations below use the supplied audit's production-source line numbers. Production
+code is unchanged. The focused cargo-mutants run selects exactly these 38 mutations
+and runs all crate tests. Two attempts at the full 634-case command were interrupted
+because their observed cost exceeded the session budget; full-campaign verification
+remains outstanding. The classifications below concern the supplied 38 survivors.
+
+## Distinguishable mutations
+
+Each test passes on the original code; the focused mutation run checks its failure
+on the changed code. Public tests are in `tests/mutants_1_trees_graph.rs`; private
+tests are in the corresponding source module's `#[cfg(test)]` block.
+
+| Location | Mutation | Observable difference and test |
+|---|---|---|
+| eigen.rs:62:28, rotate | `>` to `==` | `large_finite_theta_keeps_small_rotation` preserves a nonzero negative correction when squaring theta would overflow. |
+| eigen.rs:93:37, sort | `>` to `>=` | `sorting_preserves_equal_signed_zero_order` observes the reversed zero sign bits. |
+| graph.rs:416:19, with_edge | `&&` to `\|\|` | `edge_insertions_preserve_invalid_inputs` rejects a self-loop through graph equality. |
+| graph.rs:416:24, with_edge | `<` to `<=` | `edge_insertions_preserve_invalid_inputs` checks an endpoint exactly at the order, including stored adjacency through equality. |
+| graph.rs:416:33, with_edge | `&&` to `\|\|` | `edge_insertions_preserve_invalid_inputs` checks that invalid endpoints leave graph storage unchanged. |
+| graph.rs:416:38, with_edge | `<` to `<=` | `edge_insertions_preserve_invalid_inputs` checks the second endpoint exactly at the order. |
+| graph.rs:492:19, contract | `\|\|` to `&&` | `contraction_preserves_equal_and_invalid_labels` observes the order change when contracting a vertex with itself. |
+| graph.rs:702:14, wheel | `<` to `<=` | `smallest_wheel_and_finite_edge_iteration` accepts the four-vertex wheel, which is K4. |
+| poly.rs:64:20, IntPoly::from_coefficients | `>` to `>=` | `coefficient_capacity_is_inclusive` accepts all 33 coefficients. |
+| poly.rs:246:15, TuttePoly::from_coefficients | `>` to `==` | `coefficient_capacity_is_inclusive` accepts degree 24 and rejects degree 25 as InvalidInput. |
+| poly.rs:246:15, TuttePoly::from_coefficients | `>` to `>=` | `coefficient_capacity_is_inclusive` accepts x degree 24. |
+| poly.rs:246:33, TuttePoly::from_coefficients | `\|\|` to `&&` | `coefficient_capacity_is_inclusive` rejects an excessive x degree with matching coefficient length. |
+| poly.rs:246:39, TuttePoly::from_coefficients | `>` to `==` | `coefficient_capacity_is_inclusive` accepts degree 24 and rejects an excessive y degree. |
+| poly.rs:246:39, TuttePoly::from_coefficients | `>` to `>=` | `coefficient_capacity_is_inclusive` accepts y degree 24. |
+| trees.rs:29:19, pow_mod | `%` to `+` | `zero_exponent_and_small_prime_pivoting` checks that a zero exponent returns one. |
+| trees.rs:69:22, det_mod | `-` to `+` | `zero_exponent_and_small_prime_pivoting` checks path determinants modulo small primes where pivot swaps change the sign. |
+| trees.rs:69:22, det_mod | `-` to `/` | `zero_exponent_and_small_prime_pivoting` checks the nonzero determinant after a pivot swap. |
+| trees.rs:69:29, det_mod | `%` to `/` | `zero_exponent_and_small_prime_pivoting` catches a pivot swap incorrectly zeroing the determinant. |
+| trees.rs:75:48, det_mod | `+` to `*` | `zero_exponent_and_small_prime_pivoting` checks exact path and complete-graph tree counts modulo primes. |
+
+## Equivalent mutations
+
+Equivalence here concerns valid graphs and the observable result of the helper or
+public function; unused scratch-array cells are not outputs.
+
+| Location | Mutation | Code fact establishing equivalence |
+|---|---|---|
+| eigen.rs:62:28, rotate | `>` to `>=` | At equality theta is the signed power of two 1/epsilon, and both branches round to the same reciprocal power of two. |
+| graph.rs:455:31, without_vertex | `\|` to `^` | The low bits below v and the shifted high bits at or above v have disjoint support. |
+| graph.rs:496:41, contract | `\|` to `^` | A shared neighbor omitted by XOR is already adjacent to the retained vertex in the copied graph. |
+| graph.rs:831:69, Edges::next | `+` to `*` | Changing u+1 to u includes only the self bit, which is absent from every simple graph. |
+| metric.rs:115:18, distance_stats | `>` to `<` | Undirected distances are symmetric, so summing the opposite triangle gives the same sum. |
+| metric.rs:115:18, distance_stats | `>` to `>=` | Every added diagonal distance is zero. |
+| metric.rs:299:80, triangle_count | `+` to `*` | Including bit v adds nothing because N(v) excludes v. |
+| trees.rs:69:29, det_mod | `%` to `+` | The stored determinant changes by a multiple of p, and the next mul_mod reduces it before any return. |
+| trees.rs:122:36, spanning_tree_count | `%` to `+` | Replacing a1%p2 by a1+p2 changes only a multiple of p2 and the unreduced value remains below a2+p2. |
+| trees.rs:122:42, spanning_tree_count | `%` to `+` | mul_mod immediately reduces the congruent first argument modulo p2. |
+| trees.rs:122:59, spanning_tree_count | `%` to `+` | inv_mod reduces the congruent base through modular multiplication for its positive exponent. |
+| trees.rs:125:33, spanning_tree_count | `%` to `+` | mul_mod reduces p1+p3 to the same residue as p1%p3. |
+| trees.rs:125:42, spanning_tree_count | `%` to `+` | mul_mod reduces p2+p3 to the same residue as p2%p3. |
+| trees.rs:126:45, spanning_tree_count | `%` to `+` | mul_mod immediately reduces the congruent first argument modulo p3. |
+| tutte.rs:81:16, Multi::without | `<` to `<=` | At equality the extra assignment copies the last edge onto itself before shortening the length. |
+| tutte.rs:94:17, Multi::contract_at | `<` to `<=` | The extra iteration renames only the inactive cell at out.len, which active-edge readers never inspect. |
+| tutte.rs:144:14, is_bridge | `>` to `>=` | When sp is zero, pop returns None and the explicit break exits without changing the visited set. |
+| tutte.rs:304:14, expand | `<` to `<=` | The final extra update multiplies by zero and discards the resulting term after the loop. |
+| tutte.rs:341:64, flow_polynomial | `-` to `+` | The exponent changes by twice the vertex count, preserving its parity within the bounded graph sizes. |
+
+## Timeout audit
+
+None of the affected progress loops has an independent iteration cap. The bounds
+in normal code depend on progress that these mutations can remove. A finite
+range in find_bridge does not bound its caller reduce's repeated contractions.
+Overflow panics in debug builds are not iteration limits.
+
+| Location | Mutation | Independent limit and termination analysis |
+|---|---|---|
+| graph.rs:826, Edges::next | return Some([0; 2]) | No; the iterator never returns None, so a consumer can run forever. |
+| graph.rs:826, Edges::next | return Some([1; 2]) | No; the iterator never returns None. |
+| graph.rs:827 | `+=` to `*=` | No; u can remain zero while the empty-row search repeats. |
+| graph.rs:834 | `&=` to `\|=` | No; rest need never lose a bit. |
+| graph.rs:834 | `-` to `+` | No; rest can retain its lowest set bit. |
+| graph.rs:834 | `-` to `/` | No; rest can remain one. |
+| metric.rs:47, distances | `&=` to `\|=` | No; the inner frontier loop can retain all its bits. |
+| metric.rs:47, distances | `-` to `+` | No; the inner frontier loop can retain its lowest bit. |
+| metric.rs:47, distances | `-` to `/` | No; the inner frontier loop can remain at one. |
+| metric.rs:53, distances | `&` to `^` | No; the outer frontier can revisit seen vertices. |
+| metric.rs:53, distances | `&` to `\|` | No; the outer frontier can include seen vertices indefinitely. |
+| metric.rs:54, distances | `\|=` to `&=` | No; seen loses the monotone growth needed to exclude visited vertices. |
+| metric.rs:90, component_count | `!=` to `==` | No; reachable vertices remain in remaining. |
+| metric.rs:91, component_count | `&=` to `\|=` | No; remaining does not shrink. |
+| metric.rs:91, component_count | delete `!` | No; remaining can retain the source bit forever. |
+| trees.rs:30, pow_mod | `>` to `>=` | No; unsigned e remains zero after every right shift. |
+| tutte.rs:99, Multi::contract_at | `+=` to `*=` | No; i remains zero for nonempty active storage. |
+| tutte.rs:126, pop | return Some(0) | No; callers depending on a decreased stack pointer can repeat forever. |
+| tutte.rs:126, pop | return Some(1) | No; callers depending on a decreased stack pointer can repeat forever. |
+| tutte.rs:129, pop | `-=` to `/=` | No; dividing sp by one never drains the stack. |
+| tutte.rs:155, is_bridge | `\|=` to `&=` | No; revisits can continually replenish the stack. |
+| tutte.rs:160, is_bridge | `+=` to `*=` | No; i remains zero in the edge scan. |
+| tutte.rs:167, find_bridge | return Some(0) | No; reduce can keep contracting an empty graph of length zero. |
+| tutte.rs:167, find_bridge | return Some(1) | No; reduce can keep contracting an empty graph of length zero. |
+| tutte.rs:174, strip_loops | `<` to `==` | No; on empty storage the inactive zero edge is repeatedly treated as a loop. |
+| tutte.rs:180, strip_loops | `+=` to `*=` | No; the scan remains at index zero on a non-loop edge. |
+
+No production correction is included. All unbounded-loop locations above require
+separate owner-authorized work if defensive iteration limits are desired.
