@@ -137,6 +137,29 @@ mod tests {
     use crate::graph::Graph;
 
     #[test]
+    fn zero_exponent_and_small_prime_pivoting() {
+        assert_eq!(pow_mod(3, 0, 5), 1);
+        // Cayley's formula gives 4^(4-2) trees for these prime moduli.
+        let g = Graph::complete(4).unwrap();
+        for p in [5, 7] {
+            assert_eq!(super::det_mod(&g, p), 4_u64.pow(2) % p);
+        }
+        // Two triangles sharing one vertex have 3 * 3 spanning trees.
+        // Modulo seven, the leading 2x2 minor vanishes and forces a swap.
+        let butterfly =
+            Graph::from_edges(5, &[[0, 1], [1, 2], [2, 0], [2, 3], [3, 4], [4, 2]]).unwrap();
+        for p in [5, 7, 11] {
+            assert_eq!(super::det_mod(&butterfly, p), (3 * 3) % p);
+        }
+        for n in 2..=8 {
+            let path = Graph::path(n).unwrap();
+            for p in [3, 5, 7] {
+                assert_eq!(super::det_mod(&path, p), 1);
+            }
+        }
+    }
+
+    #[test]
     fn modular_helpers() {
         let p = PRIMES[0];
         assert_eq!(mul_mod(p - 1, p - 1, p), 1);
