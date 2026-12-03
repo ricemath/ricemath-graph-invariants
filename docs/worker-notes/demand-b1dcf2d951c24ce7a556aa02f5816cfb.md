@@ -10,3 +10,4 @@ All numeric replays matched. Corrected the expected Euler table total to the act
 Corrected test diagnostics flagged by go vet. Replays cover 175 original rows and 381 supplemental rows. Kept all closed forms and boundary checks; checking the complete project gate next.
 Full Go race suite passed in 14.675 seconds; configured Go lint reports 0 issues. The gate passed fixture/spec checks, Rust lint, and C/JavaScript/Python/shell lint and is running Rust tests.
 The gate passed Rust tests, no_std tests, documentation, microcontroller builds, and native C checks. WebAssembly and the final Go gate steps remain; no code changes are pending.
+The first gate reached Go lint after all Rust/C/WebAssembly/Python checks passed, then staticcheck could not write its default cache. Rerunning the unchanged gate with caches redirected to writable /tmp directories.
