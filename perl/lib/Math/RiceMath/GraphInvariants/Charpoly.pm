@@ -132,13 +132,12 @@ C<signless_laplacian_characteristic_polynomial(g)> computes det(xI-(D+A)).
 C<distance_characteristic_polynomial(g)> uses shortest-path edge distances;
 it throws NoValue for a disconnected graph.
 C<seidel_characteristic_polynomial(g)> uses J-I-2A.
-All five return IntPoly with ascending coefficients and use the Rust
-Faddeev-LeVerrier operation order with checked i128 intermediates.
-The empty graph gives the constant one. Cost is O(n^4).
+All five return ascending IntPoly coefficients; the empty graph gives one.
+Checked i128 Faddeev-LeVerrier follows Rust operation order in O(n^4) time.
 
 C<walk_count(g,k)> sums A^k; C<closed_walk_count(g,k)> takes its trace.
-They use checked u128 vector sums, cost O(k(n+m)) and O(nk(n+m)) respectively.
-Length zero gives the vertex count; k above 128 throws InvalidInput named C<k>.
-Every intermediate overflow throws NoValue.
+Checked u128 vectors cost O(k(n+m)) and O(nk(n+m)) respectively.
+Length zero gives the vertex count. k above 128 throws InvalidInput named C<k>.
+Intermediate overflow throws NoValue.
 
 =cut

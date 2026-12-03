@@ -157,18 +157,17 @@ Math::RiceMath::GraphInvariants::Poly - Exact polynomial result classes
 
 =head1 DESCRIPTION
 
-C<Math::RiceMath::GraphInvariants::IntPoly> stores ascending i128 C<coeffs>
-and C<len>. C<new(coeffs =E<gt> ARRAY)> and C<from_coefficients(ARRAY)> trim
-trailing zeros. C<coefficients> returns a copy; C<coefficient(k)> returns
-zero outside the degree. C<degree> and C<evaluate(x)> read the result.
+IntPoly stores ascending i128 C<coeffs> and C<len> (degree at most 32).
+C<new(coeffs =E<gt> ARRAY)> and C<from_coefficients(ARRAY)> trim trailing zeros.
+C<coefficients> copies the values; C<coefficient(k)> gives zero above C<degree>.
+C<evaluate(x)> uses checked i128 Horner arithmetic.
 
-C<Math::RiceMath::GraphInvariants::TuttePoly> stores u64 C<coeffs>, C<dx>, C<dy>.
+TuttePoly stores u64 C<coeffs>, C<dx>, C<dy> (each degree at most 24).
 C<new(dx =E<gt> DX, dy =E<gt> DY, coeffs =E<gt> ARRAY)> and
-C<from_coefficients(dx, dy, ARRAY)> accept row-major coefficients, y fastest.
-C<coefficient(i,j)>, C<x_degree>, C<y_degree> and C<evaluate(x,y)> read it;
-C<add(i,j,v)> checks u64 addition. Degrees are at most 24 (IntPoly: 32).
-Empty constructors produce zero. Both evaluations use checked i128 Horner
-steps and throw NoValue on intermediate overflow. Bad shapes throw
-InvalidInput named C<c>. Core Math::BigInt preserves every integer digit.
+C<from_coefficients(dx,dy,ARRAY)> accept row-major values, y fastest.
+C<coefficient(i,j)>, C<x_degree>, C<y_degree>, C<evaluate(x,y)> read results;
+C<add(i,j,v)> checks u64 addition. Evaluation checks i128 Horner steps.
+Empty constructors give zero. Bad shapes throw InvalidInput named C<c>;
+overflow throws NoValue. Core Math::BigInt preserves all digits.
 
 =cut
