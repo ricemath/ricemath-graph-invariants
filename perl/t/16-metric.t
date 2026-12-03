@@ -15,6 +15,7 @@ my @metric = qw(component_count diameter radius wiener_index girth triangle_coun
 my @spectra = qw(adjacency_spectrum laplacian_spectrum signless_laplacian_spectrum
     normalized_laplacian_spectrum);
 my %wanted = map { $_ => 1 } @metric;
+sub replay_exact {
 my @rows = grep { $wanted{$_->{function}} } @{Fixture::read_table('exact.tsv')};
 open my $fh, '<', "$RealBin/../../tests/data/metric_more.tsv" or croak "open: $!";
 while (my $line = <$fh>) {
@@ -38,7 +39,10 @@ for my $row (@rows) {
     is("$got", $row->{$_}, "$label $_") for grep { defined $row->{$_} } qw(o x);
 }
 is(scalar @rows, 767, 'all exact metric rows replayed');
-my $count = scalar @rows;
+return scalar @rows;
+}
+sub replay_spectra {
+my $count = 0;
 # Given both spectrum tables, when called, then each oracle bound is met.
 for my $file (qw(values.tsv values_f32.tsv)) {
     my $type = $file =~ /f32/xms ? 'f32' : 'f64';
@@ -59,8 +63,10 @@ for my $file (qw(values.tsv values_f32.tsv)) {
         }
     }
 }
-is($count, 1191, 'all metric and spectrum fixture rows replayed');
-note("Replayed $count fixture rows");
+is($count, 424, 'all spectrum fixture rows replayed');
+return $count;
+}
+sub metric_edges {
 my $G = 'Math::RiceMath::GraphInvariants::Graph';
 # Given empty or singleton graphs, when each metric runs, then its boundary contract holds.
 for my $name (@metric) {
@@ -73,6 +79,10 @@ for my $name (@metric) {
     my $want = $name =~ /center|periphery|component_count|is_bipartite/xms ? 1 : 0;
     is($fn->($G->empty(1)), $want, "$name singleton");
 }
+return;
+}
+sub spectrum_edges {
+my $G = 'Math::RiceMath::GraphInvariants::Graph';
 # Given caller buffers, when spectra run, then short buffers fail and tails survive.
 for my $name (@spectra) {
     my $fn = Math::RiceMath::GraphInvariants->can($name);
@@ -80,7 +90,19 @@ for my $name (@spectra) {
     my @out = (7, 7, 7);
     is($fn->($G->empty(1), \@out), 1, "$name count");
     is(\@out, [0, 7, 7], "$name isolate and tail");
-    is($fn->($G->empty(0), []), 0, "$name empty");
+    is($fn->($G->empty(0), \@out), 0, "$name empty");
+    is(\@out, [0, 7, 7], "$name empty leaves buffer intact");
+    my @short = (7);
+    ok(Fixture::error_ok('InvalidInput:out', dies { $fn->($G->path(2), \@short) }),
+        "$name short nonempty");
+    is(\@short, [7], "$name short leaves buffer intact");
 }
+return;
+}
+my $count = replay_exact() + replay_spectra();
+is($count, 1191, 'all metric and spectrum fixture rows replayed');
+note("Replayed $count fixture rows");
+metric_edges();
+spectrum_edges();
 done_testing();
 1;
