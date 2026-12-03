@@ -12,3 +12,4 @@ Rust regression test passed (2 tests including the shared helper, 0.39 s). Check
 Post-edit workspace Clippy passed with warnings denied. Gate passed microcontroller no_std build, generated C-header check, and C99 smoke test (969 checks); binding checks remain in progress.
 C static/shared examples and no_std C build passed. WebAssembly replay passed 1327 fixture rows with equal words plus 23 wrapper checks; Python lint/format passed. Final checks continue without source changes.
 Regression test also passes in no_std mode (0.35 s); all 85 Python package tests passed. Gate is running Go checks; baseline still totals 6 exceptions.
+Initial gate stopped at Go staticcheck: its default cache is on a read-only filesystem. Rerun the full gate with XDG_CACHE_HOME inside target/; no gate or source settings need changing.
