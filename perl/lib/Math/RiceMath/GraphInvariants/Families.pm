@@ -71,7 +71,8 @@ sub connected_labeled_graph_count {
     for my $m ( 1 .. $n ) {
         my $sum = 0;
         for my $k ( 1 .. $m - 1 ) {
-            my $term = _mul( _mul( _binomial( $m - 1, $k - 1 ), $c[$k] ), labeled_graph_count( $m - $k ) );
+            my $term = _mul( _mul( _binomial( $m - 1, $k - 1 ), $c[$k] ),
+                labeled_graph_count( $m - $k ) );
             $sum = _add( $sum, $term );
         }
         $c[$m] = _sub( labeled_graph_count($m), $sum );
@@ -89,7 +90,7 @@ sub labeled_tree_count {
 # The next partition of n in decreasing lexicographic order, or false at the end.
 sub _next_partition {
     my ($parts) = @_;
-    my ($i) = grep { $parts->[$_] > 1 } reverse 0 .. $#{$parts};
+    my ($i)     = grep { $parts->[$_] > 1 } reverse 0 .. $#{$parts};
     return 0 if !defined $i;
     my $rest = @{$parts} - $i;
     my $v    = $parts->[$i] - 1;
@@ -127,7 +128,8 @@ sub unlabeled_graph_count {
     $fact = _mul( $fact, $_ ) for 1 .. $n;
     my @parts = ($n);
     my $total = 0;
-    do { $total = _add( $total, _partition_term( \@parts, $fact ) ); } while ( _next_partition( \@parts ) );
+    do { $total = _add( $total, _partition_term( \@parts, $fact ) ); }
+        while ( _next_partition( \@parts ) );
     return _div( $total, $fact );
 }
 
@@ -173,7 +175,8 @@ sub labeled_forest_count {
     for my $m ( 1 .. $n ) {
         my $sum = 0;
         for my $k ( 1 .. $m ) {
-            my $term = _mul( _mul( _binomial( $m - 1, $k - 1 ), labeled_tree_count($k) ), $forests[ $m - $k ] );
+            my $term = _mul( _mul( _binomial( $m - 1, $k - 1 ), labeled_tree_count($k) ),
+                $forests[ $m - $k ] );
             $sum = _add( $sum, $term );
         }
         $forests[$m] = $sum;
@@ -196,9 +199,9 @@ sub unlabeled_connected_graph_count {
     for my $m ( 1 .. $n ) {
         $graphs[$m] = unlabeled_graph_count($m);
         my $count = _mul( $m, $graphs[$m] );
-        $count = _sub( $count, _mul( $log[$_], $graphs[ $m - $_ ] ) ) for 1 .. $m - 1;
+        $count   = _sub( $count, _mul( $log[$_], $graphs[ $m - $_ ] ) ) for 1 .. $m - 1;
         $log[$m] = $count;
-        $count = _sub( $count, _mul( $_, $connected[$_] ) ) for grep { $m % $_ == 0 } 1 .. $m - 1;
+        $count   = _sub( $count, _mul( $_, $connected[$_] ) ) for grep { $m % $_ == 0 } 1 .. $m - 1;
         $connected[$m] = _div( $count, $m );
     }
     return Math::BigInt->new( $connected[$n] );
@@ -213,7 +216,8 @@ sub unlabeled_forest_count {
     for my $m ( 1 .. $n ) {
         $trees[$m] = unlabeled_tree_count($m);
         my $divisor_sum = 0;
-        $divisor_sum = _add( $divisor_sum, _mul( $_, $trees[$_] ) ) for grep { $m % $_ == 0 } 1 .. $m;
+        $divisor_sum = _add( $divisor_sum, _mul( $_, $trees[$_] ) )
+            for grep { $m % $_ == 0 } 1 .. $m;
         $divisor_sums[$m] = $divisor_sum;
         my $sum = 0;
         $sum = _add( $sum, _mul( $divisor_sums[$_], $forests[ $m - $_ ] ) ) for 1 .. $m;
