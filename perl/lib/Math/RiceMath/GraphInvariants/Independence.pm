@@ -44,12 +44,10 @@ sub independence_number { my ($g) = @_; return independence_polynomial($g)->degr
 
 sub clique_number { my ($g) = @_; return clique_polynomial($g)->degree; }
 
-sub _popcount { my ($vertices) = @_; return unpack '%32b*', pack 'L', $vertices; }
-
 sub _domination_terms {
     my ( $g, $remaining, $covered, $sign, $terms ) = @_;
     if ( !$remaining ) {
-        $terms->[ $g->order - _popcount($covered) ] += $sign;
+        $terms->[ $g->order - ( unpack '%32b*', pack 'L', $covered ) ] += $sign;
     }
     elsif ( $covered != $g->vertex_set ) {
         my $v    = $lowest->($remaining);
@@ -62,12 +60,10 @@ sub _domination_terms {
 
 sub domination_polynomial {
     my ($g) = @_;
-    if ( $g->order > $MAX_DOMINATION_VERTICES ) {
-        Math::RiceMath::GraphInvariants::Error::InvalidInput->throw(
-            name   => 'g',
-            reason => 'order exceeds MAX_DOMINATION_VERTICES'
-        );
-    }
+    Math::RiceMath::GraphInvariants::Error::InvalidInput->throw(
+        name   => 'g',
+        reason => 'order exceeds MAX_DOMINATION_VERTICES'
+    ) if $g->order > $MAX_DOMINATION_VERTICES;
     use integer;
     my @terms = (0) x ( $MAX_DOMINATION_VERTICES + 1 );
     _domination_terms( $g, $g->vertex_set, 0, 1, \@terms );
