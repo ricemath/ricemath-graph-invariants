@@ -13,12 +13,10 @@ use FindBin qw($RealBin);
 use lib "$RealBin/lib";
 use Fixture;
 use Math::RiceMath::GraphInvariants;
-my $G     = 'Math::RiceMath::GraphInvariants::Graph';
-my $P     = 'Math::RiceMath::GraphInvariants::IntPoly';
-my $T     = 'Math::RiceMath::GraphInvariants::TuttePoly';
-my @names = qw(characteristic_polynomial laplacian_characteristic_polynomial
-    signless_laplacian_characteristic_polynomial distance_characteristic_polynomial
-    seidel_characteristic_polynomial walk_count closed_walk_count);
+my $G      = 'Math::RiceMath::GraphInvariants::Graph';
+my $P      = 'Math::RiceMath::GraphInvariants::IntPoly';
+my $T      = 'Math::RiceMath::GraphInvariants::TuttePoly';
+my @names  = @Math::RiceMath::GraphInvariants::EXPORT_OK;
 my %wanted = map  { $_ => 1 } @names;
 my @rows   = grep { $wanted{ $_->{function} } } @{ Fixture::read_table('exact.tsv') };
 
