@@ -1050,3 +1050,37 @@ All checks passed!
 0 issues.
 
 == Go: tests with the race detector, benchmarks once
+ok  	github.com/ricemath/ricemath-graph-invariants-rust/go	39.299s
+ok  	github.com/ricemath/ricemath-graph-invariants-rust/go/cgo	10.530s
+?   	github.com/ricemath/ricemath-graph-invariants-rust/go/internal/fixture	[no test files]
+PASS
+ok  	github.com/ricemath/ricemath-graph-invariants-rust/go	0.010s
+goos: linux
+goarch: amd64
+pkg: github.com/ricemath/ricemath-graph-invariants-rust/go/cgo
+cpu: Intel(R) Xeon(R) CPU @ 2.80GHz
+BenchmarkSpanningTreeCountGo-32            	       1	      3423 ns/op
+BenchmarkSpanningTreeCountCgo-32           	       1	     18931 ns/op
+BenchmarkCharacteristicPolynomialGo-32     	       1	     83908 ns/op
+BenchmarkCharacteristicPolynomialCgo-32    	       1	     94770 ns/op
+PASS
+ok  	github.com/ricemath/ricemath-graph-invariants-rust/go/cgo	0.079s
+?   	github.com/ricemath/ricemath-graph-invariants-rust/go/internal/fixture	[no test files]
+
+== Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x
+
+== Perl: perl -c and podchecker (perl/)
+perl/Makefile.PL syntax OK
+perl/lib/Math/RiceMath/GraphInvariants/Error.pm syntax OK
+perl/lib/Math/RiceMath/GraphInvariants/Graph.pm syntax OK
+perl/lib/Math/RiceMath/GraphInvariants.pm syntax OK
+perl/t/lib/Fixture.pm syntax OK
+perl/t/12-graph.t syntax OK
+perl/t/00-dist.t syntax OK
+
+== Perl: perlcritic severity 3 with perl/.perlcriticrc
+perl/Makefile.PL source OK
+perl/lib/Math/RiceMath/GraphInvariants/Error.pm source OK
+perl/lib/Math/RiceMath/GraphInvariants/Graph.pm source OK
+perl/lib/Math/RiceMath/GraphInvariants.pm source OK
+perl/t/lib/Fixture.pm source OK
