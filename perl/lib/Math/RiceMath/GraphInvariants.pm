@@ -61,7 +61,7 @@ A pure-Perl port of RiceMath graph invariants, with no runtime dependency
 outside the Perl core. It loads L<Math::RiceMath::GraphInvariants::Error> (the
 error classes) and L<Math::RiceMath::GraphInvariants::Graph> (the graph type).
 L<Math::RiceMath::GraphInvariants::Poly> supplies IntPoly and TuttePoly.
-The seven optional exports and their contracts are documented in
+The characteristic polynomial exports and their contracts are documented in
 L<Math::RiceMath::GraphInvariants::Charpoly>.
 L<Math::RiceMath::GraphInvariants::Independence> and L<Math::RiceMath::GraphInvariants::Matching>
 add the independence, domination and matching functions.
