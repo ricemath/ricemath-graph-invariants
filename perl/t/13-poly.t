@@ -45,7 +45,10 @@ for my $row (@rows) {
     my $fn = Math::RiceMath::GraphInvariants->can( $row->{function} );
     my ( $got, $err );
     eval {
-        $got = $fn->( Fixture::graph( $row->{graph} ), defined $row->{ints} ? $row->{ints} : () );
+        $got = $fn->(
+            Fixture::graph( $row->{graph} =~ s/:-\z/:/rxms ),
+            defined $row->{ints} ? $row->{ints} : ()
+        );
         1;
     } or $err = $@;
     my $label = "$row->{function} $row->{case}";
