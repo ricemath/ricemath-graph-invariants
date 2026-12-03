@@ -12,3 +12,4 @@ Reviewed arithmetic and boundary order against Rust; full gate has passed fixtur
 Added the Rust small-prime butterfly case to exercise modular row swaps; full gate continues through Rust tests.
 Kept the butterfly test on the public API to obey private-sub lint without exceptions; Perlcritic clean. Gate Rust tests passing.
 Full gate passed Rust workspace tests and validation report; no_std and remaining language checks are running.
+Reviewed base diff: 368 added lines including required notes; only named Perl files plus mandated worker notes changed. No whitespace errors.
