@@ -14,7 +14,8 @@ our @EXPORT_OK = qw(
     acyclic_orientation_count proper_colouring_count
 );
 
-my $G = 'Math::RiceMath::GraphInvariants::Graph';
+my $G   = 'Math::RiceMath::GraphInvariants::Graph';
+my $bit = \&Math::RiceMath::GraphInvariants::Graph::bit;
 
 # The coefficient list (ascending) of k^n.
 sub _power_poly {
@@ -70,7 +71,7 @@ sub _colourable {
     $occupied |= $_ for @{$classes};
     my ( $vertex, $best );
     for my $v ( 0 .. $g->order - 1 ) {
-        next if $occupied & $G->bit($v);
+        next if $occupied & $bit->($v);
         my $nb  = $g->neighbors($v);
         my $key = [ scalar( grep { $_ & $nb } @{$classes} ), $g->degree($v) ];
         next if $best && ( $key->[0] <=> $best->[0] || $key->[1] <=> $best->[1] ) < 0;
@@ -80,9 +81,9 @@ sub _colourable {
     my $top = $k < $used + 1 ? $k : $used + 1;
     for my $c ( 0 .. $top - 1 ) {
         next if $classes->[$c] & $g->neighbors($vertex);
-        $classes->[$c] |= $G->bit($vertex);
+        $classes->[$c] |= $bit->($vertex);
         return 1 if _colourable( $g, $k, $classes, $used > $c + 1 ? $used : $c + 1 );
-        $classes->[$c] &= ~$G->bit($vertex);
+        $classes->[$c] &= ~$bit->($vertex);
     }
     return 0;
 }
