@@ -9,3 +9,4 @@ Kept the complete Perl change at 400 added lines against its dependency by joini
 Diff checks pass; Rust workspace tests and C replay have passed so far. The inherited Perl graph and polynomial suites passed; remaining distribution and gate steps continue.
 All 2,877 Perl distribution assertions passed, including the new 325-row replay. Full gate is still running its existing no_std and language-binding checks; no failing check so far.
 Full gate passed no_std host tests, Rust docs, microcontroller builds and C smoke checks; WebAssembly fixture replay is next. No further code changes needed.
+Gate stopped at Go staticcheck because its default cache is read-only in the sandbox. Rerunning unchanged gate with XDG/staticcheck/golangci caches directed to writable /tmp paths; all prior tests passed.
