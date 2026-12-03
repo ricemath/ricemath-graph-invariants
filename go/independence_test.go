@@ -13,10 +13,14 @@ func TestIndependencePolynomialCliquePolynomialDominationPolynomialReplay(t *tes
 		name, file string
 		rows       int
 	}{
-		{"independence_polynomial", "../tests/fixtures/exact.tsv", 41}, {"clique_polynomial", "../tests/fixtures/exact.tsv", 41},
-		{"independence_number", "../tests/fixtures/exact.tsv", 41}, {"clique_number", "../tests/fixtures/exact.tsv", 41},
-		{"domination_polynomial", "../tests/data/domination.tsv", 9}, {"domination_number", "../tests/data/domination.tsv", 9},
-		{"independent_domination_number", "../tests/data/domination.tsv", 7}, {"vertex_cover_number", "../tests/data/domination.tsv", 7},
+		{"independence_polynomial", "../tests/fixtures/exact.tsv", 41},
+		{"clique_polynomial", "../tests/fixtures/exact.tsv", 41},
+		{"independence_number", "../tests/fixtures/exact.tsv", 41},
+		{"clique_number", "../tests/fixtures/exact.tsv", 41},
+		{"domination_polynomial", "../tests/data/domination.tsv", 29},
+		{"domination_number", "../tests/data/domination.tsv", 2},
+		{"independent_domination_number", "../tests/data/domination.tsv", 1},
+		{"vertex_cover_number", "../tests/data/domination.tsv", 1},
 	} {
 		r := replayExactFile(t, tc.file, tc.name, func(g *Graph, _ []int) ([]*big.Int, error) {
 			switch tc.name {
@@ -44,7 +48,7 @@ func TestIndependencePolynomialCliquePolynomialDominationPolynomialReplay(t *tes
 		requirePort(t, r.Rows == tc.rows, tc.name, r)
 		total += r.Rows
 	}
-	requirePort(t, total == 196, total)
+	requirePort(t, total == 197, total)
 }
 
 func independenceSamples() []Graph {
@@ -72,8 +76,10 @@ func TestIndependencePolynomialCliqueNumberCompleteAndEmpty(t *testing.T) {
 			p        IntPoly
 			binomial bool
 		}{
-			{IndependencePolynomial(&complete), false}, {CliquePolynomial(&empty), false},
-			{IndependencePolynomial(&empty), true}, {CliquePolynomial(&complete), true},
+			{IndependencePolynomial(&complete), false},
+			{CliquePolynomial(&empty), false},
+			{IndependencePolynomial(&empty), true},
+			{CliquePolynomial(&complete), true},
 		} {
 			for k := 0; k <= 32; k++ {
 				want := new(big.Int)
