@@ -23,13 +23,12 @@ Run from the repository root without installing anything:
 perl -Iperl/lib perl/examples/example.pl
 ```
 
-For a local installation, run these commands inside `perl/` (tests require
-Test2::V0). `make install` installs into the chosen local prefix:
+For a local installation, run these commands inside a clean copy of `perl/`.
+`make install` installs into the chosen local prefix:
 
 ```sh
 perl Makefile.PL INSTALL_BASE="$HOME/perl5"
 make
-make test
 make install
 ```
 
@@ -233,7 +232,9 @@ tools are installed; prove runs when Test2::V0 is installed. No new runtime
 dependency is needed. Lint exceptions must name the policy and a reason:
 `## no critic (Policy::Name) -- reason`.
 
-For just the documentation and distribution checks:
+The repository tests require Test2::V0 and the surrounding checkout, including
+the generated fixtures. Run them before creating MakeMaker build files. For just
+the documentation and distribution checks:
 
 ```sh
 prove -I perl/lib perl/t/20-docs.t perl/t/21-dist.t
