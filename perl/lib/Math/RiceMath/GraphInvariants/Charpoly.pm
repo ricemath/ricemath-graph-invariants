@@ -47,17 +47,16 @@ sub dot {
     my $sum = 0;
     for my $t ( 0 .. $n - 1 ) {
         next if !$a->[$i][$t] || !$prev->[$t][$j];
-        $sum = add( $sum,
-            mul( $a->[$i][$t], $prev->[$t][$j] ), 0 );
+        $sum = add( $sum, mul( $a->[$i][$t], $prev->[$t][$j] ), 0 );
     }
     return $sum;
 }
 
 sub characteristic {
     my ( $g, $kind ) = @_;
-    my $n = $g->order;
-    my $m = matrix( $g, $kind );
-    my @c = ( (0) x $n, 1 );
+    my $n    = $g->order;
+    my $m    = matrix( $g, $kind );
+    my @c    = ( (0) x $n, 1 );
     my $prev = [ map { [ (0) x $n ] } 0 .. $n - 1 ];
     for my $k ( 1 .. $n ) {
         my @prod;
@@ -69,8 +68,7 @@ sub characteristic {
         $prev = \@prod;
         my $trace = 0;
         for my $i ( 0 .. $n - 1 ) {
-            $trace = add( $trace, dot( $m, $prev, $i, $i, $n ),
-                0 );
+            $trace = add( $trace, dot( $m, $prev, $i, $i, $n ), 0 );
         }
         my ( $q, $r ) = Math::BigInt->new("$trace")->bdiv($k);
         Math::RiceMath::GraphInvariants::Error::NoValue->overflow if !$r->is_zero;
@@ -94,9 +92,11 @@ sub walks {
         name   => 'k',
         reason => 'walk length must be at most 128'
     ) if $k < 0 || $k > 128 || $k != int $k;
-    my $n         = $g->order;
+    my $n = $g->order;
     my @neighbors;
-    for my $v (0..$n-1) { push @neighbors, [grep { $g->has_edge($v,$_) } 0..$n-1]; }
+    for my $v ( 0 .. $n - 1 ) {
+        push @neighbors, [ grep { $g->has_edge( $v, $_ ) } 0 .. $n - 1 ];
+    }
     my $total = 0;
     for my $source ( 0 .. ( $closed ? $n - 1 : 0 ) ) {
         my @v = map { $closed ? ( $_ == $source ? 1 : 0 ) : 1 } 0 .. $n - 1;
