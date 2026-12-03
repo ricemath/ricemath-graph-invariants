@@ -48,10 +48,12 @@ for my $row (@rows) {
     my $fn = Math::RiceMath::GraphInvariants->can( $row->{function} );
     ok( $fn, "export $row->{function}" ) or next;
     my ( $got, $err );
+    my $start = time;
     eval {
         $got = $fn->( Fixture::graph( $row->{graph} ), defined $row->{ints} ? $row->{ints} : () );
         1;
     } or $err = $@;
+    note(sprintf("%.3fs %s %s",time-$start,$row->{function},$row->{case}));
     my $label = "$row->{function} $row->{case}";
     if ( defined $row->{error} ) { ok( Fixture::error_ok( $row->{error}, $err ), $label ); next; }
     ok( !$err, "$label succeeds" ) or next;
