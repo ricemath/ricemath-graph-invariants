@@ -36,7 +36,7 @@ func rotate[T Float](a *square[T], n, p, q int) {
 	}
 	c := 1 / sqrt(T(t*t)+1)
 	s := t * c
-	tap := t * apq
+	tap := T(t * apq)
 	put(a, p, p, app-tap)
 	put(a, q, q, aqq+tap)
 	put(a, p, q, 0)
