@@ -60,7 +60,7 @@ sub _coefficients {
 
 sub chromatic_polynomial {
     my ($g) = @_;
-    no warnings 'recursion';    ## no critic (TestingAndDebugging::ProhibitNoWarnings)
+    no warnings 'recursion';    ## no critic (TestingAndDebugging::ProhibitNoWarnings) -- depth is the edge count
     return Math::RiceMath::GraphInvariants::IntPoly->from_coefficients( _coefficients($g) );
 }
 
@@ -90,7 +90,7 @@ sub _colourable {
 
 sub chromatic_number {
     my ($g) = @_;
-    no warnings 'recursion';    ## no critic (TestingAndDebugging::ProhibitNoWarnings)
+    no warnings 'recursion';    ## no critic (TestingAndDebugging::ProhibitNoWarnings) -- depth is the vertex count
     for my $k ( 0 .. $g->order ) {
         return $k if _colourable( $g, $k, [ (0) x $G->MAX_VERTICES ], 0 );
     }
