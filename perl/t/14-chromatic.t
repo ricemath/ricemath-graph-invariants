@@ -57,7 +57,7 @@ sub texts {
 # Given each fixture row, when its function runs, then the exact value or the error class agrees.
 for my $row (@rows) {
     my ( $got, $err );
-    eval { $got = call($row); 1; } or $err = $@;
+    eval { $got = run_row($row); 1; } or $err = $@;
     my $label = "$row->{function} $row->{case}";
     if ( defined $row->{error} ) { ok( Fixture::error_ok( $row->{error}, $err ), "$label error" ); next; }
     ok( !$err, "$label succeeds" ) or next;
