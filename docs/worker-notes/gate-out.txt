@@ -1,1 +1,0 @@
-- perltidy diff in perl/t/12-graph.t (like() line) was the only gate failure; reformatted; gate now GATE GREEN (89 perl tests). Done.
