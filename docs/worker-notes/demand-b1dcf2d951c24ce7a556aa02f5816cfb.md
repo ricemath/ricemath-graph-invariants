@@ -5,3 +5,4 @@ Read Rust algorithms, tests, replay helpers, and gate. The CodeGraph index is em
 - 2026-12-03T04:14:51Z launcher: no commit for 60 s; 120 s elapsed. Files changed so far: docs/worker-notes/demand-b1dcf2d951c24ce7a556aa02f5816cfb.md.
 - 2026-12-03T04:16:22Z launcher: no commit for 60 s; 210 s elapsed. Files changed so far: docs/worker-notes/demand-b1dcf2d951c24ce7a556aa02f5816cfb.md, go/chromatic_test.go, go/families_test.go.
 Tests failed first with undefined API names, as expected. Implemented deletion-contraction, saturation colouring, checked family recurrences and Burnside partitions; next run replays and lint.
+Race tests and configured lint are running. Consolidating table-driven test assertions to keep the four-file implementation below 800 added lines.

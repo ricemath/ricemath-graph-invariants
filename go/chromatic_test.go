@@ -18,9 +18,7 @@ func TestChromaticPolynomialReplay(t *testing.T) {
 		t.Logf("%s: %+v", name, r)
 		total += r.Rows
 	}
-	if total != 64 {
-		t.Fatal(total)
-	}
+	requirePort(t, !(total != 64), total)
 }
 
 func TestChromaticIndexAcyclicOrientationCountReplay(t *testing.T) {
@@ -57,27 +55,19 @@ func TestChromaticIndexAcyclicOrientationCountReplay(t *testing.T) {
 		got, err := LineGraph(&g)
 		if row[4] != "-" {
 			r.ErrorRows++
-			if !errorOK(row[4], err) {
-				t.Fatalf("%s: %v", row[1], err)
-			}
+			requirePort(t, !(!errorOK(row[4], err)), "%s: %v", row[1], err)
 			continue
 		}
-		if err != nil {
-			t.Fatal(err)
-		}
+		requirePort(t, !(err != nil), err)
 		for _, want := range []string{row[5], row[6]} {
 			if want == "-" {
 				continue
 			}
-			if got != graph(want) {
-				t.Fatalf("line graph %s", row[1])
-			}
+			requirePort(t, !(got != graph(want)), "line graph %s", row[1])
 		}
 	}
 	t.Logf("line_graph: %+v", r)
-	if total+r.Rows != 173 {
-		t.Fatal(total, r)
-	}
+	requirePort(t, !(total+r.Rows != 173), total, r)
 }
 
 // Given complete graphs, cycles and paths, evaluation agrees with independent closed forms.
@@ -100,9 +90,7 @@ func TestChromaticPolynomialClosedForms(t *testing.T) {
 				g, _ = GraphPath(n)
 			}
 			p := ChromaticPolynomial(&g)
-			if p.Degree() != n || p.Coefficient(n).Cmp(big.NewInt(1)) != 0 {
-				t.Fatal(family, n)
-			}
+			requirePort(t, !(p.Degree() != n || p.Coefficient(n).Cmp(big.NewInt(1)) != 0), family, n)
 			for k := 0; k <= n; k++ {
 				want := big.NewInt(1)
 				switch family {
@@ -122,9 +110,7 @@ func TestChromaticPolynomialClosedForms(t *testing.T) {
 					want.Mul(want, big.NewInt(int64(k)))
 				}
 				got, err := p.Evaluate(big.NewInt(int64(k)))
-				if err != nil || got.Cmp(want) != 0 {
-					t.Fatalf("%s n=%d k=%d: %v %v", family, n, k, got, err)
-				}
+				requirePort(t, !(err != nil || got.Cmp(want) != 0), "%s n=%d k=%d: %v %v", family, n, k, got, err)
 			}
 		}
 	}
@@ -165,9 +151,7 @@ func TestChromaticPolynomialMatchesColouringCount(t *testing.T) {
 			want := big.NewInt(bruteColourings(g, k))
 			v, err := poly.Evaluate(big.NewInt(int64(k)))
 			count, countErr := ProperColouringCount(&g, uint32(k))
-			if err != nil || countErr != nil || v.Cmp(want) != 0 || count.Cmp(want) != 0 {
-				t.Fatal(g, k, v, count, err, countErr)
-			}
+			requirePort(t, !(err != nil || countErr != nil || v.Cmp(want) != 0 || count.Cmp(want) != 0), g, k, v, count, err, countErr)
 		}
 	}
 }
@@ -180,9 +164,7 @@ func TestChromaticNumberNamedGraphs(t *testing.T) {
 		g    Graph
 		want int
 	}{{GraphPetersen(), 3}, {wheel, 4}, {bipartite, 2}, {empty, 1}, {Graph{}, 0}} {
-		if got := ChromaticNumber(&tc.g); got != tc.want {
-			t.Fatal(got, tc.want)
-		}
+		requirePort(t, !(got := ChromaticNumber(&tc.g); got != tc.want), got, tc.want)
 	}
 }
 
@@ -199,41 +181,29 @@ func TestChromaticIndexFamilyIdentities(t *testing.T) {
 		index, err := ChromaticIndex(&g)
 		v, e := AcyclicOrientationCount(&g)
 		fact := new(big.Int).MulRange(1, int64(n))
-		if err != nil || e != nil || index != want || v.Cmp(fact) != 0 {
-			t.Fatal(n, index, v, err, e)
-		}
+		requirePort(t, !(err != nil || e != nil || index != want || v.Cmp(fact) != 0), n, index, v, err, e)
 		for k := 0; k < n; k++ {
 			v, e := ProperColouringCount(&g, uint32(k))
-			if e != nil || v.Sign() != 0 {
-				t.Fatal(n, k, v, e)
-			}
+			requirePort(t, !(e != nil || v.Sign() != 0), n, k, v, e)
 		}
 	}
 	p := GraphPetersen()
 	index, err := ChromaticIndex(&p)
-	if err != nil || index != 4 {
-		t.Fatal(index, err)
-	}
+	requirePort(t, !(err != nil || index != 4), index, err)
 	for n := 3; n <= 8; n++ {
 		cycle, _ := GraphCycle(n)
 		path, _ := GraphPath(n)
 		line, err := LineGraph(&cycle)
-		if err != nil || line.n != n {
-			t.Fatal(line, err)
-		}
+		requirePort(t, !(err != nil || line.n != n), line, err)
 		for v := 0; v < n; v++ {
-			if line.Degree(v) != 2 {
-				t.Fatal(n, v)
-			}
+			requirePort(t, !(line.Degree(v) != 2), n, v)
 		}
 		for _, tc := range []struct {
 			g    Graph
 			want int64
 		}{{cycle, (1 << n) - 2}, {path, 1 << (n - 1)}} {
 			v, e := AcyclicOrientationCount(&tc.g)
-			if e != nil || v.Cmp(big.NewInt(tc.want)) != 0 {
-				t.Fatal(v, e)
-			}
+			requirePort(t, !(e != nil || v.Cmp(big.NewInt(tc.want)) != 0), v, e)
 		}
 	}
 }
@@ -242,9 +212,7 @@ func TestChromaticIndexFamilyIdentities(t *testing.T) {
 func TestChromaticIndexCapacityAndLimits(t *testing.T) {
 	g, _ := GraphCycle(32)
 	line, err := LineGraph(&g)
-	if err != nil || line.n != 32 {
-		t.Fatal(line, err)
-	}
+	requirePort(t, !(err != nil || line.n != 32), line, err)
 	var edges [][2]int
 	it := g.Edges()
 	for e, ok := it.Next(); ok; e, ok = it.Next() {
@@ -253,54 +221,34 @@ func TestChromaticIndexCapacityAndLimits(t *testing.T) {
 	for i, e := range edges {
 		for j, f := range edges {
 			want := i != j && (e[0] == f[0] || e[0] == f[1] || e[1] == f[0] || e[1] == f[1])
-			if line.HasEdge(i, j) != want {
-				t.Fatal(i, j)
-			}
+			requirePort(t, !(line.HasEdge(i, j) != want), i, j)
 		}
 	}
 	index, err := ChromaticIndex(&g)
-	if err != nil || index != 2 {
-		t.Fatal(index, err)
-	}
+	requirePort(t, !(err != nil || index != 2), index, err)
 	g, _ = GraphComplete(9)
 	_, err = LineGraph(&g)
-	if !errorOK("InvalidInput:g", err) {
-		t.Fatal(err)
-	}
+	requirePort(t, !(!errorOK("InvalidInput:g", err)), err)
 	_, err = ChromaticIndex(&g)
-	if !errorOK("InvalidInput:g", err) {
-		t.Fatal(err)
-	}
+	requirePort(t, !(!errorOK("InvalidInput:g", err)), err)
 	g, _ = GraphEmpty(32)
 	_, err = ProperColouringCount(&g, ^uint32(0))
-	if !errorOK("NoValue", err) {
-		t.Fatal(err)
-	}
+	requirePort(t, !(!errorOK("NoValue", err)), err)
 	g = Graph{}
 	line, err = LineGraph(&g)
-	if err != nil || line != g {
-		t.Fatal(line, err)
-	}
+	requirePort(t, !(err != nil || line != g), line, err)
 	index, err = ChromaticIndex(&g)
-	if err != nil || index != 0 {
-		t.Fatal(index, err)
-	}
+	requirePort(t, !(err != nil || index != 0), index, err)
 	v, err := ProperColouringCount(&g, 0)
-	if err != nil || v.Cmp(big.NewInt(1)) != 0 {
-		t.Fatal(v, err)
-	}
+	requirePort(t, !(err != nil || v.Cmp(big.NewInt(1)) != 0), v, err)
 	v, err = AcyclicOrientationCount(&g)
-	if err != nil || v.Cmp(big.NewInt(1)) != 0 {
-		t.Fatal(v, err)
-	}
+	requirePort(t, !(err != nil || v.Cmp(big.NewInt(1)) != 0), v, err)
 	path, _ := GraphPath(5)
 	cycle, _ := GraphCycle(5)
 	for _, g := range []Graph{path, cycle, GraphPetersen()} {
 		for k := 0; k < ChromaticNumber(&g); k++ {
 			v, e := ProperColouringCount(&g, uint32(k))
-			if e != nil || v.Sign() != 0 {
-				t.Fatal(k, v, e)
-			}
+			requirePort(t, !(e != nil || v.Sign() != 0), k, v, e)
 		}
 	}
 }
