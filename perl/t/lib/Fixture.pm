@@ -103,3 +103,18 @@ sub error_ok {
 }
 
 1;
+
+__END__
+
+=head1 NAME
+
+Fixture - Fixture reader and tolerance checks for the Perl tests
+
+=head1 DESCRIPTION
+
+C<read_table> reads a file of F<tests/fixtures/> and gives the rows as hash
+refs (C<#> lines skipped, tab fields, C<-> is C<undef>). C<num>, C<nums>,
+C<exact> and C<graph> parse the fields. C<within>, C<eps>, C<max_diff>,
+C<close_to> and C<error_ok> are the checks of F<tests/common/mod.rs>.
+
+=cut
