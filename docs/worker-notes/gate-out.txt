@@ -1038,3 +1038,15 @@ All checks passed!
 13 files already formatted
 
 == Python: package tests under pytest (ctypes over the C library)
+........................................................................ [ 84%]
+.............                                                            [100%]
+85 passed in 3.62s
+
+== Go: build, vet, standard library only (go/)
+
+== Go: gofumpt -l and goimports -l print nothing
+
+== Go: staticcheck and golangci-lint
+0 issues.
+
+== Go: tests with the race detector, benchmarks once
