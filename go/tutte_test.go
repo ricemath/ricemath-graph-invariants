@@ -270,6 +270,11 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 		"flow_polynomial":                              FlowPolynomial,
 		"reliability_polynomial":                       ReliabilityPolynomial,
 	}
+	checkRustFunctionPorts(t, ports)
+}
+
+func checkRustFunctionPorts(t *testing.T, ports map[string]any) {
+	t.Helper()
 	found := map[string]bool{}
 	pattern := regexp.MustCompile(`(?m)^pub fn ([a-z_]+)`)
 	for _, module := range strings.Fields("charpoly chromatic families independence matching metric spectrum trees tutte") {
