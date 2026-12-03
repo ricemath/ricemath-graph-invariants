@@ -7,3 +7,4 @@ Existing configuration and baseline already match v1; initial checker and self-t
 Reproduced an R3 gap: a second allow/expect inside one cfg_attr is missed; fix parsing and add self-test cases. Full gate is running.
 Parser now checks every nested cfg_attr child and ignores quoted reason text; five parser regression cases pass. Ruff fixed two quote-style findings; existing S603 baseline remains unchanged.
 Focused checker and self-test pass; baseline remains 6. Initial gate has passed lint steps and workspace fixture tests so far.
+Added tests/lint_standard.rs to prove the reproduced parser failure through a Rust integration test; it waits for the gate's build lock. Workspace fixtures and validation report passed unchanged; no_std verification is running.
