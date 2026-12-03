@@ -31,7 +31,7 @@ sub add {
     }
     my $key = "$a;$b;$kind";
     return $CACHE->{$key} if $CACHE && exists $CACHE->{$key};
-    my $v = checked(Math::BigInt->new("$a")->badd($b), $kind);
+    my $v = checked( Math::BigInt->new("$a")->badd($b), $kind );
     $CACHE->{$key} = $v if $CACHE;
     return $v;
 }
