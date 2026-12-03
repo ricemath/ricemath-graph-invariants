@@ -306,3 +306,22 @@ fn sub_poly(a: &IntPoly, b: &IntPoly) -> IntPoly {
     }
     out
 }
+
+#[cfg(test)]
+mod tests {
+    use super::is_complete;
+    use crate::Graph;
+
+    #[test]
+    fn is_complete_true_for_complete_and_empty_order() {
+        assert!(is_complete(&Graph::complete(4).unwrap()));
+        assert!(is_complete(&Graph::complete(1).unwrap()));
+        assert!(is_complete(&Graph::complete(0).unwrap()));
+    }
+
+    #[test]
+    fn is_complete_false_when_an_edge_is_missing() {
+        assert!(!is_complete(&Graph::path(3).unwrap()));
+        assert!(!is_complete(&Graph::cycle(4).unwrap()));
+    }
+}
