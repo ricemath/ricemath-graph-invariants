@@ -151,16 +151,16 @@ Math::RiceMath::GraphInvariants::Poly - Exact polynomial result classes
 
 =head1 DESCRIPTION
 
-IntPoly stores ascending i128 C<coeffs> and C<len>, degree at most 32.
-C<new(coeffs =E<gt> ARRAY)> and C<from_coefficients(ARRAY)> trim trailing zeros.
+IntPoly has ascending i128 C<coeffs> and C<len>, degree at most 32.
+C<new(coeffs =E<gt> ARRAY)> / C<from_coefficients(ARRAY)> trim trailing zeros.
 C<coefficients> copies values; C<coefficient(k)> gives zero above C<degree>.
 C<evaluate(x)> uses checked i128 Horner arithmetic.
-TuttePoly stores u64 C<coeffs>, C<dx>, C<dy>, each degree at most 24.
-C<new(dx =E<gt> DX, dy =E<gt> DY, coeffs =E<gt> ARRAY)> and
+TuttePoly has u64 C<coeffs>, C<dx>, C<dy>, each degree at most 24.
+C<new(dx =E<gt> DX, dy =E<gt> DY, coeffs =E<gt> ARRAY)> /
 C<from_coefficients(dx,dy,ARRAY)> accept row-major values, y fastest.
 C<coefficient(i,j)>, C<x_degree>, C<y_degree>, C<evaluate(x,y)> read results;
 C<add(i,j,v)> checks u64 addition. Evaluation checks i128 Horner steps.
-Empty constructors give zero; bad shapes throw InvalidInput named C<c>;
+Empty constructors give zero. Bad shapes throw InvalidInput named C<c>;
 overflow throws NoValue. Core Math::BigInt preserves all digits.
 
 =cut

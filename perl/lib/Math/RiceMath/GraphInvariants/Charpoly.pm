@@ -127,17 +127,15 @@ Math::RiceMath::GraphInvariants::Charpoly - Exact characteristic polynomials and
 
 =head1 DESCRIPTION
 
-C<characteristic_polynomial(g)> computes det(xI-A).
-C<laplacian_characteristic_polynomial(g)> computes det(xI-(D-A)).
-C<signless_laplacian_characteristic_polynomial(g)> computes det(xI-(D+A)).
-C<distance_characteristic_polynomial(g)> uses shortest-path edge distances;
-it throws NoValue for a disconnected graph.
-C<seidel_characteristic_polynomial(g)> uses J-I-2A.
-All five return ascending IntPoly coefficients; empty gives one. Checked i128
+C<characteristic_polynomial(g)> uses A; C<laplacian_characteristic_polynomial(g)>
+uses D-A; C<signless_laplacian_characteristic_polynomial(g)> uses D+A.
+C<distance_characteristic_polynomial(g)> uses shortest edge distances and throws
+NoValue when disconnected. C<seidel_characteristic_polynomial(g)> uses J-I-2A.
+These return ascending IntPoly coefficients; empty gives one. Checked i128
 Faddeev-LeVerrier follows Rust operation order in O(n^4) time.
-C<walk_count(g,k)> sums A^k; C<closed_walk_count(g,k)> takes its trace.
-Checked u128 vectors cost O(k(n+m)) and O(nk(n+m)) respectively.
-Length zero gives the vertex count. k above 128 throws InvalidInput named C<k>.
-Intermediate overflow throws NoValue.
+C<walk_count(g,k)> sums A^k; C<closed_walk_count(g,k)> takes its trace, using
+checked u128 vectors in O(k(n+m)) and O(nk(n+m)) time respectively.
+Length zero gives vertex count. k above 128 throws InvalidInput named C<k>;
+intermediate overflow throws NoValue.
 
 =cut
