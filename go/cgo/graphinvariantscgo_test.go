@@ -57,10 +57,7 @@ func TestAgreement(t *testing.T) {
 				g := parseGraph(t, row[2])
 				args := []any{&g}
 				if strings.HasSuffix(name, "count") && row[2] == "-" && row[3] != "-" {
-					n, err := strconv.Atoi(row[3])
-					if err != nil {
-						t.Fatal(err)
-					}
+					n := must(strconv.Atoi(row[3]))
 					args = []any{n}
 				}
 				a, ea := invoke(pair[0], args...)
@@ -94,11 +91,7 @@ func TestAgreement(t *testing.T) {
 
 func readTable(t testing.TB, name string) *fixture.Table {
 	t.Helper()
-	table, err := fixture.Read("../../tests/fixtures/" + name)
-	if err != nil {
-		t.Fatal(err)
-	}
-	return table
+	return must(fixture.Read("../../tests/fixtures/" + name))
 }
 
 func parseGraph(t testing.TB, text string) pure.Graph {
@@ -107,10 +100,7 @@ func parseGraph(t testing.TB, text string) pure.Graph {
 		return pure.Graph{}
 	}
 	n, pairs, _ := strings.Cut(text, ":")
-	order, err := strconv.Atoi(n)
-	if err != nil {
-		t.Fatal(err)
-	}
+	order := must(strconv.Atoi(n))
 	var edges [][2]int
 	for _, pair := range strings.Split(pairs, ",") {
 		if pair == "-" || pair == "" {
@@ -124,11 +114,7 @@ func parseGraph(t testing.TB, text string) pure.Graph {
 		}
 		edges = append(edges, [2]int{u, v})
 	}
-	g, err := pure.GraphFromEdges(order, edges)
-	if err != nil {
-		t.Fatal(err)
-	}
-	return g
+	return must(pure.GraphFromEdges(order, edges))
 }
 
 func invoke(f any, args ...any) (any, error) {
@@ -150,7 +136,7 @@ func invoke(f any, args ...any) (any, error) {
 func flatten(v any) []string {
 	switch x := v.(type) {
 	case pure.IntPoly:
-		var out []string
+		out := make([]string, 0, x.Degree()+1)
 		for _, c := range x.Coefficients() {
 			out = append(out, c.String())
 		}
@@ -227,32 +213,17 @@ func spectrumAgreement[T pure.Float](t *testing.T, file string, pairs map[string
 		}
 		rows++
 		g := parseGraph(t, row[2])
-		length, err := strconv.Atoi(row[3])
-		if err != nil {
-			t.Fatal(err)
-		}
+		length := must(strconv.Atoi(row[3]))
 		a, b := make([]T, length), make([]T, length)
 		na, ea := pair[0](&g, a)
 		nb, eb := pair[1](&g, b)
 		if !checkErrors(t, row[4], ea, eb) {
 			continue
 		}
-		o, err := fixture.Floats(row[5], ";")
-		if err != nil {
-			t.Fatal(err)
-		}
-		x, err := fixture.Floats(row[8], ";")
-		if err != nil {
-			t.Fatal(err)
-		}
-		scale, _, err := fixture.Float(row[6])
-		if err != nil {
-			t.Fatal(err)
-		}
-		k, _, err := fixture.Float(row[7])
-		if err != nil {
-			t.Fatal(err)
-		}
+		o := must(fixture.Floats(row[5], ";"))
+		x := must(fixture.Floats(row[8], ";"))
+		scale := must(strconv.ParseFloat(row[6], 64))
+		k := must(strconv.ParseFloat(row[7], 64))
 		bound := k * epsilon * scale
 		if na != len(o) || nb != len(o) {
 			t.Errorf("%s %s wrong counts", row[0], row[1])
