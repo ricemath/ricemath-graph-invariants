@@ -18,3 +18,4 @@ Gate stopped at staticcheck because its default cache is read-only; rerun with c
 Cache-directed gate rerun is passing the Rust suites again; waiting for remaining Go and Perl checks.
 Writable cache paths resolved staticcheck; Go staticcheck/golangci-lint report zero issues. Gate now runs race tests and remaining checks.
 Go race test step still running with no reported failures; implementation and fixture replay remain complete.
+Go race tests passed (27.47 seconds for core, 7.11 for cgo); cross builds now running before final Perl checks.
