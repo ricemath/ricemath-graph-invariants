@@ -101,7 +101,11 @@ func TriangleCount(g *Graph) uint64 {
 	for u := 0; u < g.Order(); u++ {
 		for rest := g.Neighbors(u) &^ lowBits(u+1); rest != 0; rest &= rest - 1 {
 			v := lowest(rest)
-			count += uint64(bits.OnesCount32(g.Neighbors(u) & g.Neighbors(v) &^ lowBits(v+1)))
+			common := g.Neighbors(u) & g.Neighbors(v) &^ lowBits(v+1)
+			for common != 0 {
+				count++
+				common &= common - 1
+			}
 		}
 	}
 	return count
@@ -191,7 +195,7 @@ func weightedDistances(g *Graph, kind int) (uint64, error) {
 				continue
 			}
 			d := uint64(distance)
-			a, b := uint64(g.Degree(u)), uint64(g.Degree(v))
+			a, b := metricDegree(g, u), metricDegree(g, v)
 			// d,a,b <= 31 and at most 496 pairs: every intermediate and total fits u64.
 			var value uint64
 			switch kind {
@@ -216,3 +220,12 @@ func DegreeDistance(g *Graph) (uint64, error) { return weightedDistances(g, 1) }
 
 // GutmanIndex sums deg(u)*deg(v)*d, in degree-product-distance units; NoValueError means empty or disconnected.
 func GutmanIndex(g *Graph) (uint64, error) { return weightedDistances(g, 2) }
+
+// metricDegree converts the nonnegative popcount to the distance sum width.
+func metricDegree(g *Graph, v int) uint64 {
+	d := bits.OnesCount32(g.Neighbors(v))
+	if d < 0 {
+		return 0
+	}
+	return uint64(d)
+}

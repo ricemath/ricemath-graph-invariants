@@ -15,7 +15,7 @@ func TestComponentCountDiameterRadiusWienerGirthTriangleReplay(t *testing.T) {
 		f      func(*Graph) (uint64, error)
 		errors int
 	}{
-		{"component_count", func(g *Graph) (uint64, error) { return uint64(ComponentCount(g)), nil }, 0},
+		{"component_count", func(g *Graph) (uint64, error) { return nonnegativeMetric(ComponentCount(g)), nil }, 0},
 		{"diameter", metricInt(Diameter), 6},
 		{"radius", metricInt(Radius), 6},
 		{"wiener_index", WienerIndex, 6},
@@ -29,14 +29,14 @@ func TestComponentCountDiameterRadiusWienerGirthTriangleReplay(t *testing.T) {
 }
 
 func metricInt(f func(*Graph) (int, error)) func(*Graph) (uint64, error) {
-	return func(g *Graph) (uint64, error) { v, e := f(g); return uint64(v), e }
+	return func(g *Graph) (uint64, error) { v, e := f(g); return nonnegativeMetric(v), e }
 }
 
 func moreMetric(name string, g *Graph, i []int) (uint64, error) {
 	switch name {
 	case "eccentricity":
 		v, e := Eccentricity(g, i[0])
-		return uint64(v), e
+		return nonnegativeMetric(v), e
 	case "center":
 		v, e := Center(g)
 		return uint64(v), e
@@ -50,7 +50,7 @@ func moreMetric(name string, g *Graph, i []int) (uint64, error) {
 		return 0, nil
 	case "odd_girth":
 		v, e := OddGirth(g)
-		return uint64(v), e
+		return nonnegativeMetric(v), e
 	case "hyper_wiener_index":
 		return HyperWienerIndex(g)
 	case "degree_distance":
@@ -111,12 +111,16 @@ func TestDiameterCenterGirthFamilyIdentities(t *testing.T) {
 		complete, _ := GraphComplete(n)
 		gut, e := GutmanIndex(&complete)
 		requirePort(t, e == nil && gut == (k-1)*(k-1)*k*(k-1)/2, n, gut)
-		if n < 3 {
-			continue
-		}
+	}
+}
+
+func TestGirthCycleCompleteAndPetersen(t *testing.T) {
+	for n := 3; n <= 32; n++ {
+		k := uint64(n)
+		complete, _ := GraphComplete(n)
 		cycle, _ := GraphCycle(n)
 		g, e := Girth(&cycle)
-		d, de = Diameter(&cycle)
+		d, de := Diameter(&cycle)
 		cg, cge := Girth(&complete)
 		requirePort(t, e == nil && de == nil && cge == nil && g == n && d == n/2 && cg == 3, n)
 		requirePort(t, TriangleCount(&complete) == k*(k-1)*(k-2)/6, n)
@@ -167,4 +171,11 @@ func TestDiameterEccentricityErrorsAndBounds(t *testing.T) {
 		d, de := Diameter(&g)
 		requirePort(t, e == nil && de == nil && r <= d && d <= 2*r, g)
 	}
+}
+
+func nonnegativeMetric(v int) uint64 {
+	if v < 0 {
+		panic("negative metric")
+	}
+	return uint64(v)
 }
