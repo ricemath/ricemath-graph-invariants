@@ -13,3 +13,4 @@ Post-edit workspace Clippy passed with warnings denied. Gate passed microcontrol
 C static/shared examples and no_std C build passed. WebAssembly replay passed 1327 fixture rows with equal words plus 23 wrapper checks; Python lint/format passed. Final checks continue without source changes.
 Regression test also passes in no_std mode (0.35 s); all 85 Python package tests passed. Gate is running Go checks; baseline still totals 6 exceptions.
 Initial gate stopped at Go staticcheck: its default cache is on a read-only filesystem. Rerun the full gate with XDG_CACHE_HOME inside target/; no gate or source settings need changing.
+Full gate rerun uses a writable cache, has passed all five v1 lint steps, and is replaying workspace tests. Self-test and whitespace check remain clean; no additional exceptions were added.
