@@ -34,12 +34,21 @@ use Math::RiceMath::GraphInvariants::Matching qw(
     matching_polynomial perfect_matching_count matching_number
     maximum_matching hosoya_index edge_cover_number
 );
+use Math::RiceMath::GraphInvariants::Metric qw(
+    component_count diameter radius wiener_index girth triangle_count eccentricity center
+    periphery is_bipartite odd_girth hyper_wiener_index degree_distance gutman_index
+);
+use Math::RiceMath::GraphInvariants::Spectrum qw(
+    adjacency_spectrum laplacian_spectrum signless_laplacian_spectrum normalized_laplacian_spectrum
+);
 our @EXPORT_OK = (
     @Math::RiceMath::GraphInvariants::Charpoly::EXPORT_OK,
     @Math::RiceMath::GraphInvariants::Chromatic::EXPORT_OK,
     @Math::RiceMath::GraphInvariants::Families::EXPORT_OK,
     @Math::RiceMath::GraphInvariants::Independence::EXPORT_OK,
     @Math::RiceMath::GraphInvariants::Matching::EXPORT_OK,
+    @Math::RiceMath::GraphInvariants::Metric::EXPORT_OK,
+    @Math::RiceMath::GraphInvariants::Spectrum::EXPORT_OK,
 );
 
 1;
@@ -64,6 +73,9 @@ The characteristic polynomial exports and their contracts are documented in
 L<Math::RiceMath::GraphInvariants::Charpoly>.
 L<Math::RiceMath::GraphInvariants::Independence> and L<Math::RiceMath::GraphInvariants::Matching>
 add the independence, domination and matching functions.
+
+L<Math::RiceMath::GraphInvariants::Metric> documents distance and cycle exports;
+L<Math::RiceMath::GraphInvariants::Spectrum> documents the four spectrum exports.
 
 =head1 LICENSE
 

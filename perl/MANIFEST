@@ -17,3 +17,6 @@ t/14-chromatic.t
 lib/Math/RiceMath/GraphInvariants/Independence.pm
 lib/Math/RiceMath/GraphInvariants/Matching.pm
 t/15-independence.t
+lib/Math/RiceMath/GraphInvariants/Metric.pm
+lib/Math/RiceMath/GraphInvariants/Spectrum.pm
+t/16-metric.t
