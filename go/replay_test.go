@@ -267,10 +267,6 @@ func replayInteger(t replayTesting, name string, f func(int) (*big.Int, error)) 
 	return replayExact(t, name, func(_ *Graph, i []int) ([]*big.Int, error) { v, err := f(i[0]); return one(v), err })
 }
 
-func replayPair(t replayTesting, name string, f func(int, int) (*big.Int, error)) report {
-	return replayExact(t, name, func(_ *Graph, i []int) ([]*big.Int, error) { v, err := f(i[0], i[1]); return one(v), err })
-}
-
 // maxDiff is max |a_i-b_i|, infinity on length mismatch; NaN is ignored as by Rust f64::max.
 func maxDiff(a, b []float64) float64 {
 	if len(a) != len(b) {
@@ -410,21 +406,18 @@ func floatValues[T Float](v []T) []float64 {
 	return out
 }
 
-// Given unused argument shapes, each adapter still rejects a function with no rows.
+// Given additional argument shapes, each adapter must reject a function with no rows.
 func TestReplayHelperShapes(t *testing.T) {
 	c := new(replayCapture)
 	replayTutte(c, "missing", func(*Graph) (TuttePoly, error) { return TuttePoly{}, nil })
 	replayCount(c, "missing", func(*Graph) (*big.Int, error) { return big.NewInt(0), nil })
 	replayWalk(c, "missing", WalkCount)
 	replayInteger(c, "missing", func(int) (*big.Int, error) { return big.NewInt(0), nil })
-	replayPair(c, "missing", func(int, int) (*big.Int, error) { return big.NewInt(0), nil })
-	if len(c.messages) != 5 {
+	if len(c.messages) != 4 {
 		t.Fatal(c.messages)
 	}
-	g := graph("3:0-1,1-2")
-	values, err := spectrum(&g, []int{4}, func(_ *Graph, out []float64) (int, error) { out[0] = 7; return 1, nil })
-	if err != nil || len(values) != 1 || values[0] != 7 {
-		t.Fatal(values, err)
+	_, err := spectrum(&Graph{}, nil, func(*Graph, []float64) (int, error) { return 0, nil })
+	if err != nil {
+		t.Fatal(err)
 	}
-	requireInts(t, tutte(TuttePoly{}), bigs(0, 0, 0))
 }

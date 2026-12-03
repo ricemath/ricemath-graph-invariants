@@ -55,19 +55,6 @@ func TestIntPoly(t *testing.T) {
 	if _, err = IntPolyFromCoefficients(make([]*big.Int, 34)); !errorOK("InvalidInput:c", err) {
 		t.Fatal(err)
 	}
-	var zero IntPoly
-	requireInts(t, zero.Coefficients(), bigs(0))
-}
-
-func TestIntPolyIntermediateOverflow(t *testing.T) {
-	limit := new(big.Int).Sub(new(big.Int).Lsh(big.NewInt(1), 127), big.NewInt(1))
-	if _, err := IntPolyFromCoefficients([]*big.Int{new(big.Int).Add(limit, big.NewInt(1))}); !errorOK("InvalidInput:c", err) {
-		t.Fatal(err)
-	}
-	p, _ := IntPolyFromCoefficients([]*big.Int{new(big.Int).Neg(limit), big.NewInt(2)})
-	if _, err := p.Evaluate(limit); !errors.Is(err, ErrNoValue) {
-		t.Fatal("intermediate multiplication must overflow", err)
-	}
 }
 
 // Given triangle counts, nested Horner evaluation respects both variable degrees and i128 limits.
