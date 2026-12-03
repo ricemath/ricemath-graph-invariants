@@ -76,8 +76,8 @@ sub error_is {
 }
 my $p = $P->from_coefficients( [ 0, -2, 3, -1 ] );
 is( [ $p->degree, $p->coefficient(40), "" . $p->evaluate(3) ], [ 3, 0, '-6' ], 'IntPoly' );
-is( $P->new->coefficients,                                     [0], 'zero polynomial' );
-is( $P->from_coefficients( [ 1, 0, 0 ] )->degree,              0,   'trailing zeros' );
+is( $P->new->coefficients,                                     [0],            'zero polynomial' );
+is( $P->from_coefficients( [ 1, 0, 0 ] )->degree,              0,              'trailing zeros' );
 error_is( 'InvalidInput:c', sub { $P->from_coefficients( [ (1) x 34 ] ) }, 'too long' );
 error_is(
     'NoValue',
