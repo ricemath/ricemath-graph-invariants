@@ -65,10 +65,21 @@ func distanceMatrix(g *Graph) (*integerMatrix, error) {
 
 func matrixDot(c *checkedArithmetic, a, b *integerMatrix, i, j, n int) *big.Int {
 	sum := new(big.Int)
+	var term big.Int
 	for k := 0; k < n; k++ {
-		sum = c.add(sum, c.mul(&a[i][k], &b[k][j]))
+		// Zero terms cannot alter a checked sum; retain ascending order for all nonzero terms.
+		if a[i][k].Sign() == 0 || b[k][j].Sign() == 0 {
+			continue
+		}
+		term.Mul(&a[i][k], &b[k][j])
+		c.check(&term)
 		if c.err != nil {
-			break
+			return new(big.Int)
+		}
+		sum.Add(sum, &term)
+		c.check(sum)
+		if c.err != nil {
+			return new(big.Int)
 		}
 	}
 	return sum
