@@ -48,7 +48,11 @@ sub mul {
         use integer;
         return $a * $b;
     }
-    return checked( Math::BigInt->new("$a")->bmul($b), 0 );
+    my $key = "m$a;$b";
+    return $CACHE->{$key} if $CACHE && exists $CACHE->{$key};
+    my $v = checked(Math::BigInt->new("$a")->bmul($b),0);
+    $CACHE->{$key} = $v if $CACHE;
+    return $v;
 }
 
 sub invalid {

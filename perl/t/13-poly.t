@@ -77,7 +77,7 @@ for my $name ( @names[ 5 .. 6 ] ) {
 # Given result types, when evaluated, then Rust unit-test values and errors agree.
 sub error_is {
     my ( $kind, $code, $label ) = @_;
-    ok( Fixture::error_ok( $kind, dies { $code->() } ), $label );
+    return ok( Fixture::error_ok( $kind, dies { $code->() } ), $label );
 }
 if ( $P->can('new') ) {
     my $p = $P->from_coefficients( [ 0, -2, 3, -1 ] );
