@@ -10,3 +10,4 @@ Diff checks pass; Rust workspace tests and C replay have passed so far. The inhe
 All 2,877 Perl distribution assertions passed, including the new 325-row replay. Full gate is still running its existing no_std and language-binding checks; no failing check so far.
 Full gate passed no_std host tests, Rust docs, microcontroller builds and C smoke checks; WebAssembly fixture replay is next. No further code changes needed.
 Gate stopped at Go staticcheck because its default cache is read-only in the sandbox. Rerunning unchanged gate with XDG/staticcheck/golangci caches directed to writable /tmp paths; all prior tests passed.
+Rerun passed Rust, C, WebAssembly and Python checks and reached Go static analysis with writable cache overrides. Waiting for its result and final Perl gate checks.
