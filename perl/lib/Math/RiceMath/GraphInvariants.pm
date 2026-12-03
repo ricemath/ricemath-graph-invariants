@@ -26,10 +26,20 @@ use Math::RiceMath::GraphInvariants::Families qw(
     labeled_forest_count unlabeled_rooted_tree_count unlabeled_connected_graph_count
     unlabeled_forest_count labeled_even_graph_count labeled_bicoloured_graph_count
 );
+use Math::RiceMath::GraphInvariants::Independence qw(
+    independence_polynomial clique_polynomial independence_number clique_number
+    domination_polynomial domination_number independent_domination_number vertex_cover_number
+);
+use Math::RiceMath::GraphInvariants::Matching qw(
+    matching_polynomial perfect_matching_count matching_number
+    maximum_matching hosoya_index edge_cover_number
+);
 our @EXPORT_OK = (
     @Math::RiceMath::GraphInvariants::Charpoly::EXPORT_OK,
     @Math::RiceMath::GraphInvariants::Chromatic::EXPORT_OK,
     @Math::RiceMath::GraphInvariants::Families::EXPORT_OK,
+    @Math::RiceMath::GraphInvariants::Independence::EXPORT_OK,
+    @Math::RiceMath::GraphInvariants::Matching::EXPORT_OK,
 );
 
 1;
@@ -50,8 +60,10 @@ A pure-Perl port of RiceMath graph invariants, with no runtime dependency
 outside the Perl core. It loads L<Math::RiceMath::GraphInvariants::Error> (the
 error classes) and L<Math::RiceMath::GraphInvariants::Graph> (the graph type).
 L<Math::RiceMath::GraphInvariants::Poly> supplies IntPoly and TuttePoly.
-The seven optional exports and their contracts are documented in
+The characteristic polynomial exports and their contracts are documented in
 L<Math::RiceMath::GraphInvariants::Charpoly>.
+L<Math::RiceMath::GraphInvariants::Independence> and L<Math::RiceMath::GraphInvariants::Matching>
+add the independence, domination and matching functions.
 
 =head1 LICENSE
 
