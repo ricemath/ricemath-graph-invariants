@@ -56,9 +56,9 @@ sub _coefficients {
     my ( $u, $v ) = @{ $g->edges->next_edge };
     my $deleted    = _coefficients( $g->without_edge( $u, $v ), $cache );
     my $contracted = _coefficients( $g->contract( $u, $v ),     $cache );
-    my $last       = @{$deleted} > @{$contracted} ? $#{$deleted} : $#{$contracted};
+    my $degree     = @{$deleted} > @{$contracted} ? $#{$deleted} : $#{$contracted};
     return $cache->{$key}
-        = [ map { sum( $deleted->[$_] // 0, -( $contracted->[$_] // 0 ), 0 ) } 0 .. $last ];
+        = [ map { sum( $deleted->[$_] // 0, -( $contracted->[$_] // 0 ), 0 ) } 0 .. $degree ];
 }
 
 sub chromatic_polynomial {
