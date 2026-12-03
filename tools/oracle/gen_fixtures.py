@@ -60,27 +60,27 @@ RNG = np.random.default_rng(20261201)
 
 
 def norm(n: int, edges: list) -> tuple:
-    """A graph with sorted pairs u < v and no repeats."""
+    """Return a graph with sorted pairs u < v and no repeats."""
     return (n, sorted({(min(u, v), max(u, v)) for u, v in edges if u != v}))
 
 
 def path(n: int) -> tuple:
-    """The path on n vertices."""
+    """Return the path on n vertices."""
     return norm(n, [(i, i + 1) for i in range(n - 1)])
 
 
 def cycle(n: int) -> tuple:
-    """The cycle on n vertices."""
+    """Return the cycle on n vertices."""
     return norm(n, [(i, (i + 1) % n) for i in range(n)])
 
 
 def complete(n: int) -> tuple:
-    """The complete graph."""
+    """Return the complete graph."""
     return norm(n, list(itertools.combinations(range(n), 2)))
 
 
 def bipartite(a: int, b: int) -> tuple:
-    """The complete bipartite graph K_{a,b}."""
+    """Return the complete bipartite graph K_{a,b}."""
     return norm(a + b, [(i, a + j) for i in range(a) for j in range(b)])
 
 
@@ -90,31 +90,31 @@ def wheel(n: int) -> tuple:
 
 
 def cube(d: int) -> tuple:
-    """The hypercube Q_d."""
+    """Return the hypercube Q_d."""
     return norm(1 << d, [(v, v ^ (1 << b)) for v in range(1 << d) for b in range(d)])
 
 
 def grid(r: int, c: int) -> tuple:
-    """The r x c grid graph."""
+    """Return the r x c grid graph."""
     e = [(i * c + j, i * c + j + 1) for i in range(r) for j in range(c - 1)]
     e += [(i * c + j, (i + 1) * c + j) for i in range(r - 1) for j in range(c)]
     return norm(r * c, e)
 
 
 def petersen() -> tuple:
-    """The Petersen graph (outer 0..4, inner 5..9)."""
+    """Return the Petersen graph (outer 0..4, inner 5..9)."""
     e = [(i, (i + 1) % 5) for i in range(5)] + [(i, i + 5) for i in range(5)]
     e += [(5 + i, 5 + (i + 2) % 5) for i in range(5)]
     return norm(10, e)
 
 
 def gnp(n: int, p: float) -> tuple:
-    """A seeded random graph G(n, p)."""
+    """Return a seeded random graph G(n, p)."""
     return norm(n, [(u, v) for u, v in itertools.combinations(range(n), 2) if RNG.random() < p])
 
 
 def random_tree(n: int) -> tuple:
-    """A seeded random tree (each vertex joins an earlier one)."""
+    """Return a seeded random tree (each vertex joins an earlier one)."""
     return norm(n, [(int(RNG.integers(0, v)), v) for v in range(1, n)])
 
 
@@ -141,7 +141,7 @@ GRAPHS = {
 
 
 def gtext(g: tuple) -> str:
-    """The graph field: n:u-v,u-v,..."""
+    """Return the graph field: n:u-v,u-v,..."""
     return f"{g[0]}:" + ",".join(f"{u}-{v}" for u, v in g[1])
 
 
@@ -184,9 +184,13 @@ def check(fn: str, case: str, o: object, s: object, x: object = None) -> None:
             raise SystemExit(msg)
 
 
-def add_exact(fn: str, case: str, g: tuple | None, o: object, s: object = None,
-              x: object = None, ints: str = "-") -> None:
-    """Add a value row (o None: a NoValue row) after the route checks."""
+def add_exact(fn: str, case: str, g: tuple | None, o: object, *routes: object,
+              ints: str = "-") -> None:
+    """Add a value row (o None: a NoValue row) after the route checks.
+
+    routes holds the optional route S value, then the optional route X value.
+    """
+    s, x = (*routes, None, None)[:2]
     check(fn, case, o, s, x)
     graph = "-" if g is None else gtext(g)
     if o is None:
@@ -283,7 +287,7 @@ def matching_rows() -> None:
 
 
 def independence_rows() -> None:
-    """independence and clique polynomials and numbers."""
+    """Independence and clique polynomials and numbers."""
     for case, g in GRAPHS.items():
         if g[0] > 16:
             continue
@@ -306,7 +310,7 @@ def metric_rows() -> None:
 
 
 def family_rows() -> None:
-    """The enumerations, up to their limits, and the first n past each limit."""
+    """Return the enumerations, up to their limits, and the first n past each limit."""
     brute = {n: F.brute_graphs(n) for n in range(1, 6)}
     lim = F.LIMITS
     for n in range(lim["labeled_graph_count"] + 1):
@@ -325,7 +329,7 @@ def family_rows() -> None:
         x = brute[n][1] if n in brute else None
         add_exact("unlabeled_graph_count", f"n{n}", None, F.unlabeled_o(n) if n else 1, s, x,
                   ints=str(n))
-    for n in list(range(13)) + [20, 30, 40, 50, 60, 70, 80, 84]:
+    for n in (*range(13), 20, 30, 40, 50, 60, 70, 80, 84):
         x = brute[n][2] if n in brute else None
         add_exact("unlabeled_tree_count", f"n{n}", None, F.unlabeled_trees_o(n),
                   F.unlabeled_trees_s(n), x, ints=str(n))
@@ -356,7 +360,7 @@ S_GAP = [mp.mpf(0)]
 
 
 def oracle_matrix(kind: str, g: tuple) -> list:
-    """The exact matrix of a spectrum function at 60 digits."""
+    """Return the exact matrix of a spectrum function at 60 digits."""
     n, _ = g
     adj = F.adj_matrix(g)
     deg = [sum(r) for r in adj]
@@ -377,7 +381,7 @@ def oracle_matrix(kind: str, g: tuple) -> list:
 
 
 def spectrum_rows() -> None:
-    """The four spectra of every graph, and the short output slice error rows."""
+    """Return the four spectra of every graph, and the short output slice error rows."""
     for fn in SPECTRA:
         kind = fn.removesuffix("_spectrum")
         for case, g in GRAPHS.items():
@@ -391,7 +395,8 @@ def spectrum_rows() -> None:
                 if gap > S_TOL:
                     msg = f"{fn} {case}: routes O and S differ by {gap}"
                     raise SystemExit(msg)
-            x = sorted(np.linalg.eigvalsh(np.array([[float(v) for v in r] for r in m]))) if n else []
+            x = sorted(np.linalg.eigvalsh(np.array([[float(v) for v in r] for r in m]))) \
+                if n else []
             errs = {}
             for ty, t in TYPES.items():
                 y = M.spectrum(kind, g, t)
@@ -431,7 +436,7 @@ def sha(path: pathlib.Path) -> str:
 
 
 def versions(date: str) -> str:
-    """The first header line."""
+    """Return the first header line."""
     return (f"# generator: tools/oracle/gen_fixtures.py {VERSION}; python "
             f"{platform.python_version()}; mpmath {mp.__version__}; numpy {np.__version__};"
             f" scipy {scipy.__version__}; sympy {sympy.__version__}; date {date}")
@@ -457,7 +462,7 @@ def write_exact(date: str) -> pathlib.Path:
     for r in EXACT:
         o = ";".join(str(v) for v in r.o) if r.o else "-"
         x = ";".join(str(v) for v in r.x) if r.x else "-"
-        lines.append("\t".join([r.fn, r.case, r.graph, r.ints, r.error, o, x]))
+        lines.append(f"{r.fn}\t{r.case}\t{r.graph}\t{r.ints}\t{r.error}\t{o}\t{x}")
     path = FIX / "exact.tsv"
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
     return path
@@ -483,7 +488,7 @@ def write_float(ty: str, date: str) -> pathlib.Path:
     ]
     for r in SPEC_ROWS:
         if r.error != "-":
-            lines.append("\t".join([r.fn, r.case, r.graph, r.ints, r.error, "-", "-", "-", "-"]))
+            lines.append(f"{r.fn}\t{r.case}\t{r.graph}\t{r.ints}\t{r.error}\t-\t-\t-\t-")
             continue
         k = max(K_FLOOR, pow2_at_least(K_FACTOR * r.errs[ty]))
         sc = max([1.0] + [abs(v) for v in r.o])
