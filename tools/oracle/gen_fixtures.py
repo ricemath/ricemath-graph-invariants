@@ -329,7 +329,7 @@ def family_rows() -> None:
         x = brute[n][1] if n in brute else None
         add_exact("unlabeled_graph_count", f"n{n}", None, F.unlabeled_o(n) if n else 1, s, x,
                   ints=str(n))
-    for n in [*range(13), 20, 30, 40, 50, 60, 70, 80, 84]:
+    for n in (*range(13), 20, 30, 40, 50, 60, 70, 80, 84):
         x = brute[n][2] if n in brute else None
         add_exact("unlabeled_tree_count", f"n{n}", None, F.unlabeled_trees_o(n),
                   F.unlabeled_trees_s(n), x, ints=str(n))
