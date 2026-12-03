@@ -1,4 +1,4 @@
-Previously uncaught: 38; killed by this row: 20; equivalent: 18.
+Previously uncaught: 38; killed by this row: 19; equivalent: 18; unresolved: 1.
 
 Locations below use the supplied audit's production-source line numbers. Production
 code is unchanged. The focused cargo-mutants run selects exactly these 38 mutations
@@ -33,7 +33,6 @@ tests are in the corresponding source module's `#[cfg(test)]` block.
 | trees.rs:69:22, det_mod | `-` to `/` | `zero_exponent_and_small_prime_pivoting` checks the nonzero determinant after a pivot swap. |
 | trees.rs:69:29, det_mod | `%` to `/` | `zero_exponent_and_small_prime_pivoting` catches a pivot swap incorrectly zeroing the determinant. |
 | trees.rs:75:48, det_mod | `+` to `*` | `zero_exponent_and_small_prime_pivoting` checks exact path and complete-graph tree counts modulo primes. |
-| trees.rs:122:36, spanning_tree_count | `%` to `+` | `large_complete_graph_tree_counts_fit_u128` checks Cayley's counts for K27 and K28, whose first two CRT residues reverse order and make the mutated subtraction underflow. |
 
 ## Equivalent mutations
 
@@ -60,6 +59,17 @@ public function; unused scratch-array cells are not outputs.
 | tutte.rs:144:14, is_bridge | `>` to `>=` | When sp is zero, pop returns None and the explicit break exits without changing the visited set. |
 | tutte.rs:304:14, expand | `<` to `<=` | The final extra update multiplies by zero and discards the resulting term after the loop. |
 | tutte.rs:341:64, flow_polynomial | `-` to `+` | The exponent changes by twice the vertex count, preserving its parity within the bounded graph sizes. |
+
+## Unresolved survivor
+
+| Location | Mutation | Remaining question |
+|---|---|---|
+| trees.rs:122:36, spanning_tree_count | `%` to `+` | The generated expression is `(a2 + p2 - a1 + p2) % p2`, which is congruent to the original when its intermediate subtraction does not underflow; equivalence still requires ruling out valid graphs with `a1 > a2 + p2`. |
+
+`large_complete_graph_tree_counts_fit_u128` verifies the exact Cayley counts
+for K27 and K28, including reversed residue order, but does not distinguish
+this survivor. No valid graph exhibiting the possible underflow is known here;
+the earlier unconditional equivalence claim is therefore withdrawn.
 
 ## Timeout audit
 
