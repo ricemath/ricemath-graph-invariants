@@ -63,7 +63,7 @@ func symmetricEigenvalues[T Float](a *square[T], n int, out []T) (int, error) {
 	for i := 0; i < n; i++ {
 		for j := 0; j < n; j++ {
 			v := at(a, i, j)
-			norm2 = norm2 + T(v*v)
+			norm2 += T(v * v)
 		}
 	}
 	tol := T(epsilon[T]()*epsilon[T]()) * norm2
@@ -72,7 +72,7 @@ func symmetricEigenvalues[T Float](a *square[T], n int, out []T) (int, error) {
 		for p := 0; p < n; p++ {
 			for q := p + 1; q < n; q++ {
 				v := at(a, p, q)
-				off = off + T(v*v)
+				off += T(v * v)
 			}
 		}
 		if off <= tol {
