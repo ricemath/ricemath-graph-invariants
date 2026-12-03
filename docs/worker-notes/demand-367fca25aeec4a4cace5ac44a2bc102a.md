@@ -2,3 +2,4 @@ Implement the 14 Perl independence and matching functions within the named file 
 Read the Rust methods and existing Perl conventions, then write the failing replay test first.
 Preserve exact integer and error behavior and validate all relevant fixture rows.
 Run focused Perl checks and the declared gate; leave git writes to the launcher.
+Existing implementation and replay test are already present from the merged attempt; focused prove passes 325 rows / 748 assertions in one second. Reviewing exactness and running the full gate to identify remaining defects.
