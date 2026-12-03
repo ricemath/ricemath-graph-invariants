@@ -133,8 +133,8 @@ sub vertex_set {
 
 sub complement {
     my ($self) = @_;
-    my $all = $self->vertex_set;
-    my $g   = ( ref $self )->new( n => $self->{n} );
+    my $all    = $self->vertex_set;
+    my $g      = ( ref $self )->new( n => $self->{n} );
     for my $v ( 0 .. $self->{n} - 1 ) {
         $g->{adj}[$v] = $all & ~$self->neighbors($v) & ~bit($v) & MASK;
     }
@@ -265,8 +265,8 @@ sub petersen {
     my ($class) = @_;
     my $g = $class->new( n => 10 );
     for my $i ( 0 .. 4 ) {
-        $g->_join( $i, ( $i + 1 ) % 5 );
-        $g->_join( $i, $i + 5 );
+        $g->_join( $i,     ( $i + 1 ) % 5 );
+        $g->_join( $i,     $i + 5 );
         $g->_join( 5 + $i, 5 + ( $i + 2 ) % 5 );
     }
     return $g;
