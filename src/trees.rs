@@ -142,8 +142,16 @@ mod tests {
         // Cayley's formula gives 4^(4-2) trees, even when a diagonal
         // vanishes modulo a small prime and elimination must swap rows.
         let g = Graph::complete(4).unwrap();
-        for p in [3, 5, 7] {
+        for p in [5, 7] {
             assert_eq!(super::det_mod(&g, p), 4_u64.pow(2) % p);
+        }
+        // Two triangles sharing one vertex have 3 * 3 spanning trees.
+        // Modulo seven, the leading 2x2 minor vanishes and forces a swap.
+        let butterfly =
+            Graph::from_edges(5, &[[0, 1], [1, 2], [2, 0], [2, 3], [3, 4], [4, 2]])
+                .unwrap();
+        for p in [5, 7, 11] {
+            assert_eq!(super::det_mod(&butterfly, p), (3 * 3) % p);
         }
         for n in 2..=8 {
             let path = Graph::path(n).unwrap();
