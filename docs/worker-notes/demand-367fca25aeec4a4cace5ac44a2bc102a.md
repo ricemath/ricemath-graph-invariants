@@ -3,3 +3,4 @@ Read the Rust methods and existing Perl conventions, then write the failing repl
 Preserve exact integer and error behavior and validate all relevant fixture rows.
 Run focused Perl checks and the declared gate; leave git writes to the launcher.
 Existing implementation and replay test are already present from the merged attempt; focused prove passes 325 rows / 748 assertions in one second. Reviewing exactness and running the full gate to identify remaining defects.
+The current replay covers 234 main exact rows and 91 supplementary rows; the float tables contain no functions in this task. Existing code totals 507 lines, above the packet limit; reduce layout and duplication while preserving contracts and adding output-tail/error checks.
