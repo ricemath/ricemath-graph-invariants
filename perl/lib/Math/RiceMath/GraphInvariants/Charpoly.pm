@@ -43,12 +43,12 @@ sub matrix {
 }
 
 sub dot {
-    my ( $a, $b, $i, $j, $n ) = @_;
+    my ( $a, $prev, $i, $j, $n ) = @_;
     my $sum = 0;
     for my $t ( 0 .. $n - 1 ) {
-        next if !$a->[$i][$t] || !$b->[$t][$j];
+        next if !$a->[$i][$t] || !$prev->[$t][$j];
         $sum = Math::RiceMath::GraphInvariants::Poly::add( $sum,
-            Math::RiceMath::GraphInvariants::Poly::mul( $a->[$i][$t], $b->[$t][$j] ), 0 );
+            Math::RiceMath::GraphInvariants::Poly::mul( $a->[$i][$t], $prev->[$t][$j] ), 0 );
     }
     return $sum;
 }
@@ -58,18 +58,18 @@ sub characteristic {
     my $n = $g->order;
     my $m = matrix( $g, $kind );
     my @c = ( (0) x $n, 1 );
-    my $b = [ map { [ (0) x $n ] } 0 .. $n - 1 ];
+    my $prev = [ map { [ (0) x $n ] } 0 .. $n - 1 ];
     for my $k ( 1 .. $n ) {
         my @prod;
         for my $i ( 0 .. $n - 1 ) {
-            my @row = map { dot( $m, $b, $i, $_, $n ) } 0 .. $n - 1;
+            my @row = map { dot( $m, $prev, $i, $_, $n ) } 0 .. $n - 1;
             $row[$i] = Math::RiceMath::GraphInvariants::Poly::add( $row[$i], $c[ $n + 1 - $k ], 0 );
             push @prod, \@row;
         }
-        $b = \@prod;
+        $prev = \@prod;
         my $trace = 0;
         for my $i ( 0 .. $n - 1 ) {
-            $trace = Math::RiceMath::GraphInvariants::Poly::add( $trace, dot( $m, $b, $i, $i, $n ),
+            $trace = Math::RiceMath::GraphInvariants::Poly::add( $trace, dot( $m, $prev, $i, $i, $n ),
                 0 );
         }
         my ( $q, $r ) = Math::BigInt->new("$trace")->bdiv($k);
@@ -95,10 +95,8 @@ sub walks {
         reason => 'walk length must be at most 128'
     ) if $k < 0 || $k > 128 || $k != int $k;
     my $n         = $g->order;
-    my @neighbors = map {
-        my $v = $_;
-        [ grep { $g->has_edge( $v, $_ ) } 0 .. $n - 1 ]
-    } 0 .. $n - 1;
+    my @neighbors;
+    for my $v (0..$n-1) { push @neighbors, [grep { $g->has_edge($v,$_) } 0..$n-1]; }
     my $total = 0;
     for my $source ( 0 .. ( $closed ? $n - 1 : 0 ) ) {
         my @v = map { $closed ? ( $_ == $source ? 1 : 0 ) : 1 } 0 .. $n - 1;

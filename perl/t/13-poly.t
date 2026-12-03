@@ -8,6 +8,7 @@ BEGIN {
     }
     else { require Test::More; Test::More::plan( skip_all => 'Test2::V0 is not installed' ); }
 }
+use Carp qw(croak);
 use FindBin qw($RealBin);
 use lib "$RealBin/lib";
 use Fixture;
@@ -21,20 +22,25 @@ my @names = qw(characteristic_polynomial laplacian_characteristic_polynomial
 my %wanted = map  { $_ => 1 } @names;
 my @rows   = grep { $wanted{ $_->{function} } } @{ Fixture::read_table('exact.tsv') };
 
-for my $file (qw(charpoly_more.tsv charpoly_seidel.tsv)) {
-    open my $fh, '<', "$RealBin/../../tests/data/$file" or die "open: $!";
-    while ( my $line = <$fh> ) {
+sub additional_rows {
+    my ($file) = @_;
+    my @extra;
+    open my $fh, '<', "$RealBin/../../tests/data/$file" or croak "open: $!";
+    my @lines = <$fh>;
+    close $fh or croak "close: $!";
+    for my $line (@lines) {
         next if $line =~ /\A\#/xms;
         chomp $line;
         my %row;
         @row{qw(function case graph ints error o x)} = split /\t/xms, $line;
         $row{$_} = undef for grep { $row{$_} eq q{-} } keys %row;
         $row{$_} =~ tr/,/;/ for grep { defined $row{$_} } qw(o x);
-        push @rows, \%row;
+        push @extra, \%row;
     }
-    close $fh or die "close: $!";
+    return @extra;
 }
 
+push @rows, additional_rows($_) for qw(charpoly_more.tsv charpoly_seidel.tsv);
 # Given each independent row, when its function runs, then exact O/X values or errors agree.
 for my $row (@rows) {
     my $fn = Math::RiceMath::GraphInvariants->can( $row->{function} );
