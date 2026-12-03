@@ -8,3 +8,4 @@ All 11 dist assertions and strict Perl lint pass after formatting. A focused gat
 Seven lint-suppression cases pass, including rejection of missing policy or reason; a POD warning is rejected even with exit status zero. Existing Rust tests are passing in the full gate; checking the final diff against the initial checkout.
 Diff review shows six new Perl files, the requested AGENTS item, 50 appended gate lines, and the mandatory worker notes only. Full gate has passed the workspace tests and is running no_std checks.
 Full gate passed Rust, no_std, C and 85 Python tests; Go checks are running. Final diff has one added AGENTS line and no removed or modified existing gate lines.
+Full gate stopped in existing Go staticcheck because its home cache is read-only. Rerunning with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under ignored target/; repository configuration stays unchanged.
