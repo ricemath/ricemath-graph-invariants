@@ -33,7 +33,7 @@ replace github.com/ricemath/ricemath-graph-invariants-rust/go => ../ricemath-gra
 Import it with:
 
 ```go
-import "github.com/ricemath/ricemath-graph-invariants-rust/go"
+import graphinvariants "github.com/ricemath/ricemath-graph-invariants-rust/go"
 ```
 
 There are no third-party Go modules, no `go.sum`, and no native library to link.
