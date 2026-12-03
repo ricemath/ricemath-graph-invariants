@@ -144,18 +144,17 @@ Math::RiceMath::GraphInvariants::Matching - Matching polynomial and matching num
 
 =head1 DESCRIPTION
 
-All functions take a Graph. Vertex recursions have exponential cost and depth at most 32.
+All functions take a Graph; vertex recursion has exponential cost and depth at most 32.
 C<matching_polynomial(g)> returns a monic IntPoly of degree C<n>, with coefficient
 C<(-1)^k m_k> at degree C<n-2k>. C<perfect_matching_count(g)> counts perfect matchings:
 zero for odd order, one for no vertices. C<matching_number(g)> gives the maximum size.
 C<hosoya_index(g)> counts all matchings, including the empty matching.
 Counts use checked exact arithmetic (Math::BigInt when needed); overflow throws NoValue.
-
 C<maximum_matching(g, out)> writes ordered vertex pairs to an array reference and returns
-its size. Entries beyond that size remain unchanged. InvalidInput named C<out> is thrown
-before writing if the array holds fewer than C<int(n/2)> slots.
-C<edge_cover_number(g)> gives C<n - matching_number(g)>; an isolated vertex throws NoValue.
-For no vertices the polynomial is C<1>, both counts are one and both sizes are zero.
+its size, preserving later slots. InvalidInput named C<out> is thrown before writing if
+fewer than C<int(n/2)> slots exist. C<edge_cover_number(g)> gives C<n - matching_number(g)>;
+an isolated vertex throws NoValue. For no vertices the polynomial is C<1>, both counts
+are one and both sizes are zero.
 
 Copyright Kevin J. Rice. Available under MIT OR Apache-2.0.
 

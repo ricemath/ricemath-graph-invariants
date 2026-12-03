@@ -120,18 +120,14 @@ Math::RiceMath::GraphInvariants::Independence - Independence, clique and dominat
 
 =head1 DESCRIPTION
 
-All functions take a Graph. Vertex recursions have exponential cost and depth at most 32.
-C<independence_polynomial(g)> and C<clique_polynomial(g)> return an IntPoly counting
-independent sets and cliques by cardinality, including the empty set.
-C<independence_number(g)> and C<clique_number(g)> return their degrees.
-
-C<domination_polynomial(g)> returns an IntPoly counting dominating sets by size.
-C<domination_number(g)> returns the least size of a dominating set.
-Both throw InvalidInput named C<g> above 24 vertices, before computation.
-Inclusion-exclusion and binomial expansion use exact native integer arithmetic.
-
-C<independent_domination_number(g)> returns the least size of a maximal independent set.
-C<vertex_cover_number(g)> returns the order minus the independence number.
+All functions take a Graph; vertex recursion has exponential cost and depth at most 32.
+C<independence_polynomial(g)> and C<clique_polynomial(g)> return IntPoly counts by size,
+including the empty set. C<independence_number(g)> and C<clique_number(g)> give their degrees.
+C<domination_polynomial(g)> counts dominating sets by size; C<domination_number(g)> gives
+the least size. Both throw InvalidInput named C<g> above 24 vertices before computing;
+inclusion-exclusion and binomial expansion use exact native integer arithmetic.
+C<independent_domination_number(g)> gives the least size of a maximal independent set.
+C<vertex_cover_number(g)> gives order minus independence number.
 For no vertices, polynomials are C<1> and numbers are zero.
 
 Copyright Kevin J. Rice. Available under MIT OR Apache-2.0.
