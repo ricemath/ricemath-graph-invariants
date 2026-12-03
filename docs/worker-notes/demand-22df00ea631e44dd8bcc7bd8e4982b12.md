@@ -10,3 +10,4 @@ Diff review shows six new Perl files, the requested AGENTS item, 50 appended gat
 Full gate passed Rust, no_std, C and 85 Python tests; Go checks are running. Final diff has one added AGENTS line and no removed or modified existing gate lines.
 Full gate stopped in existing Go staticcheck because its home cache is read-only. Rerunning with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under ignored target/; repository configuration stays unchanged.
 The cache-adjusted gate rerun passed all early checks and is replaying existing tests; no code changes are needed for the cache failure.
+Cache-adjusted rerun remains green through workspace replay and is completing no_std replay; optional target skips are unchanged.
