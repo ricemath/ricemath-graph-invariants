@@ -1,4 +1,4 @@
-Previously uncaught: 38; killed by this row: 19; equivalent: 19.
+Previously uncaught: 38; killed by this row: 20; equivalent: 18.
 
 Locations below use the supplied audit's production-source line numbers. Production
 code is unchanged. The focused cargo-mutants run selects exactly these 38 mutations
@@ -33,6 +33,7 @@ tests are in the corresponding source module's `#[cfg(test)]` block.
 | trees.rs:69:22, det_mod | `-` to `/` | `zero_exponent_and_small_prime_pivoting` checks the nonzero determinant after a pivot swap. |
 | trees.rs:69:29, det_mod | `%` to `/` | `zero_exponent_and_small_prime_pivoting` catches a pivot swap incorrectly zeroing the determinant. |
 | trees.rs:75:48, det_mod | `+` to `*` | `zero_exponent_and_small_prime_pivoting` checks exact path and complete-graph tree counts modulo primes. |
+| trees.rs:122:36, spanning_tree_count | `%` to `+` | `large_complete_graph_tree_counts_fit_u128` checks Cayley's counts for K27 and K28, whose first two CRT residues reverse order and make the mutated subtraction underflow. |
 
 ## Equivalent mutations
 
@@ -49,7 +50,6 @@ public function; unused scratch-array cells are not outputs.
 | metric.rs:115:18, distance_stats | `>` to `>=` | Every added diagonal distance is zero. |
 | metric.rs:299:80, triangle_count | `+` to `*` | Including bit v adds nothing because N(v) excludes v. |
 | trees.rs:69:29, det_mod | `%` to `+` | The stored determinant changes by a multiple of p, and the next mul_mod reduces it before any return. |
-| trees.rs:122:36, spanning_tree_count | `%` to `+` | Replacing a1%p2 by a1+p2 changes only a multiple of p2 and the unreduced value remains below a2+p2. |
 | trees.rs:122:42, spanning_tree_count | `%` to `+` | mul_mod immediately reduces the congruent first argument modulo p2. |
 | trees.rs:122:59, spanning_tree_count | `%` to `+` | inv_mod reduces the congruent base through modular multiplication for its positive exponent. |
 | trees.rs:125:33, spanning_tree_count | `%` to `+` | mul_mod reduces p1+p3 to the same residue as p1%p3. |
