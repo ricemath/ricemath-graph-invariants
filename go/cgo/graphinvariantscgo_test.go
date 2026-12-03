@@ -320,42 +320,65 @@ func benchmarkGraph(b *testing.B, name string) pure.Graph {
 	return pure.Graph{}
 }
 
-func BenchmarkSpanningTreeCountGo(b *testing.B) {
-	g := benchmarkGraph(b, "spanning_tree_count")
+func benchmark[T any](b *testing.B, name string, f func(*pure.Graph) (T, error)) {
+	g := benchmarkGraph(b, name)
 	b.ResetTimer()
 	for i := 0; i < b.N; i++ {
-		if _, err := pure.SpanningTreeCount(&g); err != nil {
+		if _, err := f(&g); err != nil {
 			b.Fatal(err)
 		}
 	}
+}
+
+func BenchmarkSpanningTreeCountGo(b *testing.B) {
+	benchmark(b, "spanning_tree_count", pure.SpanningTreeCount)
 }
 
 func BenchmarkSpanningTreeCountCgo(b *testing.B) {
-	g := benchmarkGraph(b, "spanning_tree_count")
-	b.ResetTimer()
-	for i := 0; i < b.N; i++ {
-		if _, err := SpanningTreeCount(&g); err != nil {
-			b.Fatal(err)
-		}
-	}
+	benchmark(b, "spanning_tree_count", SpanningTreeCount)
 }
 
 func BenchmarkCharacteristicPolynomialGo(b *testing.B) {
-	g := benchmarkGraph(b, "characteristic_polynomial")
-	b.ResetTimer()
-	for i := 0; i < b.N; i++ {
-		if _, err := pure.CharacteristicPolynomial(&g); err != nil {
-			b.Fatal(err)
-		}
-	}
+	benchmark(b, "characteristic_polynomial", pure.CharacteristicPolynomial)
 }
 
 func BenchmarkCharacteristicPolynomialCgo(b *testing.B) {
-	g := benchmarkGraph(b, "characteristic_polynomial")
-	b.ResetTimer()
-	for i := 0; i < b.N; i++ {
-		if _, err := CharacteristicPolynomial(&g); err != nil {
-			b.Fatal(err)
+	benchmark(b, "characteristic_polynomial", CharacteristicPolynomial)
+}
+
+// Given constructor boundaries and malformed edges, C and Go return the same graph or input name.
+func TestConstructors(t *testing.T) {
+	one := [][2]any{{GraphEmpty, pure.GraphEmpty}, {GraphPath, pure.GraphPath}, {GraphCycle, pure.GraphCycle}, {GraphComplete, pure.GraphComplete}, {GraphStar, pure.GraphStar}, {GraphWheel, pure.GraphWheel}, {GraphHypercube, pure.GraphHypercube}}
+	for _, pair := range one {
+		for _, n := range []int{-1, 0, 1, 2, 3, 4, 5, 6, 32, 33} {
+			compareConstructor(t, pair, n)
 		}
+	}
+	for _, pair := range [][2]any{{GraphCompleteBipartite, pure.GraphCompleteBipartite}, {GraphGrid, pure.GraphGrid}} {
+		for _, args := range [][2]int{{-1, 0}, {0, -1}, {0, 0}, {2, 3}, {32, 1}, {33, 1}, {1, 33}, {0, 33}} {
+			compareConstructor(t, pair, args[0], args[1])
+		}
+	}
+	compareConstructor(t, [2]any{GraphPetersen, pure.GraphPetersen})
+	for _, edges := range [][][2]int{nil, {{0, 1}}, {{0, 0}}, {{-1, 1}}, {{0, 3}}, {{0, 1}, {1, 0}}} {
+		compareConstructor(t, [2]any{GraphFromEdges, pure.GraphFromEdges}, 3, edges)
+	}
+	compareConstructor(t, [2]any{GraphFromEdges, pure.GraphFromEdges}, -1, [][2]int(nil))
+}
+
+func compareConstructor(t *testing.T, pair [2]any, args ...any) {
+	t.Helper()
+	a, ea := invoke(pair[0], args...)
+	b, eb := invoke(pair[1], args...)
+	if eb != nil {
+		var e *pure.InvalidInputError
+		if !errors.As(eb, &e) {
+			t.Fatal(eb)
+		}
+		checkErrors(t, "InvalidInput:"+e.Name, ea, eb)
+		return
+	}
+	if ea != nil || !reflect.DeepEqual(a, b) {
+		t.Errorf("args %v: %v / %v errors %v / %v", args, a, b, ea, eb)
 	}
 }

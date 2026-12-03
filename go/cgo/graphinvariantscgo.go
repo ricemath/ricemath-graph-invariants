@@ -44,12 +44,14 @@ func call[R, T any](f func(*R, *C.rm_graphinv_error_detail) C.int32_t, convert f
 	}
 	return convert(out)
 }
+
 func must[T any](v T, err error) T {
 	if err != nil {
 		panic(err)
 	}
 	return v
 }
+
 func cGraph(g *pure.Graph) C.rm_graphinv_graph {
 	var out C.rm_graphinv_graph
 	out.n = C.uint32_t(g.Order())
@@ -145,8 +147,8 @@ func GraphWheel(n int) (pure.Graph, error) {
 
 // GraphHypercube constructs the same graph as graphinvariants.GraphHypercube through Rust.
 func GraphHypercube(d int) (pure.Graph, error) {
-	return call(func(out *C.rm_graphinv_graph, d *C.rm_graphinv_error_detail) C.int32_t {
-		return C.rm_graphinv_graph_hypercube(C.size_t(d), out, d)
+	return call(func(out *C.rm_graphinv_graph, detail *C.rm_graphinv_error_detail) C.int32_t {
+		return C.rm_graphinv_graph_hypercube(C.size_t(d), out, detail)
 	}, goGraph, "d")
 }
 
@@ -189,132 +191,74 @@ func GraphFromEdges(n int, edges [][2]int) (pure.Graph, error) {
 	}, goGraph, "n", "edges", "edge_count")
 }
 
-// AdjacencySpectrum writes the Rust spectrum into out, returning the number written.
+func spectrum[T, R pure.Float](g *pure.Graph, out []T, f func(*C.rm_graphinv_graph, *R, C.size_t, *C.size_t, *C.rm_graphinv_error_detail) C.int32_t) (int, error) {
+	cg := cGraph(g)
+	var data [pure.MaxVertices]R
+	var count C.size_t
+	var d C.rm_graphinv_error_detail
+	if err := statusError(f(&cg, &data[0], C.size_t(len(out)), &count, &d), &d, "g", "out"); err != nil {
+		return 0, err
+	}
+	for i := 0; i < int(count); i++ {
+		out[i] = T(data[i])
+	}
+	return int(count), nil
+}
+
+// AdjacencySpectrum writes the Rust spectrum and returns the number written.
 func AdjacencySpectrum(g *pure.Graph, out []float64) (int, error) {
-	cg := cGraph(g)
-	var data [pure.MaxVertices]C.double
-	var count C.size_t
-	var d C.rm_graphinv_error_detail
-	err := statusError(C.rm_graphinv_adjacency_spectrum(&cg, &data[0], C.size_t(len(out)), &count, &d), &d, "g", "out")
-	if err != nil {
-		return 0, err
-	}
-	for i := 0; i < int(count); i++ {
-		out[i] = float64(data[i])
-	}
-	return int(count), nil
+	return spectrum(g, out, func(cg *C.rm_graphinv_graph, data *C.double, length C.size_t, count *C.size_t, d *C.rm_graphinv_error_detail) C.int32_t {
+		return C.rm_graphinv_adjacency_spectrum(cg, data, length, count, d)
+	})
 }
 
-// AdjacencySpectrumF32 writes the Rust spectrum into out, returning the number written.
+// AdjacencySpectrumF32 writes the Rust spectrum and returns the number written.
 func AdjacencySpectrumF32(g *pure.Graph, out []float32) (int, error) {
-	cg := cGraph(g)
-	var data [pure.MaxVertices]C.float
-	var count C.size_t
-	var d C.rm_graphinv_error_detail
-	err := statusError(C.rm_graphinv_adjacency_spectrum_f32(&cg, &data[0], C.size_t(len(out)), &count, &d), &d, "g", "out")
-	if err != nil {
-		return 0, err
-	}
-	for i := 0; i < int(count); i++ {
-		out[i] = float32(data[i])
-	}
-	return int(count), nil
+	return spectrum(g, out, func(cg *C.rm_graphinv_graph, data *C.float, length C.size_t, count *C.size_t, d *C.rm_graphinv_error_detail) C.int32_t {
+		return C.rm_graphinv_adjacency_spectrum_f32(cg, data, length, count, d)
+	})
 }
 
-// LaplacianSpectrum writes the Rust spectrum into out, returning the number written.
+// LaplacianSpectrum writes the Rust spectrum and returns the number written.
 func LaplacianSpectrum(g *pure.Graph, out []float64) (int, error) {
-	cg := cGraph(g)
-	var data [pure.MaxVertices]C.double
-	var count C.size_t
-	var d C.rm_graphinv_error_detail
-	err := statusError(C.rm_graphinv_laplacian_spectrum(&cg, &data[0], C.size_t(len(out)), &count, &d), &d, "g", "out")
-	if err != nil {
-		return 0, err
-	}
-	for i := 0; i < int(count); i++ {
-		out[i] = float64(data[i])
-	}
-	return int(count), nil
+	return spectrum(g, out, func(cg *C.rm_graphinv_graph, data *C.double, length C.size_t, count *C.size_t, d *C.rm_graphinv_error_detail) C.int32_t {
+		return C.rm_graphinv_laplacian_spectrum(cg, data, length, count, d)
+	})
 }
 
-// LaplacianSpectrumF32 writes the Rust spectrum into out, returning the number written.
+// LaplacianSpectrumF32 writes the Rust spectrum and returns the number written.
 func LaplacianSpectrumF32(g *pure.Graph, out []float32) (int, error) {
-	cg := cGraph(g)
-	var data [pure.MaxVertices]C.float
-	var count C.size_t
-	var d C.rm_graphinv_error_detail
-	err := statusError(C.rm_graphinv_laplacian_spectrum_f32(&cg, &data[0], C.size_t(len(out)), &count, &d), &d, "g", "out")
-	if err != nil {
-		return 0, err
-	}
-	for i := 0; i < int(count); i++ {
-		out[i] = float32(data[i])
-	}
-	return int(count), nil
+	return spectrum(g, out, func(cg *C.rm_graphinv_graph, data *C.float, length C.size_t, count *C.size_t, d *C.rm_graphinv_error_detail) C.int32_t {
+		return C.rm_graphinv_laplacian_spectrum_f32(cg, data, length, count, d)
+	})
 }
 
-// SignlessLaplacianSpectrum writes the Rust spectrum into out, returning the number written.
+// SignlessLaplacianSpectrum writes the Rust spectrum and returns the number written.
 func SignlessLaplacianSpectrum(g *pure.Graph, out []float64) (int, error) {
-	cg := cGraph(g)
-	var data [pure.MaxVertices]C.double
-	var count C.size_t
-	var d C.rm_graphinv_error_detail
-	err := statusError(C.rm_graphinv_signless_laplacian_spectrum(&cg, &data[0], C.size_t(len(out)), &count, &d), &d, "g", "out")
-	if err != nil {
-		return 0, err
-	}
-	for i := 0; i < int(count); i++ {
-		out[i] = float64(data[i])
-	}
-	return int(count), nil
+	return spectrum(g, out, func(cg *C.rm_graphinv_graph, data *C.double, length C.size_t, count *C.size_t, d *C.rm_graphinv_error_detail) C.int32_t {
+		return C.rm_graphinv_signless_laplacian_spectrum(cg, data, length, count, d)
+	})
 }
 
-// SignlessLaplacianSpectrumF32 writes the Rust spectrum into out, returning the number written.
+// SignlessLaplacianSpectrumF32 writes the Rust spectrum and returns the number written.
 func SignlessLaplacianSpectrumF32(g *pure.Graph, out []float32) (int, error) {
-	cg := cGraph(g)
-	var data [pure.MaxVertices]C.float
-	var count C.size_t
-	var d C.rm_graphinv_error_detail
-	err := statusError(C.rm_graphinv_signless_laplacian_spectrum_f32(&cg, &data[0], C.size_t(len(out)), &count, &d), &d, "g", "out")
-	if err != nil {
-		return 0, err
-	}
-	for i := 0; i < int(count); i++ {
-		out[i] = float32(data[i])
-	}
-	return int(count), nil
+	return spectrum(g, out, func(cg *C.rm_graphinv_graph, data *C.float, length C.size_t, count *C.size_t, d *C.rm_graphinv_error_detail) C.int32_t {
+		return C.rm_graphinv_signless_laplacian_spectrum_f32(cg, data, length, count, d)
+	})
 }
 
-// NormalizedLaplacianSpectrum writes the Rust spectrum into out, returning the number written.
+// NormalizedLaplacianSpectrum writes the Rust spectrum and returns the number written.
 func NormalizedLaplacianSpectrum(g *pure.Graph, out []float64) (int, error) {
-	cg := cGraph(g)
-	var data [pure.MaxVertices]C.double
-	var count C.size_t
-	var d C.rm_graphinv_error_detail
-	err := statusError(C.rm_graphinv_normalized_laplacian_spectrum(&cg, &data[0], C.size_t(len(out)), &count, &d), &d, "g", "out")
-	if err != nil {
-		return 0, err
-	}
-	for i := 0; i < int(count); i++ {
-		out[i] = float64(data[i])
-	}
-	return int(count), nil
+	return spectrum(g, out, func(cg *C.rm_graphinv_graph, data *C.double, length C.size_t, count *C.size_t, d *C.rm_graphinv_error_detail) C.int32_t {
+		return C.rm_graphinv_normalized_laplacian_spectrum(cg, data, length, count, d)
+	})
 }
 
-// NormalizedLaplacianSpectrumF32 writes the Rust spectrum into out, returning the number written.
+// NormalizedLaplacianSpectrumF32 writes the Rust spectrum and returns the number written.
 func NormalizedLaplacianSpectrumF32(g *pure.Graph, out []float32) (int, error) {
-	cg := cGraph(g)
-	var data [pure.MaxVertices]C.float
-	var count C.size_t
-	var d C.rm_graphinv_error_detail
-	err := statusError(C.rm_graphinv_normalized_laplacian_spectrum_f32(&cg, &data[0], C.size_t(len(out)), &count, &d), &d, "g", "out")
-	if err != nil {
-		return 0, err
-	}
-	for i := 0; i < int(count); i++ {
-		out[i] = float32(data[i])
-	}
-	return int(count), nil
+	return spectrum(g, out, func(cg *C.rm_graphinv_graph, data *C.float, length C.size_t, count *C.size_t, d *C.rm_graphinv_error_detail) C.int32_t {
+		return C.rm_graphinv_normalized_laplacian_spectrum_f32(cg, data, length, count, d)
+	})
 }
 
 // CharacteristicPolynomial returns the Rust result for graphinvariants.CharacteristicPolynomial.
