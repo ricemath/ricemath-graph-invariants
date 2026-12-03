@@ -20,7 +20,7 @@ sub checked {
         || length($digits) > length($limit)
         || ( length($digits) == length($limit) && $digits gt $limit );
     return $negative ? -int($digits) : int($digits) if length($digits) <= 18;
-    return "$v";
+    return $v;
 }
 
 sub calculate {
@@ -29,18 +29,18 @@ sub calculate {
         return 0  if !$a || !$b;
         return $b if $a == 1;
         return $a if $b == 1;
-        if ( abs($a) <= 2**30 && abs($b) <= 2**30 || abs($a) <= 32 && abs($b) <= 2**56 ) {
+        if ( !ref $a && !ref $b && (abs($a) <= 2**30 && abs($b) <= 2**30 || abs($a) <= 32 && abs($b) <= 2**56) ) {
             use integer;
             return $a * $b;
         }
     }
-    elsif ( abs($a) <= 2**60 && abs($b) <= 2**60 ) {
+    elsif ( !ref $a && !ref $b && (abs($a) <= 2**60 && abs($b) <= 2**60 ) {
         use integer;
         return $a + $b;
     }
     my $key = "$multiply;$a;$b;$kind";
     return $CACHE->{$key} if $CACHE && exists $CACHE->{$key};
-    my $v = Math::BigInt->new("$a");
+    my $v = ref $a ? $a->copy : Math::BigInt->new("$a");
     $v = checked( $multiply ? $v->bmul($b) : $v->badd($b), $kind );
     $CACHE->{$key} = $v if $CACHE;
     return $v;
@@ -76,13 +76,13 @@ sub from_coefficients {
 
 sub coefficients {
     my ($self) = @_;
-    return [ @{ $self->{coeffs} } ];
+    return [map { "$_" } @{ $self->{coeffs} }];
 }
 
 sub coefficient {
     my ( $self, $k ) = @_;
     return 0 if $k < 0 || $k >= $self->{len};
-    return $self->{coeffs}[$k];
+    return "$self->{coeffs}[$k]";
 }
 sub degree { my ($self) = @_; return $self->{len} - 1; }
 
@@ -131,7 +131,7 @@ sub add {
 sub coefficient {
     my ( $self, $i, $j ) = @_;
     return 0 if $i < 0 || $j < 0 || $i > $self->{dx} || $j > $self->{dy};
-    return $self->{coeffs}[$i][$j] // 0;
+    return q{} . ($self->{coeffs}[$i][$j] // 0);
 }
 sub x_degree { my ($self) = @_; return $self->{dx}; }
 sub y_degree { my ($self) = @_; return $self->{dy}; }
