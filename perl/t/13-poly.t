@@ -1,6 +1,7 @@
 package main;
 use strict;
 use warnings;
+local $| = 1;
 
 BEGIN {
     if ( eval { require Test2::V0; 1; } ) {
