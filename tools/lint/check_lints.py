@@ -305,12 +305,12 @@ def self_test() -> list[str]:
     """Return the faults of the self test (R6): one pass and three failing changes."""
     out = []
     samples = [
-        ('#[allow(dead_code)]', [("allow", "dead_code")]),
+        ("#[allow(dead_code)]", [("allow", "dead_code")]),
         ('#![expect(dead_code, reason = "x")]',
          [("expect", 'dead_code, reason = "x"')]),
         ('#[cfg_attr(test, expect(dead_code, reason = "x"), allow(unused))]',
          [("expect", 'dead_code, reason = "x"'), ("allow", "unused")]),
-        ('#[cfg_attr(test, cfg_attr(unix, allow(dead_code)), expect(unused))]',
+        ("#[cfg_attr(test, cfg_attr(unix, allow(dead_code)), expect(unused))]",
          [("allow", "dead_code"), ("expect", "unused")]),
         ('#[expect(dead_code, reason = "allow(unused) and ) are text")]',
          [("expect", 'dead_code, reason = "allow(unused) and ) are text"')]),
