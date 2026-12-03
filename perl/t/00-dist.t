@@ -1,6 +1,9 @@
+package main;
+
 use strict;
 use warnings;
 
+use Carp qw(croak);
 use Test2::V0;
 use File::Find qw(find);
 use File::Spec;
@@ -10,10 +13,10 @@ my $dist = File::Spec->catdir( $RealBin, '..' );
 
 sub read_text {
     my ($path) = @_;
-    open my $handle, '<', $path or die "Cannot read $path: $!";
+    open my $handle, '<', $path or croak "Cannot read $path: $!";
     local $/ = undef;
     my $text = <$handle>;
-    close $handle or die "Cannot close $path: $!";
+    close $handle or croak "Cannot close $path: $!";
     return $text;
 }
 
@@ -47,3 +50,5 @@ is( $Math::RiceMath::GraphInvariants::VERSION, $version, 'Version matches Cargo.
 is( \@Math::RiceMath::GraphInvariants::EXPORT_OK, [], 'Scaffold exports no functions' );
 
 done_testing;
+
+1;

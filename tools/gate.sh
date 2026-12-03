@@ -190,4 +190,54 @@ if have_go "cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-end
   (cd go && CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...)
 fi
 
+PATH="$PATH:$HOME/perl5/bin"; export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
+perl_sources() {
+  find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) -print0
+}
+step "Perl: perl -c and podchecker (perl/)"
+while IFS= read -r -d '' f; do
+  perl -Iperl/lib -c "$f"
+  if [[ "$f" == *.pm ]]; then
+    if ! out=$(podchecker -warnings -warnings "$f" 2>&1); then
+      printf '%s\n' "$out"; exit 1
+    fi
+    if [[ "$out" == *WARNING* || "$out" == *ERROR* ]]; then
+      printf '%s\n' "$out"; exit 1
+    fi
+  fi
+done < <(perl_sources)
+
+step "Perl: perlcritic severity 3 with perl/.perlcriticrc"
+while IFS= read -r -d '' f; do
+  perl -ne '
+    if (/\#\#\s*no\s+critic\b/x) {
+      if (!/\#\#\s+no\s+critic\s+\(
+            [A-Za-z_]\w*(?:::\w+)+
+            (?:\s*,\s*[A-Za-z_]\w*(?:::\w+)+)*
+            \)\s+--\s+\S[^\r\n]*\s*\z/x) {
+        die "$ARGV:$.: lint exception needs a named policy and -- reason\n";
+      }
+    }
+  ' "$f"
+done < <(find perl -type f -print0)
+if have perlcritic; then
+  while IFS= read -r -d '' f; do
+    perlcritic --profile perl/.perlcriticrc "$f"
+  done < <(perl_sources)
+fi
+
+step "Perl: perltidy -st shows no change"
+if have perltidy; then
+  while IFS= read -r -d '' f; do
+    perltidy --profile=perl/.perltidyrc -st "$f" | diff -u "$f" -
+  done < <(perl_sources)
+fi
+
+step "Perl: tests under prove"
+if perl -MTest2::V0 -e1 2>/dev/null; then
+  prove -I perl/lib -r perl/t
+else
+  echo "SKIPPED: Test2::V0 is not installed; Perl tests"
+fi
+
 printf '\nGATE GREEN\n'
