@@ -220,7 +220,7 @@ def poly_add(a: list, b: list, sign: int = 1) -> list:
 
 
 def poly_value(p: list, x: int) -> int:
-    """The value of an integer polynomial (ascending coefficients) at x."""
+    """Return the value of an integer polynomial (ascending coefficients) at x."""
     v = 0
     for c in reversed(p):
         v = v * x + c
@@ -332,7 +332,7 @@ def chromatic_s(g: tuple) -> list:
 
 
 def chromatic_number_s(g: tuple) -> int:
-    """The smallest k with a proper colouring (backtracking)."""
+    """Return the smallest k with a proper colouring (backtracking)."""
     k = 0
     while colourings(g, k) == 0:
         k += 1
@@ -361,7 +361,7 @@ def tutte_o(n: int, edges: tuple) -> dict:
 
 
 def is_bridge(n: int, edges: tuple, e: tuple) -> bool:
-    """True when removing one copy of e separates its ends."""
+    """Return True when removing one copy of e separates its ends."""
     rest = list(edges)
     rest.remove(e)
     adj: dict = {i: set() for i in range(n)}
@@ -379,7 +379,7 @@ def is_bridge(n: int, edges: tuple, e: tuple) -> bool:
 
 
 def rank(n: int, edges: list) -> int:
-    """The rank n - c of an edge set (union-find)."""
+    """Return the rank n - c of an edge set (union-find)."""
     parent = list(range(n))
 
     def find(x: int) -> int:
@@ -479,7 +479,7 @@ def independence_s(g: tuple) -> list:
 
 
 def complement(g: tuple) -> tuple:
-    """The complement graph."""
+    """Return the complement graph."""
     n, edges = g
     es = set(edges)
     return (n, [(u, v) for u in range(n) for v in range(u + 1, n) if (u, v) not in es])
@@ -622,7 +622,7 @@ def connected_o(n: int) -> int:
 
 
 def connected_s(n: int) -> int:
-    """The logarithm of the exponential generating function, in fractions (route S)."""
+    """Return the logarithm of the exponential generating function, in fractions (route S)."""
     if n == 0:
         return 1
     g = [Fraction(labeled_graphs(m), math.factorial(m)) for m in range(n + 1)]
@@ -634,7 +634,7 @@ def connected_s(n: int) -> int:
 
 
 def brute_graphs(n: int) -> tuple:
-    """(connected labeled, unlabeled, unlabeled trees) by brute force for small n."""
+    """Return (connected labeled, unlabeled, unlabeled trees) by brute force for small n."""
     pairs = list(itertools.combinations(range(n), 2))
     conn = 0
     canon: set = set()
@@ -680,7 +680,7 @@ def unlabeled_o(n: int) -> int:
 
 
 def unlabeled_numerator_max(n: int) -> int:
-    """The largest partial sum of the stated method of src/families.rs (for the limit)."""
+    """Return the largest partial sum of the stated method of src/families.rs (for the limit)."""
     total = 0
     top = 0
     for lam in partitions(n):

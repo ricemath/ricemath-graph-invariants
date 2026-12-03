@@ -12,7 +12,7 @@ MAX_SWEEPS = 64
 
 
 def matrix(kind: str, g: tuple, ty: type) -> list:
-    """The symmetric matrix of a spectrum function, built in the type ty."""
+    """Return the symmetric matrix of a spectrum function, built in the type ty."""
     n, edges = g
     adj = [[0] * n for _ in range(n)]
     for u, v in edges:
@@ -66,7 +66,7 @@ def rotate(a: list, n: int, p: int, q: int, ty: type) -> None:
 
 
 def eigenvalues(m: list, ty: type) -> list | None:
-    """The cyclic Jacobi method of src/eigen.rs; None when it does not stop (NoValue)."""
+    """Return the cyclic Jacobi method of src/eigen.rs; None when it does not stop (NoValue)."""
     a = [list(row) for row in m]
     n = len(a)
     eps = ty(np.finfo(ty).eps)
@@ -89,6 +89,6 @@ def eigenvalues(m: list, ty: type) -> list | None:
 
 
 def spectrum(kind: str, g: tuple, ty: type) -> list | None:
-    """The mirror value of a spectrum function in the type ty."""
+    """Return the mirror value of a spectrum function in the type ty."""
     with np.errstate(over="ignore", under="ignore", invalid="raise", divide="raise"):
         return eigenvalues(matrix(kind, g, ty), ty)
