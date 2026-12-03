@@ -18,6 +18,7 @@ func ExampleCharacteristicPolynomial() {
 	}
 	fmt.Printf("characteristic_polynomial: %.10g\n", float64(p.Coefficient(0).Int64()))
 	// docs:end
+
 	// Output:
 	// characteristic_polynomial: 1
 }
@@ -61,6 +62,7 @@ func Example_errors() {
 		fmt.Printf("errors.As(*NoValueError): %s\n", detail.Reason)
 	}
 	// docs:end
+
 	// Output:
 	// spanning_tree_count: no value: integer arithmetic overflow
 	// errors.Is(ErrNoValue): true
