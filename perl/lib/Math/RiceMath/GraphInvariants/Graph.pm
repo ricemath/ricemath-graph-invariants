@@ -177,14 +177,14 @@ sub without_vertex {
 
 sub contract {
     my ( $self, $u, $v ) = @_;
-    my ( $a, $b ) = $u < $v ? ( $u, $v ) : ( $v, $u );
-    return $self->copy if $a == $b || $b >= $self->{n};
+    my ( $lo, $hi ) = $u < $v ? ( $u, $v ) : ( $v, $u );
+    return $self->copy if $lo == $hi || $hi >= $self->{n};
     my $g      = $self->copy;
-    my $merged = ( $self->neighbors($a) | $self->neighbors($b) ) & ~bit($a) & ~bit($b);
+    my $merged = ( $self->neighbors($lo) | $self->neighbors($hi) ) & ~bit($lo) & ~bit($hi);
     for my $w ( 0 .. $self->{n} - 1 ) {
-        $g->_join( $a, $w ) if $merged & bit($w);
+        $g->_join( $lo, $w ) if $merged & bit($w);
     }
-    return $g->without_vertex($b);
+    return $g->without_vertex($hi);
 }
 
 sub _build {
@@ -216,10 +216,10 @@ sub complete {
 }
 
 sub complete_bipartite {
-    my ( $class, $a, $b ) = @_;
-    my $n = _is_count($a) && _is_count($b) ? $a + $b : MAX_VERTICES + 1;
+    my ( $class, $left, $right ) = @_;
+    my $n = _is_count($left) && _is_count($right) ? $left + $right : MAX_VERTICES + 1;
     _invalid( 'a', 'a + b must be at most MAX_VERTICES' ) if $n > MAX_VERTICES;
-    return $class->_build( $n, sub { my ( $u, $v ) = @_; return $u < $a && $v >= $a; } );
+    return $class->_build( $n, sub { my ( $u, $v ) = @_; return $u < $left && $v >= $left; } );
 }
 
 sub star {

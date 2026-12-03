@@ -3,4 +3,8 @@
 Makefile.PL
 MANIFEST
 lib/Math/RiceMath/GraphInvariants.pm
+lib/Math/RiceMath/GraphInvariants/Error.pm
+lib/Math/RiceMath/GraphInvariants/Graph.pm
 t/00-dist.t
+t/12-graph.t
+t/lib/Fixture.pm
