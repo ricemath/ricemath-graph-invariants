@@ -32,9 +32,9 @@ tests are in the corresponding source module's `#[cfg(test)]` block.
 | poly.rs:246:39, TuttePoly::from_coefficients | `>` to `>=` | `coefficient_capacity_is_inclusive` accepts y degree 24. |
 | trees.rs:29:19, pow_mod | `%` to `+` | `zero_exponent_and_small_prime_pivoting` checks that a zero exponent returns one. |
 | trees.rs:69:22, det_mod | `-` to `+` | `zero_exponent_and_small_prime_pivoting` checks path determinants modulo small primes where pivot swaps change the sign. |
-| trees.rs:69:22, det_mod | `-` to `/` | `zero_exponent_and_small_prime_pivoting` checks the nonzero determinant after a pivot swap. |
+| trees.rs:69:22, det_mod | `-` to `/` | `zero_exponent_and_small_prime_pivoting` checks the nine trees of two joined triangles modulo seven after a pivot swap. |
 | trees.rs:69:29, det_mod | `%` to `/` | `zero_exponent_and_small_prime_pivoting` catches a pivot swap incorrectly zeroing the determinant. |
-| trees.rs:75:48, det_mod | `+` to `*` | `zero_exponent_and_small_prime_pivoting` checks exact path and complete-graph tree counts modulo primes. |
+| trees.rs:75:48, det_mod | `+` to `*` | `zero_exponent_and_small_prime_pivoting` checks the exact nine-tree count of two joined triangles modulo small primes. |
 
 ## Equivalent mutations
 
@@ -75,6 +75,15 @@ the earlier unconditional equivalence claim is therefore withdrawn.
 For example, the integer `p2 * ((1 + 17*p1) / 30)` fits `u128` and has residues
 `a1 = p1 - 1`, `a2 = 0`, making the mutated intermediate subtraction underflow;
 this integer has not been established as the spanning-tree count of a valid graph.
+
+## Helper limitation found during validation
+
+`trees.rs:53`, `det_mod`: diagonal degrees are stored without reduction modulo
+`p`, so a degree divisible by `p` can be selected as a nonzero pivot even though
+it is zero in the field; K4 modulo three returns zero instead of `16 % 3 = 1`.
+The public function always uses primes above every possible vertex degree, so
+this example does not expose an incorrect public result. Production code is
+unchanged; the new pivot test uses moduli larger than all graph degrees.
 
 ## Timeout audit
 

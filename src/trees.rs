@@ -148,8 +148,7 @@ mod tests {
         // Two triangles sharing one vertex have 3 * 3 spanning trees.
         // Modulo seven, the leading 2x2 minor vanishes and forces a swap.
         let butterfly =
-            Graph::from_edges(5, &[[0, 1], [1, 2], [2, 0], [2, 3], [3, 4], [4, 2]])
-                .unwrap();
+            Graph::from_edges(5, &[[0, 1], [1, 2], [2, 0], [2, 3], [3, 4], [4, 2]]).unwrap();
         for p in [5, 7, 11] {
             assert_eq!(super::det_mod(&butterfly, p), (3 * 3) % p);
         }
