@@ -17,17 +17,6 @@ sub _entry {
     return $kind == 1 ? -1 : 1;
 }
 
-sub _matrix {
-    my ( $g, $kind ) = @_;
-    my @matrix;
-    for my $i ( 0 .. $g->order - 1 ) {
-        for my $j ( 0 .. $g->order - 1 ) {
-            $matrix[$i][$j] = _entry( $g, $kind, $i, $j );
-        }
-    }
-    return \@matrix;
-}
-
 sub _rotate {
     my ( $matrix, $n, $p, $q ) = @_;
     my $apq = $matrix->[$p][$q];
@@ -61,8 +50,13 @@ sub _spectrum {
         name   => 'out',
         reason => 'must hold at least order values'
     ) if @{$out} < $n;
-    my $matrix = _matrix( $g, $kind );
-    my $norm2  = 0;
+    my $matrix = [
+        map {
+            my $i = $_;
+            [ map { _entry( $g, $kind, $i, $_ ) } 0 .. $n - 1 ]
+        } 0 .. $n - 1
+    ];
+    my $norm2 = 0;
     for my $i ( 0 .. $n - 1 ) {
         for my $j ( 0 .. $n - 1 ) { $norm2 = $norm2 + $matrix->[$i][$j] * $matrix->[$i][$j]; }
     }
@@ -73,7 +67,7 @@ sub _spectrum {
             for my $q ( $p + 1 .. $n - 1 ) { $off = $off + $matrix->[$p][$q] * $matrix->[$p][$q]; }
         }
         if ( $off <= $tol ) {
-            @{$out}[ 0 .. $n - 1 ] = sort { $matrix <=> $b } map { $matrix->[$_][$_] } 0 .. $n - 1;
+            @{$out}[ 0 .. $n - 1 ] = sort { $a <=> $b } map { $matrix->[$_][$_] } 0 .. $n - 1;
             return $n;
         }
         for my $p ( 0 .. $n - 1 ) {
