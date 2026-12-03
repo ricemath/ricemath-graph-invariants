@@ -415,6 +415,77 @@ exact! { "Number of connected labeled graphs on n vertices.", rm_graphinv_connec
 exact! { "Number of labeled trees on n vertices.", rm_graphinv_labeled_tree_count, n: usize, RmGraphinvU128, u128_of, core::convert::identity, core_fns::families::labeled_tree_count }
 exact! { "Number of unlabeled graphs on n vertices.", rm_graphinv_unlabeled_graph_count, n: usize, RmGraphinvU128, u128_of, core::convert::identity, core_fns::families::unlabeled_graph_count }
 exact! { "Number of unlabeled trees on n vertices.", rm_graphinv_unlabeled_tree_count, n: usize, RmGraphinvU128, u128_of, core::convert::identity, core_fns::families::unlabeled_tree_count }
+exact! { "Characteristic polynomial of the signless Laplacian.", rm_graphinv_signless_laplacian_characteristic_polynomial, g: *const RmGraphinvGraph, RmGraphinvPoly, |v| poly_of(&v), core::convert::identity, core_fns::charpoly::signless_laplacian_characteristic_polynomial }
+exact! { "Characteristic polynomial of the distance matrix.", rm_graphinv_distance_characteristic_polynomial, g: *const RmGraphinvGraph, RmGraphinvPoly, |v| poly_of(&v), core::convert::identity, core_fns::charpoly::distance_characteristic_polynomial }
+exact! { "Characteristic polynomial of the Seidel matrix.", rm_graphinv_seidel_characteristic_polynomial, g: *const RmGraphinvGraph, RmGraphinvPoly, |v| poly_of(&v), core::convert::identity, core_fns::charpoly::seidel_characteristic_polynomial }
+/// Returns the walk count of length k (at most 128).
+/// # Safety
+/// g is aligned and readable for one graph; out is aligned and writable for one value.
+/// Both are nonnull. detail is null or aligned and writable for one complete detail.
+/// All regions are separate; each call in progress uses its own detail.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_graphinv_walk_count(
+    g: *const RmGraphinvGraph,
+    k: u32,
+    out: *mut RmGraphinvU128,
+    detail: *mut RmGraphinvErrorDetail,
+) -> i32 {
+    if g.is_null() {
+        return finish(Err(null_fault(259, "g")), detail);
+    }
+    if out.is_null() {
+        return finish(Err(null_fault(771, "out")), detail);
+    }
+    let result = boundary(
+        &["g", "k", "out"],
+        || {
+            // SAFETY: the caller supplies an aligned readable graph, checked nonnull.
+            let input = unsafe { g.read() };
+            core_fns::charpoly::walk_count(&build(&input)?, k)
+        },
+        |v| {
+            // SAFETY: the caller supplies a separate aligned writable output, checked nonnull.
+            unsafe {
+                out.write(u128_of(v));
+            }
+        },
+    );
+    finish(result, detail)
+}
+/// Returns the closed walk count of length k (at most 128).
+/// # Safety
+/// g is aligned and readable for one graph; out is aligned and writable for one value.
+/// Both are nonnull. detail is null or aligned and writable for one complete detail.
+/// All regions are separate; each call in progress uses its own detail.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_graphinv_closed_walk_count(
+    g: *const RmGraphinvGraph,
+    k: u32,
+    out: *mut RmGraphinvU128,
+    detail: *mut RmGraphinvErrorDetail,
+) -> i32 {
+    if g.is_null() {
+        return finish(Err(null_fault(259, "g")), detail);
+    }
+    if out.is_null() {
+        return finish(Err(null_fault(771, "out")), detail);
+    }
+    let result = boundary(
+        &["g", "k", "out"],
+        || {
+            // SAFETY: the caller supplies an aligned readable graph, checked nonnull.
+            let input = unsafe { g.read() };
+            core_fns::charpoly::closed_walk_count(&build(&input)?, k)
+        },
+        |v| {
+            // SAFETY: the caller supplies a separate aligned writable output, checked nonnull.
+            unsafe {
+                out.write(u128_of(v));
+            }
+        },
+    );
+    finish(result, detail)
+}
 #[cfg(test)]
 mod tests {
     use super::*;

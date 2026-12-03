@@ -128,6 +128,16 @@ int32_t rm_graphinv_labeled_tree_count(size_t n, rm_graphinv_u128 *out, rm_graph
 int32_t rm_graphinv_unlabeled_graph_count(size_t n, rm_graphinv_u128 *out, rm_graphinv_error_detail *detail);
 /* Number of unlabeled trees on n vertices. */
 int32_t rm_graphinv_unlabeled_tree_count(size_t n, rm_graphinv_u128 *out, rm_graphinv_error_detail *detail);
+/* Characteristic polynomial of the signless Laplacian. */
+int32_t rm_graphinv_signless_laplacian_characteristic_polynomial(const rm_graphinv_graph *g, rm_graphinv_poly *out, rm_graphinv_error_detail *detail);
+/* Characteristic polynomial of the distance matrix. */
+int32_t rm_graphinv_distance_characteristic_polynomial(const rm_graphinv_graph *g, rm_graphinv_poly *out, rm_graphinv_error_detail *detail);
+/* Characteristic polynomial of the Seidel matrix. */
+int32_t rm_graphinv_seidel_characteristic_polynomial(const rm_graphinv_graph *g, rm_graphinv_poly *out, rm_graphinv_error_detail *detail);
+/* Returns the walk count of length k (at most 128). */
+int32_t rm_graphinv_walk_count(const rm_graphinv_graph *g, uint32_t k, rm_graphinv_u128 *out, rm_graphinv_error_detail *detail);
+/* Returns the closed walk count of length k (at most 128). */
+int32_t rm_graphinv_closed_walk_count(const rm_graphinv_graph *g, uint32_t k, rm_graphinv_u128 *out, rm_graphinv_error_detail *detail);
 #ifdef __cplusplus
 }
 #endif

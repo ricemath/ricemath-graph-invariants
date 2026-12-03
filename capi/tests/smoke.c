@@ -79,6 +79,26 @@ static void exact(const rm_graphinv_graph *g) {
     OK(rm_graphinv_tutte_polynomial(&small, &t, NULL));
     for (size_t i = 0; i < 625; ++i) { CHECK(t.coefficients[i] == (uint64_t)(i == 1 || i == 25 || i == 50)); }
 }
+static void more_charpoly(void) {
+    rm_graphinv_graph g = {0}; rm_graphinv_poly p = {0}; rm_graphinv_u128 u = {0};
+    rm_graphinv_error_detail d;
+    OK(rm_graphinv_graph_path(2, &g, NULL));
+    OK(rm_graphinv_signless_laplacian_characteristic_polynomial(&g, &p, &d));
+    CHECK(p.degree == 2 && p.coefficients[1].lo == UINT64_MAX - 1 && p.coefficients[1].hi == -1);
+    OK(rm_graphinv_distance_characteristic_polynomial(&g, &p, &d));
+    CHECK(p.degree == 2 && p.coefficients[0].lo == UINT64_MAX && p.coefficients[0].hi == -1);
+    OK(rm_graphinv_seidel_characteristic_polynomial(&g, &p, &d));
+    CHECK(p.degree == 2 && p.coefficients[0].lo == UINT64_MAX && p.coefficients[0].hi == -1);
+    OK(rm_graphinv_walk_count(&g, 128, &u, &d)); CHECK(u.lo == 2 && u.hi == 0 && d.code == 0);
+    OK(rm_graphinv_closed_walk_count(&g, 128, &u, &d)); CHECK(u.lo == 2 && u.hi == 0);
+    CHECK(rm_graphinv_walk_count(&g, 129, &u, &d) == 513);
+    CHECK(d.code == 513 && strcmp(d.field, "k") == 0 && u.lo == 2);
+    CHECK(rm_graphinv_closed_walk_count(NULL, 0, &u, &d) == 259);
+    CHECK(rm_graphinv_walk_count(&g, 0, NULL, &d) == 771);
+    CHECK(rm_graphinv_closed_walk_count(&g, 0, NULL, &d) == 771);
+    OK(rm_graphinv_graph_empty(2, &g, NULL));
+    CHECK(rm_graphinv_distance_characteristic_polynomial(&g, &p, &d) == 2);
+}
 static void spectra(const rm_graphinv_graph *g) {
     double out[32] = {0}; float narrow[32] = {0}; size_t count = 0;
     OK(rm_graphinv_adjacency_spectrum(g, out, 32, &count, NULL)); CHECK(count == 10);
@@ -129,7 +149,7 @@ static void error_details(void) {
 }
 int main(void) {
     rm_graphinv_graph g = {0};
-    layouts(); constructors(&g); exact(&g); spectra(&g); errors(&g); error_details();
+    layouts(); constructors(&g); exact(&g); more_charpoly(); spectra(&g); errors(&g); error_details();
     printf("%u checks\n", checks);
     return status;
 }
