@@ -159,7 +159,7 @@ TuttePoly has u64 C<coeffs>, C<dx>, C<dy>, each degree at most 24.
 C<new(dx =E<gt> DX, dy =E<gt> DY, coeffs =E<gt> ARRAY)> /
 C<from_coefficients(dx,dy,ARRAY)> accept row-major values, y fastest.
 Read with C<coefficient(i,j)>, C<x_degree>, C<y_degree>, C<evaluate(x,y)>;
-C<add(i,j,v)> checks u64 sums; evaluation checks i128 Horner steps. Empty is zero.
+C<add(i,j,v)> checks u64 sums; evaluation checks i128 Horner steps; empty is zero.
 Bad shapes throw InvalidInput named C<c>; overflow throws NoValue (core Math::BigInt).
 
 =cut

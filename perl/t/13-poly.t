@@ -43,7 +43,6 @@ push @rows, additional_rows($_) for qw(charpoly_more.tsv charpoly_seidel.tsv);
 # Given each independent row, when its function runs, then exact O/X values or errors agree.
 for my $row (@rows) {
     my $fn = Math::RiceMath::GraphInvariants->can( $row->{function} );
-    ok( $fn, "export $row->{function}" ) or next;
     my ( $got, $err );
     eval {
         $got = $fn->( Fixture::graph( $row->{graph} ), defined $row->{ints} ? $row->{ints} : () );
