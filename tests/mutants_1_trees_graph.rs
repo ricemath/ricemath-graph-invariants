@@ -2,7 +2,17 @@
 #[cfg(test)]
 mod common;
 
-use ricemath_graph_invariants::{Error, Graph, IntPoly, TuttePoly};
+use ricemath_graph_invariants::{Error, Graph, IntPoly, TuttePoly, spanning_tree_count};
+
+#[test]
+fn large_complete_graph_tree_counts_fit_u128() {
+    // Cayley's count crosses the CRT primes many times while still fitting u128.
+    // These orders exercise residues whose order differs between the primes.
+    for n in [27_u32, 28] {
+        let g = Graph::complete(usize::try_from(n).unwrap()).unwrap();
+        assert_eq!(spanning_tree_count(&g), Ok(u128::from(n).pow(n - 2)));
+    }
+}
 
 #[test]
 fn edge_insertions_preserve_invalid_inputs() {
