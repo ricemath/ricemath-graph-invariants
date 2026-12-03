@@ -57,8 +57,7 @@ func TestAgreement(t *testing.T) {
 				g := parseGraph(t, row[2])
 				args := []any{&g}
 				if strings.HasSuffix(name, "count") && row[2] == "-" && row[3] != "-" {
-					n := must(strconv.Atoi(row[3]))
-					args = []any{n}
+					args = []any{must(strconv.Atoi(row[3]))}
 				}
 				a, ea := invoke(pair[0], args...)
 				b, eb := invoke(pair[1], args...)
@@ -112,25 +111,21 @@ func parseGraph(t testing.TB, text string) pure.Graph {
 	return must(pure.GraphFromEdges(must(strconv.Atoi(n)), edges))
 }
 
-func invoke(f any, args ...any) (any, error) {
-	in := make([]reflect.Value, len(args))
-	for i, a := range args {
-		in[i] = reflect.ValueOf(a)
-	}
-	out := reflect.ValueOf(f).Call(in)
-	if len(out) > 1 && !out[1].IsNil() {
-		err, _ := out[1].Interface().(error)
-		return nil, err
-	}
-	return out[0].Interface(), nil
+func invoke(f any,args ...any)(any,error) {
+ in:=make([]reflect.Value,len(args))
+ for i,a:=range args { in[i]=reflect.ValueOf(a) }
+ out:=reflect.ValueOf(f).Call(in)
+ var err error
+ if len(out)>1 { err,_=out[1].Interface().(error) }
+ return out[0].Interface(),err
 }
 
 func flatten(v any) []string {
 	switch x := v.(type) {
 	case pure.IntPoly:
-		out := make([]string, 0, x.Degree()+1)
-		for _, c := range x.Coefficients() {
-			out = append(out, c.String())
+		out := make([]string, x.Degree()+1)
+		for i, c := range x.Coefficients() {
+			out[i] = c.String()
 		}
 		return out
 	case pure.TuttePoly:
