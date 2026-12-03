@@ -55,18 +55,15 @@ sub _perfect_on {
 
 sub perfect_matching_count {
     my ($g) = @_;
-    return 0 if $g->order % 2;
-    return _perfect_on( $g, $g->vertex_set );
+    return $g->order % 2 ? 0 : _perfect_on( $g, $g->vertex_set );
 }
-
-sub _popcount { my ($vertices) = @_; return unpack '%32b*', pack 'L', $vertices; }
 
 sub _nu_on {
     my ( $g, $vertices ) = @_;
     return 0 if !$vertices;
     my $v     = $lowest->($vertices);
     my $rest  = $vertices & ~$bit->($v);
-    my $bound = int( _popcount($vertices) / 2 );
+    my $bound = int( ( unpack '%32b*', pack 'L', $vertices ) / 2 );
     my $best  = 0;
     my $nb    = $g->neighbors($v) & $rest;
     while ( $nb && $best < $bound ) {
@@ -82,19 +79,14 @@ sub _nu_on {
     return $best;
 }
 
-sub matching_number {
-    my ($g) = @_;
-    return _nu_on( $g, $g->vertex_set );
-}
+sub matching_number { my ($g) = @_; return _nu_on( $g, $g->vertex_set ); }
 
 sub maximum_matching {
     my ( $g, $out ) = @_;
-    if ( @{$out} < int( $g->order / 2 ) ) {
-        Math::RiceMath::GraphInvariants::Error::InvalidInput->throw(
-            name   => 'out',
-            reason => 'must hold at least order / 2 pairs'
-        );
-    }
+    Math::RiceMath::GraphInvariants::Error::InvalidInput->throw(
+        name   => 'out',
+        reason => 'must hold at least order / 2 pairs'
+    ) if @{$out} < int( $g->order / 2 );
     my $vertices = $g->vertex_set;
     my $target   = _nu_on( $g, $vertices );
     my $count    = 0;
