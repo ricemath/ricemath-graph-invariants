@@ -5,3 +5,4 @@ Run focused Perl checks and tools/gate.sh; leave git writes to the launcher.
 The new Test2 test fails on the absent MANIFEST as expected; added the six-file scaffold and will check strict lint before extending the gate.
 Focused Test2 tests and severity-3 lint pass. Gate checks are appended without changing existing steps; the test skips through core Test::More if Test2 is absent so perl -c can still run on every source.
 All 11 dist assertions and strict Perl lint pass after formatting. A focused gate-section harness confirms missing perlcritic, perltidy and Test2 print SKIPPED and finish GATE GREEN; direct missing-Test2 simulation also skips cleanly. Full gate is running.
+Seven lint-suppression cases pass, including rejection of missing policy or reason; a POD warning is rejected even with exit status zero. Existing Rust tests are passing in the full gate; checking the final diff against the initial checkout.
