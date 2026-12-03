@@ -76,11 +76,11 @@ sub eps {
 }
 
 sub max_diff {
-    my ( $left, $right ) = @_;
-    return $INF if @{$left} != @{$right};
+    my ( $got, $want ) = @_;
+    return $INF if @{$got} != @{$want};
     my $max = 0;
-    for my $i ( 0 .. $#{$left} ) {
-        my $d = abs( $left->[$i] - $right->[$i] );
+    for my $i ( 0 .. $#{$got} ) {
+        my $d = abs( $got->[$i] - $want->[$i] );
         $max = $d if $d > $max;
     }
     return $max;
