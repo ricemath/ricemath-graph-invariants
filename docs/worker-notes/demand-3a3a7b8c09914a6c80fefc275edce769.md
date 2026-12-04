@@ -3,3 +3,4 @@ Read the plan, provenance rules, declarations and harness before writing the che
 Write the check first, demonstrate failure without the guide, then document the exported API.
 Run focused harness checks and the declared project gate; leave git writes to the launcher.
 Read all XLL sources and the gate; wrote the documentation check first and connected it to the fixed harness translation unit. Windows Rust target is absent; checking available local build paths next.
+The parser-only focused driver fails as intended: guide missing. MinGW compilation found a format portability issue, now fixed; lint checks are in progress. The real UDF execution still requires the absent Windows Rust target.
