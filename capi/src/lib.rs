@@ -1083,13 +1083,13 @@ mod tests {
     // Given valid core inputs, C exports preserve exact bits for both ABI names.
     // When calls fail or out is null, details identify the full code and field.
     macro_rules! new_export_test {
-        ($test:ident, $name:ident, $twin:ident, $ty:ty, $good:expr, $bad:expr, $want:expr, $code:expr, $field:literal) => {
+        ($test:ident, $name:ident, $twin:ident, $ty:ty, $good:expr, $bad:expr, $want:expr, $code:expr, $field:literal, $marker:expr) => {
             test_case! { $test {
                 for export in [$name, $twin] {
-                    let mut out: $ty = $want; let before = out; let mut d = dirty_detail();
+                    let mut out: $ty = $marker; let mut d = dirty_detail();
                     // SAFETY: input, output and detail are separate live values.
                     assert_eq!(unsafe { export($good, &raw mut out, &raw mut d) }, 0);
-                    assert_eq!(out, before); check_detail(&d, 0, "", "");
+                    assert_eq!(out, $want); check_detail(&d, 0, "", ""); let before = out;
                     // SAFETY: invalid input is rejected; output and detail are writable.
                     assert_eq!(unsafe { export($bad, &raw mut out, &raw mut d) }, $code);
                     assert_eq!(out, before); assert_eq!(d.code, $code);
@@ -1101,15 +1101,15 @@ mod tests {
             } }
         };
     }
-    new_export_test! { line_graph_exports, rm_graphinv_line_graph, rm_graphinv_line_graph_f32, RmGraphinvGraph, &graph_of(&Graph::path(5).unwrap()), &graph_of(&Graph::complete(9).unwrap()), graph_of(&core_fns::chromatic::line_graph(&Graph::path(5).unwrap()).unwrap()), 257, "g" }
-    new_export_test! { chromatic_index_exports, rm_graphinv_chromatic_index, rm_graphinv_chromatic_index_f32, usize, &graph_of(&Graph::cycle(5).unwrap()), &graph_of(&Graph::complete(9).unwrap()), core_fns::chromatic::chromatic_index(&Graph::cycle(5).unwrap()).unwrap(), 257, "g" }
-    new_export_test! { acyclic_orientation_exports, rm_graphinv_acyclic_orientation_count, rm_graphinv_acyclic_orientation_count_f32, RmGraphinvU128, &graph_of(&Graph::complete(3).unwrap()), &RmGraphinvGraph { n: 33, adjacency: [0; 32] }, u128_of( core_fns::chromatic::acyclic_orientation_count(&Graph::complete(3).unwrap()).unwrap() ), 257, "g" }
-    new_export_test! { labeled_rooted_tree_count_exports, rm_graphinv_labeled_rooted_tree_count, rm_graphinv_labeled_rooted_tree_count_f32, RmGraphinvU128, 3, 28, u128_of(core_fns::families::labeled_rooted_tree_count(3).unwrap()), 257, "n" }
-    new_export_test! { labeled_forest_count_exports, rm_graphinv_labeled_forest_count, rm_graphinv_labeled_forest_count_f32, RmGraphinvU128, 3, 29, u128_of(core_fns::families::labeled_forest_count(3).unwrap()), 257, "n" }
-    new_export_test! { unlabeled_rooted_tree_count_exports, rm_graphinv_unlabeled_rooted_tree_count, rm_graphinv_unlabeled_rooted_tree_count_f32, RmGraphinvU128, 3, 85, u128_of(core_fns::families::unlabeled_rooted_tree_count(3).unwrap()), 257, "n" }
-    new_export_test! { unlabeled_connected_graph_count_exports, rm_graphinv_unlabeled_connected_graph_count, rm_graphinv_unlabeled_connected_graph_count_f32, RmGraphinvU128, 3, 17, u128_of(core_fns::families::unlabeled_connected_graph_count(3).unwrap()), 257, "n" }
-    new_export_test! { unlabeled_forest_count_exports, rm_graphinv_unlabeled_forest_count, rm_graphinv_unlabeled_forest_count_f32, RmGraphinvU128, 3, 85, u128_of(core_fns::families::unlabeled_forest_count(3).unwrap()), 257, "n" }
-    new_export_test! { labeled_even_graph_count_exports, rm_graphinv_labeled_even_graph_count, rm_graphinv_labeled_even_graph_count_f32, RmGraphinvU128, 3, 18, u128_of(core_fns::families::labeled_even_graph_count(3).unwrap()), 257, "n" }
+    new_export_test! { line_graph_exports, rm_graphinv_line_graph, rm_graphinv_line_graph_f32, RmGraphinvGraph, &graph_of(&Graph::path(5).unwrap()), &graph_of(&Graph::complete(9).unwrap()), graph_of(&core_fns::chromatic::line_graph(&Graph::path(5).unwrap()).unwrap()), 257, "g", graph_of(&Graph::empty(32).unwrap()) }
+    new_export_test! { chromatic_index_exports, rm_graphinv_chromatic_index, rm_graphinv_chromatic_index_f32, usize, &graph_of(&Graph::cycle(5).unwrap()), &graph_of(&Graph::complete(9).unwrap()), core_fns::chromatic::chromatic_index(&Graph::cycle(5).unwrap()).unwrap(), 257, "g", usize::MAX }
+    new_export_test! { acyclic_orientation_exports, rm_graphinv_acyclic_orientation_count, rm_graphinv_acyclic_orientation_count_f32, RmGraphinvU128, &graph_of(&Graph::complete(3).unwrap()), &RmGraphinvGraph { n: 33, adjacency: [0; 32] }, u128_of( core_fns::chromatic::acyclic_orientation_count(&Graph::complete(3).unwrap()).unwrap() ), 257, "g", u128_of(99) }
+    new_export_test! { labeled_rooted_tree_count_exports, rm_graphinv_labeled_rooted_tree_count, rm_graphinv_labeled_rooted_tree_count_f32, RmGraphinvU128, 3, 28, u128_of(core_fns::families::labeled_rooted_tree_count(3).unwrap()), 257, "n", u128_of(99) }
+    new_export_test! { labeled_forest_count_exports, rm_graphinv_labeled_forest_count, rm_graphinv_labeled_forest_count_f32, RmGraphinvU128, 3, 29, u128_of(core_fns::families::labeled_forest_count(3).unwrap()), 257, "n", u128_of(99) }
+    new_export_test! { unlabeled_rooted_tree_count_exports, rm_graphinv_unlabeled_rooted_tree_count, rm_graphinv_unlabeled_rooted_tree_count_f32, RmGraphinvU128, 3, 85, u128_of(core_fns::families::unlabeled_rooted_tree_count(3).unwrap()), 257, "n", u128_of(99) }
+    new_export_test! { unlabeled_connected_graph_count_exports, rm_graphinv_unlabeled_connected_graph_count, rm_graphinv_unlabeled_connected_graph_count_f32, RmGraphinvU128, 3, 17, u128_of(core_fns::families::unlabeled_connected_graph_count(3).unwrap()), 257, "n", u128_of(99) }
+    new_export_test! { unlabeled_forest_count_exports, rm_graphinv_unlabeled_forest_count, rm_graphinv_unlabeled_forest_count_f32, RmGraphinvU128, 3, 85, u128_of(core_fns::families::unlabeled_forest_count(3).unwrap()), 257, "n", u128_of(99) }
+    new_export_test! { labeled_even_graph_count_exports, rm_graphinv_labeled_even_graph_count, rm_graphinv_labeled_even_graph_count_f32, RmGraphinvU128, 3, 18, u128_of(core_fns::families::labeled_even_graph_count(3).unwrap()), 257, "n", u128_of(99) }
     test_case! { proper_colouring_exports {
         let graph = Graph::path(3).unwrap(); let g = graph_of(&graph);
         for export in [rm_graphinv_proper_colouring_count, rm_graphinv_proper_colouring_count_f32] {
