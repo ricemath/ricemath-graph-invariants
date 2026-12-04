@@ -31,3 +31,5 @@ Perl polynomial tests passed; continuing the remaining Perl and binding gate sta
 Perl chromatic, independence and metric test files pass. Waiting for the remaining Perl files and final XLL stages.
 All 6566 Perl tests pass. MATLAB generated-file, style, lint, metric and C-lint checks pass; Octave/MEX validation is running.
 Octave/MEX checks are still active after package-install help-cache warnings. Waiting for the command status rather than treating warning text as a failed gate.
+MATLAB replay passes all 1327 rows with zero differences. Excel metadata, TypeScript, lint, formatting and custom-function checks are passing; the final XLL stage follows.
+Final: the full gate exits 0 and ends GATE GREEN with writable target/ cache overrides. XLL build/lint/Wine gate stages skip the absent Windows Rust target; the exact XLL clang-tidy command was independently run and exits 0. Updated the mutation report with this evidence and limitation; no production change was required.
