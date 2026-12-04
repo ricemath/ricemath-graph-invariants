@@ -3,7 +3,9 @@ function test_errors()
     % Copyright (c) 2026 Kevin J. Rice
     g = ricemath.graphinvariants.graph_empty(0);
     cases = {{'labeled_graph_count', {17}, int32(257), 'invalid_input', 'n'}, ...
-             {'diameter', {g}, int32(2), 'no_value', ''}};
+             {'diameter', {g}, int32(2), 'no_value', ''}, ...
+             {'adjacency_spectrum', {ricemath.graphinvariants.graph_path(2), 1}, ...
+              int32(513), 'invalid_input', 'out'}};
     for k = 1:numel(cases)
         item = cases{k};
         name = ['ricemath.graphinvariants.', item{1}];
@@ -11,6 +13,8 @@ function test_errors()
         [result, detail] = feval(name, args{:});
         assert(isempty(result));
         assert(detail.status, item{3});
+        assert(detail.code, item{3});
+        assert(detail.set, 0);
         assert(detail.kind_name, item{4});
         assert(detail.field, item{5});
         assert(ischar(detail.reason));
@@ -36,6 +40,15 @@ function test_errors()
     end
     [result, detail] = ricemath.graphinvariants.labeled_graph_count(0);
     assert(isstruct(result));
+    assert(isempty(detail));
+    [result, detail] = ricemath.graphinvariants.labeled_graph_count([0, 17]);
+    assert(isempty(result));
+    assert(detail.status, int32(257));
+    [result, detail] = ricemath.graphinvariants.graph_from_edges(2, [0, 0]);
+    assert(isempty(result));
+    assert(detail.field, 'edges');
+    [result, detail] = ricemath.graphinvariants.version();
+    assert(ischar(result));
     assert(isempty(detail));
 end
 
