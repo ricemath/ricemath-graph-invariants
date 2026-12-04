@@ -53,8 +53,8 @@ static int bits_equal(double left, double right) {
     memcpy(&left_bits, &left, sizeof left_bits); memcpy(&right_bits, &right, sizeof right_bits);
     return left_bits == right_bits;
 }
-#define XLL_REPLAY_SOURCE "replay.c"
-#include XLL_REPLAY_SOURCE
+/* The fixed gate builds this harness as one translation unit. */
+#include <../tests/replay.c>
 static unsigned coverage(void) {
     const char *required[] = {
         "characteristic_polynomial", "laplacian_characteristic_polynomial", "signless_laplacian_characteristic_polynomial", "distance_characteristic_polynomial",
