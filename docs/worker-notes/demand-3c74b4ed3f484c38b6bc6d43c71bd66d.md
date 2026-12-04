@@ -26,3 +26,4 @@ Cross-platform Go builds are still running with no diagnostic or failure. Contin
 All Go cross builds passed, and the gate has reached Perl syntax and lint checks. Waiting for the final binding and XLL stages.
 Perl syntax, lint and formatting checks pass; its test suite is running successfully so far. The gate remains active.
 The Perl suite remains in progress with no reported failure. Continuing the full gate rather than replacing it with partial checks.
+Perl tests continue without new output; the standalone XLL lint verification is already green. Waiting for the complete gate result.
