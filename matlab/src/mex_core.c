@@ -75,15 +75,22 @@ static mxArray *pack_error(int32_t status, const rm_graphinv_error_detail *d) {
     return out;
 }
 #include "ricemath_graphinvariants_mex_table.h"
+static size_t check_inputs(const Entry *entry, int nrhs, const mxArray *prhs[]) {
+    if (entry->inputs >= 0) {
+        if (nrhs != entry->inputs + 1) { invalid("Wrong number of arguments"); }
+    } else {
+        if (nrhs != 2 && nrhs != 3) { invalid("Wrong number of arguments"); }
+        if (nrhs == 3) {
+            if (mxGetNumberOfElements(prhs[2]) != 1) { invalid("Expected scalar out_len"); }
+            return (size_t)read_number(prhs[2], 0, (double)SIZE_MAX + 1.0);
+        }
+    }
+    return RM_GRAPHINV_MAX_VERTICES;
+}
 static mxArray *invoke(const Entry *entry, int nrhs, const mxArray *prhs[],
                        rm_graphinv_error_detail *detail, int32_t *status) {
-    if ((entry->inputs >= 0 && nrhs != entry->inputs + 1) ||
-        (entry->inputs < 0 && nrhs != 2 && nrhs != 3)) { invalid("Wrong number of arguments"); }
-    if (entry->vector != 0) {
-        const size_t capacity = entry->inputs < 0 && nrhs == 3
-            ? (size_t)read_number(prhs[2], 0, (double)SIZE_MAX + 1.0) : RM_GRAPHINV_MAX_VERTICES;
-        return entry->call(prhs + 1, capacity, detail, status);
-    }
+    const size_t capacity = check_inputs(entry, nrhs, prhs);
+    if (entry->vector != 0) { return entry->call(prhs + 1, capacity, detail, status); }
     const mxArray *shape = NULL;
     for (int k = 1; k < nrhs; ++k) {
         if (mxGetNumberOfElements(prhs[k]) != 1) {
