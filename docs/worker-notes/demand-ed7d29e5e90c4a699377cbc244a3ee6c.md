@@ -8,3 +8,4 @@ Full gate remains active in Rust compilation/tests with no failure reported; the
 The standard Rust workspace tests and doctests passed, including the merged chromatic and independence tests. Validation report comparison passed; gate is checking no_std mode next.
 Gate passed no_std, documentation generation, C smoke checks (1048 checks), and wasm replay (1327 equal-word rows). It is now checking the remaining bindings before the Excel stages.
 The gate stopped at Go staticcheck because its default cache directory is read-only. Rerunning with XDG_CACHE_HOME in /tmp resolves the environment constraint without changing source or gate configuration.
+The rerun with a writable temporary cache is progressing through the standard checks; no source changes were needed for the environment failure.
