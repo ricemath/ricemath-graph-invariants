@@ -1,8 +1,5 @@
 //! C-observable graph validation boundaries for the two equivalent build mutations.
 #[cfg(test)]
-#[path = "../../tests/common/mod.rs"]
-mod common;
-#[cfg(test)]
 mod mutants_2_build {
     use core::{ffi::CStr, ptr};
     use ricemath_graph_invariants::{Graph, metric};
