@@ -15,3 +15,4 @@ C smoke checks (1048), microcontroller builds, wasm replay (1327 rows), checked 
 The gate stopped at Go staticcheck because its default /home cache is read-only. Re-running the unchanged gate with XDG_CACHE_HOME and Go lint cache directed to writable temporary directories; this is an environment issue, not a code failure.
 Restarted the full gate with writable temporary caches; fixture/spec/lint checks passed again and cached Rust tests are progressing. No repository workaround or scope expansion was needed.
 - 2026-12-04T13:58:51Z launcher: no commit for 60 s; 549 s elapsed. Files changed so far: README.md, docs/excel.md, docs/worker-notes/demand-ab7fb7f639e4418abb75ad79e46c4c35.md, excel/examples/example.ts, excel/tests/docs.test.ts.
+The rerun passed Rust/no_std suites, doctests, C checks and wasm build with the writable-cache environment. Waiting for Go static analysis to confirm the cache-only fix and then the Excel gate step.
