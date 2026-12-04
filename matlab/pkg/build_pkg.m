@@ -40,8 +40,10 @@ function archive = build_pkg(out_dir, mex_file)
         fprintf(file, ' ricemath.graphinvariants.%s\n', function_name{1});
     end
     clear close_file;
-    archive = fullfile(out_dir, [name, '.tar.gz']);
-    tar(archive, {name}, stage);
+    tar_file = fullfile(stage, [name, '.tar']);
+    tar(tar_file, {name}, stage);
+    compressed = gzip(tar_file, out_dir);
+    archive = compressed{1};
 end
 
 function result = destination(value)
