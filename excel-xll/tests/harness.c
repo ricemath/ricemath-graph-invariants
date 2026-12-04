@@ -19,6 +19,7 @@ static const struct { const char *symbol; const char *id; const char *help; cons
 };
 static unsigned registered[sizeof rows / sizeof rows[0]];
 static unsigned failures, frees;
+static int coerce_failure;
 static void check(int ok) { if (!ok) { ++failures; } }
 static int text_is(const XLOPER12 *value, const char *text) {
     size_t length = strlen(text);
@@ -37,7 +38,7 @@ __declspec(dllexport) int __stdcall MdCallBack12(int fn, int count, XLOPER12 **a
     static XCHAR name[] = {4, 't', 'e', 's', 't'};
     if (fn == xlGetName) { result->xltype = xltypeStr; result->val.str = name; return xlretSuccess; }
     if (fn == xlFree) { ++frees; return xlretSuccess; }
-    if (fn == xlCoerce && count == 2) { check(args[1]->xltype == xltypeInt && args[1]->val.w == xltypeMulti); *result = *args[0]; return xlretSuccess; }
+    if (fn == xlCoerce && count == 2) { check(args[1]->xltype == xltypeInt && args[1]->val.w == xltypeMulti); if (coerce_failure) { return 1; } *result = *args[0]; return xlretSuccess; }
     if (fn != xlfRegister || count != 11) { ++failures; return 1; }
     check(text_is(args[0], "test") && text_is(args[6], "ricemath graphinv"));
     int found = 0;
@@ -90,6 +91,23 @@ static void valid_inputs(HMODULE dll) {
 #include "udf_list.h"
 #undef UDF
 }
+static void expect_error(const XLOPER12 *value, int code) { check(value != NULL && value->xltype == xltypeErr && value->val.err == code); }
+static void invalid_inputs(HMODULE dll) {
+    union { FARPROC address; XLOPER12 *(*graph)(XLOPER12 *); XLOPER12 *(*family)(double); XLOPER12 *(*walk)(XLOPER12 *, double); } call;
+    XLOPER12 cells[4] = {{.val.num = 1, .xltype = xltypeNum}};
+    XLOPER12 input = {.val.array = {cells, 2, 2}, .xltype = xltypeMulti};
+    call.address = GetProcAddress(dll, "xll_characteristic_polynomial"); if (call.address == NULL) { check(0); return; }
+    expect_error(call.graph(&input), xlerrNum); input.val.array.columns = 3; expect_error(call.graph(&input), xlerrNum);
+    coerce_failure = 1; expect_error(call.graph(&input), xlerrValue); coerce_failure = 0;
+    input.val.array.columns = 2; cells[0].val.num = 0;
+    call.address = GetProcAddress(dll, "xll_walk_count"); if (call.address == NULL) { check(0); return; }
+    expect_error(call.walk(&input, -1), xlerrNum); expect_error(call.walk(&input, 0.5), xlerrNum); expect_error(call.walk(&input, 129), xlerrNum);
+    call.address = GetProcAddress(dll, "xll_labeled_graph_count"); if (call.address == NULL) { check(0); return; }
+    double nan_value; uint64_t nan_bits = UINT64_C(0x7ff8000000000000); memcpy(&nan_value, &nan_bits, sizeof nan_value);
+    expect_error(call.family(-1), xlerrNum); expect_error(call.family(0.5), xlerrNum); expect_error(call.family(nan_value), xlerrNum); expect_error(call.family(0x1p64), xlerrNum);
+    uint64_t wrong[] = {1}; XLOPER12 scalar = {.val.num = 2, .xltype = xltypeNum};
+    check(!replay_value(&scalar, "small", wrong, 1, 0)); check(replay_words("-", wrong, 1, 16) == 0);
+}
 int main(int argc, char **argv) {
     if (argc < 2) { return 1; }
     WCHAR path[1024];
@@ -106,7 +124,7 @@ int main(int argc, char **argv) {
     check(open() == 1);
     failures += coverage();
     for (size_t i = 0; i < sizeof rows / sizeof rows[0]; ++i) { check(registered[i] == 1); }
-    valid_inputs(dll);
+    valid_inputs(dll); invalid_inputs(dll);
     failures += replay(dll, argc >= 3 ? argv[2] : "");
     XLOPER12 action = {.val.num = 1, .xltype = xltypeNum};
     check(text_is(info(&action), "ricemath graphinv")); check(close() == 1); check(frees >= 9);
