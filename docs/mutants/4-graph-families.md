@@ -40,3 +40,12 @@ arguments. No production fix is included in this tests-only row.
 The eigen solver separately has a fixed `MAX_SWEEPS = 64` limit; none of the
 seven reported timeout mutations is in that solver. The timeout mutations show
 unbounded mutated loops, not a defect in the unchanged production algorithms.
+
+## Validation
+
+Using cargo-mutants 27.1.0, a post-change scan filtered to exactly the six
+locations above completed in three minutes: six tested, six MISSED, as expected
+for equivalent changes. The unfiltered scan found 426 candidates and confirmed
+the eigen survivor before it was interrupted to fit the session budget; the
+two exhaustive scans requested by the packet were not completed. Mutation
+workers were limited to two, following the repository's CPU limit.
