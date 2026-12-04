@@ -40,7 +40,6 @@ export function signless_laplacian_characteristic_polynomial(g: Graph): (number 
 export function distance_characteristic_polynomial(g: Graph): (number | string)[][] {
   return call(() => coefficients(engine().f64.distance_characteristic_polynomial(g)));
 }
-
 /** Exact characteristic polynomial of S = J - I - 2A.
  * @customfunction SEIDEL_CHARACTERISTIC_POLYNOMIAL
  * @param g Dimensionless simple undirected graph, 0 to 32 vertices.
@@ -278,7 +277,6 @@ export function independent_domination_number(g: Graph): number {
 export function vertex_cover_number(g: Graph): number {
   return call(() => engine().f64.vertex_cover_number(g));
 }
-
 function exact(value: bigint): number | string {
   return value > BigInt(Number.MAX_SAFE_INTEGER) ? String(value) : Number(value);
 }
