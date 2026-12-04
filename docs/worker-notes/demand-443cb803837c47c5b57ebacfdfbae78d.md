@@ -18,3 +18,4 @@ The focused test file passes in 0.24 seconds. Survivor-site mutations are still 
 The focused test file passes in 0.24 seconds. Survivor-site mutations are still running, with classification based on checkable invariants rather than assuming every survivor is a defect.
 The focused test file passes in 0.24 seconds. Survivor-site mutations are still running, with classification based on checkable invariants rather than assuming every survivor is a defect.
 The focused test file passes in 0.24 seconds. Survivor-site mutations are still running, with classification based on checkable invariants rather than assuming every survivor is a defect.
+The gate passed workspace tests, no_std host tests, documentation, microcontroller builds, C smoke tests, WebAssembly fixture replay, and Python binding tests; it is now checking Go. Started a final two-mutant check against the strengthened unmatched-lowest test.
