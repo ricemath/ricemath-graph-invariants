@@ -52,5 +52,11 @@ implementation was found.
 ## Validation
 
 Mutation scans use cargo-mutants 27.1.0, offline Cargo, and two workers instead of
-four to follow the repository CPU limit. Results and gate verification are
-recorded below after completion.
+four to follow the repository CPU limit. Both complete scans tested 69 mutants:
+58 caught, 8 unviable, the two equivalent `build` mutants `MISSED`, and the
+documented `copy_text` mutant `TIMEOUT`. The automatic timeout was 71 seconds
+initially and 89 seconds in the final scan. Both scans exit 3 for those findings.
+
+All four new tests pass in 0.44 seconds combined in the focused run and 0.12
+seconds in the workspace run. Workspace tests and focused Clippy with warnings
+denied pass. The full gate result is recorded after completion.
