@@ -26,3 +26,4 @@ The final isolated-vertex matching test caught both skipped-unmatched-branch mut
 The final isolated-vertex matching test caught both skipped-unmatched-branch mutations. Monitoring the cache-adjusted gate and the remaining arithmetic/Tutte survivor-site checks.
 The final isolated-vertex matching test caught both skipped-unmatched-branch mutations. Monitoring the cache-adjusted gate and the remaining arithmetic/Tutte survivor-site checks.
 Correction: the inner CRT remainder-to-addition mutant survived. Rust left associativity preserves congruence for the tested cases; the possible subtraction-underflow residue combination is unproved reachable. Recorded four killed, 29 equivalents, and one unresolved, rather than claiming an unsupported kill.
+The mutation audit now explicitly leaves one CRT survivor unresolved because integer-overflow reachability is not proved. The gate passed Go static analysis with the writable cache and continues binding checks.
