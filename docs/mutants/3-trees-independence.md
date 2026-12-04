@@ -14,6 +14,9 @@ results from mathematical equivalence; no production algorithm is changed.
 | chromatic::line_graph:168 | `+` → `*` | Starting at `i` also visits the current edge, whose self-edge is ignored by `Graph::with_edge`. |
 | independence::independence_of:66 | `|` → `^` | A simple graph has no self-neighbour, so `bit(v)` and `N(v)` are disjoint. |
 | independence::domination_terms:226:52 | `|` → `^` | XOR binds before union, so the expression is `covered | (bit(v) ^ N(v))`, and the latter operands are disjoint. |
+| independence::independent_dominating:304 | `|` → `^` | A vertex and its neighbours are disjoint, so the closed neighbourhood is unchanged. |
+| independence::independent_dominating:306:20 | `&` → `|` | Available vertices are undominated, making both tests nonzero at the selected vertex. |
+| independence::independent_dominating:306:20 | `&` → `^` | The condition can only disable pruning, leaving the same exhaustive minimum. |
 | matching::nu_on:168 | `/` → `*` | Increasing the matching upper bound only disables early termination. |
 | matching::nu_on:171 | `<` → `<=` | Once the true upper bound is reached, extra candidates cannot improve it. |
 | matching::nu_on:176 | `<` → `<=` | Searching the unmatched branch at the upper bound cannot improve the result. |
