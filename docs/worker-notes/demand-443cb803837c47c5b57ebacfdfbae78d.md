@@ -16,3 +16,4 @@ Monitoring the gate and survivor-site mutation run; the completed equivalence ar
 Confirmed another equivalent survivor: in domination_terms, Rust precedence groups bit(v) XOR neighbours before union with covered; a vertex is not its own neighbour. The gate continues through C wrapper tests.
 The focused test file passes in 0.24 seconds. Survivor-site mutations are still running, with classification based on checkable invariants rather than assuming every survivor is a defect.
 The focused test file passes in 0.24 seconds. Survivor-site mutations are still running, with classification based on checkable invariants rather than assuming every survivor is a defect.
+The focused test file passes in 0.24 seconds. Survivor-site mutations are still running, with classification based on checkable invariants rather than assuming every survivor is a defect.
