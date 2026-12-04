@@ -1,11 +1,11 @@
-Before: 34 uncaught mutants; killed by this row: 5; equivalent: 29.
+Before: 34 uncaught mutants; killed by this row: 4; equivalent: 29. One remains unresolved.
 
 The original six-file command was started with cargo-mutants 27.1.0 and two
 workers (the repository CPU limit). It was interrupted to prioritize the 93
-mutations at the supplied survivor sites. The table classifies the original 34 mutants; no production algorithm is changed.
+mutations at the supplied survivor sites. The tables account for the original 34 mutants; no production algorithm is changed.
 The broader run is incomplete; the restricted rerun checks the original sites.
 
-## Regression tests (five original mutants)
+## Regression tests (four original mutants)
 
 | Location | Mutation | Regression test and observable result |
 |---|---|---|
@@ -13,12 +13,23 @@ The broader run is incomplete; the restricted rerun checks the original sites.
 | independence::independent_dominating:300 | `+` → `*` | The same private test requires a sentinel strictly above the graph order. |
 | matching::nu_on:176 | `<` → `==` | `matching_can_leave_the_lowest_vertex_unmatched` requires two edges despite the isolated lowest vertex. |
 | matching::nu_on:176 | `<` → `>` | The same test requires searching the unmatched branch when the current best is zero. |
-| trees::spanning_tree_count:122:36 | `%` → `+` | `tree_counts_cross_both_crt_boundaries` checks Cayley's count for K27, whose second residue is below its first; the mutation underflows. |
 
 The public tests are in `tests/mutants_3_trees_independence.rs`; the private test
 is in the test module of `src/independence.rs`. The direct subset enumerations
 also check independent domination for every five-vertex graph and domination
 coefficients for every four-vertex graph, without using the crate recursion.
+
+## Unresolved arithmetic survivor
+
+| Location | Mutation | Reason it is not classified as equivalent |
+|---|---|---|
+| trees::spanning_tree_count:122:36 | inner `%` → `+` | Left associativity produces `a2 + p2 - a1 + p2`, congruent to the original, but the intermediate subtraction can underflow if `a1 >= p2` and `a2 < a1 - p2`; reachability by a graph is unproved. |
+
+The CRT boundary test checks Cayley's counts for K18, K27 and K28, crossing
+both reconstruction moduli, but does not kill this survivor. The exceptional
+range has only 30 possible first residues since `p1 - p2 = 30`; absence from
+these tests is not a proof of equivalence. This is a concern about mutated code,
+not a demonstrated defect in the original implementation.
 
 ## Equivalence arguments (29 original mutants)
 
