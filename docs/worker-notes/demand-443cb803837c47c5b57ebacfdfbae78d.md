@@ -8,3 +8,4 @@ Focused tests passed in 0.29 seconds and focused clippy passed. The full mutant 
 Interrupted the broad sweep after confirming colouring-order survivors; started the 93 survivor-site mutations with existing relevant tests plus the new tests. Drafted the complete 54-case timeout audit and equivalence proofs.
 The survivor-site baseline passed. Started the full repository gate while mutations run; the audit explicitly records that progress-based termination has no separate watchdog.
 Strengthened the unmatched-lowest-vertex case to use an actual isolated lowest vertex, ensuring the unmatched branch is necessary; the earlier connected case could still achieve the optimum by matching it.
+The colouring survivors match the equivalence proofs (disjoint-class XOR and vertex-order heuristics). The targeted mutation run is continuing; no production defect has been found.
