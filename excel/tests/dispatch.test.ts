@@ -84,7 +84,7 @@ await test("all 34 added f64 functions reproduce native Rust words", async (): P
       [...words].map((v: bigint): string => v.toString(16).padStart(16, "0")).join(","),
       cells[6],
     );
-    const fn = module.f64[name as keyof typeof module.f64];
+    const fn = module.f64[name as keyof typeof module.f64].bind(module.f64);
     const g = { n: args[0] ?? 0, adjacency: Uint32Array.from(args.slice(1, 33)) };
     const actual: unknown = (fn as (g: Graph | number, k?: number) => unknown)(
       args.length === 1 ? (args[0] ?? 0) : g,
