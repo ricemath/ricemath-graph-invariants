@@ -25,7 +25,7 @@ coefficients for every four-vertex graph, without using the crate recursion.
 |---|---|---|
 | trees::spanning_tree_count:122:36 | inner `%` → `+` | Left associativity produces `a2 + p2 - a1 + p2`, congruent to the original, but the intermediate subtraction can underflow if `a1 >= p2` and `a2 < a1 - p2`; reachability by a graph is unproved. |
 
-The CRT boundary test checks Cayley's counts for K18, K27 and K28, crossing
+The CRT boundary test checks The complete-graph tree counts for K18, K27 and K28, crossing
 both reconstruction moduli, but does not kill this survivor. The exceptional
 range has only 30 possible first residues since `p1 - p2 = 30`; absence from
 these tests is not a proof of equivalence. This is a concern about mutated code,
