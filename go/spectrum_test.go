@@ -38,9 +38,9 @@ func spectrumValues(t *testing.T, g Graph, f func(*Graph, []float64) (int, error
 
 // Given standard families, when adjacency eigenvalues are computed, then trace, norm and closed forms hold.
 func TestAdjacencySpectrumProperties(t *testing.T) {
-	h, _ := GraphHypercube(4)
-	grid, _ := GraphGrid(3, 5)
-	w, _ := GraphWheel(9)
+	h := graphValue(GraphHypercube(4))
+	grid := graphValue(GraphGrid(3, 5))
+	w := graphValue(GraphWheel(9))
 	for _, g := range []Graph{GraphPetersen(), h, grid, w} {
 		ev := spectrumValues(t, g, AdjacencySpectrum[float64])
 		sum, sq := 0.0, 0.0
@@ -54,12 +54,12 @@ func TestAdjacencySpectrumProperties(t *testing.T) {
 	for i, v := range []float64{-2, -2, -2, -2, 1, 1, 1, 1, 1, 3} {
 		requirePort(t, closeValue(p[i], v, 64), p)
 	}
-	b, _ := GraphGrid(4, 4)
+	b := graphValue(GraphGrid(4, 4))
 	ev := spectrumValues(t, b, AdjacencySpectrum[float64])
 	for i, x := range ev {
 		requirePort(t, math.Abs(x+ev[len(ev)-1-i]) < 1e-13, ev)
 	}
-	c, _ := GraphCycle(9)
+	c := graphValue(GraphCycle(9))
 	ev = spectrumValues(t, c, AdjacencySpectrum[float64])
 	want := make([]float64, 9)
 	for i := range want {
@@ -82,12 +82,12 @@ func TestLaplacianSpectrumProperties(t *testing.T) {
 		}
 	}
 	requirePort(t, zeros == 3, l)
-	q, _ := GraphHypercube(3)
+	q := graphValue(GraphHypercube(3))
 	l = spectrumValues(t, q, LaplacianSpectrum[float64])
 	s := spectrumValues(t, q, SignlessLaplacianSpectrum[float64])
 	requirePort(t, maxDiff(l, s) < 1e-13, l, s)
-	star, _ := GraphStar(7)
-	c, _ := GraphCycle(5)
+	star := graphValue(GraphStar(7))
+	c := graphValue(GraphCycle(5))
 	for _, g := range []Graph{GraphPetersen(), star, c, g} {
 		for _, x := range spectrumValues(t, g, NormalizedLaplacianSpectrum[float64]) {
 			requirePort(t, x > -1e-14 && x < 2+1e-14, x)
@@ -99,7 +99,7 @@ func TestLaplacianSpectrumProperties(t *testing.T) {
 		product *= x
 	}
 	requirePort(t, math.Abs(product/10-2000) < 1e-9, product)
-	k, _ := GraphComplete(5)
+	k := graphValue(GraphComplete(5))
 	for _, x := range spectrumValues(t, k, LaplacianSpectrum[float64])[1:] {
 		requirePort(t, math.Abs(x-5) < 1e-14, x)
 	}

@@ -6,7 +6,7 @@ import (
 	"testing"
 )
 
-// Given generated tables, when colouring APIs run, then O/X values and named errors match.
+// Given generated tables, when coloring APIs run, then O/X values and named errors match.
 func TestChromaticPolynomialReplay(t *testing.T) {
 	total := 0
 	for _, name := range []string{"chromatic_polynomial", "chromatic_number"} {
@@ -106,9 +106,9 @@ func TestChromaticPolynomialClosedForms(t *testing.T) {
 }
 
 func TestChromaticNumberNamedGraphs(t *testing.T) {
-	wheel, _ := GraphWheel(6)
-	bipartite, _ := GraphCompleteBipartite(3, 4)
-	empty, _ := GraphEmpty(5)
+	wheel := graphValue(GraphWheel(6))
+	bipartite := graphValue(GraphCompleteBipartite(3, 4))
+	empty := graphValue(GraphEmpty(5))
 	for _, tc := range []struct {
 		g    Graph
 		want int
@@ -118,10 +118,10 @@ func TestChromaticNumberNamedGraphs(t *testing.T) {
 	}
 }
 
-// Given graph families, when edge colouring and orientations run, then family identities hold.
+// Given graph families, when edge coloring and orientations run, then family identities hold.
 func TestChromaticIndexFamilyIdentities(t *testing.T) {
 	for n := 1; n <= 6; n++ {
-		g, _ := GraphComplete(n)
+		g := graphValue(GraphComplete(n))
 		want := n
 		if n == 1 {
 			want = 0
@@ -144,8 +144,8 @@ func TestChromaticIndexFamilyIdentities(t *testing.T) {
 
 func TestAcyclicOrientationCountCyclesAndPaths(t *testing.T) {
 	for n := 3; n <= 8; n++ {
-		cycle, _ := GraphCycle(n)
-		path, _ := GraphPath(n)
+		cycle := graphValue(GraphCycle(n))
+		path := graphValue(GraphPath(n))
 		line, err := LineGraph(&cycle)
 		requirePort(t, err == nil && line.n == n, line, err)
 		for v := 0; v < n; v++ {
@@ -163,7 +163,7 @@ func TestAcyclicOrientationCountCyclesAndPaths(t *testing.T) {
 
 // Given capacity, empty and overflow inputs, then limits and edge labels remain exact.
 func TestChromaticIndexCapacityAndLimits(t *testing.T) {
-	g, _ := GraphCycle(32)
+	g := graphValue(GraphCycle(32))
 	line, err := LineGraph(&g)
 	requirePort(t, err == nil && line.n == 32, line, err)
 	var edges [][2]int
@@ -182,12 +182,12 @@ func TestChromaticIndexCapacityAndLimits(t *testing.T) {
 }
 
 func TestChromaticIndexEmptyAndLimits(t *testing.T) {
-	g, _ := GraphComplete(9)
+	g := graphValue(GraphComplete(9))
 	_, err := LineGraph(&g)
 	requirePort(t, errorOK("InvalidInput:g", err), err)
 	_, err = ChromaticIndex(&g)
 	requirePort(t, errorOK("InvalidInput:g", err), err)
-	g, _ = GraphEmpty(32)
+	g = graphValue(GraphEmpty(32))
 	_, err = ProperColouringCount(&g, ^uint32(0))
 	requirePort(t, errorOK("NoValue", err), err)
 	g = Graph{}
@@ -199,8 +199,8 @@ func TestChromaticIndexEmptyAndLimits(t *testing.T) {
 	requirePort(t, err == nil && v.Cmp(big.NewInt(1)) == 0, v, err)
 	v, err = AcyclicOrientationCount(&g)
 	requirePort(t, err == nil && v.Cmp(big.NewInt(1)) == 0, v, err)
-	path, _ := GraphPath(5)
-	cycle, _ := GraphCycle(5)
+	path := graphValue(GraphPath(5))
+	cycle := graphValue(GraphCycle(5))
 	for _, g := range []Graph{path, cycle, GraphPetersen()} {
 		for k := 0; k < ChromaticNumber(&g); k++ {
 			v, e := ProperColouringCount(&g, uint32(k))
