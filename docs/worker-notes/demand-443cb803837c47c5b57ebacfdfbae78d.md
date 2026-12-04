@@ -37,3 +37,4 @@ The gate completed Go cross-platform builds and reached Perl checks. The second 
 Stopped the second broad sweep after its passing baseline and confirmed colouring survivor to keep resources on the gate. Both broad sweeps are incomplete; the full 93-site audit and the two final matching mutations completed. Waiting for the remaining Perl/binding gate checks.
 The gate is still running the existing Perl checks after passing the earlier Rust and binding checks. No further production or test changes are needed for the four demonstrated regressions; the unresolved CRT case is documented for continuation.
 Perl completed all 6,566 checks, and MATLAB/Octave replayed 1,327 rows with zero differences. The gate has reached Excel checks; the earlier monitoring note about waiting on Perl is now superseded.
+Excel passed all 44 Node tests and its build; the gate has reached the final XLL checks. Final task files remain below the 400-line limit, with no production code changes.
