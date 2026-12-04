@@ -278,5 +278,4 @@ if have octave && have mkoctfile; then
   RICEMATH_GRAPH_INVARIANTS_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui --no-window-system --norc --quiet --eval "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
 fi
 printf 'MATLAB build and tests: %s s\n' "$((SECONDS - MATLAB_START))"
-
 printf '\nGATE GREEN\n'
