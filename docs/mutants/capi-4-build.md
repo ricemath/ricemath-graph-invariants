@@ -22,3 +22,17 @@ terminates after at most the initial `end` iterations. Existing unit tests
 `copy_text_cuts_at_a_char_boundary_with_final_nul` and
 `copy_text_handles_zero_capacity_and_four_byte_utf8_boundaries` exercise this
 case and zero capacity. Production code is unchanged in this row.
+
+## Validation
+
+Both runs of cargo-mutants 27.1.0 used:
+
+```sh
+CARGO_NET_OFFLINE=true cargo mutants -p ricemath-graph-invariants-capi -f capi/src/lib.rs --no-shuffle -j 4 -o target/mutants-capi-4
+```
+
+Each run tested 69 mutants: 58 caught, 8 unviable, the two equivalent `build`
+mutants missed, and the `copy_text` mutant timed out. The exit status was 3
+because of those documented survivors and the timeout. The first run took
+3 minutes; the second took 4 minutes. The focused test binary passed both
+tests in less than 0.01 seconds, and both passed during workspace testing.
