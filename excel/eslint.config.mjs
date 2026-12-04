@@ -2,7 +2,8 @@ import { createRequire } from "node:module";
 import { homedir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-const prefix = process.env.RICEMATH_JS_TOOLS ?? path.join(homedir(), ".local/share/ricemath-js-tools");
+const prefix =
+  process.env.RICEMATH_JS_TOOLS ?? path.join(homedir(), ".local/share/ricemath-js-tools");
 const require = createRequire(path.join(prefix, "package.json"));
 const tseslint = require("typescript-eslint");
 const ts = require("typescript");

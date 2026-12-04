@@ -21,8 +21,12 @@ export function call<T>(fn: () => T): T {
     return fn();
   } catch (error) {
     if (!(error instanceof GraphError)) throw error;
-    const code = error.kind === KIND.INVALID_INPUT || error.kind === KIND.NO_VALUE ? "#NUM!" : "#VALUE!";
-    throw errorFactory(code, [error.field, error.reason || error.kindName].filter(Boolean).join(": "));
+    const code =
+      error.kind === KIND.INVALID_INPUT || error.kind === KIND.NO_VALUE ? "#NUM!" : "#VALUE!";
+    throw errorFactory(
+      code,
+      [error.field, error.reason || error.kindName].filter(Boolean).join(": "),
+    );
   }
 }
 export function coefficients(values: bigint[]): (number | string)[][] {
