@@ -33,6 +33,11 @@ range has only 30 possible first residues since `p1 - p2 = 30`; absence from
 these tests is not a proof of equivalence. This is a concern about mutated code,
 not a demonstrated defect in the original implementation.
 
+An arithmetic witness exists within u128: with `q = p2 / 30`,
+`x = (q + 2) * p2` has residues `a1 = p2 + 17`, `a2 = 0`.
+The mutated subtraction underflows by 17. What remains is to construct an
+accepted graph with such residues, or prove those residues unreachable.
+
 ## Equivalence arguments (29 original mutants)
 
 One row below groups the three search-order changes at chromatic:118; every
