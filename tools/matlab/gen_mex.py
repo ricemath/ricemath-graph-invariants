@@ -43,13 +43,15 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
     for name in names:
         declaration = re.search(r"rm_graphinv_" + name + r"\(([^)]*)\)", text)
         if declaration is None:
-            raise ValueError(f"Missing C declaration for {name}")
+            message = f"Missing C declaration for {name}"
+            raise ValueError(message)
         inputs = declaration[1].split(", ")[:-2] if name != "version" else []
         input_names = []
         for arg in inputs:
             match = re.search(r"(\w+)$", arg)
             if match is None:
-                raise ValueError(f"Missing input name for {name}: {arg}")
+                message = f"Missing input name for {name}: {arg}"
+                raise ValueError(message)
             input_names.append(match[1])
         usage = ", ".join(input_names)
         files[f"+ricemath/+graphinvariants/{name}.m"] = (
