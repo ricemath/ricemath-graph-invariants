@@ -150,6 +150,25 @@ mod tests {
     use crate::graph::MAX_VERTICES;
 
     #[test]
+    fn reciprocal_threshold_rotation_has_exact_bits() {
+        // At |theta| = 1/epsilon, the diagonal correction is exactly epsilon/2.
+        for sign in [-1.0_f64, 1.0] {
+            let mut a = matrix::<f64>(&[&[0.0, 1.0], &[1.0, sign * 2.0 / f64::EPSILON]]);
+            super::rotate(&mut a, 2, 0, 1);
+            assert_eq!(super::at(&a, 0, 0).to_bits(), (-sign * f64::EPSILON / 2.0).to_bits());
+            assert_eq!(super::at(&a, 0, 1).to_bits(), 0.0_f64.to_bits());
+            assert_eq!(super::at(&a, 1, 0).to_bits(), 0.0_f64.to_bits());
+        }
+        for sign in [-1.0_f32, 1.0] {
+            let mut a = matrix::<f32>(&[&[0.0, 1.0], &[1.0, f64::from(sign * 2.0 / f32::EPSILON)]]);
+            super::rotate(&mut a, 2, 0, 1);
+            assert_eq!(super::at(&a, 0, 0).to_bits(), (-sign * f32::EPSILON / 2.0).to_bits());
+            assert_eq!(super::at(&a, 0, 1).to_bits(), 0.0_f32.to_bits());
+            assert_eq!(super::at(&a, 1, 0).to_bits(), 0.0_f32.to_bits());
+        }
+    }
+
+    #[test]
     fn large_finite_theta_keeps_small_rotation() {
         let mut a = matrix::<f64>(&[&[0.0, 1.0], &[1.0, 2e200]]);
         super::rotate(&mut a, 2, 0, 1);
