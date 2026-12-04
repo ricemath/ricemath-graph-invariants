@@ -23,3 +23,4 @@ The first gate stopped at staticcheck because its default cache is read-only. Re
 Identified the non-equivalent CRT survivor: replacing the inner a1 % p2 with a1 + p2 underflows when a2 < a1. The new K27/K28 Cayley tests exercise that boundary; the original 34 classify as five regressions and 29 equivalents.
 The final isolated-vertex matching test caught both skipped-unmatched-branch mutations. Monitoring the cache-adjusted gate and the remaining arithmetic/Tutte survivor-site checks.
 The final isolated-vertex matching test caught both skipped-unmatched-branch mutations. Monitoring the cache-adjusted gate and the remaining arithmetic/Tutte survivor-site checks.
+The final isolated-vertex matching test caught both skipped-unmatched-branch mutations. Monitoring the cache-adjusted gate and the remaining arithmetic/Tutte survivor-site checks.
