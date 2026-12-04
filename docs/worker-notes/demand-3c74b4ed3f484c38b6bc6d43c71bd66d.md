@@ -15,3 +15,4 @@ The gate continued past the transient diagnostic: all 1327 WebAssembly fixture r
 The gate stopped at Go staticcheck because its default cache is read-only. Rerunning the unchanged gate with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under target/ so tool caches stay writable without changing project configuration.
 The gate rerun uses only a writable build-cache environment override; it repeats the complete declared checks. Waiting for the rerun to reach Go staticcheck and XLL.
 The cache-adjusted full gate rerun has repeated the core tests successfully; the row's graph/family test executable completes in 0.30 seconds.
+The second gate run is progressing through its repeated no_std and binding checks using writable caches. No additional failure has appeared.
