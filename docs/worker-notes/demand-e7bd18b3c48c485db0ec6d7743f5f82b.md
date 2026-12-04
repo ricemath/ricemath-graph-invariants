@@ -14,3 +14,4 @@ Writable caches resolved the Go lint failure: zero issues. Gate is running Go ra
 Go race tests and benchmarks passed; gate is building cross-platform Go targets. Focused MATLAB replay remains green at 1327 rows in 20.3816 seconds.
 Go cross builds passed. Perl syntax, documentation, critic and formatting checks passed; Perl tests are running before MATLAB.
 Perl passed all 6566 tests. Gate MATLAB generation, miss_hit and gateway C lint passed; full Octave test step is running.
+Full MATLAB gate step passed: 1327 rows, zero differences, 19 seconds including MEX build and all Octave tests. Excel checks and XLL build/lint passed; Wine failed creating its runtime directory outside the sandbox. Rerunning with writable XDG_RUNTIME_DIR as well as caches.
