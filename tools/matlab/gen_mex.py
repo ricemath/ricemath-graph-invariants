@@ -42,8 +42,16 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
     files["ricemath_graphinvariants_mex_table.h"] = "\n".join(code) + "\n"
     for name in names:
         declaration = re.search(r"rm_graphinv_" + name + r"\(([^)]*)\)", text)
+        if declaration is None:
+            raise ValueError(f"Missing C declaration for {name}")
         inputs = declaration[1].split(", ")[:-2] if name != "version" else []
-        usage = ", ".join(re.search(r"(\w+)$", arg)[1] for arg in inputs)
+        input_names = []
+        for arg in inputs:
+            match = re.search(r"(\w+)$", arg)
+            if match is None:
+                raise ValueError(f"Missing input name for {name}: {arg}")
+            input_names.append(match[1])
+        usage = ", ".join(input_names)
         files[f"+ricemath/+graphinvariants/{name}.m"] = (
             f"function out = {name}(varargin)\n% {name.upper()} Call the C {name} export.\n"
             f"% Usage: out = ricemath.graphinvariants.{name}({usage}).\n"
