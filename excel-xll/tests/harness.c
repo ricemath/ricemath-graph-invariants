@@ -58,7 +58,7 @@ int main(int argc, char **argv) {
         if (call == NULL) { ++failures; continue; }
         rm_graphinv_poly expected;
         check(rows[i].call(&graph, &expected, NULL) == 0);
-        XLOPER12 *actual = call(&input);
+        const XLOPER12 *actual = call(&input);
         check(actual->xltype == xltypeMulti && actual->val.array.rows == 1 && actual->val.array.columns == (int32_t)expected.degree + 1);
         if (actual->xltype == xltypeMulti && expected.degree < RM_GRAPHINV_POLY_LEN) {
             for (size_t j = 0; j <= expected.degree; ++j) {
@@ -68,6 +68,7 @@ int main(int argc, char **argv) {
             }
         }
         cells[0].val.num = 1; actual = call(&input); check(actual->xltype == xltypeErr && actual->val.err == xlerrNum);
+        // cppcheck-suppress redundantAssignment ; The UDF reads cells through the input array alias.
         cells[0].val.num = 0; input.val.array.columns = 3; actual = call(&input); check(actual->xltype == xltypeErr && actual->val.err == xlerrNum);
         input.val.array.columns = 2; coerce_failure = 1; actual = call(&input); check(actual->xltype == xltypeErr && actual->val.err == xlerrValue); coerce_failure = 0;
     }

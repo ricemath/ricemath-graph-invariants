@@ -31,5 +31,5 @@ enum { xltypeNum = 1, xltypeStr = 2, xltypeErr = 16, xltypeMulti = 64, xltypeInt
 typedef int (__stdcall *ExcelCallback)(int, int, XLOPER12 **, XLOPER12 *);
 __declspec(dllexport) int xlAutoOpen(void);
 __declspec(dllexport) int xlAutoClose(void);
-__declspec(dllexport) XLOPER12 *xlAddInManagerInfo12(XLOPER12 *action);
+__declspec(dllexport) XLOPER12 *xlAddInManagerInfo12(const XLOPER12 *action);
 #endif
