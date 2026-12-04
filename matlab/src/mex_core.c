@@ -10,8 +10,7 @@ static void invalid(const char *reason) {
 static double read_number(const mxArray *a, size_t i, double limit) {
     if (!mxIsDouble(a) || mxIsComplex(a) || mxIsSparse(a)) { invalid("Expected real full doubles"); }
     const double value = mxGetPr(a)[mxGetNumberOfElements(a) == 1 ? 0 : i];
-    if (!isfinite(value) || value < 0 || value > limit ||
-        value >= (double)SIZE_MAX || floor(value) != value) {
+    if (!isfinite(value) || value < 0 || value >= limit || floor(value) != value) {
         invalid("Expected a nonnegative integer within the C input range");
     }
     return value;

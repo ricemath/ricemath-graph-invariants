@@ -68,65 +68,65 @@ static mxArray *pack_rm_graphinv_tutte(const rm_graphinv_tutte *v, size_t n) {
     return a;
 }
 static mxArray *call_graph_empty(const mxArray *const *args, size_t i) {
-    const size_t n = (size_t)read_number(args[0], i, (double)SIZE_MAX);
+    const size_t n = (size_t)read_number(args[0], i, (double)SIZE_MAX + 1.0);
     rm_graphinv_graph out = {0};
     rm_graphinv_error_detail detail = {0};
     check_status(rm_graphinv_graph_empty(n, &out, &detail), &detail);
     return pack_rm_graphinv_graph(&out, 1);
 }
 static mxArray *call_graph_path(const mxArray *const *args, size_t i) {
-    const size_t n = (size_t)read_number(args[0], i, (double)SIZE_MAX);
+    const size_t n = (size_t)read_number(args[0], i, (double)SIZE_MAX + 1.0);
     rm_graphinv_graph out = {0};
     rm_graphinv_error_detail detail = {0};
     check_status(rm_graphinv_graph_path(n, &out, &detail), &detail);
     return pack_rm_graphinv_graph(&out, 1);
 }
 static mxArray *call_graph_cycle(const mxArray *const *args, size_t i) {
-    const size_t n = (size_t)read_number(args[0], i, (double)SIZE_MAX);
+    const size_t n = (size_t)read_number(args[0], i, (double)SIZE_MAX + 1.0);
     rm_graphinv_graph out = {0};
     rm_graphinv_error_detail detail = {0};
     check_status(rm_graphinv_graph_cycle(n, &out, &detail), &detail);
     return pack_rm_graphinv_graph(&out, 1);
 }
 static mxArray *call_graph_complete(const mxArray *const *args, size_t i) {
-    const size_t n = (size_t)read_number(args[0], i, (double)SIZE_MAX);
+    const size_t n = (size_t)read_number(args[0], i, (double)SIZE_MAX + 1.0);
     rm_graphinv_graph out = {0};
     rm_graphinv_error_detail detail = {0};
     check_status(rm_graphinv_graph_complete(n, &out, &detail), &detail);
     return pack_rm_graphinv_graph(&out, 1);
 }
 static mxArray *call_graph_star(const mxArray *const *args, size_t i) {
-    const size_t n = (size_t)read_number(args[0], i, (double)SIZE_MAX);
+    const size_t n = (size_t)read_number(args[0], i, (double)SIZE_MAX + 1.0);
     rm_graphinv_graph out = {0};
     rm_graphinv_error_detail detail = {0};
     check_status(rm_graphinv_graph_star(n, &out, &detail), &detail);
     return pack_rm_graphinv_graph(&out, 1);
 }
 static mxArray *call_graph_wheel(const mxArray *const *args, size_t i) {
-    const size_t n = (size_t)read_number(args[0], i, (double)SIZE_MAX);
+    const size_t n = (size_t)read_number(args[0], i, (double)SIZE_MAX + 1.0);
     rm_graphinv_graph out = {0};
     rm_graphinv_error_detail detail = {0};
     check_status(rm_graphinv_graph_wheel(n, &out, &detail), &detail);
     return pack_rm_graphinv_graph(&out, 1);
 }
 static mxArray *call_graph_hypercube(const mxArray *const *args, size_t i) {
-    const size_t d = (size_t)read_number(args[0], i, (double)SIZE_MAX);
+    const size_t d = (size_t)read_number(args[0], i, (double)SIZE_MAX + 1.0);
     rm_graphinv_graph out = {0};
     rm_graphinv_error_detail detail = {0};
     check_status(rm_graphinv_graph_hypercube(d, &out, &detail), &detail);
     return pack_rm_graphinv_graph(&out, 1);
 }
 static mxArray *call_graph_complete_bipartite(const mxArray *const *args, size_t i) {
-    const size_t a = (size_t)read_number(args[0], i, (double)SIZE_MAX);
-    const size_t b = (size_t)read_number(args[1], i, (double)SIZE_MAX);
+    const size_t a = (size_t)read_number(args[0], i, (double)SIZE_MAX + 1.0);
+    const size_t b = (size_t)read_number(args[1], i, (double)SIZE_MAX + 1.0);
     rm_graphinv_graph out = {0};
     rm_graphinv_error_detail detail = {0};
     check_status(rm_graphinv_graph_complete_bipartite(a, b, &out, &detail), &detail);
     return pack_rm_graphinv_graph(&out, 1);
 }
 static mxArray *call_graph_grid(const mxArray *const *args, size_t i) {
-    const size_t r = (size_t)read_number(args[0], i, (double)SIZE_MAX);
-    const size_t c = (size_t)read_number(args[1], i, (double)SIZE_MAX);
+    const size_t r = (size_t)read_number(args[0], i, (double)SIZE_MAX + 1.0);
+    const size_t c = (size_t)read_number(args[1], i, (double)SIZE_MAX + 1.0);
     rm_graphinv_graph out = {0};
     rm_graphinv_error_detail detail = {0};
     check_status(rm_graphinv_graph_grid(r, c, &out, &detail), &detail);
@@ -266,35 +266,35 @@ static mxArray *call_spanning_tree_count(const mxArray *const *args, size_t i) {
     return pack_rm_graphinv_u128(&out, 1);
 }
 static mxArray *call_labeled_graph_count(const mxArray *const *args, size_t i) {
-    const size_t n = (size_t)read_number(args[0], i, (double)SIZE_MAX);
+    const size_t n = (size_t)read_number(args[0], i, (double)SIZE_MAX + 1.0);
     rm_graphinv_u128 out = {0};
     rm_graphinv_error_detail detail = {0};
     check_status(rm_graphinv_labeled_graph_count(n, &out, &detail), &detail);
     return pack_rm_graphinv_u128(&out, 1);
 }
 static mxArray *call_connected_labeled_graph_count(const mxArray *const *args, size_t i) {
-    const size_t n = (size_t)read_number(args[0], i, (double)SIZE_MAX);
+    const size_t n = (size_t)read_number(args[0], i, (double)SIZE_MAX + 1.0);
     rm_graphinv_u128 out = {0};
     rm_graphinv_error_detail detail = {0};
     check_status(rm_graphinv_connected_labeled_graph_count(n, &out, &detail), &detail);
     return pack_rm_graphinv_u128(&out, 1);
 }
 static mxArray *call_labeled_tree_count(const mxArray *const *args, size_t i) {
-    const size_t n = (size_t)read_number(args[0], i, (double)SIZE_MAX);
+    const size_t n = (size_t)read_number(args[0], i, (double)SIZE_MAX + 1.0);
     rm_graphinv_u128 out = {0};
     rm_graphinv_error_detail detail = {0};
     check_status(rm_graphinv_labeled_tree_count(n, &out, &detail), &detail);
     return pack_rm_graphinv_u128(&out, 1);
 }
 static mxArray *call_unlabeled_graph_count(const mxArray *const *args, size_t i) {
-    const size_t n = (size_t)read_number(args[0], i, (double)SIZE_MAX);
+    const size_t n = (size_t)read_number(args[0], i, (double)SIZE_MAX + 1.0);
     rm_graphinv_u128 out = {0};
     rm_graphinv_error_detail detail = {0};
     check_status(rm_graphinv_unlabeled_graph_count(n, &out, &detail), &detail);
     return pack_rm_graphinv_u128(&out, 1);
 }
 static mxArray *call_unlabeled_tree_count(const mxArray *const *args, size_t i) {
-    const size_t n = (size_t)read_number(args[0], i, (double)SIZE_MAX);
+    const size_t n = (size_t)read_number(args[0], i, (double)SIZE_MAX + 1.0);
     rm_graphinv_u128 out = {0};
     rm_graphinv_error_detail detail = {0};
     check_status(rm_graphinv_unlabeled_tree_count(n, &out, &detail), &detail);
@@ -323,7 +323,7 @@ static mxArray *call_seidel_characteristic_polynomial(const mxArray *const *args
 }
 static mxArray *call_walk_count(const mxArray *const *args, size_t i) {
     rm_graphinv_graph g = read_graph(args[0], i);
-    const uint32_t k = (uint32_t)read_number(args[1], i, (double)UINT32_MAX);
+    const uint32_t k = (uint32_t)read_number(args[1], i, (double)UINT32_MAX + 1.0);
     rm_graphinv_u128 out = {0};
     rm_graphinv_error_detail detail = {0};
     check_status(rm_graphinv_walk_count(&g, k, &out, &detail), &detail);
@@ -331,7 +331,7 @@ static mxArray *call_walk_count(const mxArray *const *args, size_t i) {
 }
 static mxArray *call_closed_walk_count(const mxArray *const *args, size_t i) {
     rm_graphinv_graph g = read_graph(args[0], i);
-    const uint32_t k = (uint32_t)read_number(args[1], i, (double)UINT32_MAX);
+    const uint32_t k = (uint32_t)read_number(args[1], i, (double)UINT32_MAX + 1.0);
     rm_graphinv_u128 out = {0};
     rm_graphinv_error_detail detail = {0};
     check_status(rm_graphinv_closed_walk_count(&g, k, &out, &detail), &detail);
