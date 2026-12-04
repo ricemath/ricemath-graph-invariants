@@ -1,11 +1,30 @@
-Before: 34 uncaught mutants; killed by this row: pending; equivalent: pending.
+Before: 34 uncaught mutants; killed by this row: 5; equivalent: 29.
 
 The original six-file command was started with cargo-mutants 27.1.0 and two
 workers (the repository CPU limit). It was interrupted to prioritize the 93
-mutations at the supplied survivor sites. Counts below will distinguish measured
-results from mathematical equivalence; no production algorithm is changed.
+mutations at the supplied survivor sites. The table classifies the original 34 mutants; no production algorithm is changed.
+The broader run is incomplete; the restricted rerun checks the original sites.
 
-## Equivalence arguments
+## Regression tests (five original mutants)
+
+| Location | Mutation | Regression test and observable result |
+|---|---|---|
+| independence::independent_dominating:300 | `+` → `-` | `impossible_partial_domination_has_a_strict_upper_sentinel` requires 4 for an impossible partial state on three vertices. |
+| independence::independent_dominating:300 | `+` → `*` | The same private test requires a sentinel strictly above the graph order. |
+| matching::nu_on:176 | `<` → `==` | `matching_can_leave_the_lowest_vertex_unmatched` requires two edges despite the isolated lowest vertex. |
+| matching::nu_on:176 | `<` → `>` | The same test requires searching the unmatched branch when the current best is zero. |
+| trees::spanning_tree_count:122:36 | `%` → `+` | `tree_counts_cross_both_crt_boundaries` checks Cayley's count for K27, whose second residue is below its first; the mutation underflows. |
+
+The public tests are in `tests/mutants_3_trees_independence.rs`; the private test
+is in the test module of `src/independence.rs`. The direct subset enumerations
+also check independent domination for every five-vertex graph and domination
+coefficients for every four-vertex graph, without using the crate recursion.
+
+## Equivalence arguments (29 original mutants)
+
+One row below groups the three search-order changes at chromatic:118; every
+other row describes one mutant. Congruence arguments use primes below 2^62,
+so the changed unreduced operands and intermediate sums still fit their types.
 
 | Location | Mutation | Checkable reason |
 |---|---|---|
