@@ -75,66 +75,15 @@ export interface GraphInvariants {
   unlabeledTreeCount(n: number): bigint;
 }
 
-export interface InvariantsF64 {
-  adjacency_spectrum(g: Graph): Float64Array;
-  laplacian_spectrum(g: Graph): Float64Array;
-  signless_laplacian_spectrum(g: Graph): Float64Array;
-  normalized_laplacian_spectrum(g: Graph): Float64Array;
-  characteristic_polynomial(g: Graph): bigint[];
-  laplacian_characteristic_polynomial(g: Graph): bigint[];
-  chromatic_polynomial(g: Graph): bigint[];
-  matching_polynomial(g: Graph): bigint[];
-  independence_polynomial(g: Graph): bigint[];
-  clique_polynomial(g: Graph): bigint[];
-  tutte_polynomial(g: Graph): Tutte;
-  chromatic_number(g: Graph): number;
-  independence_number(g: Graph): number;
-  clique_number(g: Graph): number;
-  component_count(g: Graph): number;
-  diameter(g: Graph): number;
-  radius(g: Graph): number;
-  girth(g: Graph): number;
-  triangle_count(g: Graph): bigint;
-  wiener_index(g: Graph): bigint;
-  perfect_matching_count(g: Graph): bigint;
-  spanning_tree_count(g: Graph): bigint;
-  labeled_graph_count(n: number): bigint;
-  connected_labeled_graph_count(n: number): bigint;
-  labeled_tree_count(n: number): bigint;
-  unlabeled_graph_count(n: number): bigint;
-  unlabeled_tree_count(n: number): bigint;
-  signless_laplacian_characteristic_polynomial(g: Graph): bigint[];
-  distance_characteristic_polynomial(g: Graph): bigint[];
-  seidel_characteristic_polynomial(g: Graph): bigint[];
-  walk_count(g: Graph, k: number): bigint;
-  closed_walk_count(g: Graph, k: number): bigint;
-  line_graph(g: Graph): Graph;
-  chromatic_index(g: Graph): number;
-  acyclic_orientation_count(g: Graph): bigint;
-  proper_colouring_count(g: Graph, k: number): bigint;
-  labeled_rooted_tree_count(n: number): bigint;
-  labeled_forest_count(n: number): bigint;
-  unlabeled_rooted_tree_count(n: number): bigint;
-  unlabeled_connected_graph_count(n: number): bigint;
-  unlabeled_forest_count(n: number): bigint;
-  labeled_even_graph_count(n: number): bigint;
-  labeled_bicoloured_graph_count(n: number): bigint;
-  domination_polynomial(g: Graph): bigint[];
-  domination_number(g: Graph): number;
-  independent_domination_number(g: Graph): number;
-  vertex_cover_number(g: Graph): number;
-  matching_number(g: Graph): number;
-  maximum_matching(g: Graph): [number, number][];
-  hosoya_index(g: Graph): bigint;
-  edge_cover_number(g: Graph): number;
-  eccentricity(g: Graph, v: number): number;
-  center(g: Graph): number;
-  periphery(g: Graph): number;
-  is_bipartite(g: Graph): boolean;
-  odd_girth(g: Graph): number;
-  hyper_wiener_index(g: Graph): bigint;
-  degree_distance(g: Graph): bigint;
-  gutman_index(g: Graph): bigint;
-  flow_polynomial(g: Graph): bigint[];
-  reliability_polynomial(g: Graph): bigint[];
-}
+export type InvariantsF64 =
+  { [K in "adjacency_spectrum" | "laplacian_spectrum" | "signless_laplacian_spectrum" | "normalized_laplacian_spectrum"]: (g: Graph) => Float64Array } &
+  { [K in "characteristic_polynomial" | "laplacian_characteristic_polynomial" | "chromatic_polynomial" | "matching_polynomial" | "independence_polynomial" | "clique_polynomial" | "signless_laplacian_characteristic_polynomial" | "distance_characteristic_polynomial" | "seidel_characteristic_polynomial" | "domination_polynomial" | "flow_polynomial" | "reliability_polynomial"]: (g: Graph) => bigint[] } &
+  { [K in "tutte_polynomial"]: (g: Graph) => Tutte } &
+  { [K in "chromatic_number" | "independence_number" | "clique_number" | "component_count" | "diameter" | "radius" | "girth" | "chromatic_index" | "domination_number" | "independent_domination_number" | "vertex_cover_number" | "matching_number" | "edge_cover_number" | "center" | "periphery" | "odd_girth"]: (g: Graph) => number } &
+  { [K in "triangle_count" | "wiener_index" | "perfect_matching_count" | "spanning_tree_count" | "acyclic_orientation_count" | "hosoya_index" | "hyper_wiener_index" | "degree_distance" | "gutman_index"]: (g: Graph) => bigint } &
+  { [K in "labeled_graph_count" | "connected_labeled_graph_count" | "labeled_tree_count" | "unlabeled_graph_count" | "unlabeled_tree_count" | "labeled_rooted_tree_count" | "labeled_forest_count" | "unlabeled_rooted_tree_count" | "unlabeled_connected_graph_count" | "unlabeled_forest_count" | "labeled_even_graph_count" | "labeled_bicoloured_graph_count"]: (n: number) => bigint } &
+  { [K in "walk_count" | "closed_walk_count" | "proper_colouring_count"]: (g: Graph, k: number) => bigint } &
+  { [K in "line_graph"]: (g: Graph) => Graph } &
+  { [K in "maximum_matching"]: (g: Graph) => [number, number][] } &
+  { [K in "eccentricity"]: (g: Graph, v: number) => number } &
+  { [K in "is_bipartite"]: (g: Graph) => boolean };
