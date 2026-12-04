@@ -20,3 +20,4 @@ The rerun has again passed no_std, documentation, C and microcontroller checks a
 The rerun continues into Go after successful WebAssembly replay and Python checks. Waiting for the writable-cache staticcheck result and remaining binding gates.
 Go staticcheck and golangci-lint now pass with 0 issues using the writable cache override. The gate is running Go race tests and benchmarks, then the remaining language checks.
 Go race tests are still running; the gate has emitted no new failure. Keeping the full gate running to obtain its required final status.
+The complete gate remains active in the Go race-test stage without errors; fresh writable tool caches may require compilation. No further edits are needed while validation runs.
