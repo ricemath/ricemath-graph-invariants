@@ -255,7 +255,7 @@ for p, i in bad: print(f"{p}:{i}: MATLAB lint exception requires a reason")
 sys.exit(bool(bad))'
 for tool in mh_style mh_lint mh_metric; do
   have "$tool" || continue
-  if "$tool" --help | grep -q -- --ci; then "$tool" --ci matlab/; else "$tool" matlab/; fi
+  if "$tool" --help | grep -q -- --ci; then "$tool" --single --ci matlab/; else "$tool" --single matlab/; fi
 done
 printf 'MATLAB miss_hit: %s s\n' "$((SECONDS - MATLAB_START))"
 step "MATLAB: MEX gateway C lint"
