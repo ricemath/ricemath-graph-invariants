@@ -88,13 +88,15 @@ await test("all exact and supplemental fixtures call their bound Excel functions
       const args =
         ints === "-" ? [g] : graph === "-" ? ints.split(/[;,]/).map(Number) : [g, Number(ints)];
       const want =
-        name === "line_graph" && error === "-"
-          ? graphRow(value)
-          : name.endsWith("_polynomial")
-            ? value.split(/[;,]/).map((s) => [integer(BigInt(s))])
-            : error === "-"
-              ? integer(BigInt(value))
-              : undefined;
+        error !== "-"
+          ? undefined
+          : name === "line_graph"
+            ? graphRow(value)
+            : name.endsWith("_polynomial")
+              ? value.split(/[;,]/).map((s) => [integer(BigInt(s))])
+              : error === "-"
+                ? integer(BigInt(value))
+                : undefined;
       check(name, args, want, error !== "-");
       replayed++;
     }
