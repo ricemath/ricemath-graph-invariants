@@ -13,14 +13,21 @@ results from mathematical equivalence; no production algorithm is changed.
 | chromatic::colourable:118 | `!=` → `==`, `&` → `|`, `&` → `^` | These expressions only choose the next uncoloured vertex; all permitted colours are still searched. |
 | chromatic::line_graph:168 | `+` → `*` | Starting at `i` also visits the current edge, whose self-edge is ignored by `Graph::with_edge`. |
 | independence::independence_of:66 | `|` → `^` | A simple graph has no self-neighbour, so `bit(v)` and `N(v)` are disjoint. |
+| independence::domination_terms:226:52 | `|` → `^` | XOR binds before union, so the expression is `covered | (bit(v) ^ N(v))`, and the latter operands are disjoint. |
 | matching::nu_on:168 | `/` → `*` | Increasing the matching upper bound only disables early termination. |
 | matching::nu_on:171 | `<` → `<=` | Once the true upper bound is reached, extra candidates cannot improve it. |
 | matching::nu_on:176 | `<` → `<=` | Searching the unmatched branch at the upper bound cannot improve the result. |
 | metric::distance_stats:115 | `>` → `<` | Undirected distances are symmetric, so the other half has the same sum. |
 | metric::distance_stats:115 | `>` → `>=` | The added diagonal distances are zero. |
 | metric::triangle_count:299 | `+` → `*` | The extra candidate is `v`, which is absent from its own neighbour set. |
+| metric::weighted_distances:425 | `<=` → `>` | The opposite half has equal distances and symmetric degree weights, and diagonal terms are zero. |
 | trees::det_mod:69 | `%` → `+` | The extra multiple of the modulus is removed by the next `mul_mod`. |
 | trees::det_mod:75 | `+` → `*` | Including the pivot row after copying it zeroes an already consumed row. |
+| trees::spanning_tree_count:122:42 | `%` → `+` | The input to `mul_mod` changes by a multiple of `p2`. |
+| trees::spanning_tree_count:122:59 | `%` → `+` | The modular inverse base changes by a multiple of `p2`. |
+| trees::spanning_tree_count:125:33 | `%` → `+` | The first `mul_mod` operand changes by a multiple of `p3`. |
+| trees::spanning_tree_count:125:42 | `%` → `+` | The second `mul_mod` operand changes by a multiple of `p3`. |
+| trees::spanning_tree_count:126:45 | `%` → `+` | The input to `mul_mod` changes by a multiple of `p3`. |
 | tutte::Multi::without:81 | `<` → `<=` | The additional assignment copies the last edge to itself before shortening. |
 | tutte::Multi::contract_at:94 | `<` → `<=` | The extra iteration renames only the inactive slot at `len`. |
 | tutte::is_bridge:144 | `>` → `>=` | `pop` returns `None` at zero and the explicit break exits the loop. |
