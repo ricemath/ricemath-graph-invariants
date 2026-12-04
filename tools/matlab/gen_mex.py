@@ -18,9 +18,10 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
     classes = {"uint32_t": "mxUINT32_CLASS", "uint64_t": "mxUINT64_CLASS",
                "int64_t": "mxINT64_CLASS", "size_t": "mxUINT64_CLASS"}
     for ty, cls in classes.items():
+        storage = "uint64_t" if ty == "size_t" else ty
         code.append(f"static mxArray *pack_{ty}(const {ty} *v, size_t n) {{\n"
                     f"    mxArray *a = mxCreateNumericMatrix(1, (mwSize)n, {cls}, mxREAL);\n"
-                    f"    for (size_t i = 0; i < n; ++i) (({ty} *)mxGetData(a))[i] = v[i];\n"
+                    f"    for (size_t i = 0; i < n; ++i) (({storage} *)mxGetData(a))[i] = v[i];\n"
                     "    return a;\n}")
     for ty, body in re.findall(r"typedef struct (rm_graphinv_\w+) \{([^}]+)\}", text):
         if ty.endswith("error_detail"):

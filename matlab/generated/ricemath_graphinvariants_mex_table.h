@@ -18,7 +18,7 @@ static mxArray *pack_int64_t(const int64_t *v, size_t n) {
 }
 static mxArray *pack_size_t(const size_t *v, size_t n) {
     mxArray *a = mxCreateNumericMatrix(1, (mwSize)n, mxUINT64_CLASS, mxREAL);
-    for (size_t i = 0; i < n; ++i) ((size_t *)mxGetData(a))[i] = v[i];
+    for (size_t i = 0; i < n; ++i) ((uint64_t *)mxGetData(a))[i] = v[i];
     return a;
 }
 static mxArray *pack_rm_graphinv_graph(const rm_graphinv_graph *v, size_t n) {

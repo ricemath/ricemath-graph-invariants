@@ -1,15 +1,28 @@
 function test_part1()
-    % Verify scalar calls, broadcasting, errors, version and generated coverage.
+    % Compare three modules with bits from one Rust fixture_results run.
     % Copyright (c) 2026 Kevin J. Rice
+    text = fileread(getenv('RICEMATH_GRAPH_INVARIANTS_RESULTS'));
+    g = ricemath.graphinvariants.graph_complete(4);
+    for name = {'chromatic_number', 'triangle_count', 'spanning_tree_count'}
+        pattern = ['(?m)^R\tint\t', name{1}, '\t[^\t]*\t4,6,[^\t]*\t0\t([^\t]+)\t-'];
+        row = regexp(text, pattern, 'tokens', 'once');
+        assert(~isempty(row));
+        words = strsplit(row{1}, ',');
+        value = ricemath_graphinvariants_call(name{1}, g);
+        if isstruct(value)
+            value = [value.lo, value.hi];
+        end
+        assert(numel(value), numel(words));
+        for k = 1:numel(words)
+            bits = bitor(bitshift(uint64(hex2dec(words{k}(1:8))), 32), ...
+                         uint64(hex2dec(words{k}(9:16))));
+            assert(typecast(value(k), 'uint64'), bits);
+        end
+    end
 end
 
 %!test
-%! g = ricemath.graphinvariants.graph_complete(4);
-%! % Exact uint64 output bits from the Rust fixture_results example run.
-%! assert(typecast(ricemath.graphinvariants.chromatic_number(g), 'uint64'), uint64(4));
-%! assert(typecast(ricemath.graphinvariants.triangle_count(g), 'uint64'), uint64(4));
-%! t = ricemath.graphinvariants.spanning_tree_count(g);
-%! assert(typecast(t.lo, 'uint64'), uint64(16));
+%! test_part1();
 %!test
 %! g = ricemath.graphinvariants.graph_complete_bipartite([1; 2], [2, 3, 4]);
 %! assert(reshape([g.n], 2, 3), uint32([3, 4, 5; 4, 5, 6]));
