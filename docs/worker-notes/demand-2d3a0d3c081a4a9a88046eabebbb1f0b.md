@@ -17,3 +17,4 @@ Go race tests passed (core and cgo), and one-shot benchmarks passed. Cross build
 The cross-build stage is still running without a reported failure; waiting for its result before final handoff.
 Cross builds passed; Perl and final binding checks are still running without a reported failure.
 The gate is validating the existing Perl fixture replay; all earlier stages passed. Waiting for the required final gate result.
+Final: tools/gate.sh did not reach GATE GREEN: existing XLL misc-include-cleaner errors flag corecrt.h in excel-xll/src/xll.c:6 and excel-xll/tests/harness.c:7. Those files are outside scope. All 54 scoped ignored errors are checked; Go tests, race tests and lint pass. Other named findings and baseline entries were already absent. Arithmetic, fixtures and public APIs are unchanged.
