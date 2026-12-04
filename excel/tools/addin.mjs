@@ -1,16 +1,9 @@
-import {
-  copyFileSync,
-  existsSync,
-  mkdirSync,
-  readFileSync,
-  readdirSync,
-  writeFileSync,
-} from "node:fs";
+import * as fs from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { execFileSync } from "node:child_process";
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const read = (file) => readFileSync(join(root, file), "utf8");
+const read = (file) => fs.readFileSync(join(root, file), "utf8");
 const fail = (message) => {
   throw new Error(message);
 };
@@ -26,7 +19,7 @@ function shape(type) {
 }
 function metadata() {
   const functions = [];
-  for (const file of readdirSync(join(root, "src"))
+  for (const file of fs.readdirSync(join(root, "src"))
     .filter((f) => f.endsWith(".ts"))
     .sort()) {
     const source = read(`src/${file}`);
@@ -62,8 +55,8 @@ function functionsJson(check) {
   const data = metadata();
   const text = JSON.stringify(data, null, 2) + "\n";
   if (!check) {
-    mkdirSync(join(root, "generated"), { recursive: true });
-    writeFileSync(join(root, "generated/functions.json"), text);
+    fs.mkdirSync(join(root, "generated"), { recursive: true });
+    fs.writeFileSync(join(root, "generated/functions.json"), text);
     return;
   }
   const actual = read("generated/functions.json").split("\n");
@@ -125,9 +118,7 @@ function checkManifest() {
   const namespace = elements.find((e) => e.name === "Namespace");
   if (strings.find((e) => e.attrs.id === namespace?.attrs.resid)?.attrs.DefaultValue !== "GRAPHINV")
     fail("Invalid namespace");
-  const urls = elements.flatMap((e) =>
-    Object.values(e.attrs).filter((v) => /^https?:/.test(v)),
-  );
+  const urls = elements.flatMap((e) => Object.values(e.attrs).filter((v) => /^https?:/.test(v)));
   for (const address of urls) {
     const url = new URL(address);
     const file = resources[url.pathname.slice(1)];
@@ -136,7 +127,7 @@ function checkManifest() {
       url.search ||
       url.hash ||
       !file ||
-      !existsSync(join(root, file))
+      !fs.existsSync(join(root, file))
     )
       fail(`Missing manifest resource: ${address}`);
   }
@@ -158,19 +149,19 @@ function build(out) {
   );
   const copy = (source, target) => {
     const to = join(destination, target);
-    mkdirSync(dirname(to), { recursive: true });
-    copyFileSync(source, to);
+    fs.mkdirSync(dirname(to), { recursive: true });
+    fs.copyFileSync(source, to);
   };
   copy(join(root, "package.json"), "excel/package.json");
   for (const file of ["graph-invariants.js", "graph-invariants.d.ts", "package.json"])
     copy(join(root, "../wasm/js", file), `wasm/js/${file}`);
   for (const [target, source] of Object.entries(resources)) {
     if (!target.endsWith(".js")) copy(join(root, source), target);
-    if (!existsSync(join(destination, target))) fail(`Missing built resource: ${target}`);
+    if (!fs.existsSync(join(destination, target))) fail(`Missing built resource: ${target}`);
   }
   copy(join(root, "manifest.xml"), "manifest.xml");
   const module = join(root, "../target/wasm/ricemath_graph_invariants_wasm.wasm");
-  if (existsSync(module)) copy(module, "excel/src/ricemath_graph_invariants_wasm.wasm");
+  if (fs.existsSync(module)) copy(module, "excel/src/ricemath_graph_invariants_wasm.wasm");
   else console.log("SKIPPED: wasm module is not built");
 }
 try {

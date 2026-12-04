@@ -1,14 +1,12 @@
 import { load } from "../../wasm/js/graph-invariants.js";
 import { setEngine, setErrorFactory } from "./engine.ts";
 import * as functions from "./functions.ts";
-
 declare const Office: { onReady(callback: () => Promise<void>): void };
 declare const CustomFunctions: {
   associate(id: string, implementation: unknown): void;
   Error: new (code: string, message: string) => Error;
   ErrorCode: { invalidNumber: string; notAvailable: string; invalidValue: string };
 };
-
 export const registrations = {
   CHARACTERISTIC_POLYNOMIAL: functions.characteristic_polynomial,
   LAPLACIAN_CHARACTERISTIC_POLYNOMIAL: functions.laplacian_characteristic_polynomial,
