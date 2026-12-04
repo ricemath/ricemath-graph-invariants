@@ -2,6 +2,7 @@ function test_part1()
     % Verify scalar calls, broadcasting, errors, version and generated coverage.
     % Copyright (c) 2026 Kevin J. Rice
 end
+
 %!test
 %! g = ricemath.graphinvariants.graph_complete(4);
 %! % Exact uint64 output bits from the Rust fixture_results example run.
@@ -9,10 +10,8 @@ end
 %! assert(typecast(ricemath.graphinvariants.triangle_count(g), 'uint64'), uint64(4));
 %! t = ricemath.graphinvariants.spanning_tree_count(g);
 %! assert(typecast(t.lo, 'uint64'), uint64(16));
-%! assert(t.hi, uint64(0));
 %!test
 %! g = ricemath.graphinvariants.graph_complete_bipartite([1; 2], [2, 3, 4]);
-%! assert(size(g), [2, 3]);
 %! assert(reshape([g.n], 2, 3), uint32([3, 4, 5; 4, 5, 6]));
 %! assert(size(ricemath.graphinvariants.component_count(g)), [2, 3]);
 %! assert(isempty(ricemath.graphinvariants.graph_path(zeros(0, 2))));

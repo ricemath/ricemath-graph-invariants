@@ -20,11 +20,9 @@ function out = ricemath_graphinvariants_call(name, varargin)
         varargin{k} = repmat(varargin{k}, size(shape) ./ dims);
     end
     out = ricemath_graphinvariants_mex(name, varargin{:});
-    if iscell(out)
-        if isempty(out)
-            out = zeros(size(shape), 'uint64');
-        else
-            out = reshape([out{:}], size(shape));
-        end
+    if iscell(out) && isempty(out)
+        out = zeros(size(shape), 'uint64');
+    elseif iscell(out)
+        out = reshape([out{:}], size(shape));
     end
 end
