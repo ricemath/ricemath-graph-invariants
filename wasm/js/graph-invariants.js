@@ -178,7 +178,16 @@ export async function load(source) {
     /** @param {boolean} single */
     const method = single => (/** @type {unknown[]} */ ...args) => resultFor(result, call(name, argumentsFor(argument, args), single));
     if (functionNames.indexOf(name) < 38) (name.startsWith('graph_') ? graphs : api)[member] = method(false);
-    if (!name.startsWith('graph_')) f64[name] = method(false);
+    if (!name.startsWith('graph_')) f64[name] = (/** @type {unknown[]} */ ...args) => {
+      if (argument === 'n' || argument === 'graphInt') {
+        const value = args[argument === 'n' ? 0 : 1];
+        const field = argument === 'n' ? 'n' : name === 'eccentricity' ? 'v' : 'k';
+        if (typeof value !== 'number' || !Number.isInteger(value) || value < 0 || value > 0xffffffff) {
+          throw new GraphError(KIND.INVALID_INPUT, 'invalid_input', field, 'expected an integer in 0..4294967295');
+        }
+      }
+      return method(false)(...args);
+    };
     if (result === 'spectrum') f32[member] = method(true);
   }
   return /** @type {import('./graph-invariants.js').GraphInvariants} */ (/** @type {unknown} */ (api));
