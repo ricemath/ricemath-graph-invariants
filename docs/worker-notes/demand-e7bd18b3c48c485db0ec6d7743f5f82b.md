@@ -8,3 +8,4 @@ Wrapped coverage-list lines; all miss_hit checks now rerun. Error-form tests pas
 Focused Octave tests pass: 1327 rows (903 int, 212 f64, 212 f32), zero differences; errors plus replay take 20.3816 seconds. MATLAB style, lint and metrics pass.
 Full gate has passed Rust standard/no_std tests and documentation so far. No further source changes are needed after the focused checks.
 Gate C smoke test passed 1048 checks; microcontroller libraries and WebAssembly build/type checks passed. Waiting for remaining binding replay checks.
+Gate stopped at Go staticcheck because its default cache is read-only in the sandbox; Rust, C, wasm replay and 85 Python tests passed. Rerunning with writable XDG and golangci caches under target/.
