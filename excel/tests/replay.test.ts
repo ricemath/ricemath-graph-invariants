@@ -13,11 +13,9 @@ assert.ok(wasm, "RICEMATH_GRAPH_INVARIANTS_WASM must be set");
 const module = await load(readFileSync(wasm));
 setEngine(module);
 type Custom = (g: Graph | number, k?: number) => unknown;
-function bound(name: string): Custom | undefined {
-  return (functions as Record<string, Custom>)[name];
-}
+const bindings = functions as Record<string, Custom>;
 function check(name: string, args: (Graph | number)[], want: unknown, error: boolean): void {
-  const fn = bound(name);
+  const fn = bindings[name];
   assert.ok(fn, `missing custom function ${name}`);
   const invoke = (): unknown => fn(args[0] ?? 0, args[1] as number | undefined);
   if (error) assert.throws(invoke, /#NUM!/);
@@ -36,7 +34,7 @@ await test("native R rows replay through every bound custom function", (): void 
       single++;
       continue;
     }
-    if (!bound(name)) {
+    if (!bindings[name]) {
       unbound++;
       continue;
     }
@@ -68,7 +66,7 @@ await test("all exact and supplemental fixtures call their bound Excel functions
     for (const [name, , graph, ints, error, value] of table(file)) {
       if (name === "function") continue;
       assert.ok(name && graph && ints && error && value);
-      if (!bound(name)) {
+      if (!bindings[name]) {
         unbound++;
         continue;
       }
