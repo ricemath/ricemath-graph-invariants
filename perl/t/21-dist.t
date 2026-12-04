@@ -3,22 +3,23 @@ use strict;
 use warnings;
 
 BEGIN {
-    if ( eval { require Test2::V0; 1; } ) { Test2::V0->import; }
+    if ( eval { require Test2::V0; 1; } ) {
+        Test2::V0->import;
+    }
     else { require Test::More; Test::More::plan( skip_all => 'Test2::V0 is not installed' ); }
 }
 use Carp qw(croak);
 use Config;
-use Cwd qw(getcwd);
+use Cwd        qw(getcwd);
 use File::Copy qw(copy);
 use File::Path qw(make_path);
 use File::Spec;
-use File::Temp qw(tempdir);
-use FindBin qw($RealBin);
+use File::Temp   qw(tempdir);
+use FindBin      qw($RealBin);
 use Archive::Tar ();
 
-my $make = $Config{make} || 'make';
-my $available = grep { -x File::Spec->catfile( $_, $make ) }
-    File::Spec->path;
+my $make      = $Config{make} || 'make';
+my $available = grep { -x File::Spec->catfile( $_, $make ) } File::Spec->path;
 plan skip_all => "make is missing ($make)" if !$available;
 
 my $dist = File::Spec->catdir( $RealBin, '..' );
@@ -43,11 +44,14 @@ my $original = getcwd();
 chdir $temp or croak "Cannot enter temporary dist: $!";
 for my $command ( [ $^X, 'Makefile.PL' ], [ $make, 'distcheck' ], [ $make, 'dist' ] ) {
     open my $pipe, '-|', @{$command} or croak "Cannot run @{$command}: $!";
-    my @output = <$pipe>;
+    my @output  = <$pipe>;
     my $success = close $pipe;
     ok( $success, "@{$command} succeeds" ) or diag @output;
-    unlike( join( q{}, @output ), qr/Not\ in\ MANIFEST|No\ such\ file|not\ found/xms,
-        "@{$command} reports no missing files" );
+    unlike(
+        join( q{}, @output ),
+        qr/Not\ in\ MANIFEST|No\ such\ file|not\ found/xms,
+        "@{$command} reports no missing files"
+    );
 }
 my @archives = glob 'Math-RiceMath-GraphInvariants-*.tar.gz';
 is( scalar @archives, 1, 'one distribution tarball built' );
@@ -56,7 +60,7 @@ if (@archives) {
     ok( $archive, 'tarball can be read' );
     my @members = $archive->list_files;
     for my $file (@files) {
-        ok( scalar( grep { m{ /\Q$file\E\z }xms } @members ), "tarball contains $file" );
+        ok( scalar( grep {m{ /\Q$file\E\z }xms} @members ), "tarball contains $file" );
     }
 }
 chdir $original or croak "Cannot restore working directory: $!";
