@@ -59,12 +59,11 @@ await test("all exact and supplemental fixtures call their bound Excel functions
   let replayed = 0,
     unbound = 0;
   const root = new URL("../../tests/", import.meta.url);
-  const files = [
-    new URL("fixtures/exact.tsv", root),
-    ...readdirSync(new URL("data/", root))
+  const files = ["fixtures", "data"].flatMap((dir) =>
+    readdirSync(new URL(`${dir}/`, root))
       .filter((s) => s.endsWith(".tsv"))
-      .map((s) => new URL(`data/${s}`, root)),
-  ];
+      .map((s) => new URL(`${dir}/${s}`, root)),
+  );
   for (const file of files)
     for (const [name, , graph, ints, error, value] of table(file)) {
       if (name === "function") continue;
