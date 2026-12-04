@@ -23,3 +23,4 @@ All Go cross builds passed. Perl syntax and critic checks are green; the gate co
 The existing Perl test suite is still running after passing its initial files. No failure output; waiting for the full gate rather than changing or skipping project checks.
 Perl polynomial, colouring, independence and metric tests have passed. Continuing to wait for the remaining existing gate stages; the task files are complete and no further edits are planned.
 - 2026-12-04T14:05:57Z launcher: no commit for 60 s; 976 s elapsed. Files changed so far: README.md, docs/excel.md, docs/worker-notes/demand-ab7fb7f639e4418abb75ad79e46c4c35.md, excel/examples/example.ts, excel/tests/docs.test.ts.
+All 6566 Perl tests passed. MATLAB generation and lint checks passed; its MEX/Octave runtime tests are running. A transient Cargo global-cache lock warning did not stop the build.
