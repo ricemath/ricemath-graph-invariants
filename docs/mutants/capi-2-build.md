@@ -39,3 +39,7 @@ following the repository's CPU limit (`-j 2` instead of the packet's `-j 4`).
 The initial scan completed all 69 mutants: 58 caught, 8 unviable, the two
 `build` mutations above `MISSED`, and the documented `copy_text` mutation
 `TIMEOUT` (80-second automatic test limit).
+The final scan on the completed tests produced the same counts: 69 tested,
+58 caught, 8 unviable, 2 equivalent `MISSED`, and 1 `TIMEOUT` (99-second
+automatic test limit). Both scans exit 3 because the survivors are equivalent
+and the documented mutation times out.
