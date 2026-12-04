@@ -3,8 +3,10 @@ function test_part1()
     % Copyright (c) 2026 Kevin J. Rice
     text = fileread(getenv('RICEMATH_GRAPH_INVARIANTS_RESULTS'));
     g = ricemath.graphinvariants.graph_complete(4);
+    graph_words = sprintf('%u,', [g.n, g.adjacency]);
     for name = {'chromatic_number', 'triangle_count', 'spanning_tree_count'}
-        pattern = ['(?m)^R\tint\t', name{1}, '\t[^\t]*\t4,6,[^\t]*\t0\t([^\t]+)\t-'];
+        pattern = ['(?m)^R\tint\t', name{1}, '\t[^\t]*\t', ...
+                   graph_words(1:end - 1), '\t0\t([^\t]+)\t-'];
         row = regexp(text, pattern, 'tokens', 'once');
         assert(~isempty(row));
         words = strsplit(row{1}, ',');
@@ -63,16 +65,6 @@ end
 %! assert(status, 0);
 %! assert(sort(ricemath_graphinvariants_mex('functions')), ...
 %!        sort(strsplit(strtrim(names), '\n')));
-%!test
-%! % A representable uint32 reaches the core's walk-length validation.
-%! g = ricemath.graphinvariants.graph_path(2);
-%! try
-%!     ricemath.graphinvariants.walk_count(g, intmax('uint32'));
-%!     error('test:missing', 'Expected C status');
-%! catch err
-%!     assert(err.identifier, 'ricemath:graphinvariants:invalid_input');
-%!     assert(~isempty(strfind(err.message, 'k:')));
-%! end
 %!test
 %! % A representable uint32 reaches the core's walk-length validation.
 %! g = ricemath.graphinvariants.graph_path(2);
