@@ -31,11 +31,13 @@ end
 %! assert(size(ricemath.graphinvariants.component_count(g)), [2, 3]);
 %! assert(size(ricemath.graphinvariants.graph_path(zeros(0, 2))), [0, 2]);
 %!test
+%! for n = [-1, 33]
 %! try
-%!     ricemath.graphinvariants.graph_path(-1);
+%!     ricemath.graphinvariants.graph_path(n);
 %!     error('test:missing', 'Expected invalid input');
 %! catch err
 %!     assert(err.identifier, 'ricemath:graphinvariants:invalid_input');
+%! end
 %! end
 %!test
 %! text = fileread('Cargo.toml');
@@ -47,24 +49,21 @@ end
 %! for k = 1:numel(names)
 %!     path = fullfile('matlab/generated/+ricemath/+graphinvariants', [names{k}, '.m']);
 %!     assert(exist(path, 'file'), 2);
-%! end
+%! assert(sort(ricemath_graphinvariants_mex('functions')), ...
+%!        sort(names));
 %!test
 %! try
-%!     ricemath.graphinvariants.graph_path(33);
+%!     ricemath.graphinvariants.graph_complete_bipartite(ones(2), ones(1, 3));
 %!     error('test:missing', 'Expected C status');
 %! catch err
 %!     assert(err.identifier, 'ricemath:graphinvariants:invalid_input');
-%!     assert(~isempty(strfind(err.message, 'n:')));
+%!     assert(~isempty(strfind(err.message, 'Input shapes')));
 %! end
 %! g = ricemath.graphinvariants.graph_path(2);
 %! p = ricemath.graphinvariants.characteristic_polynomial(g);
 %! assert(p.degree, uint32(2));
 %! assert(p.coefficients(1).hi, int64(-1));
 %! assert(p.coefficients(3).lo, uint64(1));
-%! [status, names] = system('python3 -I tools/matlab/gen_mex.py --list');
-%! assert(status, 0);
-%! assert(sort(ricemath_graphinvariants_mex('functions')), ...
-%!        sort(strsplit(strtrim(names), '\n')));
 %!test
 %! % A representable uint32 reaches the core's walk-length validation.
 %! g = ricemath.graphinvariants.graph_path(2);

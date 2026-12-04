@@ -12,7 +12,11 @@ function out = ricemath_graphinvariants_call(name, varargin)
         elseif ~isstruct(value)
             error('ricemath:graphinvariants:invalid_input', 'Expected numeric or graph input');
         end
-        shape = shape + zeros(size(value));
+        try
+            shape = shape + zeros(size(value));
+        catch
+            error('ricemath:graphinvariants:invalid_input', 'Input shapes cannot broadcast');
+        end
     end
     for k = 1:numel(varargin)
         dims = size(varargin{k});
