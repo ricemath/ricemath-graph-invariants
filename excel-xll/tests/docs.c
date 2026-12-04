@@ -52,7 +52,7 @@ static unsigned docs_check(HMODULE dll) {
         ++line_number; docs_trim(line); differences += docs_table(line, seen);
         if (after_marker) {
             if (strcmp(line, "```text") != 0) { (void)fprintf(stderr, "XLL docs line %u: expected [```text], found [%s]\n", line_number, line); ++differences; }
-            else { differences += docs_output(file, lines, &line_number); }
+            else { unsigned difference = docs_output(file, lines, &line_number); differences += difference; if (difference != 0) { break; } }
             after_marker = 0;
         }
         if (strcmp(line, docs_marker) == 0) { ++blocks; after_marker = 1; }
