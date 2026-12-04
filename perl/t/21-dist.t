@@ -23,7 +23,8 @@ plan skip_all => "make is missing ($make)" if !$available;
 
 my $dist = File::Spec->catdir( $RealBin, '..' );
 open my $manifest, '<', "$dist/MANIFEST" or croak "Cannot read MANIFEST: $!";
-my @files = map { chomp; $_ } <$manifest>;
+my @files = <$manifest>;
+chomp @files;
 close $manifest or croak "Cannot close MANIFEST: $!";
 
 # Given the distribution, when packaged, then the example and its checks are shipped.
