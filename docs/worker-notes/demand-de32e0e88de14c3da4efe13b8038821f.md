@@ -14,3 +14,4 @@ Reused the native exact replay table for the added functions. Missing-tool and m
 Gate has passed Rust, C, documentation, and no_std checks; wasm steps correctly skip the absent target. Final compact dispatcher and native replay are being rechecked before the final gate run.
 Gate reached Go staticcheck but its default cache is read-only in this sandbox. Rerunning unchanged gate with XDG_CACHE_HOME under target/. Excel-specific changes stay within 400 lines; additional wasm files implement the owner-authorized 61-function prerequisite.
 Reference replay is restricted to the 34 authorized additions so later public functions cannot expand this row. Error factories accept Office error objects as well as Error instances. Final gate is running with a writable cache.
+Supplemental Node smoke tests passed for initialization, all four adapters, signed integers above 2^53, every error category, exception identity, and an Office-style error object factory.
