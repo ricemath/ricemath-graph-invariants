@@ -17,7 +17,7 @@ function out = ricemath_graphinvariants_call(name, varargin)
     for k = 1:numel(varargin)
         dims = size(varargin{k});
         dims(end + 1:ndims(shape)) = 1;
-        varargin{k} = repmat(varargin{k}, size(shape) ./ dims);
+        varargin{k} = repmat(varargin{k}, size(shape) ./ max(dims, 1));
     end
     out = ricemath_graphinvariants_mex(name, varargin{:});
     if iscell(out) && isempty(out)
