@@ -12,3 +12,4 @@ Verified the README diff contains exactly one added line and only authorized fil
 Rust unit, integration, C ABI and all 96 doctests passed. The gate is now checking generated reports and remaining language bindings; no task implementation remains unwritten.
 The no_std host suite and documentation build also passed. The gate continues with the microcontroller target, wasm replay and language binding checks; no new failures or changes.
 C smoke checks (1048), microcontroller builds, wasm replay (1327 rows), checked wasm example and all 85 Python binding tests passed. The full gate is checking Go next.
+The gate stopped at Go staticcheck because its default /home cache is read-only. Re-running the unchanged gate with XDG_CACHE_HOME and Go lint cache directed to writable temporary directories; this is an environment issue, not a code failure.
