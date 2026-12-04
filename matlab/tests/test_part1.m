@@ -1,6 +1,6 @@
 function test_part1()
-% Verify scalar calls, broadcasting, errors, version and generated coverage.
-% Copyright (c) 2026 Kevin J. Rice
+    % Verify scalar calls, broadcasting, errors, version and generated coverage.
+    % Copyright (c) 2026 Kevin J. Rice
 end
 
 %!test

@@ -1,6 +1,6 @@
 function out = ricemath_graphinvariants_call(name, varargin)
-% Broadcast real arrays and collect the scalar MEX results in the input shape.
-% Copyright (c) 2026 Kevin J. Rice
+    % Broadcast real arrays and collect the scalar MEX results in the input shape.
+    % Copyright (c) 2026 Kevin J. Rice
     shape = 0;
     for k = 1:numel(varargin)
         value = varargin{k};
