@@ -24,9 +24,8 @@ mod mutants_2_build {
         assert_eq!((d.set, d.expected, d.found, d.index), (0, 0, 0, 0));
         assert_eq!(d.expected_value.to_bits(), 0.0_f64.to_bits());
         assert_eq!(d.found_value.to_bits(), 0.0_f64.to_bits());
-        let expected: Vec<_> = field.iter().copied().map(|v| v as i8).collect();
-        let actual: Vec<_> = d.field.iter().copied().map(|v| v as i8).collect();
-        assert_eq!(&actual[..field.len()], expected);
+        let actual: Vec<_> = d.field.iter().map(|v| v.to_ne_bytes()[0]).collect();
+        assert_eq!(&actual[..field.len()], field);
         assert!(actual[field.len()..].iter().all(|&v| v == 0));
         assert_eq!(d.reason.last(), Some(&0));
     }
@@ -72,9 +71,8 @@ mod mutants_2_build {
             let mut out = usize::MAX;
             let mut detail = dirty_detail();
             // SAFETY: all three arguments refer to separate live objects of the right type.
-            let code = unsafe {
-                capi::rm_graphinv_component_count(&graph, &raw mut out, &raw mut detail)
-            };
+            let code =
+                unsafe { capi::rm_graphinv_component_count(&graph, &raw mut out, &raw mut detail) };
             assert_eq!(code, 257);
             assert_eq!(capi::rm_graphinv_error_kind(code), 1);
             assert_eq!(out, usize::MAX);
@@ -97,9 +95,8 @@ mod mutants_2_build {
             let mut out = usize::MAX;
             let mut detail = dirty_detail();
             // SAFETY: graph is readable and out/detail are separate writable objects.
-            let code = unsafe {
-                capi::rm_graphinv_component_count(&graph, &raw mut out, &raw mut detail)
-            };
+            let code =
+                unsafe { capi::rm_graphinv_component_count(&graph, &raw mut out, &raw mut detail) };
             assert_eq!(code, 257);
             assert_eq!(out, usize::MAX);
             check_detail(&detail, code, b"g");
