@@ -69,8 +69,14 @@ func TestReplayCharacteristicPolynomial(t *testing.T) {
 
 // Given graph families, the edge and triangle coefficients follow trace identities.
 func TestCharacteristicPolynomialAdjacencyEdgeAndTriangleCoefficients(t *testing.T) {
-	wheel, _ := GraphWheel(7)
-	grid, _ := GraphGrid(3, 3)
+	wheel, err := GraphWheel(7)
+	if err != nil {
+		t.Fatal(err)
+	}
+	grid, err := GraphGrid(3, 3)
+	if err != nil {
+		t.Fatal(err)
+	}
 	for _, g := range []Graph{GraphPetersen(), wheel, grid} {
 		p, err := CharacteristicPolynomial(&g)
 		if err != nil {
@@ -98,9 +104,18 @@ func triangles(g Graph) int64 {
 
 // Given connected families, the coefficient of x is signed n times the independent tree count.
 func TestLaplacianCharacteristicPolynomialConstantAndTreeCoefficient(t *testing.T) {
-	p, _ := GraphPath(5)
-	c, _ := GraphCycle(6)
-	k, _ := GraphComplete(5)
+	p, err := GraphPath(5)
+	if err != nil {
+		t.Fatal(err)
+	}
+	c, err := GraphCycle(6)
+	if err != nil {
+		t.Fatal(err)
+	}
+	k, err := GraphComplete(5)
+	if err != nil {
+		t.Fatal(err)
+	}
 	for i, g := range []Graph{p, c, k, GraphPetersen()} {
 		trees := []int64{1, 6, 125, 2000}[i]
 		want := int64(g.n) * trees
@@ -136,7 +151,10 @@ func linearPower(c int64, n int) []*big.Int {
 }
 
 func TestCharacteristicPolynomialComplete4ClosedForms(t *testing.T) {
-	g, _ := GraphComplete(4)
+	g, err := GraphComplete(4)
+	if err != nil {
+		t.Fatal(err)
+	}
 	a, err := CharacteristicPolynomial(&g)
 	if err != nil {
 		t.Fatal(err)
@@ -150,7 +168,10 @@ func TestCharacteristicPolynomialComplete4ClosedForms(t *testing.T) {
 }
 
 func TestCharacteristicPolynomialEmptyGraphIsOne(t *testing.T) {
-	g, _ := GraphEmpty(0)
+	g, err := GraphEmpty(0)
+	if err != nil {
+		t.Fatal(err)
+	}
 	for _, f := range polynomialFunctions {
 		p, err := f(&g)
 		if err != nil {
@@ -161,8 +182,11 @@ func TestCharacteristicPolynomialEmptyGraphIsOne(t *testing.T) {
 }
 
 func TestLaplacianCharacteristicPolynomialComplete32HasNoValue(t *testing.T) {
-	g, _ := GraphComplete(32)
-	_, err := LaplacianCharacteristicPolynomial(&g)
+	g, err := GraphComplete(32)
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, err = LaplacianCharacteristicPolynomial(&g)
 	if !errorOK("NoValue", err) {
 		t.Fatal(err)
 	}
@@ -170,7 +194,10 @@ func TestLaplacianCharacteristicPolynomialComplete32HasNoValue(t *testing.T) {
 
 func TestDistanceCharacteristicPolynomialCompleteEqualsAdjacency(t *testing.T) {
 	for n := 0; n <= 12; n++ {
-		g, _ := GraphComplete(n)
+		g, err := GraphComplete(n)
+		if err != nil {
+			t.Fatal(err)
+		}
 		a, ea := CharacteristicPolynomial(&g)
 		d, ed := DistanceCharacteristicPolynomial(&g)
 		if ea != nil || ed != nil {
@@ -183,11 +210,26 @@ func TestDistanceCharacteristicPolynomialCompleteEqualsAdjacency(t *testing.T) {
 // Given families and complements, Seidel signs and walk traces satisfy independent identities.
 func TestSeidelCharacteristicPolynomialRoutePIdentities(t *testing.T) {
 	for n := 0; n <= 12; n++ {
-		empty, _ := GraphEmpty(n)
-		complete, _ := GraphComplete(n)
-		path, _ := GraphPath(n)
-		p, _ := SeidelCharacteristicPolynomial(&empty)
-		a, _ := CharacteristicPolynomial(&complete)
+		empty, err := GraphEmpty(n)
+		if err != nil {
+			t.Fatal(err)
+		}
+		complete, err := GraphComplete(n)
+		if err != nil {
+			t.Fatal(err)
+		}
+		path, err := GraphPath(n)
+		if err != nil {
+			t.Fatal(err)
+		}
+		p, err := SeidelCharacteristicPolynomial(&empty)
+		if err != nil {
+			t.Fatal(err)
+		}
+		a, err := CharacteristicPolynomial(&complete)
+		if err != nil {
+			t.Fatal(err)
+		}
 		requireInts(t, p.Coefficients(), a.Coefficients())
 		for _, g := range []Graph{empty, complete, path} {
 			p, err := SeidelCharacteristicPolynomial(&g)
@@ -220,9 +262,22 @@ func TestSeidelCharacteristicPolynomialRoutePIdentities(t *testing.T) {
 			}
 		}
 	}
-	empty, _ := GraphEmpty(4)
-	cycle, _ := GraphCycle(6)
-	complete, _ := GraphComplete(5)
+}
+
+// Given regular graphs and a single edge, walk counts follow degree powers and parity.
+func TestWalkCountRegularGraphsAndEdge(t *testing.T) {
+	empty, err := GraphEmpty(4)
+	if err != nil {
+		t.Fatal(err)
+	}
+	cycle, err := GraphCycle(6)
+	if err != nil {
+		t.Fatal(err)
+	}
+	complete, err := GraphComplete(5)
+	if err != nil {
+		t.Fatal(err)
+	}
 	for _, g := range []Graph{empty, cycle, complete} {
 		for _, k := range []int{0, 1, 2, 3, 7} {
 			want := new(big.Int).Exp(big.NewInt(int64(g.Degree(0))), big.NewInt(int64(k)), nil)
@@ -233,7 +288,10 @@ func TestSeidelCharacteristicPolynomialRoutePIdentities(t *testing.T) {
 			}
 		}
 	}
-	edge, _ := GraphPath(2)
+	edge, err := GraphPath(2)
+	if err != nil {
+		t.Fatal(err)
+	}
 	for _, f := range []func(*Graph, int) (*big.Int, error){WalkCount, ClosedWalkCount} {
 		v, err := f(&edge, 128)
 		if err != nil || v.Int64() != 2 {
@@ -243,12 +301,30 @@ func TestSeidelCharacteristicPolynomialRoutePIdentities(t *testing.T) {
 }
 
 func TestSignlessLaplacianCharacteristicPolynomialBipartite(t *testing.T) {
-	p, _ := GraphPath(5)
-	c, _ := GraphCycle(6)
-	k, _ := GraphCompleteBipartite(3, 4)
-	s, _ := GraphStar(7)
-	q, _ := GraphHypercube(4)
-	grid, _ := GraphGrid(3, 4)
+	p, err := GraphPath(5)
+	if err != nil {
+		t.Fatal(err)
+	}
+	c, err := GraphCycle(6)
+	if err != nil {
+		t.Fatal(err)
+	}
+	k, err := GraphCompleteBipartite(3, 4)
+	if err != nil {
+		t.Fatal(err)
+	}
+	s, err := GraphStar(7)
+	if err != nil {
+		t.Fatal(err)
+	}
+	q, err := GraphHypercube(4)
+	if err != nil {
+		t.Fatal(err)
+	}
+	grid, err := GraphGrid(3, 4)
+	if err != nil {
+		t.Fatal(err)
+	}
 	for _, g := range []Graph{p, c, k, s, q, grid} {
 		a, ea := SignlessLaplacianCharacteristicPolynomial(&g)
 		b, eb := LaplacianCharacteristicPolynomial(&g)
