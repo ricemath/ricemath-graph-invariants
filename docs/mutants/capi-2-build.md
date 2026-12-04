@@ -36,4 +36,6 @@ Production code is unchanged; the unbounded mutated loop is reported for review.
 
 Mutation checks use cargo-mutants 27.1.0 with offline Cargo and two workers,
 following the repository's CPU limit (`-j 2` instead of the packet's `-j 4`).
-The initial scan reports both `build` mutations above as `MISSED`.
+The initial scan completed all 69 mutants: 58 caught, 8 unviable, the two
+`build` mutations above `MISSED`, and the documented `copy_text` mutation
+`TIMEOUT` (80-second automatic test limit).
