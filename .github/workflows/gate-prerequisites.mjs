@@ -31,13 +31,22 @@ function invoke(dir, source) {
   });
 }
 
-function prerequisites({ missingTool, missingTarget, rustupFails, module } = {}) {
+function prerequisites({ missingTool, missingTarget, rustupFails, module, component, package: missingPackage, ready = false } = {}) {
   return sandbox((dir) => {
-    for (const tool of [...tools, 'dirname']) {
+    for (const pkg of ['@types/node', 'typescript-eslint']) {
+      if (pkg !== missingPackage) mkdirSync(join(dir, 'js/node_modules', pkg), { recursive: true });
+    }
+    for (const tool of [...tools, 'eslint', 'prettier', 'dirname']) {
       if (tool === missingTool) continue;
       let body = 'exit 0';
       if (tool === 'dirname') body = "printf 'tools\\n'";
       if (tool === 'cargo') body = "echo 'unexpected cargo invocation' >&2; exit 73";
+      if (tool === 'cargo' && (ready || component || missingPackage || ['eslint', 'prettier'].includes(missingTool))) {
+        body = `if [[ "$2" == --version ]]; then
+  [[ "$1" != '${component === 'rustfmt' ? 'fmt' : component}' ]]; exit
+fi
+echo 'unexpected cargo invocation' >&2; exit 73`;
+      }
       if (tool === 'rustup') body = rustupFails ? 'exit 9' :
         `printf '%s\\n' ${targets.filter((target) => target !== missingTarget).join(' ')}`;
       if ((tool === 'perl' && module === 'Test2::V0') ||
@@ -74,6 +83,28 @@ for (const module of ['Test2::V0', 'pytest']) {
     rejected(prerequisites({ module }), `required ${module === 'pytest' ? 'Python' : 'Perl'} module ${module} is missing`);
   });
 }
+for (const component of ['rustfmt', 'clippy']) {
+  test(`missing Rust component ${component} is reported`, () => {
+    rejected(prerequisites({ component }), `required Rust component ${component} is not installed`);
+  });
+}
+for (const tool of ['eslint', 'prettier']) {
+  test(`missing Office.js tool ${tool} is reported`, () => {
+    rejected(prerequisites({ missingTool: tool }), `required tool ${tool} is not installed`);
+  });
+}
+for (const pkg of ['@types/node', 'typescript-eslint']) {
+  test(`missing Office.js package ${pkg} is reported`, () => {
+    rejected(prerequisites({ package: pkg }), `required JavaScript package ${pkg} is not installed`);
+  });
+}
+test('all prerequisites present reaches the first cargo build check', () => {
+  const result = prerequisites({ ready: true });
+  assert.equal(result.error, undefined);
+  assert.equal(result.status, 73, result.stdout + result.stderr);
+  assert.match(result.stderr, /unexpected cargo invocation/);
+  assert.doesNotMatch(result.stdout + result.stderr, /gate: ERROR:|SKIPPED|GATE GREEN/);
+});
 
 for (const [name, content, status] of [
   ['no workflows', null, 0],
@@ -81,6 +112,9 @@ for (const [name, content, status] of [
   ['pinned action', `    uses: actions/checkout@${'a'.repeat(40)} # v4`, 0],
   ['missing tag', `    uses: actions/checkout@${'a'.repeat(40)}`, 1],
   ['short hash', `    uses: actions/checkout@${'a'.repeat(39)} # v4`, 1],
+  ['step action', `  - uses: actions/checkout@${'B'.repeat(40)} # v4`, 0],
+  ['action subpath', `    uses: owner/repo/path/action@${'a'.repeat(40)} # v1`, 0],
+  ['nonhex hash', `    uses: owner/repo@${'z'.repeat(40)} # v1`, 1],
 ]) {
   test(`workflow pins: ${name}`, () => sandbox((dir) => {
     if (content !== null) writeFileSync(join(dir, '.github/workflows/ci.yml'), `${content}\n`);
