@@ -34,8 +34,8 @@ these tests is not a proof of equivalence. This is a concern about mutated code,
 not a demonstrated defect in the original implementation.
 
 An arithmetic witness exists within u128: with `q = p2 / 30`,
-`x = (q + 2) * p2` has residues `a1 = p2 + 17`, `a2 = 0`.
-The mutated subtraction underflows by 17. What remains is to construct an
+`x = (q + 2) * p2` has residues `a1 = p2 + 7`, `a2 = 0`.
+The mutated subtraction underflows by 7. What remains is to construct an
 accepted graph with such residues, or prove those residues unreachable.
 
 ## Equivalence arguments (29 original mutants)
@@ -110,4 +110,10 @@ are reported here without changing production code, as required by the row.
   caught both (two tested in 85 seconds).
 - The focused integration test file passed in 0.24 seconds; the private test
   also passed in the host and no_std test configurations.
-- Gate status is pending the remaining cross-platform and binding checks.
+- `tools/gate.sh` did not reach GATE GREEN: its first attempt failed because
+  staticcheck's default cache was read-only. With `XDG_CACHE_HOME` and
+  `GOLANGCI_LINT_CACHE` under `target/gate-cache`, it passed through Rust,
+  no_std, C, WebAssembly, Python, Go, Perl, MATLAB and Excel checks, then failed
+  XLL clang-tidy: `misc-include-cleaner` rejects `corecrt.h` in
+  `excel-xll/src/xll.c:6` and `excel-xll/tests/harness.c:7`. Those files and
+  lint configuration are outside this row's edit scope; neither was changed.
