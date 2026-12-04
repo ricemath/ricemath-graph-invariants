@@ -100,7 +100,7 @@ static void more_charpoly(void) {
     CHECK(rm_graphinv_distance_characteristic_polynomial(&g, &p, &d) == 2);
 }
 static void chromatic_families(void) {
-    rm_graphinv_graph g = {0}, line = {0}; rm_graphinv_u128 u = {0}; size_t n = 0;
+    rm_graphinv_graph g = {0}; rm_graphinv_graph line = {0}; rm_graphinv_u128 u = {0}; size_t n = 0;
     rm_graphinv_error_detail d;
     OK(rm_graphinv_graph_path(3, &g, NULL));
     OK(rm_graphinv_line_graph(&g, &line, &d)); CHECK(line.n == 2 && line.adjacency[0] == 2 && line.adjacency[1] == 1);
