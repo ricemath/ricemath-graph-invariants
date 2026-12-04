@@ -91,10 +91,14 @@ def make_adapters(text: str) -> tuple[list[str], list[str], list[str]]:
         result = ("const int32_t out = rm_graphinv_error_kind(code);\n"
                   "    return pack_int32_t(&out, 1);" if helper == "error_kind" else
                   "return mxCreateString(rm_graphinv_error_kind_name(code));")
+        scalar_check = ("    if (mxGetNumberOfElements(args[0]) != 1) { invalid(\"Expected scalar code\"); }\n"
+                        if helper == "error_kind_name" else "")
         code.append(f"static mxArray *call_{helper}(const mxArray *const *args, size_t i) {{\n"
+                    f"{scalar_check}"
                     "    const int32_t code = read_status_code(args[0], i);\n"
                     f"    {result}\n}}")
-        entries.append(f'    {{"{helper}", 1, 0, call_{helper}}},')
+        vector = int(helper == "error_kind_name")
+        entries.append(f'    {{"{helper}", 1, {vector}, call_{helper}}},')
     pattern = r"int32_t rm_graphinv_(\w+)\(([^;]+)\);"
     for name, args in re.findall(pattern, text):
         if name == "error_kind":

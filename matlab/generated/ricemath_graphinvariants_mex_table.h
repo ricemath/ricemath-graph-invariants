@@ -78,6 +78,7 @@ static mxArray *call_error_kind(const mxArray *const *args, size_t i) {
     return pack_int32_t(&out, 1);
 }
 static mxArray *call_error_kind_name(const mxArray *const *args, size_t i) {
+    if (mxGetNumberOfElements(args[0]) != 1) { invalid("Expected scalar code"); }
     const int32_t code = read_status_code(args[0], i);
     return mxCreateString(rm_graphinv_error_kind_name(code));
 }
@@ -464,7 +465,7 @@ static mxArray *call_closed_walk_count(const mxArray *const *args, size_t i) {
 }
 static const Entry entries[] = {
     {"error_kind", 1, 0, call_error_kind},
-    {"error_kind_name", 1, 0, call_error_kind_name},
+    {"error_kind_name", 1, 1, call_error_kind_name},
     {"graph_empty", 1, 0, call_graph_empty},
     {"graph_path", 1, 0, call_graph_path},
     {"graph_cycle", 1, 0, call_graph_cycle},
