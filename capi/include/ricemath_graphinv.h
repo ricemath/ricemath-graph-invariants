@@ -134,6 +134,46 @@ int32_t rm_graphinv_signless_laplacian_characteristic_polynomial(const rm_graphi
 int32_t rm_graphinv_distance_characteristic_polynomial(const rm_graphinv_graph *g, rm_graphinv_poly *out, rm_graphinv_error_detail *detail);
 /* Characteristic polynomial of the Seidel matrix. */
 int32_t rm_graphinv_seidel_characteristic_polynomial(const rm_graphinv_graph *g, rm_graphinv_poly *out, rm_graphinv_error_detail *detail);
+/* Returns line graph. Exact for both ABI names. */
+int32_t rm_graphinv_line_graph(const rm_graphinv_graph *g, rm_graphinv_graph *out, rm_graphinv_error_detail *detail);
+/* Returns line graph. Exact for both ABI names. */
+int32_t rm_graphinv_line_graph_f32(const rm_graphinv_graph *g, rm_graphinv_graph *out, rm_graphinv_error_detail *detail);
+/* Returns chromatic index. Exact for both ABI names. */
+int32_t rm_graphinv_chromatic_index(const rm_graphinv_graph *g, size_t *out, rm_graphinv_error_detail *detail);
+/* Returns chromatic index. Exact for both ABI names. */
+int32_t rm_graphinv_chromatic_index_f32(const rm_graphinv_graph *g, size_t *out, rm_graphinv_error_detail *detail);
+/* Returns acyclic orientation count. Exact for both ABI names. */
+int32_t rm_graphinv_acyclic_orientation_count(const rm_graphinv_graph *g, rm_graphinv_u128 *out, rm_graphinv_error_detail *detail);
+/* Returns acyclic orientation count. Exact for both ABI names. */
+int32_t rm_graphinv_acyclic_orientation_count_f32(const rm_graphinv_graph *g, rm_graphinv_u128 *out, rm_graphinv_error_detail *detail);
+/* Returns labeled rooted tree count. Exact for both ABI names. */
+int32_t rm_graphinv_labeled_rooted_tree_count(size_t n, rm_graphinv_u128 *out, rm_graphinv_error_detail *detail);
+/* Returns labeled rooted tree count. Exact for both ABI names. */
+int32_t rm_graphinv_labeled_rooted_tree_count_f32(size_t n, rm_graphinv_u128 *out, rm_graphinv_error_detail *detail);
+/* Returns labeled forest count. Exact for both ABI names. */
+int32_t rm_graphinv_labeled_forest_count(size_t n, rm_graphinv_u128 *out, rm_graphinv_error_detail *detail);
+/* Returns labeled forest count. Exact for both ABI names. */
+int32_t rm_graphinv_labeled_forest_count_f32(size_t n, rm_graphinv_u128 *out, rm_graphinv_error_detail *detail);
+/* Returns unlabeled rooted tree count. Exact for both ABI names. */
+int32_t rm_graphinv_unlabeled_rooted_tree_count(size_t n, rm_graphinv_u128 *out, rm_graphinv_error_detail *detail);
+/* Returns unlabeled rooted tree count. Exact for both ABI names. */
+int32_t rm_graphinv_unlabeled_rooted_tree_count_f32(size_t n, rm_graphinv_u128 *out, rm_graphinv_error_detail *detail);
+/* Returns unlabeled connected graph count. Exact for both ABI names. */
+int32_t rm_graphinv_unlabeled_connected_graph_count(size_t n, rm_graphinv_u128 *out, rm_graphinv_error_detail *detail);
+/* Returns unlabeled connected graph count. Exact for both ABI names. */
+int32_t rm_graphinv_unlabeled_connected_graph_count_f32(size_t n, rm_graphinv_u128 *out, rm_graphinv_error_detail *detail);
+/* Returns unlabeled forest count. Exact for both ABI names. */
+int32_t rm_graphinv_unlabeled_forest_count(size_t n, rm_graphinv_u128 *out, rm_graphinv_error_detail *detail);
+/* Returns unlabeled forest count. Exact for both ABI names. */
+int32_t rm_graphinv_unlabeled_forest_count_f32(size_t n, rm_graphinv_u128 *out, rm_graphinv_error_detail *detail);
+/* Returns labeled even graph count. Exact for both ABI names. */
+int32_t rm_graphinv_labeled_even_graph_count(size_t n, rm_graphinv_u128 *out, rm_graphinv_error_detail *detail);
+/* Returns labeled even graph count. Exact for both ABI names. */
+int32_t rm_graphinv_labeled_even_graph_count_f32(size_t n, rm_graphinv_u128 *out, rm_graphinv_error_detail *detail);
+/* Returns the proper colouring count with k labelled colours. */
+int32_t rm_graphinv_proper_colouring_count(const rm_graphinv_graph *g, uint32_t k, rm_graphinv_u128 *out, rm_graphinv_error_detail *detail);
+/* Returns the exact proper colouring count; identical to the unsuffixed export. */
+int32_t rm_graphinv_proper_colouring_count_f32(const rm_graphinv_graph *g, uint32_t k, rm_graphinv_u128 *out, rm_graphinv_error_detail *detail);
 /* Returns the walk count of length k (at most 128). */
 int32_t rm_graphinv_walk_count(const rm_graphinv_graph *g, uint32_t k, rm_graphinv_u128 *out, rm_graphinv_error_detail *detail);
 /* Returns the closed walk count of length k (at most 128). */

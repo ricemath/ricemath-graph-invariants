@@ -418,6 +418,72 @@ exact! { "Number of unlabeled trees on n vertices.", rm_graphinv_unlabeled_tree_
 exact! { "Characteristic polynomial of the signless Laplacian.", rm_graphinv_signless_laplacian_characteristic_polynomial, g: *const RmGraphinvGraph, RmGraphinvPoly, |v| poly_of(&v), core::convert::identity, core_fns::charpoly::signless_laplacian_characteristic_polynomial }
 exact! { "Characteristic polynomial of the distance matrix.", rm_graphinv_distance_characteristic_polynomial, g: *const RmGraphinvGraph, RmGraphinvPoly, |v| poly_of(&v), core::convert::identity, core_fns::charpoly::distance_characteristic_polynomial }
 exact! { "Characteristic polynomial of the Seidel matrix.", rm_graphinv_seidel_characteristic_polynomial, g: *const RmGraphinvGraph, RmGraphinvPoly, |v| poly_of(&v), core::convert::identity, core_fns::charpoly::seidel_characteristic_polynomial }
+exact! { "Returns line graph. Exact for both ABI names.", rm_graphinv_line_graph, g: *const RmGraphinvGraph, RmGraphinvGraph, |g| graph_of(&g), core::convert::identity, core_fns::chromatic::line_graph }
+exact! { "Returns line graph. Exact for both ABI names.", rm_graphinv_line_graph_f32, g: *const RmGraphinvGraph, RmGraphinvGraph, |g| graph_of(&g), core::convert::identity, core_fns::chromatic::line_graph }
+exact! { "Returns chromatic index. Exact for both ABI names.", rm_graphinv_chromatic_index, g: *const RmGraphinvGraph, usize, core::convert::identity, core::convert::identity, core_fns::chromatic::chromatic_index }
+exact! { "Returns chromatic index. Exact for both ABI names.", rm_graphinv_chromatic_index_f32, g: *const RmGraphinvGraph, usize, core::convert::identity, core::convert::identity, core_fns::chromatic::chromatic_index }
+exact! { "Returns acyclic orientation count. Exact for both ABI names.", rm_graphinv_acyclic_orientation_count, g: *const RmGraphinvGraph, RmGraphinvU128, u128_of, core::convert::identity, core_fns::chromatic::acyclic_orientation_count }
+exact! { "Returns acyclic orientation count. Exact for both ABI names.", rm_graphinv_acyclic_orientation_count_f32, g: *const RmGraphinvGraph, RmGraphinvU128, u128_of, core::convert::identity, core_fns::chromatic::acyclic_orientation_count }
+exact! { "Returns labeled rooted tree count. Exact for both ABI names.", rm_graphinv_labeled_rooted_tree_count, n: usize, RmGraphinvU128, u128_of, core::convert::identity, core_fns::families::labeled_rooted_tree_count }
+exact! { "Returns labeled rooted tree count. Exact for both ABI names.", rm_graphinv_labeled_rooted_tree_count_f32, n: usize, RmGraphinvU128, u128_of, core::convert::identity, core_fns::families::labeled_rooted_tree_count }
+exact! { "Returns labeled forest count. Exact for both ABI names.", rm_graphinv_labeled_forest_count, n: usize, RmGraphinvU128, u128_of, core::convert::identity, core_fns::families::labeled_forest_count }
+exact! { "Returns labeled forest count. Exact for both ABI names.", rm_graphinv_labeled_forest_count_f32, n: usize, RmGraphinvU128, u128_of, core::convert::identity, core_fns::families::labeled_forest_count }
+exact! { "Returns unlabeled rooted tree count. Exact for both ABI names.", rm_graphinv_unlabeled_rooted_tree_count, n: usize, RmGraphinvU128, u128_of, core::convert::identity, core_fns::families::unlabeled_rooted_tree_count }
+exact! { "Returns unlabeled rooted tree count. Exact for both ABI names.", rm_graphinv_unlabeled_rooted_tree_count_f32, n: usize, RmGraphinvU128, u128_of, core::convert::identity, core_fns::families::unlabeled_rooted_tree_count }
+exact! { "Returns unlabeled connected graph count. Exact for both ABI names.", rm_graphinv_unlabeled_connected_graph_count, n: usize, RmGraphinvU128, u128_of, core::convert::identity, core_fns::families::unlabeled_connected_graph_count }
+exact! { "Returns unlabeled connected graph count. Exact for both ABI names.", rm_graphinv_unlabeled_connected_graph_count_f32, n: usize, RmGraphinvU128, u128_of, core::convert::identity, core_fns::families::unlabeled_connected_graph_count }
+exact! { "Returns unlabeled forest count. Exact for both ABI names.", rm_graphinv_unlabeled_forest_count, n: usize, RmGraphinvU128, u128_of, core::convert::identity, core_fns::families::unlabeled_forest_count }
+exact! { "Returns unlabeled forest count. Exact for both ABI names.", rm_graphinv_unlabeled_forest_count_f32, n: usize, RmGraphinvU128, u128_of, core::convert::identity, core_fns::families::unlabeled_forest_count }
+exact! { "Returns labeled even graph count. Exact for both ABI names.", rm_graphinv_labeled_even_graph_count, n: usize, RmGraphinvU128, u128_of, core::convert::identity, core_fns::families::labeled_even_graph_count }
+exact! { "Returns labeled even graph count. Exact for both ABI names.", rm_graphinv_labeled_even_graph_count_f32, n: usize, RmGraphinvU128, u128_of, core::convert::identity, core_fns::families::labeled_even_graph_count }
+/// Returns the proper colouring count with k labelled colours.
+/// # Safety
+/// g is aligned and readable for one graph; out is aligned and writable for one value.
+/// Both are nonnull. detail is null or aligned and writable for one complete detail.
+/// All regions are separate; each call in progress uses its own detail.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_graphinv_proper_colouring_count(
+    g: *const RmGraphinvGraph,
+    k: u32,
+    out: *mut RmGraphinvU128,
+    detail: *mut RmGraphinvErrorDetail,
+) -> i32 {
+    if g.is_null() {
+        return finish(Err(null_fault(259, "g")), detail);
+    }
+    if out.is_null() {
+        return finish(Err(null_fault(771, "out")), detail);
+    }
+    let result = boundary(
+        &["g", "k", "out"],
+        || {
+            // SAFETY: the caller supplies an aligned readable graph, checked nonnull.
+            let input = unsafe { g.read() };
+            core_fns::chromatic::proper_colouring_count(&build(&input)?, k)
+        },
+        |v| {
+            // SAFETY: the caller supplies a separate aligned writable output, checked nonnull.
+            unsafe {
+                out.write(u128_of(v));
+            }
+        },
+    );
+    finish(result, detail)
+}
+/// Returns the exact proper colouring count; identical to the unsuffixed export.
+/// # Safety
+/// g is aligned and readable; out is aligned and writable. Both are nonnull.
+/// detail is null or aligned and writable. All regions are separate.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_graphinv_proper_colouring_count_f32(
+    g: *const RmGraphinvGraph,
+    k: u32,
+    out: *mut RmGraphinvU128,
+    detail: *mut RmGraphinvErrorDetail,
+) -> i32 {
+    // SAFETY: the caller meets the same pointer requirements as the unsuffixed export.
+    unsafe { rm_graphinv_proper_colouring_count(g, k, out, detail) }
+}
 /// Returns the walk count of length k (at most 128).
 /// # Safety
 /// g is aligned and readable for one graph; out is aligned and writable for one value.
@@ -516,27 +582,110 @@ mod tests {
             } }
         };
     }
-    new_export_test!(line_graph_exports, rm_graphinv_line_graph, rm_graphinv_line_graph_f32,
-        RmGraphinvGraph, &graph_of(&Graph::path(5).unwrap()), &graph_of(&Graph::complete(9).unwrap()),
-        graph_of(&core_fns::chromatic::line_graph(&Graph::path(5).unwrap()).unwrap()), 257, "g");
-    new_export_test!(chromatic_index_exports, rm_graphinv_chromatic_index, rm_graphinv_chromatic_index_f32,
-        usize, &graph_of(&Graph::cycle(5).unwrap()), &graph_of(&Graph::complete(9).unwrap()),
-        core_fns::chromatic::chromatic_index(&Graph::cycle(5).unwrap()).unwrap(), 257, "g");
-    new_export_test!(acyclic_orientation_exports, rm_graphinv_acyclic_orientation_count, rm_graphinv_acyclic_orientation_count_f32,
-        RmGraphinvU128, &graph_of(&Graph::complete(3).unwrap()), &RmGraphinvGraph { n: 33, adjacency: [0; 32] },
-        u128_of(core_fns::chromatic::acyclic_orientation_count(&Graph::complete(3).unwrap()).unwrap()), 257, "g");
-    new_export_test!(labeled_rooted_tree_count_exports, rm_graphinv_labeled_rooted_tree_count, rm_graphinv_labeled_rooted_tree_count_f32,
-        RmGraphinvU128, 3, 28, u128_of(core_fns::families::labeled_rooted_tree_count(3).unwrap()), 257, "n");
-    new_export_test!(labeled_forest_count_exports, rm_graphinv_labeled_forest_count, rm_graphinv_labeled_forest_count_f32,
-        RmGraphinvU128, 3, 29, u128_of(core_fns::families::labeled_forest_count(3).unwrap()), 257, "n");
-    new_export_test!(unlabeled_rooted_tree_count_exports, rm_graphinv_unlabeled_rooted_tree_count, rm_graphinv_unlabeled_rooted_tree_count_f32,
-        RmGraphinvU128, 3, 85, u128_of(core_fns::families::unlabeled_rooted_tree_count(3).unwrap()), 257, "n");
-    new_export_test!(unlabeled_connected_graph_count_exports, rm_graphinv_unlabeled_connected_graph_count, rm_graphinv_unlabeled_connected_graph_count_f32,
-        RmGraphinvU128, 3, 17, u128_of(core_fns::families::unlabeled_connected_graph_count(3).unwrap()), 257, "n");
-    new_export_test!(unlabeled_forest_count_exports, rm_graphinv_unlabeled_forest_count, rm_graphinv_unlabeled_forest_count_f32,
-        RmGraphinvU128, 3, 85, u128_of(core_fns::families::unlabeled_forest_count(3).unwrap()), 257, "n");
-    new_export_test!(labeled_even_graph_count_exports, rm_graphinv_labeled_even_graph_count, rm_graphinv_labeled_even_graph_count_f32,
-        RmGraphinvU128, 3, 18, u128_of(core_fns::families::labeled_even_graph_count(3).unwrap()), 257, "n");
+    new_export_test!(
+        line_graph_exports,
+        rm_graphinv_line_graph,
+        rm_graphinv_line_graph_f32,
+        RmGraphinvGraph,
+        &graph_of(&Graph::path(5).unwrap()),
+        &graph_of(&Graph::complete(9).unwrap()),
+        graph_of(&core_fns::chromatic::line_graph(&Graph::path(5).unwrap()).unwrap()),
+        257,
+        "g"
+    );
+    new_export_test!(
+        chromatic_index_exports,
+        rm_graphinv_chromatic_index,
+        rm_graphinv_chromatic_index_f32,
+        usize,
+        &graph_of(&Graph::cycle(5).unwrap()),
+        &graph_of(&Graph::complete(9).unwrap()),
+        core_fns::chromatic::chromatic_index(&Graph::cycle(5).unwrap()).unwrap(),
+        257,
+        "g"
+    );
+    new_export_test!(
+        acyclic_orientation_exports,
+        rm_graphinv_acyclic_orientation_count,
+        rm_graphinv_acyclic_orientation_count_f32,
+        RmGraphinvU128,
+        &graph_of(&Graph::complete(3).unwrap()),
+        &RmGraphinvGraph {
+            n: 33,
+            adjacency: [0; 32]
+        },
+        u128_of(
+            core_fns::chromatic::acyclic_orientation_count(&Graph::complete(3).unwrap()).unwrap()
+        ),
+        257,
+        "g"
+    );
+    new_export_test!(
+        labeled_rooted_tree_count_exports,
+        rm_graphinv_labeled_rooted_tree_count,
+        rm_graphinv_labeled_rooted_tree_count_f32,
+        RmGraphinvU128,
+        3,
+        28,
+        u128_of(core_fns::families::labeled_rooted_tree_count(3).unwrap()),
+        257,
+        "n"
+    );
+    new_export_test!(
+        labeled_forest_count_exports,
+        rm_graphinv_labeled_forest_count,
+        rm_graphinv_labeled_forest_count_f32,
+        RmGraphinvU128,
+        3,
+        29,
+        u128_of(core_fns::families::labeled_forest_count(3).unwrap()),
+        257,
+        "n"
+    );
+    new_export_test!(
+        unlabeled_rooted_tree_count_exports,
+        rm_graphinv_unlabeled_rooted_tree_count,
+        rm_graphinv_unlabeled_rooted_tree_count_f32,
+        RmGraphinvU128,
+        3,
+        85,
+        u128_of(core_fns::families::unlabeled_rooted_tree_count(3).unwrap()),
+        257,
+        "n"
+    );
+    new_export_test!(
+        unlabeled_connected_graph_count_exports,
+        rm_graphinv_unlabeled_connected_graph_count,
+        rm_graphinv_unlabeled_connected_graph_count_f32,
+        RmGraphinvU128,
+        3,
+        17,
+        u128_of(core_fns::families::unlabeled_connected_graph_count(3).unwrap()),
+        257,
+        "n"
+    );
+    new_export_test!(
+        unlabeled_forest_count_exports,
+        rm_graphinv_unlabeled_forest_count,
+        rm_graphinv_unlabeled_forest_count_f32,
+        RmGraphinvU128,
+        3,
+        85,
+        u128_of(core_fns::families::unlabeled_forest_count(3).unwrap()),
+        257,
+        "n"
+    );
+    new_export_test!(
+        labeled_even_graph_count_exports,
+        rm_graphinv_labeled_even_graph_count,
+        rm_graphinv_labeled_even_graph_count_f32,
+        RmGraphinvU128,
+        3,
+        18,
+        u128_of(core_fns::families::labeled_even_graph_count(3).unwrap()),
+        257,
+        "n"
+    );
     test_case! { proper_colouring_exports {
         let graph = Graph::path(3).unwrap(); let g = graph_of(&graph);
         for export in [rm_graphinv_proper_colouring_count, rm_graphinv_proper_colouring_count_f32] {
