@@ -21,7 +21,7 @@ function test_docs()
     marker = '<!-- expected output of matlab/examples/example.m -->';
     start = strfind(document, marker);
     changed = [document(1:start - 1), strrep(document(start:end), ...
-               'spanning_tree_count:', 'changed_tree_count:')];
+                                             'spanning_tree_count:', 'changed_tree_count:')];
     caught = false;
     try
         compare_output(changed, output);
