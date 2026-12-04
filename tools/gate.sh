@@ -240,4 +240,42 @@ else
   echo "SKIPPED: Test2::V0 is not installed; Perl tests"
 fi
 
+step "MATLAB: generated files match the C header"
+MATLAB_START=$SECONDS
+python3 -I tools/matlab/gen_mex.py --check
+printf 'MATLAB generation: %s s\n' "$((SECONDS - MATLAB_START))"
+step "MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)"
+MATLAB_START=$SECONDS
+python3 -I -c 'import pathlib, re, sys
+bad = [(str(p), i) for p in pathlib.Path("matlab").rglob("*.m")
+       for i, line in enumerate(p.read_text().splitlines(), 1)
+       if ("mh:ignore_style" in line and not re.search(r"mh:ignore_style -- \S", line))
+       or ("pragma Justify" in line and not re.search(r"Justify\([^,]+,[^,]+,\s*\"[^\"\n]*\S[^\"\n]*\"\s*\);", line))]
+for p, i in bad: print(f"{p}:{i}: MATLAB lint exception requires a reason")
+sys.exit(bool(bad))'
+for tool in mh_style mh_lint mh_metric; do
+  have "$tool" || continue
+  if "$tool" --help | grep -q -- --ci; then "$tool" --single --ci matlab/; else "$tool" --single matlab/; fi
+done
+printf 'MATLAB miss_hit: %s s\n' "$((SECONDS - MATLAB_START))"
+step "MATLAB: MEX gateway C lint"
+MATLAB_START=$SECONDS
+if have mkoctfile; then
+  MATLAB_INC=(-Icapi/include -Imatlab/src -Imatlab/generated -isystem "$(mkoctfile -p OCTINCLUDEDIR)")
+  MATLAB_WARN=(-Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer)
+  if have gcc; then gcc -std=c99 "${MATLAB_WARN[@]}" "${MATLAB_INC[@]}" -c matlab/src/mex_core.c -o /dev/null; fi
+  if have clang-tidy; then clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet matlab/src/mex_core.c -- -std=c99 "${MATLAB_INC[@]}"; fi
+  if have cppcheck; then cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet -U__cplusplus "${MATLAB_INC[@]:0:3}" -I "$(mkoctfile -p OCTINCLUDEDIR)" matlab/src/mex_core.c; fi
+fi
+printf 'MATLAB C lint: %s s\n' "$((SECONDS - MATLAB_START))"
+step "MATLAB: mkoctfile --mex build and Octave tests"
+MATLAB_START=$SECONDS
+if have octave && have mkoctfile; then
+  cargo build --offline --locked $J --release -p ricemath-graph-invariants-capi
+  mkdir -p target/matlab
+  CFLAGS="-std=c99 -Wall -Wextra -Werror" mkoctfile --mex -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/mex_core.c target/release/libricemath_graph_invariants_capi.a -ldl -lpthread -lm -o target/matlab/ricemath_graphinvariants_mex.mex
+  cargo run --offline --locked $J --quiet -p ricemath-graph-invariants-wasm --example fixture_results > target/matlab/fixture_results.tsv
+  RICEMATH_GRAPH_INVARIANTS_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui --no-window-system --norc --quiet --eval "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
+fi
+printf 'MATLAB build and tests: %s s\n' "$((SECONDS - MATLAB_START))"
 printf '\nGATE GREEN\n'
