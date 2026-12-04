@@ -12,7 +12,38 @@ function test_pkg(folder, archive)
     saved_path = path();
     restore = onCleanup(@() path(saved_path));
     addpath(fullfile(root, 'matlab', 'pkg'));
-    archive = build_pkg(fullfile(folder, 'build'), which('ricemath_graphinvariants_mex'));
+    mex_file = which('ricemath_graphinvariants_mex');
+    rejected = false;
+    try
+        build_pkg(root, mex_file);
+    catch err
+        rejected = true;
+        assert(~isempty(strfind(err.message, 'outside the checkout')));
+    end
+    assert(rejected, 'Builder must reject output inside the checkout');
+    archive = build_pkg(fullfile(folder, 'build'), mex_file);
+    contents = dir(fullfile(folder, 'build'));
+    assert(sort({contents.name}), {'.', '..', 'ricemath-graphinvariants-0.1.0.tar.gz'});
+    unpacked = fullfile(folder, 'unpacked');
+    mkdir(unpacked);
+    untar(archive, unpacked);
+    staged = dir(fullfile(unpacked, 'ricemath-graphinvariants-*'));
+    package = fullfile(unpacked, staged(1).name);
+    for license = {'LICENSE-MIT', 'LICENSE-APACHE'}
+        assert(fileread(fullfile(package, license{1})), ...
+               fileread(fullfile(root, license{1})));
+    end
+    description = fileread(fullfile(package, 'DESCRIPTION'));
+    copyright = regexp(fileread(fullfile(root, 'LICENSE-MIT')), ...
+                       'Copyright[^\n]+', 'match', 'once');
+    assert(~isempty(strfind(description, ['Author: ', copyright])));
+    assert(~isempty(strfind(description, ['Maintainer: ', copyright])));
+    assert(~isempty(strfind(description, 'License: MIT OR Apache-2.0')));
+    assert(~isempty(strfind(description, 'Depends: octave (>= 8.0.0)')));
+    index = fileread(fullfile(package, 'INDEX'));
+    for name = ricemath_graphinvariants_mex('functions')
+        assert(~isempty(strfind(index, [' ricemath.graphinvariants.', name{1}, char(10)])));
+    end
     assert(exist(archive, 'file'), 2);
     expression = ['addpath(', quote(fullfile(root, 'matlab', 'tests')), '); ', ...
                   'test_pkg(', quote(folder), ', ', quote(archive), ');'];
