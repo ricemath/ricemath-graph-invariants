@@ -176,7 +176,7 @@ func TestDominationNumberLimitsAndErrors(t *testing.T) {
 	requirePort(t, e == nil && gamma == 1, gamma, e)
 	for _, build := range []func(int) (Graph, error){GraphEmpty, GraphComplete} {
 		for _, n := range []int{MaxDominationVertices + 1, 32} {
-			g, _ := build(n)
+			g := graphValue(build(n))
 			_, e := DominationPolynomial(&g)
 			var invalid *InvalidInputError
 			requirePort(t, errors.As(e, &invalid) && invalid.Name == "g", e)
