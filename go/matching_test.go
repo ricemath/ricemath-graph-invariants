@@ -257,7 +257,11 @@ func TestMaximumMatchingHosoyaIndexEdgeCoverNumberIdentities(t *testing.T) {
 		}
 		requirePort(t, HosoyaIndex(&path).Cmp(big.NewInt(b)) == 0, n)
 	}
-	a, b = 1, 1
+}
+
+// Given complete and empty graphs, Hosoya and edge cover counts satisfy their identities.
+func TestHosoyaIndexCompleteAndEmptyGraphIdentities(t *testing.T) {
+	a, b := int64(1), int64(1)
 	for n := 2; n <= 12; n++ {
 		a, b = b, b+int64(n-1)*a
 		g, err := GraphComplete(n)
@@ -266,7 +270,7 @@ func TestMaximumMatchingHosoyaIndexEdgeCoverNumberIdentities(t *testing.T) {
 		}
 		requirePort(t, HosoyaIndex(&g).Cmp(big.NewInt(b)) == 0, n)
 	}
-	g = Graph{}
+	g := Graph{}
 	requirePort(t, HosoyaIndex(&g).Cmp(big.NewInt(1)) == 0, g)
 	c, e := EdgeCoverNumber(&g)
 	requirePort(t, e == nil && c == 0, c, e)
