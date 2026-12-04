@@ -1,0 +1,39 @@
+Mutants not caught before this row: 2; killed by this row: 0; listed as equivalent: 2.
+
+| Location | Mutation | Checkable reason |
+| --- | --- | --- |
+| `capi/src/lib.rs:62`, `build`, `if set && u < v` | `<` to `<=` | Every set diagonal bit returns `InvalidInput` at the preceding validation, so the added equality case cannot reach edge insertion. |
+| `capi/src/lib.rs:62`, `build`, `if set && u < v` | `<` to `>` | A valid adjacency is symmetric and `Graph::with_edge` calls `join` to set both endpoint bits with OR, so choosing the opposite orientation adds exactly the same edges. |
+
+Invalid representations also behave identically: validation uses the original adjacency,
+returns before the current insertion when it finds an invalid bit, and exposes none
+of the partially built graph on error. Thus neither mutation changes a C-visible
+result, including errors.
+
+`capi/tests/mutants_2_build.rs` checks the exported component and triangle counts
+against the core at orders 0, 1, 2, 31 and 32, including edges incident to vertex 31.
+It checks rejection of every diagonal bit at order 32, asymmetric adjacency,
+symmetric bits outside order 31, and order 33. It checks unchanged outputs on
+errors, numeric detail fields and set bits, and every documented error kind/name
+through the exported decoders. These tests exercise the equivalence boundaries;
+they cannot kill equivalent mutations.
+
+## Timeout analysis
+
+| Location | Mutation | Loop limit |
+| --- | --- | --- |
+| `capi/src/lib.rs:177`, `copy_text`, `end -= 1` | `-=` to `/=` | The original loop decreases `end` to a UTF-8 boundary (at worst zero), but division by one leaves a nonboundary index unchanged and the mutated loop has no iteration limit. |
+
+For example, copying `"aé"` into three bytes starts at byte index 2, inside `é`.
+The existing `copy_text_cuts_at_a_char_boundary_with_final_nul` test reaches this
+case. The new private `copy_text_handles_zero_capacity_and_four_byte_utf8_boundaries`
+test additionally checks capacities 0 through 8, four-byte character truncation,
+the final nul at each nonempty capacity, and bytes beyond the destination slice.
+The timeout mutation is separate from the two survivors counted above.
+Production code is unchanged; the unbounded mutated loop is reported for review.
+
+## Validation
+
+Mutation checks use cargo-mutants 27.1.0 with offline Cargo and two workers,
+following the repository's CPU limit (`-j 2` instead of the packet's `-j 4`).
+The initial scan reports both `build` mutations above as `MISSED`.
