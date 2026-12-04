@@ -9,7 +9,6 @@ import {
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { execFileSync } from "node:child_process";
-
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const read = (file) => readFileSync(join(root, file), "utf8");
 const fail = (message) => {
@@ -38,13 +37,8 @@ function metadata() {
       if (!doc.includes("@customfunction")) continue;
       const lines = doc.split("\n").map((line) => line.replace(/^\s*\*?\s?/, "").trim());
       const id = lines.find((line) => line.startsWith("@customfunction "))?.split(/\s+/)[1];
-      const description = lines
-        .slice(
-          0,
-          lines.findIndex((line) => line.startsWith("@")),
-        )
-        .join(" ")
-        .trim();
+      const end = lines.findIndex((line) => line.startsWith("@"));
+      const description = lines.slice(0, end).join(" ").trim();
       if (!id || !description) fail(`${id ?? symbol}: missing description`);
       const parameters = args.trim()
         ? args.split(",").map((arg) => {
@@ -132,9 +126,7 @@ function checkManifest() {
   if (strings.find((e) => e.attrs.id === namespace?.attrs.resid)?.attrs.DefaultValue !== "GRAPHINV")
     fail("Invalid namespace");
   const urls = elements.flatMap((e) =>
-    [e.attrs.DefaultValue, e.attrs.DefaultSettings, e.attrs.Value].filter((v) =>
-      v?.startsWith("https://"),
-    ),
+    Object.values(e.attrs).filter((v) => /^https?:/.test(v)),
   );
   for (const address of urls) {
     const url = new URL(address);
