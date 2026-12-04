@@ -33,7 +33,8 @@ function expected(name: string, values: bigint[]): unknown {
   if (name === "tutte_polynomial") return [values.map(integer)];
   if (name === "maximum_matching")
     return Array.from({ length: Number(values[0]) }, (_, i) =>
-      values.slice(1 + 2 * i, 3 + 2 * i).map(Number));
+      values.slice(1 + 2 * i, 3 + 2 * i).map(Number),
+    );
   if (name === "is_bipartite") return values[0] !== 0n;
   return basicExpected(name, values);
 }
@@ -68,9 +69,7 @@ await test("native R rows replay through every bound custom function", (): void 
     replayed++;
   }
   assert.equal(replayed + single, rows.length - 1);
-  console.log(
-    `Excel replay: ${String(replayed)} R rows; ${String(single)} f32 excluded`,
-  );
+  console.log(`Excel replay: ${String(replayed)} R rows; ${String(single)} f32 excluded`);
 });
 await test("all exact and supplemental fixtures call their bound Excel functions", (): void => {
   let replayed = 0;
@@ -99,16 +98,14 @@ await test("all exact and supplemental fixtures call their bound Excel functions
                 ? value === "1"
                 : name === "tutte_polynomial"
                   ? [value.split(";").map((s) => integer(BigInt(s)))]
-            : name.endsWith("_polynomial")
-              ? value.split(/[;,]/).map((s) => [integer(BigInt(s))])
-              : integer(BigInt(value));
+                  : name.endsWith("_polynomial")
+                    ? value.split(/[;,]/).map((s) => [integer(BigInt(s))])
+                    : integer(BigInt(value));
       check(name, args, want, error !== "-");
       replayed++;
     }
   assert.equal(Object.keys(functions).length, Object.keys(module.f64).length);
-  console.log(
-    `Excel replay: ${String(replayed)} exact/supplemental rows`,
-  );
+  console.log(`Excel replay: ${String(replayed)} exact/supplemental rows`);
 });
 function parseGraph(value: string): Graph {
   const [n, edges] = value.split(":");
