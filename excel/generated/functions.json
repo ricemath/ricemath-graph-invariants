@@ -1,0 +1,1065 @@
+{
+  "functions": [
+    {
+      "id": "ACYCLIC_ORIENTATION_COUNT",
+      "name": "ACYCLIC_ORIENTATION_COUNT",
+      "description": "Count acyclic orientations of the graph.",
+      "parameters": [
+        {
+          "name": "g",
+          "description": "Dimensionless simple undirected graph, 0 to 32 vertices.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ADJACENCY_SPECTRUM",
+      "name": "ADJACENCY_SPECTRUM",
+      "description": "Find ascending eigenvalues of the adjacency matrix.",
+      "parameters": [
+        {
+          "name": "g",
+          "description": "Dimensionless simple undirected graph, 0 to 32 vertices.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CENTER",
+      "name": "CENTER",
+      "description": "Select vertices of minimum eccentricity as a bitmask.",
+      "parameters": [
+        {
+          "name": "g",
+          "description": "Dimensionless simple undirected graph, 0 to 32 vertices, nonempty and connected.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CHARACTERISTIC_POLYNOMIAL",
+      "name": "CHARACTERISTIC_POLYNOMIAL",
+      "description": "Exact characteristic polynomial of the adjacency matrix.",
+      "parameters": [
+        {
+          "name": "g",
+          "description": "Dimensionless simple undirected graph, 0 to 32 vertices.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CHROMATIC_INDEX",
+      "name": "CHROMATIC_INDEX",
+      "description": "Minimum number of colours in a proper edge colouring.",
+      "parameters": [
+        {
+          "name": "g",
+          "description": "Dimensionless simple undirected graph, 0 to 32 vertices, at most 32 edges.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CHROMATIC_NUMBER",
+      "name": "CHROMATIC_NUMBER",
+      "description": "Minimum number of colours in a proper vertex colouring.",
+      "parameters": [
+        {
+          "name": "g",
+          "description": "Dimensionless simple undirected graph, 0 to 32 vertices.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CHROMATIC_POLYNOMIAL",
+      "name": "CHROMATIC_POLYNOMIAL",
+      "description": "Count proper vertex colourings by number of colours.",
+      "parameters": [
+        {
+          "name": "g",
+          "description": "Dimensionless simple undirected graph, 0 to 32 vertices.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CLIQUE_NUMBER",
+      "name": "CLIQUE_NUMBER",
+      "description": "Number of vertices in a largest clique.",
+      "parameters": [
+        {
+          "name": "g",
+          "description": "Dimensionless simple undirected graph, 0 to 32 vertices.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CLIQUE_POLYNOMIAL",
+      "name": "CLIQUE_POLYNOMIAL",
+      "description": "Count cliques by vertex count.",
+      "parameters": [
+        {
+          "name": "g",
+          "description": "Dimensionless simple undirected graph, 0 to 32 vertices.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CLOSED_WALK_COUNT",
+      "name": "CLOSED_WALK_COUNT",
+      "description": "Count walks returning to their starting vertex after k edges.",
+      "parameters": [
+        {
+          "name": "g",
+          "description": "Dimensionless simple undirected graph, 0 to 32 vertices.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "k",
+          "description": "Walk length in edges, integer 0 to 128.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "COMPONENT_COUNT",
+      "name": "COMPONENT_COUNT",
+      "description": "Count connected components.",
+      "parameters": [
+        {
+          "name": "g",
+          "description": "Dimensionless simple undirected graph, 0 to 32 vertices.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CONNECTED_LABELED_GRAPH_COUNT",
+      "name": "CONNECTED_LABELED_GRAPH_COUNT",
+      "description": "Count connected labeled graphs on n vertices.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Vertex count, integer 0 to 16.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "DEGREE_DISTANCE",
+      "name": "DEGREE_DISTANCE",
+      "description": "Sum distances weighted by endpoint degree sums.",
+      "parameters": [
+        {
+          "name": "g",
+          "description": "Dimensionless simple undirected graph, 0 to 32 vertices, nonempty and connected.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "DIAMETER",
+      "name": "DIAMETER",
+      "description": "Find the greatest shortest-path distance.",
+      "parameters": [
+        {
+          "name": "g",
+          "description": "Dimensionless simple undirected graph, 0 to 32 vertices, nonempty and connected.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "DISTANCE_CHARACTERISTIC_POLYNOMIAL",
+      "name": "DISTANCE_CHARACTERISTIC_POLYNOMIAL",
+      "description": "Exact characteristic polynomial of the shortest-path distance matrix.",
+      "parameters": [
+        {
+          "name": "g",
+          "description": "Dimensionless simple undirected graph, 0 to 32 vertices, connected.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "DOMINATION_NUMBER",
+      "name": "DOMINATION_NUMBER",
+      "description": "Least size of a dominating vertex set.",
+      "parameters": [
+        {
+          "name": "g",
+          "description": "Dimensionless simple undirected graph, 0 to 24 vertices.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "DOMINATION_POLYNOMIAL",
+      "name": "DOMINATION_POLYNOMIAL",
+      "description": "Count dominating vertex sets by size.",
+      "parameters": [
+        {
+          "name": "g",
+          "description": "Dimensionless simple undirected graph, 0 to 24 vertices.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ECCENTRICITY",
+      "name": "ECCENTRICITY",
+      "description": "Find the greatest distance from vertex v.",
+      "parameters": [
+        {
+          "name": "g",
+          "description": "Dimensionless simple undirected graph, 0 to 32 vertices, connected.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "v",
+          "description": "Vertex index, integer 0 to g.n - 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "EDGE_COVER_NUMBER",
+      "name": "EDGE_COVER_NUMBER",
+      "description": "Find the least number of edges covering every vertex.",
+      "parameters": [
+        {
+          "name": "g",
+          "description": "Dimensionless simple undirected graph, 0 to 32 vertices, with no isolated vertices.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "FLOW_POLYNOMIAL",
+      "name": "FLOW_POLYNOMIAL",
+      "description": "Compute the nowhere-zero flow polynomial.",
+      "parameters": [
+        {
+          "name": "g",
+          "description": "Dimensionless simple undirected graph, 0 to 32 vertices, at most 24 edges.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "GIRTH",
+      "name": "GIRTH",
+      "description": "Find the shortest cycle length.",
+      "parameters": [
+        {
+          "name": "g",
+          "description": "Dimensionless simple undirected graph, 0 to 32 vertices, containing a cycle.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "GUTMAN_INDEX",
+      "name": "GUTMAN_INDEX",
+      "description": "Sum distances weighted by endpoint degree products.",
+      "parameters": [
+        {
+          "name": "g",
+          "description": "Dimensionless simple undirected graph, 0 to 32 vertices, nonempty and connected.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "HOSOYA_INDEX",
+      "name": "HOSOYA_INDEX",
+      "description": "Count all matchings including the empty matching.",
+      "parameters": [
+        {
+          "name": "g",
+          "description": "Dimensionless simple undirected graph, 0 to 32 vertices.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "HYPER_WIENER_INDEX",
+      "name": "HYPER_WIENER_INDEX",
+      "description": "Sum half the distance plus squared distance over vertex pairs.",
+      "parameters": [
+        {
+          "name": "g",
+          "description": "Dimensionless simple undirected graph, 0 to 32 vertices, nonempty and connected.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "INDEPENDENCE_NUMBER",
+      "name": "INDEPENDENCE_NUMBER",
+      "description": "Number of vertices in a largest independent set.",
+      "parameters": [
+        {
+          "name": "g",
+          "description": "Dimensionless simple undirected graph, 0 to 32 vertices.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "INDEPENDENCE_POLYNOMIAL",
+      "name": "INDEPENDENCE_POLYNOMIAL",
+      "description": "Count independent vertex sets by size.",
+      "parameters": [
+        {
+          "name": "g",
+          "description": "Dimensionless simple undirected graph, 0 to 32 vertices.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "INDEPENDENT_DOMINATION_NUMBER",
+      "name": "INDEPENDENT_DOMINATION_NUMBER",
+      "description": "Least size of a maximal independent vertex set.",
+      "parameters": [
+        {
+          "name": "g",
+          "description": "Dimensionless simple undirected graph, 0 to 32 vertices.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "IS_BIPARTITE",
+      "name": "IS_BIPARTITE",
+      "description": "Test whether every component admits two vertex colours.",
+      "parameters": [
+        {
+          "name": "g",
+          "description": "Dimensionless simple undirected graph, 0 to 32 vertices.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "boolean",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "LABELED_BICOLOURED_GRAPH_COUNT",
+      "name": "LABELED_BICOLOURED_GRAPH_COUNT",
+      "description": "Count labeled graphs with a chosen proper two-colouring on n vertices.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Vertex count, integer 0 to 20.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "LABELED_EVEN_GRAPH_COUNT",
+      "name": "LABELED_EVEN_GRAPH_COUNT",
+      "description": "Count labeled graphs with every vertex degree even on n vertices.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Vertex count, integer 0 to 17.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "LABELED_FOREST_COUNT",
+      "name": "LABELED_FOREST_COUNT",
+      "description": "Count labeled forests on n vertices.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Vertex count, integer 0 to 28.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "LABELED_GRAPH_COUNT",
+      "name": "LABELED_GRAPH_COUNT",
+      "description": "Count labeled graphs on n vertices.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Vertex count, integer 0 to 16.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "LABELED_ROOTED_TREE_COUNT",
+      "name": "LABELED_ROOTED_TREE_COUNT",
+      "description": "Count labeled rooted trees on n vertices.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Vertex count, integer 0 to 27.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "LABELED_TREE_COUNT",
+      "name": "LABELED_TREE_COUNT",
+      "description": "Count labeled trees on n vertices.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Vertex count, integer 0 to 28.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "LAPLACIAN_CHARACTERISTIC_POLYNOMIAL",
+      "name": "LAPLACIAN_CHARACTERISTIC_POLYNOMIAL",
+      "description": "Exact characteristic polynomial of the Laplacian matrix D - A.",
+      "parameters": [
+        {
+          "name": "g",
+          "description": "Dimensionless simple undirected graph, 0 to 32 vertices.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "LAPLACIAN_SPECTRUM",
+      "name": "LAPLACIAN_SPECTRUM",
+      "description": "Find ascending eigenvalues of D - A.",
+      "parameters": [
+        {
+          "name": "g",
+          "description": "Dimensionless simple undirected graph, 0 to 32 vertices.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "LINE_GRAPH",
+      "name": "LINE_GRAPH",
+      "description": "Build the line graph in input edge order.",
+      "parameters": [
+        {
+          "name": "g",
+          "description": "Dimensionless simple undirected graph, 0 to 32 vertices, at most 32 edges.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "MATCHING_NUMBER",
+      "name": "MATCHING_NUMBER",
+      "description": "Find the largest matching size.",
+      "parameters": [
+        {
+          "name": "g",
+          "description": "Dimensionless simple undirected graph, 0 to 32 vertices.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "MATCHING_POLYNOMIAL",
+      "name": "MATCHING_POLYNOMIAL",
+      "description": "Encode matching counts with alternating signs.",
+      "parameters": [
+        {
+          "name": "g",
+          "description": "Dimensionless simple undirected graph, 0 to 32 vertices.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "MAXIMUM_MATCHING",
+      "name": "MAXIMUM_MATCHING",
+      "description": "Find a maximum matching as vertex pairs.",
+      "parameters": [
+        {
+          "name": "g",
+          "description": "Dimensionless simple undirected graph, 0 to 32 vertices.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "NORMALIZED_LAPLACIAN_SPECTRUM",
+      "name": "NORMALIZED_LAPLACIAN_SPECTRUM",
+      "description": "Find ascending normalized Laplacian eigenvalues.",
+      "parameters": [
+        {
+          "name": "g",
+          "description": "Dimensionless simple undirected graph, 0 to 32 vertices.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ODD_GIRTH",
+      "name": "ODD_GIRTH",
+      "description": "Find the shortest odd cycle length.",
+      "parameters": [
+        {
+          "name": "g",
+          "description": "Dimensionless simple undirected graph, 0 to 32 vertices, containing an odd cycle.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "PERFECT_MATCHING_COUNT",
+      "name": "PERFECT_MATCHING_COUNT",
+      "description": "Count matchings covering every vertex.",
+      "parameters": [
+        {
+          "name": "g",
+          "description": "Dimensionless simple undirected graph, 0 to 32 vertices.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "PERIPHERY",
+      "name": "PERIPHERY",
+      "description": "Select vertices of maximum eccentricity as a bitmask.",
+      "parameters": [
+        {
+          "name": "g",
+          "description": "Dimensionless simple undirected graph, 0 to 32 vertices, nonempty and connected.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "PROPER_COLOURING_COUNT",
+      "name": "PROPER_COLOURING_COUNT",
+      "description": "Count proper colourings with k labelled colours.",
+      "parameters": [
+        {
+          "name": "g",
+          "description": "Dimensionless simple undirected graph, 0 to 32 vertices.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "k",
+          "description": "Number of labelled colours, integer 0 to 4294967295.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "RADIUS",
+      "name": "RADIUS",
+      "description": "Find the smallest vertex eccentricity.",
+      "parameters": [
+        {
+          "name": "g",
+          "description": "Dimensionless simple undirected graph, 0 to 32 vertices, nonempty and connected.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "RELIABILITY_POLYNOMIAL",
+      "name": "RELIABILITY_POLYNOMIAL",
+      "description": "Compute the all-terminal reliability polynomial.",
+      "parameters": [
+        {
+          "name": "g",
+          "description": "Dimensionless simple undirected graph, 0 to 32 vertices, at most 24 edges.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SEIDEL_CHARACTERISTIC_POLYNOMIAL",
+      "name": "SEIDEL_CHARACTERISTIC_POLYNOMIAL",
+      "description": "Exact characteristic polynomial of S = J - I - 2A.",
+      "parameters": [
+        {
+          "name": "g",
+          "description": "Dimensionless simple undirected graph, 0 to 32 vertices.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SIGNLESS_LAPLACIAN_CHARACTERISTIC_POLYNOMIAL",
+      "name": "SIGNLESS_LAPLACIAN_CHARACTERISTIC_POLYNOMIAL",
+      "description": "Exact characteristic polynomial of the signless Laplacian matrix D + A.",
+      "parameters": [
+        {
+          "name": "g",
+          "description": "Dimensionless simple undirected graph, 0 to 32 vertices.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SIGNLESS_LAPLACIAN_SPECTRUM",
+      "name": "SIGNLESS_LAPLACIAN_SPECTRUM",
+      "description": "Find ascending eigenvalues of D + A.",
+      "parameters": [
+        {
+          "name": "g",
+          "description": "Dimensionless simple undirected graph, 0 to 32 vertices.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SPANNING_TREE_COUNT",
+      "name": "SPANNING_TREE_COUNT",
+      "description": "Count spanning trees exactly.",
+      "parameters": [
+        {
+          "name": "g",
+          "description": "Dimensionless simple undirected graph, 0 to 32 vertices.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "TRIANGLE_COUNT",
+      "name": "TRIANGLE_COUNT",
+      "description": "Count cycles of length three.",
+      "parameters": [
+        {
+          "name": "g",
+          "description": "Dimensionless simple undirected graph, 0 to 32 vertices.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "TUTTE_POLYNOMIAL",
+      "name": "TUTTE_POLYNOMIAL",
+      "description": "Compute the bivariate Tutte polynomial.",
+      "parameters": [
+        {
+          "name": "g",
+          "description": "Dimensionless simple undirected graph, 0 to 32 vertices, at most 24 edges.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "UNLABELED_CONNECTED_GRAPH_COUNT",
+      "name": "UNLABELED_CONNECTED_GRAPH_COUNT",
+      "description": "Count connected unlabeled graphs on n vertices.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Vertex count, integer 0 to 16.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "UNLABELED_FOREST_COUNT",
+      "name": "UNLABELED_FOREST_COUNT",
+      "description": "Count unlabeled forests on n vertices.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Vertex count, integer 0 to 84.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "UNLABELED_GRAPH_COUNT",
+      "name": "UNLABELED_GRAPH_COUNT",
+      "description": "Count unlabeled graphs on n vertices.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Vertex count, integer 0 to 16.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "UNLABELED_ROOTED_TREE_COUNT",
+      "name": "UNLABELED_ROOTED_TREE_COUNT",
+      "description": "Count unlabeled rooted trees on n vertices.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Vertex count, integer 0 to 84.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "UNLABELED_TREE_COUNT",
+      "name": "UNLABELED_TREE_COUNT",
+      "description": "Count unlabeled free trees on n vertices.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Vertex count, integer 0 to 84.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "VERTEX_COVER_NUMBER",
+      "name": "VERTEX_COVER_NUMBER",
+      "description": "Least size of a vertex set meeting every edge.",
+      "parameters": [
+        {
+          "name": "g",
+          "description": "Dimensionless simple undirected graph, 0 to 32 vertices.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "WALK_COUNT",
+      "name": "WALK_COUNT",
+      "description": "Count walks with ordered endpoints and k edges.",
+      "parameters": [
+        {
+          "name": "g",
+          "description": "Dimensionless simple undirected graph, 0 to 32 vertices.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "k",
+          "description": "Walk length in edges, integer 0 to 128.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "WIENER_INDEX",
+      "name": "WIENER_INDEX",
+      "description": "Sum distances over unordered vertex pairs.",
+      "parameters": [
+        {
+          "name": "g",
+          "description": "Dimensionless simple undirected graph, 0 to 32 vertices, nonempty and connected.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "scalar"
+      }
+    }
+  ]
+}
