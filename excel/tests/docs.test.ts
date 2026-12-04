@@ -52,7 +52,9 @@ await test("Given a changed output line, when compared, then the failure names t
     );
     const altered = document.replace(output, changed.join("\n") + "\n");
     assert.throws(
-      (): void => compareOutput(altered, output),
+      (): void => {
+        compareOutput(altered, output);
+      },
       new RegExp(`example output line ${String(index + 1)}\\b`),
       line,
     );
