@@ -3,3 +3,4 @@ Will fix only authorized MATLAB, gateway, generator and generated manifest paths
 Will run focused Octave tests and the declared gate, recording counts and timing.
 Merged implementation already supplies error structs, generated wrappers and replay; verifying regressions and gateway lint before changing it.
 Added error regression checks for first-element vector failure and success after failure; running the gate and focused C lint.
+Focused gateway GCC, clang-tidy and cppcheck pass; miss_hit found five long coverage-list lines, now wrapping them without changing coverage.
