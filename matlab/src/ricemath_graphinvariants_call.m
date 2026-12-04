@@ -1,4 +1,4 @@
-function out = ricemath_graphinvariants_call(name, varargin)
+function [out, err] = ricemath_graphinvariants_call(name, varargin)
     % Broadcast real arrays and collect the scalar MEX results in the input shape.
     % Copyright (c) 2026 Kevin J. Rice
     if any(strcmp(name, {'graph_from_edges', 'error_kind_name'})) || ...
@@ -8,7 +8,8 @@ function out = ricemath_graphinvariants_call(name, varargin)
                 varargin{k} = double(varargin{k});
             end
         end
-        out = ricemath_graphinvariants_mex(name, varargin{:});
+        [out, err] = ricemath_graphinvariants_mex(name, varargin{:});
+        err = finish_error(err, nargout);
         return
     end
     shape = 0;
@@ -33,10 +34,29 @@ function out = ricemath_graphinvariants_call(name, varargin)
         dims(end + 1:ndims(shape)) = 1;
         varargin{k} = repmat(varargin{k}, size(shape) ./ max(dims, 1));
     end
-    out = ricemath_graphinvariants_mex(name, varargin{:});
+    [out, err] = ricemath_graphinvariants_mex(name, varargin{:});
+    err = finish_error(err, nargout);
     if iscell(out) && isempty(out)
         out = zeros(size(shape), 'uint64');
     elseif iscell(out)
         out = reshape([out{:}], size(shape));
+    end
+end
+
+function err = finish_error(err, outputs)
+    % Match the Rust Display text and leave unset detail numbers absent.
+    if isempty(err)
+        return
+    end
+    switch err.kind_name
+        case 'invalid_input'
+            err.message = ['invalid input ', err.field, ': ', err.reason];
+        case 'no_value'
+            err.message = ['no value: ', err.reason];
+        otherwise
+            err.message = [strrep(err.kind_name, '_', ' '), ': ', err.reason];
+    end
+    if outputs < 2
+        error(['ricemath:graphinvariants:', err.kind_name], '%s', err.message);
     end
 end
