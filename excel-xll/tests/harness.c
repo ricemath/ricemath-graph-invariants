@@ -52,7 +52,7 @@ static int bits_equal(double left, double right) {
     memcpy(&left_bits, &left, sizeof left_bits); memcpy(&right_bits, &right, sizeof right_bits);
     return left_bits == right_bits;
 }
-#include "replay.c"
+#include "replay.c" // NOLINT(bugprone-suspicious-include): The fixed gate compiles only harness.c.
 static unsigned coverage(void) {
     const char *required[] = {
         "characteristic_polynomial", "laplacian_characteristic_polynomial", "signless_laplacian_characteristic_polynomial", "distance_characteristic_polynomial",
@@ -69,24 +69,24 @@ static unsigned coverage(void) {
     }
     return missing;
 }
-#define EXPECT_charpoly(name) rm_graphinv_poly p; code = rm_graphinv_##name(&graph, &p, NULL); words[count++] = p.degree; for (size_t j = 0; j <= p.degree; ++j) { words[count++] = p.coefficients[j].lo; words[count++] = (uint64_t)p.coefficients[j].hi; }
-#define EXPECT_small(name) size_t v = 0; code = rm_graphinv_##name(&graph, &v, NULL); words[count++] = v;
-#define EXPECT_count64(name) uint64_t v = 0; code = rm_graphinv_##name(&graph, &v, NULL); words[count++] = v;
-#define EXPECT_wide(name) rm_graphinv_u128 v = {0}; code = rm_graphinv_##name(&graph, &v, NULL); words[count++] = v.lo; words[count++] = v.hi;
+#define EXPECT_charpoly(name) rm_graphinv_poly p; code = rm_graphinv_##name(graph, &p, NULL); words[count++] = p.degree; for (size_t j = 0; j <= p.degree; ++j) { words[count++] = p.coefficients[j].lo; words[count++] = (uint64_t)p.coefficients[j].hi; }
+#define EXPECT_small(name) size_t v = 0; code = rm_graphinv_##name(graph, &v, NULL); words[count++] = v;
+#define EXPECT_count64(name) uint64_t v = 0; code = rm_graphinv_##name(graph, &v, NULL); words[count++] = v;
+#define EXPECT_wide(name) rm_graphinv_u128 v = {0}; code = rm_graphinv_##name(graph, &v, NULL); words[count++] = v.lo; words[count++] = v.hi;
 #define EXPECT_family(name) rm_graphinv_u128 v = {0}; code = rm_graphinv_##name(3, &v, NULL); words[count++] = v.lo; words[count++] = v.hi;
-#define EXPECT_walk(name) rm_graphinv_u128 v = {0}; code = rm_graphinv_##name(&graph, 2, &v, NULL); words[count++] = v.lo; words[count++] = v.hi;
-#define EXPECT_spectrum(name) double v[32]; code = rm_graphinv_##name(&graph, v, 32, &count, NULL); for (size_t j = 0; j < count; ++j) { memcpy(&words[j], &v[j], sizeof(double)); }
-#define EXPECT_tutte(name) rm_graphinv_tutte p; code = rm_graphinv_##name(&graph, &p, NULL); words[count++] = p.x_degree; words[count++] = p.y_degree; for (size_t j = 0; j <= p.x_degree; ++j) { for (size_t k = 0; k <= p.y_degree; ++k) { words[count++] = p.coefficients[j * 25 + k]; } }
-#define UDF(name, id, shape, help) static void test_##name(HMODULE dll) { \
-    rm_graphinv_graph graph; check(rm_graphinv_graph_cycle(3, &graph, NULL) == 0); \
-    uint64_t args[34] = {3}; for (size_t j = 0; j < 32; ++j) { args[j + 1] = graph.adjacency[j]; } \
+#define EXPECT_walk(name) rm_graphinv_u128 v = {0}; code = rm_graphinv_##name(graph, 2, &v, NULL); words[count++] = v.lo; words[count++] = v.hi;
+#define EXPECT_spectrum(name) double v[32]; code = rm_graphinv_##name(graph, v, 32, &count, NULL); for (size_t j = 0; j < count; ++j) { memcpy(&words[j], &v[j], sizeof(double)); }
+#define EXPECT_tutte(name) rm_graphinv_tutte p; code = rm_graphinv_##name(graph, &p, NULL); words[count++] = p.x_degree; words[count++] = p.y_degree; for (size_t j = 0; j <= p.x_degree; ++j) { for (size_t k = 0; k <= p.y_degree; ++k) { words[count++] = p.coefficients[j * 25 + k]; } }
+#define UDF(name, id, shape, help) static void test_##name(HMODULE dll, const rm_graphinv_graph *graph) { \
+    uint64_t args[34] = {3}; for (size_t j = 0; j < 32; ++j) { args[j + 1] = graph->adjacency[j]; } \
     uint64_t words[627] = {0}; size_t count = 0; int32_t code; EXPECT_##shape(name) check(code == 0); \
     args[33] = strcmp(#shape, "spectrum") == 0 ? 32 : 2; \
     check(replay_value(replay_call(dll, #name, #shape, args, strcmp(#shape, "family") == 0 ? 1 : 34), #shape, words, count, code)); }
 #include "udf_list.h"
 #undef UDF
 static void valid_inputs(HMODULE dll) {
-#define UDF(name, id, shape, help) test_##name(dll);
+    rm_graphinv_graph graph; check(rm_graphinv_graph_cycle(3, &graph, NULL) == 0);
+#define UDF(name, id, shape, help) test_##name(dll, &graph);
 #include "udf_list.h"
 #undef UDF
 }
