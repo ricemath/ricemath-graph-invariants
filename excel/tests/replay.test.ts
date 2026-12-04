@@ -5,7 +5,7 @@ import { load } from "../../wasm/js/graph-invariants.js";
 import type { Graph } from "../../wasm/js/graph-invariants.js";
 import { setEngine } from "../src/engine.ts";
 import * as functions from "../src/functions.ts";
-import { expected, integer, table, words } from "./lib/fixtures.ts";
+import { expected as basicExpected, integer, table, words } from "./lib/fixtures.ts";
 const results = process.env.RICEMATH_GRAPH_INVARIANTS_RESULTS;
 assert.ok(results, "RICEMATH_GRAPH_INVARIANTS_RESULTS must be set");
 const wasm = process.env.RICEMATH_GRAPH_INVARIANTS_WASM;
@@ -14,6 +14,29 @@ const module = await load(readFileSync(wasm));
 setEngine(module);
 type Custom = (g: Graph | number, k?: number) => unknown;
 const bindings = functions as Record<string, Custom>;
+function coverage(available: Record<string, Custom>): void {
+  const doc = readFileSync(new URL("../src/functions.ts", import.meta.url), "utf8");
+  for (const name of Object.keys(module.f64)) {
+    assert.equal(typeof available[name], "function", `missing custom function ${name}`);
+    assert.equal(doc.split(`@customfunction ${name.toUpperCase()}\n`).length - 1, 1, name);
+  }
+}
+await test("every f64 member has exactly one custom function", (): void => coverage(bindings));
+await test("coverage rejects a missing member and names it", (): void => {
+  for (const name of Object.keys(module.f64)) {
+    const available = { ...bindings };
+    delete available[name];
+    assert.throws(() => coverage(available), new RegExp(`missing custom function ${name}`));
+  }
+});
+function expected(name: string, values: bigint[]): unknown {
+  if (name === "tutte_polynomial") return [values.map(integer)];
+  if (name === "maximum_matching")
+    return Array.from({ length: Number(values[0]) }, (_, i) =>
+      values.slice(1 + 2 * i, 3 + 2 * i).map(Number));
+  if (name === "is_bipartite") return values[0] !== 0n;
+  return basicExpected(name, values);
+}
 function check(name: string, args: (Graph | number)[], want: unknown, error: boolean): void {
   const fn = bindings[name];
   assert.ok(fn, `missing custom function ${name}`);
@@ -23,7 +46,6 @@ function check(name: string, args: (Graph | number)[], want: unknown, error: boo
 }
 await test("native R rows replay through every bound custom function", (): void => {
   let replayed = 0,
-    unbound = 0,
     single = 0;
   const rows = table(results);
   assert.equal(rows.at(-1)?.[0], `END ${String(rows.length - 1)}`);
@@ -34,10 +56,7 @@ await test("native R rows replay through every bound custom function", (): void 
       single++;
       continue;
     }
-    if (!bindings[name]) {
-      unbound++;
-      continue;
-    }
+    assert.ok(bindings[name], `missing custom function ${name}`);
     const args = text === "-" ? [] : text.split(",").map(Number);
     const g = { n: args[0] ?? 0, adjacency: Uint32Array.from(args.slice(1, 33)) };
     check(
@@ -48,28 +67,24 @@ await test("native R rows replay through every bound custom function", (): void 
     );
     replayed++;
   }
-  assert.ok(replayed > 0);
+  assert.equal(replayed + single, rows.length - 1);
   console.log(
-    `Excel replay: ${String(replayed)} R rows; ${String(unbound)} unbound; ${String(single)} f32 excluded`,
+    `Excel replay: ${String(replayed)} R rows; ${String(single)} f32 excluded`,
   );
 });
 await test("all exact and supplemental fixtures call their bound Excel functions", (): void => {
-  let replayed = 0,
-    unbound = 0;
+  let replayed = 0;
   const root = new URL("../../tests/", import.meta.url);
   const files = ["fixtures", "data"].flatMap((dir) =>
     readdirSync(new URL(`${dir}/`, root))
-      .filter((s) => s.endsWith(".tsv"))
+      .filter((s) => s.endsWith(".tsv") && !s.startsWith("values"))
       .map((s) => new URL(`${dir}/${s}`, root)),
   );
   for (const file of files)
     for (const [name, , graph, ints, error, value] of table(file)) {
       if (name === "function") continue;
       assert.ok(name && graph && ints && error && value);
-      if (!bindings[name]) {
-        unbound++;
-        continue;
-      }
+      assert.ok(bindings[name], `missing custom function ${name}`);
       const g = graph === "-" ? 0 : parseGraph(graph);
       const args =
         ints === "-" ? [g] : graph === "-" ? ints.split(/[;,]/).map(Number) : [g, Number(ints)];
@@ -78,15 +93,21 @@ await test("all exact and supplemental fixtures call their bound Excel functions
           ? undefined
           : name === "line_graph"
             ? graphRow(value)
+            : name === "maximum_matching"
+              ? module.f64.maximum_matching(g as Graph)
+              : name === "is_bipartite"
+                ? value === "1"
+                : name === "tutte_polynomial"
+                  ? [value.split(";").map((s) => integer(BigInt(s)))]
             : name.endsWith("_polynomial")
               ? value.split(/[;,]/).map((s) => [integer(BigInt(s))])
               : integer(BigInt(value));
       check(name, args, want, error !== "-");
       replayed++;
     }
-  assert.equal(Object.keys(functions).length, 33);
+  assert.equal(Object.keys(functions).length, Object.keys(module.f64).length);
   console.log(
-    `Excel replay: ${String(replayed)} exact/supplemental rows; ${String(unbound)} unbound`,
+    `Excel replay: ${String(replayed)} exact/supplemental rows`,
   );
 });
 function parseGraph(value: string): Graph {
