@@ -4,18 +4,11 @@
 #include <math.h>
 #include <stdio.h>
 #include <string.h>
-typedef struct Entry {
-    const char *name;
-    int inputs;
-    mxArray *(*call)(const mxArray *const *, size_t);
-} Entry;
 static void invalid(const char *reason) {
     mexErrMsgIdAndTxt("ricemath:graphinvariants:invalid_input", "%s", reason);
 }
 static double read_number(const mxArray *a, size_t i, double limit) {
-    if (!mxIsDouble(a) || mxIsComplex(a) || mxIsSparse(a)) {
-        invalid("Expected a full real numeric array");
-    }
+    if (!mxIsDouble(a) || mxIsComplex(a) || mxIsSparse(a)) { invalid("Expected real full doubles"); }
     const double value = mxGetPr(a)[mxGetNumberOfElements(a) == 1 ? 0 : i];
     if (!isfinite(value) || value < 0 || value >= limit || floor(value) != value) {
         invalid("Expected a nonnegative integer within the C input range");
@@ -66,9 +59,7 @@ static mxArray *invoke(const Entry *entry, int nrhs, const mxArray *prhs[]) {
             invalid("Input shapes must agree after broadcasting");
         }
     }
-    for (size_t i = 0; i < count; ++i) {
-        mxSetCell(out, (mwIndex)i, entry->call(prhs + 1, i));
-    }
+    for (size_t i = 0; i < count; ++i) { mxSetCell(out, (mwIndex)i, entry->call(prhs + 1, i)); }
     return out;
 }
 void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
