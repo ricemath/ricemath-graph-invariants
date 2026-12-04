@@ -18,26 +18,26 @@ func TestSpanningTreeCountReplay(t *testing.T) {
 // Given standard families, when counted, then the independent closed forms hold.
 func TestSpanningTreeCountClosedForms(t *testing.T) {
 	for n := 1; n <= 28; n++ {
-		g, _ := GraphComplete(n)
+		g := graphValue(GraphComplete(n))
 		want := new(big.Int).Exp(big.NewInt(int64(n)), big.NewInt(int64(max(0, n-2))), nil)
 		checkTreeCount(t, &g, want)
 	}
 	for _, ab := range [][2]int{{1, 5}, {3, 4}, {5, 7}, {16, 16}} {
 		a, b := ab[0], ab[1]
-		g, _ := GraphCompleteBipartite(a, b)
+		g := graphValue(GraphCompleteBipartite(a, b))
 		x := new(big.Int).Exp(big.NewInt(int64(a)), big.NewInt(int64(b-1)), nil)
 		y := new(big.Int).Exp(big.NewInt(int64(b)), big.NewInt(int64(a-1)), nil)
 		checkTreeCount(t, &g, new(big.Int).Mul(x, y))
 	}
 	for n := 3; n <= 32; n++ {
-		g, _ := GraphCycle(n)
+		g := graphValue(GraphCycle(n))
 		checkTreeCount(t, &g, big.NewInt(int64(n)))
-		g, _ = GraphPath(n)
+		g = graphValue(GraphPath(n))
 		checkTreeCount(t, &g, big.NewInt(1))
 	}
 	g := graph("4:0-1,2-3")
 	checkTreeCount(t, &g, big.NewInt(0))
-	g, _ = GraphHypercube(5)
+	g = graphValue(GraphHypercube(5))
 	// Q_d: product (2k)^binomial(d,k) / 2^d.
 	want := big.NewInt(1)
 	for k := 1; k <= 5; k++ {
@@ -46,7 +46,7 @@ func TestSpanningTreeCountClosedForms(t *testing.T) {
 	}
 	want.Rsh(want, 5)
 	checkTreeCount(t, &g, want)
-	g, _ = GraphComplete(32)
+	g = graphValue(GraphComplete(32))
 	_, err := SpanningTreeCount(&g)
 	var overflow *NoValueError
 	if !errors.As(err, &overflow) {
@@ -64,8 +64,8 @@ func checkTreeCount(t *testing.T, g *Graph, want *big.Int) {
 
 // Given triangle-free graphs, when an edge is deleted and contracted, then counts add.
 func TestSpanningTreeCountDeletionContraction(t *testing.T) {
-	cube, _ := GraphHypercube(3)
-	grid, _ := GraphGrid(3, 4)
+	cube := graphValue(GraphHypercube(3))
+	grid := graphValue(GraphGrid(3, 4))
 	for _, g := range []Graph{GraphPetersen(), cube, grid} {
 		edges := g.Edges()
 		for i := 0; i < 5; i++ {
@@ -97,6 +97,6 @@ func TestSpanningTreeCountModularHelpersAndSmallCases(t *testing.T) {
 		g := graph(tc.encoded)
 		checkTreeCount(t, &g, big.NewInt(tc.want))
 	}
-	g, _ := GraphCycle(7)
+	g := graphValue(GraphCycle(7))
 	checkTreeCount(t, &g, big.NewInt(7))
 }
