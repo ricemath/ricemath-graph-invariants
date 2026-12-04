@@ -12,3 +12,4 @@ Gate stopped at Go staticcheck because its default cache is read-only in the san
 Cache-adjusted gate rerun has passed Rust standard/no_std tests, C checks and wasm replay again; proceeding to language binding steps.
 Writable caches resolved the Go lint failure: zero issues. Gate is running Go race tests next, then Perl and MATLAB.
 Go race tests and benchmarks passed; gate is building cross-platform Go targets. Focused MATLAB replay remains green at 1327 rows in 20.3816 seconds.
+Go cross builds passed. Perl syntax, documentation, critic and formatting checks passed; Perl tests are running before MATLAB.
