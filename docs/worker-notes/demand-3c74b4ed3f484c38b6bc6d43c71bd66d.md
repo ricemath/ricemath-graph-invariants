@@ -30,3 +30,4 @@ Perl tests continue without new output; the standalone XLL lint verification is 
 Perl polynomial tests passed; continuing the remaining Perl and binding gate stages. The session remains within its wall-clock budget.
 Perl chromatic, independence and metric test files pass. Waiting for the remaining Perl files and final XLL stages.
 All 6566 Perl tests pass. MATLAB generated-file, style, lint, metric and C-lint checks pass; Octave/MEX validation is running.
+Octave/MEX checks are still active after package-install help-cache warnings. Waiting for the command status rather than treating warning text as a failed gate.
