@@ -173,7 +173,7 @@ func GraphCompleteBipartite(a, b int) (Graph, error) {
 	return graphBuild(a+b, 0, graphOrderReason, func(u, v int) bool { return u < a && v >= a })
 }
 
-// GraphStar constructs K_1,n-1 with centre 0; InvalidInputError names n outside 1..32.
+// GraphStar constructs K_1,n-1 with center 0; InvalidInputError names n outside 1..32.
 func GraphStar(n int) (Graph, error) {
 	return graphBuild(n, 1, "a star needs at least 1 vertex", starEdge)
 }
@@ -191,7 +191,7 @@ func GraphHypercube(d int) (Graph, error) {
 	return graphBuild(1<<d, 0, graphOrderReason, func(u, v int) bool { return bits.OnesCount(uint(u^v)) == 1 })
 }
 
-// GraphGrid builds r*c vertices labelled i*c+j; InvalidInputError names r for invalid counts.
+// GraphGrid builds r*c vertices labeled i*c+j; InvalidInputError names r for invalid counts.
 func GraphGrid(r, c int) (Graph, error) {
 	if r < 0 || c < 0 || (c != 0 && r > MaxVertices/c) {
 		return Graph{}, &InvalidInputError{"r", "r * c must be at most MAX_VERTICES"}

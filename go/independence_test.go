@@ -59,19 +59,19 @@ func independenceSamples() []Graph {
 	}{
 		{GraphEmpty, 0}, {GraphEmpty, 1}, {GraphEmpty, 5}, {GraphComplete, 4}, {GraphPath, 8}, {GraphCycle, 9}, {GraphStar, 7}, {GraphWheel, 6}, {GraphHypercube, 3},
 	} {
-		g, _ := tc.f(tc.n)
+		g := graphValue(tc.f(tc.n))
 		out = append(out, g)
 	}
-	b, _ := GraphCompleteBipartite(3, 4)
-	grid, _ := GraphGrid(3, 3)
+	b := graphValue(GraphCompleteBipartite(3, 4))
+	grid := graphValue(GraphGrid(3, 3))
 	return append(out, b, grid)
 }
 
 // Given complete and empty graphs, then polynomials are linear or binomial through order 32.
 func TestIndependencePolynomialCliqueNumberCompleteAndEmpty(t *testing.T) {
 	for n := 0; n <= 32; n++ {
-		complete, _ := GraphComplete(n)
-		empty, _ := GraphEmpty(n)
+		complete := graphValue(GraphComplete(n))
+		empty := graphValue(GraphEmpty(n))
 		for _, tc := range []struct {
 			p        IntPoly
 			binomial bool
@@ -109,7 +109,7 @@ func TestIndependencePolynomialPathFibonacci(t *testing.T) {
 	a, b := int64(1), int64(1)
 	for n := 1; n <= 20; n++ {
 		a, b = b, a+b
-		g, _ := GraphPath(n)
+		g := graphValue(GraphPath(n))
 		v, e := IndependencePolynomial(&g).Evaluate(big.NewInt(1))
 		requirePort(t, e == nil && v.Cmp(big.NewInt(b)) == 0, n, v, e)
 	}
@@ -135,9 +135,9 @@ func TestCliquePolynomialCoefficientsComplementAndPetersen(t *testing.T) {
 // Given graph families and domination limits, then minimum sizes, parity and typed errors agree.
 func TestDominationNumberDominationPolynomialFamilyIdentities(t *testing.T) {
 	for n := 0; n <= 10; n++ {
-		complete, _ := GraphComplete(n)
-		empty, _ := GraphEmpty(n)
-		path, _ := GraphPath(n)
+		complete := graphValue(GraphComplete(n))
+		empty := graphValue(GraphEmpty(n))
+		path := graphValue(GraphPath(n))
 		p, e := DominationPolynomial(&complete)
 		requirePort(t, e == nil, e)
 		for x := int64(1); x <= 3; x++ {
@@ -163,7 +163,7 @@ func TestDominationNumberDominationPolynomialFamilyIdentities(t *testing.T) {
 		gamma, e := DominationNumber(&path)
 		requirePort(t, e == nil && gamma == (n+2)/3, n, gamma, e)
 		if n >= 3 {
-			cycle, _ := GraphCycle(n)
+			cycle := graphValue(GraphCycle(n))
 			gamma, e = DominationNumber(&cycle)
 			requirePort(t, e == nil && gamma == (n+2)/3, n, gamma, e)
 		}
@@ -171,12 +171,12 @@ func TestDominationNumberDominationPolynomialFamilyIdentities(t *testing.T) {
 }
 
 func TestDominationNumberLimitsAndErrors(t *testing.T) {
-	g, _ := GraphComplete(MaxDominationVertices)
+	g := graphValue(GraphComplete(MaxDominationVertices))
 	gamma, e := DominationNumber(&g)
 	requirePort(t, e == nil && gamma == 1, gamma, e)
 	for _, build := range []func(int) (Graph, error){GraphEmpty, GraphComplete} {
 		for _, n := range []int{MaxDominationVertices + 1, 32} {
-			g, _ := build(n)
+			g := graphValue(build(n))
 			_, e := DominationPolynomial(&g)
 			var invalid *InvalidInputError
 			requirePort(t, errors.As(e, &invalid) && invalid.Name == "g", e)
