@@ -4,7 +4,8 @@ The original six-file command was started with cargo-mutants 27.1.0 and two
 workers (the repository CPU limit). It was interrupted to prioritize the 93
 mutations at the supplied survivor sites. The tables account for the original
 34 mutants; no production algorithm is changed. The six-file sweep was started
-again after adding tests; it remains incomplete.
+again after adding tests and interrupted after its passing baseline and
+colouring survivor; both broad sweeps remain incomplete.
 
 ## Regression tests (four original mutants)
 
