@@ -14,3 +14,4 @@ The WebAssembly stage emitted a database-lock diagnostic after its type check; c
 The gate continued past the transient diagnostic: all 1327 WebAssembly fixture rows and 23 wrapper checks pass, as do 85 Python binding tests. Go checks are now running.
 The gate stopped at Go staticcheck because its default cache is read-only. Rerunning the unchanged gate with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under target/ so tool caches stay writable without changing project configuration.
 The gate rerun uses only a writable build-cache environment override; it repeats the complete declared checks. Waiting for the rerun to reach Go staticcheck and XLL.
+The cache-adjusted full gate rerun has repeated the core tests successfully; the row's graph/family test executable completes in 0.30 seconds.
