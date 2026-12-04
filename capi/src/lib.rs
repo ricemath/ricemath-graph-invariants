@@ -998,17 +998,17 @@ mod tests {
     #[test]
     fn copy_text_cuts_at_a_char_boundary_with_final_nul() {
         // "aé" is 3 bytes; a buffer of 3 leaves room for 2 bytes, which cuts inside "é".
-        let mut buf = [1 as c_char; 3];
+        let mut buf = [c_char::MAX; 3];
         copy_text(&mut buf, "a\u{e9}");
         assert_eq!(buf, [b'a' as c_char, 0, 0]);
-        let mut buf = [1 as c_char; 4];
+        let mut buf = [c_char::MAX; 4];
         copy_text(&mut buf, "a\u{e9}");
         assert_eq!(buf[3], 0);
         assert_eq!(buf[0], b'a' as c_char);
-        let mut buf = [1 as c_char; 2];
+        let mut buf = [c_char::MAX; 2];
         copy_text(&mut buf, "\u{e9}");
         assert_eq!(buf, [0, 0]);
-        let mut buf = [1 as c_char; 3];
+        let mut buf = [c_char::MAX; 3];
         copy_text(&mut buf, "abc");
         assert_eq!(buf, [b'a' as c_char, b'b' as c_char, 0]);
     }
