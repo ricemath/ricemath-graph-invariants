@@ -17,7 +17,7 @@ eccentricity center periphery is_bipartite
 odd_girth hyper_wiener_index degree_distance gutman_index
 adjacency_spectrum laplacian_spectrum signless_laplacian_spectrum normalized_laplacian_spectrum
 spanning_tree_count tutte_polynomial flow_polynomial reliability_polynomial`.split(/\s+/);
-type Custom = (g: Graph, v?: number) => unknown;
+type Custom = (g: Graph | number, v?: number) => unknown;
 const bindings = functions as Record<string, Custom>;
 function excel(value: unknown): unknown {
   if (typeof value === "bigint") return integer(value);
