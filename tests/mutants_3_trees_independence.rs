@@ -81,7 +81,7 @@ fn dominating_sets_of_a_single_edge_and_an_isolate() {
 
 #[test]
 fn tree_counts_cross_both_crt_boundaries() {
-    // Cayley's count for K_n, independently specified in PLAN.md C7.
+    // The complete-graph tree count for K_n, independently specified in PLAN.md C7.
     for n in [18_usize, 27, 28] {
         let exponent = u32::try_from(n - 2).unwrap();
         assert_eq!(
