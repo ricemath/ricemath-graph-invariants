@@ -11,12 +11,34 @@ assert.ok(path);
 const module = await load(readFileSync(path));
 setEngine(module);
 const names = [
-  "matching_polynomial", "perfect_matching_count", "matching_number", "maximum_matching",
-  "hosoya_index", "edge_cover_number", "component_count", "diameter", "radius", "wiener_index",
-  "girth", "triangle_count", "eccentricity", "center", "periphery", "is_bipartite", "odd_girth",
-  "hyper_wiener_index", "degree_distance", "gutman_index", "adjacency_spectrum",
-  "laplacian_spectrum", "signless_laplacian_spectrum", "normalized_laplacian_spectrum",
-  "spanning_tree_count", "tutte_polynomial", "flow_polynomial", "reliability_polynomial",
+  "matching_polynomial",
+  "perfect_matching_count",
+  "matching_number",
+  "maximum_matching",
+  "hosoya_index",
+  "edge_cover_number",
+  "component_count",
+  "diameter",
+  "radius",
+  "wiener_index",
+  "girth",
+  "triangle_count",
+  "eccentricity",
+  "center",
+  "periphery",
+  "is_bipartite",
+  "odd_girth",
+  "hyper_wiener_index",
+  "degree_distance",
+  "gutman_index",
+  "adjacency_spectrum",
+  "laplacian_spectrum",
+  "signless_laplacian_spectrum",
+  "normalized_laplacian_spectrum",
+  "spanning_tree_count",
+  "tutte_polynomial",
+  "flow_polynomial",
+  "reliability_polynomial",
 ] as const;
 type Custom = (g: Graph, v?: number) => unknown;
 const bindings = functions as Record<string, Custom>;
@@ -24,7 +46,7 @@ function excel(value: unknown): unknown {
   if (typeof value === "bigint") return integer(value);
   if (value instanceof Float64Array) return Array.from(value, (v) => [v]);
   if (Array.isArray(value))
-    return value.map((v: bigint | number[]) => typeof v === "bigint" ? [integer(v)] : v);
+    return value.map((v: bigint | number[]) => (typeof v === "bigint" ? [integer(v)] : v));
   if (value && typeof value === "object" && "xDegree" in value) {
     const t = value as Tutte;
     return [[t.xDegree, t.yDegree, ...t.coefficients.flat().map(integer)]];
@@ -42,7 +64,13 @@ for (const name of names)
   });
 await test("each part 3 module maps an invalid graph to its Excel error", (): void => {
   const bad = { n: 33, adjacency: new Uint32Array(32) };
-  for (const name of ["matching_polynomial", "diameter", "adjacency_spectrum", "spanning_tree_count", "tutte_polynomial"]) {
+  for (const name of [
+    "matching_polynomial",
+    "diameter",
+    "adjacency_spectrum",
+    "spanning_tree_count",
+    "tutte_polynomial",
+  ]) {
     const fn = bindings[name];
     assert.ok(fn, `missing custom function ${name}`);
     assert.throws(() => fn(bad), /#NUM!.*g/);
@@ -56,8 +84,17 @@ await test("empty outputs, exact large integers and domain errors", (): void => 
   }
   const tree = bindings.spanning_tree_count;
   assert.ok(tree);
-  assert.equal(tree(module.graphs.complete(18)), String(module.f64.spanning_tree_count(module.graphs.complete(18))));
-  for (const [name, g] of [["edge_cover_number", module.graphs.empty(1)], ["diameter", module.graphs.empty(2)], ["odd_girth", module.graphs.path(3)], ["tutte_polynomial", module.graphs.complete(8)], ["spanning_tree_count", module.graphs.complete(32)]] as const) {
+  assert.equal(
+    tree(module.graphs.complete(18)),
+    String(module.f64.spanning_tree_count(module.graphs.complete(18))),
+  );
+  for (const [name, g] of [
+    ["edge_cover_number", module.graphs.empty(1)],
+    ["diameter", module.graphs.empty(2)],
+    ["odd_girth", module.graphs.path(3)],
+    ["tutte_polynomial", module.graphs.complete(8)],
+    ["spanning_tree_count", module.graphs.complete(32)],
+  ] as const) {
     const fn = bindings[name];
     assert.ok(fn);
     assert.throws(() => fn(g), /#NUM!/);

@@ -487,7 +487,11 @@ export function spanning_tree_count(g: Graph): number | string {
  * @returns One row: xDegree, yDegree, then dimensionless coefficients by x power then y power; large integers are digit text.
  */
 export function tutte_polynomial(g: Graph): (number | string)[][] {
-  return call(() => ((t): (number | string)[][] => [[t.xDegree, t.yDegree, ...t.coefficients.flat().map(exact)]])(engine().f64.tutte_polynomial(g)));
+  return call(() =>
+    ((t): (number | string)[][] => [[t.xDegree, t.yDegree, ...t.coefficients.flat().map(exact)]])(
+      engine().f64.tutte_polynomial(g),
+    ),
+  );
 }
 /** Compute the nowhere-zero flow polynomial.
  * @customfunction FLOW_POLYNOMIAL
