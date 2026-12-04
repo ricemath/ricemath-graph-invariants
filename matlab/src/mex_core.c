@@ -23,9 +23,7 @@ static double read_number(const mxArray *a, size_t i, double limit) {
     return value;
 }
 static rm_graphinv_graph read_graph(const mxArray *a, size_t i) {
-    if (!mxIsStruct(a)) {
-        invalid("Expected a graph struct");
-    }
+    if (!mxIsStruct(a)) { invalid("Expected a graph struct"); }
     const size_t at = mxGetNumberOfElements(a) == 1 ? 0 : i;
     const mxArray *n = mxGetField(a, (mwIndex)at, "n");
     const mxArray *adj = mxGetField(a, (mwIndex)at, "adjacency");
@@ -49,9 +47,7 @@ static void check_status(int32_t status, const rm_graphinv_error_detail *detail)
 }
 #include "ricemath_graphinvariants_mex_table.h"
 static mxArray *invoke(const Entry *entry, int nrhs, const mxArray *prhs[]) {
-    if (nrhs != entry->inputs + 1) {
-        invalid("Wrong number of arguments");
-    }
+    if (nrhs != entry->inputs + 1) { invalid("Wrong number of arguments"); }
     const mxArray *shape = NULL;
     for (int k = 1; k < nrhs; ++k) {
         if (mxGetNumberOfElements(prhs[k]) != 1) {
@@ -80,9 +76,7 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
         invalid("Expected a function name and at most one output");
     }
     char name[128];
-    if (mxGetString(prhs[0], name, sizeof(name)) != 0) {
-        invalid("Function name is too long");
-    }
+    if (mxGetString(prhs[0], name, sizeof(name)) != 0) { invalid("Function name is too long"); }
     if (strcmp(name, "version") == 0 && nrhs == 1) {
         plhs[0] = mxCreateString(rm_graphinv_version());
         return;
