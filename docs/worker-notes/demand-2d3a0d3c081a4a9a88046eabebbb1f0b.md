@@ -16,3 +16,4 @@ The gate passed Go build, vet, formatting, staticcheck and golangci-lint (0 issu
 Go race tests passed (core and cgo), and one-shot benchmarks passed. Cross builds and final binding checks continue.
 The cross-build stage is still running without a reported failure; waiting for its result before final handoff.
 Cross builds passed; Perl and final binding checks are still running without a reported failure.
+The gate is validating the existing Perl fixture replay; all earlier stages passed. Waiting for the required final gate result.
