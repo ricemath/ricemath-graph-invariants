@@ -274,7 +274,17 @@ fn extended(
             0
         }
         Err(e) => {
-            *detail = capi::fault_of(&e, if (47..=53).contains(&function) { &["n"] } else if function == 62 { &["g", "v"] } else { &["g", "k"] }).detail();
+            *detail = capi::fault_of(
+                &e,
+                if (47..=53).contains(&function) {
+                    &["n"]
+                } else if function == 62 {
+                    &["g", "v"]
+                } else {
+                    &["g", "k"]
+                },
+            )
+            .detail();
             out.clear();
             detail.code
         }

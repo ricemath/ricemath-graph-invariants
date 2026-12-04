@@ -64,3 +64,36 @@ await test("errors map to Excel codes and retain input names", (): void => {
     /#NUM!: custom:.*g/,
   );
 });
+
+await test("all 34 added f64 functions reproduce native Rust words", async (): Promise<void> => {
+  const results = process.env.RICEMATH_GRAPH_INVARIANTS_RESULTS;
+  assert.ok(results, "RICEMATH_GRAPH_INVARIANTS_RESULTS must be set");
+  const rows = (await readFile(new URL("excel_results.tsv", `file://${results}`), "utf8"))
+    .trim()
+    .split("\n");
+  assert.equal(rows.pop(), "END 34");
+  for (const row of rows) {
+    const cells = row.split("\t");
+    const name = cells[2];
+    assert.ok(name);
+    const args = (cells[4] ?? "").split(",").map(Number);
+    const words = module.call(name, args);
+    assert.equal(
+      [...words].map((v: bigint): string => v.toString(16).padStart(16, "0")).join(","),
+      cells[6],
+    );
+    const fn = module.f64[name as keyof typeof module.f64];
+    const g = { n: args[0] ?? 0, adjacency: Uint32Array.from(args.slice(1, 33)) };
+    const actual: unknown = (fn as (g: typeof g | number, k?: number) => unknown)(
+      args.length === 1 ? (args[0] ?? 0) : g,
+      args[33],
+    );
+    const camel = name.replace(/_([a-z])/g, (_: string, c: string): string => c.toUpperCase());
+    if (camel in module)
+      assert.deepEqual(
+        actual,
+        (module[camel as keyof typeof module] as (g: typeof g) => unknown)(g),
+      );
+    assert.notEqual(actual, undefined);
+  }
+});
