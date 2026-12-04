@@ -86,7 +86,7 @@ def make_adapters(text: str) -> tuple[list[str], list[str], list[str]]:
                 ty, var = arg.split()
                 limit = "UINT32_MAX" if ty == "uint32_t" else "SIZE_MAX"
                 code.append(f"    const {ty} {var} = ({ty})read_number(args[{pos}], i, "
-                            f"(double){limit});")
+                            f"(double){limit} + 1.0);")
                 call_args.append(var)
         call = ", ".join([*call_args, "&out", "&detail"])
         code.extend([f"    {out_ty} out = {{0}};", "    rm_graphinv_error_detail detail = {0};",
