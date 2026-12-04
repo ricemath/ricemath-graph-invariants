@@ -56,7 +56,7 @@ can prevent an exact result.
 | `GRAPHINV.CHROMATIC_POLYNOMIAL(g)` | `g`: Dimensionless simple undirected graph, 0 to 32 vertices. | `chromatic_polynomial` |
 | `GRAPHINV.CLIQUE_NUMBER(g)` | `g`: Dimensionless simple undirected graph, 0 to 32 vertices. | `clique_number` |
 | `GRAPHINV.CLIQUE_POLYNOMIAL(g)` | `g`: Dimensionless simple undirected graph, 0 to 32 vertices. | `clique_polynomial` |
-| `GRAPHINV.CLOSED_WALK_COUNT(g, k)` | `g`: Dimensionless simple undirected graph, 0 to 32 vertices.; `k`: Walk length in edges, integer 0 to 128. | `closed_walk_count` |
+| `GRAPHINV.CLOSED_WALK_COUNT(g, k)` | `g`: Dimensionless simple undirected graph, 0 to 32 vertices; `k`: Walk length in edges, integer 0 to 128. | `closed_walk_count` |
 | `GRAPHINV.COMPONENT_COUNT(g)` | `g`: Dimensionless simple undirected graph, 0 to 32 vertices. | `component_count` |
 | `GRAPHINV.CONNECTED_LABELED_GRAPH_COUNT(n)` | `n`: Vertex count, integer 0 to 16. | `connected_labeled_graph_count` |
 | `GRAPHINV.DEGREE_DISTANCE(g)` | `g`: Dimensionless simple undirected graph, 0 to 32 vertices, nonempty and connected. | `degree_distance` |
@@ -64,7 +64,7 @@ can prevent an exact result.
 | `GRAPHINV.DISTANCE_CHARACTERISTIC_POLYNOMIAL(g)` | `g`: Dimensionless simple undirected graph, 0 to 32 vertices, connected. | `distance_characteristic_polynomial` |
 | `GRAPHINV.DOMINATION_NUMBER(g)` | `g`: Dimensionless simple undirected graph, 0 to 24 vertices. | `domination_number` |
 | `GRAPHINV.DOMINATION_POLYNOMIAL(g)` | `g`: Dimensionless simple undirected graph, 0 to 24 vertices. | `domination_polynomial` |
-| `GRAPHINV.ECCENTRICITY(g, v)` | `g`: Dimensionless simple undirected graph, 0 to 32 vertices, connected.; `v`: Vertex index, integer 0 to g.n - 1. | `eccentricity` |
+| `GRAPHINV.ECCENTRICITY(g, v)` | `g`: Dimensionless simple undirected graph, 0 to 32 vertices, connected; `v`: Vertex index, integer 0 to g.n - 1. | `eccentricity` |
 | `GRAPHINV.EDGE_COVER_NUMBER(g)` | `g`: Dimensionless simple undirected graph, 0 to 32 vertices, with no isolated vertices. | `edge_cover_number` |
 | `GRAPHINV.FLOW_POLYNOMIAL(g)` | `g`: Dimensionless simple undirected graph, 0 to 32 vertices, at most 24 edges. | `flow_polynomial` |
 | `GRAPHINV.GIRTH(g)` | `g`: Dimensionless simple undirected graph, 0 to 32 vertices, containing a cycle. | `girth` |
@@ -91,7 +91,7 @@ can prevent an exact result.
 | `GRAPHINV.ODD_GIRTH(g)` | `g`: Dimensionless simple undirected graph, 0 to 32 vertices, containing an odd cycle. | `odd_girth` |
 | `GRAPHINV.PERFECT_MATCHING_COUNT(g)` | `g`: Dimensionless simple undirected graph, 0 to 32 vertices. | `perfect_matching_count` |
 | `GRAPHINV.PERIPHERY(g)` | `g`: Dimensionless simple undirected graph, 0 to 32 vertices, nonempty and connected. | `periphery` |
-| `GRAPHINV.PROPER_COLOURING_COUNT(g, k)` | `g`: Dimensionless simple undirected graph, 0 to 32 vertices.; `k`: Number of labelled colours, integer 0 to 4294967295. | `proper_colouring_count` |
+| `GRAPHINV.PROPER_COLOURING_COUNT(g, k)` | `g`: Dimensionless simple undirected graph, 0 to 32 vertices; `k`: Number of labelled colours, integer 0 to 4294967295. | `proper_colouring_count` |
 | `GRAPHINV.RADIUS(g)` | `g`: Dimensionless simple undirected graph, 0 to 32 vertices, nonempty and connected. | `radius` |
 | `GRAPHINV.RELIABILITY_POLYNOMIAL(g)` | `g`: Dimensionless simple undirected graph, 0 to 32 vertices, at most 24 edges. | `reliability_polynomial` |
 | `GRAPHINV.SEIDEL_CHARACTERISTIC_POLYNOMIAL(g)` | `g`: Dimensionless simple undirected graph, 0 to 32 vertices. | `seidel_characteristic_polynomial` |
@@ -106,7 +106,7 @@ can prevent an exact result.
 | `GRAPHINV.UNLABELED_ROOTED_TREE_COUNT(n)` | `n`: Vertex count, integer 0 to 84. | `unlabeled_rooted_tree_count` |
 | `GRAPHINV.UNLABELED_TREE_COUNT(n)` | `n`: Vertex count, integer 0 to 84. | `unlabeled_tree_count` |
 | `GRAPHINV.VERTEX_COVER_NUMBER(g)` | `g`: Dimensionless simple undirected graph, 0 to 32 vertices. | `vertex_cover_number` |
-| `GRAPHINV.WALK_COUNT(g, k)` | `g`: Dimensionless simple undirected graph, 0 to 32 vertices.; `k`: Walk length in edges, integer 0 to 128. | `walk_count` |
+| `GRAPHINV.WALK_COUNT(g, k)` | `g`: Dimensionless simple undirected graph, 0 to 32 vertices; `k`: Walk length in edges, integer 0 to 128. | `walk_count` |
 | `GRAPHINV.WIENER_INDEX(g)` | `g`: Dimensionless simple undirected graph, 0 to 32 vertices, nonempty and connected. | `wiener_index` |
 
 ## Errors

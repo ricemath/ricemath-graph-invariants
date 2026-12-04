@@ -5,3 +5,4 @@ Only the task files and this required worker note will change; the launcher hand
 Read the plan and Excel implementation: 61 IDs, graph objects required at the current dispatch boundary. Wrote documentation tests first; next confirm missing-doc failure and add the example/document.
 Confirmed the missing-document tests fail. Added the runnable five-formula example with real NUM and VALUE errors, the 61-function reference, owner sideload steps, and the single README bullet; building wasm to capture output.
 Captured example output from the built wasm module rather than typing values. All four focused documentation tests pass, including per-line mutation checks; checking TypeScript/lint before the full gate.
+TypeScript passed; ESLint found one void-expression callback, now fixed with a block body. The full gate is running; reviewing the final function table and scope while it proceeds.
