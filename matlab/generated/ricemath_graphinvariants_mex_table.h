@@ -584,6 +584,134 @@ static mxArray *call_labeled_even_graph_count_f32(const mxArray *const *args, si
     check_status(rm_graphinv_labeled_even_graph_count_f32(n, &out, &detail), &detail);
     return pack_rm_graphinv_u128(&out, 1);
 }
+static mxArray *call_labeled_bicoloured_graph_count(const mxArray *const *args, size_t i) {
+    const size_t n = (size_t)read_number(args[0], i, (double)SIZE_MAX + 1.0);
+    rm_graphinv_u128 out = {0};
+    rm_graphinv_error_detail detail = {0};
+    check_status(rm_graphinv_labeled_bicoloured_graph_count(n, &out, &detail), &detail);
+    return pack_rm_graphinv_u128(&out, 1);
+}
+static mxArray *call_labeled_bicoloured_graph_count_f32(const mxArray *const *args, size_t i) {
+    const size_t n = (size_t)read_number(args[0], i, (double)SIZE_MAX + 1.0);
+    rm_graphinv_u128 out = {0};
+    rm_graphinv_error_detail detail = {0};
+    check_status(rm_graphinv_labeled_bicoloured_graph_count_f32(n, &out, &detail), &detail);
+    return pack_rm_graphinv_u128(&out, 1);
+}
+static mxArray *call_domination_polynomial(const mxArray *const *args, size_t i) {
+    rm_graphinv_graph g = read_graph(args[0], i);
+    rm_graphinv_poly out = {0};
+    rm_graphinv_error_detail detail = {0};
+    check_status(rm_graphinv_domination_polynomial(&g, &out, &detail), &detail);
+    return pack_rm_graphinv_poly(&out, 1);
+}
+static mxArray *call_domination_polynomial_f32(const mxArray *const *args, size_t i) {
+    rm_graphinv_graph g = read_graph(args[0], i);
+    rm_graphinv_poly out = {0};
+    rm_graphinv_error_detail detail = {0};
+    check_status(rm_graphinv_domination_polynomial_f32(&g, &out, &detail), &detail);
+    return pack_rm_graphinv_poly(&out, 1);
+}
+static mxArray *call_domination_number(const mxArray *const *args, size_t i) {
+    rm_graphinv_graph g = read_graph(args[0], i);
+    size_t out = {0};
+    rm_graphinv_error_detail detail = {0};
+    check_status(rm_graphinv_domination_number(&g, &out, &detail), &detail);
+    return pack_size_t(&out, 1);
+}
+static mxArray *call_domination_number_f32(const mxArray *const *args, size_t i) {
+    rm_graphinv_graph g = read_graph(args[0], i);
+    size_t out = {0};
+    rm_graphinv_error_detail detail = {0};
+    check_status(rm_graphinv_domination_number_f32(&g, &out, &detail), &detail);
+    return pack_size_t(&out, 1);
+}
+static mxArray *call_independent_domination_number(const mxArray *const *args, size_t i) {
+    rm_graphinv_graph g = read_graph(args[0], i);
+    size_t out = {0};
+    rm_graphinv_error_detail detail = {0};
+    check_status(rm_graphinv_independent_domination_number(&g, &out, &detail), &detail);
+    return pack_size_t(&out, 1);
+}
+static mxArray *call_independent_domination_number_f32(const mxArray *const *args, size_t i) {
+    rm_graphinv_graph g = read_graph(args[0], i);
+    size_t out = {0};
+    rm_graphinv_error_detail detail = {0};
+    check_status(rm_graphinv_independent_domination_number_f32(&g, &out, &detail), &detail);
+    return pack_size_t(&out, 1);
+}
+static mxArray *call_vertex_cover_number(const mxArray *const *args, size_t i) {
+    rm_graphinv_graph g = read_graph(args[0], i);
+    size_t out = {0};
+    rm_graphinv_error_detail detail = {0};
+    check_status(rm_graphinv_vertex_cover_number(&g, &out, &detail), &detail);
+    return pack_size_t(&out, 1);
+}
+static mxArray *call_vertex_cover_number_f32(const mxArray *const *args, size_t i) {
+    rm_graphinv_graph g = read_graph(args[0], i);
+    size_t out = {0};
+    rm_graphinv_error_detail detail = {0};
+    check_status(rm_graphinv_vertex_cover_number_f32(&g, &out, &detail), &detail);
+    return pack_size_t(&out, 1);
+}
+static mxArray *call_matching_number(const mxArray *const *args, size_t i) {
+    rm_graphinv_graph g = read_graph(args[0], i);
+    size_t out = {0};
+    rm_graphinv_error_detail detail = {0};
+    check_status(rm_graphinv_matching_number(&g, &out, &detail), &detail);
+    return pack_size_t(&out, 1);
+}
+static mxArray *call_matching_number_f32(const mxArray *const *args, size_t i) {
+    rm_graphinv_graph g = read_graph(args[0], i);
+    size_t out = {0};
+    rm_graphinv_error_detail detail = {0};
+    check_status(rm_graphinv_matching_number_f32(&g, &out, &detail), &detail);
+    return pack_size_t(&out, 1);
+}
+static mxArray *call_hosoya_index(const mxArray *const *args, size_t i) {
+    rm_graphinv_graph g = read_graph(args[0], i);
+    rm_graphinv_u128 out = {0};
+    rm_graphinv_error_detail detail = {0};
+    check_status(rm_graphinv_hosoya_index(&g, &out, &detail), &detail);
+    return pack_rm_graphinv_u128(&out, 1);
+}
+static mxArray *call_hosoya_index_f32(const mxArray *const *args, size_t i) {
+    rm_graphinv_graph g = read_graph(args[0], i);
+    rm_graphinv_u128 out = {0};
+    rm_graphinv_error_detail detail = {0};
+    check_status(rm_graphinv_hosoya_index_f32(&g, &out, &detail), &detail);
+    return pack_rm_graphinv_u128(&out, 1);
+}
+static mxArray *call_edge_cover_number(const mxArray *const *args, size_t i) {
+    rm_graphinv_graph g = read_graph(args[0], i);
+    size_t out = {0};
+    rm_graphinv_error_detail detail = {0};
+    check_status(rm_graphinv_edge_cover_number(&g, &out, &detail), &detail);
+    return pack_size_t(&out, 1);
+}
+static mxArray *call_edge_cover_number_f32(const mxArray *const *args, size_t i) {
+    rm_graphinv_graph g = read_graph(args[0], i);
+    size_t out = {0};
+    rm_graphinv_error_detail detail = {0};
+    check_status(rm_graphinv_edge_cover_number_f32(&g, &out, &detail), &detail);
+    return pack_size_t(&out, 1);
+}
+static mxArray *call_eccentricity(const mxArray *const *args, size_t i) {
+    rm_graphinv_graph g = read_graph(args[0], i);
+    const size_t v = (size_t)read_number(args[1], i, (double)SIZE_MAX + 1.0);
+    size_t out = {0};
+    rm_graphinv_error_detail detail = {0};
+    check_status(rm_graphinv_eccentricity(&g, v, &out, &detail), &detail);
+    return pack_size_t(&out, 1);
+}
+static mxArray *call_eccentricity_f32(const mxArray *const *args, size_t i) {
+    rm_graphinv_graph g = read_graph(args[0], i);
+    const size_t v = (size_t)read_number(args[1], i, (double)SIZE_MAX + 1.0);
+    size_t out = {0};
+    rm_graphinv_error_detail detail = {0};
+    check_status(rm_graphinv_eccentricity_f32(&g, v, &out, &detail), &detail);
+    return pack_size_t(&out, 1);
+}
 static mxArray *call_proper_colouring_count(const mxArray *const *args, size_t i) {
     rm_graphinv_graph g = read_graph(args[0], i);
     const uint32_t k = (uint32_t)read_number(args[1], i, (double)UINT32_MAX + 1.0);
@@ -682,6 +810,24 @@ static const Entry entries[] = {
     {"unlabeled_forest_count_f32", 1, 0, call_unlabeled_forest_count_f32},
     {"labeled_even_graph_count", 1, 0, call_labeled_even_graph_count},
     {"labeled_even_graph_count_f32", 1, 0, call_labeled_even_graph_count_f32},
+    {"labeled_bicoloured_graph_count", 1, 0, call_labeled_bicoloured_graph_count},
+    {"labeled_bicoloured_graph_count_f32", 1, 0, call_labeled_bicoloured_graph_count_f32},
+    {"domination_polynomial", 1, 0, call_domination_polynomial},
+    {"domination_polynomial_f32", 1, 0, call_domination_polynomial_f32},
+    {"domination_number", 1, 0, call_domination_number},
+    {"domination_number_f32", 1, 0, call_domination_number_f32},
+    {"independent_domination_number", 1, 0, call_independent_domination_number},
+    {"independent_domination_number_f32", 1, 0, call_independent_domination_number_f32},
+    {"vertex_cover_number", 1, 0, call_vertex_cover_number},
+    {"vertex_cover_number_f32", 1, 0, call_vertex_cover_number_f32},
+    {"matching_number", 1, 0, call_matching_number},
+    {"matching_number_f32", 1, 0, call_matching_number_f32},
+    {"hosoya_index", 1, 0, call_hosoya_index},
+    {"hosoya_index_f32", 1, 0, call_hosoya_index_f32},
+    {"edge_cover_number", 1, 0, call_edge_cover_number},
+    {"edge_cover_number_f32", 1, 0, call_edge_cover_number_f32},
+    {"eccentricity", 2, 0, call_eccentricity},
+    {"eccentricity_f32", 2, 0, call_eccentricity_f32},
     {"proper_colouring_count", 2, 0, call_proper_colouring_count},
     {"proper_colouring_count_f32", 2, 0, call_proper_colouring_count_f32},
     {"walk_count", 2, 0, call_walk_count},
