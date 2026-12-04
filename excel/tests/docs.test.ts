@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { test } from "node:test";
+import { fileURLToPath } from "node:url";
+import { display } from "../examples/example.ts";
 
 const documentUrl = new URL("../../docs/excel.md", import.meta.url);
 const exampleUrl = new URL("../examples/example.ts", import.meta.url);
@@ -27,7 +29,7 @@ await test("Given the document, when the example runs, then every output line an
   const document = readFileSync(documentUrl, "utf8");
   const wasm = process.env.RICEMATH_GRAPH_INVARIANTS_WASM;
   assert.ok(wasm, "RICEMATH_GRAPH_INVARIANTS_WASM must be set");
-  const result = spawnSync(process.execPath, ["--experimental-strip-types", exampleUrl, wasm], {
+  const result = spawnSync(process.execPath, ["--experimental-strip-types", fileURLToPath(exampleUrl), wasm], {
     encoding: "utf8",
     timeout: 10_000,
   });
@@ -64,4 +66,10 @@ await test("Given metadata, when the document is read, then all IDs and required
   ]) assert.ok(document.includes(`## ${section}\n`), section);
   assert.match(document, /owner steps/i);
   assert.ok(!document.includes("TO" + "DO"));
+});
+
+await test("Given numeric and exact text cells, when formatted, then precision and text are preserved", (): void => {
+  assert.equal(display(1.23456789012345), "1.23456789012");
+  assert.equal(display([[1], [2]]), "1; 2");
+  assert.equal(display("12345678901234567890"), "12345678901234567890");
 });
