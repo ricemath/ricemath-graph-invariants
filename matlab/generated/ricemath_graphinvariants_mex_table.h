@@ -78,7 +78,8 @@ static mxArray *call_error_kind(const mxArray *const *args, size_t i) {
     return pack_int32_t(&out, 1);
 }
 static mxArray *call_error_kind_name(const mxArray *const *args, size_t i) {
-    if (mxGetNumberOfElements(args[0]) != 1) { invalid("Expected scalar code"); }
+    if (mxGetNumberOfElements(args[0]) != 1) {
+        invalid("Expected scalar code"); }
     const int32_t code = read_status_code(args[0], i);
     return mxCreateString(rm_graphinv_error_kind_name(code));
 }
@@ -160,13 +161,15 @@ static mxArray *call_graph_from_edges(const mxArray *const *args, size_t i) {
     if (mxGetNumberOfElements(args[0]) != 1) { invalid("Expected scalar n"); }
     const size_t n = (size_t)read_number(args[0], 0, (double)SIZE_MAX + 1.0);
     const size_t length = read_vector(args[1]);
-    if (length % 2 != 0 || length > 992) { invalid("Expected at most 496 endpoint pairs"); }
+    if (length % 2 != 0 || length > 992) {
+        invalid("Expected at most 496 endpoint pairs"); }
     size_t edges[992] = {0};
     for (size_t k = 0; k < length; ++k) {
         edges[k] = (size_t)read_number(args[1], k, (double)SIZE_MAX + 1.0);
     }
     rm_graphinv_graph out = {0};
-    check_status(rm_graphinv_graph_from_edges(n, edges, length / 2, &out, &detail), &detail);
+    check_status(rm_graphinv_graph_from_edges(n, edges, length / 2,
+                 &out, &detail), &detail);
     return pack_rm_graphinv_graph(&out, 1);
 }
 static mxArray *call_adjacency_spectrum(const mxArray *const *args, size_t i) {
@@ -176,7 +179,8 @@ static mxArray *call_adjacency_spectrum(const mxArray *const *args, size_t i) {
     const rm_graphinv_graph g = read_graph(args[0], 0);
     double out[RM_GRAPHINV_MAX_VERTICES] = {0};
     size_t count = 0;
-    check_status(rm_graphinv_adjacency_spectrum(&g, out, RM_GRAPHINV_MAX_VERTICES, &count, &detail), &detail);
+    check_status(rm_graphinv_adjacency_spectrum(&g, out, RM_GRAPHINV_MAX_VERTICES,
+                 &count, &detail), &detail);
     mxArray *result = mxCreateNumericMatrix((mwSize)count, 1, mxDOUBLE_CLASS, mxREAL);
     if (count != 0) { memcpy(mxGetData(result), out, count * sizeof(*out)); }
     return result;
@@ -188,7 +192,8 @@ static mxArray *call_adjacency_spectrum_f32(const mxArray *const *args, size_t i
     const rm_graphinv_graph g = read_graph(args[0], 0);
     float out[RM_GRAPHINV_MAX_VERTICES] = {0};
     size_t count = 0;
-    check_status(rm_graphinv_adjacency_spectrum_f32(&g, out, RM_GRAPHINV_MAX_VERTICES, &count, &detail), &detail);
+    check_status(rm_graphinv_adjacency_spectrum_f32(&g, out, RM_GRAPHINV_MAX_VERTICES,
+                 &count, &detail), &detail);
     mxArray *result = mxCreateNumericMatrix((mwSize)count, 1, mxSINGLE_CLASS, mxREAL);
     if (count != 0) { memcpy(mxGetData(result), out, count * sizeof(*out)); }
     return result;
@@ -200,7 +205,8 @@ static mxArray *call_laplacian_spectrum(const mxArray *const *args, size_t i) {
     const rm_graphinv_graph g = read_graph(args[0], 0);
     double out[RM_GRAPHINV_MAX_VERTICES] = {0};
     size_t count = 0;
-    check_status(rm_graphinv_laplacian_spectrum(&g, out, RM_GRAPHINV_MAX_VERTICES, &count, &detail), &detail);
+    check_status(rm_graphinv_laplacian_spectrum(&g, out, RM_GRAPHINV_MAX_VERTICES,
+                 &count, &detail), &detail);
     mxArray *result = mxCreateNumericMatrix((mwSize)count, 1, mxDOUBLE_CLASS, mxREAL);
     if (count != 0) { memcpy(mxGetData(result), out, count * sizeof(*out)); }
     return result;
@@ -212,7 +218,8 @@ static mxArray *call_laplacian_spectrum_f32(const mxArray *const *args, size_t i
     const rm_graphinv_graph g = read_graph(args[0], 0);
     float out[RM_GRAPHINV_MAX_VERTICES] = {0};
     size_t count = 0;
-    check_status(rm_graphinv_laplacian_spectrum_f32(&g, out, RM_GRAPHINV_MAX_VERTICES, &count, &detail), &detail);
+    check_status(rm_graphinv_laplacian_spectrum_f32(&g, out, RM_GRAPHINV_MAX_VERTICES,
+                 &count, &detail), &detail);
     mxArray *result = mxCreateNumericMatrix((mwSize)count, 1, mxSINGLE_CLASS, mxREAL);
     if (count != 0) { memcpy(mxGetData(result), out, count * sizeof(*out)); }
     return result;
@@ -224,7 +231,8 @@ static mxArray *call_signless_laplacian_spectrum(const mxArray *const *args, siz
     const rm_graphinv_graph g = read_graph(args[0], 0);
     double out[RM_GRAPHINV_MAX_VERTICES] = {0};
     size_t count = 0;
-    check_status(rm_graphinv_signless_laplacian_spectrum(&g, out, RM_GRAPHINV_MAX_VERTICES, &count, &detail), &detail);
+    check_status(rm_graphinv_signless_laplacian_spectrum(&g, out, RM_GRAPHINV_MAX_VERTICES,
+                 &count, &detail), &detail);
     mxArray *result = mxCreateNumericMatrix((mwSize)count, 1, mxDOUBLE_CLASS, mxREAL);
     if (count != 0) { memcpy(mxGetData(result), out, count * sizeof(*out)); }
     return result;
@@ -236,7 +244,8 @@ static mxArray *call_signless_laplacian_spectrum_f32(const mxArray *const *args,
     const rm_graphinv_graph g = read_graph(args[0], 0);
     float out[RM_GRAPHINV_MAX_VERTICES] = {0};
     size_t count = 0;
-    check_status(rm_graphinv_signless_laplacian_spectrum_f32(&g, out, RM_GRAPHINV_MAX_VERTICES, &count, &detail), &detail);
+    check_status(rm_graphinv_signless_laplacian_spectrum_f32(&g, out, RM_GRAPHINV_MAX_VERTICES,
+                 &count, &detail), &detail);
     mxArray *result = mxCreateNumericMatrix((mwSize)count, 1, mxSINGLE_CLASS, mxREAL);
     if (count != 0) { memcpy(mxGetData(result), out, count * sizeof(*out)); }
     return result;
@@ -248,7 +257,8 @@ static mxArray *call_normalized_laplacian_spectrum(const mxArray *const *args, s
     const rm_graphinv_graph g = read_graph(args[0], 0);
     double out[RM_GRAPHINV_MAX_VERTICES] = {0};
     size_t count = 0;
-    check_status(rm_graphinv_normalized_laplacian_spectrum(&g, out, RM_GRAPHINV_MAX_VERTICES, &count, &detail), &detail);
+    check_status(rm_graphinv_normalized_laplacian_spectrum(&g, out, RM_GRAPHINV_MAX_VERTICES,
+                 &count, &detail), &detail);
     mxArray *result = mxCreateNumericMatrix((mwSize)count, 1, mxDOUBLE_CLASS, mxREAL);
     if (count != 0) { memcpy(mxGetData(result), out, count * sizeof(*out)); }
     return result;
@@ -260,7 +270,8 @@ static mxArray *call_normalized_laplacian_spectrum_f32(const mxArray *const *arg
     const rm_graphinv_graph g = read_graph(args[0], 0);
     float out[RM_GRAPHINV_MAX_VERTICES] = {0};
     size_t count = 0;
-    check_status(rm_graphinv_normalized_laplacian_spectrum_f32(&g, out, RM_GRAPHINV_MAX_VERTICES, &count, &detail), &detail);
+    check_status(rm_graphinv_normalized_laplacian_spectrum_f32(&g, out, RM_GRAPHINV_MAX_VERTICES,
+                 &count, &detail), &detail);
     mxArray *result = mxCreateNumericMatrix((mwSize)count, 1, mxSINGLE_CLASS, mxREAL);
     if (count != 0) { memcpy(mxGetData(result), out, count * sizeof(*out)); }
     return result;
