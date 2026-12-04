@@ -13,3 +13,4 @@ The gate passed Rust/no_std, C, WebAssembly equal-word fixture replay (1327 rows
 The gate rerun uses temporary writable linter caches; no repository configuration changed. Verification is continuing.
 The cache-adjusted gate continues; all completed validation stages remain green. No additional source changes are needed.
 The gate passed Go build, vet, formatting, staticcheck and golangci-lint (0 issues); race tests and remaining binding checks are in progress.
+Go race tests passed (core and cgo), and one-shot benchmarks passed. Cross builds and final binding checks continue.
