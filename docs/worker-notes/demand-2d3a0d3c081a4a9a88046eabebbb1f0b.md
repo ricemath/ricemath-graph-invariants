@@ -12,3 +12,4 @@ Supplemental lint with errcheck check-blank enabled found no finding in the thre
 The gate passed Rust/no_std, C, WebAssembly equal-word fixture replay (1327 rows), and Python tests. It stopped only because staticcheck tried writing its read-only home cache; rerunning with a writable temporary cache.
 The gate rerun uses temporary writable linter caches; no repository configuration changed. Verification is continuing.
 The cache-adjusted gate continues; all completed validation stages remain green. No additional source changes are needed.
+The gate passed Go build, vet, formatting, staticcheck and golangci-lint (0 issues); race tests and remaining binding checks are in progress.
