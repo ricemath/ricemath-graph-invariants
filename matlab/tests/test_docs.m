@@ -8,7 +8,7 @@ function test_docs()
     source = fileread(script);
     assert(any(cellfun(@(item) strcmp(item{1}, source), block)), ...
            'Document MATLAB block differs from matlab/examples/example.m');
-    output = evalc('run(script)');
+    output = evalc(source);
     compare_output(document, output);
     [status, names] = system('python3 -I tools/matlab/gen_mex.py --list');
     assert(status, 0);

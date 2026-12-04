@@ -1,10 +1,10 @@
 function test_pkg(folder, archive)
+    % Install in isolation so a checkout binding cannot satisfy the package call.
+    % Copyright (c) 2026 Kevin J. Rice
     if nargin == 2
         install_package(folder, archive);
         return
     end
-    % Install in isolation so a checkout binding cannot satisfy the package call.
-    % Copyright (c) 2026 Kevin J. Rice
     root = fileparts(fileparts(fileparts(mfilename('fullpath'))));
     folder = tempname();
     mkdir(folder);
