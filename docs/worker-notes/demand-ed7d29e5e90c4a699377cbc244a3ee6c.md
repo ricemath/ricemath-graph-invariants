@@ -10,3 +10,4 @@ Gate passed no_std, documentation generation, C smoke checks (1048 checks), and 
 The gate stopped at Go staticcheck because its default cache directory is read-only. Rerunning with XDG_CACHE_HOME in /tmp resolves the environment constraint without changing source or gate configuration.
 The rerun with a writable temporary cache is progressing through the standard checks; no source changes were needed for the environment failure.
 The cache-adjusted gate rerun has passed Rust, C, wasm and Python checks again and reached Go lint; awaiting the remaining binding checks and Excel suite.
+Go lint reports zero issues and race-detector tests passed with the temporary cache. The gate is continuing through cross-builds and remaining language checks.
