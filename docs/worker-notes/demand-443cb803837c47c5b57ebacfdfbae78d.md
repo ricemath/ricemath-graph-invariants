@@ -2,3 +2,4 @@ I will inspect the named algorithms and existing test helpers, then add focused 
 I will keep production code unchanged and document equivalent mutations and timeout loop bounds.
 I will use cargo-mutants if installed, otherwise validate representative mutations by temporary edits and restoration.
 I will run focused tests and the repository gate before handing off.
+cargo-mutants is installed; the full six-module run has started with two workers to obey the CPU rule. I am checking surviving operator sites and constructing small exact graph cases.
