@@ -15,7 +15,7 @@ assert.ok(path, "RICEMATH_GRAPH_INVARIANTS_WASM must be set");
 const module = await load(await readFile(path));
 setEngine(module);
 await test("four custom functions equal f64 wrapper coefficients exactly", (): void => {
-  for (const g of [module.graphs.empty(0), module.graphs.path(4), module.graphs.complete(5)]) {
+  for (const g of [module.graphs.empty(0), module.graphs.path(4), module.graphs.complete(16)]) {
     for (const name of [
       "characteristic_polynomial",
       "laplacian_characteristic_polynomial",
@@ -41,28 +41,20 @@ await test("errors map to Excel codes and retain input names", (): void => {
     /#NUM!/,
   );
   for (const kind of [KIND.INVALID_INPUT, KIND.NO_VALUE, KIND.PANIC]) {
+    const error = new GraphError(kind, "test", "g", "reason");
     assert.throws(
-      (): unknown =>
-        call((): never => {
-          throw new GraphError(kind, "test", "g", "reason");
-        }),
+      (): unknown => call(() => fail(error)),
       kind === KIND.PANIC ? /#VALUE!.*g/ : /#NUM!.*g/,
     );
   }
   const original = new Error("original");
   assert.throws(
-    (): unknown =>
-      call((): never => {
-        throw original;
-      }),
+    (): unknown => call(() => fail(original)),
     (e: unknown): boolean => e === original,
   );
   setErrorFactory((code, message): Error => new Error(`${code}: custom: ${message}`));
   assert.throws(
-    (): unknown =>
-      call((): never => {
-        throw new GraphError(1, "invalid", "g");
-      }),
+    (): unknown => call(() => fail(new GraphError(1, "invalid", "g"))),
     /#NUM!: custom:.*g/,
   );
 });
@@ -111,4 +103,8 @@ function decoded(name: string, words: BigUint64Array): unknown {
   if (name.endsWith("_count") || (name.endsWith("_index") && name !== "chromatic_index"))
     return words.length === 2 ? integer(words[0] ?? 0n, words[1] ?? 0n) : words[0];
   return Number(words[0]);
+}
+
+function fail(error: Error): never {
+  throw error;
 }
