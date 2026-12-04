@@ -2,3 +2,4 @@ I will inspect the plan and wasm interface, then write the Excel dispatch tests 
 I will add the four characteristic-polynomial custom functions, strict TypeScript tooling, and gate steps.
 I will use the owner's narrow wasm extension only if the required existing Rust functions are absent.
 I will run focused checks and the declared gate, recording outcomes and timings here.
+Initial inspection: wrapper has 27 invariants and no f64 namespace; dispatch test written first and fails on missing engine.ts as intended. Owner extension needed for the two missing polynomials.
