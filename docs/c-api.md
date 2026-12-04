@@ -43,8 +43,9 @@ unsafe code; the C layer uses it at the C boundary.
 
 ## Names and layouts
 
-Exports use `rm_graphinv_<function>`. The four spectra and the ten chromatic/family exports added below also have `_f32` variants;
-the unsuffixed versions use `double`. Arguments start with the graph or `n`,
+Exports use `rm_graphinv_<function>`. The four spectra have `_f32` variants;
+unsuffixed spectra use `double`. The ten chromatic/family exports below also
+have `_f32` twins with identical exact result types. Arguments start with the graph or `n`,
 then outputs, then the optional error-detail pointer. Counts and lengths use
 `size_t`, matching Rust `usize` on the target. The header defines fixed-width
 integer fields with `<stdint.h>`.
