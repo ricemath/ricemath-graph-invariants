@@ -36,3 +36,14 @@ mutants missed, and the `copy_text` mutant timed out. The exit status was 3
 because of those documented survivors and the timeout. The first run took
 3 minutes; the second took 4 minutes. The focused test binary passed both
 tests in less than 0.01 seconds, and both passed during workspace testing.
+
+The project gate passed the workspace tests, no-default-features tests, lint,
+documentation, C smoke tests, WebAssembly replay, Python tests, Go checks,
+Perl tests, MATLAB/Octave checks, Excel tests, and XLL build and lint checks.
+It could not complete the final Wine harness: `wineserver` attempts to create
+its socket directory under read-only `/run/user/1001/wine`. Redirecting
+`XDG_RUNTIME_DIR` and `TMPDIR` to writable directories did not change that
+location. Writable `XDG_CACHE_HOME` and `GOLANGCI_LINT_CACHE` were sufficient
+to resolve an earlier staticcheck cache error. No gate or production code
+was changed to bypass these checks; a run with a writable Wine runtime
+directory is still required to obtain `GATE GREEN`.
