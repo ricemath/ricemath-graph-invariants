@@ -7,3 +7,4 @@ All six eigen unit tests pass, including reciprocal_threshold_rotation_has_exact
 The exact XLL clang-tidy command exits 0, confirming the existing direct stddef.h includes resolve both retained findings. Added this verification to the mutation report; no production change is needed. Full gate is still running workspace tests.
 Workspace Rust tests are progressing successfully, including all 25 core unit tests and the family fixture tests. No source, fixture, dependency or task-plan changes have been made.
 The C API unit and mutation tests pass in the full gate. Continuing the declared gate without additional implementation changes; exhaustive mutation scans remain documented as incomplete from the original implementation.
+Workspace tests and 96 core doctests pass; the generated validation report matches. The full gate is now building and testing no_std mode.
