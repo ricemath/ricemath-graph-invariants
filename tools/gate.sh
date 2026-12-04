@@ -311,6 +311,7 @@ if ! have node; then :
 elif ! rustup target list --installed 2>/dev/null | grep -qx wasm32-unknown-unknown; then
   echo "SKIPPED: rust target wasm32-unknown-unknown is not installed; Excel tests"
 else
+  cargo run --offline --locked $J --quiet -p ricemath-graph-invariants-wasm --example fixture_results -- --excel > target/wasm/excel_results.tsv
   RICEMATH_GRAPH_INVARIANTS_WASM="$PWD/target/wasm/ricemath_graph_invariants_wasm.wasm" RICEMATH_GRAPH_INVARIANTS_RESULTS="$PWD/target/wasm/fixture_results.tsv" node --experimental-strip-types --test excel/tests/*.test.ts
 fi
 step "Excel: add-in build"
