@@ -49,3 +49,8 @@ for equivalent changes. The unfiltered scan found 426 candidates and confirmed
 the eigen survivor before it was interrupted to fit the session budget; the
 two exhaustive scans requested by the packet were not completed. Mutation
 workers were limited to two, following the repository's CPU limit.
+
+The retained XLL include-cleaner findings are resolved by direct `stddef.h`
+includes in `excel-xll/src/xll.c` and `excel-xll/tests/harness.c`; neither file
+includes `corecrt.h`. The gate's exact XLL clang-tidy invocation exits 0.
+The graph/family boundary tests and all six eigen unit tests also pass.
