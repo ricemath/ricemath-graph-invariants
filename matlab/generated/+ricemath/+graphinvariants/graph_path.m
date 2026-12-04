@@ -1,6 +1,6 @@
 function out = graph_path(varargin)
 % GRAPH_PATH Call the C graph_path export.
-% Usage: out = ricemath.graphinvariants.graph_path(inputs).
+% Usage: out = ricemath.graphinvariants.graph_path(n).
 % Inputs: real integer counts (unitless), or C graph structs; broadcast arrays.
 % Output: exact integer or struct with C field names; input shape is kept.
 % Errors: ricemath:graphinvariants:<kind>, with C error detail text.

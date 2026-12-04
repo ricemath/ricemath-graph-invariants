@@ -1,6 +1,6 @@
 function out = graph_petersen(varargin)
 % GRAPH_PETERSEN Call the C graph_petersen export.
-% Usage: out = ricemath.graphinvariants.graph_petersen(inputs).
+% Usage: out = ricemath.graphinvariants.graph_petersen().
 % Inputs: real integer counts (unitless), or C graph structs; broadcast arrays.
 % Output: exact integer or struct with C field names; input shape is kept.
 % Errors: ricemath:graphinvariants:<kind>, with C error detail text.

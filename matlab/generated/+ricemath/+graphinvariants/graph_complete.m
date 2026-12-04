@@ -1,6 +1,6 @@
 function out = graph_complete(varargin)
 % GRAPH_COMPLETE Call the C graph_complete export.
-% Usage: out = ricemath.graphinvariants.graph_complete(inputs).
+% Usage: out = ricemath.graphinvariants.graph_complete(n).
 % Inputs: real integer counts (unitless), or C graph structs; broadcast arrays.
 % Output: exact integer or struct with C field names; input shape is kept.
 % Errors: ricemath:graphinvariants:<kind>, with C error detail text.

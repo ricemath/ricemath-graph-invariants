@@ -1,6 +1,6 @@
 function out = chromatic_polynomial(varargin)
 % CHROMATIC_POLYNOMIAL Call the C chromatic_polynomial export.
-% Usage: out = ricemath.graphinvariants.chromatic_polynomial(inputs).
+% Usage: out = ricemath.graphinvariants.chromatic_polynomial(g).
 % Inputs: real integer counts (unitless), or C graph structs; broadcast arrays.
 % Output: exact integer or struct with C field names; input shape is kept.
 % Errors: ricemath:graphinvariants:<kind>, with C error detail text.

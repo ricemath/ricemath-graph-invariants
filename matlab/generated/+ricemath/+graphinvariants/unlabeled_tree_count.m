@@ -1,6 +1,6 @@
 function out = unlabeled_tree_count(varargin)
 % UNLABELED_TREE_COUNT Call the C unlabeled_tree_count export.
-% Usage: out = ricemath.graphinvariants.unlabeled_tree_count(inputs).
+% Usage: out = ricemath.graphinvariants.unlabeled_tree_count(n).
 % Inputs: real integer counts (unitless), or C graph structs; broadcast arrays.
 % Output: exact integer or struct with C field names; input shape is kept.
 % Errors: ricemath:graphinvariants:<kind>, with C error detail text.

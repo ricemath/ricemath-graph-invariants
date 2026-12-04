@@ -1,6 +1,6 @@
 function out = radius(varargin)
 % RADIUS Call the C radius export.
-% Usage: out = ricemath.graphinvariants.radius(inputs).
+% Usage: out = ricemath.graphinvariants.radius(g).
 % Inputs: real integer counts (unitless), or C graph structs; broadcast arrays.
 % Output: exact integer or struct with C field names; input shape is kept.
 % Errors: ricemath:graphinvariants:<kind>, with C error detail text.
