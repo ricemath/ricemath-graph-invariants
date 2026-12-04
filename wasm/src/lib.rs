@@ -198,40 +198,9 @@ fn extended(
 ) -> i32 {
     use ricemath_graph_invariants::{self as f, Error};
     let expected = match function {
-        38 => 33,
-        39 => 33,
-        40 => 33,
-        41 => 34,
-        42 => 34,
-        43 => 33,
-        44 => 33,
-        45 => 33,
-        46 => 34,
-        47 => 1,
-        48 => 1,
-        49 => 1,
-        50 => 1,
-        51 => 1,
-        52 => 1,
-        53 => 1,
-        54 => 33,
-        55 => 33,
-        56 => 33,
-        57 => 33,
-        58 => 33,
-        59 => 33,
-        60 => 33,
-        61 => 33,
-        62 => 34,
-        63 => 33,
-        64 => 33,
-        65 => 33,
-        66 => 33,
-        67 => 33,
-        68 => 33,
-        69 => 33,
-        70 => 33,
-        71 => 33,
+        41 | 42 | 46 | 62 => 34,
+        47..=53 => 1,
+        38..=71 => 33,
         _ => usize::MAX,
     };
     if single || args.len() != expected {
@@ -305,7 +274,7 @@ fn extended(
             0
         }
         Err(e) => {
-            *detail = capi::fault_of(&e, &["g", "k", "v", "n"]).detail();
+            *detail = capi::fault_of(&e, if (47..=53).contains(&function) { &["n"] } else if function == 62 { &["g", "v"] } else { &["g", "k"] }).detail();
             out.clear();
             detail.code
         }

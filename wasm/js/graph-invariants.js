@@ -177,7 +177,7 @@ export async function load(source) {
   for (const [member, name, argument, result] of members) {
     /** @param {boolean} single */
     const method = single => (/** @type {unknown[]} */ ...args) => resultFor(result, call(name, argumentsFor(argument, args), single));
-    (name.startsWith('graph_') ? graphs : api)[member] = method(false);
+    if (functionNames.indexOf(name) < 38) (name.startsWith('graph_') ? graphs : api)[member] = method(false);
     if (!name.startsWith('graph_')) f64[name] = method(false);
     if (result === 'spectrum') f32[member] = method(true);
   }
