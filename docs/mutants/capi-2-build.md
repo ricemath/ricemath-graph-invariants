@@ -18,6 +18,14 @@ errors, numeric detail fields and set bits, and every documented error kind/name
 through the exported decoders. These tests exercise the equivalence boundaries;
 they cannot kill equivalent mutations.
 
+`rebuilt_topology_preserves_spectrum_bits_and_output_bounds` also compares the
+exported adjacency spectrum with the core spectrum bit for bit for a 32-vertex
+graph with unequal degrees and edges incident to vertices 30 and 31. Given that
+graph, when the caller supplies capacities 31, 32 and 33, then the short buffer
+returns 513 without changing either output, while sufficient buffers return the
+core count and spectrum and preserve the trailing sentinel. The test is in
+`capi/tests/mutants_2_build.rs` and checks the detail fields for both outcomes.
+
 ## Timeout analysis
 
 | Location | Mutation | Loop limit |
