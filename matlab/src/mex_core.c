@@ -15,6 +15,14 @@ static double read_number(const mxArray *a, size_t i, double limit) {
     }
     return value;
 }
+static int32_t read_status_code(const mxArray *a, size_t i) {
+    if (!mxIsDouble(a) || mxIsComplex(a) || mxIsSparse(a)) { invalid("Expected real full doubles"); }
+    const double value = mxGetPr(a)[mxGetNumberOfElements(a) == 1 ? 0 : i];
+    if (!isfinite(value) || value < INT32_MIN || value > INT32_MAX || floor(value) != value) {
+        invalid("Expected an int32 status code");
+    }
+    return (int32_t)value;
+}
 static size_t read_vector(const mxArray *a) {
     if (!mxIsDouble(a) || mxIsComplex(a) || mxIsSparse(a) ||
         mxGetNumberOfDimensions(a) != 2 ||
