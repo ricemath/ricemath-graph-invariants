@@ -20,7 +20,7 @@ fn deletion_preserves_edges_on_both_sides_of_removed_label() {
     let graph = Graph::from_edges(32, &[[0, 1], [0, 16], [0, 31], [16, 31]]).unwrap();
     let expected = Graph::from_edges(31, &[[0, 1], [0, 15], [0, 30], [15, 30]]).unwrap();
     assert_eq!(graph.without_vertex(8), expected);
-    let expected = Graph::from_edges(31, &[[0, 15], [0, 30], [15, 30]]).unwrap();
+    let expected = Graph::from_edges(31, &[[15, 30]]).unwrap();
     assert_eq!(graph.without_vertex(0), expected);
     let expected = Graph::from_edges(31, &[[0, 1], [0, 16]]).unwrap();
     assert_eq!(graph.without_vertex(31), expected);
