@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
+import { dirname, join } from "node:path";
 import type { Graph } from "../../wasm/js/graph-invariants.js";
 import { GraphError, KIND, load } from "../../wasm/js/graph-invariants.js";
 import { call, engine, setEngine, setErrorFactory } from "../src/engine.ts";
@@ -69,7 +70,7 @@ await test("errors map to Excel codes and retain input names", (): void => {
 await test("all 34 added f64 functions reproduce native Rust words", async (): Promise<void> => {
   const results = process.env.RICEMATH_GRAPH_INVARIANTS_RESULTS;
   assert.ok(results, "RICEMATH_GRAPH_INVARIANTS_RESULTS must be set");
-  const rows = (await readFile(new URL("excel_results.tsv", `file://${results}`), "utf8"))
+  const rows = (await readFile(join(dirname(results), "excel_results.tsv"), "utf8"))
     .trim()
     .split("\n");
   assert.equal(rows.pop(), "END 34");
@@ -89,9 +90,25 @@ await test("all 34 added f64 functions reproduce native Rust words", async (): P
       args.length === 1 ? (args[0] ?? 0) : g,
       args[33],
     );
-    const camel = name.replace(/_([a-z])/g, (_: string, c: string): string => c.toUpperCase());
-    if (camel in module)
-      assert.deepEqual(actual, (module[camel as keyof typeof module] as (g: Graph) => unknown)(g));
-    assert.notEqual(actual, undefined);
+    assert.deepEqual(actual, decoded(name, words), name);
   }
 });
+
+function decoded(name: string, words: BigUint64Array): unknown {
+  const integer = (lo: bigint, hi: bigint): bigint => lo + (hi << 64n);
+  if (name.endsWith("_polynomial"))
+    return Array.from({ length: Number(words[0]) + 1 }, (_, i): bigint =>
+      BigInt.asIntN(128, integer(words[1 + 2 * i] ?? 0n, words[2 + 2 * i] ?? 0n)),
+    );
+  if (name === "line_graph")
+    return { n: Number(words[0]), adjacency: Uint32Array.from(words.slice(1), Number) };
+  if (name === "maximum_matching")
+    return Array.from({ length: Number(words[0]) }, (_, i): number[] => [
+      Number(words[1 + 2 * i]),
+      Number(words[2 + 2 * i]),
+    ]);
+  if (name === "is_bipartite") return words[0] !== 0n;
+  if (name.endsWith("_count") || (name.endsWith("_index") && name !== "chromatic_index"))
+    return words.length === 2 ? integer(words[0] ?? 0n, words[1] ?? 0n) : words[0];
+  return Number(words[0]);
+}
