@@ -4,3 +4,4 @@ I will run the focused Excel checks, then the declared project gate, and record 
 The merged task already supplies the example and documentation tests; reviewed output mutation checks and verified the README adds only one bullet against the task base. Adjusted the bullet placement to preserve heading spacing.
 Built the wasm module offline with two jobs; all four focused documentation tests passed in 0.59 seconds. The full project gate is running next.
 Confirmed docs/excel.md is absent from the task base and the README diff is exactly one added bullet. Gate has passed manifest provenance/spec checks and reached Rust tests; standalone ESLint at the documented host prefix is unavailable, so I will record the gate's installed-tool coverage.
+Full gate remains active in Rust compilation/tests with no failure reported; the focused documentation checks are green. Optional host typescript-eslint and prettier are absent from the documented prefix.
