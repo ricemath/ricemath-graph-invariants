@@ -485,9 +485,9 @@ pub unsafe extern "C" fn rm_graphinv_eccentricity(
     );
     finish(result, detail)
 }
-/// Writes maximum matching pairs as consecutive endpoints; out_len is capacity in pairs.
+/// Writes maximum matching pairs as consecutive endpoints; `out_len` is capacity in pairs.
 /// # Safety
-/// g is readable; out holds 2 * out_len writable usize values; count holds one usize.
+/// g is readable; out holds `2 * out_len` writable usize values; count holds one usize.
 /// These pointers are nonnull and aligned. detail is null or writable for one detail.
 /// All regions are separate. Only the count returned pairs are written.
 #[unsafe(no_mangle)]
@@ -547,9 +547,9 @@ pub unsafe extern "C" fn rm_graphinv_eccentricity_f32(
     // SAFETY: the caller meets the identical requirements of the unsuffixed export.
     unsafe { rm_graphinv_eccentricity(g, v, out, detail) }
 }
-/// Writes maximum matching pairs as consecutive endpoints; out_len is capacity in pairs.
+/// Writes maximum matching pairs as consecutive endpoints; `out_len` is capacity in pairs.
 /// # Safety
-/// g is readable; out holds 2 * out_len writable usize values; count holds one usize.
+/// g is readable; out holds `2 * out_len` writable usize values; count holds one usize.
 /// These pointers are nonnull and aligned. detail is null or writable for one detail.
 /// All regions are separate. Only the count returned pairs are written.
 #[unsafe(no_mangle)]

@@ -204,11 +204,11 @@ int32_t rm_graphinv_edge_cover_number(const rm_graphinv_graph *g, size_t *out, r
 int32_t rm_graphinv_edge_cover_number_f32(const rm_graphinv_graph *g, size_t *out, rm_graphinv_error_detail *detail);
 /* Returns vertex eccentricity; exact for both ABI names. */
 int32_t rm_graphinv_eccentricity(const rm_graphinv_graph *g, size_t v, size_t *out, rm_graphinv_error_detail *detail);
-/* Writes maximum matching pairs as consecutive endpoints; out_len is capacity in pairs. */
+/* Writes maximum matching pairs as consecutive endpoints; `out_len` is capacity in pairs. */
 int32_t rm_graphinv_maximum_matching(const rm_graphinv_graph *g, size_t *out, size_t out_len, size_t *count, rm_graphinv_error_detail *detail);
 /* Returns vertex eccentricity; exact for both ABI names. */
 int32_t rm_graphinv_eccentricity_f32(const rm_graphinv_graph *g, size_t v, size_t *out, rm_graphinv_error_detail *detail);
-/* Writes maximum matching pairs as consecutive endpoints; out_len is capacity in pairs. */
+/* Writes maximum matching pairs as consecutive endpoints; `out_len` is capacity in pairs. */
 int32_t rm_graphinv_maximum_matching_f32(const rm_graphinv_graph *g, size_t *out, size_t out_len, size_t *count, rm_graphinv_error_detail *detail);
 /* Returns the proper colouring count with k labelled colours. */
 int32_t rm_graphinv_proper_colouring_count(const rm_graphinv_graph *g, uint32_t k, rm_graphinv_u128 *out, rm_graphinv_error_detail *detail);
