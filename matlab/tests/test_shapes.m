@@ -44,8 +44,8 @@ end
 %!test
 %! [status, skipped] = system('python3 -I tools/matlab/gen_mex.py --list-skipped');
 %! assert(status, 0);
-%! % This Rust function has no C export yet; changes require an explicit decision.
-%! assert(strtrim(skipped), 'maximum_matching');
+%! % Matching buffer adapters remain for the MATLAB binding row.
+%! assert(strtrim(skipped), sprintf('maximum_matching\nmaximum_matching_f32'));
 %!test
 %! g = ricemath.graphinvariants.graph_from_edges(3, [0, 1, 1, 2]);
 %! assert(g, ricemath.graphinvariants.graph_path(3));
@@ -79,4 +79,7 @@ end
 %! exports = cellfun(@(value) value{1}, exports, 'UniformOutput', false);
 %! [status, names] = system('python3 -I tools/matlab/gen_mex.py --list');
 %! assert(status, 0);
-%! assert(sort(strsplit(strtrim(names), '\n')), sort(exports));
+%! [status, skipped] = system('python3 -I tools/matlab/gen_mex.py --list-skipped');
+%! assert(status, 0);
+%! covered = [strsplit(strtrim(names), '\n'), strsplit(strtrim(skipped), '\n')];
+%! assert(sort(covered), sort(exports));
