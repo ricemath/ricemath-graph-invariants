@@ -10,26 +10,20 @@ function test_shapes()
         for k = 1:numel(names)
             name = names{k};
             wrapper = name;
-            word_type = 'uint64';
             if strcmp(precision{1}, 'f32')
                 wrapper = [name, '_f32'];
-                word_type = 'uint64';
-            end
+                end
             pattern = ['(?m)^R\t', precision{1}, '\t', name, '\t[^\t]*\t', ...
-                       graph_words(1:end - 1), '\t3\t([^\t]+)\t-'];
+                       graph_words, '3\t0\t([^\t]+)\t-'];
             row = regexp(text, pattern, 'tokens', 'once');
             assert(~isempty(row));
             words = strsplit(row{1}, ',');
             value = feval(['ricemath.graphinvariants.', wrapper], g);
             assert(size(value), [3, 1]);
             for j = 1:numel(words)
-                if strcmp(word_type, 'uint64')
-                    bits = bitor(bitshift(uint64(hex2dec(words{j}(1:8))), 32), ...
-                                 uint64(hex2dec(words{j}(9:16))));
-                else
-                    bits = uint32(hex2dec(words{j}));
-                end
-                assert(typecast(double(value(j)), word_type), bits);
+                bits = bitor(bitshift(uint64(hex2dec(words{j}(1:8))), 32), ...
+                             uint64(hex2dec(words{j}(9:16))));
+                assert(typecast(double(value(j)), 'uint64'), bits);
             end
             empty = feval(['ricemath.graphinvariants.', wrapper], ...
                           ricemath.graphinvariants.graph_empty(0));
