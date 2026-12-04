@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { test } from "node:test";
+import { dirname, join } from "node:path";
 import { load } from "../../wasm/js/graph-invariants.js";
 import type { Graph } from "../../wasm/js/graph-invariants.js";
 import { setEngine } from "../src/engine.ts";
@@ -21,12 +22,18 @@ function coverage(available: Record<string, Custom>): void {
     assert.equal(doc.split(`@customfunction ${name.toUpperCase()}\n`).length - 1, 1, name);
   }
 }
-await test("every f64 member has exactly one custom function", (): void => coverage(bindings));
+await test("every f64 member has exactly one custom function", (): void => {
+  coverage(bindings);
+});
 await test("coverage rejects a missing member and names it", (): void => {
   for (const name of Object.keys(module.f64)) {
-    const available = { ...bindings };
-    delete available[name];
-    assert.throws(() => coverage(available), new RegExp(`missing custom function ${name}`));
+    const available = Object.fromEntries(Object.entries(bindings).filter(([key]) => key !== name));
+    assert.throws(
+      () => {
+        coverage(available);
+      },
+      new RegExp(`missing custom function ${name}`),
+    );
   }
 });
 function expected(name: string, values: bigint[]): unknown {
@@ -48,9 +55,12 @@ function check(name: string, args: (Graph | number)[], want: unknown, error: boo
 await test("native R rows replay through every bound custom function", (): void => {
   let replayed = 0,
     single = 0;
-  const rows = table(results);
-  assert.equal(rows.at(-1)?.[0], `END ${String(rows.length - 1)}`);
-  for (const [tag, type, name, , text, code, value] of rows.slice(0, -1)) {
+  const rows = [results, join(dirname(results), "excel_results.tsv")].flatMap((file) => {
+    const entries = table(file);
+    assert.equal(entries.pop()?.[0], `END ${String(entries.length)}`);
+    return entries;
+  });
+  for (const [tag, type, name, , text, code, value] of rows) {
     assert.equal(tag, "R");
     assert.ok(name && text && code && value);
     if (type === "f32") {
@@ -68,7 +78,7 @@ await test("native R rows replay through every bound custom function", (): void 
     );
     replayed++;
   }
-  assert.equal(replayed + single, rows.length - 1);
+  assert.equal(replayed + single, rows.length);
   console.log(`Excel replay: ${String(replayed)} R rows; ${String(single)} f32 excluded`);
 });
 await test("all exact and supplemental fixtures call their bound Excel functions", (): void => {
@@ -101,6 +111,8 @@ await test("all exact and supplemental fixtures call their bound Excel functions
                   : name.endsWith("_polynomial")
                     ? value.split(/[;,]/).map((s) => [integer(BigInt(s))])
                     : integer(BigInt(value));
+      if (name === "maximum_matching" && error === "-")
+        assert.equal((want as number[][]).length, Number(value));
       check(name, args, want, error !== "-");
       replayed++;
     }
