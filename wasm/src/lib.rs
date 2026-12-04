@@ -160,7 +160,7 @@ macro_rules! packed {
         impl Packed for $ty {
             fn packed(self, out: &mut Vec<u64>) -> Result<(), ricemath_graph_invariants::Error> {
                 let $v = self;
-                $body(out);
+                ($body)(out);
                 Ok(())
             }
         }

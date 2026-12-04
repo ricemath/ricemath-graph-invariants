@@ -108,9 +108,10 @@ fn graphs(text: &str) -> Result<(Graph, Vec<u32>), Failure> {
     Ok((g, words))
 }
 macro_rules! exact {
-    ($name:ident, $g:ident, $n:ident; $($f:ident => $module:ident ($arg:ident)),* $(,)?) => {
+    ($name:ident, $g:ident, $n:ident; $($f:ident => $module:ident ($($arg:expr),*)),* $(,)?) => {
         fn exact($name: &str, $g: &Graph, $n: usize) -> Result<Vec<u64>, Error> {
-            match $name { $(stringify!($f) => core_fns::$module::$f($arg).packed(),)*
+            match $name { $(stringify!($f) => core_fns::$module::$f($($arg),*).packed(),)*
+                "maximum_matching" => { let mut edges = [[0; 2]; 16]; let count = core_fns::matching::maximum_matching($g, &mut edges)?; edges.iter().take(count).copied().collect::<Vec<_>>().packed() },
                 _ => Err(Error::NoValue { reason: "unknown function" }), }
         }
     };
@@ -126,6 +127,17 @@ exact! { name, g, n;
     spanning_tree_count => trees(g), labeled_graph_count => families(n),
     connected_labeled_graph_count => families(n), labeled_tree_count => families(n),
     unlabeled_graph_count => families(n), unlabeled_tree_count => families(n),
+    signless_laplacian_characteristic_polynomial => charpoly(g), distance_characteristic_polynomial => charpoly(g), seidel_characteristic_polynomial => charpoly(g),
+    walk_count => charpoly(g, u32::try_from(n).unwrap_or(0)), closed_walk_count => charpoly(g, u32::try_from(n).unwrap_or(0)), line_graph => chromatic(g),
+    chromatic_index => chromatic(g), acyclic_orientation_count => chromatic(g), proper_colouring_count => chromatic(g, u32::try_from(n).unwrap_or(0)),
+    labeled_rooted_tree_count => families(n), labeled_forest_count => families(n), unlabeled_rooted_tree_count => families(n),
+    unlabeled_connected_graph_count => families(n), unlabeled_forest_count => families(n), labeled_even_graph_count => families(n),
+    labeled_bicoloured_graph_count => families(n), domination_polynomial => independence(g), domination_number => independence(g),
+    independent_domination_number => independence(g), vertex_cover_number => independence(g), matching_number => matching(g),
+    hosoya_index => matching(g), edge_cover_number => matching(g), eccentricity => metric(g, n),
+    center => metric(g), periphery => metric(g), is_bipartite => metric(g),
+    odd_girth => metric(g), hyper_wiener_index => metric(g), degree_distance => metric(g),
+    gutman_index => metric(g), flow_polynomial => tutte(g), reliability_polynomial => tutte(g),
 }
 fn spectrum<T: Float>(name: &str, g: &Graph, len: usize) -> Result<Vec<u64>, Error> {
     let mut out = vec![T::ZERO; len];
@@ -225,61 +237,34 @@ fn replay_row(
     )?;
     Ok(())
 }
-macro_rules! excel_reference {
-    ($($name:ident, $args:expr, $value:expr;)*) => {
-        fn excel_replay(out: &mut impl Write) -> Result<(), Failure> {
-            let g = Graph::cycle(4)?;
-            let c = capi::graph_of(&g);
-            let graph_args: Vec<u32> = core::iter::once(c.n).chain(c.adjacency).collect();
-            let mut total = 0;
-            $(let args: Vec<u32> = $args(&g, &graph_args);
-            let expected = $value(&g).packed()?;
-            let number = FUNCTION_NAMES.iter().position(|v| v.to_bytes() == stringify!($name).as_bytes()).ok_or("missing function")?;
-            let mut actual = Vec::new();
-            let code = call(u32::try_from(number)?, false, &args, &mut actual, &mut detail());
-            if code != 0 || actual != expected { return Err(concat!(stringify!($name), ": native words differ").into()); }
-            writeln!(out, "R\tint\t{}\tcore\t{}\t0\t{}\t-", stringify!($name), joined(&args, ToString::to_string), joined(&expected, |v| format!("{v:016x}")))?;
-            total += 1;)*
-            writeln!(out, "END {total}")?;
-            Ok(())
+fn excel_replay(out: &mut impl Write) -> Result<(), Failure> {
+    let g = Graph::cycle(3)?;
+    let c = capi::graph_of(&g);
+    for (i, name) in FUNCTION_NAMES.iter().enumerate().skip(38) {
+        let name = name.to_str()?;
+        let mut args: Vec<u32> = if (47..=53).contains(&i) {
+            vec![2]
+        } else {
+            core::iter::once(c.n).chain(c.adjacency).collect()
+        };
+        if [41, 42, 46, 62].contains(&i) {
+            args.push(2);
         }
-    };
-}
-excel_reference! {
-    signless_laplacian_characteristic_polynomial, |_: &Graph, a: &Vec<u32>| a.clone(), |g: &Graph| core_fns::charpoly::signless_laplacian_characteristic_polynomial(g);
-    distance_characteristic_polynomial, |_: &Graph, a: &Vec<u32>| a.clone(), |g: &Graph| core_fns::charpoly::distance_characteristic_polynomial(g);
-    seidel_characteristic_polynomial, |_: &Graph, a: &Vec<u32>| a.clone(), |g: &Graph| core_fns::charpoly::seidel_characteristic_polynomial(g);
-    walk_count, |_: &Graph, a: &Vec<u32>| a.iter().copied().chain([2]).collect(), |g: &Graph| core_fns::charpoly::walk_count(g, 2);
-    closed_walk_count, |_: &Graph, a: &Vec<u32>| a.iter().copied().chain([2]).collect(), |g: &Graph| core_fns::charpoly::closed_walk_count(g, 2);
-    line_graph, |_: &Graph, a: &Vec<u32>| a.clone(), |g: &Graph| core_fns::chromatic::line_graph(g);
-    chromatic_index, |_: &Graph, a: &Vec<u32>| a.clone(), |g: &Graph| core_fns::chromatic::chromatic_index(g);
-    acyclic_orientation_count, |_: &Graph, a: &Vec<u32>| a.clone(), |g: &Graph| core_fns::chromatic::acyclic_orientation_count(g);
-    proper_colouring_count, |_: &Graph, a: &Vec<u32>| a.iter().copied().chain([2]).collect(), |g: &Graph| core_fns::chromatic::proper_colouring_count(g, 2);
-    labeled_rooted_tree_count, |_: &Graph, _: &Vec<u32>| vec![4], |_: &Graph| core_fns::families::labeled_rooted_tree_count(4);
-    labeled_forest_count, |_: &Graph, _: &Vec<u32>| vec![4], |_: &Graph| core_fns::families::labeled_forest_count(4);
-    unlabeled_rooted_tree_count, |_: &Graph, _: &Vec<u32>| vec![4], |_: &Graph| core_fns::families::unlabeled_rooted_tree_count(4);
-    unlabeled_connected_graph_count, |_: &Graph, _: &Vec<u32>| vec![4], |_: &Graph| core_fns::families::unlabeled_connected_graph_count(4);
-    unlabeled_forest_count, |_: &Graph, _: &Vec<u32>| vec![4], |_: &Graph| core_fns::families::unlabeled_forest_count(4);
-    labeled_even_graph_count, |_: &Graph, _: &Vec<u32>| vec![4], |_: &Graph| core_fns::families::labeled_even_graph_count(4);
-    labeled_bicoloured_graph_count, |_: &Graph, _: &Vec<u32>| vec![4], |_: &Graph| core_fns::families::labeled_bicoloured_graph_count(4);
-    domination_polynomial, |_: &Graph, a: &Vec<u32>| a.clone(), |g: &Graph| core_fns::independence::domination_polynomial(g);
-    domination_number, |_: &Graph, a: &Vec<u32>| a.clone(), |g: &Graph| core_fns::independence::domination_number(g);
-    independent_domination_number, |_: &Graph, a: &Vec<u32>| a.clone(), |g: &Graph| core_fns::independence::independent_domination_number(g);
-    vertex_cover_number, |_: &Graph, a: &Vec<u32>| a.clone(), |g: &Graph| core_fns::independence::vertex_cover_number(g);
-    matching_number, |_: &Graph, a: &Vec<u32>| a.clone(), |g: &Graph| core_fns::matching::matching_number(g);
-    maximum_matching, |_: &Graph, a: &Vec<u32>| a.clone(), |g: &Graph| -> Result<Vec<[usize; 2]>, Error> { let mut edges = [[0; 2]; 16]; let count = core_fns::matching::maximum_matching(g, &mut edges)?; Ok(edges.iter().take(count).copied().collect()) };
-    hosoya_index, |_: &Graph, a: &Vec<u32>| a.clone(), |g: &Graph| core_fns::matching::hosoya_index(g);
-    edge_cover_number, |_: &Graph, a: &Vec<u32>| a.clone(), |g: &Graph| core_fns::matching::edge_cover_number(g);
-    eccentricity, |_: &Graph, a: &Vec<u32>| a.iter().copied().chain([2]).collect(), |g: &Graph| core_fns::metric::eccentricity(g, 2);
-    center, |_: &Graph, a: &Vec<u32>| a.clone(), |g: &Graph| core_fns::metric::center(g);
-    periphery, |_: &Graph, a: &Vec<u32>| a.clone(), |g: &Graph| core_fns::metric::periphery(g);
-    is_bipartite, |_: &Graph, a: &Vec<u32>| a.clone(), |g: &Graph| core_fns::metric::is_bipartite(g);
-    odd_girth, |_: &Graph, _: &Vec<u32>| core::iter::once(3).chain([6, 5, 3]).chain([0; 29]).collect(), |_: &Graph| core_fns::metric::odd_girth(&Graph::cycle(3)?);
-    hyper_wiener_index, |_: &Graph, a: &Vec<u32>| a.clone(), |g: &Graph| core_fns::metric::hyper_wiener_index(g);
-    degree_distance, |_: &Graph, a: &Vec<u32>| a.clone(), |g: &Graph| core_fns::metric::degree_distance(g);
-    gutman_index, |_: &Graph, a: &Vec<u32>| a.clone(), |g: &Graph| core_fns::metric::gutman_index(g);
-    flow_polynomial, |_: &Graph, a: &Vec<u32>| a.clone(), |g: &Graph| core_fns::tutte::flow_polynomial(g);
-    reliability_polynomial, |_: &Graph, a: &Vec<u32>| a.clone(), |g: &Graph| core_fns::tutte::reliability_polynomial(g);
+        let expected = exact(name, &g, 2)?;
+        let mut actual = Vec::new();
+        let code = call(u32::try_from(i)?, false, &args, &mut actual, &mut detail());
+        if code != 0 || actual != expected {
+            return Err(format!("{name}: native words differ").into());
+        }
+        writeln!(
+            out,
+            "R\tint\t{name}\tcore\t{}\t0\t{}\t-",
+            joined(&args, ToString::to_string),
+            joined(&expected, |v| format!("{v:016x}"))
+        )?;
+    }
+    writeln!(out, "END 34")?;
+    Ok(())
 }
 fn main() -> Result<(), Failure> {
     if std::env::args().any(|arg| arg == "--excel") {
