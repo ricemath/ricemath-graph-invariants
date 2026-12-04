@@ -62,10 +62,12 @@ await test("Given a manifest, validation rejects wrong namespace, missing resour
 });
 await test("Given metadata, registration contains every id and no extras", (): void => {
   const source = readFileSync(join(root, "src/register.ts"), "utf8");
-  const ids = [...source.matchAll(/^  ([A-Z_]+): functions\.([a-z_]+),$/gm)].map((m): string => {
-    assert.equal(m[1]?.toLowerCase(), m[2]);
-    return m[1] ?? "";
-  });
+  const ids = [...source.matchAll(/^  ([A-Z_0-9]+):\s*functions\.([a-z_0-9]+),$/gm)].map(
+    (m): string => {
+      assert.equal(m[1]?.toLowerCase(), m[2]);
+      return m[1] ?? "";
+    },
+  );
   const metadata = JSON.parse(readFileSync(join(root, "generated/functions.json"), "utf8")) as {
     functions: { id: string }[];
   };
