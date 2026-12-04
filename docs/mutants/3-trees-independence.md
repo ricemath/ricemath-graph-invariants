@@ -1,0 +1,53 @@
+Before: 34 uncaught mutants; killed by this row: pending; equivalent: pending.
+
+The original six-file command was started with cargo-mutants 27.1.0 and two
+workers (the repository CPU limit). It was interrupted to prioritize the 93
+mutations at the supplied survivor sites. Counts below will distinguish measured
+results from mathematical equivalence; no production algorithm is changed.
+
+## Equivalence arguments
+
+| Location | Mutation | Checkable reason |
+|---|---|---|
+| chromatic::colourable:113 | occupied `|` → `^` | Colour classes are disjoint, so their union equals their XOR. |
+| chromatic::colourable:118 | `!=` → `==`, `&` → `|`, `&` → `^` | These expressions only choose the next uncoloured vertex; all permitted colours are still searched. |
+| chromatic::line_graph:168 | `+` → `*` | Starting at `i` also visits the current edge, whose self-edge is ignored by `Graph::with_edge`. |
+| independence::independence_of:66 | `|` → `^` | A simple graph has no self-neighbour, so `bit(v)` and `N(v)` are disjoint. |
+| matching::nu_on:168 | `/` → `*` | Increasing the matching upper bound only disables early termination. |
+| matching::nu_on:171 | `<` → `<=` | Once the true upper bound is reached, extra candidates cannot improve it. |
+| matching::nu_on:176 | `<` → `<=` | Searching the unmatched branch at the upper bound cannot improve the result. |
+| metric::distance_stats:115 | `>` → `<` | Undirected distances are symmetric, so the other half has the same sum. |
+| metric::distance_stats:115 | `>` → `>=` | The added diagonal distances are zero. |
+| metric::triangle_count:299 | `+` → `*` | The extra candidate is `v`, which is absent from its own neighbour set. |
+| trees::det_mod:69 | `%` → `+` | The extra multiple of the modulus is removed by the next `mul_mod`. |
+| trees::det_mod:75 | `+` → `*` | Including the pivot row after copying it zeroes an already consumed row. |
+| tutte::Multi::without:81 | `<` → `<=` | The additional assignment copies the last edge to itself before shortening. |
+| tutte::Multi::contract_at:94 | `<` → `<=` | The extra iteration renames only the inactive slot at `len`. |
+| tutte::is_bridge:144 | `>` → `>=` | `pop` returns `None` at zero and the explicit break exits the loop. |
+| tutte::expand:304 | `<` → `<=` | The extra final update computes an unused zero term with numerator zero. |
+| tutte::flow_polynomial:341 | `-` → `+` | Nullity changes by twice the vertex count and only its parity is used. |
+
+## Timeout audit (all 54 supplied cases)
+
+“Bound” describes a progress measure in the real algorithm, not an independent
+watchdog. A mutated progress expression can invalidate that measure. No listed
+loop has an independent iteration counter that forcibly stops it.
+
+| Location and supplied multiplicity | Real bound | Risk after mutation |
+|---|---|---|
+| independence::independent_dominating:306 (4) | Recursion removes at least one available vertex, depth at most 32. | No loop or unbounded depth; disabling pruning can cause exponential work. |
+| matching::polynomial_on:79,81 (3) | Each neighbour bit is cleared; each recursive set shrinks. | A broken loop guard or bit clear can repeat indefinitely. |
+| matching::perfect_on:133 (2) | Each neighbour bit is cleared. | A broken bit clear can repeat indefinitely. |
+| matching::nu_on:163,170,171,173 (5) | Each recursive set shrinks and each neighbour bit is cleared. | Changed base/loop guards or bit clear can defeat termination. |
+| matching::maximum_matching:213,215,216,220,221,223,224,229,230 (19) | Each pass removes vertices or decreases target; neighbour bits clear. | A changed update or selection condition can leave target positive forever. |
+| metric::distances:47,53,54 (6) | Each frontier bit clears and each layer visits new vertices. | A broken bit clear or seen update can repeat forever. |
+| metric::component_count:90,91 (3) | Each component removes at least one remaining vertex. | A broken remaining-set update can repeat forever. |
+| trees::pow_mod:30 (2) | Right shift reduces exponent to zero in at most 64 passes. | A changed guard can keep zero in the loop indefinitely. |
+| tutte::Multi::contract_at:99 (1) | Index increments to length, at most 24. | A changed index update can fail to reach length. |
+| tutte::pop:126,129 (3) | Stack pointer decreases at each pop, at most 32 entries. | Caller traversal can repeat if pop fails to decrease the pointer. |
+| tutte::is_bridge:155,160 (2) | Seen bits prevent revisits; edge index increases to length. | A broken seen or index update can remove either bound. |
+| tutte::find_bridge:167 (2) | Finite range of at most 24 edges. | Range mutations remain finite; called traversal can take more work. |
+| tutte::strip_loops:174,180 (2) | Each pass decreases edge count or increases index. | A changed loop guard or index update can repeat forever. |
+
+The timeout locations above with broken progress have no independent cap. They
+are reported here without changing production code, as required by the row.
