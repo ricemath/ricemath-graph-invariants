@@ -35,5 +35,6 @@ end
 %! assert(status, 0);
 %! names = strsplit(strtrim(names), '\n');
 %! for k = 1:numel(names)
-%!     assert(exist(['ricemath.graphinvariants.', names{k}], 'file'), 2);
+%!     path = fullfile('matlab/generated/+ricemath/+graphinvariants', [names{k}, '.m']);
+%!     assert(exist(path, 'file'), 2);
 %! end
