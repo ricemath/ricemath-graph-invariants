@@ -16,3 +16,4 @@ The gate stopped at Go staticcheck because its default cache is read-only. Rerun
 The gate rerun uses only a writable build-cache environment override; it repeats the complete declared checks. Waiting for the rerun to reach Go staticcheck and XLL.
 The cache-adjusted full gate rerun has repeated the core tests successfully; the row's graph/family test executable completes in 0.30 seconds.
 The second gate run is progressing through its repeated no_std and binding checks using writable caches. No additional failure has appeared.
+The rerun has again passed no_std, documentation, C and microcontroller checks and is proceeding through WebAssembly. Keeping the validation-only scope unchanged.
