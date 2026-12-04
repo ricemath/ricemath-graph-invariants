@@ -4,3 +4,5 @@ Will run focused Octave tests and the declared gate, recording counts and timing
 Merged implementation already supplies error structs, generated wrappers and replay; verifying regressions and gateway lint before changing it.
 Added error regression checks for first-element vector failure and success after failure; running the gate and focused C lint.
 Focused gateway GCC, clang-tidy and cppcheck pass; miss_hit found five long coverage-list lines, now wrapping them without changing coverage.
+Wrapped coverage-list lines; all miss_hit checks now rerun. Error-form tests pass; full fixture replay is running.
+Focused Octave tests pass: 1327 rows (903 int, 212 f64, 212 f32), zero differences; errors plus replay take 20.3816 seconds. MATLAB style, lint and metrics pass.
