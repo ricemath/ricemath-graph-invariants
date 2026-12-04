@@ -119,7 +119,9 @@ function checkManifest() {
   const namespace = elements.find((e) => e.name === "Namespace");
   if (strings.find((e) => e.attrs.id === namespace?.attrs.resid)?.attrs.DefaultValue !== "GRAPHINV")
     fail("Invalid namespace");
-  const urls = elements.flatMap((e) => Object.values(e.attrs).filter((v) => /^https?:/.test(v)));
+  const urls = elements.flatMap((e) =>
+    [e.attrs.DefaultValue, e.attrs.Value].filter((v) => /^https?:/.test(v ?? "")),
+  );
   for (const address of urls) {
     const url = new URL(address);
     const file = resources[url.pathname.slice(1)];
