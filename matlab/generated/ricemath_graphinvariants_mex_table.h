@@ -131,6 +131,7 @@ static mxArray *call_graph_grid(const mxArray *const *args, size_t i) {
     return pack_rm_graphinv_graph(&out, 1);
 }
 static mxArray *call_graph_petersen(const mxArray *const *args, size_t i) {
+    (void)args; (void)i;
     rm_graphinv_graph out = {0};
     rm_graphinv_error_detail detail = {0};
     check_status(rm_graphinv_graph_petersen(&out, &detail), &detail);
