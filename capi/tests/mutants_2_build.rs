@@ -82,11 +82,8 @@ mod mutants_2_build {
             .with_edge(1, 2);
         let graph = capi::graph_of(&reference);
         let mut expected = [17.0_f64; 33];
-        let expected_count = ricemath_graph_invariants::adjacency_spectrum(
-            &reference,
-            &mut expected,
-        )
-        .unwrap();
+        let expected_count =
+            ricemath_graph_invariants::adjacency_spectrum(&reference, &mut expected).unwrap();
         for capacity in [31, 32, 33] {
             let mut actual = [17.0_f64; 33];
             let mut count = usize::MAX;
