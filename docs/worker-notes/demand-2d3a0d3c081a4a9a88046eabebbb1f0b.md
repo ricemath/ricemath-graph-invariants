@@ -15,3 +15,4 @@ The cache-adjusted gate continues; all completed validation stages remain green.
 The gate passed Go build, vet, formatting, staticcheck and golangci-lint (0 issues); race tests and remaining binding checks are in progress.
 Go race tests passed (core and cgo), and one-shot benchmarks passed. Cross builds and final binding checks continue.
 The cross-build stage is still running without a reported failure; waiting for its result before final handoff.
+Cross builds passed; Perl and final binding checks are still running without a reported failure.
