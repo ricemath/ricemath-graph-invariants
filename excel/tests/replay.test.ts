@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { test } from "node:test";
-import { GraphError, load } from "../../wasm/js/graph-invariants.js";
+import { load } from "../../wasm/js/graph-invariants.js";
 import type { Graph } from "../../wasm/js/graph-invariants.js";
 import { setEngine } from "../src/engine.ts";
 import * as functions from "../src/functions.ts";
@@ -29,7 +29,7 @@ await test("native R rows replay through every bound custom function", (): void 
     unbound = 0,
     single = 0;
   const rows = table(results);
-  assert.equal(rows.at(-1)?.[0], `END ${rows.length - 1}`);
+  assert.equal(rows.at(-1)?.[0], `END ${String(rows.length - 1)}`);
   for (const [tag, type, name, , text, code, value] of rows.slice(0, -1)) {
     assert.equal(tag, "R");
     assert.ok(name && text && code && value);
@@ -52,7 +52,9 @@ await test("native R rows replay through every bound custom function", (): void 
     replayed++;
   }
   assert.ok(replayed > 0);
-  console.log(`Excel replay: ${replayed} R rows; ${unbound} unbound; ${single} f32 excluded`);
+  console.log(
+    `Excel replay: ${String(replayed)} R rows; ${String(unbound)} unbound; ${String(single)} f32 excluded`,
+  );
 });
 await test("all exact and supplemental fixtures call their bound Excel functions", (): void => {
   let replayed = 0,
@@ -72,19 +74,7 @@ await test("all exact and supplemental fixtures call their bound Excel functions
         unbound++;
         continue;
       }
-      const [n, edges] = graph.split(":");
-      const g =
-        graph === "-"
-          ? 0
-          : module.graphs.fromEdges(
-              Number(n),
-              !edges || edges === "-"
-                ? []
-                : edges.split(",").map((s): [number, number] => {
-                    const [a, b] = s.split("-").map(Number);
-                    return [a ?? 0, b ?? 0];
-                  }),
-            );
+      const g = graph === "-" ? 0 : parseGraph(graph);
       const args =
         ints === "-" ? [g] : graph === "-" ? ints.split(/[;,]/).map(Number) : [g, Number(ints)];
       const want =
@@ -94,18 +84,18 @@ await test("all exact and supplemental fixtures call their bound Excel functions
             ? graphRow(value)
             : name.endsWith("_polynomial")
               ? value.split(/[;,]/).map((s) => [integer(BigInt(s))])
-              : error === "-"
-                ? integer(BigInt(value))
-                : undefined;
+              : integer(BigInt(value));
       check(name, args, want, error !== "-");
       replayed++;
     }
   assert.equal(Object.keys(functions).length, 33);
-  console.log(`Excel replay: ${replayed} exact/supplemental rows; ${unbound} unbound`);
+  console.log(
+    `Excel replay: ${String(replayed)} exact/supplemental rows; ${String(unbound)} unbound`,
+  );
 });
-function graphRow(value: string): number[][] {
+function parseGraph(value: string): Graph {
   const [n, edges] = value.split(":");
-  const g = module.graphs.fromEdges(
+  return module.graphs.fromEdges(
     Number(n),
     !edges || edges === "-"
       ? []
@@ -114,6 +104,9 @@ function graphRow(value: string): number[][] {
           return [a ?? 0, b ?? 0];
         }),
   );
+}
+function graphRow(value: string): number[][] {
+  const g = parseGraph(value);
   return [[g.n, ...g.adjacency]];
 }
 await test("integer arguments reject nonfinite, fractional, negative and out-of-range input", (): void => {
@@ -126,5 +119,5 @@ await test("integer arguments reject nonfinite, fractional, negative and out-of-
     for (const k of [NaN, Infinity, -1, 0.5, 4294967296])
       check(name, [module.graphs.empty(0), k], undefined, true);
   }
-  assert.throws(() => module.f64.walk_count(module.graphs.path(2), 129), GraphError);
+  check("walk_count", [module.graphs.path(2), 129], undefined, true);
 });

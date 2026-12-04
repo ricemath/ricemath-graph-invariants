@@ -56,7 +56,7 @@ export function seidel_characteristic_polynomial(g: Graph): (number | string)[][
  * @returns Dimensionless exact count; large integers are digit text.
  */
 export function walk_count(g: Graph, k: number): number | string {
-  return call(() => coefficients([engine().f64.walk_count(g, k)])[0]?.[0] ?? 0);
+  return call(() => exact(engine().f64.walk_count(g, k)));
 }
 /** Count walks returning to their starting vertex after k edges.
  * @customfunction CLOSED_WALK_COUNT
@@ -65,7 +65,7 @@ export function walk_count(g: Graph, k: number): number | string {
  * @returns Dimensionless exact count; large integers are digit text.
  */
 export function closed_walk_count(g: Graph, k: number): number | string {
-  return call(() => coefficients([engine().f64.closed_walk_count(g, k)])[0]?.[0] ?? 0);
+  return call(() => exact(engine().f64.closed_walk_count(g, k)));
 }
 /** Count proper vertex colourings by number of colours.
  * @customfunction CHROMATIC_POLYNOMIAL
@@ -107,7 +107,7 @@ export function chromatic_index(g: Graph): number {
  * @returns Dimensionless exact count; large integers are digit text.
  */
 export function acyclic_orientation_count(g: Graph): number | string {
-  return call(() => coefficients([engine().f64.acyclic_orientation_count(g)])[0]?.[0] ?? 0);
+  return call(() => exact(engine().f64.acyclic_orientation_count(g)));
 }
 /** Count proper colourings with k labelled colours.
  * @customfunction PROPER_COLOURING_COUNT
@@ -116,7 +116,7 @@ export function acyclic_orientation_count(g: Graph): number | string {
  * @returns Dimensionless exact count; large integers are digit text.
  */
 export function proper_colouring_count(g: Graph, k: number): number | string {
-  return call(() => coefficients([engine().f64.proper_colouring_count(g, k)])[0]?.[0] ?? 0);
+  return call(() => exact(engine().f64.proper_colouring_count(g, k)));
 }
 /** Count labeled graphs on n vertices.
  * @customfunction LABELED_GRAPH_COUNT
@@ -124,7 +124,7 @@ export function proper_colouring_count(g: Graph, k: number): number | string {
  * @returns Dimensionless exact count; large integers are digit text.
  */
 export function labeled_graph_count(n: number): number | string {
-  return call(() => coefficients([engine().f64.labeled_graph_count(n)])[0]?.[0] ?? 0);
+  return call(() => exact(engine().f64.labeled_graph_count(n)));
 }
 /** Count connected labeled graphs on n vertices.
  * @customfunction CONNECTED_LABELED_GRAPH_COUNT
@@ -132,7 +132,7 @@ export function labeled_graph_count(n: number): number | string {
  * @returns Dimensionless exact count; large integers are digit text.
  */
 export function connected_labeled_graph_count(n: number): number | string {
-  return call(() => coefficients([engine().f64.connected_labeled_graph_count(n)])[0]?.[0] ?? 0);
+  return call(() => exact(engine().f64.connected_labeled_graph_count(n)));
 }
 /** Count labeled trees on n vertices.
  * @customfunction LABELED_TREE_COUNT
@@ -140,7 +140,7 @@ export function connected_labeled_graph_count(n: number): number | string {
  * @returns Dimensionless exact count; large integers are digit text.
  */
 export function labeled_tree_count(n: number): number | string {
-  return call(() => coefficients([engine().f64.labeled_tree_count(n)])[0]?.[0] ?? 0);
+  return call(() => exact(engine().f64.labeled_tree_count(n)));
 }
 /** Count unlabeled graphs on n vertices.
  * @customfunction UNLABELED_GRAPH_COUNT
@@ -148,7 +148,7 @@ export function labeled_tree_count(n: number): number | string {
  * @returns Dimensionless exact count; large integers are digit text.
  */
 export function unlabeled_graph_count(n: number): number | string {
-  return call(() => coefficients([engine().f64.unlabeled_graph_count(n)])[0]?.[0] ?? 0);
+  return call(() => exact(engine().f64.unlabeled_graph_count(n)));
 }
 /** Count unlabeled free trees on n vertices.
  * @customfunction UNLABELED_TREE_COUNT
@@ -156,7 +156,7 @@ export function unlabeled_graph_count(n: number): number | string {
  * @returns Dimensionless exact count; large integers are digit text.
  */
 export function unlabeled_tree_count(n: number): number | string {
-  return call(() => coefficients([engine().f64.unlabeled_tree_count(n)])[0]?.[0] ?? 0);
+  return call(() => exact(engine().f64.unlabeled_tree_count(n)));
 }
 /** Count labeled rooted trees on n vertices.
  * @customfunction LABELED_ROOTED_TREE_COUNT
@@ -164,7 +164,7 @@ export function unlabeled_tree_count(n: number): number | string {
  * @returns Dimensionless exact count; large integers are digit text.
  */
 export function labeled_rooted_tree_count(n: number): number | string {
-  return call(() => coefficients([engine().f64.labeled_rooted_tree_count(n)])[0]?.[0] ?? 0);
+  return call(() => exact(engine().f64.labeled_rooted_tree_count(n)));
 }
 /** Count labeled forests on n vertices.
  * @customfunction LABELED_FOREST_COUNT
@@ -172,7 +172,7 @@ export function labeled_rooted_tree_count(n: number): number | string {
  * @returns Dimensionless exact count; large integers are digit text.
  */
 export function labeled_forest_count(n: number): number | string {
-  return call(() => coefficients([engine().f64.labeled_forest_count(n)])[0]?.[0] ?? 0);
+  return call(() => exact(engine().f64.labeled_forest_count(n)));
 }
 /** Count unlabeled rooted trees on n vertices.
  * @customfunction UNLABELED_ROOTED_TREE_COUNT
@@ -180,7 +180,7 @@ export function labeled_forest_count(n: number): number | string {
  * @returns Dimensionless exact count; large integers are digit text.
  */
 export function unlabeled_rooted_tree_count(n: number): number | string {
-  return call(() => coefficients([engine().f64.unlabeled_rooted_tree_count(n)])[0]?.[0] ?? 0);
+  return call(() => exact(engine().f64.unlabeled_rooted_tree_count(n)));
 }
 /** Count connected unlabeled graphs on n vertices.
  * @customfunction UNLABELED_CONNECTED_GRAPH_COUNT
@@ -188,7 +188,7 @@ export function unlabeled_rooted_tree_count(n: number): number | string {
  * @returns Dimensionless exact count; large integers are digit text.
  */
 export function unlabeled_connected_graph_count(n: number): number | string {
-  return call(() => coefficients([engine().f64.unlabeled_connected_graph_count(n)])[0]?.[0] ?? 0);
+  return call(() => exact(engine().f64.unlabeled_connected_graph_count(n)));
 }
 /** Count unlabeled forests on n vertices.
  * @customfunction UNLABELED_FOREST_COUNT
@@ -196,7 +196,7 @@ export function unlabeled_connected_graph_count(n: number): number | string {
  * @returns Dimensionless exact count; large integers are digit text.
  */
 export function unlabeled_forest_count(n: number): number | string {
-  return call(() => coefficients([engine().f64.unlabeled_forest_count(n)])[0]?.[0] ?? 0);
+  return call(() => exact(engine().f64.unlabeled_forest_count(n)));
 }
 /** Count labeled graphs with every vertex degree even on n vertices.
  * @customfunction LABELED_EVEN_GRAPH_COUNT
@@ -204,7 +204,7 @@ export function unlabeled_forest_count(n: number): number | string {
  * @returns Dimensionless exact count; large integers are digit text.
  */
 export function labeled_even_graph_count(n: number): number | string {
-  return call(() => coefficients([engine().f64.labeled_even_graph_count(n)])[0]?.[0] ?? 0);
+  return call(() => exact(engine().f64.labeled_even_graph_count(n)));
 }
 /** Count labeled graphs with a chosen proper two-colouring on n vertices.
  * @customfunction LABELED_BICOLOURED_GRAPH_COUNT
@@ -212,7 +212,7 @@ export function labeled_even_graph_count(n: number): number | string {
  * @returns Dimensionless exact count; large integers are digit text.
  */
 export function labeled_bicoloured_graph_count(n: number): number | string {
-  return call(() => coefficients([engine().f64.labeled_bicoloured_graph_count(n)])[0]?.[0] ?? 0);
+  return call(() => exact(engine().f64.labeled_bicoloured_graph_count(n)));
 }
 /** Count independent vertex sets by size.
  * @customfunction INDEPENDENCE_POLYNOMIAL
@@ -277,4 +277,8 @@ export function independent_domination_number(g: Graph): number {
  */
 export function vertex_cover_number(g: Graph): number {
   return call(() => engine().f64.vertex_cover_number(g));
+}
+
+function exact(value: bigint): number | string {
+  return value > BigInt(Number.MAX_SAFE_INTEGER) ? String(value) : Number(value);
 }
