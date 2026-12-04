@@ -1,8 +1,8 @@
-function out = error_kind_name(varargin)
+function varargout = error_kind_name(varargin)
 % ERROR_KIND_NAME Call the C error_kind_name export.
 % Usage: out = ricemath.graphinvariants.error_kind_name(code).
 % Input: signed int32 status code; output: low-byte kind or its name.
 % Errors: ricemath:graphinvariants:<kind>, with C error detail text.
 % Copyright (c) 2026 Kevin J. Rice
-    out = ricemath_graphinvariants_call('error_kind_name', varargin{:});
+    [varargout{1:nargout}] = ricemath_graphinvariants_call('error_kind_name', varargin{:});
 end

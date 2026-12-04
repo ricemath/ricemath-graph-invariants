@@ -1,9 +1,9 @@
-function out = labeled_forest_count(varargin)
+function varargout = labeled_forest_count(varargin)
 % LABELED_FOREST_COUNT Call the C labeled_forest_count export.
 % Usage: out = ricemath.graphinvariants.labeled_forest_count(n).
 % Inputs: real integer counts (unitless), or C graph structs; broadcast arrays.
 % Output: exact integer or struct with C field names; input shape is kept.
 % Errors: ricemath:graphinvariants:<kind>, with C error detail text.
 % Copyright (c) 2026 Kevin J. Rice
-    out = ricemath_graphinvariants_call('labeled_forest_count', varargin{:});
+    [varargout{1:nargout}] = ricemath_graphinvariants_call('labeled_forest_count', varargin{:});
 end
