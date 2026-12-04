@@ -28,6 +28,26 @@ macro_rules! pack {
 }
 pack!(usize, v, vec![u64::try_from(v).unwrap_or(0)]);
 pack!(u64, v, vec![v]);
+pack!(u32, v, vec![u64::from(v)]);
+pack!(bool, v, vec![u64::from(v)]);
+pack!(
+    Graph,
+    v,
+    core::iter::once(u64::try_from(v.order()).unwrap_or(0))
+        .chain((0..32).map(|i| u64::from(v.neighbors(i))))
+        .collect()
+);
+pack!(
+    Vec<[usize; 2]>,
+    v,
+    core::iter::once(u64::try_from(v.len()).unwrap_or(0))
+        .chain(
+            v.into_iter()
+                .flatten()
+                .map(|i| u64::try_from(i).unwrap_or(0))
+        )
+        .collect()
+);
 pack!(u128, v, {
     let c = capi::u128_of(v);
     vec![c.lo, c.hi]
@@ -88,9 +108,10 @@ fn graphs(text: &str) -> Result<(Graph, Vec<u32>), Failure> {
     Ok((g, words))
 }
 macro_rules! exact {
-    ($name:ident, $g:ident, $n:ident; $($f:ident => $module:ident ($arg:ident)),* $(,)?) => {
+    ($name:ident, $g:ident, $n:ident; $($f:ident => $module:ident ($($arg:expr),*)),* $(,)?) => {
         fn exact($name: &str, $g: &Graph, $n: usize) -> Result<Vec<u64>, Error> {
-            match $name { $(stringify!($f) => core_fns::$module::$f($arg).packed(),)*
+            match $name { $(stringify!($f) => core_fns::$module::$f($($arg),*).packed(),)*
+                "maximum_matching" => { let mut edges = [[0; 2]; 16]; let count = core_fns::matching::maximum_matching($g, &mut edges)?; edges.iter().take(count).copied().collect::<Vec<_>>().packed() },
                 _ => Err(Error::NoValue { reason: "unknown function" }), }
         }
     };
@@ -106,6 +127,17 @@ exact! { name, g, n;
     spanning_tree_count => trees(g), labeled_graph_count => families(n),
     connected_labeled_graph_count => families(n), labeled_tree_count => families(n),
     unlabeled_graph_count => families(n), unlabeled_tree_count => families(n),
+    signless_laplacian_characteristic_polynomial => charpoly(g), distance_characteristic_polynomial => charpoly(g), seidel_characteristic_polynomial => charpoly(g),
+    walk_count => charpoly(g, u32::try_from(n).unwrap_or(0)), closed_walk_count => charpoly(g, u32::try_from(n).unwrap_or(0)), line_graph => chromatic(g),
+    chromatic_index => chromatic(g), acyclic_orientation_count => chromatic(g), proper_colouring_count => chromatic(g, u32::try_from(n).unwrap_or(0)),
+    labeled_rooted_tree_count => families(n), labeled_forest_count => families(n), unlabeled_rooted_tree_count => families(n),
+    unlabeled_connected_graph_count => families(n), unlabeled_forest_count => families(n), labeled_even_graph_count => families(n),
+    labeled_bicoloured_graph_count => families(n), domination_polynomial => independence(g), domination_number => independence(g),
+    independent_domination_number => independence(g), vertex_cover_number => independence(g), matching_number => matching(g),
+    hosoya_index => matching(g), edge_cover_number => matching(g), eccentricity => metric(g, n),
+    center => metric(g), periphery => metric(g), is_bipartite => metric(g),
+    odd_girth => metric(g), hyper_wiener_index => metric(g), degree_distance => metric(g),
+    gutman_index => metric(g), flow_polynomial => tutte(g), reliability_polynomial => tutte(g),
 }
 fn spectrum<T: Float>(name: &str, g: &Graph, len: usize) -> Result<Vec<u64>, Error> {
     let mut out = vec![T::ZERO; len];
@@ -205,7 +237,39 @@ fn replay_row(
     )?;
     Ok(())
 }
+fn excel_replay(out: &mut impl Write) -> Result<(), Failure> {
+    let g = Graph::cycle(3)?;
+    let c = capi::graph_of(&g);
+    for (i, name) in FUNCTION_NAMES.iter().enumerate().skip(38).take(34) {
+        let name = name.to_str()?;
+        let mut args: Vec<u32> = if (47..=53).contains(&i) {
+            vec![2]
+        } else {
+            core::iter::once(c.n).chain(c.adjacency).collect()
+        };
+        if [41, 42, 46, 62].contains(&i) {
+            args.push(2);
+        }
+        let expected = exact(name, &g, 2)?;
+        let mut actual = Vec::new();
+        let code = call(u32::try_from(i)?, false, &args, &mut actual, &mut detail());
+        if code != 0 || actual != expected {
+            return Err(format!("{name}: native words differ").into());
+        }
+        writeln!(
+            out,
+            "R\tint\t{name}\tcore\t{}\t0\t{}\t-",
+            joined(&args, ToString::to_string),
+            joined(&expected, |v| format!("{v:016x}"))
+        )?;
+    }
+    writeln!(out, "END 34")?;
+    Ok(())
+}
 fn main() -> Result<(), Failure> {
+    if std::env::args().any(|arg| arg == "--excel") {
+        return excel_replay(&mut io::stdout().lock());
+    }
     let mut out = io::stdout().lock();
     let mut err = io::stderr().lock();
     let mut total = 0;

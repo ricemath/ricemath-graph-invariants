@@ -1130,4 +1130,33 @@ mod tests {
             check_detail(&d, 259, "g", "the pointer is null"); assert_eq!(out, before);
         }
     } }
+    #[test]
+    fn copy_text_handles_zero_capacity_and_four_byte_utf8_boundaries() {
+        // Given each capacity, when copying UTF-8, then only complete characters fit.
+        for (capacity, expected) in [
+            (0, ""),
+            (1, ""),
+            (2, "a"),
+            (3, "a"),
+            (4, "a"),
+            (5, "a"),
+            (6, "a💡"),
+            (7, "a💡z"),
+            (8, "a💡z"),
+        ] {
+            let mut storage = [c_char::MAX; 8];
+            let buffer = storage.get_mut(..capacity).unwrap();
+            copy_text(buffer, "a💡z");
+            for (actual, expected) in buffer
+                .iter()
+                .zip(expected.bytes().chain(core::iter::repeat(0)))
+            {
+                assert_eq!(actual.to_ne_bytes(), [expected]);
+            }
+            if let Some(last) = buffer.last() {
+                assert_eq!(*last, 0);
+            }
+            assert!(storage.iter().skip(capacity).all(|&v| v == c_char::MAX));
+        }
+    }
 }
