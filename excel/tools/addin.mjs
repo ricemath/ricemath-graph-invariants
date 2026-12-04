@@ -19,7 +19,8 @@ function shape(type) {
 }
 function metadata() {
   const functions = [];
-  for (const file of fs.readdirSync(join(root, "src"))
+  for (const file of fs
+    .readdirSync(join(root, "src"))
     .filter((f) => f.endsWith(".ts"))
     .sort()) {
     const source = read(`src/${file}`);
