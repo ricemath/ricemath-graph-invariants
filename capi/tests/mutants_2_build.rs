@@ -71,6 +71,51 @@ mod mutants_2_build {
     }
 
     #[test]
+    fn rebuilt_topology_preserves_spectrum_bits_and_output_bounds() {
+        // Given a graph with unequal degrees, when C rebuilds it, then its spectrum matches core.
+        let reference = Graph::empty(32)
+            .unwrap()
+            .with_edge(0, 31)
+            .with_edge(1, 31)
+            .with_edge(1, 30)
+            .with_edge(2, 30)
+            .with_edge(1, 2);
+        let graph = capi::graph_of(&reference);
+        let mut expected = [17.0_f64; 33];
+        let expected_count = ricemath_graph_invariants::adjacency_spectrum(
+            &reference,
+            &mut expected,
+        )
+        .unwrap();
+        for capacity in [31, 32, 33] {
+            let mut actual = [17.0_f64; 33];
+            let mut count = usize::MAX;
+            let mut detail = dirty_detail();
+            // SAFETY: graph is readable; separate output buffers have the declared capacity.
+            let code = unsafe {
+                capi::rm_graphinv_adjacency_spectrum(
+                    &raw const graph,
+                    actual.as_mut_ptr(),
+                    capacity,
+                    &raw mut count,
+                    &raw mut detail,
+                )
+            };
+            if capacity < expected_count {
+                assert_eq!(code, 513);
+                assert_eq!(count, usize::MAX);
+                assert_eq!(actual.map(f64::to_bits), [17.0_f64.to_bits(); 33]);
+                check_detail(&detail, code, b"out");
+            } else {
+                assert_eq!(code, 0);
+                assert_eq!(count, expected_count);
+                assert_eq!(actual.map(f64::to_bits), expected.map(f64::to_bits));
+                check_detail(&detail, code, b"");
+            }
+        }
+    }
+
+    #[test]
     fn diagonal_bits_are_rejected_before_edge_insertion() {
         // Given a diagonal bit at every valid vertex, when called, then C rejects it.
         for vertex in 0..32 {
