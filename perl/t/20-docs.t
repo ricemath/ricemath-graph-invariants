@@ -34,8 +34,8 @@ for my $name (@Math::RiceMath::GraphInvariants::EXPORT_OK) {
 }
 
 # Given the example, when it runs, then each documented output line agrees.
-my ($expected) = $doc =~ /<!--\ expected\ output\ of\ perl\/examples\/example[.]pl\ -->
-    \s*```text\n(.*?)^```/xms;
+my $marker = '<!-- expected output of perl/examples/example.pl -->';
+my ($expected) = $doc =~ /\Q$marker\E\s*```text\n(.*?)^```/xms;
 ok( defined $expected, 'expected output marker and text block exist' );
 open my $pipe, '-|', $^X, "-I$dist/lib", $script or croak "Cannot run example: $!";
 my @actual = <$pipe>;
