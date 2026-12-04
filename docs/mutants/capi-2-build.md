@@ -55,3 +55,8 @@ and the documented mutation times out.
 The five exported regression tests and two private `copy_text` tests pass;
 each focused test group finishes in 0.00 seconds. The added spectrum test also
 passes Clippy with warnings denied.
+
+The full project gate exits 0 and ends with `GATE GREEN` using
+`XDG_CACHE_HOME="$PWD/target/cache" nice -n 10 tools/gate.sh`. The cache override
+keeps staticcheck's cache writable in a restricted workspace; the default-cache
+attempt stopped at Go staticcheck with a read-only filesystem error.
