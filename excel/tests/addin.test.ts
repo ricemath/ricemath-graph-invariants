@@ -51,7 +51,7 @@ await test("Given missing descriptions, generation rejects the named function", 
 await test("Given a manifest, validation rejects wrong namespace, missing resource and malformed XML", (): void => {
   assert.equal(run(root, "check-manifest").status, 0);
   for (const [from, to] of [
-    [">GRAPHINV<", ">WRONG<"],
+    ['DefaultValue="GRAPHINV"', 'DefaultValue="WRONG"'],
     ["/excel/src/functions.html", "/missing.html"],
     ["</OfficeApp>", "</Broken>"],
   ]) {
