@@ -70,7 +70,8 @@ static int register_udf(XLOPER12 *module, const char *symbol, const char *id, co
     return excel(xlfRegister, &registered, 11, args) == xlretSuccess && registered.xltype == xltypeNum;
 }
 int xlAutoOpen(void) {
-    callback = (ExcelCallback)(void *)GetProcAddress(GetModuleHandleW(NULL), "MdCallBack12");
+    union { FARPROC address; ExcelCallback function; } loaded = {.address = GetProcAddress(GetModuleHandleW(NULL), "MdCallBack12")};
+    callback = loaded.function;
     if (callback == NULL) { return 0; }
     XLOPER12 module = {0};
     if (excel(xlGetName, &module, 0, NULL) != xlretSuccess) { return 0; }

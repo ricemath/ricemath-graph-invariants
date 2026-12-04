@@ -41,9 +41,9 @@ int main(int argc, char **argv) {
     if (dll == NULL) { (void)fprintf(stderr, "XLL load failed: %lu\n", GetLastError()); return 1; }
     typedef int (*Auto)(void);
     typedef XLOPER12 *(*Info)(XLOPER12 *);
-    Auto open = (Auto)(void *)GetProcAddress(dll, "xlAutoOpen");
-    Auto close = (Auto)(void *)GetProcAddress(dll, "xlAutoClose");
-    Info info = (Info)(void *)GetProcAddress(dll, "xlAddInManagerInfo12");
+    union { FARPROC address; Auto function; } opening = {.address = GetProcAddress(dll, "xlAutoOpen")}, closing = {.address = GetProcAddress(dll, "xlAutoClose")};
+    union { FARPROC address; Info function; } manager = {.address = GetProcAddress(dll, "xlAddInManagerInfo12")};
+    Auto open = opening.function, close = closing.function; Info info = manager.function;
     if (open == NULL || close == NULL || info == NULL) { return 1; }
     check(open() == 1);
     XLOPER12 cells[4] = {{.val.num = 0, .xltype = xltypeNum}, {.val.num = 1, .xltype = xltypeNum},
@@ -53,7 +53,8 @@ int main(int argc, char **argv) {
     check(rm_graphinv_graph_path(2, &graph, NULL) == 0);
     for (size_t i = 0; i < sizeof rows / sizeof rows[0]; ++i) {
         check(registered[i] == 1);
-        Udf call = (Udf)(void *)GetProcAddress(dll, rows[i].symbol);
+        union { FARPROC address; Udf function; } loaded = {.address = GetProcAddress(dll, rows[i].symbol)};
+        Udf call = loaded.function;
         if (call == NULL) { ++failures; continue; }
         rm_graphinv_poly expected;
         check(rows[i].call(&graph, &expected, NULL) == 0);
@@ -73,6 +74,6 @@ int main(int argc, char **argv) {
     XLOPER12 action = {.val.num = 1, .xltype = xltypeNum};
     check(text_is(info(&action), "ricemath graphinv")); check(close() == 1); check(frees >= 9);
     check(FreeLibrary(dll) != 0);
-    (void)printf("XLL: %zu UDFs checked, %u failures\n", sizeof rows / sizeof rows[0], failures);
+    (void)printf("XLL: %u UDFs checked, %u failures\n", (unsigned)(sizeof rows / sizeof rows[0]), failures);
     return failures == 0 ? 0 : 1;
 }
