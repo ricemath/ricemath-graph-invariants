@@ -12,7 +12,7 @@ static unsigned docs_table(const char *line, unsigned *seen) {
 }
 static int docs_example(HMODULE dll, char lines[4][256]) {
     /* Path on four vertices; the exported bridge receives the adjacency range. */
-    uint64_t graph[33] = {4, 2, 5, 10, 4};
+    const uint64_t graph[33] = {4, 2, 5, 10, 4};
     const char *names[] = {"spanning_tree_count", "diameter", "independence_number"};
     for (size_t i = 0; i < 3; ++i) {
         const XLOPER12 *value = replay_call(dll, names[i], "small", graph, 33);
