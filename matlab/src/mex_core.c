@@ -4,17 +4,14 @@
 #include <math.h>
 #include <stdio.h>
 #include <string.h>
-
 typedef struct Entry {
     const char *name;
     int inputs;
     mxArray *(*call)(const mxArray *const *, size_t);
 } Entry;
-
 static void invalid(const char *reason) {
     mexErrMsgIdAndTxt("ricemath:graphinvariants:invalid_input", "%s", reason);
 }
-
 static double read_number(const mxArray *a, size_t i, double limit) {
     if (!mxIsDouble(a) || mxIsComplex(a) || mxIsSparse(a)) {
         invalid("Expected a full real numeric array");
@@ -25,7 +22,6 @@ static double read_number(const mxArray *a, size_t i, double limit) {
     }
     return value;
 }
-
 static rm_graphinv_graph read_graph(const mxArray *a, size_t i) {
     if (!mxIsStruct(a)) {
         invalid("Expected a graph struct");
@@ -43,7 +39,6 @@ static rm_graphinv_graph read_graph(const mxArray *a, size_t i) {
     memcpy(g.adjacency, mxGetData(adj), sizeof(g.adjacency));
     return g;
 }
-
 static void check_status(int32_t status, const rm_graphinv_error_detail *detail) {
     if (status != 0) {
         char id[96];
@@ -52,9 +47,7 @@ static void check_status(int32_t status, const rm_graphinv_error_detail *detail)
         mexErrMsgIdAndTxt(id, "%s: %s", detail->field, detail->reason);
     }
 }
-
 #include "ricemath_graphinvariants_mex_table.h"
-
 static mxArray *invoke(const Entry *entry, int nrhs, const mxArray *prhs[]) {
     if (nrhs != entry->inputs + 1) {
         invalid("Wrong number of arguments");
@@ -82,7 +75,6 @@ static mxArray *invoke(const Entry *entry, int nrhs, const mxArray *prhs[]) {
     }
     return out;
 }
-
 void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
     if (nlhs > 1 || nrhs < 1 || !mxIsChar(prhs[0]) || mxGetM(prhs[0]) != 1) {
         invalid("Expected a function name and at most one output");
