@@ -13,14 +13,16 @@ function test_pkg(folder, archive)
     restore = onCleanup(@() path(saved_path));
     addpath(fullfile(root, 'matlab', 'pkg'));
     mex_file = which('ricemath_graphinvariants_mex');
-    rejected = false;
-    try
-        build_pkg(root, mex_file);
-    catch err
-        rejected = true;
-        assert(~isempty(strfind(err.message, 'outside the checkout')));
+    for output_dir = {root, fullfile(root, 'unstaged', '..', 'package')}
+        rejected = false;
+        try
+            build_pkg(output_dir{1}, mex_file);
+        catch err
+            rejected = true;
+            assert(~isempty(strfind(err.message, 'outside the checkout')));
+        end
+        assert(rejected, 'Builder must reject output inside the checkout');
     end
-    assert(rejected, 'Builder must reject output inside the checkout');
     archive = build_pkg(fullfile(folder, 'build'), mex_file);
     contents = dir(fullfile(folder, 'build'));
     assert(sort({contents.name}), {'.', '..', 'ricemath-graphinvariants-0.1.0.tar.gz'});
