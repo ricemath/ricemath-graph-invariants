@@ -48,8 +48,8 @@ fn all_five_vertex_independent_dominating_sets() {
 
 #[test]
 fn matching_can_leave_the_lowest_vertex_unmatched() {
-    // Only {1,2} and {3,4} together give a matching of size two.
-    let g = Graph::from_edges(5, &[[0, 2], [1, 2], [2, 3], [3, 4]]).unwrap();
+    // The lowest vertex is isolated; the other four have two disjoint edges.
+    let g = Graph::from_edges(5, &[[1, 2], [3, 4]]).unwrap();
     assert_eq!(matching_number(&g), 2);
     let mut out = [[usize::MAX; 2]; 2];
     assert_eq!(maximum_matching(&g, &mut out), Ok(2));
