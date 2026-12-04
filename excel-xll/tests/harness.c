@@ -3,6 +3,9 @@
 #include "ricemath_graphinv.h"
 #include <stdio.h>
 #include <string.h>
+#include <stddef.h>
+#include <stdint.h>
+#include <windows.h>
 
 typedef int32_t (*Poly)(const rm_graphinv_graph *, rm_graphinv_poly *, rm_graphinv_error_detail *);
 typedef XLOPER12 *(*Udf)(XLOPER12 *);
@@ -35,15 +38,34 @@ __declspec(dllexport) int __stdcall MdCallBack12(int fn, int count, XLOPER12 **a
     }
     check(found); result->xltype = xltypeNum; result->val.num = 1.0; return xlretSuccess;
 }
+static int bits_equal(double left, double right) {
+    uint64_t left_bits;
+    uint64_t right_bits;
+    memcpy(&left_bits, &left, sizeof left_bits); memcpy(&right_bits, &right, sizeof right_bits);
+    return left_bits == right_bits;
+}
+static void compare_polynomial(const XLOPER12 *actual, const rm_graphinv_poly *expected) {
+        check(actual->xltype == xltypeMulti && actual->val.array.rows == 1 && actual->val.array.columns == (int32_t)expected->degree + 1);
+        if (actual->xltype == xltypeMulti && expected->degree < RM_GRAPHINV_POLY_LEN) {
+            for (size_t j = 0; j <= expected->degree; ++j) {
+                rm_graphinv_i128 word = expected->coefficients[j];
+                double value = word.hi < 0 ? -(double)(~word.lo + UINT64_C(1)) : (double)word.lo;
+                check(actual->val.array.lparray[j].xltype == xltypeNum && bits_equal(value, actual->val.array.lparray[j].val.num));
+            }
+        }
+}
 int main(int argc, char **argv) {
     if (argc < 2) { return 1; }
-    HMODULE dll = LoadLibraryA(argv[1]);
+    WCHAR path[1024];
+    if (MultiByteToWideChar(CP_UTF8, 0, argv[1], -1, path, 1024) == 0) { return 1; }
+    HMODULE dll = LoadLibraryW(path);
     if (dll == NULL) { (void)fprintf(stderr, "XLL load failed: %lu\n", GetLastError()); return 1; }
     typedef int (*Auto)(void);
     typedef XLOPER12 *(*Info)(XLOPER12 *);
     union { FARPROC address; Auto function; } opening = {.address = GetProcAddress(dll, "xlAutoOpen")}, closing = {.address = GetProcAddress(dll, "xlAutoClose")};
     union { FARPROC address; Info function; } manager = {.address = GetProcAddress(dll, "xlAddInManagerInfo12")};
-    Auto open = opening.function, close = closing.function; Info info = manager.function;
+    Auto open = opening.function;
+    Auto close = closing.function; Info info = manager.function;
     if (open == NULL || close == NULL || info == NULL) { return 1; }
     check(open() == 1);
     XLOPER12 cells[4] = {{.val.num = 0, .xltype = xltypeNum}, {.val.num = 1, .xltype = xltypeNum},
@@ -59,18 +81,13 @@ int main(int argc, char **argv) {
         rm_graphinv_poly expected;
         check(rows[i].call(&graph, &expected, NULL) == 0);
         const XLOPER12 *actual = call(&input);
-        check(actual->xltype == xltypeMulti && actual->val.array.rows == 1 && actual->val.array.columns == (int32_t)expected.degree + 1);
-        if (actual->xltype == xltypeMulti && expected.degree < RM_GRAPHINV_POLY_LEN) {
-            for (size_t j = 0; j <= expected.degree; ++j) {
-                rm_graphinv_i128 word = expected.coefficients[j];
-                double value = word.hi < 0 ? -(double)(~word.lo + UINT64_C(1)) : (double)word.lo;
-                check(actual->val.array.lparray[j].xltype == xltypeNum && memcmp(&value, &actual->val.array.lparray[j].val.num, sizeof value) == 0);
-            }
-        }
-        cells[0].val.num = 1; actual = call(&input); check(actual->xltype == xltypeErr && actual->val.err == xlerrNum);
-        // cppcheck-suppress redundantAssignment ; The UDF reads cells through the input array alias.
-        cells[0].val.num = 0; input.val.array.columns = 3; actual = call(&input); check(actual->xltype == xltypeErr && actual->val.err == xlerrNum);
-        input.val.array.columns = 2; coerce_failure = 1; actual = call(&input); check(actual->xltype == xltypeErr && actual->val.err == xlerrValue); coerce_failure = 0;
+        compare_polynomial(actual, &expected);
+        XLOPER12 invalid_cells[4] = {{.val.num = 1, .xltype = xltypeNum}};
+        XLOPER12 invalid = {.val.array = {invalid_cells, 2, 2}, .xltype = xltypeMulti};
+        actual = call(&invalid); check(actual->xltype == xltypeErr && actual->val.err == xlerrNum);
+        XLOPER12 nonsquare = {.val.array = {cells, 2, 3}, .xltype = xltypeMulti};
+        actual = call(&nonsquare); check(actual->xltype == xltypeErr && actual->val.err == xlerrNum);
+        coerce_failure = 1; actual = call(&input); check(actual->xltype == xltypeErr && actual->val.err == xlerrValue); coerce_failure = 0;
     }
     XLOPER12 action = {.val.num = 1, .xltype = xltypeNum};
     check(text_is(info(&action), "ricemath graphinv")); check(close() == 1); check(frees >= 9);
