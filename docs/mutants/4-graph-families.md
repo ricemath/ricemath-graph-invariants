@@ -54,3 +54,11 @@ The retained XLL include-cleaner findings are resolved by direct `stddef.h`
 includes in `excel-xll/src/xll.c` and `excel-xll/tests/harness.c`; neither file
 includes `corecrt.h`. The gate's exact XLL clang-tidy invocation exits 0.
 The graph/family boundary tests and all six eigen unit tests also pass.
+
+The complete gate exits 0 with final line `GATE GREEN` when run as
+`XDG_CACHE_HOME="$PWD/target/tool-cache" GOLANGCI_LINT_CACHE="$PWD/target/golangci-cache" nice -n 10 tools/gate.sh`.
+These environment overrides keep lint caches writable in the checkout; the
+first run stopped because the default staticcheck cache was read-only.
+The gate skips XLL build, lint and Wine stages because the Windows Rust target
+is absent; the exact XLL clang-tidy command was therefore also run directly,
+as reported above. The XLL build and Wine harness were not run in this session.
