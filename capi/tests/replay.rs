@@ -81,7 +81,7 @@ mod replay {
     macro_rules! marker {
         ($($t:ty => $v:expr),*) => { $(impl Marker for $t { fn marker() -> Self { $v } })* };
     }
-    marker!(RmGraphinvGraph => graph_of(&Graph::empty(0).expect("empty")), usize => 987_654_321, u64 => 987_654_321, RmGraphinvU128 => u128_of(0x1234_5678_9abc_def0_1234),
+    marker!(usize => 987_654_321, u64 => 987_654_321, RmGraphinvU128 => u128_of(0x1234_5678_9abc_def0_1234),
         RmGraphinvPoly => RmGraphinvPoly { degree: 77, coefficients: [i128_of(-5); 33] },
         RmGraphinvTutte => RmGraphinvTutte { x_degree: 77, y_degree: 78, coefficients: [9; 625] });
     /// Makes a plain core value or a core result into a result.
@@ -320,7 +320,7 @@ mod replay {
             let text = format!("function\tcase\tgraph\tints\terror\to\tx\n{text}");
             for row in rows(&text) {
                 if more_row(&row, &mut diffs) {
-                    if !seen.contains(&row.function) {
+                    if !seen.iter().any(|n| n == row.function) {
                         seen.push(row.function.to_owned());
                     }
                 } else {
