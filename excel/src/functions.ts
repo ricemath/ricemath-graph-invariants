@@ -280,3 +280,228 @@ export function vertex_cover_number(g: Graph): number {
 function exact(value: bigint): number | string {
   return value > BigInt(Number.MAX_SAFE_INTEGER) ? String(value) : Number(value);
 }
+/** Encode matching counts with alternating signs.
+ * @customfunction MATCHING_POLYNOMIAL
+ * @param g Dimensionless simple undirected graph, 0 to 32 vertices.
+ * @returns Dimensionless integer coefficients from x^0 upward as a column; large integers are digit text.
+ */
+export function matching_polynomial(g: Graph): (number | string)[][] {
+  return call(() => coefficients(engine().f64.matching_polynomial(g)));
+}
+/** Count matchings covering every vertex.
+ * @customfunction PERFECT_MATCHING_COUNT
+ * @param g Dimensionless simple undirected graph, 0 to 32 vertices.
+ * @returns Dimensionless exact count or sum; large integers are digit text.
+ */
+export function perfect_matching_count(g: Graph): number | string {
+  return call(() => exact(engine().f64.perfect_matching_count(g)));
+}
+/** Find the largest matching size.
+ * @customfunction MATCHING_NUMBER
+ * @param g Dimensionless simple undirected graph, 0 to 32 vertices.
+ * @returns Dimensionless integer (distance in edges; vertex sets as adjacency bitmasks).
+ */
+export function matching_number(g: Graph): number {
+  return call(() => engine().f64.matching_number(g));
+}
+/** Find a maximum matching as vertex pairs.
+ * @customfunction MAXIMUM_MATCHING
+ * @param g Dimensionless simple undirected graph, 0 to 32 vertices.
+ * @returns Rows of vertex indices u, v with u < v, one row per matching edge.
+ */
+export function maximum_matching(g: Graph): number[][] {
+  return call(() => engine().f64.maximum_matching(g));
+}
+/** Count all matchings including the empty matching.
+ * @customfunction HOSOYA_INDEX
+ * @param g Dimensionless simple undirected graph, 0 to 32 vertices.
+ * @returns Dimensionless exact count or sum; large integers are digit text.
+ */
+export function hosoya_index(g: Graph): number | string {
+  return call(() => exact(engine().f64.hosoya_index(g)));
+}
+/** Find the least number of edges covering every vertex.
+ * @customfunction EDGE_COVER_NUMBER
+ * @param g Dimensionless simple undirected graph, 0 to 32 vertices, with no isolated vertices.
+ * @returns Dimensionless integer (distance in edges; vertex sets as adjacency bitmasks).
+ */
+export function edge_cover_number(g: Graph): number {
+  return call(() => engine().f64.edge_cover_number(g));
+}
+/** Count connected components.
+ * @customfunction COMPONENT_COUNT
+ * @param g Dimensionless simple undirected graph, 0 to 32 vertices.
+ * @returns Dimensionless integer (distance in edges; vertex sets as adjacency bitmasks).
+ */
+export function component_count(g: Graph): number {
+  return call(() => engine().f64.component_count(g));
+}
+/** Find the greatest shortest-path distance.
+ * @customfunction DIAMETER
+ * @param g Dimensionless simple undirected graph, 0 to 32 vertices, nonempty and connected.
+ * @returns Dimensionless integer (distance in edges; vertex sets as adjacency bitmasks).
+ */
+export function diameter(g: Graph): number {
+  return call(() => engine().f64.diameter(g));
+}
+/** Find the smallest vertex eccentricity.
+ * @customfunction RADIUS
+ * @param g Dimensionless simple undirected graph, 0 to 32 vertices, nonempty and connected.
+ * @returns Dimensionless integer (distance in edges; vertex sets as adjacency bitmasks).
+ */
+export function radius(g: Graph): number {
+  return call(() => engine().f64.radius(g));
+}
+/** Sum distances over unordered vertex pairs.
+ * @customfunction WIENER_INDEX
+ * @param g Dimensionless simple undirected graph, 0 to 32 vertices, nonempty and connected.
+ * @returns Dimensionless exact count or sum; large integers are digit text.
+ */
+export function wiener_index(g: Graph): number | string {
+  return call(() => exact(engine().f64.wiener_index(g)));
+}
+/** Find the shortest cycle length.
+ * @customfunction GIRTH
+ * @param g Dimensionless simple undirected graph, 0 to 32 vertices, containing a cycle.
+ * @returns Dimensionless integer (distance in edges; vertex sets as adjacency bitmasks).
+ */
+export function girth(g: Graph): number {
+  return call(() => engine().f64.girth(g));
+}
+/** Count cycles of length three.
+ * @customfunction TRIANGLE_COUNT
+ * @param g Dimensionless simple undirected graph, 0 to 32 vertices.
+ * @returns Dimensionless exact count or sum; large integers are digit text.
+ */
+export function triangle_count(g: Graph): number | string {
+  return call(() => exact(engine().f64.triangle_count(g)));
+}
+/** Find the greatest distance from vertex v.
+ * @customfunction ECCENTRICITY
+ * @param g Dimensionless simple undirected graph, 0 to 32 vertices, connected.
+ * @param v Vertex index, integer 0 to g.n - 1.
+ * @returns Dimensionless integer (distance in edges; vertex sets as adjacency bitmasks).
+ */
+export function eccentricity(g: Graph, v: number): number {
+  return call(() => engine().f64.eccentricity(g, v));
+}
+/** Select vertices of minimum eccentricity as a bitmask.
+ * @customfunction CENTER
+ * @param g Dimensionless simple undirected graph, 0 to 32 vertices, nonempty and connected.
+ * @returns Dimensionless integer (distance in edges; vertex sets as adjacency bitmasks).
+ */
+export function center(g: Graph): number {
+  return call(() => engine().f64.center(g));
+}
+/** Select vertices of maximum eccentricity as a bitmask.
+ * @customfunction PERIPHERY
+ * @param g Dimensionless simple undirected graph, 0 to 32 vertices, nonempty and connected.
+ * @returns Dimensionless integer (distance in edges; vertex sets as adjacency bitmasks).
+ */
+export function periphery(g: Graph): number {
+  return call(() => engine().f64.periphery(g));
+}
+/** Test whether every component admits two vertex colours.
+ * @customfunction IS_BIPARTITE
+ * @param g Dimensionless simple undirected graph, 0 to 32 vertices.
+ * @returns TRUE if bipartite, otherwise FALSE.
+ */
+export function is_bipartite(g: Graph): boolean {
+  return call(() => engine().f64.is_bipartite(g));
+}
+/** Find the shortest odd cycle length.
+ * @customfunction ODD_GIRTH
+ * @param g Dimensionless simple undirected graph, 0 to 32 vertices, containing an odd cycle.
+ * @returns Dimensionless integer (distance in edges; vertex sets as adjacency bitmasks).
+ */
+export function odd_girth(g: Graph): number {
+  return call(() => engine().f64.odd_girth(g));
+}
+/** Sum half the distance plus squared distance over vertex pairs.
+ * @customfunction HYPER_WIENER_INDEX
+ * @param g Dimensionless simple undirected graph, 0 to 32 vertices, nonempty and connected.
+ * @returns Dimensionless exact count or sum; large integers are digit text.
+ */
+export function hyper_wiener_index(g: Graph): number | string {
+  return call(() => exact(engine().f64.hyper_wiener_index(g)));
+}
+/** Sum distances weighted by endpoint degree sums.
+ * @customfunction DEGREE_DISTANCE
+ * @param g Dimensionless simple undirected graph, 0 to 32 vertices, nonempty and connected.
+ * @returns Dimensionless exact count or sum; large integers are digit text.
+ */
+export function degree_distance(g: Graph): number | string {
+  return call(() => exact(engine().f64.degree_distance(g)));
+}
+/** Sum distances weighted by endpoint degree products.
+ * @customfunction GUTMAN_INDEX
+ * @param g Dimensionless simple undirected graph, 0 to 32 vertices, nonempty and connected.
+ * @returns Dimensionless exact count or sum; large integers are digit text.
+ */
+export function gutman_index(g: Graph): number | string {
+  return call(() => exact(engine().f64.gutman_index(g)));
+}
+/** Find ascending eigenvalues of the adjacency matrix.
+ * @customfunction ADJACENCY_SPECTRUM
+ * @param g Dimensionless simple undirected graph, 0 to 32 vertices.
+ * @returns Dimensionless eigenvalues in ascending order as a column.
+ */
+export function adjacency_spectrum(g: Graph): number[][] {
+  return call(() => Array.from(engine().f64.adjacency_spectrum(g), (v) => [v]));
+}
+/** Find ascending eigenvalues of D - A.
+ * @customfunction LAPLACIAN_SPECTRUM
+ * @param g Dimensionless simple undirected graph, 0 to 32 vertices.
+ * @returns Dimensionless eigenvalues in ascending order as a column.
+ */
+export function laplacian_spectrum(g: Graph): number[][] {
+  return call(() => Array.from(engine().f64.laplacian_spectrum(g), (v) => [v]));
+}
+/** Find ascending eigenvalues of D + A.
+ * @customfunction SIGNLESS_LAPLACIAN_SPECTRUM
+ * @param g Dimensionless simple undirected graph, 0 to 32 vertices.
+ * @returns Dimensionless eigenvalues in ascending order as a column.
+ */
+export function signless_laplacian_spectrum(g: Graph): number[][] {
+  return call(() => Array.from(engine().f64.signless_laplacian_spectrum(g), (v) => [v]));
+}
+/** Find ascending normalized Laplacian eigenvalues.
+ * @customfunction NORMALIZED_LAPLACIAN_SPECTRUM
+ * @param g Dimensionless simple undirected graph, 0 to 32 vertices.
+ * @returns Dimensionless eigenvalues in ascending order as a column.
+ */
+export function normalized_laplacian_spectrum(g: Graph): number[][] {
+  return call(() => Array.from(engine().f64.normalized_laplacian_spectrum(g), (v) => [v]));
+}
+/** Count spanning trees exactly.
+ * @customfunction SPANNING_TREE_COUNT
+ * @param g Dimensionless simple undirected graph, 0 to 32 vertices.
+ * @returns Dimensionless exact count or sum; large integers are digit text.
+ */
+export function spanning_tree_count(g: Graph): number | string {
+  return call(() => exact(engine().f64.spanning_tree_count(g)));
+}
+/** Compute the bivariate Tutte polynomial.
+ * @customfunction TUTTE_POLYNOMIAL
+ * @param g Dimensionless simple undirected graph, 0 to 32 vertices, at most 24 edges.
+ * @returns One row: xDegree, yDegree, then dimensionless coefficients by x power then y power; large integers are digit text.
+ */
+export function tutte_polynomial(g: Graph): (number | string)[][] {
+  return call(() => ((t): (number | string)[][] => [[t.xDegree, t.yDegree, ...t.coefficients.flat().map(exact)]])(engine().f64.tutte_polynomial(g)));
+}
+/** Compute the nowhere-zero flow polynomial.
+ * @customfunction FLOW_POLYNOMIAL
+ * @param g Dimensionless simple undirected graph, 0 to 32 vertices, at most 24 edges.
+ * @returns Dimensionless integer coefficients from x^0 upward as a column; large integers are digit text.
+ */
+export function flow_polynomial(g: Graph): (number | string)[][] {
+  return call(() => coefficients(engine().f64.flow_polynomial(g)));
+}
+/** Compute the all-terminal reliability polynomial.
+ * @customfunction RELIABILITY_POLYNOMIAL
+ * @param g Dimensionless simple undirected graph, 0 to 32 vertices, at most 24 edges.
+ * @returns Dimensionless integer coefficients from x^0 upward as a column; large integers are digit text.
+ */
+export function reliability_polynomial(g: Graph): (number | string)[][] {
+  return call(() => coefficients(engine().f64.reliability_polynomial(g)));
+}
