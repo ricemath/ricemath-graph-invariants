@@ -47,6 +47,8 @@ end
 function result = destination(value)
     % Resolve existing ancestors before checking the checkout boundary, including symlinks.
     value = make_absolute_filename(value);
+    assert(~any(strcmp(strsplit(value, filesep), '..')), ...
+           'Package output must be outside the checkout; parent components are unsupported');
     suffix = '';
     while ~exist(value, 'dir')
         [parent, leaf, extension] = fileparts(value);

@@ -26,7 +26,9 @@ function test_pkg(folder, archive)
     assert(sort({contents.name}), {'.', '..', 'ricemath-graphinvariants-0.1.0.tar.gz'});
     unpacked = fullfile(folder, 'unpacked');
     mkdir(unpacked);
-    untar(archive, unpacked);
+    [status, output] = system(['tar -xzf ', shell_quote(archive), ...
+                               ' -C ', shell_quote(unpacked)]);
+    assert(status == 0, 'Cannot inspect package: %s', output);
     staged = dir(fullfile(unpacked, 'ricemath-graphinvariants-*'));
     package = fullfile(unpacked, staged(1).name);
     for license = {'LICENSE-MIT', 'LICENSE-APACHE'}
