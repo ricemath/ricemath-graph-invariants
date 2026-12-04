@@ -11,3 +11,5 @@ Workspace tests and 96 core doctests pass; the generated validation report match
 Waiting for the no_std stage of the full gate; all results observed so far pass. The retained XLL lint failure has already been independently verified as resolved.
 The no_std tests, rustdoc, microcontroller build and C smoke test (1048 checks) pass. The full gate has reached the WebAssembly and remaining binding checks.
 The WebAssembly stage emitted a database-lock diagnostic after its type check; checking the gate process outcome before deciding whether a rerun is needed. No database or service was accessed by this task.
+The gate continued past the transient diagnostic: all 1327 WebAssembly fixture rows and 23 wrapper checks pass, as do 85 Python binding tests. Go checks are now running.
+The gate stopped at Go staticcheck because its default cache is read-only. Rerunning the unchanged gate with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under target/ so tool caches stay writable without changing project configuration.
