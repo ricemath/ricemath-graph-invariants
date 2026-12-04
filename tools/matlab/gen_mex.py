@@ -6,7 +6,6 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 DEST = ROOT / "matlab/generated"
-COPYRIGHT = "Copyright (c) 2026 Kevin J. Rice"
 
 
 def generate() -> tuple[dict[str, str], list[str], list[str]]:
@@ -48,7 +47,7 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
             "% Inputs: real integer counts (unitless), or C graph structs; broadcast arrays.\n"
             "% Output: exact integer or struct with C field names; input shape is kept.\n"
             "% Errors: ricemath:graphinvariants:<kind>, with C error detail text.\n"
-            f"% {COPYRIGHT}\n"
+            "% Copyright (c) 2026 Kevin J. Rice\n"
             f"    out = ricemath_graphinvariants_call('{name}', varargin{{:}});\nend\n")
     return files, names, skipped
 
