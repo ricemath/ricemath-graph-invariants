@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
+import type { Graph } from "../../wasm/js/graph-invariants.js";
 import { GraphError, KIND, load } from "../../wasm/js/graph-invariants.js";
 import { call, engine, setEngine, setErrorFactory } from "../src/engine.ts";
 import * as functions from "../src/functions.ts";
@@ -84,16 +85,13 @@ await test("all 34 added f64 functions reproduce native Rust words", async (): P
     );
     const fn = module.f64[name as keyof typeof module.f64];
     const g = { n: args[0] ?? 0, adjacency: Uint32Array.from(args.slice(1, 33)) };
-    const actual: unknown = (fn as (g: typeof g | number, k?: number) => unknown)(
+    const actual: unknown = (fn as (g: Graph | number, k?: number) => unknown)(
       args.length === 1 ? (args[0] ?? 0) : g,
       args[33],
     );
     const camel = name.replace(/_([a-z])/g, (_: string, c: string): string => c.toUpperCase());
     if (camel in module)
-      assert.deepEqual(
-        actual,
-        (module[camel as keyof typeof module] as (g: typeof g) => unknown)(g),
-      );
+      assert.deepEqual(actual, (module[camel as keyof typeof module] as (g: Graph) => unknown)(g));
     assert.notEqual(actual, undefined);
   }
 });
