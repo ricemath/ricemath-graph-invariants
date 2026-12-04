@@ -243,4 +243,9 @@ fprintf('diameter(empty): %.12g %s %s\n', double(detail.code), ...
 
 <!-- expected output of matlab/examples/example.m -->
 ```text
+spanning_tree_count: 4
+chromatic_number: 2
+diameter: 2
+labeled_tree_count(10): 100000000
+diameter(empty): 2 no_value the graph has no vertices
 ```
