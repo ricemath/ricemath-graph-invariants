@@ -196,7 +196,6 @@ fn extended(
     out: &mut Vec<u64>,
     detail: &mut RmGraphinvErrorDetail,
 ) -> i32 {
-    use ricemath_graph_invariants::{self as f, Error};
     let expected = match function {
         41 | 42 | 46 | 62 => 34,
         47..=53 => 1,
@@ -211,63 +210,7 @@ fn extended(
         }
         return RM_GRAPHINV_WASM_BAD_CALL;
     }
-    let result = (|| -> Result<(), Error> {
-        let g = if args.len() >= 33 {
-            capi::build(&graph(args))?
-        } else {
-            f::Graph::empty(0)?
-        };
-        match function {
-            38 => f::charpoly::signless_laplacian_characteristic_polynomial(&g).packed(out),
-            39 => f::charpoly::distance_characteristic_polynomial(&g).packed(out),
-            40 => f::charpoly::seidel_characteristic_polynomial(&g).packed(out),
-            41 => {
-                f::charpoly::walk_count(&g, u32::try_from(word(args, 33)).unwrap_or(0)).packed(out)
-            }
-            42 => f::charpoly::closed_walk_count(&g, u32::try_from(word(args, 33)).unwrap_or(0))
-                .packed(out),
-            43 => f::chromatic::line_graph(&g).packed(out),
-            44 => f::chromatic::chromatic_index(&g).packed(out),
-            45 => f::chromatic::acyclic_orientation_count(&g).packed(out),
-            46 => {
-                f::chromatic::proper_colouring_count(&g, u32::try_from(word(args, 33)).unwrap_or(0))
-                    .packed(out)
-            }
-            47 => f::families::labeled_rooted_tree_count(word(args, 0)).packed(out),
-            48 => f::families::labeled_forest_count(word(args, 0)).packed(out),
-            49 => f::families::unlabeled_rooted_tree_count(word(args, 0)).packed(out),
-            50 => f::families::unlabeled_connected_graph_count(word(args, 0)).packed(out),
-            51 => f::families::unlabeled_forest_count(word(args, 0)).packed(out),
-            52 => f::families::labeled_even_graph_count(word(args, 0)).packed(out),
-            53 => f::families::labeled_bicoloured_graph_count(word(args, 0)).packed(out),
-            54 => f::independence::domination_polynomial(&g).packed(out),
-            55 => f::independence::domination_number(&g).packed(out),
-            56 => f::independence::independent_domination_number(&g).packed(out),
-            57 => f::independence::vertex_cover_number(&g).packed(out),
-            58 => f::matching::matching_number(&g).packed(out),
-            59 => {
-                let mut edges = [[0; 2]; 16];
-                let count = f::matching::maximum_matching(&g, &mut edges)?;
-                edges.iter().take(count).copied().collect::<Vec<_>>()
-            }
-            .packed(out),
-            60 => f::matching::hosoya_index(&g).packed(out),
-            61 => f::matching::edge_cover_number(&g).packed(out),
-            62 => f::metric::eccentricity(&g, word(args, 33)).packed(out),
-            63 => f::metric::center(&g).packed(out),
-            64 => f::metric::periphery(&g).packed(out),
-            65 => f::metric::is_bipartite(&g).packed(out),
-            66 => f::metric::odd_girth(&g).packed(out),
-            67 => f::metric::hyper_wiener_index(&g).packed(out),
-            68 => f::metric::degree_distance(&g).packed(out),
-            69 => f::metric::gutman_index(&g).packed(out),
-            70 => f::tutte::flow_polynomial(&g).packed(out),
-            71 => f::tutte::reliability_polynomial(&g).packed(out),
-            _ => Err(Error::NoValue {
-                reason: "unknown function",
-            }),
-        }
-    })();
+    let result = extended_value(function, args, out);
     match result {
         Ok(()) => {
             *detail = clear_detail();
@@ -288,6 +231,64 @@ fn extended(
             out.clear();
             detail.code
         }
+    }
+}
+fn extended_value(
+    function: u32,
+    args: &[u32],
+    out: &mut Vec<u64>,
+) -> Result<(), ricemath_graph_invariants::Error> {
+    use ricemath_graph_invariants::{self as f, Error};
+    let g = if args.len() >= 33 {
+        capi::build(&graph(args))?
+    } else {
+        f::Graph::empty(0)?
+    };
+    match function {
+        38 => f::charpoly::signless_laplacian_characteristic_polynomial(&g).packed(out),
+        39 => f::charpoly::distance_characteristic_polynomial(&g).packed(out),
+        40 => f::charpoly::seidel_characteristic_polynomial(&g).packed(out),
+        41 => f::charpoly::walk_count(&g, u32::try_from(word(args, 33)).unwrap_or(0)).packed(out),
+        42 => f::charpoly::closed_walk_count(&g, u32::try_from(word(args, 33)).unwrap_or(0))
+            .packed(out),
+        43 => f::chromatic::line_graph(&g).packed(out),
+        44 => f::chromatic::chromatic_index(&g).packed(out),
+        45 => f::chromatic::acyclic_orientation_count(&g).packed(out),
+        46 => f::chromatic::proper_colouring_count(&g, u32::try_from(word(args, 33)).unwrap_or(0))
+            .packed(out),
+        47 => f::families::labeled_rooted_tree_count(word(args, 0)).packed(out),
+        48 => f::families::labeled_forest_count(word(args, 0)).packed(out),
+        49 => f::families::unlabeled_rooted_tree_count(word(args, 0)).packed(out),
+        50 => f::families::unlabeled_connected_graph_count(word(args, 0)).packed(out),
+        51 => f::families::unlabeled_forest_count(word(args, 0)).packed(out),
+        52 => f::families::labeled_even_graph_count(word(args, 0)).packed(out),
+        53 => f::families::labeled_bicoloured_graph_count(word(args, 0)).packed(out),
+        54 => f::independence::domination_polynomial(&g).packed(out),
+        55 => f::independence::domination_number(&g).packed(out),
+        56 => f::independence::independent_domination_number(&g).packed(out),
+        57 => f::independence::vertex_cover_number(&g).packed(out),
+        58 => f::matching::matching_number(&g).packed(out),
+        59 => {
+            let mut edges = [[0; 2]; 16];
+            let count = f::matching::maximum_matching(&g, &mut edges)?;
+            edges.iter().take(count).copied().collect::<Vec<_>>()
+        }
+        .packed(out),
+        60 => f::matching::hosoya_index(&g).packed(out),
+        61 => f::matching::edge_cover_number(&g).packed(out),
+        62 => f::metric::eccentricity(&g, word(args, 33)).packed(out),
+        63 => f::metric::center(&g).packed(out),
+        64 => f::metric::periphery(&g).packed(out),
+        65 => f::metric::is_bipartite(&g).packed(out),
+        66 => f::metric::odd_girth(&g).packed(out),
+        67 => f::metric::hyper_wiener_index(&g).packed(out),
+        68 => f::metric::degree_distance(&g).packed(out),
+        69 => f::metric::gutman_index(&g).packed(out),
+        70 => f::tutte::flow_polynomial(&g).packed(out),
+        71 => f::tutte::reliability_polynomial(&g).packed(out),
+        _ => Err(Error::NoValue {
+            reason: "unknown function",
+        }),
     }
 }
 struct State {
