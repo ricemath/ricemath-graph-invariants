@@ -91,7 +91,7 @@ def wrapper(name: str, text: str) -> str:
 def make_adapters(text: str) -> tuple[list[str], list[str], list[str]]:
     """Generate checked scalar call adapters from the declarations."""
     code: list[str] = []
-    names, skipped, entries = ["version"], ["maximum_matching"], []
+    names, skipped, entries = ["version"], [], []
     for helper in ("error_kind", "error_kind_name"):
         names.append(helper)
         result = ("const int32_t out = rm_graphinv_error_kind(code);\n"
