@@ -5,3 +5,4 @@ Run focused harness checks and the declared project gate; leave git writes to th
 Read all XLL sources and the gate; wrote the documentation check first and connected it to the fixed harness translation unit. Windows Rust target is absent; checking available local build paths next.
 The parser-only focused driver fails as intended: guide missing. MinGW compilation found a format portability issue, now fixed; lint checks are in progress. The real UDF execution still requires the absent Windows Rust target.
 Wrote the guide and the sole README bullet. Missing-guide failure is demonstrated; fixing lint findings and generating the displayed example from the native C library before testing mutations.
+Generated the example text using native C exports. Parser-only checks pass and reject altered output (printing the changed line), a missing registered ID, missing marker and an extra output line; restored the guide after each mutation.

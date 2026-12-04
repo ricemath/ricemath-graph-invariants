@@ -240,3 +240,8 @@ digits (`%.12g`); integers therefore need no trailing zeroes.
 
 <!-- expected output of the XLL harness example -->
 ```text
+GRAPHINV.SPANNING_TREE_COUNT(P4): 1
+GRAPHINV.DIAMETER(P4): 3
+GRAPHINV.INDEPENDENCE_NUMBER(P4): 2
+GRAPHINV.LABELED_GRAPH_COUNT(17): #NUM!
+```
