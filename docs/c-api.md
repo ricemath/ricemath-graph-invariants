@@ -43,7 +43,7 @@ unsafe code; the C layer uses it at the C boundary.
 
 ## Names and layouts
 
-Exports use `rm_graphinv_<function>`. The four spectra also have `_f32` variants;
+Exports use `rm_graphinv_<function>`. The four spectra and the ten chromatic/family exports added below also have `_f32` variants;
 the unsuffixed versions use `double`. Arguments start with the graph or `n`,
 then outputs, then the optional error-detail pointer. Counts and lengths use
 `size_t`, matching Rust `usize` on the target. The header defines fixed-width
@@ -96,7 +96,7 @@ rm_graphinv_error_detail *detail`; earlier arguments are listed in order.
 Endpoints must be in range, with no loops or repeated undirected edges. For
 constructor size limits, see the [Rust graph API](../src/graph.rs).
 
-The 32 invariant functions follow. For every nonspectrum row the full argument
+The 42 invariant functions follow. For every nonspectrum row the full argument
 list is the listed input, then `OUTPUT_TYPE *out`, then
 `rm_graphinv_error_detail *detail`. Here `g` means `const rm_graphinv_graph *g`
 and `n` means `size_t n`. Spectrum argument lists are
@@ -137,6 +137,19 @@ use `float *out` for `_f32`.
 | charpoly | `seidel_characteristic_polynomial` | g | `rm_graphinv_poly` |
 | charpoly | `walk_count` | g, `uint32_t k` | `rm_graphinv_u128` |
 | charpoly | `closed_walk_count` | g, `uint32_t k` | `rm_graphinv_u128` |
+| chromatic | `line_graph` (also `_f32`) | g | `rm_graphinv_graph` |
+| chromatic | `chromatic_index` (also `_f32`) | g | `size_t` |
+| chromatic | `acyclic_orientation_count` (also `_f32`) | g | `rm_graphinv_u128` |
+| chromatic | `proper_colouring_count` (also `_f32`) | g, `uint32_t k` | `rm_graphinv_u128` |
+| families | `labeled_rooted_tree_count` (also `_f32`) | n | `rm_graphinv_u128` |
+| families | `labeled_forest_count` (also `_f32`) | n | `rm_graphinv_u128` |
+| families | `unlabeled_rooted_tree_count` (also `_f32`) | n | `rm_graphinv_u128` |
+| families | `unlabeled_connected_graph_count` (also `_f32`) | n | `rm_graphinv_u128` |
+| families | `unlabeled_forest_count` (also `_f32`) | n | `rm_graphinv_u128` |
+| families | `labeled_even_graph_count` (also `_f32`) | n | `rm_graphinv_u128` |
+
+The ten chromatic/family `_f32` twins use the same exact integer and graph layouts
+as their unsuffixed exports. They do not convert through floating-point values.
 
 Walk lengths above 128 give `invalid_input` named `k`; disconnected distance
 polynomials give `no_value`. These five exact exports use the same integer
