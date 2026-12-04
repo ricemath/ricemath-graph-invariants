@@ -68,7 +68,7 @@ static int replay_row(HMODULE dll, char **fields, const char *shape) {
     uint64_t args[34]; uint64_t words[627]; size_t nargs = replay_words(fields[4], args, 34, 10);
     size_t count = replay_words(fields[6], words, 627, 16);
     char *end = NULL; long code = strtol(fields[5], &end, 10);
-    if (end == fields[5] || *end != '\0' || code < 0 || code > INT32_MAX) { return 0; }
+    if (end == fields[5] || *end != '\0' || code < 0 || code > 65535) { return 0; }
     return nargs <= 34 && count <= 627 && replay_value(replay_call(dll, fields[2], shape, args, nargs), shape, words, count, (int)code);
 }
 static unsigned replay(HMODULE dll, const char *path) {
