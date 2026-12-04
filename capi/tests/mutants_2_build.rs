@@ -34,31 +34,39 @@ mod mutants_2_build {
     fn symmetric_edges_reach_c_invariants_in_either_orientation() {
         // Given valid symmetric graphs, when C rebuilds them, then core counts agree.
         for n in [0, 1, 2, 31, 32] {
-            let mut core = Graph::empty(n).unwrap();
+            let mut reference = Graph::empty(n).unwrap();
             if n >= 2 {
-                core = core.with_edge(n - 1, 0);
+                reference = reference.with_edge(n - 1, 0);
             }
             if n >= 3 {
-                core = core.with_edge(n - 2, n - 1).with_edge(0, n - 2);
+                reference = reference.with_edge(n - 2, n - 1).with_edge(0, n - 2);
             }
-            let graph = capi::graph_of(&core);
+            let graph = capi::graph_of(&reference);
             let mut detail = dirty_detail();
             let mut components = usize::MAX;
             let mut triangles = u64::MAX;
             // SAFETY: graph is readable; outputs and detail are separate writable objects.
             let code = unsafe {
-                capi::rm_graphinv_component_count(&graph, &raw mut components, &raw mut detail)
+                capi::rm_graphinv_component_count(
+                    &raw const graph,
+                    &raw mut components,
+                    &raw mut detail,
+                )
             };
             assert_eq!(code, 0);
-            assert_eq!(components, metric::component_count(&core));
+            assert_eq!(components, metric::component_count(&reference));
             check_detail(&detail, 0, b"");
             assert!(detail.reason.iter().all(|&v| v == 0));
             // SAFETY: graph is readable and triangles is writable; null detail is permitted.
             let code = unsafe {
-                capi::rm_graphinv_triangle_count(&graph, &raw mut triangles, ptr::null_mut())
+                capi::rm_graphinv_triangle_count(
+                    &raw const graph,
+                    &raw mut triangles,
+                    ptr::null_mut(),
+                )
             };
             assert_eq!(code, 0);
-            assert_eq!(triangles, metric::triangle_count(&core));
+            assert_eq!(triangles, metric::triangle_count(&reference));
         }
     }
 
@@ -71,8 +79,9 @@ mod mutants_2_build {
             let mut out = usize::MAX;
             let mut detail = dirty_detail();
             // SAFETY: all three arguments refer to separate live objects of the right type.
-            let code =
-                unsafe { capi::rm_graphinv_component_count(&graph, &raw mut out, &raw mut detail) };
+            let code = unsafe {
+                capi::rm_graphinv_component_count(&raw const graph, &raw mut out, &raw mut detail)
+            };
             assert_eq!(code, 257);
             assert_eq!(capi::rm_graphinv_error_kind(code), 1);
             assert_eq!(out, usize::MAX);
@@ -95,8 +104,9 @@ mod mutants_2_build {
             let mut out = usize::MAX;
             let mut detail = dirty_detail();
             // SAFETY: graph is readable and out/detail are separate writable objects.
-            let code =
-                unsafe { capi::rm_graphinv_component_count(&graph, &raw mut out, &raw mut detail) };
+            let code = unsafe {
+                capi::rm_graphinv_component_count(&raw const graph, &raw mut out, &raw mut detail)
+            };
             assert_eq!(code, 257);
             assert_eq!(out, usize::MAX);
             check_detail(&detail, code, b"g");

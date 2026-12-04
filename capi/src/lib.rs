@@ -1031,9 +1031,10 @@ mod tests {
             let mut storage = [c_char::MAX; 8];
             let buffer = storage.get_mut(..capacity).unwrap();
             copy_text(buffer, "a💡z");
-            for (actual, expected) in buffer.iter().zip(
-                expected.bytes().chain(core::iter::repeat(0)),
-            ) {
+            for (actual, expected) in buffer
+                .iter()
+                .zip(expected.bytes().chain(core::iter::repeat(0)))
+            {
                 assert_eq!(actual.to_ne_bytes(), [expected]);
             }
             if let Some(last) = buffer.last() {
