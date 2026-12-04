@@ -32,12 +32,12 @@ end
 %! assert(size(ricemath.graphinvariants.graph_path(zeros(0, 2))), [0, 2]);
 %!test
 %! for n = [-1, 33]
-%! try
-%!     ricemath.graphinvariants.graph_path(n);
-%!     error('test:missing', 'Expected invalid input');
-%! catch err
-%!     assert(err.identifier, 'ricemath:graphinvariants:invalid_input');
-%! end
+%!     try
+%!         ricemath.graphinvariants.graph_path(n);
+%!         error('test:missing', 'Expected invalid input');
+%!     catch err
+%!         assert(err.identifier, 'ricemath:graphinvariants:invalid_input');
+%!     end
 %! end
 %!test
 %! text = fileread('Cargo.toml');
@@ -49,12 +49,13 @@ end
 %! for k = 1:numel(names)
 %!     path = fullfile('matlab/generated/+ricemath/+graphinvariants', [names{k}, '.m']);
 %!     assert(exist(path, 'file'), 2);
+%! end
 %! assert(sort(ricemath_graphinvariants_mex('functions')), ...
 %!        sort(names));
 %!test
 %! try
 %!     ricemath.graphinvariants.graph_complete_bipartite(ones(2), ones(1, 3));
-%!     error('test:missing', 'Expected C status');
+%!     error('test:missing', 'Expected shape error');
 %! catch err
 %!     assert(err.identifier, 'ricemath:graphinvariants:invalid_input');
 %!     assert(~isempty(strfind(err.message, 'Input shapes')));
