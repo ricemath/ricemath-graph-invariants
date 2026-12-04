@@ -60,7 +60,7 @@ await test("native R rows replay through every bound custom function", (): void 
     assert.equal(entries.pop()?.[0], `END ${String(entries.length)}`);
     return entries;
   });
-  for (const [tag, type, name, , text, code, value] of rows) {
+  for (const [tag, type, name, , text, code, value, field] of rows) {
     assert.equal(tag, "R");
     assert.ok(name && text && code && value);
     if (type === "f32") {
@@ -70,12 +70,18 @@ await test("native R rows replay through every bound custom function", (): void 
     assert.ok(bindings[name], `missing custom function ${name}`);
     const args = text === "-" ? [] : text.split(",").map(Number);
     const g = { n: args[0] ?? 0, adjacency: Uint32Array.from(args.slice(1, 33)) };
-    check(
-      name,
-      args.length === 1 ? args : [g, args[33] ?? 0],
-      expected(name, words(value)),
-      code !== "0",
-    );
+    // Excel owns the output buffer; replay short-buffer errors at the ABI boundary.
+    if (field === "out") {
+      assert.throws(() => module.call(name, args), { code: Number(code) });
+      args[33] = 32;
+      check(name, [g], expected(name, [...module.call(name, args)]), false);
+    } else
+      check(
+        name,
+        args.length === 1 ? args : [g, args[33] ?? 0],
+        expected(name, words(value)),
+        code !== "0",
+      );
     replayed++;
   }
   assert.equal(replayed + single, rows.length);
