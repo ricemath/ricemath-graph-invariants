@@ -86,11 +86,12 @@ macro_rules! invoke {
 macro_rules! functions {
     ($a:ident, $g:ident, $pairs:ident; $($id:literal $name:literal $kind:ident $c:ident ($($arg:expr),*) $( $f:ident)?;)*) => {
         /// C function names without the prefix, in header order.
-        pub const FUNCTION_NAMES: [&CStr; 38] = [$($name),*];
+        pub const FUNCTION_NAMES: [&CStr; 72] = [$($name),*, c"signless_laplacian_characteristic_polynomial", c"distance_characteristic_polynomial", c"seidel_characteristic_polynomial", c"walk_count", c"closed_walk_count", c"line_graph", c"chromatic_index", c"acyclic_orientation_count", c"proper_colouring_count", c"labeled_rooted_tree_count", c"labeled_forest_count", c"unlabeled_rooted_tree_count", c"unlabeled_connected_graph_count", c"unlabeled_forest_count", c"labeled_even_graph_count", c"labeled_bicoloured_graph_count", c"domination_polynomial", c"domination_number", c"independent_domination_number", c"vertex_cover_number", c"matching_number", c"maximum_matching", c"hosoya_index", c"edge_cover_number", c"eccentricity", c"center", c"periphery", c"is_bipartite", c"odd_girth", c"hyper_wiener_index", c"degree_distance", c"gutman_index", c"flow_polynomial", c"reliability_polynomial"];
         /// Calls a numbered C export, packing success as u64 words and forwarding C error details.
         /// Malformed arguments return 100, with empty results and the fault text in detail.
         pub fn call(function: u32, single: bool, $a: &[u32], out: &mut Vec<u64>, detail: &mut RmGraphinvErrorDetail) -> i32 {
             out.clear();
+            if function >= 38 { return extended(function, single, $a, out, detail); }
             let expected = match function {
                 0..=6 | 33..=37 => 1, 7 | 8 => 2, 9 => 0, 10 => 2 + 2 * word($a, 1).min(497),
                 11..=14 => 34, 15..=32 => 33, _ => usize::MAX,
@@ -151,6 +152,123 @@ functions! { args, g, pairs;
     36 c"unlabeled_graph_count" plain rm_graphinv_unlabeled_graph_count (word(args, 0));
     37 c"unlabeled_tree_count" plain rm_graphinv_unlabeled_tree_count (word(args, 0));
 }
+trait Packed {
+    fn packed(self, out: &mut Vec<u64>) -> Result<(), ricemath_graph_invariants::Error>;
+}
+impl<T: Packed> Packed for Result<T, ricemath_graph_invariants::Error> {
+    fn packed(self, out: &mut Vec<u64>) -> Result<(), ricemath_graph_invariants::Error> { self?.packed(out) }
+}
+macro_rules! packed {
+    ($ty:ty, $v:ident, $convert:expr) => {
+        impl Packed for $ty {
+            fn packed(self, out: &mut Vec<u64>) -> Result<(), ricemath_graph_invariants::Error> {
+                let $v = self; $convert.words(out); Ok(())
+            }
+        }
+    };
+}
+packed!(usize, v, v);
+packed!(u32, v, u64::from(v));
+packed!(u64, v, v);
+packed!(bool, v, u64::from(v));
+packed!(u128, v, capi::u128_of(v));
+packed!(ricemath_graph_invariants::IntPoly, v, capi::poly_of(&v));
+packed!(ricemath_graph_invariants::Graph, v, capi::graph_of(&v));
+impl Packed for Vec<[usize; 2]> {
+    fn packed(self, out: &mut Vec<u64>) -> Result<(), ricemath_graph_invariants::Error> {
+        out.push(u64::try_from(self.len()).unwrap_or(0));
+        out.extend(self.into_iter().flatten().map(|v| u64::try_from(v).unwrap_or(0))); Ok(())
+    }
+}
+fn extended(function: u32, single: bool, args: &[u32], out: &mut Vec<u64>, detail: &mut RmGraphinvErrorDetail) -> i32 {
+    use ricemath_graph_invariants::{self as f, Error};
+    let expected = match function {
+        38 => 33,
+        39 => 33,
+        40 => 33,
+        41 => 34,
+        42 => 34,
+        43 => 33,
+        44 => 33,
+        45 => 33,
+        46 => 34,
+        47 => 1,
+        48 => 1,
+        49 => 1,
+        50 => 1,
+        51 => 1,
+        52 => 1,
+        53 => 1,
+        54 => 33,
+        55 => 33,
+        56 => 33,
+        57 => 33,
+        58 => 33,
+        59 => 33,
+        60 => 33,
+        61 => 33,
+        62 => 34,
+        63 => 33,
+        64 => 33,
+        65 => 33,
+        66 => 33,
+        67 => 33,
+        68 => 33,
+        69 => 33,
+        70 => 33,
+        71 => 33,
+        _ => usize::MAX,
+    };
+    if single || args.len() != expected {
+        *detail = clear_detail(); detail.code = RM_GRAPHINV_WASM_BAD_CALL;
+        for (slot, byte) in detail.reason.iter_mut().zip(b"invalid extended call") { *slot = c_char::from_ne_bytes([*byte]); }
+        return RM_GRAPHINV_WASM_BAD_CALL;
+    }
+    let result = (|| -> Result<(), Error> {
+        let g = if args.len() >= 33 { capi::build(&graph(args))? } else { f::Graph::empty(0)? };
+        match function {
+            38 => f::charpoly::signless_laplacian_characteristic_polynomial(&g).packed(out),
+            39 => f::charpoly::distance_characteristic_polynomial(&g).packed(out),
+            40 => f::charpoly::seidel_characteristic_polynomial(&g).packed(out),
+            41 => f::charpoly::walk_count(&g, u32::try_from(word(args, 33)).unwrap_or(0)).packed(out),
+            42 => f::charpoly::closed_walk_count(&g, u32::try_from(word(args, 33)).unwrap_or(0)).packed(out),
+            43 => f::chromatic::line_graph(&g).packed(out),
+            44 => f::chromatic::chromatic_index(&g).packed(out),
+            45 => f::chromatic::acyclic_orientation_count(&g).packed(out),
+            46 => f::chromatic::proper_colouring_count(&g, u32::try_from(word(args, 33)).unwrap_or(0)).packed(out),
+            47 => f::families::labeled_rooted_tree_count(word(args, 0)).packed(out),
+            48 => f::families::labeled_forest_count(word(args, 0)).packed(out),
+            49 => f::families::unlabeled_rooted_tree_count(word(args, 0)).packed(out),
+            50 => f::families::unlabeled_connected_graph_count(word(args, 0)).packed(out),
+            51 => f::families::unlabeled_forest_count(word(args, 0)).packed(out),
+            52 => f::families::labeled_even_graph_count(word(args, 0)).packed(out),
+            53 => f::families::labeled_bicoloured_graph_count(word(args, 0)).packed(out),
+            54 => f::independence::domination_polynomial(&g).packed(out),
+            55 => f::independence::domination_number(&g).packed(out),
+            56 => f::independence::independent_domination_number(&g).packed(out),
+            57 => f::independence::vertex_cover_number(&g).packed(out),
+            58 => f::matching::matching_number(&g).packed(out),
+            59 => { let mut edges = [[0; 2]; 16]; let count = f::matching::maximum_matching(&g, &mut edges)?; edges.iter().take(count).copied().collect::<Vec<_>>() }.packed(out),
+            60 => f::matching::hosoya_index(&g).packed(out),
+            61 => f::matching::edge_cover_number(&g).packed(out),
+            62 => f::metric::eccentricity(&g, word(args, 33)).packed(out),
+            63 => f::metric::center(&g).packed(out),
+            64 => f::metric::periphery(&g).packed(out),
+            65 => f::metric::is_bipartite(&g).packed(out),
+            66 => f::metric::odd_girth(&g).packed(out),
+            67 => f::metric::hyper_wiener_index(&g).packed(out),
+            68 => f::metric::degree_distance(&g).packed(out),
+            69 => f::metric::gutman_index(&g).packed(out),
+            70 => f::tutte::flow_polynomial(&g).packed(out),
+            71 => f::tutte::reliability_polynomial(&g).packed(out),
+            _ => Err(Error::NoValue { reason: "unknown function" }),
+        }
+    })();
+    match result {
+        Ok(()) => { *detail = clear_detail(); 0 }
+        Err(e) => { *detail = capi::fault_of(&e, &["g", "k", "v", "n"]).detail(); out.clear(); detail.code }
+    }
+}
 struct State {
     args: Vec<u32>,
     out: Vec<u64>,
@@ -184,7 +302,7 @@ export! {
     "Returns the result address." rm_graphinv_wasm_result_ptr() -> u32 { STATE.with_borrow(|s| address(s.out.as_ptr())) }
     "Returns the result length in u64 words." rm_graphinv_wasm_result_len() -> u32 { STATE.with_borrow(|s| u32::try_from(s.out.len()).unwrap_or(0)) }
     "Returns the last call's error-detail address." rm_graphinv_wasm_detail_ptr() -> u32 { STATE.with_borrow(|s| address(&raw const s.detail)) }
-    "Returns the number of callable functions." rm_graphinv_wasm_function_count() -> u32 { 38 }
+    "Returns the number of callable functions." rm_graphinv_wasm_function_count() -> u32 { 72 }
     "Returns a static C function name, or zero for an unknown number." rm_graphinv_wasm_function_name(function: u32) -> u32 { FUNCTION_NAMES.get(function as usize).map_or(0, |s| address(s.as_ptr())) }
     "Returns a static C error-kind name." rm_graphinv_wasm_kind_name(code: i32) -> u32 { address(kind_name(code)) }
     "Returns the static core version text." rm_graphinv_wasm_version() -> u32 { address(capi::rm_graphinv_version()) }
@@ -196,7 +314,7 @@ mod tests {
     macro_rules! case { ($name:ident $body:block) => { #[test] fn $name() $body }; }
     case! { bad_calls_and_exact_high_word {
         let mut out = vec![99]; let mut d = clear_detail();
-        for (number, single, args) in [(38, false, vec![]), (15, false, vec![0; 32]), (15, true, vec![0; 33]), (10, false, vec![5, 497])] {
+        for (number, single, args) in [(999, false, vec![]), (15, false, vec![0; 32]), (15, true, vec![0; 33]), (10, false, vec![5, 497])] {
             assert_eq!(call(number, single, &args, &mut out, &mut d), 100);
             assert_eq!(out, []); assert_eq!(d.code, 100); assert!(d.field.iter().all(|b| *b == 0)); assert_ne!(d.reason[0], 0);
         }
@@ -292,7 +410,7 @@ mod tests {
         spectra_check!(14, rm_graphinv_normalized_laplacian_spectrum_f32, f32, true);
     } }
     case! { state_and_metadata {
-        assert_eq!(rm_graphinv_wasm_function_count(), 38); assert_eq!(rm_graphinv_wasm_function_name(38), 0);
+        assert_eq!(rm_graphinv_wasm_function_count(), 72); assert_eq!(rm_graphinv_wasm_function_name(72), 0);
         // SAFETY: the C library and kind_name return live static nul-terminated strings.
         assert_eq!(unsafe { CStr::from_ptr(kind_name(100)) }, c"bad_call");
         // SAFETY: the C library returns a live static nul-terminated string.
