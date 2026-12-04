@@ -5,7 +5,6 @@ import { dirname, join } from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { test } from "node:test";
-
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
 function sandbox(): string {
   const dir = mkdtempSync(join(tmpdir(), "graphinv-addin-"));
@@ -72,4 +71,23 @@ await test("Given metadata, registration contains every id and no extras", (): v
   };
   assert.equal(new Set(ids).size, 61);
   assert.deepEqual(ids.sort(), metadata.functions.map((f): string => f.id).sort());
+});
+await test("Given tsc, build preserves imports and writes each manifest resource", (): void => {
+  const out = mkdtempSync(join(tmpdir(), "graphinv-dist-"));
+  const result = run(root, "build", out);
+  assert.equal(result.status, 0, String(result.stderr));
+  for (const file of [
+    "excel/src/register.js",
+    "excel/src/functions.js",
+    "excel/src/engine.js",
+    "wasm/js/graph-invariants.js",
+    "excel/src/functions.html",
+    "excel/generated/functions.json",
+    "manifest.xml",
+  ])
+    assert.ok(readFileSync(join(out, file)).length > 0, file);
+  assert.match(
+    readFileSync(join(out, "excel/src/register.js"), "utf8"),
+    /\.\.\/\.\.\/wasm\/js\/graph-invariants.js/,
+  );
 });
