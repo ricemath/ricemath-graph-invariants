@@ -117,12 +117,14 @@ export async function load(source) {
       return [/** @type {number} */ (args[0]), edges.length, ...edges.flat()];
     }
     const g = /** @type {Graph} */ (args[0]);
-    return [g.n, ...g.adjacency, ...(kind === 'spectrum' ? [32] : [])];
+    return [g.n, ...g.adjacency, ...(kind === 'spectrum' ? [32] : kind === 'graphInt' ? [/** @type {number} */ (args[1])] : [])];
   }
   /** @param {string} kind @param {BigUint64Array} words */
   function resultFor(kind, words) {
     if (kind === 'graph') return Object.freeze({ n: Number(words[0]), adjacency: Uint32Array.from(words.slice(1), Number) });
     if (kind === 'spectrum') return new Float64Array(words.buffer, words.byteOffset, words.length).slice();
+    if (kind === 'boolean') return words[0] !== 0n;
+    if (kind === 'pairs') return Array.from({ length: Number(words[0]) }, (_, i) => [Number(words[1 + 2*i]), Number(words[2 + 2*i])]);
     if (kind === 'number') return Number(words[0]);
     if (kind === 'poly') return Array.from({ length: Number(words[0]) + 1 }, (_, i) =>
       BigInt.asIntN(64, words[2 * i + 2]) * 2n ** 64n + words[2 * i + 1]);
@@ -135,13 +137,29 @@ export async function load(source) {
     return words.reduce((value, word, i) => value + (word << BigInt(64 * i)), 0n);
   }
   /** @type {Record<string, unknown>} */
-  const graphs = {}, f32 = {};
+  const graphs = {}, f32 = {}, f64 = {};
   /** @type {Record<string, unknown>} */
-  const api = { version: text(exports.rm_graphinv_wasm_version()), exports, functionNames, call, graphs, f32 };
-  for (const [member, name, argument, result] of members) {
+  const api = { version: text(exports.rm_graphinv_wasm_version()), exports, functionNames, call, graphs, f32, f64 };
+  const additional = functionNames.slice(38).map(name => {
+    const member = name.replace(/_([a-z])/g, (_, c) => c.toUpperCase());
+    const argument = /^(?:unlabeled|labeled)_/.test(name) ? 'n' : /^(?:walk_count|closed_walk_count|proper_colouring_count|eccentricity)$/.test(name) ? 'graphInt' : 'graph';
+    const result = name.endsWith('_polynomial') ? 'poly' : name === 'line_graph' ? 'graph' : name === 'maximum_matching' ? 'pairs' : name === 'is_bipartite' ? 'boolean' : /_count$|_index$/.test(name) && name !== 'chromatic_index' ? 'bigint' : 'number';
+    return [member, name, argument, result];
+  });
+  for (const [member, name, argument, result] of [...members, ...additional]) {
     /** @param {boolean} single */
     const method = single => (/** @type {unknown[]} */ ...args) => resultFor(result, call(name, argumentsFor(argument, args), single));
-    (result === 'graph' ? graphs : api)[member] = method(false);
+    if (functionNames.indexOf(name) < 38) (name.startsWith('graph_') ? graphs : api)[member] = method(false);
+    if (!name.startsWith('graph_')) f64[name] = (/** @type {unknown[]} */ ...args) => {
+      if (argument === 'n' || argument === 'graphInt') {
+        const value = args[argument === 'n' ? 0 : 1];
+        const field = argument === 'n' ? 'n' : name === 'eccentricity' ? 'v' : 'k';
+        if (typeof value !== 'number' || !Number.isInteger(value) || value < 0 || value > 0xffffffff) {
+          throw new GraphError(KIND.INVALID_INPUT, 'invalid_input', field, 'expected an integer in 0..4294967295');
+        }
+      }
+      return method(false)(...args);
+    };
     if (result === 'spectrum') f32[member] = method(true);
   }
   return /** @type {import('./graph-invariants.js').GraphInvariants} */ (/** @type {unknown} */ (api));
