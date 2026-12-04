@@ -71,7 +71,7 @@ def wrapper(name: str, text: str) -> str:
     description = (
         "% Input: signed int32 status code; output: low-byte kind or its name.\n"
         if name in ("error_kind", "error_kind_name") else
-        "% Inputs: one C graph struct; output: ascending column vector of n eigenvalues.\n"
+        "% Inputs: one C graph struct, optional out_len; output: ascending n eigenvalues.\n"
         if "_spectrum" in name else
         "% Inputs: scalar n and a real endpoint vector [u0 v0 u1 v1 ...], including empty.\n"
         "% Output: one C graph struct; endpoints use zero-based vertex labels.\n"
@@ -83,7 +83,8 @@ def wrapper(name: str, text: str) -> str:
         f"function varargout = {name}(varargin)\n% {name.upper()} Call the C {name} export.\n"
         f"% Usage: out = ricemath.graphinvariants.{name}({usage}).\n"
         f"{description}"
-        "% Errors: ricemath:graphinvariants:<kind>, with C error detail text.\n"
+        "% [out, err] returns C status/detail instead of throwing; err is empty on success.\n"
+        "% One output throws ricemath:graphinvariants:<kind> with Rust Display text.\n"
         "% Copyright (c) 2026 Kevin J. Rice\n"
         f"    [varargout{{1:nargout}}] = ricemath_graphinvariants_call('{name}', varargin{{:}});\nend\n")
 

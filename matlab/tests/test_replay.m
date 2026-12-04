@@ -75,7 +75,7 @@ function replay_row(name, cells)
         return
     end
     assert(isempty(detail));
-    want = uint64([]);
+    want = zeros(1, 0, 'uint64');
     if ~strcmp(cells{7}, '-')
         text = strsplit(cells{7}, ',');
         for k = 1:numel(text)
