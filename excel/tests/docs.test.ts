@@ -29,10 +29,14 @@ await test("Given the document, when the example runs, then every output line an
   const document = readFileSync(documentUrl, "utf8");
   const wasm = process.env.RICEMATH_GRAPH_INVARIANTS_WASM;
   assert.ok(wasm, "RICEMATH_GRAPH_INVARIANTS_WASM must be set");
-  const result = spawnSync(process.execPath, ["--experimental-strip-types", fileURLToPath(exampleUrl), wasm], {
-    encoding: "utf8",
-    timeout: 10_000,
-  });
+  const result = spawnSync(
+    process.execPath,
+    ["--experimental-strip-types", fileURLToPath(exampleUrl), wasm],
+    {
+      encoding: "utf8",
+      timeout: 10_000,
+    },
+  );
   assert.equal(result.status, 0, result.stderr);
   compareOutput(document, result.stdout);
   assert.equal(block(document, "ts"), readFileSync(exampleUrl, "utf8"));
@@ -62,8 +66,15 @@ await test("Given metadata, when the document is read, then all IDs and required
   ) as { functions: { id: string }[] };
   for (const { id } of metadata.functions) assert.ok(document.includes(`GRAPHINV.${id}(`), id);
   for (const section of [
-    "Status", "Functions", "Errors", "How it works", "Build and sideload", "Lint and tests", "Example",
-  ]) assert.ok(document.includes(`## ${section}\n`), section);
+    "Status",
+    "Functions",
+    "Errors",
+    "How it works",
+    "Build and sideload",
+    "Lint and tests",
+    "Example",
+  ])
+    assert.ok(document.includes(`## ${section}\n`), section);
   assert.match(document, /owner steps/i);
   assert.ok(!document.includes("TO" + "DO"));
 });
