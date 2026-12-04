@@ -39,7 +39,10 @@ func TestFlowPolynomialReliabilityPolynomialReplay(t *testing.T) {
 // Given cycles through the edge limit, when expanded, then T=sum x^i+y.
 func TestTuttePolynomialCycles(t *testing.T) {
 	for n := 3; n <= 24; n++ {
-		g, _ := GraphCycle(n)
+		g, err := GraphCycle(n)
+		if err != nil {
+			t.Fatal(err)
+		}
 		p, e := TuttePolynomial(&g)
 		if e != nil || p.XDegree() != n-1 || p.YDegree() != 1 {
 			t.Fatal(n, p, e)
@@ -60,10 +63,22 @@ func TestTuttePolynomialCycles(t *testing.T) {
 
 // Given connected and disconnected families, when evaluated, then T(1,1)=tau and T(2,2)=2^m.
 func TestTuttePolynomialValues(t *testing.T) {
-	path, _ := GraphPath(7)
-	cycle, _ := GraphCycle(8)
-	complete, _ := GraphComplete(6)
-	bipartite, _ := GraphCompleteBipartite(3, 4)
+	path, err := GraphPath(7)
+	if err != nil {
+		t.Fatal(err)
+	}
+	cycle, err := GraphCycle(8)
+	if err != nil {
+		t.Fatal(err)
+	}
+	complete, err := GraphComplete(6)
+	if err != nil {
+		t.Fatal(err)
+	}
+	bipartite, err := GraphCompleteBipartite(3, 4)
+	if err != nil {
+		t.Fatal(err)
+	}
 	for _, g := range []Graph{path, cycle, complete, bipartite, GraphPetersen()} {
 		p, e := TuttePolynomial(&g)
 		if e != nil {
@@ -75,9 +90,18 @@ func TestTuttePolynomialValues(t *testing.T) {
 			t.Fatal(g, got, want, e, ew)
 		}
 	}
-	path, _ = GraphPath(25)
-	cycle, _ = GraphCycle(24)
-	complete, _ = GraphComplete(5)
+	path, err = GraphPath(25)
+	if err != nil {
+		t.Fatal(err)
+	}
+	cycle, err = GraphCycle(24)
+	if err != nil {
+		t.Fatal(err)
+	}
+	complete, err = GraphComplete(5)
+	if err != nil {
+		t.Fatal(err)
+	}
 	for _, g := range []Graph{graph("3:"), path, cycle, complete, GraphPetersen(), graph("4:0-1,2-3")} {
 		p, e := TuttePolynomial(&g)
 		if e != nil {
@@ -94,8 +118,14 @@ func TestTuttePolynomialValues(t *testing.T) {
 // Given trees, when expanded, then only x^(n-1) has coefficient one.
 func TestTuttePolynomialTreesArePowersOfX(t *testing.T) {
 	for n := 1; n <= 25; n++ {
-		path, _ := GraphPath(n)
-		star, _ := GraphStar(n)
+		path, err := GraphPath(n)
+		if err != nil {
+			t.Fatal(err)
+		}
+		star, err := GraphStar(n)
+		if err != nil {
+			t.Fatal(err)
+		}
 		for _, g := range []Graph{path, star} {
 			checkTreeTutte(t, &g)
 		}
@@ -124,7 +154,10 @@ func checkTreeTutte(t *testing.T, g *Graph) {
 
 // Given oversized or edgeless inputs, when called, then edge checks precede special cases.
 func TestTuttePolynomialEdgeLimitAndEmpty(t *testing.T) {
-	g, _ := GraphComplete(8)
+	g, err := GraphComplete(8)
+	if err != nil {
+		t.Fatal(err)
+	}
 	_, e := TuttePolynomial(&g)
 	if !errorOK("InvalidInput:g", e) {
 		t.Fatal(e)
@@ -148,7 +181,10 @@ func TestTuttePolynomialEdgeLimitAndEmpty(t *testing.T) {
 
 // Given complete graphs, cycles and paths, when specialized, then independent family formulas hold.
 func TestFlowPolynomialReliabilityPolynomialFamilyIdentities(t *testing.T) {
-	g, _ := GraphComplete(4)
+	g, err := GraphComplete(4)
+	if err != nil {
+		t.Fatal(err)
+	}
 	p, e := FlowPolynomial(&g)
 	if e != nil {
 		t.Fatal(e)
@@ -161,7 +197,10 @@ func TestFlowPolynomialReliabilityPolynomialFamilyIdentities(t *testing.T) {
 		}
 	}
 	for n := 3; n <= 24; n++ {
-		g, _ := GraphCycle(n)
+		g, err := GraphCycle(n)
+		if err != nil {
+			t.Fatal(err)
+		}
 		f, e := FlowPolynomial(&g)
 		if e != nil || !sameExact(poly(f), exact("-1;1")) {
 			t.Fatal(n, f, e)
@@ -189,7 +228,10 @@ func TestFlowPolynomialReliabilityPolynomialFamilyIdentities(t *testing.T) {
 // Given paths, when specialized, then flow is zero and reliability is p^(n-1).
 func TestFlowPolynomialReliabilityPolynomialPaths(t *testing.T) {
 	for n := 2; n <= 25; n++ {
-		g, _ := GraphPath(n)
+		g, err := GraphPath(n)
+		if err != nil {
+			t.Fatal(err)
+		}
 		f, e := FlowPolynomial(&g)
 		if e != nil || !sameExact(poly(f), exact("0")) {
 			t.Fatal(n, f, e)

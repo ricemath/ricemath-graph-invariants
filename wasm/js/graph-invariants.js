@@ -73,7 +73,8 @@ const members = /** @type {const} */ ([
  * @returns {Promise<import('./graph-invariants.js').GraphInvariants>}
  */
 export async function load(source) {
-  const instantiated = await WebAssembly.instantiate(source, {});
+  const instantiated = /** @type {WebAssembly.Instance | WebAssembly.WebAssemblyInstantiatedSource} */ (
+    await WebAssembly.instantiate(source, {}));
   const instance = instantiated instanceof WebAssembly.Instance ? instantiated : instantiated.instance;
   const exports = /** @type {ModuleExports} */ (instance.exports);
   const decoder = new TextDecoder();
@@ -137,7 +138,11 @@ export async function load(source) {
     return words.reduce((value, word, i) => value + (word << BigInt(64 * i)), 0n);
   }
   /** @type {Record<string, unknown>} */
-  const graphs = {}, f32 = {}, f64 = {};
+  const graphs = {};
+  /** @type {Record<string, unknown>} */
+  const f32 = {};
+  /** @type {Record<string, unknown>} */
+  const f64 = {};
   /** @type {Record<string, unknown>} */
   const api = { version: text(exports.rm_graphinv_wasm_version()), exports, functionNames, call, graphs, f32, f64 };
   const additional = functionNames.slice(38).map(name => {
