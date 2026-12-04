@@ -1,6 +1,9 @@
 /* Given the guide, when the XLL runs, then its table and example agree. */
 static const char docs_marker[] = "<!-- expected output of the XLL harness example -->";
-static void docs_trim(char *line) { line[strcspn(line, "\r\n")] = '\0'; }
+static void docs_trim(char *line) {
+    char *end = strchr(line, '\n'); if (end != NULL) { *end = '\0'; }
+    end = strchr(line, '\r'); if (end != NULL) { *end = '\0'; }
+}
 static unsigned docs_table(const char *line, unsigned *seen) {
     if (strncmp(line, "| `GRAPHINV.", 12) != 0) { return 0; }
     for (size_t i = 0; i < sizeof rows / sizeof rows[0]; ++i) {
@@ -14,10 +17,11 @@ static int docs_example(HMODULE dll, char lines[4][256]) {
     /* Path on four vertices; the exported bridge receives the adjacency range. */
     const uint64_t graph[33] = {4, 2, 5, 10, 4};
     const char *names[] = {"spanning_tree_count", "diameter", "independence_number"};
+    const char *ids[] = {"SPANNING_TREE_COUNT", "DIAMETER", "INDEPENDENCE_NUMBER"};
     for (size_t i = 0; i < 3; ++i) {
         const XLOPER12 *value = replay_call(dll, names[i], "small", graph, 33);
         if (value == NULL || value->xltype != xltypeNum) { return 0; }
-        (void)snprintf(lines[i], 256, "GRAPHINV.%s(P4): %.12g", i == 0 ? "SPANNING_TREE_COUNT" : i == 1 ? "DIAMETER" : "INDEPENDENCE_NUMBER", value->val.num);
+        (void)snprintf(lines[i], 256, "GRAPHINV.%s(P4): %.12g", ids[i], value->val.num);
     }
     const uint64_t invalid[] = {17};
     const XLOPER12 *value = replay_call(dll, "labeled_graph_count", "family", invalid, 1);

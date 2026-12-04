@@ -123,6 +123,7 @@ A pure Go port of every function is in `go/` (package `graphinvariants`, standar
 A pure-Perl port in `perl/` needs no compiler or non-core runtime dependency; see [docs/perl.md](docs/perl.md).
 
 - MATLAB/Octave functions in `matlab/` wrap the C library with double and single spectra; see [docs/matlab.md](docs/matlab.md).
+- [Excel XLL](docs/excel-xll.md)
 
 ## JavaScript and WebAssembly
 
