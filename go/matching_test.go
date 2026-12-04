@@ -63,7 +63,10 @@ func checkMaximumMatching(t *testing.T, g *Graph) int {
 func TestMatchingPolynomialPathCharacteristicRecurrence(t *testing.T) {
 	previous, current := []*big.Int{big.NewInt(0)}, []*big.Int{big.NewInt(1)}
 	for n := 0; n <= 7; n++ {
-		g, _ := GraphPath(n)
+		g, err := GraphPath(n)
+		if err != nil {
+			t.Fatal(err)
+		}
 		requirePort(t, sameExact(poly(MatchingPolynomial(&g)), current), n)
 		next := make([]*big.Int, len(current)+1)
 		for k := range next {
@@ -123,8 +126,14 @@ func matchingCharacteristicValue(t *testing.T, g *Graph, x int64) int64 {
 }
 
 func TestMatchingPolynomialForestCharacteristicDeterminants(t *testing.T) {
-	path, _ := GraphPath(7)
-	star, _ := GraphStar(6)
+	path, err := GraphPath(7)
+	if err != nil {
+		t.Fatal(err)
+	}
+	star, err := GraphStar(6)
+	if err != nil {
+		t.Fatal(err)
+	}
 	for _, g := range []Graph{path, star, graph("7:0-1,0-2,1-3,1-4,2-5,5-6"), graph("7:0-1,1-2,3-4")} {
 		p := MatchingPolynomial(&g)
 		for x := int64(0); x <= 4; x++ {
@@ -138,7 +147,10 @@ func TestPerfectMatchingCountCompleteAndEdgeCases(t *testing.T) {
 	want := big.NewInt(1)
 	for k := 1; k <= 5; k++ {
 		want.Mul(want, big.NewInt(int64(2*k-1)))
-		g, _ := GraphComplete(2 * k)
+		g, err := GraphComplete(2 * k)
+		if err != nil {
+			t.Fatal(err)
+		}
 		requirePort(t, PerfectMatchingCount(&g).Cmp(want) == 0, k)
 	}
 	g := GraphPetersen()
@@ -146,11 +158,17 @@ func TestPerfectMatchingCountCompleteAndEdgeCases(t *testing.T) {
 	g = Graph{}
 	requirePort(t, PerfectMatchingCount(&g).Cmp(big.NewInt(1)) == 0, g)
 	for n := 1; n <= 31; n += 2 {
-		g, _ := GraphComplete(n)
+		g, err := GraphComplete(n)
+		if err != nil {
+			t.Fatal(err)
+		}
 		requirePort(t, PerfectMatchingCount(&g).Sign() == 0, n)
 	}
 	for _, n := range []int{1, 2, 31, 32} {
-		g, _ := GraphEmpty(n)
+		g, err := GraphEmpty(n)
+		if err != nil {
+			t.Fatal(err)
+		}
 		p := MatchingPolynomial(&g)
 		requirePort(t, PerfectMatchingCount(&g).Sign() == 0 && p.Degree() == n && p.Coefficient(n).Cmp(big.NewInt(1)) == 0, n)
 		for k := 0; k < n; k++ {
@@ -161,15 +179,27 @@ func TestPerfectMatchingCountCompleteAndEdgeCases(t *testing.T) {
 	for v := 0; v < 32; v += 2 {
 		edges = append(edges, [2]int{v, v + 1})
 	}
-	g, _ = GraphFromEdges(32, edges)
+	g, err := GraphFromEdges(32, edges)
+	if err != nil {
+		t.Fatal(err)
+	}
 	requirePort(t, PerfectMatchingCount(&g).Cmp(big.NewInt(1)) == 0, g)
-	g, _ = GraphStar(6)
+	g, err = GraphStar(6)
+	if err != nil {
+		t.Fatal(err)
+	}
 	requirePort(t, PerfectMatchingCount(&g).Sign() == 0, g)
 }
 
 func TestMatchingPolynomialEdgeCoefficientAndParity(t *testing.T) {
-	complete, _ := GraphComplete(8)
-	cycle, _ := GraphCycle(7)
+	complete, err := GraphComplete(8)
+	if err != nil {
+		t.Fatal(err)
+	}
+	cycle, err := GraphCycle(7)
+	if err != nil {
+		t.Fatal(err)
+	}
 	for _, g := range []Graph{complete, cycle, GraphPetersen(), graph("6:1-4,2-5")} {
 		p := MatchingPolynomial(&g)
 		requirePort(t, p.Degree() == g.n && p.Coefficient(g.n).Cmp(big.NewInt(1)) == 0, g)
@@ -183,18 +213,33 @@ func TestMatchingPolynomialEdgeCoefficientAndParity(t *testing.T) {
 }
 
 func TestMaximumMatchingHosoyaIndexEdgeCoverNumberIdentities(t *testing.T) {
-	g, _ := GraphPath(4)
+	g, err := GraphPath(4)
+	if err != nil {
+		t.Fatal(err)
+	}
 	out := [][2]int{{-1, -1}}
 	_, e := MaximumMatching(&g, out)
 	requirePort(t, errorOK("InvalidInput:out", e) && out[0] == [2]int{-1, -1}, e, out)
-	g, _ = GraphEmpty(1)
+	g, err = GraphEmpty(1)
+	if err != nil {
+		t.Fatal(err)
+	}
 	n, e := MaximumMatching(&g, nil)
 	requirePort(t, e == nil && n == 0, n, e)
 	a, b := int64(1), int64(1)
 	for n := 1; n <= 16; n++ {
-		path, _ := GraphPath(n)
-		complete, _ := GraphComplete(n)
-		star, _ := GraphStar(n)
+		path, err := GraphPath(n)
+		if err != nil {
+			t.Fatal(err)
+		}
+		complete, err := GraphComplete(n)
+		if err != nil {
+			t.Fatal(err)
+		}
+		star, err := GraphStar(n)
+		if err != nil {
+			t.Fatal(err)
+		}
 		for _, g := range []Graph{path, complete, star} {
 			checkMaximumMatching(t, &g)
 			perfect := PerfectMatchingCount(&g).Sign() > 0
@@ -215,7 +260,10 @@ func TestMaximumMatchingHosoyaIndexEdgeCoverNumberIdentities(t *testing.T) {
 	a, b = 1, 1
 	for n := 2; n <= 12; n++ {
 		a, b = b, b+int64(n-1)*a
-		g, _ := GraphComplete(n)
+		g, err := GraphComplete(n)
+		if err != nil {
+			t.Fatal(err)
+		}
 		requirePort(t, HosoyaIndex(&g).Cmp(big.NewInt(b)) == 0, n)
 	}
 	g = Graph{}
