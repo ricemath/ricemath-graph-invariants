@@ -13,8 +13,8 @@
 
 typedef int32_t (*Poly)(const rm_graphinv_graph *, rm_graphinv_poly *, rm_graphinv_error_detail *);
 typedef XLOPER12 *(*Udf)(XLOPER12 *);
-static const struct { const char *symbol; const char *id; Poly call; } rows[] = {
-#define UDF(name, id, shape, help) {"xll_" #name, "GRAPHINV." #id, rm_graphinv_##name},
+static const struct { const char *symbol; const char *id; const char *help; Poly call; } rows[] = {
+#define UDF(name, id, shape, help) {"xll_" #name, "GRAPHINV." #id, help, rm_graphinv_##name},
 #include "udf_list.h"
 #undef UDF
 };
@@ -33,12 +33,12 @@ __declspec(dllexport) int __stdcall MdCallBack12(int fn, int count, XLOPER12 **a
     static XCHAR name[] = {4, 't', 'e', 's', 't'};
     if (fn == xlGetName) { result->xltype = xltypeStr; result->val.str = name; return xlretSuccess; }
     if (fn == xlFree) { ++frees; return xlretSuccess; }
-    if (fn == xlCoerce && count == 2) { if (coerce_failure) { return 1; } *result = *args[0]; return xlretSuccess; }
+    if (fn == xlCoerce && count == 2) { check(args[1]->xltype == xltypeInt && args[1]->val.w == xltypeMulti); if (coerce_failure) { return 1; } *result = *args[0]; return xlretSuccess; }
     if (fn != xlfRegister || count != 11) { ++failures; return 1; }
     check(text_is(args[0], "test") && text_is(args[2], "QQ$") && text_is(args[6], "ricemath graphinv"));
     int found = 0;
     for (size_t i = 0; i < sizeof rows / sizeof rows[0]; ++i) {
-        if (text_is(args[1], rows[i].symbol)) { check(text_is(args[3], rows[i].id)); ++registered[i]; found = 1; }
+        if (text_is(args[1], rows[i].symbol)) { check(text_is(args[3], rows[i].id) && text_is(args[9], rows[i].help)); ++registered[i]; found = 1; }
     }
     check(found); result->xltype = xltypeNum; result->val.num = 1.0; return xlretSuccess;
 }
@@ -49,14 +49,14 @@ static int bits_equal(double left, double right) {
     return left_bits == right_bits;
 }
 static void compare_polynomial(const XLOPER12 *actual, const rm_graphinv_poly *expected) {
-        check(actual->xltype == xltypeMulti && actual->val.array.rows == 1 && actual->val.array.columns == (int32_t)expected->degree + 1);
-        if (actual->xltype == xltypeMulti && expected->degree < RM_GRAPHINV_POLY_LEN) {
-            for (size_t j = 0; j <= expected->degree; ++j) {
-                rm_graphinv_i128 word = expected->coefficients[j];
-                double value = word.hi < 0 ? -(double)(~word.lo + UINT64_C(1)) : (double)word.lo;
-                check(actual->val.array.lparray[j].xltype == xltypeNum && bits_equal(value, actual->val.array.lparray[j].val.num));
-            }
-        }
+    if (actual == NULL || actual->xltype != xltypeMulti || actual->val.array.rows != 1 ||
+        expected->degree >= RM_GRAPHINV_POLY_LEN || actual->val.array.columns != (int32_t)expected->degree + 1 ||
+        actual->val.array.lparray == NULL) { check(0); return; }
+    for (size_t j = 0; j <= expected->degree; ++j) {
+        rm_graphinv_i128 word = expected->coefficients[j];
+        double value = word.hi < 0 ? -(double)(~word.lo + UINT64_C(1)) : (double)word.lo;
+        check(actual->val.array.lparray[j].xltype == xltypeNum && bits_equal(value, actual->val.array.lparray[j].val.num));
+    }
 }
 int main(int argc, char **argv) {
     if (argc < 2) { return 1; }
@@ -86,7 +86,8 @@ int main(int argc, char **argv) {
         check(rows[i].call(&graph, &expected, NULL) == 0);
         const XLOPER12 *actual = call(&input);
         compare_polynomial(actual, &expected);
-        XLOPER12 invalid_cells[4] = {{.val.num = 1, .xltype = xltypeNum}};
+        XLOPER12 invalid_cells[4] = {{.val.num = 1, .xltype = xltypeNum}, {.val.num = 0, .xltype = xltypeNum},
+                                   {.val.num = 0, .xltype = xltypeNum}, {.val.num = 0, .xltype = xltypeNum}};
         XLOPER12 invalid = {.val.array = {invalid_cells, 2, 2}, .xltype = xltypeMulti};
         actual = call(&invalid); check(actual->xltype == xltypeErr && actual->val.err == xlerrNum);
         XLOPER12 nonsquare = {.val.array = {cells, 2, 3}, .xltype = xltypeMulti};
