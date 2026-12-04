@@ -5,7 +5,6 @@
 #include <string.h>
 #include <stddef.h>
 #include <stdint.h>
-#include <windows.h>
 #include <minwindef.h>
 #include <libloaderapi.h>
 #include <errhandlingapi.h>
@@ -66,7 +65,7 @@ int main(int argc, char **argv) {
     HMODULE dll = LoadLibraryW(path);
     if (dll == NULL) { (void)fprintf(stderr, "XLL load failed: %lu\n", GetLastError()); return 1; }
     typedef int (*Auto)(void);
-    typedef XLOPER12 *(*Info)(XLOPER12 *);
+    typedef XLOPER12 *(*Info)(const XLOPER12 *);
     union { FARPROC address; Auto function; } opening = {.address = GetProcAddress(dll, "xlAutoOpen")}, closing = {.address = GetProcAddress(dll, "xlAutoClose")};
     union { FARPROC address; Info function; } manager = {.address = GetProcAddress(dll, "xlAddInManagerInfo12")};
     Auto open = opening.function;

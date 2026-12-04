@@ -4,12 +4,8 @@
 #include <string.h>
 #include <stddef.h>
 #include <stdint.h>
-#include <windows.h>
 #include <minwindef.h>
 #include <libloaderapi.h>
-#include <errhandlingapi.h>
-#include <winnls.h>
-#include <winnt.h>
 static ExcelCallback callback;
 static _Thread_local XLOPER12 result, coefficients[RM_GRAPHINV_POLY_LEN];
 static _Thread_local XCHAR strings[11][256];
