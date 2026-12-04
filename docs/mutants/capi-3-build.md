@@ -59,4 +59,6 @@ initially and 89 seconds in the final scan. Both scans exit 3 for those findings
 
 All four new tests pass in 0.44 seconds combined in the focused run and 0.12
 seconds in the workspace run. Workspace tests and focused Clippy with warnings
-denied pass. The full gate result is recorded after completion.
+denied pass. The full gate exits 0 and ends with `GATE GREEN`, using
+`XDG_CACHE_HOME="$PWD/target/cache" nice -n 10 tools/gate.sh` to keep caches
+inside the writable checkout. No production source or fixture was changed.
