@@ -1,9 +1,8 @@
-#!/usr/bin/env python3
 """Generate scalar MEX adapters and namespace wrappers from the C header."""
 import argparse
 import difflib
-from pathlib import Path
 import re
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 DEST = ROOT / "matlab/generated"
@@ -11,7 +10,7 @@ HEADER = ROOT / "capi/include/ricemath_graphinv.h"
 COPYRIGHT = "Copyright (c) 2026 Kevin J. Rice"
 
 
-def generate():
+def generate() -> tuple[dict[str, str], list[str], list[str]]:
     """Return generated paths/content, bound names and skipped export names."""
     text = HEADER.read_text()
     files = {"miss_hit.cfg": "enable: false\n"}
@@ -37,6 +36,24 @@ def generate():
             code.append(f'        mxSetField(a, i, "{name}", '
                         f'pack_{field_ty}({value}, {length or 1}));')
         code.append("    }\n    return a;\n}")
+    adapters, names, skipped = make_adapters(text)
+    code.extend(adapters)
+    files["ricemath_graphinvariants_mex_table.h"] = "\n".join(code) + "\n"
+    for name in names:
+        files[f"+ricemath/+graphinvariants/{name}.m"] = (
+            f"function out = {name}(varargin)\n% {name.upper()} Call the C {name} export.\n"
+            f"% Usage: out = ricemath.graphinvariants.{name}(inputs).\n"
+            "% Inputs: real integer counts (unitless), or C graph structs; broadcast arrays.\n"
+            "% Output: exact integer or struct with C field names; input shape is kept.\n"
+            "% Errors: ricemath:graphinvariants:<kind>, with C error detail text.\n"
+            f"% {COPYRIGHT}\n"
+            f"    out = ricemath_graphinvariants_call('{name}', varargin{{:}});\nend\n")
+    return files, names, skipped
+
+
+def make_adapters(text: str) -> tuple[list[str], list[str], list[str]]:
+    """Generate checked scalar call adapters from the declarations."""
+    code: list[str] = []
     names, skipped, entries = ["version"], [], []
     pattern = r"int32_t rm_graphinv_(\w+)\(([^;]+)\);"
     for name, args in re.findall(pattern, text):
@@ -54,6 +71,8 @@ def generate():
         names.append(name)
         out_ty = parts[-2].split()[0]
         code.append(f"static mxArray *call_{name}(const mxArray *const *args, size_t i) {{")
+        if not inputs:
+            code.append("    (void)args; (void)i;")
         call_args = []
         for pos, arg in enumerate(inputs):
             if arg == "const rm_graphinv_graph *g":
@@ -65,24 +84,16 @@ def generate():
                 code.append(f"    const {ty} {var} = ({ty})read_number(args[{pos}], i, "
                             f"(double){limit});")
                 call_args.append(var)
+        call = ", ".join([*call_args, "&out", "&detail"])
         code.extend([f"    {out_ty} out = {{0}};", "    rm_graphinv_error_detail detail = {0};",
-                     f"    check_status(rm_graphinv_{name}({', '.join(call_args + ['&out', '&detail'])}), &detail);",
+                     f"    check_status(rm_graphinv_{name}({call}), &detail);",
                      f"    return pack_{out_ty}(&out, 1);", "}"])
         entries.append(f'    {{"{name}", {len(inputs)}, call_{name}}},')
     code.extend(["static const Entry entries[] = {", *entries, "};"])
-    files["ricemath_graphinvariants_mex_table.h"] = "\n".join(code) + "\n"
-    for name in names:
-        files[f"+ricemath/+graphinvariants/{name}.m"] = (
-            f"function out = {name}(varargin)\n% {name.upper()} Call the C {name} export.\n"
-            f"% Usage: out = ricemath.graphinvariants.{name}(inputs).\n"
-            "% Inputs: real integer counts (unitless), or C graph structs; broadcast arrays.\n"
-            "% Output: exact integer or struct with C field names; input shape is kept.\n"
-            "% Errors: ricemath:graphinvariants:<kind>, with C error detail text.\n"
-            f"% {COPYRIGHT}\n    out = ricemath_graphinvariants_call('{name}', varargin{{:}});\nend\n")
-    return files, names, skipped
+    return code, names, skipped
 
 
-def main():
+def main() -> None:
     """Write generated files, check them in memory, or list exports."""
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group()
@@ -104,15 +115,17 @@ def main():
             continue
         if args.check:
             failed = True
-            print("".join(difflib.unified_diff(old.splitlines(True), new.splitlines(True),
-                                            fromfile=str(path), tofile=f"generated/{name}")), end="")
+            print("".join(difflib.unified_diff(old.splitlines(keepends=True), new.splitlines(keepends=True),
+                                            fromfile=str(path),
+                                            tofile=f"generated/{name}")), end="")
             if old == new:
                 print(f"Stale generated file: {path}")
         elif name in files:
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(new)
         else:
-            raise SystemExit(f"Stale generated file: {path}; remove explicitly")
+            message = f"Stale generated file: {path}; remove explicitly"
+            raise SystemExit(message)
     if failed:
         raise SystemExit(1)
 
