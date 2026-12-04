@@ -2,3 +2,4 @@ Implement the XLL user guide and executable documentation check in the assigned 
 Read the plan, provenance rules, declarations and harness before writing the check.
 Write the check first, demonstrate failure without the guide, then document the exported API.
 Run focused harness checks and the declared project gate; leave git writes to the launcher.
+Read all XLL sources and the gate; wrote the documentation check first and connected it to the fixed harness translation unit. Windows Rust target is absent; checking available local build paths next.
