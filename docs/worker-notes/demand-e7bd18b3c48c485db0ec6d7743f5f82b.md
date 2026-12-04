@@ -10,3 +10,4 @@ Full gate has passed Rust standard/no_std tests and documentation so far. No fur
 Gate C smoke test passed 1048 checks; microcontroller libraries and WebAssembly build/type checks passed. Waiting for remaining binding replay checks.
 Gate stopped at Go staticcheck because its default cache is read-only in the sandbox; Rust, C, wasm replay and 85 Python tests passed. Rerunning with writable XDG and golangci caches under target/.
 Cache-adjusted gate rerun has passed Rust standard/no_std tests, C checks and wasm replay again; proceeding to language binding steps.
+Writable caches resolved the Go lint failure: zero issues. Gate is running Go race tests next, then Perl and MATLAB.
