@@ -4,3 +4,4 @@ I will use cargo-mutants if installed, otherwise validate representative mutatio
 I will run focused tests and the repository gate before handing off.
 cargo-mutants is installed; the full six-module run has started with two workers to obey the CPU rule. I am checking surviving operator sites and constructing small exact graph cases.
 Added exhaustive five-vertex independent-domination checks, matching reconstruction, edge-limit and CRT tests, and a private impossible-state sentinel test. Focused tests are running; production code is unchanged.
+Focused tests passed in 0.29 seconds and focused clippy passed. The full mutant run is progressing slowly; I will retain its results and prioritize the original survivor sites for a bounded rerun.
