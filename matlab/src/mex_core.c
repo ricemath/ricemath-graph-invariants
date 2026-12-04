@@ -47,18 +47,43 @@ static rm_graphinv_graph read_graph(const mxArray *a, size_t i) {
     memcpy(g.adjacency, mxGetData(adj), sizeof(g.adjacency));
     return g;
 }
-static void check_status(int32_t status, const rm_graphinv_error_detail *detail) {
-    if (status != 0) {
-        char id[96];
-        (void)snprintf(id, sizeof(id), "ricemath:graphinvariants:%s",
-                       rm_graphinv_error_kind_name(status));
-        mexErrMsgIdAndTxt(id, "%s: %s", detail->field, detail->reason);
+static mxArray *pack_error(int32_t status, const rm_graphinv_error_detail *d) {
+    const char *fields[] = {"status", "kind_name", "code", "set", "field", "reason"};
+    mxArray *out = mxCreateStructMatrix(1, 1, 6, fields);
+    mxArray *code = mxCreateNumericMatrix(1, 1, mxINT32_CLASS, mxREAL);
+    memcpy(mxGetData(code), &status, sizeof(status));
+    mxSetField(out, 0, "status", code);
+    mxSetField(out, 0, "code", mxDuplicateArray(code));
+    mxSetField(out, 0, "set", mxCreateDoubleScalar(d->set));
+    mxSetField(out, 0, "kind_name", mxCreateString(rm_graphinv_error_kind_name(status)));
+    mxSetField(out, 0, "field", mxCreateString(d->field));
+    mxSetField(out, 0, "reason", mxCreateString(d->reason));
+    const char *names[] = {"expected", "found", "index", "expected_value", "found_value"};
+    const uint64_t integers[] = {d->expected, d->found, d->index};
+    const double values[] = {d->expected_value, d->found_value};
+    for (size_t k = 0; k < 5; ++k) {
+        if ((d->set & (UINT32_C(1) << k)) != 0) {
+            mxArray *value;
+            if (k < 3) {
+                value = mxCreateNumericMatrix(1, 1, mxUINT64_CLASS, mxREAL);
+                memcpy(mxGetData(value), &integers[k], sizeof(integers[k]));
+            } else { value = mxCreateDoubleScalar(values[k - 3]); }
+            (void)mxAddField(out, names[k]);
+            mxSetField(out, 0, names[k], value);
+        }
     }
+    return out;
 }
 #include "ricemath_graphinvariants_mex_table.h"
-static mxArray *invoke(const Entry *entry, int nrhs, const mxArray *prhs[]) {
-    if (nrhs != entry->inputs + 1) { invalid("Wrong number of arguments"); }
-    if (entry->vector != 0) { return entry->call(prhs + 1, 0); }
+static mxArray *invoke(const Entry *entry, int nrhs, const mxArray *prhs[],
+                       rm_graphinv_error_detail *detail, int32_t *status) {
+    if ((entry->inputs >= 0 && nrhs != entry->inputs + 1) ||
+        (entry->inputs < 0 && nrhs != 2 && nrhs != 3)) { invalid("Wrong number of arguments"); }
+    if (entry->vector != 0) {
+        const size_t capacity = entry->inputs < 0 && nrhs == 3
+            ? (size_t)read_number(prhs[2], 0, (double)SIZE_MAX + 1.0) : RM_GRAPHINV_MAX_VERTICES;
+        return entry->call(prhs + 1, capacity, detail, status);
+    }
     const mxArray *shape = NULL;
     for (int k = 1; k < nrhs; ++k) {
         if (mxGetNumberOfElements(prhs[k]) != 1) {
@@ -77,13 +102,17 @@ static mxArray *invoke(const Entry *entry, int nrhs, const mxArray *prhs[]) {
             invalid("Input shapes must agree after broadcasting");
         }
     }
-    for (size_t i = 0; i < count; ++i) { mxSetCell(out, (mwIndex)i, entry->call(prhs + 1, i)); }
+    for (size_t i = 0; i < count; ++i) {
+        mxSetCell(out, (mwIndex)i, entry->call(prhs + 1, i, detail, status));
+        if (*status != 0) { break; }
+    }
     return out;
 }
 void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
-    if (nlhs > 1 || nrhs < 1 || !mxIsChar(prhs[0]) || mxGetM(prhs[0]) != 1) {
-        invalid("Expected a function name and at most one output");
+    if (nlhs > 2 || nrhs < 1 || !mxIsChar(prhs[0]) || mxGetM(prhs[0]) != 1) {
+        invalid("Expected a function name and at most two outputs");
     }
+    if (nlhs > 1) { plhs[1] = mxCreateDoubleMatrix(0, 0, mxREAL); }
     char name[128];
     if (mxGetString(prhs[0], name, sizeof(name)) != 0) { invalid("Function name is too long"); }
     if (strcmp(name, "version") == 0 && nrhs == 1) {
@@ -101,7 +130,17 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
     }
     for (size_t i = 0; i < count; ++i) {
         if (strcmp(name, entries[i].name) == 0) {
-            plhs[0] = invoke(&entries[i], nrhs, prhs);
+            rm_graphinv_error_detail detail = {0};
+            int32_t status = 0;
+            plhs[0] = invoke(&entries[i], nrhs, prhs, &detail, &status);
+            if (status != 0) {
+                mxDestroyArray(plhs[0]);
+                plhs[0] = mxCreateDoubleMatrix(0, 0, mxREAL);
+                if (nlhs > 1) {
+                    mxDestroyArray(plhs[1]);
+                    plhs[1] = pack_error(status, &detail);
+                }
+            }
             return;
         }
     }
