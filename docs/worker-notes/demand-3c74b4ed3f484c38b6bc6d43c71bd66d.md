@@ -23,3 +23,4 @@ Go race tests are still running; the gate has emitted no new failure. Keeping th
 The complete gate remains active in the Go race-test stage without errors; fresh writable tool caches may require compilation. No further edits are needed while validation runs.
 Go race tests and benchmarks pass. The gate is now doing its declared cross-platform builds before Perl, MATLAB, Excel and XLL validation.
 Cross-platform Go builds are still running with no diagnostic or failure. Continuing the complete gate; production files remain unchanged.
+All Go cross builds passed, and the gate has reached Perl syntax and lint checks. Waiting for the final binding and XLL stages.
