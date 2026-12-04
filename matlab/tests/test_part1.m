@@ -14,7 +14,7 @@ end
 %! g = ricemath.graphinvariants.graph_complete_bipartite([1; 2], [2, 3, 4]);
 %! assert(reshape([g.n], 2, 3), uint32([3, 4, 5; 4, 5, 6]));
 %! assert(size(ricemath.graphinvariants.component_count(g)), [2, 3]);
-%! assert(isempty(ricemath.graphinvariants.graph_path(zeros(0, 2))));
+%! assert(size(ricemath.graphinvariants.graph_path(zeros(0, 2))), [0, 2]);
 %!test
 %! try
 %!     ricemath.graphinvariants.graph_path(-1);
