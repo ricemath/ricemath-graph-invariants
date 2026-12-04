@@ -3,12 +3,14 @@ use strict;
 use warnings;
 
 BEGIN {
-    if ( eval { require Test2::V0; 1; } ) { Test2::V0->import; }
+    if ( eval { require Test2::V0; 1; } ) {
+        Test2::V0->import;
+    }
     else { require Test::More; Test::More::plan( skip_all => 'Test2::V0 is not installed' ); }
 }
 use Carp qw(croak);
 use File::Spec;
-use FindBin qw($RealBin);
+use FindBin                         qw($RealBin);
 use Math::RiceMath::GraphInvariants ();
 
 sub read_text {
@@ -20,8 +22,8 @@ sub read_text {
     return $text;
 }
 
-my $dist = File::Spec->catdir( $RealBin, '..' );
-my $doc = read_text( File::Spec->catfile( $dist, '..', 'docs', 'perl.md' ) );
+my $dist   = File::Spec->catdir( $RealBin, '..' );
+my $doc    = read_text( File::Spec->catfile( $dist, '..', 'docs', 'perl.md' ) );
 my $script = File::Spec->catfile( $dist, 'examples', 'example.pl' );
 
 # Given the document, when its Perl block is read, then it equals the runnable script.
@@ -38,11 +40,12 @@ my $marker = '<!-- expected output of perl/examples/example.pl -->';
 my ($expected) = $doc =~ /\Q$marker\E\s*```text\n(.*?)^```/xms;
 ok( defined $expected, 'expected output marker and text block exist' );
 open my $pipe, '-|', $^X, "-I$dist/lib", $script or croak "Cannot run example: $!";
-my @actual = <$pipe>;
+my @actual  = <$pipe>;
 my $success = close $pipe;
 ok( $success, 'example exits successfully' );
 my @expected = split /(?<=\n)/xms, $expected // q{};
 is( scalar @actual, scalar @expected, 'example output line count' );
+
 for my $index ( 0 .. $#expected ) {
     is( $actual[$index], $expected[$index], 'example output line ' . ( $index + 1 ) );
 }
