@@ -9,3 +9,4 @@ Native tests passed. Host lacks wasm32-unknown-unknown; wasm build cannot run he
 Gate stopped at the new native replay function length lint. Replaced repetitive replay statements with a macro table; corrected test type annotations. Existing wrapper JavaScript strict checking passes.
 Native replay now proves all 34 additions against core results (END 34). Strict Clippy passes. Improving wrapper decoded-result assertions and checking full gate; wasm execution remains unavailable on this host.
 Full gate is in Rust test compilation. Added f64 integer checks; native reference mode preserves legacy fixture output. Grouping additive type declarations to keep the extension small.
+Missing-tool gate branch ends GATE GREEN; malformed eslint-disable comments fail with file and line, and a named next-line rule with reason passes. Compacting extension dispatch into the same table-macro style as the existing dispatcher.
