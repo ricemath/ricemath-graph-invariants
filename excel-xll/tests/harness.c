@@ -1,9 +1,10 @@
 /* Given the XLL, when opened and called, then registration and C results agree. */
-#include <stddef.h>
 #include "xll_abi.h"
 #include "ricemath_graphinv.h"
 #include <stdio.h>
 #include <string.h>
+#include <stddef.h>
+#include <corecrt.h>
 #include <stdint.h>
 #include <minwindef.h>
 #include <libloaderapi.h>
