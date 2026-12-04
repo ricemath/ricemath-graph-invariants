@@ -28,8 +28,8 @@ static double read_number(const mxArray *a, size_t i, double limit) {
 
 static rm_graphinv_graph read_graph(const mxArray *a, size_t i) {
     const size_t at = mxGetNumberOfElements(a) == 1 ? 0 : i;
-    const mxArray *n = mxGetField(a, at, "n");
-    const mxArray *adj = mxGetField(a, at, "adjacency");
+    const mxArray *n = mxGetField(a, (mwIndex)at, "n");
+    const mxArray *adj = mxGetField(a, (mwIndex)at, "adjacency");
     if (n == NULL || adj == NULL || !mxIsUint32(n) || !mxIsUint32(adj) ||
         mxIsComplex(n) || mxIsComplex(adj) || mxGetNumberOfElements(n) != 1 ||
         mxGetNumberOfElements(adj) != 32) {
@@ -70,12 +70,12 @@ static mxArray *invoke(const Entry *entry, int nrhs, const mxArray *prhs[]) {
     for (int k = 1; k < nrhs; ++k) {
         if (mxGetNumberOfElements(prhs[k]) != 1 &&
             (mxGetNumberOfDimensions(prhs[k]) != nd ||
-             memcmp(mxGetDimensions(prhs[k]), dims, nd * sizeof(*dims)) != 0)) {
+             memcmp(mxGetDimensions(prhs[k]), dims, (size_t)nd * sizeof(*dims)) != 0)) {
             invalid("Input shapes must agree after broadcasting");
         }
     }
     for (size_t i = 0; i < count; ++i) {
-        mxSetCell(out, i, entry->call(prhs + 1, i));
+        mxSetCell(out, (mwIndex)i, entry->call(prhs + 1, i));
     }
     return out;
 }
@@ -94,10 +94,10 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
     }
     const size_t count = sizeof(entries) / sizeof(*entries);
     if (strcmp(name, "functions") == 0 && nrhs == 1) {
-        plhs[0] = mxCreateCellMatrix(1, count + 1);
+        plhs[0] = mxCreateCellMatrix(1, (mwSize)(count + 1));
         mxSetCell(plhs[0], 0, mxCreateString("version"));
         for (size_t i = 0; i < count; ++i) {
-            mxSetCell(plhs[0], i + 1, mxCreateString(entries[i].name));
+            mxSetCell(plhs[0], (mwIndex)(i + 1), mxCreateString(entries[i].name));
         }
         return;
     }

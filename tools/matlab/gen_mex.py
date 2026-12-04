@@ -19,7 +19,7 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
                "int64_t": "mxINT64_CLASS", "size_t": "mxUINT64_CLASS"}
     for ty, cls in classes.items():
         code.append(f"static mxArray *pack_{ty}(const {ty} *v, size_t n) {{\n"
-                    f"    mxArray *a = mxCreateNumericMatrix(1, n, {cls}, mxREAL);\n"
+                    f"    mxArray *a = mxCreateNumericMatrix(1, (mwSize)n, {cls}, mxREAL);\n"
                     f"    for (size_t i = 0; i < n; ++i) (({ty} *)mxGetData(a))[i] = v[i];\n"
                     "    return a;\n}")
     for ty, body in re.findall(r"typedef struct (rm_graphinv_\w+) \{([^}]+)\}", text):
@@ -29,11 +29,11 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
         names = ", ".join(f'"{name}"' for _, name, _ in fields)
         code.append(f"static mxArray *pack_{ty}(const {ty} *v, size_t n) {{\n"
                     f"    const char *fields[] = {{{names}}};\n"
-                    f"    mxArray *a = mxCreateStructMatrix(1, n, {len(fields)}, fields);\n"
+                    f"    mxArray *a = mxCreateStructMatrix(1, (mwSize)n, {len(fields)}, fields);\n"
                     "    for (size_t i = 0; i < n; ++i) {")
         for field_ty, name, length in fields:
             value = f"v[i].{name}" if length else f"&v[i].{name}"
-            code.append(f'        mxSetField(a, i, "{name}", '
+            code.append(f'        mxSetField(a, (mwIndex)i, "{name}", '
                         f'pack_{field_ty}({value}, {length or 1}));')
         code.append("    }\n    return a;\n}")
     adapters, names, skipped = make_adapters(text)
@@ -115,7 +115,8 @@ def main() -> None:
             continue
         if args.check:
             failed = True
-            print("".join(difflib.unified_diff(old.splitlines(keepends=True), new.splitlines(keepends=True),
+            print("".join(difflib.unified_diff(old.splitlines(keepends=True),
+                                            new.splitlines(keepends=True),
                                             fromfile=str(path),
                                             tofile=f"generated/{name}")), end="")
             if old == new:
