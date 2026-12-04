@@ -6,7 +6,6 @@ import type { Graph } from "../../wasm/js/graph-invariants.js";
 import { setEngine } from "../src/engine.ts";
 import * as functions from "../src/functions.ts";
 import { expected, integer, table, words } from "./lib/fixtures.ts";
-
 const results = process.env.RICEMATH_GRAPH_INVARIANTS_RESULTS;
 assert.ok(results, "RICEMATH_GRAPH_INVARIANTS_RESULTS must be set");
 const wasm = process.env.RICEMATH_GRAPH_INVARIANTS_WASM;
