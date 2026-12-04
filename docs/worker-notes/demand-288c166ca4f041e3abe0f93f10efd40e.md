@@ -4,3 +4,5 @@ Replay f64 results bit for bit, then run formatting, lint, and the project gate.
 Wrote replay tests first; native stream covers original functions, so supplemental tables also exercise all new bindings.
 Replay passes: 441 native R rows and 992 exact/supplemental rows; strict lint identified template formatting and redundant conditionals, now corrected.
 All seven Excel tests, strict TypeScript, eslint, and prettier pass; the full project gate is running.
+Gate has passed core, C, and wasm checks so far; replay now reads all 12 fixture tables, including the spectrum tables.
+Full gate stopped at staticcheck because its default cache is read-only; rerunning with XDG_CACHE_HOME in /tmp.
