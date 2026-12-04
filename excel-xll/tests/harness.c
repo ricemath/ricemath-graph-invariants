@@ -9,6 +9,7 @@
 #include <libloaderapi.h>
 #include <errhandlingapi.h>
 #include <winnls.h>
+#include <stringapiset.h>
 #include <winnt.h>
 
 typedef int32_t (*Poly)(const rm_graphinv_graph *, rm_graphinv_poly *, rm_graphinv_error_detail *);
