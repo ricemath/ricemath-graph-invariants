@@ -256,6 +256,86 @@ mod replay {
         ]
     }
 
+    // Given generated rows, when either ABI name runs, then exact outputs and details match core.
+    macro_rules! more_table {
+        (graph: [$(($name:literal, $core:path, $c:ident, $twin:ident, $conv:expr)),*],
+         family: [$(($fname:literal, $fcore:path, $fc:ident, $ftwin:ident)),*]) => {
+            fn more_row(row: &Row<'_>, diffs: &mut Diffs) -> bool {
+                match row.function {
+                    $($name => {
+                        let (g, c) = graphs(row);
+                        for export in [$c, $twin] {
+                            // SAFETY: graph, output and detail are separate live objects.
+                            let call = |o, d| unsafe { export(&raw const c, o, d) };
+                            compare("additional", row, &["g", "out"], diffs, $core(&g), $conv, &call);
+                        }
+                    })*
+                    $($fname => {
+                        let n = row.ints[0];
+                        for export in [$fc, $ftwin] {
+                            // SAFETY: output and detail are separate live objects.
+                            let call = |o, d| unsafe { export(n, o, d) };
+                            compare("additional", row, &["n", "out"], diffs, $fcore(n), u128_of, &call);
+                        }
+                    })*
+                    "proper_colouring_count" => {
+                        let (g, c) = graphs(row); let k = u32::try_from(row.ints[0]).expect("k");
+                        for export in [rm_graphinv_proper_colouring_count, rm_graphinv_proper_colouring_count_f32] {
+                            // SAFETY: graph, output and detail are separate live objects.
+                            let call = |o, d| unsafe { export(&raw const c, k, o, d) };
+                            compare("additional", row, &["g", "k", "out"], diffs, core_fns::chromatic::proper_colouring_count(&g, k), u128_of, &call);
+                        }
+                    }
+                    _ => return false,
+                }
+                true
+            }
+        };
+    }
+    more_table! {
+        graph: [
+            ("line_graph", core_fns::chromatic::line_graph, rm_graphinv_line_graph, rm_graphinv_line_graph_f32, |g: Graph| graph_of(&g)),
+            ("chromatic_index", core_fns::chromatic::chromatic_index, rm_graphinv_chromatic_index, rm_graphinv_chromatic_index_f32, core::convert::identity),
+            ("acyclic_orientation_count", core_fns::chromatic::acyclic_orientation_count, rm_graphinv_acyclic_orientation_count, rm_graphinv_acyclic_orientation_count_f32, u128_of)
+        ],
+        family: [
+            ("labeled_rooted_tree_count", core_fns::families::labeled_rooted_tree_count, rm_graphinv_labeled_rooted_tree_count, rm_graphinv_labeled_rooted_tree_count_f32),
+            ("labeled_forest_count", core_fns::families::labeled_forest_count, rm_graphinv_labeled_forest_count, rm_graphinv_labeled_forest_count_f32),
+            ("unlabeled_rooted_tree_count", core_fns::families::unlabeled_rooted_tree_count, rm_graphinv_unlabeled_rooted_tree_count, rm_graphinv_unlabeled_rooted_tree_count_f32),
+            ("unlabeled_connected_graph_count", core_fns::families::unlabeled_connected_graph_count, rm_graphinv_unlabeled_connected_graph_count, rm_graphinv_unlabeled_connected_graph_count_f32),
+            ("unlabeled_forest_count", core_fns::families::unlabeled_forest_count, rm_graphinv_unlabeled_forest_count, rm_graphinv_unlabeled_forest_count_f32),
+            ("labeled_even_graph_count", core_fns::families::labeled_even_graph_count, rm_graphinv_labeled_even_graph_count, rm_graphinv_labeled_even_graph_count_f32)
+        ]
+    }
+    #[test]
+    fn replay_chromatic_and_family_exports() {
+        let mut diffs = Diffs::new();
+        let mut seen = Vec::new();
+        let mut skipped = 0;
+        for text in [
+            include_str!("../../tests/data/chromatic_more.tsv"),
+            include_str!("../../tests/data/families_more.tsv"),
+            include_str!("../../tests/data/families_euler.tsv"),
+        ] {
+            let text = format!("function\tcase\tgraph\tints\terror\to\tx\n{text}");
+            for row in rows(&text) {
+                if more_row(&row, &mut diffs) {
+                    if !seen.iter().any(|n| n == row.function) {
+                        seen.push(row.function.to_owned());
+                    }
+                } else {
+                    skipped += 1;
+                }
+            }
+        }
+        assert_eq!(seen.len(), 10);
+        assert!(diffs.is_empty(), "{diffs:?}");
+        println!(
+            "additional C functions: {}, skipped rows: {skipped}",
+            seen.len()
+        );
+    }
+
     type Export<T> = unsafe extern "C" fn(
         *const RmGraphinvGraph,
         *mut T,

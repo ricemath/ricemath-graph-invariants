@@ -99,6 +99,51 @@ static void more_charpoly(void) {
     OK(rm_graphinv_graph_empty(2, &g, NULL));
     CHECK(rm_graphinv_distance_characteristic_polynomial(&g, &p, &d) == 2);
 }
+static void chromatic_families(void) {
+    rm_graphinv_graph g = {0}; rm_graphinv_graph line = {0}; rm_graphinv_u128 u = {0}; size_t n = 0;
+    rm_graphinv_error_detail d;
+    OK(rm_graphinv_graph_path(3, &g, NULL));
+    OK(rm_graphinv_line_graph(&g, &line, &d)); CHECK(line.n == 2 && line.adjacency[0] == 2 && line.adjacency[1] == 1);
+    CHECK(rm_graphinv_line_graph(&g, NULL, &d) == 515);
+    OK(rm_graphinv_chromatic_index(&g, &n, &d)); CHECK(n == 2);
+    CHECK(rm_graphinv_chromatic_index(&g, NULL, &d) == 515);
+    OK(rm_graphinv_acyclic_orientation_count(&g, &u, &d)); CHECK(u.lo == 4 && u.hi == 0);
+    CHECK(rm_graphinv_acyclic_orientation_count(&g, NULL, &d) == 515);
+    OK(rm_graphinv_proper_colouring_count(&g, 3, &u, &d)); CHECK(u.lo == 12 && u.hi == 0);
+    CHECK(rm_graphinv_proper_colouring_count(&g, 3, NULL, &d) == 771);
+    OK(rm_graphinv_labeled_rooted_tree_count(3, &u, &d)); CHECK(u.lo == 9 && u.hi == 0);
+    CHECK(rm_graphinv_labeled_rooted_tree_count(SIZE_MAX, &u, &d) == 257);
+    OK(rm_graphinv_labeled_forest_count(3, &u, &d)); CHECK(u.lo == 7 && u.hi == 0);
+    CHECK(rm_graphinv_labeled_forest_count(SIZE_MAX, &u, &d) == 257);
+    OK(rm_graphinv_unlabeled_rooted_tree_count(3, &u, &d)); CHECK(u.lo == 2 && u.hi == 0);
+    CHECK(rm_graphinv_unlabeled_rooted_tree_count(SIZE_MAX, &u, &d) == 257);
+    OK(rm_graphinv_unlabeled_connected_graph_count(3, &u, &d)); CHECK(u.lo == 2 && u.hi == 0);
+    CHECK(rm_graphinv_unlabeled_connected_graph_count(SIZE_MAX, &u, &d) == 257);
+    OK(rm_graphinv_unlabeled_forest_count(3, &u, &d)); CHECK(u.lo == 3 && u.hi == 0);
+    CHECK(rm_graphinv_unlabeled_forest_count(SIZE_MAX, &u, &d) == 257);
+    OK(rm_graphinv_labeled_even_graph_count(3, &u, &d)); CHECK(u.lo == 2 && u.hi == 0);
+    CHECK(rm_graphinv_labeled_even_graph_count(SIZE_MAX, &u, &d) == 257);
+    OK(rm_graphinv_line_graph_f32(&g, &line, &d)); CHECK(line.n == 2 && line.adjacency[0] == 2 && line.adjacency[1] == 1);
+    CHECK(rm_graphinv_line_graph_f32(&g, NULL, &d) == 515);
+    OK(rm_graphinv_chromatic_index_f32(&g, &n, &d)); CHECK(n == 2);
+    CHECK(rm_graphinv_chromatic_index_f32(&g, NULL, &d) == 515);
+    OK(rm_graphinv_acyclic_orientation_count_f32(&g, &u, &d)); CHECK(u.lo == 4 && u.hi == 0);
+    CHECK(rm_graphinv_acyclic_orientation_count_f32(&g, NULL, &d) == 515);
+    OK(rm_graphinv_proper_colouring_count_f32(&g, 3, &u, &d)); CHECK(u.lo == 12 && u.hi == 0);
+    CHECK(rm_graphinv_proper_colouring_count_f32(&g, 3, NULL, &d) == 771);
+    OK(rm_graphinv_labeled_rooted_tree_count_f32(3, &u, &d)); CHECK(u.lo == 9 && u.hi == 0);
+    CHECK(rm_graphinv_labeled_rooted_tree_count_f32(SIZE_MAX, &u, &d) == 257);
+    OK(rm_graphinv_labeled_forest_count_f32(3, &u, &d)); CHECK(u.lo == 7 && u.hi == 0);
+    CHECK(rm_graphinv_labeled_forest_count_f32(SIZE_MAX, &u, &d) == 257);
+    OK(rm_graphinv_unlabeled_rooted_tree_count_f32(3, &u, &d)); CHECK(u.lo == 2 && u.hi == 0);
+    CHECK(rm_graphinv_unlabeled_rooted_tree_count_f32(SIZE_MAX, &u, &d) == 257);
+    OK(rm_graphinv_unlabeled_connected_graph_count_f32(3, &u, &d)); CHECK(u.lo == 2 && u.hi == 0);
+    CHECK(rm_graphinv_unlabeled_connected_graph_count_f32(SIZE_MAX, &u, &d) == 257);
+    OK(rm_graphinv_unlabeled_forest_count_f32(3, &u, &d)); CHECK(u.lo == 3 && u.hi == 0);
+    CHECK(rm_graphinv_unlabeled_forest_count_f32(SIZE_MAX, &u, &d) == 257);
+    OK(rm_graphinv_labeled_even_graph_count_f32(3, &u, &d)); CHECK(u.lo == 2 && u.hi == 0);
+    CHECK(rm_graphinv_labeled_even_graph_count_f32(SIZE_MAX, &u, &d) == 257);
+}
 static void spectra(const rm_graphinv_graph *g) {
     double out[32] = {0}; float narrow[32] = {0}; size_t count = 0;
     OK(rm_graphinv_adjacency_spectrum(g, out, 32, &count, NULL)); CHECK(count == 10);
@@ -149,7 +194,7 @@ static void error_details(void) {
 }
 int main(void) {
     rm_graphinv_graph g = {0};
-    layouts(); constructors(&g); exact(&g); more_charpoly(); spectra(&g); errors(&g); error_details();
+    layouts(); constructors(&g); exact(&g); more_charpoly(); chromatic_families(); spectra(&g); errors(&g); error_details();
     printf("%u checks\n", checks);
     return status;
 }

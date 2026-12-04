@@ -458,6 +458,148 @@ static mxArray *call_seidel_characteristic_polynomial(const mxArray *const *args
     check_status(rm_graphinv_seidel_characteristic_polynomial(&g, &out, &detail), &detail);
     return pack_rm_graphinv_poly(&out, 1);
 }
+static mxArray *call_line_graph(const mxArray *const *args, size_t i) {
+    rm_graphinv_graph g = read_graph(args[0], i);
+    rm_graphinv_graph out = {0};
+    rm_graphinv_error_detail detail = {0};
+    check_status(rm_graphinv_line_graph(&g, &out, &detail), &detail);
+    return pack_rm_graphinv_graph(&out, 1);
+}
+static mxArray *call_line_graph_f32(const mxArray *const *args, size_t i) {
+    rm_graphinv_graph g = read_graph(args[0], i);
+    rm_graphinv_graph out = {0};
+    rm_graphinv_error_detail detail = {0};
+    check_status(rm_graphinv_line_graph_f32(&g, &out, &detail), &detail);
+    return pack_rm_graphinv_graph(&out, 1);
+}
+static mxArray *call_chromatic_index(const mxArray *const *args, size_t i) {
+    rm_graphinv_graph g = read_graph(args[0], i);
+    size_t out = {0};
+    rm_graphinv_error_detail detail = {0};
+    check_status(rm_graphinv_chromatic_index(&g, &out, &detail), &detail);
+    return pack_size_t(&out, 1);
+}
+static mxArray *call_chromatic_index_f32(const mxArray *const *args, size_t i) {
+    rm_graphinv_graph g = read_graph(args[0], i);
+    size_t out = {0};
+    rm_graphinv_error_detail detail = {0};
+    check_status(rm_graphinv_chromatic_index_f32(&g, &out, &detail), &detail);
+    return pack_size_t(&out, 1);
+}
+static mxArray *call_acyclic_orientation_count(const mxArray *const *args, size_t i) {
+    rm_graphinv_graph g = read_graph(args[0], i);
+    rm_graphinv_u128 out = {0};
+    rm_graphinv_error_detail detail = {0};
+    check_status(rm_graphinv_acyclic_orientation_count(&g, &out, &detail), &detail);
+    return pack_rm_graphinv_u128(&out, 1);
+}
+static mxArray *call_acyclic_orientation_count_f32(const mxArray *const *args, size_t i) {
+    rm_graphinv_graph g = read_graph(args[0], i);
+    rm_graphinv_u128 out = {0};
+    rm_graphinv_error_detail detail = {0};
+    check_status(rm_graphinv_acyclic_orientation_count_f32(&g, &out, &detail), &detail);
+    return pack_rm_graphinv_u128(&out, 1);
+}
+static mxArray *call_labeled_rooted_tree_count(const mxArray *const *args, size_t i) {
+    const size_t n = (size_t)read_number(args[0], i, (double)SIZE_MAX + 1.0);
+    rm_graphinv_u128 out = {0};
+    rm_graphinv_error_detail detail = {0};
+    check_status(rm_graphinv_labeled_rooted_tree_count(n, &out, &detail), &detail);
+    return pack_rm_graphinv_u128(&out, 1);
+}
+static mxArray *call_labeled_rooted_tree_count_f32(const mxArray *const *args, size_t i) {
+    const size_t n = (size_t)read_number(args[0], i, (double)SIZE_MAX + 1.0);
+    rm_graphinv_u128 out = {0};
+    rm_graphinv_error_detail detail = {0};
+    check_status(rm_graphinv_labeled_rooted_tree_count_f32(n, &out, &detail), &detail);
+    return pack_rm_graphinv_u128(&out, 1);
+}
+static mxArray *call_labeled_forest_count(const mxArray *const *args, size_t i) {
+    const size_t n = (size_t)read_number(args[0], i, (double)SIZE_MAX + 1.0);
+    rm_graphinv_u128 out = {0};
+    rm_graphinv_error_detail detail = {0};
+    check_status(rm_graphinv_labeled_forest_count(n, &out, &detail), &detail);
+    return pack_rm_graphinv_u128(&out, 1);
+}
+static mxArray *call_labeled_forest_count_f32(const mxArray *const *args, size_t i) {
+    const size_t n = (size_t)read_number(args[0], i, (double)SIZE_MAX + 1.0);
+    rm_graphinv_u128 out = {0};
+    rm_graphinv_error_detail detail = {0};
+    check_status(rm_graphinv_labeled_forest_count_f32(n, &out, &detail), &detail);
+    return pack_rm_graphinv_u128(&out, 1);
+}
+static mxArray *call_unlabeled_rooted_tree_count(const mxArray *const *args, size_t i) {
+    const size_t n = (size_t)read_number(args[0], i, (double)SIZE_MAX + 1.0);
+    rm_graphinv_u128 out = {0};
+    rm_graphinv_error_detail detail = {0};
+    check_status(rm_graphinv_unlabeled_rooted_tree_count(n, &out, &detail), &detail);
+    return pack_rm_graphinv_u128(&out, 1);
+}
+static mxArray *call_unlabeled_rooted_tree_count_f32(const mxArray *const *args, size_t i) {
+    const size_t n = (size_t)read_number(args[0], i, (double)SIZE_MAX + 1.0);
+    rm_graphinv_u128 out = {0};
+    rm_graphinv_error_detail detail = {0};
+    check_status(rm_graphinv_unlabeled_rooted_tree_count_f32(n, &out, &detail), &detail);
+    return pack_rm_graphinv_u128(&out, 1);
+}
+static mxArray *call_unlabeled_connected_graph_count(const mxArray *const *args, size_t i) {
+    const size_t n = (size_t)read_number(args[0], i, (double)SIZE_MAX + 1.0);
+    rm_graphinv_u128 out = {0};
+    rm_graphinv_error_detail detail = {0};
+    check_status(rm_graphinv_unlabeled_connected_graph_count(n, &out, &detail), &detail);
+    return pack_rm_graphinv_u128(&out, 1);
+}
+static mxArray *call_unlabeled_connected_graph_count_f32(const mxArray *const *args, size_t i) {
+    const size_t n = (size_t)read_number(args[0], i, (double)SIZE_MAX + 1.0);
+    rm_graphinv_u128 out = {0};
+    rm_graphinv_error_detail detail = {0};
+    check_status(rm_graphinv_unlabeled_connected_graph_count_f32(n, &out, &detail), &detail);
+    return pack_rm_graphinv_u128(&out, 1);
+}
+static mxArray *call_unlabeled_forest_count(const mxArray *const *args, size_t i) {
+    const size_t n = (size_t)read_number(args[0], i, (double)SIZE_MAX + 1.0);
+    rm_graphinv_u128 out = {0};
+    rm_graphinv_error_detail detail = {0};
+    check_status(rm_graphinv_unlabeled_forest_count(n, &out, &detail), &detail);
+    return pack_rm_graphinv_u128(&out, 1);
+}
+static mxArray *call_unlabeled_forest_count_f32(const mxArray *const *args, size_t i) {
+    const size_t n = (size_t)read_number(args[0], i, (double)SIZE_MAX + 1.0);
+    rm_graphinv_u128 out = {0};
+    rm_graphinv_error_detail detail = {0};
+    check_status(rm_graphinv_unlabeled_forest_count_f32(n, &out, &detail), &detail);
+    return pack_rm_graphinv_u128(&out, 1);
+}
+static mxArray *call_labeled_even_graph_count(const mxArray *const *args, size_t i) {
+    const size_t n = (size_t)read_number(args[0], i, (double)SIZE_MAX + 1.0);
+    rm_graphinv_u128 out = {0};
+    rm_graphinv_error_detail detail = {0};
+    check_status(rm_graphinv_labeled_even_graph_count(n, &out, &detail), &detail);
+    return pack_rm_graphinv_u128(&out, 1);
+}
+static mxArray *call_labeled_even_graph_count_f32(const mxArray *const *args, size_t i) {
+    const size_t n = (size_t)read_number(args[0], i, (double)SIZE_MAX + 1.0);
+    rm_graphinv_u128 out = {0};
+    rm_graphinv_error_detail detail = {0};
+    check_status(rm_graphinv_labeled_even_graph_count_f32(n, &out, &detail), &detail);
+    return pack_rm_graphinv_u128(&out, 1);
+}
+static mxArray *call_proper_colouring_count(const mxArray *const *args, size_t i) {
+    rm_graphinv_graph g = read_graph(args[0], i);
+    const uint32_t k = (uint32_t)read_number(args[1], i, (double)UINT32_MAX + 1.0);
+    rm_graphinv_u128 out = {0};
+    rm_graphinv_error_detail detail = {0};
+    check_status(rm_graphinv_proper_colouring_count(&g, k, &out, &detail), &detail);
+    return pack_rm_graphinv_u128(&out, 1);
+}
+static mxArray *call_proper_colouring_count_f32(const mxArray *const *args, size_t i) {
+    rm_graphinv_graph g = read_graph(args[0], i);
+    const uint32_t k = (uint32_t)read_number(args[1], i, (double)UINT32_MAX + 1.0);
+    rm_graphinv_u128 out = {0};
+    rm_graphinv_error_detail detail = {0};
+    check_status(rm_graphinv_proper_colouring_count_f32(&g, k, &out, &detail), &detail);
+    return pack_rm_graphinv_u128(&out, 1);
+}
 static mxArray *call_walk_count(const mxArray *const *args, size_t i) {
     rm_graphinv_graph g = read_graph(args[0], i);
     const uint32_t k = (uint32_t)read_number(args[1], i, (double)UINT32_MAX + 1.0);
@@ -522,6 +664,26 @@ static const Entry entries[] = {
     {"signless_laplacian_characteristic_polynomial", 1, 0, call_signless_laplacian_characteristic_polynomial},
     {"distance_characteristic_polynomial", 1, 0, call_distance_characteristic_polynomial},
     {"seidel_characteristic_polynomial", 1, 0, call_seidel_characteristic_polynomial},
+    {"line_graph", 1, 0, call_line_graph},
+    {"line_graph_f32", 1, 0, call_line_graph_f32},
+    {"chromatic_index", 1, 0, call_chromatic_index},
+    {"chromatic_index_f32", 1, 0, call_chromatic_index_f32},
+    {"acyclic_orientation_count", 1, 0, call_acyclic_orientation_count},
+    {"acyclic_orientation_count_f32", 1, 0, call_acyclic_orientation_count_f32},
+    {"labeled_rooted_tree_count", 1, 0, call_labeled_rooted_tree_count},
+    {"labeled_rooted_tree_count_f32", 1, 0, call_labeled_rooted_tree_count_f32},
+    {"labeled_forest_count", 1, 0, call_labeled_forest_count},
+    {"labeled_forest_count_f32", 1, 0, call_labeled_forest_count_f32},
+    {"unlabeled_rooted_tree_count", 1, 0, call_unlabeled_rooted_tree_count},
+    {"unlabeled_rooted_tree_count_f32", 1, 0, call_unlabeled_rooted_tree_count_f32},
+    {"unlabeled_connected_graph_count", 1, 0, call_unlabeled_connected_graph_count},
+    {"unlabeled_connected_graph_count_f32", 1, 0, call_unlabeled_connected_graph_count_f32},
+    {"unlabeled_forest_count", 1, 0, call_unlabeled_forest_count},
+    {"unlabeled_forest_count_f32", 1, 0, call_unlabeled_forest_count_f32},
+    {"labeled_even_graph_count", 1, 0, call_labeled_even_graph_count},
+    {"labeled_even_graph_count_f32", 1, 0, call_labeled_even_graph_count_f32},
+    {"proper_colouring_count", 2, 0, call_proper_colouring_count},
+    {"proper_colouring_count_f32", 2, 0, call_proper_colouring_count_f32},
     {"walk_count", 2, 0, call_walk_count},
     {"closed_walk_count", 2, 0, call_closed_walk_count},
 };
