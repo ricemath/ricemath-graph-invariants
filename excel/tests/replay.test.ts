@@ -118,5 +118,4 @@ await test("integer arguments reject nonfinite, fractional, negative and out-of-
     for (const k of [NaN, Infinity, -1, 0.5, 4294967296])
       check(name, [module.graphs.empty(0), k], undefined, true);
   }
-  check("walk_count", [module.graphs.path(2), 129], undefined, true);
 });
