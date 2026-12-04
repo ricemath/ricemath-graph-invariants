@@ -4,7 +4,6 @@
 #include <stdio.h>
 #include <string.h>
 #include <stddef.h>
-#include <corecrt.h>
 #include <stdint.h>
 #include <minwindef.h>
 #include <libloaderapi.h>
@@ -27,6 +26,12 @@ static int text_is(const XLOPER12 *value, const char *text) {
     for (size_t i = 0; i < length; ++i) { if (value->val.str[i + 1] != (XCHAR)(unsigned char)text[i]) { return 0; } }
     return 1;
 }
+static const char *registration_type(const char *shape) {
+    if (strcmp(shape, "family") == 0) { return "QB$"; }
+    if (strcmp(shape, "walk") == 0) { return "QQB$"; }
+    if (strcmp(shape, "spectrum") == 0) { return "QQQ$"; }
+    return "QQ$";
+}
 __declspec(dllexport) int __stdcall MdCallBack12(int fn, int count, XLOPER12 **args, XLOPER12 *result);
 __declspec(dllexport) int __stdcall MdCallBack12(int fn, int count, XLOPER12 **args, XLOPER12 *result) {
     static XCHAR name[] = {4, 't', 'e', 's', 't'};
@@ -37,7 +42,7 @@ __declspec(dllexport) int __stdcall MdCallBack12(int fn, int count, XLOPER12 **a
     check(text_is(args[0], "test") && text_is(args[6], "ricemath graphinv"));
     int found = 0;
     for (size_t i = 0; i < sizeof rows / sizeof rows[0]; ++i) {
-        if (text_is(args[1], rows[i].symbol)) { check(text_is(args[3], rows[i].id) && text_is(args[9], rows[i].help) && text_is(args[2], strcmp(rows[i].shape, "family") == 0 ? "QB$" : strcmp(rows[i].shape, "walk") == 0 ? "QQB$" : strcmp(rows[i].shape, "spectrum") == 0 ? "QQQ$" : "QQ$")); ++registered[i]; found = 1; }
+        if (text_is(args[1], rows[i].symbol)) { check(text_is(args[3], rows[i].id) && text_is(args[9], rows[i].help) && text_is(args[2], registration_type(rows[i].shape))); ++registered[i]; found = 1; }
     }
     check(found); result->xltype = xltypeNum; result->val.num = 1.0; return xlretSuccess;
 }
@@ -72,10 +77,16 @@ static unsigned coverage(void) {
 #define EXPECT_walk(name) rm_graphinv_u128 v = {0}; code = rm_graphinv_##name(&graph, 2, &v, NULL); words[count++] = v.lo; words[count++] = v.hi;
 #define EXPECT_spectrum(name) double v[32]; code = rm_graphinv_##name(&graph, v, 32, &count, NULL); for (size_t j = 0; j < count; ++j) { memcpy(&words[j], &v[j], sizeof(double)); }
 #define EXPECT_tutte(name) rm_graphinv_tutte p; code = rm_graphinv_##name(&graph, &p, NULL); words[count++] = p.x_degree; words[count++] = p.y_degree; for (size_t j = 0; j <= p.x_degree; ++j) { for (size_t k = 0; k <= p.y_degree; ++k) { words[count++] = p.coefficients[j * 25 + k]; } }
+#define UDF(name, id, shape, help) static void test_##name(HMODULE dll) { \
+    rm_graphinv_graph graph; check(rm_graphinv_graph_cycle(3, &graph, NULL) == 0); \
+    uint64_t args[34] = {3}; for (size_t j = 0; j < 32; ++j) { args[j + 1] = graph.adjacency[j]; } \
+    uint64_t words[627] = {0}; size_t count = 0; int32_t code; EXPECT_##shape(name) check(code == 0); \
+    args[33] = strcmp(#shape, "spectrum") == 0 ? 32 : 2; \
+    check(replay_value(replay_call(dll, #name, #shape, args, strcmp(#shape, "family") == 0 ? 1 : 34), #shape, words, count, code)); }
+#include "udf_list.h"
+#undef UDF
 static void valid_inputs(HMODULE dll) {
-    rm_graphinv_graph graph; check(rm_graphinv_graph_cycle(3, &graph, NULL) == 0);
-    uint64_t args[34] = {3}; for (size_t j = 0; j < 32; ++j) { args[j + 1] = graph.adjacency[j]; }
-#define UDF(name, id, shape, help) { uint64_t words[627] = {0}; size_t count = 0; int32_t code; EXPECT_##shape(name) check(code == 0); args[33] = strcmp(#shape, "spectrum") == 0 ? 32 : 2; check(replay_value(replay_call(dll, #name, #shape, args, strcmp(#shape, "family") == 0 ? 1 : 34), #shape, words, count, code)); }
+#define UDF(name, id, shape, help) test_##name(dll);
 #include "udf_list.h"
 #undef UDF
 }

@@ -3,12 +3,12 @@
 #include "ricemath_graphinv.h"
 #include <string.h>
 #include <stddef.h>
-#include <corecrt.h>
 #include <stdint.h>
 #include <minwindef.h>
 #include <libloaderapi.h>
 static ExcelCallback callback;
-static _Thread_local XLOPER12 result, coefficients[2 + RM_GRAPHINV_TUTTE_LEN * RM_GRAPHINV_TUTTE_LEN];
+static _Thread_local XLOPER12 result;
+static _Thread_local XLOPER12 coefficients[2 + RM_GRAPHINV_TUTTE_LEN * RM_GRAPHINV_TUTTE_LEN];
 static _Thread_local XCHAR strings[11][256];
 static int excel(int fn, XLOPER12 *out, int count, XLOPER12 **args) {
     return callback == NULL ? -1 : callback(fn, count, args, out);
@@ -74,15 +74,24 @@ static int checked_integer(double input, uint32_t *output) {
     if (!(input >= 0 && input <= UINT32_MAX)) { return 0; }
     *output = (uint32_t)input; return (double)*output == input;
 }
-#define SCALAR(shape, type, convert) \
-    typedef int32_t (*Call_##shape)(const rm_graphinv_graph *, type *, rm_graphinv_error_detail *); \
-    static XLOPER12 *shape(XLOPER12 *input, Call_##shape function) { \
-        rm_graphinv_graph graph; type value; int status = graph_input(input, &graph); if (status != 0) { return error(status); } \
-        int32_t code = function(&graph, &value, NULL); return code == 0 ? number(convert) : status_error(code); }
-SCALAR(small, size_t, (double)value)
-SCALAR(count64, uint64_t, (double)value)
-SCALAR(wide, rm_graphinv_u128, unsigned_integer(value))
-#undef SCALAR
+typedef size_t Value_small;
+typedef int32_t (*Call_small)(const rm_graphinv_graph *, Value_small *, rm_graphinv_error_detail *);
+static XLOPER12 *small(XLOPER12 *input, Call_small function) {
+    rm_graphinv_graph graph; Value_small value; int status = graph_input(input, &graph); if (status != 0) { return error(status); }
+    int32_t code = function(&graph, &value, NULL); return code == 0 ? number((double)value) : status_error(code);
+}
+typedef uint64_t Value_count64;
+typedef int32_t (*Call_count64)(const rm_graphinv_graph *, Value_count64 *, rm_graphinv_error_detail *);
+static XLOPER12 *count64(XLOPER12 *input, Call_count64 function) {
+    rm_graphinv_graph graph; Value_count64 value; int status = graph_input(input, &graph); if (status != 0) { return error(status); }
+    int32_t code = function(&graph, &value, NULL); return code == 0 ? number((double)value) : status_error(code);
+}
+typedef rm_graphinv_u128 Value_wide;
+typedef int32_t (*Call_wide)(const rm_graphinv_graph *, Value_wide *, rm_graphinv_error_detail *);
+static XLOPER12 *wide(XLOPER12 *input, Call_wide function) {
+    rm_graphinv_graph graph; Value_wide value; int status = graph_input(input, &graph); if (status != 0) { return error(status); }
+    int32_t code = function(&graph, &value, NULL); return code == 0 ? number(unsigned_integer(value)) : status_error(code);
+}
 static XLOPER12 *family(double input, int32_t (*function)(size_t, rm_graphinv_u128 *, rm_graphinv_error_detail *)) {
     uint32_t n; rm_graphinv_u128 value; if (!checked_integer(input, &n)) { return error(xlerrNum); }
     int32_t code = function(n, &value, NULL); return code == 0 ? number(unsigned_integer(value)) : status_error(code);
@@ -94,7 +103,7 @@ static XLOPER12 *walk(XLOPER12 *input, double length, int32_t (*function)(const 
 }
 static XLOPER12 *spectrum(XLOPER12 *input, XLOPER12 *out, int32_t (*function)(const rm_graphinv_graph *, double *, size_t, size_t *, rm_graphinv_error_detail *)) {
     rm_graphinv_graph graph; int status = graph_input(input, &graph); if (status != 0) { return error(status); }
-    XLOPER12 converted = {0}, type = {.val.w = xltypeMulti, .xltype = xltypeInt}; XLOPER12 *args[] = {out, &type};
+    XLOPER12 converted = {0}; XLOPER12 type = {.val.w = xltypeMulti, .xltype = xltypeInt}; XLOPER12 *args[] = {out, &type};
     if (out == NULL || excel(xlCoerce, &converted, 2, args) != xlretSuccess) { return error(xlerrValue); }
     int valid = (converted.xltype & 0x0fffU) == xltypeMulti && converted.val.array.rows >= 0 && converted.val.array.columns >= 0 && converted.val.array.lparray != NULL;
     size_t length = valid ? (size_t)converted.val.array.rows * (size_t)converted.val.array.columns : 0;
@@ -133,9 +142,13 @@ static XLOPER12 *tutte(XLOPER12 *input, int32_t (*function)(const rm_graphinv_gr
 #include "udf_list.h"
 #undef UDF
 static int register_udf(const XLOPER12 *module, const char *symbol, const char *id, const char *help, const char *shape) {
-    XLOPER12 values[] = {*module, text(symbol, 1), text(strcmp(shape, "family") == 0 ? "QB$" : strcmp(shape, "walk") == 0 ? "QQB$" : strcmp(shape, "spectrum") == 0 ? "QQQ$" : "QQ$", 2), text(id, 3), text(strcmp(shape, "family") == 0 ? "n" : strcmp(shape, "walk") == 0 ? "g,k" : strcmp(shape, "spectrum") == 0 ? "g,out" : "g", 4),
+    const char *types = "QQ$"; const char *names = "g";
+    if (strcmp(shape, "family") == 0) { types = "QB$"; names = "n"; }
+    if (strcmp(shape, "walk") == 0) { types = "QQB$"; names = "g,k"; }
+    if (strcmp(shape, "spectrum") == 0) { types = "QQQ$"; names = "g,out"; }
+    XLOPER12 values[] = {*module, text(symbol, 1), text(types, 2), text(id, 3), text(names, 4),
         {.val.num = 1, .xltype = xltypeNum}, text("ricemath graphinv", 6), text("", 7), text("", 8), text(help, 9),
-        text("Dimensionless simple undirected graph: square 0/1 adjacency matrix, at most 32 vertices.", 10)};
+        text("Dimensionless graph adjacency range, vertex count n, edge count k, or spectrum output range as named.", 10)};
     XLOPER12 *args[11];
     for (size_t i = 0; i < 11; ++i) { args[i] = &values[i]; }
     XLOPER12 registered = {0};
@@ -148,7 +161,7 @@ int xlAutoOpen(void) {
     XLOPER12 module = {0};
     if (excel(xlGetName, &module, 0, NULL) != xlretSuccess) { return 0; }
     int ok = 1;
-#define UDF(name, id, shape, help) if (!register_udf(&module, "xll_" #name, "GRAPHINV." #id, help, #shape)) { ok = 0; }
+#define UDF(name, id, shape, help) ok &= register_udf(&module, "xll_" #name, "GRAPHINV." #id, help, #shape);
 #include "udf_list.h"
 #undef UDF
     XLOPER12 *release[] = {&module}; (void)excel(xlFree, NULL, 1, release); return ok;
