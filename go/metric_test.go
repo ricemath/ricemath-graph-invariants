@@ -96,7 +96,7 @@ func TestEccentricityCenterPeripheryBipartiteOddGirthDegreeDistanceGutmanReplay(
 // Given graph families through order 32, when measured, then their closed forms hold.
 func TestDiameterCenterGirthFamilyIdentities(t *testing.T) {
 	for n := 1; n <= 32; n++ {
-		p, _ := GraphPath(n)
+		p := graphValue(GraphPath(n))
 		k := uint64(n)
 		d, de := Diameter(&p)
 		r, re := Radius(&p)
@@ -108,7 +108,7 @@ func TestDiameterCenterGirthFamilyIdentities(t *testing.T) {
 		requirePort(t, d == n-1 && r == n/2 && w == (k*k*k-k)/6, n, d, r, w)
 		requirePort(t, ComponentCount(&p) == 1 && TriangleCount(&p) == 0 && errors.Is(ge, ErrNoValue), n)
 		requirePort(t, c == bit(n/2)|bit((n-1)/2) && IsBipartite(&p) && errors.Is(oe, ErrNoValue), n, c)
-		complete, _ := GraphComplete(n)
+		complete := graphValue(GraphComplete(n))
 		gut, e := GutmanIndex(&complete)
 		requirePort(t, e == nil && gut == (k-1)*(k-1)*k*(k-1)/2, n, gut)
 	}
@@ -117,8 +117,8 @@ func TestDiameterCenterGirthFamilyIdentities(t *testing.T) {
 func TestGirthCycleCompleteAndPetersen(t *testing.T) {
 	for n := 3; n <= 32; n++ {
 		k := uint64(n)
-		complete, _ := GraphComplete(n)
-		cycle, _ := GraphCycle(n)
+		complete := graphValue(GraphComplete(n))
+		cycle := graphValue(GraphCycle(n))
 		g, e := Girth(&cycle)
 		d, de := Diameter(&cycle)
 		cg, cge := Girth(&complete)
@@ -140,7 +140,7 @@ func TestGirthCycleCompleteAndPetersen(t *testing.T) {
 // Given empty/disconnected graphs and invalid vertices, when checked, then Rust error order is preserved.
 func TestDiameterEccentricityErrorsAndBounds(t *testing.T) {
 	for _, n := range []int{0, 2, 32} {
-		g, _ := GraphEmpty(n)
+		g := graphValue(GraphEmpty(n))
 		requirePort(t, ComponentCount(&g) == n && TriangleCount(&g) == 0, n)
 		for _, f := range []func(*Graph) (uint64, error){metricInt(Diameter), metricInt(Radius), WienerIndex, metricInt(Girth), HyperWienerIndex, DegreeDistance, GutmanIndex} {
 			_, e := f(&g)
@@ -162,10 +162,10 @@ func TestDiameterEccentricityErrorsAndBounds(t *testing.T) {
 	chord := graph("5:0-1,1-2,2-3,3-4,0-4,0-2")
 	gir, e = Girth(&chord)
 	requirePort(t, e == nil && gir == 3, gir)
-	p, _ := GraphPath(32)
-	c, _ := GraphCycle(9)
-	s, _ := GraphStar(12)
-	k, _ := GraphComplete(8)
+	p := graphValue(GraphPath(32))
+	c := graphValue(GraphCycle(9))
+	s := graphValue(GraphStar(12))
+	k := graphValue(GraphComplete(8))
 	for _, g := range []Graph{p, c, s, k, GraphPetersen()} {
 		r, e := Radius(&g)
 		d, de := Diameter(&g)
