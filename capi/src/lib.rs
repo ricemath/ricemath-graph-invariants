@@ -544,27 +544,8 @@ pub unsafe extern "C" fn rm_graphinv_eccentricity_f32(
     out: *mut usize,
     detail: *mut RmGraphinvErrorDetail,
 ) -> i32 {
-    if g.is_null() {
-        return finish(Err(null_fault(259, "g")), detail);
-    }
-    if out.is_null() {
-        return finish(Err(null_fault(771, "out")), detail);
-    }
-    let result = boundary(
-        &["g", "v", "out"],
-        || {
-            // SAFETY: the caller supplies a readable graph, checked nonnull.
-            let input = unsafe { g.read() };
-            core_fns::metric::eccentricity(&build(&input)?, v)
-        },
-        |value| {
-            // SAFETY: the caller supplies a separate writable output, checked nonnull.
-            unsafe {
-                out.write(value);
-            }
-        },
-    );
-    finish(result, detail)
+    // SAFETY: the caller meets the identical requirements of the unsuffixed export.
+    unsafe { rm_graphinv_eccentricity(g, v, out, detail) }
 }
 /// Writes maximum matching pairs as consecutive endpoints; out_len is capacity in pairs.
 /// # Safety
@@ -579,40 +560,8 @@ pub unsafe extern "C" fn rm_graphinv_maximum_matching_f32(
     count: *mut usize,
     detail: *mut RmGraphinvErrorDetail,
 ) -> i32 {
-    if g.is_null() {
-        return finish(Err(null_fault(259, "g")), detail);
-    }
-    if out.is_null() {
-        return finish(Err(null_fault(515, "out")), detail);
-    }
-    if count.is_null() {
-        return finish(Err(null_fault(1027, "count")), detail);
-    }
-    let result = boundary(
-        &["g", "out", "out_len", "count"],
-        || {
-            // SAFETY: the caller supplies a readable graph, checked nonnull.
-            let input = unsafe { g.read() };
-            let graph = build(&input)?;
-            let mut pairs = [[0; 2]; 16];
-            let n = core_fns::matching::maximum_matching(
-                &graph,
-                pairs.get_mut(..out_len.min(16)).unwrap_or(&mut []),
-            )?;
-            Ok((pairs, n))
-        },
-        |(pairs, n)| {
-            // SAFETY: arrays are contiguous; n <= out_len pairs fit in the separate output.
-            unsafe {
-                core::ptr::copy_nonoverlapping(pairs.as_ptr().cast::<usize>(), out, 2 * n);
-            }
-            // SAFETY: count is separate, writable and checked nonnull.
-            unsafe {
-                count.write(n);
-            }
-        },
-    );
-    finish(result, detail)
+    // SAFETY: the caller meets the identical requirements of the unsuffixed export.
+    unsafe { rm_graphinv_maximum_matching(g, out, out_len, count, detail) }
 }
 /// Returns the proper colouring count with k labelled colours.
 /// # Safety

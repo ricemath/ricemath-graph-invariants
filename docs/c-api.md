@@ -97,7 +97,7 @@ rm_graphinv_error_detail *detail`; earlier arguments are listed in order.
 Endpoints must be in range, with no loops or repeated undirected edges. For
 constructor size limits, see the [Rust graph API](../src/graph.rs).
 
-The 42 invariant functions follow. For every nonspectrum row the full argument
+The 52 invariant functions follow. Except for `maximum_matching`, for every nonspectrum row the full argument
 list is the listed input, then `OUTPUT_TYPE *out`, then
 `rm_graphinv_error_detail *detail`. Here `g` means `const rm_graphinv_graph *g`
 and `n` means `size_t n`. Spectrum argument lists are
@@ -148,9 +148,25 @@ use `float *out` for `_f32`.
 | families | `unlabeled_connected_graph_count` (also `_f32`) | n | `rm_graphinv_u128` |
 | families | `unlabeled_forest_count` (also `_f32`) | n | `rm_graphinv_u128` |
 | families | `labeled_even_graph_count` (also `_f32`) | n | `rm_graphinv_u128` |
+| families | `labeled_bicoloured_graph_count` (also `_f32`) | n | `rm_graphinv_u128` |
+| independence | `domination_polynomial` (also `_f32`) | g | `rm_graphinv_poly` |
+| independence | `domination_number` (also `_f32`) | g | `size_t` |
+| independence | `independent_domination_number` (also `_f32`) | g | `size_t` |
+| independence | `vertex_cover_number` (also `_f32`) | g | `size_t` |
+| matching | `matching_number` (also `_f32`) | g | `size_t` |
+| matching | `maximum_matching` (also `_f32`) | g, buffer capacity | `size_t endpoint pairs and count` |
+| matching | `hosoya_index` (also `_f32`) | g | `rm_graphinv_u128` |
+| matching | `edge_cover_number` (also `_f32`) | g | `size_t` |
+| metric | `eccentricity` (also `_f32`) | g, `size_t v` | `size_t` |
 
 The ten chromatic/family `_f32` twins use the same exact integer and graph layouts
 as their unsuffixed exports. They do not convert through floating-point values.
+
+The ten functions above also return exact integer results in both ABI names.
+`maximum_matching` takes `g, size_t *out, size_t out_len, size_t *count, detail`.
+The capacity `out_len` counts pairs and must be at least `order / 2`; the buffer
+holds `2 * out_len` endpoints. Success writes `*count` pairs consecutively and
+leaves the remaining buffer untouched. All outputs stay unchanged on error.
 
 Walk lengths above 128 give `invalid_input` named `k`; disconnected distance
 polynomials give `no_value`. These five exact exports use the same integer

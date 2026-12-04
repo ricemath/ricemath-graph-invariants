@@ -35,7 +35,7 @@ mod replay {
             Some((n, e)) => (
                 n.parse().expect("n"),
                 e.split(',')
-                    .filter(|s| !s.is_empty())
+                    .filter(|s| !s.is_empty() && *s != "-")
                     .flat_map(|s| {
                         s.split('-')
                             .map(|x| x.parse::<usize>().expect("vertex"))
@@ -267,7 +267,7 @@ mod replay {
                         for export in [$c, $twin] {
                             // SAFETY: graph, output and detail are separate live objects.
                             let call = |o, d| unsafe { export(&raw const c, o, d) };
-                            compare("additional", row, &["g", "out"], diffs, $core(&g), $conv, &call);
+                            compare("additional", row, &["g", "out"], diffs, Lift::lift($core(&g)), $conv, &call);
                         }
                     })*
                     $($fname => {
@@ -286,6 +286,26 @@ mod replay {
                             compare("additional", row, &["g", "k", "out"], diffs, core_fns::chromatic::proper_colouring_count(&g, k), u128_of, &call);
                         }
                     }
+                    "eccentricity" => {
+                        let (g, c) = graphs(row); let v = row.ints[0];
+                        for export in [rm_graphinv_eccentricity, rm_graphinv_eccentricity_f32] {
+                            // SAFETY: graph, output and detail are separate live objects.
+                            let call = |o, d| unsafe { export(&raw const c, v, o, d) };
+                            compare("additional", row, &["g", "v", "out"], diffs, core_fns::metric::eccentricity(&g, v), core::convert::identity, &call);
+                        }
+                    }
+                    "maximum_matching" => {
+                        let (g, c) = graphs(row);
+                        for export in [rm_graphinv_maximum_matching, rm_graphinv_maximum_matching_f32] {
+                            let mut pairs = [[99; 2]; 16]; let mut expected = pairs;
+                            let result = core_fns::matching::maximum_matching(&g, &mut expected);
+                            let mut count = 99; let mut detail = dirty();
+                            // SAFETY: pairs holds 16 pairs; all arguments are separate live objects.
+                            let code = unsafe { export(&raw const c, pairs.as_mut_ptr().cast(), 16, &raw mut count, &raw mut detail) };
+                            assert_eq!(code, 0, "{}", row.case); assert_eq!(detail, zero_detail());
+                            assert_eq!(count, result.unwrap()); assert_eq!(pairs, expected);
+                        }
+                    }
                     _ => return false,
                 }
                 true
@@ -294,11 +314,19 @@ mod replay {
     }
     more_table! {
         graph: [
+            ("edge_cover_number", core_fns::matching::edge_cover_number, rm_graphinv_edge_cover_number, rm_graphinv_edge_cover_number_f32, core::convert::identity),
+            ("hosoya_index", core_fns::matching::hosoya_index, rm_graphinv_hosoya_index, rm_graphinv_hosoya_index_f32, u128_of),
+            ("matching_number", core_fns::matching::matching_number, rm_graphinv_matching_number, rm_graphinv_matching_number_f32, core::convert::identity),
+            ("vertex_cover_number", core_fns::independence::vertex_cover_number, rm_graphinv_vertex_cover_number, rm_graphinv_vertex_cover_number_f32, core::convert::identity),
+            ("independent_domination_number", core_fns::independence::independent_domination_number, rm_graphinv_independent_domination_number, rm_graphinv_independent_domination_number_f32, core::convert::identity),
+            ("domination_number", core_fns::independence::domination_number, rm_graphinv_domination_number, rm_graphinv_domination_number_f32, core::convert::identity),
+            ("domination_polynomial", core_fns::independence::domination_polynomial, rm_graphinv_domination_polynomial, rm_graphinv_domination_polynomial_f32, |p: IntPoly| poly_of(&p)),
             ("line_graph", core_fns::chromatic::line_graph, rm_graphinv_line_graph, rm_graphinv_line_graph_f32, |g: Graph| graph_of(&g)),
             ("chromatic_index", core_fns::chromatic::chromatic_index, rm_graphinv_chromatic_index, rm_graphinv_chromatic_index_f32, core::convert::identity),
             ("acyclic_orientation_count", core_fns::chromatic::acyclic_orientation_count, rm_graphinv_acyclic_orientation_count, rm_graphinv_acyclic_orientation_count_f32, u128_of)
         ],
         family: [
+            ("labeled_bicoloured_graph_count", core_fns::families::labeled_bicoloured_graph_count, rm_graphinv_labeled_bicoloured_graph_count, rm_graphinv_labeled_bicoloured_graph_count_f32),
             ("labeled_rooted_tree_count", core_fns::families::labeled_rooted_tree_count, rm_graphinv_labeled_rooted_tree_count, rm_graphinv_labeled_rooted_tree_count_f32),
             ("labeled_forest_count", core_fns::families::labeled_forest_count, rm_graphinv_labeled_forest_count, rm_graphinv_labeled_forest_count_f32),
             ("unlabeled_rooted_tree_count", core_fns::families::unlabeled_rooted_tree_count, rm_graphinv_unlabeled_rooted_tree_count, rm_graphinv_unlabeled_rooted_tree_count_f32),
@@ -308,11 +336,14 @@ mod replay {
         ]
     }
     #[test]
-    fn replay_chromatic_and_family_exports() {
+    fn replay_additional_exports() {
         let mut diffs = Diffs::new();
         let mut seen = Vec::new();
         let mut skipped = 0;
         for text in [
+            include_str!("../../tests/data/domination.tsv"),
+            include_str!("../../tests/data/matching_more.tsv"),
+            include_str!("../../tests/data/metric_more.tsv"),
             include_str!("../../tests/data/chromatic_more.tsv"),
             include_str!("../../tests/data/families_more.tsv"),
             include_str!("../../tests/data/families_euler.tsv"),
@@ -328,7 +359,7 @@ mod replay {
                 }
             }
         }
-        assert_eq!(seen.len(), 10);
+        assert_eq!(seen.len(), 20);
         assert!(diffs.is_empty(), "{diffs:?}");
         println!(
             "additional C functions: {}, skipped rows: {skipped}",
