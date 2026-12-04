@@ -4,3 +4,4 @@ Apply only the authorized include-cleaner fixes needed for the XLL gate.
 Run focused Rust tests and the declared full gate, then record the result.
 The continued checkout already uses stddef.h instead of the reported corecrt.h includes; focused graph/family tests pass. Checking the exact XLL lint invocation and full gate before deciding whether any further include fix is needed.
 All six eigen unit tests pass, including reciprocal_threshold_rotation_has_exact_bits. The gate has passed fixture/spec checks, Rust formatting, Clippy and the C lint stage; waiting for the remaining language and XLL checks.
+The exact XLL clang-tidy command exits 0, confirming the existing direct stddef.h includes resolve both retained findings. Added this verification to the mutation report; no production change is needed. Full gate is still running workspace tests.
