@@ -27,3 +27,4 @@ All Go cross builds passed, and the gate has reached Perl syntax and lint checks
 Perl syntax, lint and formatting checks pass; its test suite is running successfully so far. The gate remains active.
 The Perl suite remains in progress with no reported failure. Continuing the full gate rather than replacing it with partial checks.
 Perl tests continue without new output; the standalone XLL lint verification is already green. Waiting for the complete gate result.
+Perl polynomial tests passed; continuing the remaining Perl and binding gate stages. The session remains within its wall-clock budget.
