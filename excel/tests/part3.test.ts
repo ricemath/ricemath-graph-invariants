@@ -10,36 +10,13 @@ const path = process.env.RICEMATH_GRAPH_INVARIANTS_WASM;
 assert.ok(path);
 const module = await load(readFileSync(path));
 setEngine(module);
-const names = [
-  "matching_polynomial",
-  "perfect_matching_count",
-  "matching_number",
-  "maximum_matching",
-  "hosoya_index",
-  "edge_cover_number",
-  "component_count",
-  "diameter",
-  "radius",
-  "wiener_index",
-  "girth",
-  "triangle_count",
-  "eccentricity",
-  "center",
-  "periphery",
-  "is_bipartite",
-  "odd_girth",
-  "hyper_wiener_index",
-  "degree_distance",
-  "gutman_index",
-  "adjacency_spectrum",
-  "laplacian_spectrum",
-  "signless_laplacian_spectrum",
-  "normalized_laplacian_spectrum",
-  "spanning_tree_count",
-  "tutte_polynomial",
-  "flow_polynomial",
-  "reliability_polynomial",
-] as const;
+const names = `matching_polynomial perfect_matching_count matching_number maximum_matching
+hosoya_index edge_cover_number component_count diameter
+radius wiener_index girth triangle_count
+eccentricity center periphery is_bipartite
+odd_girth hyper_wiener_index degree_distance gutman_index
+adjacency_spectrum laplacian_spectrum signless_laplacian_spectrum normalized_laplacian_spectrum
+spanning_tree_count tutte_polynomial flow_polynomial reliability_polynomial`.split(/\s+/);
 type Custom = (g: Graph, v?: number) => unknown;
 const bindings = functions as Record<string, Custom>;
 function excel(value: unknown): unknown {
@@ -58,7 +35,7 @@ for (const name of names)
     const fn = bindings[name];
     assert.ok(fn, `missing custom function ${name}`);
     for (const g of [module.graphs.cycle(3), module.graphs.cycle(5)]) {
-      const want = excel((module.f64[name] as Custom)(g, 0));
+      const want = excel((module.f64[name as keyof typeof module.f64] as Custom)(g, 0));
       assert.deepEqual(fn(g, 0), want, name);
     }
   });

@@ -299,7 +299,7 @@ export function perfect_matching_count(g: Graph): number | string {
 /** Find the largest matching size.
  * @customfunction MATCHING_NUMBER
  * @param g Dimensionless simple undirected graph, 0 to 32 vertices.
- * @returns Dimensionless integer (distance in edges; vertex sets as adjacency bitmasks).
+ * @returns Number of matching edges.
  */
 export function matching_number(g: Graph): number {
   return call(() => engine().f64.matching_number(g));
@@ -323,7 +323,7 @@ export function hosoya_index(g: Graph): number | string {
 /** Find the least number of edges covering every vertex.
  * @customfunction EDGE_COVER_NUMBER
  * @param g Dimensionless simple undirected graph, 0 to 32 vertices, with no isolated vertices.
- * @returns Dimensionless integer (distance in edges; vertex sets as adjacency bitmasks).
+ * @returns Number of covering edges.
  */
 export function edge_cover_number(g: Graph): number {
   return call(() => engine().f64.edge_cover_number(g));
@@ -331,7 +331,7 @@ export function edge_cover_number(g: Graph): number {
 /** Count connected components.
  * @customfunction COMPONENT_COUNT
  * @param g Dimensionless simple undirected graph, 0 to 32 vertices.
- * @returns Dimensionless integer (distance in edges; vertex sets as adjacency bitmasks).
+ * @returns Number of connected components.
  */
 export function component_count(g: Graph): number {
   return call(() => engine().f64.component_count(g));
@@ -339,7 +339,7 @@ export function component_count(g: Graph): number {
 /** Find the greatest shortest-path distance.
  * @customfunction DIAMETER
  * @param g Dimensionless simple undirected graph, 0 to 32 vertices, nonempty and connected.
- * @returns Dimensionless integer (distance in edges; vertex sets as adjacency bitmasks).
+ * @returns Maximum shortest-path distance in edges.
  */
 export function diameter(g: Graph): number {
   return call(() => engine().f64.diameter(g));
@@ -347,7 +347,7 @@ export function diameter(g: Graph): number {
 /** Find the smallest vertex eccentricity.
  * @customfunction RADIUS
  * @param g Dimensionless simple undirected graph, 0 to 32 vertices, nonempty and connected.
- * @returns Dimensionless integer (distance in edges; vertex sets as adjacency bitmasks).
+ * @returns Minimum eccentricity in edges.
  */
 export function radius(g: Graph): number {
   return call(() => engine().f64.radius(g));
@@ -363,7 +363,7 @@ export function wiener_index(g: Graph): number | string {
 /** Find the shortest cycle length.
  * @customfunction GIRTH
  * @param g Dimensionless simple undirected graph, 0 to 32 vertices, containing a cycle.
- * @returns Dimensionless integer (distance in edges; vertex sets as adjacency bitmasks).
+ * @returns Shortest cycle length in edges.
  */
 export function girth(g: Graph): number {
   return call(() => engine().f64.girth(g));
@@ -380,7 +380,7 @@ export function triangle_count(g: Graph): number | string {
  * @customfunction ECCENTRICITY
  * @param g Dimensionless simple undirected graph, 0 to 32 vertices, connected.
  * @param v Vertex index, integer 0 to g.n - 1.
- * @returns Dimensionless integer (distance in edges; vertex sets as adjacency bitmasks).
+ * @returns Greatest distance from v in edges.
  */
 export function eccentricity(g: Graph, v: number): number {
   return call(() => engine().f64.eccentricity(g, v));
@@ -388,7 +388,7 @@ export function eccentricity(g: Graph, v: number): number {
 /** Select vertices of minimum eccentricity as a bitmask.
  * @customfunction CENTER
  * @param g Dimensionless simple undirected graph, 0 to 32 vertices, nonempty and connected.
- * @returns Dimensionless integer (distance in edges; vertex sets as adjacency bitmasks).
+ * @returns Dimensionless u32 bitmask of central vertices.
  */
 export function center(g: Graph): number {
   return call(() => engine().f64.center(g));
@@ -396,7 +396,7 @@ export function center(g: Graph): number {
 /** Select vertices of maximum eccentricity as a bitmask.
  * @customfunction PERIPHERY
  * @param g Dimensionless simple undirected graph, 0 to 32 vertices, nonempty and connected.
- * @returns Dimensionless integer (distance in edges; vertex sets as adjacency bitmasks).
+ * @returns Dimensionless u32 bitmask of peripheral vertices.
  */
 export function periphery(g: Graph): number {
   return call(() => engine().f64.periphery(g));
@@ -412,7 +412,7 @@ export function is_bipartite(g: Graph): boolean {
 /** Find the shortest odd cycle length.
  * @customfunction ODD_GIRTH
  * @param g Dimensionless simple undirected graph, 0 to 32 vertices, containing an odd cycle.
- * @returns Dimensionless integer (distance in edges; vertex sets as adjacency bitmasks).
+ * @returns Shortest odd cycle length in edges.
  */
 export function odd_girth(g: Graph): number {
   return call(() => engine().f64.odd_girth(g));
