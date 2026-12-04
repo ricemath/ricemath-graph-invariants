@@ -40,9 +40,12 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
     code.extend(adapters)
     files["ricemath_graphinvariants_mex_table.h"] = "\n".join(code) + "\n"
     for name in names:
+        declaration = re.search(r"rm_graphinv_" + name + r"\(([^)]*)\)", text)
+        inputs = declaration[1].split(", ")[:-2] if name != "version" else []
+        usage = ", ".join(re.search(r"(\w+)$", arg)[1] for arg in inputs)
         files[f"+ricemath/+graphinvariants/{name}.m"] = (
             f"function out = {name}(varargin)\n% {name.upper()} Call the C {name} export.\n"
-            f"% Usage: out = ricemath.graphinvariants.{name}(inputs).\n"
+            f"% Usage: out = ricemath.graphinvariants.{name}({usage}).\n"
             "% Inputs: real integer counts (unitless), or C graph structs; broadcast arrays.\n"
             "% Output: exact integer or struct with C field names; input shape is kept.\n"
             "% Errors: ricemath:graphinvariants:<kind>, with C error detail text.\n"

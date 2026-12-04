@@ -1,6 +1,6 @@
 function out = wiener_index(varargin)
 % WIENER_INDEX Call the C wiener_index export.
-% Usage: out = ricemath.graphinvariants.wiener_index(inputs).
+% Usage: out = ricemath.graphinvariants.wiener_index(g).
 % Inputs: real integer counts (unitless), or C graph structs; broadcast arrays.
 % Output: exact integer or struct with C field names; input shape is kept.
 % Errors: ricemath:graphinvariants:<kind>, with C error detail text.

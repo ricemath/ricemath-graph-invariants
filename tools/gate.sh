@@ -246,9 +246,13 @@ python3 -I tools/matlab/gen_mex.py --check
 printf 'MATLAB generation: %s s\n' "$((SECONDS - MATLAB_START))"
 step "MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)"
 MATLAB_START=$SECONDS
-if rg -n '%.*mh:ignore_style(?!.* -- \S)|%.*pragma Justify\((?![^,\n]+,[^,\n]+,\s*"[^"\n]*[^\s"\n][^"\n]*"\s*\);)' --pcre2 matlab/; then
-  echo "MATLAB lint exception requires a reason"; exit 1
-fi
+python3 -I -c 'import pathlib, re, sys
+bad = [(str(p), i) for p in pathlib.Path("matlab").rglob("*.m")
+       for i, line in enumerate(p.read_text().splitlines(), 1)
+       if ("mh:ignore_style" in line and not re.search(r"mh:ignore_style -- \S", line))
+       or ("pragma Justify" in line and not re.search(r"Justify\([^,]+,[^,]+,\s*\"[^\"\n]*\S[^\"\n]*\"\s*\);", line))]
+for p, i in bad: print(f"{p}:{i}: MATLAB lint exception requires a reason")
+sys.exit(bool(bad))'
 for tool in mh_style mh_lint mh_metric; do
   if have "$tool"; then
     if "$tool" --help | grep -q -- --ci; then "$tool" --ci matlab/; else "$tool" matlab/; fi
