@@ -7,3 +7,4 @@ All seven Excel tests, strict TypeScript, eslint, and prettier pass; the full pr
 Gate has passed core, C, and wasm checks so far; replay now reads all 12 fixture tables, including the spectrum tables.
 Full gate stopped at staticcheck because its default cache is read-only; rerunning with XDG_CACHE_HOME in /tmp.
 - 2026-12-04T12:08:34Z launcher: no commit for 60 s; 395 s elapsed. Files changed so far: docs/worker-notes/demand-288c166ca4f041e3abe0f93f10efd40e.md, excel/src/functions.ts, excel/tests/lib/fixtures.ts, excel/tests/replay.test.ts.
+Go lint, race tests, benchmarks, and cross-builds passed with the temporary cache; gate is checking Perl and remaining bindings.
