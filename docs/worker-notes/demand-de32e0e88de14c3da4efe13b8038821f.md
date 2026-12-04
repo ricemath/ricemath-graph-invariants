@@ -7,3 +7,4 @@ Base 06ec7ca504f4 also has only 27 invariants; current Rust modules contain 61. 
 Excel package and gate steps are written. Native wasm unit tests pass; strict Excel checks pass. Adding a separate native reference replay for all 34 new functions before the full gate.
 Native tests passed. Host lacks wasm32-unknown-unknown; wasm build cannot run here. Split the extension dispatcher to meet the 80-line lint; checking native reference replay and full gate next.
 Gate stopped at the new native replay function length lint. Replaced repetitive replay statements with a macro table; corrected test type annotations. Existing wrapper JavaScript strict checking passes.
+Native replay now proves all 34 additions against core results (END 34). Strict Clippy passes. Improving wrapper decoded-result assertions and checking full gate; wasm execution remains unavailable on this host.
