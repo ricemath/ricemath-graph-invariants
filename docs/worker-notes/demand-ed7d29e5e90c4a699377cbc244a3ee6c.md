@@ -13,3 +13,4 @@ The cache-adjusted gate rerun has passed Rust, C, wasm and Python checks again a
 Go lint reports zero issues and race-detector tests passed with the temporary cache. The gate is continuing through cross-builds and remaining language checks.
 - 2026-12-04T14:25:35Z launcher: no commit for 60 s; 485 s elapsed. Files changed so far: README.md, docs/worker-notes/demand-ed7d29e5e90c4a699377cbc244a3ee6c.md, go/chromatic_test.go, go/graph.go, go/independence_test.go, go/metric_test.go, go/spectrum_test.go, go/trees_test.go.
 Go cross-builds completed; Perl syntax, lint and formatting passed. Perl tests are running without failures so far; no further code edits are needed.
+All 48 Excel tests passed and the add-in build succeeded; MATLAB replay also had zero differences. Gate skipped missing optional @types/node, typescript-eslint and prettier; it is finishing XLL checks.
