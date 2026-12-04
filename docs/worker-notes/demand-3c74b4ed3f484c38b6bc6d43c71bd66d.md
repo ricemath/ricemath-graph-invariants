@@ -28,3 +28,4 @@ Perl syntax, lint and formatting checks pass; its test suite is running successf
 The Perl suite remains in progress with no reported failure. Continuing the full gate rather than replacing it with partial checks.
 Perl tests continue without new output; the standalone XLL lint verification is already green. Waiting for the complete gate result.
 Perl polynomial tests passed; continuing the remaining Perl and binding gate stages. The session remains within its wall-clock budget.
+Perl chromatic, independence and metric test files pass. Waiting for the remaining Perl files and final XLL stages.
