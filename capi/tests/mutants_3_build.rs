@@ -97,8 +97,9 @@ mod mutants_3_build {
             };
             let mut detail = dirty_detail();
             // SAFETY: input, output and detail are separate live objects of the declared types.
-            let code =
-                unsafe { capi::rm_graphinv_line_graph(&input, &raw mut actual, &raw mut detail) };
+            let code = unsafe {
+                capi::rm_graphinv_line_graph(&raw const input, &raw mut actual, &raw mut detail)
+            };
             assert_eq!(code, 0);
             assert_eq!(actual, expected);
             check_detail(&detail, 0);
