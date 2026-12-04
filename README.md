@@ -120,6 +120,7 @@ It uses `unsafe` only at the C boundary; the Rust crate has no unsafe code.
 It also builds without `std` and is not published; see [docs/c-api.md](docs/c-api.md).
 
 A pure Go port of every function is in `go/` (package `graphinvariants`, standard library only, `float32` and `float64`); see [docs/go.md](docs/go.md).
+A pure-Perl port in `perl/` needs no compiler or non-core runtime dependency; see [docs/perl.md](docs/perl.md).
 
 ## JavaScript and WebAssembly
 
