@@ -11,8 +11,8 @@ static int excel(int fn, XLOPER12 *out, int count, XLOPER12 **args) {
 static XLOPER12 *error(int code) { result.xltype = xltypeErr; result.val.err = code; return &result; }
 static XLOPER12 text(const char *source, size_t slot) {
     XLOPER12 value = {.xltype = xltypeStr};
-    size_t length = 0;
-    while (length < 255 && source[length] != '\0') { ++length; }
+    size_t length = strlen(source);
+    if (length > 255) { length = 255; }
     strings[slot][0] = (XCHAR)length;
     for (size_t i = 0; i < length; ++i) { strings[slot][i + 1] = (XCHAR)(unsigned char)source[i]; }
     value.val.str = strings[slot]; return value;
@@ -60,7 +60,7 @@ static XLOPER12 *charpoly(XLOPER12 *input, Poly function) {
 #define UDF(name, id, shape, help) __declspec(dllexport) XLOPER12 *xll_##name(XLOPER12 *input) { return shape(input, rm_graphinv_##name); }
 #include "udf_list.h"
 #undef UDF
-static int register_udf(XLOPER12 *module, const char *symbol, const char *id, const char *help) {
+static int register_udf(const XLOPER12 *module, const char *symbol, const char *id, const char *help) {
     XLOPER12 values[] = {*module, text(symbol, 1), text("QQ$", 2), text(id, 3), text("g", 4),
         {.val.num = 1, .xltype = xltypeNum}, text("ricemath graphinv", 6), text("", 7), text("", 8), text(help, 9),
         text("Dimensionless simple undirected graph: square 0/1 adjacency matrix, at most 32 vertices.", 10)};
@@ -82,7 +82,7 @@ int xlAutoOpen(void) {
     XLOPER12 *release[] = {&module}; (void)excel(xlFree, NULL, 1, release); return ok;
 }
 int xlAutoClose(void) { return 1; }
-XLOPER12 *xlAddInManagerInfo12(XLOPER12 *action) {
+XLOPER12 *xlAddInManagerInfo12(const XLOPER12 *action) {
     if (action == NULL || action->xltype != xltypeNum || action->val.num != 1.0) { return error(xlerrValue); }
     result = text("ricemath graphinv", 0); return &result;
 }
