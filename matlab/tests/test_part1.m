@@ -38,3 +38,21 @@ end
 %!     path = fullfile('matlab/generated/+ricemath/+graphinvariants', [names{k}, '.m']);
 %!     assert(exist(path, 'file'), 2);
 %! end
+
+%!test
+%! try
+%!     ricemath.graphinvariants.graph_path(33);
+%!     error('test:missing', 'Expected C status');
+%! catch err
+%!     assert(err.identifier, 'ricemath:graphinvariants:invalid_input');
+%!     assert(~isempty(strfind(err.message, 'n:')));
+%! end
+%! g = ricemath.graphinvariants.graph_path(2);
+%! p = ricemath.graphinvariants.characteristic_polynomial(g);
+%! assert(p.degree, uint32(2));
+%! assert(p.coefficients(1).hi, int64(-1));
+%! assert(p.coefficients(3).lo, uint64(1));
+%! [status, names] = system('python3 -I tools/matlab/gen_mex.py --list');
+%! assert(status, 0);
+%! assert(sort(ricemath_graphinvariants_mex('functions')), ...
+%!        sort(strsplit(strtrim(names), '\n')));

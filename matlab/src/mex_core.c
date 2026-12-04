@@ -27,6 +27,9 @@ static double read_number(const mxArray *a, size_t i, double limit) {
 }
 
 static rm_graphinv_graph read_graph(const mxArray *a, size_t i) {
+    if (!mxIsStruct(a)) {
+        invalid("Expected a graph struct");
+    }
     const size_t at = mxGetNumberOfElements(a) == 1 ? 0 : i;
     const mxArray *n = mxGetField(a, (mwIndex)at, "n");
     const mxArray *adj = mxGetField(a, (mwIndex)at, "adjacency");
