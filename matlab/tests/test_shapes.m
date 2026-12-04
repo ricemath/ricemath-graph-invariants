@@ -64,7 +64,7 @@ end
 %!test
 %! assert(ricemath.graphinvariants.error_kind([0, 257, -1]), int32([0, 1, 255]));
 %! assert(ricemath.graphinvariants.error_kind_name(257), 'invalid_input');
-%! assert(ricemath.graphinvariants.error_kind_name(-1), 'unknown_error');
+%! assert(ricemath.graphinvariants.error_kind_name(-1), 'unknown');
 %! for code = {NaN, Inf, 1.5, 2^31, -2^31 - 1, 1i}
 %!     try
 %!         ricemath.graphinvariants.error_kind(code{1});
