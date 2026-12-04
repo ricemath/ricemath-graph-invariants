@@ -7,3 +7,5 @@ The configured Go lint passed before edits; its default errcheck ignores blank a
 The first focused run caught one redeclaration after adding error checks; corrected it and split independent walk-count cases to keep functions short. Retrying from the Go module directory.
 Go tests passed in 3.125 seconds; lint requested a smaller matching identity test after explicit checks increased its statements. Split the complete/empty cases with formulas unchanged; full gate is running.
 Rust clippy, fixture manifest verification, spec checks, and lint baseline/self-tests passed in the gate. No fixture, public API, or baseline file was edited.
+Focused Go tests passed again in 4.632 seconds and configured golangci-lint now reports 0 issues. Explicit error checks preserve every successful-path assertion and arithmetic expression.
+Supplemental lint with errcheck check-blank enabled found no finding in the three task files; 53 findings remain elsewhere and are outside scope. The normal configured lint is green.
