@@ -66,40 +66,6 @@ const members = /** @type {const} */ ([
   ['labeledTreeCount', 'labeled_tree_count', 'n', 'bigint'],
   ['unlabeledGraphCount', 'unlabeled_graph_count', 'n', 'bigint'],
   ['unlabeledTreeCount', 'unlabeled_tree_count', 'n', 'bigint'],
-  ['signlessLaplacianCharacteristicPolynomial', 'signless_laplacian_characteristic_polynomial', 'graph', 'poly'],
-  ['distanceCharacteristicPolynomial', 'distance_characteristic_polynomial', 'graph', 'poly'],
-  ['seidelCharacteristicPolynomial', 'seidel_characteristic_polynomial', 'graph', 'poly'],
-  ['walkCount', 'walk_count', 'graphInt', 'bigint'],
-  ['closedWalkCount', 'closed_walk_count', 'graphInt', 'bigint'],
-  ['lineGraph', 'line_graph', 'graph', 'graph'],
-  ['chromaticIndex', 'chromatic_index', 'graph', 'number'],
-  ['acyclicOrientationCount', 'acyclic_orientation_count', 'graph', 'bigint'],
-  ['properColouringCount', 'proper_colouring_count', 'graphInt', 'bigint'],
-  ['labeledRootedTreeCount', 'labeled_rooted_tree_count', 'n', 'bigint'],
-  ['labeledForestCount', 'labeled_forest_count', 'n', 'bigint'],
-  ['unlabeledRootedTreeCount', 'unlabeled_rooted_tree_count', 'n', 'bigint'],
-  ['unlabeledConnectedGraphCount', 'unlabeled_connected_graph_count', 'n', 'bigint'],
-  ['unlabeledForestCount', 'unlabeled_forest_count', 'n', 'bigint'],
-  ['labeledEvenGraphCount', 'labeled_even_graph_count', 'n', 'bigint'],
-  ['labeledBicolouredGraphCount', 'labeled_bicoloured_graph_count', 'n', 'bigint'],
-  ['dominationPolynomial', 'domination_polynomial', 'graph', 'poly'],
-  ['dominationNumber', 'domination_number', 'graph', 'number'],
-  ['independentDominationNumber', 'independent_domination_number', 'graph', 'number'],
-  ['vertexCoverNumber', 'vertex_cover_number', 'graph', 'number'],
-  ['matchingNumber', 'matching_number', 'graph', 'number'],
-  ['maximumMatching', 'maximum_matching', 'graph', 'pairs'],
-  ['hosoyaIndex', 'hosoya_index', 'graph', 'bigint'],
-  ['edgeCoverNumber', 'edge_cover_number', 'graph', 'number'],
-  ['eccentricity', 'eccentricity', 'graphInt', 'number'],
-  ['center', 'center', 'graph', 'number'],
-  ['periphery', 'periphery', 'graph', 'number'],
-  ['isBipartite', 'is_bipartite', 'graph', 'boolean'],
-  ['oddGirth', 'odd_girth', 'graph', 'number'],
-  ['hyperWienerIndex', 'hyper_wiener_index', 'graph', 'bigint'],
-  ['degreeDistance', 'degree_distance', 'graph', 'bigint'],
-  ['gutmanIndex', 'gutman_index', 'graph', 'bigint'],
-  ['flowPolynomial', 'flow_polynomial', 'graph', 'poly'],
-  ['reliabilityPolynomial', 'reliability_polynomial', 'graph', 'poly'],
 ]);
 
 /** Instantiate caller-supplied bytes or a compiled module, without imports.
@@ -174,7 +140,13 @@ export async function load(source) {
   const graphs = {}, f32 = {}, f64 = {};
   /** @type {Record<string, unknown>} */
   const api = { version: text(exports.rm_graphinv_wasm_version()), exports, functionNames, call, graphs, f32, f64 };
-  for (const [member, name, argument, result] of members) {
+  const additional = functionNames.slice(38).map(name => {
+    const member = name.replace(/_([a-z])/g, (_, c) => c.toUpperCase());
+    const argument = /^(?:unlabeled|labeled)_/.test(name) ? 'n' : /^(?:walk_count|closed_walk_count|proper_colouring_count|eccentricity)$/.test(name) ? 'graphInt' : 'graph';
+    const result = name.endsWith('_polynomial') ? 'poly' : name === 'line_graph' ? 'graph' : name === 'maximum_matching' ? 'pairs' : name === 'is_bipartite' ? 'boolean' : /_count$|_index$/.test(name) && name !== 'chromatic_index' ? 'bigint' : 'number';
+    return [member, name, argument, result];
+  });
+  for (const [member, name, argument, result] of [...members, ...additional]) {
     /** @param {boolean} single */
     const method = single => (/** @type {unknown[]} */ ...args) => resultFor(result, call(name, argumentsFor(argument, args), single));
     if (functionNames.indexOf(name) < 38) (name.startsWith('graph_') ? graphs : api)[member] = method(false);
