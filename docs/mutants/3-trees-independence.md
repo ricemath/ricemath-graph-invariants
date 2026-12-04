@@ -2,8 +2,9 @@ Before: 34 uncaught mutants; killed by this row: 4; equivalent: 29. One remains 
 
 The original six-file command was started with cargo-mutants 27.1.0 and two
 workers (the repository CPU limit). It was interrupted to prioritize the 93
-mutations at the supplied survivor sites. The tables account for the original 34 mutants; no production algorithm is changed.
-The broader run is incomplete; the restricted rerun checks the original sites.
+mutations at the supplied survivor sites. The tables account for the original
+34 mutants; no production algorithm is changed. The six-file sweep was started
+again after adding tests; it remains incomplete.
 
 ## Regression tests (four original mutants)
 
@@ -25,7 +26,7 @@ coefficients for every four-vertex graph, without using the crate recursion.
 |---|---|---|
 | trees::spanning_tree_count:122:36 | inner `%` → `+` | Left associativity produces `a2 + p2 - a1 + p2`, congruent to the original, but the intermediate subtraction can underflow if `a1 >= p2` and `a2 < a1 - p2`; reachability by a graph is unproved. |
 
-The CRT boundary test checks The complete-graph tree counts for K18, K27 and K28, crossing
+The CRT boundary test checks the complete-graph tree counts for K18, K27 and K28, crossing
 both reconstruction moduli, but does not kill this survivor. The exceptional
 range has only 30 possible first residues since `p1 - p2 = 30`; absence from
 these tests is not a proof of equivalence. This is a concern about mutated code,
@@ -91,3 +92,16 @@ loop has an independent iteration counter that forcibly stops it.
 
 The timeout locations above with broken progress have no independent cap. They
 are reported here without changing production code, as required by the row.
+
+## Validation
+
+- cargo-mutants 27.1.0, restricted to the reported survivor locations: 93 tested
+  in 15 minutes, 58 caught, 29 missed, six timeouts.
+- The 29 missed entries comprise 28 proved equivalents and the unresolved CRT
+  entry. The equivalent larger matching bound timed out under the shorter
+  automatic timeout, accounting for the remaining equivalent classification.
+- A separate run of the two unmatched-branch mutants against the final test
+  caught both (two tested in 85 seconds).
+- The focused integration test file passed in 0.24 seconds; the private test
+  also passed in the host and no_std test configurations.
+- Gate status is pending the remaining cross-platform and binding checks.
