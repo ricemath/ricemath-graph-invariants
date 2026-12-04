@@ -173,8 +173,8 @@ test ! -e go/go.sum
 (cd go && go build ./... && go vet ./...)
 step "Go: gofumpt -l and goimports -l print nothing"
 for tool in gofumpt goimports; do
-    out=$("$tool" -l go)
-    if [ -n "$out" ]; then printf '%s\n' "$out"; exit 1; fi
+  out=$("$tool" -l go)
+  if [ -n "$out" ]; then printf '%s\n' "$out"; exit 1; fi
 done
 step "Go: staticcheck and golangci-lint"
 (cd go && staticcheck ./...)
@@ -268,7 +268,7 @@ if [ -f excel/tools/addin.mjs ]; then
 else echo "SKIPPED: excel/tools/addin.mjs is not present"; fi
 step "Excel: tsc --strict --noEmit"
 tsc -p excel/tsconfig.json --noEmit
-  tsc --strict --noEmit --target ES2022 --module NodeNext --erasableSyntaxOnly --rewriteRelativeImportExtensions --verbatimModuleSyntax --noUncheckedIndexedAccess --types node --typeRoots "$JS_TOOLS/node_modules/@types" excel/tests/*.test.ts
+tsc --strict --noEmit --target ES2022 --module NodeNext --erasableSyntaxOnly --rewriteRelativeImportExtensions --verbatimModuleSyntax --noUncheckedIndexedAccess --types node --typeRoots "$JS_TOOLS/node_modules/@types" excel/tests/*.test.ts
 step "Excel: eslint (typescript-eslint strict) and prettier --check"
 # Exceptions require a named rule and an explanation.
 while IFS= read -r -d '' f; do
