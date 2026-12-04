@@ -60,3 +60,13 @@ end
 %!     assert(err.identifier, 'ricemath:graphinvariants:invalid_input');
 %!     assert(~isempty(strfind(err.message, 'k:')));
 %! end
+%!test
+%! % A representable uint32 reaches the core's walk-length validation.
+%! g = ricemath.graphinvariants.graph_path(2);
+%! try
+%!     ricemath.graphinvariants.walk_count(g, intmax('uint32'));
+%!     error('test:missing', 'Expected C status');
+%! catch err
+%!     assert(err.identifier, 'ricemath:graphinvariants:invalid_input');
+%!     assert(~isempty(strfind(err.message, 'k:')));
+%! end
