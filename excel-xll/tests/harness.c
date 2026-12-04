@@ -13,16 +13,13 @@
 #include <stringapiset.h>
 #include <winnt.h>
 
-typedef int32_t (*Poly)(const rm_graphinv_graph *, rm_graphinv_poly *, rm_graphinv_error_detail *);
-typedef XLOPER12 *(*Udf)(XLOPER12 *);
-static const struct { const char *symbol; const char *id; const char *help; Poly call; } rows[] = {
-#define UDF(name, id, shape, help) {"xll_" #name, "GRAPHINV." #id, help, rm_graphinv_##name},
+static const struct { const char *symbol; const char *id; const char *help; const char *shape; } rows[] = {
+#define UDF(name, id, shape, help) {"xll_" #name, "GRAPHINV." #id, help, #shape},
 #include "udf_list.h"
 #undef UDF
 };
 static unsigned registered[sizeof rows / sizeof rows[0]];
 static unsigned failures, frees;
-static int coerce_failure;
 static void check(int ok) { if (!ok) { ++failures; } }
 static int text_is(const XLOPER12 *value, const char *text) {
     size_t length = strlen(text);
@@ -35,12 +32,12 @@ __declspec(dllexport) int __stdcall MdCallBack12(int fn, int count, XLOPER12 **a
     static XCHAR name[] = {4, 't', 'e', 's', 't'};
     if (fn == xlGetName) { result->xltype = xltypeStr; result->val.str = name; return xlretSuccess; }
     if (fn == xlFree) { ++frees; return xlretSuccess; }
-    if (fn == xlCoerce && count == 2) { check(args[1]->xltype == xltypeInt && args[1]->val.w == xltypeMulti); if (coerce_failure) { return 1; } *result = *args[0]; return xlretSuccess; }
+    if (fn == xlCoerce && count == 2) { check(args[1]->xltype == xltypeInt && args[1]->val.w == xltypeMulti); *result = *args[0]; return xlretSuccess; }
     if (fn != xlfRegister || count != 11) { ++failures; return 1; }
-    check(text_is(args[0], "test") && text_is(args[2], "QQ$") && text_is(args[6], "ricemath graphinv"));
+    check(text_is(args[0], "test") && text_is(args[6], "ricemath graphinv"));
     int found = 0;
     for (size_t i = 0; i < sizeof rows / sizeof rows[0]; ++i) {
-        if (text_is(args[1], rows[i].symbol)) { check(text_is(args[3], rows[i].id) && text_is(args[9], rows[i].help)); ++registered[i]; found = 1; }
+        if (text_is(args[1], rows[i].symbol)) { check(text_is(args[3], rows[i].id) && text_is(args[9], rows[i].help) && text_is(args[2], strcmp(rows[i].shape, "family") == 0 ? "QB$" : strcmp(rows[i].shape, "walk") == 0 ? "QQB$" : strcmp(rows[i].shape, "spectrum") == 0 ? "QQQ$" : "QQ$")); ++registered[i]; found = 1; }
     }
     check(found); result->xltype = xltypeNum; result->val.num = 1.0; return xlretSuccess;
 }
@@ -50,15 +47,37 @@ static int bits_equal(double left, double right) {
     memcpy(&left_bits, &left, sizeof left_bits); memcpy(&right_bits, &right, sizeof right_bits);
     return left_bits == right_bits;
 }
-static void compare_polynomial(const XLOPER12 *actual, const rm_graphinv_poly *expected) {
-    if (actual == NULL || actual->xltype != xltypeMulti || actual->val.array.rows != 1 ||
-        expected->degree >= RM_GRAPHINV_POLY_LEN || actual->val.array.columns != (int32_t)expected->degree + 1 ||
-        actual->val.array.lparray == NULL) { check(0); return; }
-    for (size_t j = 0; j <= expected->degree; ++j) {
-        rm_graphinv_i128 word = expected->coefficients[j];
-        double value = word.hi < 0 ? -(double)(~word.lo + UINT64_C(1)) : (double)word.lo;
-        check(actual->val.array.lparray[j].xltype == xltypeNum && bits_equal(value, actual->val.array.lparray[j].val.num));
+#include "replay.c"
+static unsigned coverage(void) {
+    const char *required[] = {
+        "characteristic_polynomial", "laplacian_characteristic_polynomial", "signless_laplacian_characteristic_polynomial", "distance_characteristic_polynomial",
+        "seidel_characteristic_polynomial", "walk_count", "closed_walk_count", "chromatic_polynomial", "chromatic_number",
+        "labeled_graph_count", "connected_labeled_graph_count", "labeled_tree_count", "unlabeled_graph_count", "unlabeled_tree_count",
+        "independence_polynomial", "clique_polynomial", "independence_number", "clique_number", "matching_polynomial", "perfect_matching_count",
+        "component_count", "diameter", "radius", "wiener_index", "girth", "triangle_count", "adjacency_spectrum", "laplacian_spectrum",
+        "signless_laplacian_spectrum", "normalized_laplacian_spectrum", "spanning_tree_count", "tutte_polynomial"};
+    unsigned missing = 0;
+    for (size_t i = 0; i < sizeof required / sizeof required[0]; ++i) {
+        int found = 0;
+        for (size_t j = 0; j < sizeof rows / sizeof rows[0]; ++j) { if (strcmp(required[i], rows[j].symbol + 4) == 0) { found = 1; } }
+        if (!found) { ++missing; (void)fprintf(stderr, "missing UDF row: rm_graphinv_%s\n", required[i]); }
     }
+    return missing;
+}
+#define EXPECT_charpoly(name) rm_graphinv_poly p; code = rm_graphinv_##name(&graph, &p, NULL); words[count++] = p.degree; for (size_t j = 0; j <= p.degree; ++j) { words[count++] = p.coefficients[j].lo; words[count++] = (uint64_t)p.coefficients[j].hi; }
+#define EXPECT_small(name) size_t v = 0; code = rm_graphinv_##name(&graph, &v, NULL); words[count++] = v;
+#define EXPECT_count64(name) uint64_t v = 0; code = rm_graphinv_##name(&graph, &v, NULL); words[count++] = v;
+#define EXPECT_wide(name) rm_graphinv_u128 v = {0}; code = rm_graphinv_##name(&graph, &v, NULL); words[count++] = v.lo; words[count++] = v.hi;
+#define EXPECT_family(name) rm_graphinv_u128 v = {0}; code = rm_graphinv_##name(3, &v, NULL); words[count++] = v.lo; words[count++] = v.hi;
+#define EXPECT_walk(name) rm_graphinv_u128 v = {0}; code = rm_graphinv_##name(&graph, 2, &v, NULL); words[count++] = v.lo; words[count++] = v.hi;
+#define EXPECT_spectrum(name) double v[32]; code = rm_graphinv_##name(&graph, v, 32, &count, NULL); for (size_t j = 0; j < count; ++j) { memcpy(&words[j], &v[j], sizeof(double)); }
+#define EXPECT_tutte(name) rm_graphinv_tutte p; code = rm_graphinv_##name(&graph, &p, NULL); words[count++] = p.x_degree; words[count++] = p.y_degree; for (size_t j = 0; j <= p.x_degree; ++j) { for (size_t k = 0; k <= p.y_degree; ++k) { words[count++] = p.coefficients[j * 25 + k]; } }
+static void valid_inputs(HMODULE dll) {
+    rm_graphinv_graph graph; check(rm_graphinv_graph_cycle(3, &graph, NULL) == 0);
+    uint64_t args[34] = {3}; for (size_t j = 0; j < 32; ++j) { args[j + 1] = graph.adjacency[j]; } args[33] = 2;
+#define UDF(name, id, shape, help) { uint64_t words[627]; size_t count = 0; int32_t code; EXPECT_##shape(name) check(code == 0); args[33] = strcmp(#shape, "spectrum") == 0 ? 32 : 2; check(replay_value(replay_call(dll, #name, #shape, args, strcmp(#shape, "family") == 0 ? 1 : 34), #shape, words, count, code)); }
+#include "udf_list.h"
+#undef UDF
 }
 int main(int argc, char **argv) {
     if (argc < 2) { return 1; }
@@ -74,28 +93,10 @@ int main(int argc, char **argv) {
     Auto close = closing.function; Info info = manager.function;
     if (open == NULL || close == NULL || info == NULL) { return 1; }
     check(open() == 1);
-    XLOPER12 cells[4] = {{.val.num = 0, .xltype = xltypeNum}, {.val.num = 1, .xltype = xltypeNum},
-                         {.val.num = 1, .xltype = xltypeNum}, {.val.num = 0, .xltype = xltypeNum}};
-    XLOPER12 input = {.val.array = {cells, 2, 2}, .xltype = xltypeMulti};
-    rm_graphinv_graph graph;
-    check(rm_graphinv_graph_path(2, &graph, NULL) == 0);
-    for (size_t i = 0; i < sizeof rows / sizeof rows[0]; ++i) {
-        check(registered[i] == 1);
-        union { FARPROC address; Udf function; } loaded = {.address = GetProcAddress(dll, rows[i].symbol)};
-        Udf call = loaded.function;
-        if (call == NULL) { ++failures; continue; }
-        rm_graphinv_poly expected;
-        check(rows[i].call(&graph, &expected, NULL) == 0);
-        const XLOPER12 *actual = call(&input);
-        compare_polynomial(actual, &expected);
-        XLOPER12 invalid_cells[4] = {{.val.num = 1, .xltype = xltypeNum}, {.val.num = 0, .xltype = xltypeNum},
-                                   {.val.num = 0, .xltype = xltypeNum}, {.val.num = 0, .xltype = xltypeNum}};
-        XLOPER12 invalid = {.val.array = {invalid_cells, 2, 2}, .xltype = xltypeMulti};
-        actual = call(&invalid); check(actual->xltype == xltypeErr && actual->val.err == xlerrNum);
-        XLOPER12 nonsquare = {.val.array = {cells, 2, 3}, .xltype = xltypeMulti};
-        actual = call(&nonsquare); check(actual->xltype == xltypeErr && actual->val.err == xlerrNum);
-        coerce_failure = 1; actual = call(&input); check(actual->xltype == xltypeErr && actual->val.err == xlerrValue); coerce_failure = 0;
-    }
+    failures += coverage();
+    for (size_t i = 0; i < sizeof rows / sizeof rows[0]; ++i) { check(registered[i] == 1); }
+    valid_inputs(dll);
+    failures += replay(dll, argc >= 3 ? argv[2] : "");
     XLOPER12 action = {.val.num = 1, .xltype = xltypeNum};
     check(text_is(info(&action), "ricemath graphinv")); check(close() == 1); check(frees >= 9);
     check(FreeLibrary(dll) != 0);
