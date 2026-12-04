@@ -9,3 +9,5 @@ Interrupted the broad sweep after confirming colouring-order survivors; started 
 The survivor-site baseline passed. Started the full repository gate while mutations run; the audit explicitly records that progress-based termination has no separate watchdog.
 Strengthened the unmatched-lowest-vertex case to use an actual isolated lowest vertex, ensuring the unmatched branch is necessary; the earlier connected case could still achieve the optimum by matching it.
 The colouring survivors match the equivalence proofs (disjoint-class XOR and vertex-order heuristics). The targeted mutation run is continuing; no production defect has been found.
+Added direct subset counts for domination polynomials on all 64 four-vertex graphs to cover overlapping closed neighbourhoods. The isolated-lowest matching case passes; the gate has passed Rust lint checks and reached binding checks.
+Monitoring the gate and survivor-site mutation run; the completed equivalence arguments remain consistent with the reported survivors. Waiting for the remaining arithmetic and search sites before final counts.
