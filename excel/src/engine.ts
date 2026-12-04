@@ -2,7 +2,7 @@ import { GraphError, KIND } from "../../wasm/js/graph-invariants.js";
 import type { GraphInvariants } from "../../wasm/js/graph-invariants.js";
 
 export type ExcelErrorCode = "#NUM!" | "#N/A" | "#VALUE!";
-type ErrorFactory = (code: ExcelErrorCode, message: string) => Error;
+type ErrorFactory = (code: ExcelErrorCode, message: string) => unknown;
 let current: GraphInvariants | undefined;
 let errorFactory: ErrorFactory = (code, message): Error => new Error(`${code}: ${message}`);
 

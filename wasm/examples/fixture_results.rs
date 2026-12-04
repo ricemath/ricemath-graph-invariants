@@ -240,7 +240,7 @@ fn replay_row(
 fn excel_replay(out: &mut impl Write) -> Result<(), Failure> {
     let g = Graph::cycle(3)?;
     let c = capi::graph_of(&g);
-    for (i, name) in FUNCTION_NAMES.iter().enumerate().skip(38) {
+    for (i, name) in FUNCTION_NAMES.iter().enumerate().skip(38).take(34) {
         let name = name.to_str()?;
         let mut args: Vec<u32> = if (47..=53).contains(&i) {
             vec![2]
