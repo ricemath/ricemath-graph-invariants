@@ -214,8 +214,8 @@ RICEMATH_GRAPH_INVARIANTS_WASM="$PWD/target/wasm/ricemath_graph_invariants_wasm.
 text block below and checks the source block against the example file. It also
 changes each expected output line in memory and verifies that the comparison
 fails with that line number, checks every generated ID appears in the document,
-and checks required sections and formatting. New tests run in under one minute;
-there are no whole-board reads or Petri net changes in this documentation row.
+and checks required sections and formatting. The documentation tests run in under
+one minute and require no Excel or network access.
 
 ## Example
 

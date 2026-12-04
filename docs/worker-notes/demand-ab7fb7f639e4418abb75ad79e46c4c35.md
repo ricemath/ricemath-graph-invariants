@@ -6,3 +6,5 @@ Read the plan and Excel implementation: 61 IDs, graph objects required at the cu
 Confirmed the missing-document tests fail. Added the runnable five-formula example with real NUM and VALUE errors, the 61-function reference, owner sideload steps, and the single README bullet; building wasm to capture output.
 Captured example output from the built wasm module rather than typing values. All four focused documentation tests pass, including per-line mutation checks; checking TypeScript/lint before the full gate.
 TypeScript passed; ESLint found one void-expression callback, now fixed with a block body. The full gate is running; reviewing the final function table and scope while it proceeds.
+Reviewed all 61 function rows and corrected punctuation in multi-argument entries. The example documents the existing graph-object limitation and uses no invented workbook graph conversion; awaiting the gate's binding checks.
+Focused type checking and ESLint now pass. Adjusted README whitespace so its diff is exactly the single requested bullet; the full gate has passed fixture/spec/lint stages and is running Rust tests.
