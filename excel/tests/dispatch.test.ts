@@ -34,14 +34,33 @@ await test("errors map to Excel codes and retain input names", (): void => {
     (): unknown => functions.characteristic_polynomial({ n: 33, adjacency: new Uint32Array(32) }),
     /#NUM!.*g/,
   );
-  assert.throws((): unknown => functions.distance_characteristic_polynomial(module.graphs.empty(2)), /#NUM!/);
+  assert.throws(
+    (): unknown => functions.distance_characteristic_polynomial(module.graphs.empty(2)),
+    /#NUM!/,
+  );
   for (const kind of [KIND.INVALID_INPUT, KIND.NO_VALUE, KIND.PANIC]) {
-    assert.throws((): unknown => call((): never => {
-      throw new GraphError(kind, "test", "g", "reason");
-    }), kind === KIND.PANIC ? /#VALUE!.*g/ : /#NUM!.*g/);
+    assert.throws(
+      (): unknown =>
+        call((): never => {
+          throw new GraphError(kind, "test", "g", "reason");
+        }),
+      kind === KIND.PANIC ? /#VALUE!.*g/ : /#NUM!.*g/,
+    );
   }
   const original = new Error("original");
-  assert.throws((): unknown => call((): never => { throw original; }), (e: unknown): boolean => e === original);
+  assert.throws(
+    (): unknown =>
+      call((): never => {
+        throw original;
+      }),
+    (e: unknown): boolean => e === original,
+  );
   setErrorFactory((code, message): Error => new Error(`${code}: custom: ${message}`));
-  assert.throws((): unknown => call((): never => { throw new GraphError(1, "invalid", "g"); }), /#NUM!: custom:.*g/);
+  assert.throws(
+    (): unknown =>
+      call((): never => {
+        throw new GraphError(1, "invalid", "g");
+      }),
+    /#NUM!: custom:.*g/,
+  );
 });

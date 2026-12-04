@@ -156,13 +156,17 @@ trait Packed {
     fn packed(self, out: &mut Vec<u64>) -> Result<(), ricemath_graph_invariants::Error>;
 }
 impl<T: Packed> Packed for Result<T, ricemath_graph_invariants::Error> {
-    fn packed(self, out: &mut Vec<u64>) -> Result<(), ricemath_graph_invariants::Error> { self?.packed(out) }
+    fn packed(self, out: &mut Vec<u64>) -> Result<(), ricemath_graph_invariants::Error> {
+        self?.packed(out)
+    }
 }
 macro_rules! packed {
     ($ty:ty, $v:ident, $convert:expr) => {
         impl Packed for $ty {
             fn packed(self, out: &mut Vec<u64>) -> Result<(), ricemath_graph_invariants::Error> {
-                let $v = self; $convert.words(out); Ok(())
+                let $v = self;
+                $convert.words(out);
+                Ok(())
             }
         }
     };
@@ -177,10 +181,21 @@ packed!(ricemath_graph_invariants::Graph, v, capi::graph_of(&v));
 impl Packed for Vec<[usize; 2]> {
     fn packed(self, out: &mut Vec<u64>) -> Result<(), ricemath_graph_invariants::Error> {
         out.push(u64::try_from(self.len()).unwrap_or(0));
-        out.extend(self.into_iter().flatten().map(|v| u64::try_from(v).unwrap_or(0))); Ok(())
+        out.extend(
+            self.into_iter()
+                .flatten()
+                .map(|v| u64::try_from(v).unwrap_or(0)),
+        );
+        Ok(())
     }
 }
-fn extended(function: u32, single: bool, args: &[u32], out: &mut Vec<u64>, detail: &mut RmGraphinvErrorDetail) -> i32 {
+fn extended(
+    function: u32,
+    single: bool,
+    args: &[u32],
+    out: &mut Vec<u64>,
+    detail: &mut RmGraphinvErrorDetail,
+) -> i32 {
     use ricemath_graph_invariants::{self as f, Error};
     let expected = match function {
         38 => 33,
@@ -220,22 +235,35 @@ fn extended(function: u32, single: bool, args: &[u32], out: &mut Vec<u64>, detai
         _ => usize::MAX,
     };
     if single || args.len() != expected {
-        *detail = clear_detail(); detail.code = RM_GRAPHINV_WASM_BAD_CALL;
-        for (slot, byte) in detail.reason.iter_mut().zip(b"invalid extended call") { *slot = c_char::from_ne_bytes([*byte]); }
+        *detail = clear_detail();
+        detail.code = RM_GRAPHINV_WASM_BAD_CALL;
+        for (slot, byte) in detail.reason.iter_mut().zip(b"invalid extended call") {
+            *slot = c_char::from_ne_bytes([*byte]);
+        }
         return RM_GRAPHINV_WASM_BAD_CALL;
     }
     let result = (|| -> Result<(), Error> {
-        let g = if args.len() >= 33 { capi::build(&graph(args))? } else { f::Graph::empty(0)? };
+        let g = if args.len() >= 33 {
+            capi::build(&graph(args))?
+        } else {
+            f::Graph::empty(0)?
+        };
         match function {
             38 => f::charpoly::signless_laplacian_characteristic_polynomial(&g).packed(out),
             39 => f::charpoly::distance_characteristic_polynomial(&g).packed(out),
             40 => f::charpoly::seidel_characteristic_polynomial(&g).packed(out),
-            41 => f::charpoly::walk_count(&g, u32::try_from(word(args, 33)).unwrap_or(0)).packed(out),
-            42 => f::charpoly::closed_walk_count(&g, u32::try_from(word(args, 33)).unwrap_or(0)).packed(out),
+            41 => {
+                f::charpoly::walk_count(&g, u32::try_from(word(args, 33)).unwrap_or(0)).packed(out)
+            }
+            42 => f::charpoly::closed_walk_count(&g, u32::try_from(word(args, 33)).unwrap_or(0))
+                .packed(out),
             43 => f::chromatic::line_graph(&g).packed(out),
             44 => f::chromatic::chromatic_index(&g).packed(out),
             45 => f::chromatic::acyclic_orientation_count(&g).packed(out),
-            46 => f::chromatic::proper_colouring_count(&g, u32::try_from(word(args, 33)).unwrap_or(0)).packed(out),
+            46 => {
+                f::chromatic::proper_colouring_count(&g, u32::try_from(word(args, 33)).unwrap_or(0))
+                    .packed(out)
+            }
             47 => f::families::labeled_rooted_tree_count(word(args, 0)).packed(out),
             48 => f::families::labeled_forest_count(word(args, 0)).packed(out),
             49 => f::families::unlabeled_rooted_tree_count(word(args, 0)).packed(out),
@@ -248,7 +276,12 @@ fn extended(function: u32, single: bool, args: &[u32], out: &mut Vec<u64>, detai
             56 => f::independence::independent_domination_number(&g).packed(out),
             57 => f::independence::vertex_cover_number(&g).packed(out),
             58 => f::matching::matching_number(&g).packed(out),
-            59 => { let mut edges = [[0; 2]; 16]; let count = f::matching::maximum_matching(&g, &mut edges)?; edges.iter().take(count).copied().collect::<Vec<_>>() }.packed(out),
+            59 => {
+                let mut edges = [[0; 2]; 16];
+                let count = f::matching::maximum_matching(&g, &mut edges)?;
+                edges.iter().take(count).copied().collect::<Vec<_>>()
+            }
+            .packed(out),
             60 => f::matching::hosoya_index(&g).packed(out),
             61 => f::matching::edge_cover_number(&g).packed(out),
             62 => f::metric::eccentricity(&g, word(args, 33)).packed(out),
@@ -261,12 +294,21 @@ fn extended(function: u32, single: bool, args: &[u32], out: &mut Vec<u64>, detai
             69 => f::metric::gutman_index(&g).packed(out),
             70 => f::tutte::flow_polynomial(&g).packed(out),
             71 => f::tutte::reliability_polynomial(&g).packed(out),
-            _ => Err(Error::NoValue { reason: "unknown function" }),
+            _ => Err(Error::NoValue {
+                reason: "unknown function",
+            }),
         }
     })();
     match result {
-        Ok(()) => { *detail = clear_detail(); 0 }
-        Err(e) => { *detail = capi::fault_of(&e, &["g", "k", "v", "n"]).detail(); out.clear(); detail.code }
+        Ok(()) => {
+            *detail = clear_detail();
+            0
+        }
+        Err(e) => {
+            *detail = capi::fault_of(&e, &["g", "k", "v", "n"]).detail();
+            out.clear();
+            detail.code
+        }
     }
 }
 struct State {
