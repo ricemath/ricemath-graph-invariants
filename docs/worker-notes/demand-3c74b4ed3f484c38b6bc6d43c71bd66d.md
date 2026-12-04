@@ -10,3 +10,4 @@ The C API unit and mutation tests pass in the full gate. Continuing the declared
 Workspace tests and 96 core doctests pass; the generated validation report matches. The full gate is now building and testing no_std mode.
 Waiting for the no_std stage of the full gate; all results observed so far pass. The retained XLL lint failure has already been independently verified as resolved.
 The no_std tests, rustdoc, microcontroller build and C smoke test (1048 checks) pass. The full gate has reached the WebAssembly and remaining binding checks.
+The WebAssembly stage emitted a database-lock diagnostic after its type check; checking the gate process outcome before deciding whether a rerun is needed. No database or service was accessed by this task.
