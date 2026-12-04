@@ -12,3 +12,5 @@ The colouring survivors match the equivalence proofs (disjoint-class XOR and ver
 Added direct subset counts for domination polynomials on all 64 four-vertex graphs to cover overlapping closed neighbourhoods. The isolated-lowest matching case passes; the gate has passed Rust lint checks and reached binding checks.
 Monitoring the gate and survivor-site mutation run; the completed equivalence arguments remain consistent with the reported survivors. Waiting for the remaining arithmetic and search sites before final counts.
 Monitoring the gate and survivor-site mutation run; the completed equivalence arguments remain consistent with the reported survivors. Waiting for the remaining arithmetic and search sites before final counts.
+Monitoring the gate and survivor-site mutation run; the completed equivalence arguments remain consistent with the reported survivors. Waiting for the remaining arithmetic and search sites before final counts.
+Confirmed another equivalent survivor: in domination_terms, Rust precedence groups bit(v) XOR neighbours before union with covered; a vertex is not its own neighbour. The gate continues through C wrapper tests.
