@@ -246,7 +246,7 @@ python3 -I tools/matlab/gen_mex.py --check
 printf 'MATLAB generation: %s s\n' "$((SECONDS - MATLAB_START))"
 step "MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)"
 MATLAB_START=$SECONDS
-if rg -n '%.*mh:ignore_style(?!.* -- \S)|%.*pragma Justify\([^\n]*,\s*"\s*"\s*\)' --pcre2 matlab/; then
+if rg -n '%.*mh:ignore_style(?!.* -- \S)|%.*pragma Justify\((?![^,\n]+,[^,\n]+,\s*"[^"\n]*[^\s"\n][^"\n]*"\s*\);)' --pcre2 matlab/; then
   echo "MATLAB lint exception requires a reason"; exit 1
 fi
 for tool in mh_style mh_lint mh_metric; do
@@ -262,7 +262,7 @@ if have mkoctfile; then
   MATLAB_WARN=(-Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer)
   if have gcc; then gcc -std=c99 "${MATLAB_WARN[@]}" "${MATLAB_INC[@]}" -fsyntax-only matlab/src/mex_core.c; fi
   if have clang-tidy; then clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet matlab/src/mex_core.c -- -std=c99 "${MATLAB_INC[@]}"; fi
-  if have cppcheck; then cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet "${MATLAB_INC[@]}" matlab/src/mex_core.c; fi
+  if have cppcheck; then cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet -U__cplusplus "${MATLAB_INC[@]}" matlab/src/mex_core.c; fi
 fi
 printf 'MATLAB C lint: %s s\n' "$((SECONDS - MATLAB_START))"
 step "MATLAB: mkoctfile --mex build and Octave tests"
