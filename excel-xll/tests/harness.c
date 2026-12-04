@@ -74,8 +74,8 @@ static unsigned coverage(void) {
 #define EXPECT_tutte(name) rm_graphinv_tutte p; code = rm_graphinv_##name(&graph, &p, NULL); words[count++] = p.x_degree; words[count++] = p.y_degree; for (size_t j = 0; j <= p.x_degree; ++j) { for (size_t k = 0; k <= p.y_degree; ++k) { words[count++] = p.coefficients[j * 25 + k]; } }
 static void valid_inputs(HMODULE dll) {
     rm_graphinv_graph graph; check(rm_graphinv_graph_cycle(3, &graph, NULL) == 0);
-    uint64_t args[34] = {3}; for (size_t j = 0; j < 32; ++j) { args[j + 1] = graph.adjacency[j]; } args[33] = 2;
-#define UDF(name, id, shape, help) { uint64_t words[627]; size_t count = 0; int32_t code; EXPECT_##shape(name) check(code == 0); args[33] = strcmp(#shape, "spectrum") == 0 ? 32 : 2; check(replay_value(replay_call(dll, #name, #shape, args, strcmp(#shape, "family") == 0 ? 1 : 34), #shape, words, count, code)); }
+    uint64_t args[34] = {3}; for (size_t j = 0; j < 32; ++j) { args[j + 1] = graph.adjacency[j]; }
+#define UDF(name, id, shape, help) { uint64_t words[627] = {0}; size_t count = 0; int32_t code; EXPECT_##shape(name) check(code == 0); args[33] = strcmp(#shape, "spectrum") == 0 ? 32 : 2; check(replay_value(replay_call(dll, #name, #shape, args, strcmp(#shape, "family") == 0 ? 1 : 34), #shape, words, count, code)); }
 #include "udf_list.h"
 #undef UDF
 }

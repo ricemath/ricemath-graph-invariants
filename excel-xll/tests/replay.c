@@ -57,9 +57,9 @@ static unsigned replay(HMODULE dll, const char *path) {
     char line[32768]; unsigned total = 0, checked = 0, skipped = 0, differences = 0, end = 0; int ended = 0;
     while (fgets(line, sizeof line, file) != NULL) {
         if (sscanf(line, "END %u", &end) == 1) { if (ended) { ++differences; } ended = 1; continue; }
-        char *fields[8]; char *cursor = line;
+        char *fields[8] = {NULL}; char *cursor = line;
         for (size_t i = 0; i < 8; ++i) { fields[i] = cursor; cursor = strchr(cursor, '\t'); if (cursor == NULL) { break; } *cursor++ = '\0'; }
-        if (cursor != NULL || strcmp(fields[0], "R") != 0 || ended) { ++differences; continue; }
+        if (fields[7] == NULL || cursor != NULL || strcmp(fields[0], "R") != 0 || ended) { ++differences; continue; }
         ++total; const char *shape = NULL;
         for (size_t i = 0; i < sizeof rows / sizeof rows[0]; ++i) { if (strcmp(rows[i].symbol + 4, fields[2]) == 0) { shape = rows[i].shape; } }
         if (shape == NULL || strcmp(fields[1], "f32") == 0) { ++skipped; continue; }
