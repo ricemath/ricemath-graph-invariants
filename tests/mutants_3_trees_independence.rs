@@ -90,3 +90,30 @@ fn tree_counts_cross_both_crt_boundaries() {
         );
     }
 }
+
+#[test]
+fn all_four_vertex_dominating_subsets() {
+    let edges = [[0, 1], [0, 2], [0, 3], [1, 2], [1, 3], [2, 3]];
+    for mask in 0_u32..64 {
+        let selected: Vec<_> = edges
+            .iter()
+            .enumerate()
+            .filter(|(i, _)| mask & (1 << i) != 0)
+            .map(|(_, &e)| e)
+            .collect();
+        let g = Graph::from_edges(4, &selected).unwrap();
+        let p = domination_polynomial(&g).unwrap();
+        let mut counts = [0_i128; 5];
+        for set in 0_u32..16 {
+            if (0..4).all(|v| {
+                set & (1 << v) != 0
+                    || selected.iter().any(|&[a, b]| {
+                        (a == v && set & (1 << b) != 0) || (b == v && set & (1 << a) != 0)
+                    })
+            }) {
+                *counts.get_mut(set.count_ones() as usize).unwrap() += 1;
+            }
+        }
+        assert_eq!(p.coefficients(), counts, "edges {selected:?}");
+    }
+}
