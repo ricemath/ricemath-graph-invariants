@@ -2,6 +2,9 @@
 #include "xll_abi.h"
 #include "ricemath_graphinv.h"
 #include <string.h>
+#include <stddef.h>
+#include <stdint.h>
+#include <windows.h>
 static ExcelCallback callback;
 static _Thread_local XLOPER12 result, coefficients[RM_GRAPHINV_POLY_LEN];
 static _Thread_local XCHAR strings[11][256];
@@ -18,7 +21,8 @@ static XLOPER12 text(const char *source, size_t slot) {
     value.val.str = strings[slot]; return value;
 }
 static int graph_input(XLOPER12 *input, rm_graphinv_graph *graph) {
-    XLOPER12 converted = {0}, type = {.val.w = xltypeMulti, .xltype = xltypeInt};
+    XLOPER12 converted = {0};
+    XLOPER12 type = {.val.w = xltypeMulti, .xltype = xltypeInt};
     XLOPER12 *args[] = {input, &type};
     if (input == NULL || excel(xlCoerce, &converted, 2, args) != xlretSuccess) { return xlerrValue; }
     int status = xlerrNum;
@@ -37,7 +41,8 @@ static int graph_input(XLOPER12 *input, rm_graphinv_graph *graph) {
     XLOPER12 *release[] = {&converted}; (void)excel(xlFree, NULL, 1, release); return status;
 }
 static double integer(rm_graphinv_i128 value) {
-    uint64_t low = value.lo, high = (uint64_t)value.hi;
+    uint64_t low = value.lo;
+    uint64_t high = (uint64_t)value.hi;
     if (value.hi < 0) { low = ~low + UINT64_C(1); high = ~high + (low == 0 ? UINT64_C(1) : UINT64_C(0)); }
     double number = (double)high * 0x1p64 + (double)low;
     return value.hi < 0 ? -number : number;
