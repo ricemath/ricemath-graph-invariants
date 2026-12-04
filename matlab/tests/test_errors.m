@@ -47,6 +47,13 @@ function test_errors()
     [result, detail] = ricemath.graphinvariants.graph_from_edges(2, [0, 0]);
     assert(isempty(result));
     assert(detail.field, 'edges');
+    % A failed vector call must discard partial output and leave no stale detail.
+    [result, detail] = ricemath.graphinvariants.labeled_graph_count([17, 0]);
+    assert(isempty(result));
+    assert(detail.status, int32(257));
+    [result, detail] = ricemath.graphinvariants.graph_path(2);
+    assert(result.n, uint32(2));
+    assert(isempty(detail));
     [result, detail] = ricemath.graphinvariants.version();
     assert(ischar(result));
     assert(isempty(detail));
