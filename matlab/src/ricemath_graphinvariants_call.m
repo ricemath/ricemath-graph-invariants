@@ -1,6 +1,16 @@
 function out = ricemath_graphinvariants_call(name, varargin)
     % Broadcast real arrays and collect the scalar MEX results in the input shape.
     % Copyright (c) 2026 Kevin J. Rice
+    if any(strcmp(name, {'graph_from_edges', 'error_kind_name'})) || ...
+       ~isempty(strfind(name, '_spectrum'))
+        for k = 1:numel(varargin)
+            if isnumeric(varargin{k})
+                varargin{k} = double(varargin{k});
+            end
+        end
+        out = ricemath_graphinvariants_mex(name, varargin{:});
+        return
+    end
     shape = 0;
     for k = 1:numel(varargin)
         value = varargin{k};
