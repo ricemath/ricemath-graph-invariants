@@ -6,6 +6,11 @@
 #include <stddef.h>
 #include <stdint.h>
 #include <windows.h>
+#include <minwindef.h>
+#include <libloaderapi.h>
+#include <errhandlingapi.h>
+#include <winnls.h>
+#include <winnt.h>
 
 typedef int32_t (*Poly)(const rm_graphinv_graph *, rm_graphinv_poly *, rm_graphinv_error_detail *);
 typedef XLOPER12 *(*Udf)(XLOPER12 *);
