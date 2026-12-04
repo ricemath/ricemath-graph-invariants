@@ -8,3 +8,5 @@ Captured example output from the built wasm module rather than typing values. Al
 TypeScript passed; ESLint found one void-expression callback, now fixed with a block body. The full gate is running; reviewing the final function table and scope while it proceeds.
 Reviewed all 61 function rows and corrected punctuation in multi-argument entries. The example documents the existing graph-object limitation and uses no invented workbook graph conversion; awaiting the gate's binding checks.
 Focused type checking and ESLint now pass. Adjusted README whitespace so its diff is exactly the single requested bullet; the full gate has passed fixture/spec/lint stages and is running Rust tests.
+Verified the README diff contains exactly one added line and only authorized files plus this required note changed. Final focused tests and Prettier pass; the full Rust test suite is passing through the gate.
+Rust unit, integration, C ABI and all 96 doctests passed. The gate is now checking generated reports and remaining language bindings; no task implementation remains unwritten.
