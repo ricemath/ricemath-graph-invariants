@@ -254,9 +254,8 @@ bad = [(str(p), i) for p in pathlib.Path("matlab").rglob("*.m")
 for p, i in bad: print(f"{p}:{i}: MATLAB lint exception requires a reason")
 sys.exit(bool(bad))'
 for tool in mh_style mh_lint mh_metric; do
-  if have "$tool"; then
-    if "$tool" --help | grep -q -- --ci; then "$tool" --ci matlab/; else "$tool" matlab/; fi
-  fi
+  have "$tool" || continue
+  if "$tool" --help | grep -q -- --ci; then "$tool" --ci matlab/; else "$tool" matlab/; fi
 done
 printf 'MATLAB miss_hit: %s s\n' "$((SECONDS - MATLAB_START))"
 step "MATLAB: MEX gateway C lint"
