@@ -15,3 +15,5 @@ Go race tests and benchmarks passed; gate is building cross-platform Go targets.
 Go cross builds passed. Perl syntax, documentation, critic and formatting checks passed; Perl tests are running before MATLAB.
 Perl passed all 6566 tests. Gate MATLAB generation, miss_hit and gateway C lint passed; full Octave test step is running.
 Full MATLAB gate step passed: 1327 rows, zero differences, 19 seconds including MEX build and all Octave tests. Excel checks and XLL build/lint passed; Wine failed creating its runtime directory outside the sandbox. Rerunning with writable XDG_RUNTIME_DIR as well as caches.
+Direct Wine harness retry still targets read-only /run/user/1001/wine despite XDG_RUNTIME_DIR; this machine cannot complete the unrelated Wine harness. All task code and Octave tests are complete; full gate cannot reach GATE GREEN here.
+Final: fixed replay coverage-list style violations and added vector-error/stale-detail regression checks. MATLAB gate replay passed 1327 rows with zero differences; complete MATLAB build/test step took 19 seconds. No fixture, gate or task-plan edits; launcher owns commits.
