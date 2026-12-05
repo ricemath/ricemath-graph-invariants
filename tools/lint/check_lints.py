@@ -18,11 +18,11 @@ Prints one line `check_lints: <path>: <fault>` per fault and exits 1, else print
 `lint standard v1: ok, <N> baseline exceptions`.
 """
 
+import asyncio
 import json
 import pathlib
 import re
 import shutil
-import subprocess
 import sys
 import tempfile
 
@@ -103,7 +103,8 @@ TSCONFIG_OPTIONS = {
 MARKERS = ["NO" + "LINTNEXTLINE", "NO" + "LINT", "cppcheck" + "-suppress", "//" + "nolint:"]
 NOQA = "#" + " noqa"
 FORBID = "#![forbid(" + "unsafe_code)]"
-ATTR = re.compile(r"#!?\[\s*(?:cfg_attr\s*\([^\]]*?)?\b(allow|expect)\s*\(", re.DOTALL)
+ATTR = re.compile(r"#!?\[\s*(?:cfg_attr|allow|expect)\s*\(")
+ATTR_TOKEN = re.compile(r'"(?:\\.|[^"\\])*"|(?P<lint>\b(?:allow|expect))\s*\(|[()\[\]]')
 
 
 def files(root: pathlib.Path, suffixes: set[str]) -> list[pathlib.Path]:
@@ -174,14 +175,25 @@ def rule_2(root: pathlib.Path, faults: list[str]) -> None:
 def attributes(text: str) -> list[tuple[str, str]]:
     """Return (kind, attribute text) of each allow or expect lint attribute."""
     out = []
-    for m in ATTR.finditer(text):
-        depth, i = 0, m.end() - 1
-        while i < len(text):
-            depth += {"(": 1, ")": -1}.get(text[i], 0)
-            if depth == 0:
-                break
-            i += 1
-        out.append((m.group(1), text[m.end() : i]))
+    for attribute in ATTR.finditer(text):
+        # Read every child of cfg_attr, including nested cfg_attr lists. Quoted
+        # reasons are single tokens, so their parentheses and lint names are data.
+        depth = 0
+        pending = []
+        for token in ATTR_TOKEN.finditer(text, attribute.start() + 1):
+            value = token.group()
+            if token.group("lint"):
+                pending.append((token.group("lint"), token.end(), depth))
+                depth += 1
+            elif value in {"(", "["}:
+                depth += 1
+            elif value in {")", "]"}:
+                depth -= 1
+                if pending and pending[-1][2] == depth:
+                    kind, begin, _ = pending.pop()
+                    out.append((kind, text[begin : token.start()]))
+                if depth == 0:
+                    break
     return out
 
 
@@ -230,6 +242,14 @@ def read_baseline(root: pathlib.Path, faults: list[str]) -> dict[str, int]:
     return out
 
 
+async def run_captured(cmd: list[str], cwd: pathlib.Path) -> tuple[str, str]:
+    """Run cmd in cwd and return its decoded stdout and stderr."""
+    proc = await asyncio.create_subprocess_exec(
+        *cmd, cwd=cwd, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE)
+    out, err = await proc.communicate()
+    return out.decode("utf-8", "replace"), err.decode("utf-8", "replace")
+
+
 def ruff_pairs(root: pathlib.Path, faults: list[str]) -> set[tuple[str, str]] | None:
     """Return the (file, code) pairs of ruff over tools/ and tests/, or None without ruff."""
     ruff = shutil.which("ruff")
@@ -241,11 +261,11 @@ def ruff_pairs(root: pathlib.Path, faults: list[str]) -> set[tuple[str, str]] | 
         return set()
     cmd = [ruff, "check", "--config", "tools/lint/ruff.toml", "--output-format", "json",
            *targets]
-    done = subprocess.run(cmd, cwd=root, capture_output=True, text=True, check=False)
+    stdout, stderr = asyncio.run(run_captured(cmd, root))
     try:
-        found = json.loads(done.stdout or "[]")
+        found = json.loads(stdout or "[]")
     except ValueError:
-        faults.append(f"ruff: no JSON output: {done.stderr.strip()[:200]}")
+        faults.append(f"ruff: no JSON output: {stderr.strip()[:200]}")
         return set()
     return {(str(pathlib.Path(f["filename"]).resolve().relative_to(root.resolve())), f["code"])
             for f in found}
@@ -292,6 +312,20 @@ def check(root: pathlib.Path) -> tuple[list[str], int]:
 def self_test() -> list[str]:
     """Return the faults of the self test (R6): one pass and three failing changes."""
     out = []
+    samples = [
+        ("#[allow(dead_code)]", [("allow", "dead_code")]),
+        ('#![expect(dead_code, reason = "x")]',
+         [("expect", 'dead_code, reason = "x"')]),
+        ('#[cfg_attr(test, expect(dead_code, reason = "x"), allow(unused))]',
+         [("expect", 'dead_code, reason = "x"'), ("allow", "unused")]),
+        ("#[cfg_attr(test, cfg_attr(unix, allow(dead_code)), expect(unused))]",
+         [("allow", "dead_code"), ("expect", "unused")]),
+        ('#[expect(dead_code, reason = "allow(unused) and ) are text")]',
+         [("expect", 'dead_code, reason = "allow(unused) and ) are text"')]),
+    ]
+    for text, expected in samples:
+        if attributes(text) != expected:
+            out.append(f"self-test: lint attributes parsed incorrectly: {text}")
     with tempfile.TemporaryDirectory() as tmp:
         copy = pathlib.Path(tmp) / "repo"
         shutil.copytree(ROOT, copy, ignore=shutil.ignore_patterns(*SKIP))

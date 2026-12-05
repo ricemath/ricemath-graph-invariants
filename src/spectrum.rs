@@ -63,21 +63,35 @@ fn spectrum_of<T: Float>(g: &Graph, kind: Kind, out: &mut [T]) -> Result<usize, 
 /// within `k eps max(1, max |lambda|)` of the exact one, `k` the bound of its fixture row (at
 /// most 64 in the fixtures of the seed).
 ///
+/// # Usage
+///
+/// For the eigenvalues of the 0/1 adjacency matrix `A`; for degree-based matrices use the
+/// Laplacian forms under See also.
+/// `g` has at most 32 vertices; `out` holds at least `g.order()` values and only
+/// `out[..n]` is written, so do not read past `n`. The error bound scales with the epsilon
+/// of `T`: use `f64` unless `f32` precision is enough, and compare with a tolerance.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `out` when `out.len() < g.order()`; [`Error::NoValue`] when the
-/// Jacobi method does not converge within 64 sweeps (no fixture graph needs more than 12).
+/// Jacobi method does not converge within 64 sweeps.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_graph_invariants::{Graph, spectrum::adjacency_spectrum};
+/// use ricemath_graph_invariants::{Graph, adjacency_spectrum};
 /// let mut ev = [0.0_f64; 10];
 /// assert_eq!(adjacency_spectrum(&Graph::petersen(), &mut ev), Ok(10));
 /// // The Petersen graph: -2 (4 times), 1 (5 times), 3.
 /// assert!((ev[0] + 2.0).abs() < 1e-13 && (ev[4] - 1.0).abs() < 1e-13);
 /// assert!((ev[9] - 3.0).abs() < 1e-13);
 /// ```
+///
+/// # See also
+///
+/// - [`laplacian_spectrum`]: of `D - A`.
+/// - [`signless_laplacian_spectrum`]: of `D + A`.
+/// - [`characteristic_polynomial`](crate::characteristic_polynomial): exact, with these roots.
 pub fn adjacency_spectrum<T: Float>(g: &Graph, out: &mut [T]) -> Result<usize, Error> {
     spectrum_of(g, Kind::Adjacency, out)
 }
@@ -85,18 +99,34 @@ pub fn adjacency_spectrum<T: Float>(g: &Graph, out: &mut [T]) -> Result<usize, E
 /// The eigenvalues of the Laplacian `L = D - A` of `g`, ascending, in `out[..n]`; returns
 /// `n = g.order()`.
 ///
+/// # Usage
+///
+/// For the eigenvalues of `L = D - A` (the number of zeros is the component count; in
+/// floating point, test for zero with a tolerance, not `==`).
+/// `g` has at most 32 vertices; `out` holds at least `g.order()` values and only
+/// `out[..n]` is written, so do not read past `n`. The error bound scales with the epsilon
+/// of `T`: use `f64` unless `f32` precision is enough, and compare with a tolerance.
+///
 /// # Errors
 ///
-/// As [`adjacency_spectrum`].
+/// [`Error::InvalidInput`] `out` when `out.len() < g.order()`; [`Error::NoValue`] when the
+/// Jacobi method does not converge within 64 sweeps.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_graph_invariants::{Graph, spectrum::laplacian_spectrum};
+/// use ricemath_graph_invariants::{Graph, laplacian_spectrum};
 /// let mut ev = [0.0_f64; 4];
 /// assert_eq!(laplacian_spectrum(&Graph::complete(4).unwrap(), &mut ev), Ok(4)); // 0, 4, 4, 4
 /// assert!(ev[0].abs() < 1e-14 && (ev[3] - 4.0).abs() < 1e-14);
 /// ```
+///
+/// # See also
+///
+/// - [`signless_laplacian_spectrum`]: of `D + A`.
+/// - [`normalized_laplacian_spectrum`]: scaled by the degrees, in `[0, 2]`.
+/// - [`component_count`](crate::component_count): the exact number of zeros.
+/// - [`spanning_tree_count`](crate::spanning_tree_count): exact, from `L`.
 pub fn laplacian_spectrum<T: Float>(g: &Graph, out: &mut [T]) -> Result<usize, Error> {
     spectrum_of(g, Kind::Laplacian, out)
 }
@@ -104,18 +134,32 @@ pub fn laplacian_spectrum<T: Float>(g: &Graph, out: &mut [T]) -> Result<usize, E
 /// The eigenvalues of the signless Laplacian `Q = D + A` of `g`, ascending, in `out[..n]`;
 /// returns `n = g.order()`.
 ///
+/// # Usage
+///
+/// For the eigenvalues of `Q = D + A`; do not use it where `D - A` is meant (the two
+/// spectra agree for a bipartite graph, not in general).
+/// `g` has at most 32 vertices; `out` holds at least `g.order()` values and only
+/// `out[..n]` is written, so do not read past `n`. The error bound scales with the epsilon
+/// of `T`: use `f64` unless `f32` precision is enough, and compare with a tolerance.
+///
 /// # Errors
 ///
-/// As [`adjacency_spectrum`].
+/// [`Error::InvalidInput`] `out` when `out.len() < g.order()`; [`Error::NoValue`] when the
+/// Jacobi method does not converge within 64 sweeps.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_graph_invariants::{Graph, spectrum::signless_laplacian_spectrum};
+/// use ricemath_graph_invariants::{Graph, signless_laplacian_spectrum};
 /// let mut ev = [0.0_f64; 3];
 /// assert_eq!(signless_laplacian_spectrum(&Graph::complete(3).unwrap(), &mut ev), Ok(3));
 /// assert!((ev[0] - 1.0).abs() < 1e-14 && (ev[2] - 4.0).abs() < 1e-14); // 1, 1, 4
 /// ```
+///
+/// # See also
+///
+/// - [`laplacian_spectrum`]: of `D - A`; the same values for a bipartite graph.
+/// - [`adjacency_spectrum`]: of `A` alone.
 pub fn signless_laplacian_spectrum<T: Float>(g: &Graph, out: &mut [T]) -> Result<usize, Error> {
     spectrum_of(g, Kind::SignlessLaplacian, out)
 }
@@ -124,18 +168,32 @@ pub fn signless_laplacian_spectrum<T: Float>(g: &Graph, out: &mut [T]) -> Result
 /// diagonal of an isolated vertex), ascending, in `out[..n]`; returns `n = g.order()`. They
 /// lie in `[0, 2]`.
 ///
+/// # Usage
+///
+/// To compare graphs of different degrees: the values lie in `[0, 2]`, up to rounding. An
+/// isolated vertex gives a value 0. For unscaled values use [`laplacian_spectrum`].
+/// `g` has at most 32 vertices; `out` holds at least `g.order()` values and only
+/// `out[..n]` is written, so do not read past `n`. The error bound scales with the epsilon
+/// of `T`: use `f64` unless `f32` precision is enough, and compare with a tolerance.
+///
 /// # Errors
 ///
-/// As [`adjacency_spectrum`].
+/// [`Error::InvalidInput`] `out` when `out.len() < g.order()`; [`Error::NoValue`] when the
+/// Jacobi method does not converge within 64 sweeps.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_graph_invariants::{Graph, spectrum::normalized_laplacian_spectrum};
+/// use ricemath_graph_invariants::{Graph, normalized_laplacian_spectrum};
 /// let mut ev = [0.0_f64; 2];
 /// assert_eq!(normalized_laplacian_spectrum(&Graph::path(2).unwrap(), &mut ev), Ok(2));
 /// assert!(ev[0].abs() < 1e-15 && (ev[1] - 2.0).abs() < 1e-15);
 /// ```
+///
+/// # See also
+///
+/// - [`laplacian_spectrum`]: of `D - A`, not scaled.
+/// - [`adjacency_spectrum`]: of `A`.
 pub fn normalized_laplacian_spectrum<T: Float>(g: &Graph, out: &mut [T]) -> Result<usize, Error> {
     spectrum_of(g, Kind::NormalizedLaplacian, out)
 }

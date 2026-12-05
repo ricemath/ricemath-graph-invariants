@@ -1,0 +1,25 @@
+name: families_euler
+module: families
+status: implemented
+row: GRAPHINV-UNLABELED-CONNECTED-AND-FOREST-COUNTS
+functions: [unlabeled_connected_graph_count, unlabeled_forest_count, labeled_even_graph_count, labeled_bicoloured_graph_count]
+signatures: "pub fn unlabeled_connected_graph_count(n: usize) -> Result<u128, Error>; pub fn unlabeled_forest_count(n: usize) -> Result<u128, Error>; pub fn labeled_even_graph_count(n: usize) -> Result<u128, Error>; pub fn labeled_bicoloured_graph_count(n: usize) -> Result<u128, Error>"
+summary: "unlabeled connected graphs and forests; labeled even graphs and properly two-coloured graphs"
+fixture: ../data/families_euler.tsv unlabeled_connected_graph_count
+formula: "a_n=n*g_n-sum_{k=1..n-1} a_k*g_(n-k); c_n=(a_n-sum_{d|n,d<n} d*c_d)/n; b_k=sum_{d|k} d*t_d; f_n=sum_{k=1..n} b_k*f_(n-k)/n; even(n)=2^((n-1)(n-2)/2) for n>=1; coloured(n)=sum_{k=0..n} C(n,k)*2^(k*(n-k))"
+range_note: "n=0 gives 1 in all four functions; limits respectively 16, 84, 17, 20; larger n gives InvalidInput n; all arithmetic checked u128. Forest capped at free-tree input limit 84; bicoloured first excluded n=21 overflows a term."
+citations:
+  - source: "Harary, F. and Palmer, E. M., Graphical Enumeration"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "Python integer recurrences and closed forms, checking intermediate bounds; S exact Euler products reconstruct all graphs from connected counts and forests from tree counts"
+    test: tests/families_euler.rs
+  - route: X
+    what: "Census of all labeled graphs through n=6; canonical forms by all permutations for connected graphs and forests, degree parity, and proper two-colourings by component traversal"
+    test: tests/families_euler.rs
+  - route: P
+    what: "Connected <= all unlabeled graphs; forests >= free trees; even(n)=labeled_graph_count(n-1); chosen two-colourings >= 2^n; zero, maximum, first invalid and usize::MAX inputs"
+    test: tests/families_euler.rs
+types: [u128]

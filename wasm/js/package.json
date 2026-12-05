@@ -1,0 +1,11 @@
+{
+  "name": "@ricemath/graph-invariants",
+  "version": "0.1.0",
+  "private": true,
+  "description": "JavaScript wrapper of the ricemath-graph-invariants WebAssembly module. Not published.",
+  "license": "MIT OR Apache-2.0",
+  "type": "module",
+  "main": "./graph-invariants.js",
+  "types": "./graph-invariants.d.ts",
+  "exports": { ".": { "types": "./graph-invariants.d.ts", "default": "./graph-invariants.js" } }
+}

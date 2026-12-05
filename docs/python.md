@@ -1,0 +1,157 @@
+# Python
+
+## Status
+
+Parts 1 to 4 are done: the ctypes package, public functions and stubs, fixture
+replay, thread tests, and this checked example. The package is not published;
+there is no wheel. Python 3.10 or later is required.
+
+## Why ctypes
+
+`python/ricemath_graph_invariants` is pure Python over the C library. It uses only
+the standard library and contains no formulas. Users need the shared C library,
+but need no compiler when that library is supplied for their platform. Building
+that library from this checkout requires Rust and Cargo.
+
+## Setup
+
+From the repository root, build the shared library:
+
+```sh
+cargo build --release -p ricemath-graph-invariants-capi
+PYTHONPATH=python python3 python/examples/example.py
+```
+
+The loader defaults to the library in `target/release/`: a `.so` on Linux,
+`.dylib` on macOS, or `.dll` on Windows. Set
+`RICEMATH_GRAPH_INVARIANTS_LIB=<path>` to select another shared library.
+`PYTHONPATH=python` makes the local package importable; the library override
+selects the native library and does not replace the Python import path.
+
+## API
+
+Import `ricemath_graph_invariants` (abbreviated `gi` in the example). The table
+names every public export. C names below include the `rm_graphinv_` prefix.
+Functions taking `g` accept a `Graph`; counts and constructor dimensions are
+nonnegative integers that fit the platform C `size_t`.
+
+| Python name | C function or representation | Result or purpose |
+|---|---|---|
+| `Graph` | `rm_graphinv_graph` | Frozen value: `n`, 32-word `adjacency` tuple |
+| `Tutte` | `rm_graphinv_tutte` | Frozen `x_degree`, `y_degree`, `coefficients` |
+| `__version__` | `rm_graphinv_version` | Core version string |
+| `empty` | `rm_graphinv_graph_empty` | `Graph` on n vertices |
+| `path` | `rm_graphinv_graph_path` | `Graph` on n vertices |
+| `cycle` | `rm_graphinv_graph_cycle` | `Graph` on n vertices |
+| `complete` | `rm_graphinv_graph_complete` | `Graph` on n vertices |
+| `star` | `rm_graphinv_graph_star` | `Graph` on n vertices |
+| `wheel` | `rm_graphinv_graph_wheel` | `Graph` on n vertices |
+| `hypercube` | `rm_graphinv_graph_hypercube` | `Graph` of dimension d |
+| `complete_bipartite` | `rm_graphinv_graph_complete_bipartite` | `Graph` with parts a, b |
+| `grid` | `rm_graphinv_graph_grid` | `Graph` with r rows, c columns |
+| `petersen` | `rm_graphinv_graph_petersen` | Petersen `Graph` |
+| `from_edges` | `rm_graphinv_graph_from_edges` | `Graph` from n and endpoint pairs |
+| `adjacency_spectrum` | `rm_graphinv_adjacency_spectrum` | Ascending f64 tuple |
+| `adjacency_spectrum_f32` | `rm_graphinv_adjacency_spectrum_f32` | Ascending f32 tuple |
+| `laplacian_spectrum` | `rm_graphinv_laplacian_spectrum` | Ascending f64 tuple |
+| `laplacian_spectrum_f32` | `rm_graphinv_laplacian_spectrum_f32` | Ascending f32 tuple |
+| `signless_laplacian_spectrum` | `rm_graphinv_signless_laplacian_spectrum` | Ascending f64 tuple |
+| `signless_laplacian_spectrum_f32` | `rm_graphinv_signless_laplacian_spectrum_f32` | Ascending f32 tuple |
+| `normalized_laplacian_spectrum` | `rm_graphinv_normalized_laplacian_spectrum` | Ascending f64 tuple |
+| `normalized_laplacian_spectrum_f32` | `rm_graphinv_normalized_laplacian_spectrum_f32` | Ascending f32 tuple |
+| `spanning_tree_count` | `rm_graphinv_spanning_tree_count` | Exact `int` |
+| `characteristic_polynomial` | `rm_graphinv_characteristic_polynomial` | Coefficient tuple |
+| `laplacian_characteristic_polynomial` | `rm_graphinv_laplacian_characteristic_polynomial` | Coefficient tuple |
+| `chromatic_polynomial` | `rm_graphinv_chromatic_polynomial` | Coefficient tuple |
+| `chromatic_number` | `rm_graphinv_chromatic_number` | Exact `int` |
+| `tutte_polynomial` | `rm_graphinv_tutte_polynomial` | `Tutte` |
+| `matching_polynomial` | `rm_graphinv_matching_polynomial` | Coefficient tuple |
+| `perfect_matching_count` | `rm_graphinv_perfect_matching_count` | Exact `int` |
+| `independence_polynomial` | `rm_graphinv_independence_polynomial` | Coefficient tuple |
+| `clique_polynomial` | `rm_graphinv_clique_polynomial` | Coefficient tuple |
+| `independence_number` | `rm_graphinv_independence_number` | Exact `int` |
+| `clique_number` | `rm_graphinv_clique_number` | Exact `int` |
+| `labeled_graph_count` | `rm_graphinv_labeled_graph_count` | Exact `int` |
+| `connected_labeled_graph_count` | `rm_graphinv_connected_labeled_graph_count` | Exact `int` |
+| `labeled_tree_count` | `rm_graphinv_labeled_tree_count` | Exact `int` |
+| `unlabeled_graph_count` | `rm_graphinv_unlabeled_graph_count` | Exact `int` |
+| `unlabeled_tree_count` | `rm_graphinv_unlabeled_tree_count` | Exact `int` |
+| `component_count` | `rm_graphinv_component_count` | Exact `int` |
+| `diameter` | `rm_graphinv_diameter` | Exact `int` |
+| `radius` | `rm_graphinv_radius` | Exact `int` |
+| `wiener_index` | `rm_graphinv_wiener_index` | Exact `int` |
+| `girth` | `rm_graphinv_girth` | Exact `int` |
+| `triangle_count` | `rm_graphinv_triangle_count` | Exact `int` |
+| `GraphInvariantsError` | Status and `rm_graphinv_error_detail` | Base exception; other native kinds |
+| `InvalidInputError` | Kind 1, `invalid_input` | Also a `ValueError` |
+| `NoValueError` | Kind 2, `no_value` | Also an `ArithmeticError` |
+| `NullPointerError` | Kind 3, `null_pointer` | Required C pointer is null |
+| `LibraryNotFoundError` | Library loader | `OSError` with selected and default paths |
+
+Graphs have at most 32 vertices, numbered from zero. Bit v of `adjacency[u]`
+means the undirected edge {u,v}. Adjacency must be symmetric, without loops,
+without bits at or above n, and with zero rows at or above n. Constructors
+validate sizes, endpoints and repeated edges. A directly constructed `Graph`
+is validated when passed to a native function. Tutte accepts at most 24 edges.
+Core limits, overflow checks and exponential costs still apply; see the
+[Rust function table](../README.md#find-a-function).
+
+All exact values, including 128-bit results and signed polynomial coefficients,
+are Python `int`. Polynomial tuples run from the constant term upward. For
+`Tutte`, `coefficients[i][j]` multiplies x^i y^j; its nested tuples include only
+the declared degrees. Spectra return Python floats; `_f32` values are rounded
+by the native f32 computation, then widened exactly to Python floats.
+
+Native exceptions copy `code`, `kind`, `kind_name`, `position`, `field`, and
+`reason`. The code is kind + 256 * (k + 1) for a named input at zero-based C
+argument position k; otherwise it is kind alone. `position` is k or `None`;
+`field` names the core input. Kind/name come from `rm_graphinv_error_kind` and
+`rm_graphinv_error_kind_name`. Detail fields `expected`, `found`, `index`,
+`expected_value`, and `found_value` are numbers only when their `set` mask bits
+are present, otherwise `None`. No current native error sets those numeric bits.
+The loader exception has no native detail fields. Python argument validation
+can also raise `TypeError`, `ValueError`, or `OverflowError` before calling C.
+
+## Threads
+
+As [the C contract](c-api.md#status-and-caller-owned-error-detail) specifies,
+there is no stored error data or other state between calls. Each Python call
+makes its own output buffers and detail struct. `ctypes.CDLL` releases the
+Python lock during the C call, so native calls can run concurrently.
+
+The return code identifies the kind and C argument position even if detail is
+null. It can be decoded on another thread after a different failure. The reason
+and core field require the original detail struct; decoding a code cannot
+recover them. `python/tests/test_threads.py` checks both rules and runs every
+fixture call four times with eight workers against serial results, including
+float bits and exception class, code and field, in under 20 seconds.
+
+## Equal bits
+
+Part 3 replays all 1327 fixture rows: 903 exact rows and 212 spectrum rows at
+each precision, across all 27 invariant functions. The reference stream comes
+from the Rust fixture runner. Python compares integer words, signed polynomial
+words, Tutte degrees and coefficients, spectrum bits, and error codes and
+fields. f32 results widen to f64 before comparing bits, matching the runner.
+This proves binding agreement on those rows; independent mathematical oracle
+validation remains in the Rust fixture tests.
+
+## Example
+
+[`python/examples/example.py`](../python/examples/example.py) constructs the
+Petersen graph from the same 15 edges as the C example. It sums the Tutte
+coefficients to evaluate at (1, 1), formats f64 with 15 significant digits and
+f32 with six, and displays the empty-graph diameter error. The pytest gate
+runs it and compares its output with this block and the C document block.
+
+<!-- expected output of python/examples/example.py -->
+```text
+spanning_tree_count: 2000
+chromatic_number: 3
+chromatic_polynomial: 0 -704 2606 -4305 4275 -2861 1353 -455 105 -15 1
+tutte_polynomial(1,1): 2000
+adjacency_spectrum: -2 -2 -2 -2 0.999999999999999 1 1 1 1 3
+adjacency_spectrum_f32: -2 -2 -2 -2 0.999999 1 1 1 1 3
+labeled_tree_count(10): 100000000
+diameter(empty): 2 2 no_value the graph has no vertices
+```
