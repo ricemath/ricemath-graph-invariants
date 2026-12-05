@@ -4,3 +4,5 @@ Verify focused coverage and run the declared project gate without changing fixtu
 Read the plan and gate; the supplied failure ends in Octave package testing, while C export coverage already exists. Running the full gate to locate the actual failing command.
 Confirmed the package smoke test runs in a fresh Octave process and captures installation output. No source change yet: waiting for the gate to expose the precise package error.
 Focused Octave tests reproduce the real failure: test_docs reports the missing labeled_bicoloured_graph_count C export. Package install passes with a documentation-cache warning; updating the MATLAB API table for the added exports.
+Added the 18 missing MATLAB API entries and corrected the maximum_matching note: C exports exist, while MATLAB adapters remain skipped. The previously failing test_docs now passes in 0.6 seconds.
+The full gate passed Rust, C, wasm and Python checks, then staticcheck failed because its default cache is read-only. Rerunning the unchanged gate with XDG_CACHE_HOME under target/.
