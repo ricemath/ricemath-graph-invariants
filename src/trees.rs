@@ -88,17 +88,30 @@ fn det_mod(g: &Graph, p: u64) -> u64 {
 /// The number of spanning trees of `g` (0 for a graph that is not connected and for the graph
 /// with no vertex; 1 for one vertex).
 ///
+/// # Usage
+///
+/// For the exact number of spanning trees; it is faster and has a wider graph range than
+/// `T(1, 1)` of [`tutte_polynomial`](crate::tutte_polynomial) (at most 24 edges). `g` has at
+/// most 32 vertices. A graph that is not connected, or has no vertex, gives 0 (not an
+/// error); one vertex gives 1. Dense graphs of high order can exceed `u128`.
+///
 /// # Errors
 ///
 /// [`Error::NoValue`] when the count is above `u128::MAX` (for example `K_32`, `32^30`).
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_graph_invariants::{Graph, trees::spanning_tree_count};
+/// use ricemath_graph_invariants::{Graph, spanning_tree_count};
 /// assert_eq!(spanning_tree_count(&Graph::complete(5).unwrap()), Ok(125)); // 5^3
 /// assert_eq!(spanning_tree_count(&Graph::petersen()), Ok(2000));
 /// ```
+///
+/// # See also
+///
+/// - [`tutte_polynomial`](crate::tutte_polynomial): `T(1, 1)` is this count for a connected graph.
+/// - [`labeled_tree_count`](crate::labeled_tree_count): the count for a complete graph.
+/// - [`laplacian_spectrum`](crate::laplacian_spectrum): the product of the nonzero values / `n`.
 pub fn spanning_tree_count(g: &Graph) -> Result<u128, Error> {
     if g.order() == 0 {
         return Ok(0);
@@ -122,6 +135,29 @@ mod tests {
     use super::{PRIMES, inv_mod, mul_mod, pow_mod, spanning_tree_count};
     use crate::error::Error;
     use crate::graph::Graph;
+
+    #[test]
+    fn zero_exponent_and_small_prime_pivoting() {
+        assert_eq!(pow_mod(3, 0, 5), 1);
+        // Cayley's formula gives 4^(4-2) trees for these prime moduli.
+        let g = Graph::complete(4).unwrap();
+        for p in [5, 7] {
+            assert_eq!(super::det_mod(&g, p), 4_u64.pow(2) % p);
+        }
+        // Two triangles sharing one vertex have 3 * 3 spanning trees.
+        // Modulo seven, the leading 2x2 minor vanishes and forces a swap.
+        let butterfly =
+            Graph::from_edges(5, &[[0, 1], [1, 2], [2, 0], [2, 3], [3, 4], [4, 2]]).unwrap();
+        for p in [5, 7, 11] {
+            assert_eq!(super::det_mod(&butterfly, p), (3 * 3) % p);
+        }
+        for n in 2..=8 {
+            let path = Graph::path(n).unwrap();
+            for p in [3, 5, 7] {
+                assert_eq!(super::det_mod(&path, p), 1);
+            }
+        }
+    }
 
     #[test]
     fn modular_helpers() {

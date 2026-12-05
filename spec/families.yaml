@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: families
 module: families
-status: planned
+status: implemented
 row: GRAPH-FAMILY-COUNTS
 functions: [labeled_graph_count, connected_labeled_graph_count, labeled_tree_count, unlabeled_graph_count, unlabeled_tree_count]
 signatures: |

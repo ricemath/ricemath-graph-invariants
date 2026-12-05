@@ -149,6 +149,49 @@ mod tests {
     use crate::float::Float;
     use crate::graph::MAX_VERTICES;
 
+    #[test]
+    fn reciprocal_threshold_rotation_has_exact_bits() {
+        // At |theta| = 1/epsilon, the diagonal correction is exactly epsilon/2.
+        for sign in [-1.0_f64, 1.0] {
+            let mut a = matrix::<f64>(&[&[0.0, 1.0], &[1.0, sign * 2.0 / f64::EPSILON]]);
+            super::rotate(&mut a, 2, 0, 1);
+            assert_eq!(
+                super::at(&a, 0, 0).to_bits(),
+                (-sign * f64::EPSILON / 2.0).to_bits()
+            );
+            assert_eq!(super::at(&a, 0, 1).to_bits(), 0.0_f64.to_bits());
+            assert_eq!(super::at(&a, 1, 0).to_bits(), 0.0_f64.to_bits());
+        }
+        for sign in [-1.0_f32, 1.0] {
+            let mut a = matrix::<f32>(&[&[0.0, 1.0], &[1.0, f64::from(sign * 2.0 / f32::EPSILON)]]);
+            super::rotate(&mut a, 2, 0, 1);
+            assert_eq!(
+                super::at(&a, 0, 0).to_bits(),
+                (-sign * f32::EPSILON / 2.0).to_bits()
+            );
+            assert_eq!(super::at(&a, 0, 1).to_bits(), 0.0_f32.to_bits());
+            assert_eq!(super::at(&a, 1, 0).to_bits(), 0.0_f32.to_bits());
+        }
+    }
+
+    #[test]
+    fn large_finite_theta_keeps_small_rotation() {
+        let mut a = matrix::<f64>(&[&[0.0, 1.0], &[1.0, 2e200]]);
+        super::rotate(&mut a, 2, 0, 1);
+        // theta^2 overflows, but the reciprocal branch retains a finite
+        // negative diagonal correction rather than rounding it to zero.
+        let correction = super::at(&a, 0, 0);
+        assert!(correction < 0.0 && correction.is_finite());
+        assert_eq!(super::at(&a, 0, 1).to_bits(), 0.0_f64.to_bits());
+    }
+
+    #[test]
+    fn sorting_preserves_equal_signed_zero_order() {
+        let mut values = [0.0_f64, -0.0];
+        super::sort(&mut values);
+        assert_eq!(values.map(f64::to_bits), [0.0_f64, -0.0].map(f64::to_bits));
+    }
+
     fn matrix<T: Float>(rows: &[&[f64]]) -> Square<T> {
         let mut a = [[T::ZERO; MAX_VERTICES]; MAX_VERTICES];
         for (i, row) in rows.iter().enumerate() {

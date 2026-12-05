@@ -1,10 +1,6 @@
 # PLAN: ricemath-graph-invariants
 
-Status 2026-12-01: repository seeded (shared API: the bitset graph type, the exact result types, the
-error type, the float trait, the Jacobi method; the four spectra and the spanning tree count with
-tests; oracle and fixtures of every planned function; stubs and specs; lint standard v1; gate). The
-rows below are drafted for the SkyBuild project of this repository; a row key is written here by its
-tail (the service adds the project prefix `GRAPHINV-`). Nothing is published. Plan source: the owner's
+Status 2026-12-01: 0.1.0 ready for the owner's publish. Nothing is published. Plan source: the owner's
 `ricemathplan` directory (domains/disc-discrete-esoteric.md row DISC-9; 08-owner-decisions.md;
 14-citations-and-validation.md; 29-lint-standard-and-refactory.md).
 
@@ -57,7 +53,7 @@ Later, not in 0.1: graphs above 32 vertices (a bitset of `u64` or slices), multi
 graphs as inputs, weighted graphs, graph isomorphism and canonical forms, the Tutte polynomial above 24
 edges (a faster method), the flow and reliability polynomials, more enumerations, eigenvectors, a
 `petgraph` adapter (a separate crate: no dependency here), the Python package (its own repository),
-calculator pages, a C ABI and other languages, the platform matrix of the owner decision of 2026-11-28.
+calculator pages, other languages, the platform matrix of the owner decision of 2026-11-28.
 
 ## Design points
 
@@ -118,18 +114,21 @@ owner then decides on a new generator run.
 
 ## Rows
 
-| Row (key tail) | Content | Depends on |
-|---|---|---|
-| seed | Shared API, `spectrum` (4 functions), `trees`, oracle, fixtures, stubs, specs, lint standard v1, gate | - |
-| CHARACTERISTIC-POLYNOMIALS | `charpoly`: 2 functions | - |
-| CHROMATIC-POLYNOMIAL | `chromatic`: 2 functions | - |
-| TUTTE-POLYNOMIAL | `tutte`: 1 function | - |
-| MATCHING-POLYNOMIAL | `matching`: 2 functions | - |
-| INDEPENDENCE-AND-CLIQUE-POLYNOMIALS | `independence`: 4 functions | - |
-| GRAPH-FAMILY-COUNTS | `families`: 5 functions | - |
-| DISTANCE-INVARIANTS | `metric`: 6 functions | - |
-| ROOT-RE-EXPORTS-AND-VALIDATION-REPORT | Root re-exports, `examples/validation_report.rs`, `docs/validation-report.json`, gate step | all rows above |
-| RELEASE-0-1-DRY-RUN | README table, CHANGELOG, PLAN status, version 0.1.0, `docs/release-checklist-0.1.md` (the owner publishes) | report row |
+| Row (key tail) | Content | Depends on | Status |
+|---|---|---|---|
+| seed | Shared API, `spectrum` (4 functions), `trees`, oracle, fixtures, stubs, specs, lint standard v1, gate | - | done |
+| CHARACTERISTIC-POLYNOMIALS | `charpoly`: 2 functions | - | done |
+| CHROMATIC-POLYNOMIAL | `chromatic`: 2 functions | - | done |
+| TUTTE-POLYNOMIAL | `tutte`: 1 function | - | done |
+| MATCHING-POLYNOMIAL | `matching`: 2 functions | - | done |
+| INDEPENDENCE-AND-CLIQUE-POLYNOMIALS | `independence`: 4 functions | - | done |
+| GRAPH-FAMILY-COUNTS | `families`: 5 functions | - | done |
+| DISTANCE-INVARIANTS | `metric`: 6 functions | - | done |
+| ROOT-RE-EXPORTS-AND-VALIDATION-REPORT | Root re-exports, `examples/validation_report.rs`, `docs/validation-report.json`, gate step | all rows above | done |
+| RELEASE-0-1-DRY-RUN | README table, CHANGELOG, PLAN status, version 0.1.0, `docs/release-checklist-0.1.md` (the owner publishes) | report row | done |
+| C-LIBRARY-1 to -7 | C library `capi/`: C functions for the graph constructors and all 27 functions, error details, generated header, C test, fixture replay through C, input checks, thread test, docs/c-api.md | RELEASE-0-1-DRY-RUN | open |
+| WASM-1 to -4 | WebAssembly module `wasm/` with a plain C ABI over the C library, JavaScript wrapper `wasm/js/` with `.d.ts`, types check, fixture replay under Node with equal words, docs/wasm.md | C-LIBRARY-1 to -7 | done |
+| PYTHON-1 to -4 | Python package `python/ricemath_graph_invariants` (ctypes over the C library), stubs, fixture replay, thread test, docs/python.md | WASM-1 to -4 | done |
 
 Each function row edits only its own module file and spec file and creates its own test file, so the
 seven rows run in parallel with disjoint file sets. They call only the public API, the seed functions
@@ -137,8 +136,8 @@ and the crate-internal helpers of the seed.
 
 ## Not measured or not done in the seed
 
-- The exact functions of the rows have no code yet; the seed tests prove that the fixtures are
-  consistent and that the helpers reject wrong results (`tests/replay_guard.rs`).
+- All function rows are implemented; fixture replay and property tests run in the gate.
+  `tests/replay_guard.rs` also checks that the replay helpers reject wrong results.
 - No comparison with NetworkX (not installed, not called, not read).
 - The float mirror uses numpy scalars, which round `+ - * /` and `sqrt` as IEEE 754 asks, as `libm` and
   Rust do; the factor 8 in `k` covers any difference.

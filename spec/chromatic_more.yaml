@@ -1,0 +1,30 @@
+# Exact edge-colouring and colouring-count helpers.
+name: chromatic_more
+module: chromatic
+status: implemented
+row: GRAPHINV-LINE-GRAPH-AND-CHROMATIC-INDEX
+functions: [line_graph, chromatic_index, acyclic_orientation_count, proper_colouring_count]
+signatures: |
+  pub fn line_graph(g: &Graph) -> Result<Graph, Error>
+  pub fn chromatic_index(g: &Graph) -> Result<usize, Error>
+  pub fn acyclic_orientation_count(g: &Graph) -> Result<u128, Error>
+  pub fn proper_colouring_count(g: &Graph, k: u32) -> Result<u128, Error>
+summary: "line graph, edge chromatic number, acyclic orientations and proper labelled colourings"
+fixture: ../data/chromatic_more.tsv chromatic_index
+formula: "L(G) joins incident edges in Graph::edges order; edge chromatic number=chi(L(G)); a(G)=|P(G,-1)|; colourings=P(G,k)"
+range_note: "Line graph and edge colouring require at most 32 edges (InvalidInput g); polynomial evaluations use checked i128 arithmetic (NoValue on overflow or negative count); exponential worst-case cost"
+citations:
+  - source: "Bondy, J. A. and Murty, U. S. R., Graph Theory (book; not read)"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "gen_chromatic_more.py: exact edge-subset inclusion-exclusion, incident edge pairs and vertex colourability; replay checks both exact columns and named errors"
+    test: tests/chromatic_more.rs
+  - route: X
+    what: "none: independent route S enumerates edge colourings by endpoint masks, every orientation by topological sorting, and proper vertex assignments by backtracking (n <= 10)"
+    test: tests/chromatic_more.rs
+  - route: P
+    what: "family_identities and replay: Vizing bounds, bipartite Delta, complete graph parity, Petersen 4, factorial orientations, forest and cycle orientations, cycle line graphs, zero counts below chi, null graph, overflow and capacity"
+    test: tests/chromatic_more.rs
+types: [Graph, usize, u128]
