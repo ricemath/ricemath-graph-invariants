@@ -3,3 +3,4 @@ Reproduce the failing gate step and identify the smallest fix within the assigne
 Verify focused coverage and run the declared project gate without changing fixtures or plans.
 Read the plan and gate; the supplied failure ends in Octave package testing, while C export coverage already exists. Running the full gate to locate the actual failing command.
 Confirmed the package smoke test runs in a fresh Octave process and captures installation output. No source change yet: waiting for the gate to expose the precise package error.
+Focused Octave tests reproduce the real failure: test_docs reports the missing labeled_bicoloured_graph_count C export. Package install passes with a documentation-cache warning; updating the MATLAB API table for the added exports.
