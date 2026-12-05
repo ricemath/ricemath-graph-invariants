@@ -436,6 +436,133 @@ exact! { "Returns unlabeled forest count. Exact for both ABI names.", rm_graphin
 exact! { "Returns unlabeled forest count. Exact for both ABI names.", rm_graphinv_unlabeled_forest_count_f32, n: usize, RmGraphinvU128, u128_of, core::convert::identity, core_fns::families::unlabeled_forest_count }
 exact! { "Returns labeled even graph count. Exact for both ABI names.", rm_graphinv_labeled_even_graph_count, n: usize, RmGraphinvU128, u128_of, core::convert::identity, core_fns::families::labeled_even_graph_count }
 exact! { "Returns labeled even graph count. Exact for both ABI names.", rm_graphinv_labeled_even_graph_count_f32, n: usize, RmGraphinvU128, u128_of, core::convert::identity, core_fns::families::labeled_even_graph_count }
+exact! { "Returns labeled bicoloured graph count. Exact for both ABI names.", rm_graphinv_labeled_bicoloured_graph_count, n: usize, RmGraphinvU128, u128_of, core::convert::identity, core_fns::families::labeled_bicoloured_graph_count }
+exact! { "Returns labeled bicoloured graph count. Exact for both ABI names.", rm_graphinv_labeled_bicoloured_graph_count_f32, n: usize, RmGraphinvU128, u128_of, core::convert::identity, core_fns::families::labeled_bicoloured_graph_count }
+exact! { "Returns domination polynomial. Exact for both ABI names.", rm_graphinv_domination_polynomial, g: *const RmGraphinvGraph, RmGraphinvPoly, |v| poly_of(&v), core::convert::identity, core_fns::independence::domination_polynomial }
+exact! { "Returns domination polynomial. Exact for both ABI names.", rm_graphinv_domination_polynomial_f32, g: *const RmGraphinvGraph, RmGraphinvPoly, |v| poly_of(&v), core::convert::identity, core_fns::independence::domination_polynomial }
+exact! { "Returns domination number. Exact for both ABI names.", rm_graphinv_domination_number, g: *const RmGraphinvGraph, usize, core::convert::identity, core::convert::identity, core_fns::independence::domination_number }
+exact! { "Returns domination number. Exact for both ABI names.", rm_graphinv_domination_number_f32, g: *const RmGraphinvGraph, usize, core::convert::identity, core::convert::identity, core_fns::independence::domination_number }
+exact! { "Returns independent domination number. Exact for both ABI names.", rm_graphinv_independent_domination_number, g: *const RmGraphinvGraph, usize, core::convert::identity, Ok, core_fns::independence::independent_domination_number }
+exact! { "Returns independent domination number. Exact for both ABI names.", rm_graphinv_independent_domination_number_f32, g: *const RmGraphinvGraph, usize, core::convert::identity, Ok, core_fns::independence::independent_domination_number }
+exact! { "Returns vertex cover number. Exact for both ABI names.", rm_graphinv_vertex_cover_number, g: *const RmGraphinvGraph, usize, core::convert::identity, Ok, core_fns::independence::vertex_cover_number }
+exact! { "Returns vertex cover number. Exact for both ABI names.", rm_graphinv_vertex_cover_number_f32, g: *const RmGraphinvGraph, usize, core::convert::identity, Ok, core_fns::independence::vertex_cover_number }
+exact! { "Returns matching number. Exact for both ABI names.", rm_graphinv_matching_number, g: *const RmGraphinvGraph, usize, core::convert::identity, Ok, core_fns::matching::matching_number }
+exact! { "Returns matching number. Exact for both ABI names.", rm_graphinv_matching_number_f32, g: *const RmGraphinvGraph, usize, core::convert::identity, Ok, core_fns::matching::matching_number }
+exact! { "Returns hosoya index. Exact for both ABI names.", rm_graphinv_hosoya_index, g: *const RmGraphinvGraph, RmGraphinvU128, u128_of, Ok, core_fns::matching::hosoya_index }
+exact! { "Returns hosoya index. Exact for both ABI names.", rm_graphinv_hosoya_index_f32, g: *const RmGraphinvGraph, RmGraphinvU128, u128_of, Ok, core_fns::matching::hosoya_index }
+exact! { "Returns edge cover number. Exact for both ABI names.", rm_graphinv_edge_cover_number, g: *const RmGraphinvGraph, usize, core::convert::identity, core::convert::identity, core_fns::matching::edge_cover_number }
+exact! { "Returns edge cover number. Exact for both ABI names.", rm_graphinv_edge_cover_number_f32, g: *const RmGraphinvGraph, usize, core::convert::identity, core::convert::identity, core_fns::matching::edge_cover_number }
+/// Returns vertex eccentricity; exact for both ABI names.
+/// # Safety
+/// g and out are nonnull, aligned and valid for one read and write respectively.
+/// detail is null or writable for one detail. All regions are separate.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_graphinv_eccentricity(
+    g: *const RmGraphinvGraph,
+    v: usize,
+    out: *mut usize,
+    detail: *mut RmGraphinvErrorDetail,
+) -> i32 {
+    if g.is_null() {
+        return finish(Err(null_fault(259, "g")), detail);
+    }
+    if out.is_null() {
+        return finish(Err(null_fault(771, "out")), detail);
+    }
+    let result = boundary(
+        &["g", "v", "out"],
+        || {
+            // SAFETY: the caller supplies a readable graph, checked nonnull.
+            let input = unsafe { g.read() };
+            core_fns::metric::eccentricity(&build(&input)?, v)
+        },
+        |value| {
+            // SAFETY: the caller supplies a separate writable output, checked nonnull.
+            unsafe {
+                out.write(value);
+            }
+        },
+    );
+    finish(result, detail)
+}
+/// Writes maximum matching pairs as consecutive endpoints; `out_len` is capacity in pairs.
+/// # Safety
+/// g is readable; out holds `2 * out_len` writable usize values; count holds one usize.
+/// These pointers are nonnull and aligned. detail is null or writable for one detail.
+/// All regions are separate. Only the count returned pairs are written.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_graphinv_maximum_matching(
+    g: *const RmGraphinvGraph,
+    out: *mut usize,
+    out_len: usize,
+    count: *mut usize,
+    detail: *mut RmGraphinvErrorDetail,
+) -> i32 {
+    if g.is_null() {
+        return finish(Err(null_fault(259, "g")), detail);
+    }
+    if out.is_null() {
+        return finish(Err(null_fault(515, "out")), detail);
+    }
+    if count.is_null() {
+        return finish(Err(null_fault(1027, "count")), detail);
+    }
+    let result = boundary(
+        &["g", "out", "out_len", "count"],
+        || {
+            // SAFETY: the caller supplies a readable graph, checked nonnull.
+            let input = unsafe { g.read() };
+            let graph = build(&input)?;
+            let mut pairs = [[0; 2]; 16];
+            let n = core_fns::matching::maximum_matching(
+                &graph,
+                pairs.get_mut(..out_len.min(16)).unwrap_or(&mut []),
+            )?;
+            Ok((pairs, n))
+        },
+        |(pairs, n)| {
+            // SAFETY: arrays are contiguous; n <= out_len pairs fit in the separate output.
+            unsafe {
+                core::ptr::copy_nonoverlapping(pairs.as_ptr().cast::<usize>(), out, 2 * n);
+            }
+            // SAFETY: count is separate, writable and checked nonnull.
+            unsafe {
+                count.write(n);
+            }
+        },
+    );
+    finish(result, detail)
+}
+/// Returns vertex eccentricity; exact for both ABI names.
+/// # Safety
+/// g and out are nonnull, aligned and valid for one read and write respectively.
+/// detail is null or writable for one detail. All regions are separate.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_graphinv_eccentricity_f32(
+    g: *const RmGraphinvGraph,
+    v: usize,
+    out: *mut usize,
+    detail: *mut RmGraphinvErrorDetail,
+) -> i32 {
+    // SAFETY: the caller meets the identical requirements of the unsuffixed export.
+    unsafe { rm_graphinv_eccentricity(g, v, out, detail) }
+}
+/// Writes maximum matching pairs as consecutive endpoints; `out_len` is capacity in pairs.
+/// # Safety
+/// g is readable; out holds `2 * out_len` writable usize values; count holds one usize.
+/// These pointers are nonnull and aligned. detail is null or writable for one detail.
+/// All regions are separate. Only the count returned pairs are written.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_graphinv_maximum_matching_f32(
+    g: *const RmGraphinvGraph,
+    out: *mut usize,
+    out_len: usize,
+    count: *mut usize,
+    detail: *mut RmGraphinvErrorDetail,
+) -> i32 {
+    // SAFETY: the caller meets the identical requirements of the unsuffixed export.
+    unsafe { rm_graphinv_maximum_matching(g, out, out_len, count, detail) }
+}
 /// Returns the proper colouring count with k labelled colours.
 /// # Safety
 /// g is aligned and readable for one graph; out is aligned and writable for one value.
@@ -1128,6 +1255,58 @@ mod tests {
             // SAFETY: null graph is rejected before access.
             assert_eq!(unsafe { export(ptr::null(), 3, &raw mut out, &raw mut d) }, 259);
             check_detail(&d, 259, "g", "the pointer is null"); assert_eq!(out, before);
+        }
+    } }
+    new_export_test! { labeled_bicoloured_graph_count_exports, rm_graphinv_labeled_bicoloured_graph_count, rm_graphinv_labeled_bicoloured_graph_count_f32, RmGraphinvU128, 3, 21, u128_of(core_fns::families::labeled_bicoloured_graph_count(3).unwrap()), 257, "n", u128_of(99) }
+    new_export_test! { domination_polynomial_exports, rm_graphinv_domination_polynomial, rm_graphinv_domination_polynomial_f32, RmGraphinvPoly, &graph_of(&Graph::path(4).unwrap()), &graph_of(&Graph::empty(32).unwrap()), poly_of(&core_fns::independence::domination_polynomial(&Graph::path(4).unwrap()).unwrap()), 257, "g", poly_of(&core_fns::independence::independence_polynomial(&Graph::empty(0).unwrap())) }
+    new_export_test! { domination_number_exports, rm_graphinv_domination_number, rm_graphinv_domination_number_f32, usize, &graph_of(&Graph::path(4).unwrap()), &graph_of(&Graph::empty(32).unwrap()), core_fns::independence::domination_number(&Graph::path(4).unwrap()).unwrap(), 257, "g", 99 }
+    new_export_test! { independent_domination_number_exports, rm_graphinv_independent_domination_number, rm_graphinv_independent_domination_number_f32, usize, &graph_of(&Graph::path(4).unwrap()), &RmGraphinvGraph { n: 33, adjacency: [0; 32] }, core_fns::independence::independent_domination_number(&Graph::path(4).unwrap()), 257, "g", 99 }
+    new_export_test! { vertex_cover_number_exports, rm_graphinv_vertex_cover_number, rm_graphinv_vertex_cover_number_f32, usize, &graph_of(&Graph::path(4).unwrap()), &RmGraphinvGraph { n: 33, adjacency: [0; 32] }, core_fns::independence::vertex_cover_number(&Graph::path(4).unwrap()), 257, "g", 99 }
+    new_export_test! { matching_number_exports, rm_graphinv_matching_number, rm_graphinv_matching_number_f32, usize, &graph_of(&Graph::path(4).unwrap()), &RmGraphinvGraph { n: 33, adjacency: [0; 32] }, core_fns::matching::matching_number(&Graph::path(4).unwrap()), 257, "g", 99 }
+    new_export_test! { hosoya_index_exports, rm_graphinv_hosoya_index, rm_graphinv_hosoya_index_f32, RmGraphinvU128, &graph_of(&Graph::path(4).unwrap()), &RmGraphinvGraph { n: 33, adjacency: [0; 32] }, u128_of(core_fns::matching::hosoya_index(&Graph::path(4).unwrap())), 257, "g", u128_of(99) }
+    new_export_test! { edge_cover_number_exports, rm_graphinv_edge_cover_number, rm_graphinv_edge_cover_number_f32, usize, &graph_of(&Graph::path(4).unwrap()), &graph_of(&Graph::empty(1).unwrap()), core_fns::matching::edge_cover_number(&Graph::path(4).unwrap()).unwrap(), 2, "", 99 }
+    test_case! { eccentricity_exports {
+        let graph = Graph::path(4).unwrap(); let g = graph_of(&graph);
+        for export in [rm_graphinv_eccentricity, rm_graphinv_eccentricity_f32] {
+            let mut out = 99; let mut d = dirty_detail();
+            // SAFETY: all arguments are separate live values.
+            assert_eq!(unsafe { export(&raw const g, 0, &raw mut out, &raw mut d) }, 0);
+            assert_eq!(out, core_fns::metric::eccentricity(&graph, 0).unwrap());
+            for (input, v, code, field) in [(&g, 4, 513, "v"), (&graph_of(&Graph::empty(2).unwrap()), 0, 2, "")] {
+                let before = out;
+                // SAFETY: invalid inputs are rejected before output is written.
+                assert_eq!(unsafe { export(input, v, &raw mut out, &raw mut d) }, code);
+                assert_eq!(out, before); assert_eq!(d.code, code);
+                assert_eq!(d.field, Fault { code, field, reason: "" }.detail().field);
+            }
+            // SAFETY: null output is rejected before use.
+            assert_eq!(unsafe { export(&raw const g, 0, ptr::null_mut(), &raw mut d) }, 771);
+            check_detail(&d, 771, "out", "the pointer is null");
+        }
+    } }
+    test_case! { maximum_matching_exports {
+        for export in [rm_graphinv_maximum_matching, rm_graphinv_maximum_matching_f32] {
+            for graph in [Graph::path(4).unwrap(), Graph::empty(0).unwrap(), Graph::empty(4).unwrap(), Graph::path(32).unwrap()] {
+                let g = graph_of(&graph); let mut out = [[99; 2]; 17]; let mut count = 99;
+                let mut expected = out; let n = core_fns::matching::maximum_matching(&graph, &mut expected).unwrap();
+                let mut d = dirty_detail();
+                // SAFETY: buffer holds 17 pairs; graph, count and detail are separate.
+                assert_eq!(unsafe { export(&raw const g, out.as_mut_ptr().cast(), 17, &raw mut count, &raw mut d) }, 0);
+                assert_eq!(count, n); assert_eq!(out, expected);
+                if graph.order() >= 2 {
+                    let before = out; let old_count = count;
+                    // SAFETY: short buffer is rejected before writes.
+                    assert_eq!(unsafe { export(&raw const g, out.as_mut_ptr().cast(), 0, &raw mut count, &raw mut d) }, 513);
+                    assert_eq!(out, before); assert_eq!(count, old_count);
+                    check_detail(&d, 513, "out", "must hold at least order / 2 pairs");
+                }
+                // SAFETY: null buffer is rejected even for an empty graph.
+                assert_eq!(unsafe { export(&raw const g, ptr::null_mut(), 0, &raw mut count, &raw mut d) }, 515);
+                check_detail(&d, 515, "out", "the pointer is null");
+                // SAFETY: null count is rejected before writes.
+                assert_eq!(unsafe { export(&raw const g, out.as_mut_ptr().cast(), 17, ptr::null_mut(), &raw mut d) }, 1027);
+                check_detail(&d, 1027, "count", "the pointer is null");
+            }
         }
     } }
     #[test]
