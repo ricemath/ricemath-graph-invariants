@@ -7,3 +7,4 @@ Focused Octave tests reproduce the real failure: test_docs reports the missing l
 Added the 18 missing MATLAB API entries and corrected the maximum_matching note: C exports exist, while MATLAB adapters remain skipped. The previously failing test_docs now passes in 0.6 seconds.
 The full gate passed Rust, C, wasm and Python checks, then staticcheck failed because its default cache is read-only. Rerunning the unchanged gate with XDG_CACHE_HOME under target/.
 The cache-adjusted gate is progressing; C export unit tests and independent fixture replay pass. The documentation correction requires no ABI, fixture or generator changes.
+The unchanged gate now passes Go staticcheck and golangci-lint with the writable cache; Go race tests and remaining language bindings are running.
