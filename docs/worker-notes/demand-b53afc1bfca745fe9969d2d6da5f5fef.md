@@ -14,3 +14,4 @@ Perl polynomial, chromatic, independence and metric suites passed. No further ch
 Perl passed 6,566 checks. The full MATLAB stage now passes, including package installation and all 1,327 replay rows with zero differences; Excel and XLL checks remain.
 All checks through Excel pass, as do XLL build and lint. Wine cannot create its server directory in the read-only default runtime path; rerunning with both cache and runtime directories under target/.
 A focused XLL harness retry confirms Wine still targets /run/user/1000/wine despite XDG_RUNTIME_DIR, which is read-only in this sandbox. This is an environment limitation; repository tests and XLL build/lint passed.
+Both XDG_RUNTIME_DIR and TMPDIR overrides leave Wine using the protected /run/user/1000 directory. The fix is complete; the only unexecuted validation is the XLL UDF harness because Wine cannot start.
