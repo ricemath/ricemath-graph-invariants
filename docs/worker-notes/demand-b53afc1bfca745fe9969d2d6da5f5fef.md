@@ -1,0 +1,4 @@
+Investigate the reported gate failure after reading the repository plan and rules.
+Reproduce the failing gate step and identify the smallest fix within the assigned export task.
+Verify focused coverage and run the declared project gate without changing fixtures or plans.
+Read the plan and gate; the supplied failure ends in Octave package testing, while C export coverage already exists. Running the full gate to locate the actual failing command.
