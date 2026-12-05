@@ -2,3 +2,4 @@ Investigate the reported gate failure after reading the repository plan and rule
 Reproduce the failing gate step and identify the smallest fix within the assigned export task.
 Verify focused coverage and run the declared project gate without changing fixtures or plans.
 Read the plan and gate; the supplied failure ends in Octave package testing, while C export coverage already exists. Running the full gate to locate the actual failing command.
+Confirmed the package smoke test runs in a fresh Octave process and captures installation output. No source change yet: waiting for the gate to expose the precise package error.
