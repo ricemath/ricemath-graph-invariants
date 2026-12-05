@@ -6,3 +6,4 @@ Both new C ABI tests passed in 0.11 seconds total; documented both equivalence p
 The gate caught Clippy similar_names for core/code; renamed the graph binding to reference and will rerun validation without lint exceptions.
 The first mutation run reports exactly the two expected comparison survivors so far; workspace tests and the corrected gate are running.
 The new tests cover every endpoint pair at order 32 and rejection at vertex 31; continuing the full mutation, workspace and gate checks.
+Baseline mutation run finished: 69 tested, 58 caught, 8 unviable, 2 equivalent survivors, 1 timeout; workspace tests passed and the gate passed Rust lint and tests; started the required repeated mutation run.
