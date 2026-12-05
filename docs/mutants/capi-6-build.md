@@ -32,4 +32,23 @@ No production code was changed; the unbounded loop occurs only in the mutant.
 
 ## Validation
 
-Validation results will be recorded after the mutation runs and project gate.
+Both mutation runs used cargo-mutants 27.1.0 with this command, under
+`nice -n 10` and `CARGO_BUILD_JOBS=2`:
+
+```sh
+CARGO_NET_OFFLINE=true cargo mutants -p ricemath-graph-invariants-capi -f capi/src/lib.rs --no-shuffle -j 4 -o target/mutants-capi-6
+```
+
+The first run took three minutes and the second four minutes; each tested 69
+mutants: 58 caught, 8 unviable, the two documented equivalents missed, and the
+`copy_text` change timed out. Each returned status 3 for those outcomes.
+
+`cargo test --offline --locked --workspace -j 2` passed, including the two new
+tests in 0.02 seconds total. Workspace Clippy and formatting passed in the gate.
+No production source was changed.
+
+The gate used writable caches via `XDG_CACHE_HOME` and `GOLANGCI_LINT_CACHE`
+under `target/`. Its first complete pass through the checks stopped at the final
+Wine harness because Wine could not create a server directory in read-only
+`/run/user/1000`. A repeat uses `XDG_RUNTIME_DIR` under `target/` as well.
+The final gate result is pending.
