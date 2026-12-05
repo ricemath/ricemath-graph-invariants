@@ -1,0 +1,4 @@
+I will inspect the repository rules and existing CI prerequisite checks.
+I will add the release metadata validation and regression tests before implementation.
+I will preserve blank owner fields and pinned CI actions, then run focused tests and tools/gate.sh.
+Only the requested release paths, gate step, and this required work record will change.
