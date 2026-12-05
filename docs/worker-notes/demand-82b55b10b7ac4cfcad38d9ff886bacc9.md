@@ -20,3 +20,4 @@ Repeated mutations matched the baseline exactly; gate passed all checks through 
 The final gate repeat is running with writable caches and a writable Wine runtime directory; implementation and mutation validation are complete.
 The final gate repeat is running with writable caches and a writable Wine runtime directory; implementation and mutation validation are complete.
 The final gate repeat is running with writable caches and a writable Wine runtime directory; implementation and mutation validation are complete.
+Final: tests and report complete; both mutation runs agree, workspace tests and all gate stages before the final Wine harness passed. The gate remains environment-blocked because Wine uses read-only /run/user/1000 even with XDG_RUNTIME_DIR overridden; no production or gate code was changed.
