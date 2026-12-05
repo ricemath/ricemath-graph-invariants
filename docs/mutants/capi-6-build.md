@@ -51,4 +51,9 @@ The gate used writable caches via `XDG_CACHE_HOME` and `GOLANGCI_LINT_CACHE`
 under `target/`. Its first complete pass through the checks stopped at the final
 Wine harness because Wine could not create a server directory in read-only
 `/run/user/1000`. A repeat uses `XDG_RUNTIME_DIR` under `target/` as well.
-The final gate result is pending.
+The repeat reached the same final harness and failed with the same read-only
+server-directory error: this Wine installation still selects `/run/user/1000`
+despite the environment override. Both runs passed all preceding checks,
+including the XLL cross build, clang-tidy and cppcheck. Neither produced
+`GATE GREEN`; the final harness needs an environment where Wine can create its
+server directory. No gate checks were bypassed and no protected files changed.
