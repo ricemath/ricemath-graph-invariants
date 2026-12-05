@@ -31,10 +31,7 @@ mod mutants_5_build {
             (detail.field.as_slice(), if code == 0 { "" } else { "g" }),
             (detail.reason.as_slice(), reason),
         ] {
-            for (actual, expected) in buffer
-                .iter()
-                .zip(text.bytes().chain(core::iter::repeat(0)))
-            {
+            for (actual, expected) in buffer.iter().zip(text.bytes().chain(core::iter::repeat(0))) {
                 assert_eq!(actual.to_ne_bytes(), [expected]);
             }
             assert_eq!(buffer.last(), Some(&0));
@@ -50,7 +47,7 @@ mod mutants_5_build {
         // Given all small simple graphs, when C rebuilds them, then topology and core polynomials agree.
         for n in 0_usize..=5 {
             let pairs: Vec<_> = (0..n)
-                .flat_map(|u| ((u + 1)..n).map(move |v| (u, v)))
+                .flat_map(|u| ((u + 1)..n).map(move |v| [u, v]))
                 .collect();
             for mask in 0_usize..(1 << pairs.len()) {
                 let edges: Vec<_> = pairs
