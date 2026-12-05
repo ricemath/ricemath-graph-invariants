@@ -63,7 +63,8 @@ uses the helper, generated namespace and its own MEX directly.
 Use the full namespace `ricemath.graphinvariants`. Table arguments are MATLAB
 arguments, in order; C output buffers, lengths and detail pointers are managed by
 the gateway. `g` is a graph struct; `n`, `a`, `b`, `r`, `c`, `d` and `k` are
-nonnegative integral sizes or counts. Endpoints are zero-based.
+nonnegative integral sizes or counts. The vertex argument `v` and edge
+endpoints are zero-based.
 
 Numeric inputs may be `double` or `single`; wrappers convert them to double for
 C input validation. Inputs must be real and full. Ordinary functions broadcast
@@ -174,12 +175,32 @@ apply through this binding too. See the [function limits](../README.md#find-a-fu
 | `rm_graphinv_unlabeled_forest_count_f32` | `ricemath.graphinvariants.unlabeled_forest_count_f32(n)` | n | U128: lo, hi |
 | `rm_graphinv_labeled_even_graph_count` | `ricemath.graphinvariants.labeled_even_graph_count(n)` | n | U128: lo, hi |
 | `rm_graphinv_labeled_even_graph_count_f32` | `ricemath.graphinvariants.labeled_even_graph_count_f32(n)` | n | U128: lo, hi |
+| `rm_graphinv_labeled_bicoloured_graph_count` | `ricemath.graphinvariants.labeled_bicoloured_graph_count(n)` | n | U128: lo, hi |
+| `rm_graphinv_labeled_bicoloured_graph_count_f32` | `ricemath.graphinvariants.labeled_bicoloured_graph_count_f32(n)` | n | U128: lo, hi |
+| `rm_graphinv_domination_polynomial` | `ricemath.graphinvariants.domination_polynomial(g)` | g | Poly: degree, coefficients |
+| `rm_graphinv_domination_polynomial_f32` | `ricemath.graphinvariants.domination_polynomial_f32(g)` | g | Poly: degree, coefficients |
+| `rm_graphinv_domination_number` | `ricemath.graphinvariants.domination_number(g)` | g | uint64 |
+| `rm_graphinv_domination_number_f32` | `ricemath.graphinvariants.domination_number_f32(g)` | g | uint64 |
+| `rm_graphinv_independent_domination_number` | `ricemath.graphinvariants.independent_domination_number(g)` | g | uint64 |
+| `rm_graphinv_independent_domination_number_f32` | `ricemath.graphinvariants.independent_domination_number_f32(g)` | g | uint64 |
+| `rm_graphinv_vertex_cover_number` | `ricemath.graphinvariants.vertex_cover_number(g)` | g | uint64 |
+| `rm_graphinv_vertex_cover_number_f32` | `ricemath.graphinvariants.vertex_cover_number_f32(g)` | g | uint64 |
+| `rm_graphinv_matching_number` | `ricemath.graphinvariants.matching_number(g)` | g | uint64 |
+| `rm_graphinv_matching_number_f32` | `ricemath.graphinvariants.matching_number_f32(g)` | g | uint64 |
+| `rm_graphinv_hosoya_index` | `ricemath.graphinvariants.hosoya_index(g)` | g | U128: lo, hi |
+| `rm_graphinv_hosoya_index_f32` | `ricemath.graphinvariants.hosoya_index_f32(g)` | g | U128: lo, hi |
+| `rm_graphinv_edge_cover_number` | `ricemath.graphinvariants.edge_cover_number(g)` | g | uint64 |
+| `rm_graphinv_edge_cover_number_f32` | `ricemath.graphinvariants.edge_cover_number_f32(g)` | g | uint64 |
+| `rm_graphinv_eccentricity` | `ricemath.graphinvariants.eccentricity(g, v)` | g, v | uint64 |
+| `rm_graphinv_eccentricity_f32` | `ricemath.graphinvariants.eccentricity_f32(g, v)` | g, v | uint64 |
 | `rm_graphinv_proper_colouring_count` | `ricemath.graphinvariants.proper_colouring_count(g, k)` | g, k | U128: lo, hi |
 | `rm_graphinv_proper_colouring_count_f32` | `ricemath.graphinvariants.proper_colouring_count_f32(g, k)` | g, k | U128: lo, hi |
 | `rm_graphinv_walk_count` | `ricemath.graphinvariants.walk_count(g, k)` | g, k | U128: lo, hi |
 | `rm_graphinv_closed_walk_count` | `ricemath.graphinvariants.closed_walk_count(g, k)` | g, k | U128: lo, hi |
 
-`maximum_matching` has no C export and therefore no MATLAB wrapper.
+The C exports `rm_graphinv_maximum_matching` and
+`rm_graphinv_maximum_matching_f32` have no MATLAB wrappers yet; the gateway
+generator skips their matching-pair output buffers.
 
 ## Bits
 
