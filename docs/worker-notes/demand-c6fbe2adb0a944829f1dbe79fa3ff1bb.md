@@ -3,3 +3,4 @@ I will add the release metadata validation and regression tests before implement
 I will preserve blank owner fields and pinned CI actions, then run focused tests and tools/gate.sh.
 Only the requested release paths, gate step, and this required work record will change.
 Confirmed missing CI files, existing prerequisite regression suite, blank CITATION owner fields, and MISS_HIT 0.9.44. Adding release-step regression tests first.
+The first regression run failed as expected: all three release tests lacked .zenodo.json. Added blank metadata, pinned workflow, prerequisite installer, and standard-library gate validation; focused tests now run against implementation.
