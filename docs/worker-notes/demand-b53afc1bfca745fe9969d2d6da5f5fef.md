@@ -11,3 +11,4 @@ The unchanged gate now passes Go staticcheck and golangci-lint with the writable
 Go race tests and benchmarks pass; the gate is building the declared cross-platform Go targets before Perl, MATLAB, Excel and XLL checks.
 Go cross builds passed. Perl syntax, documentation, lint and formatting checks pass; waiting for the remaining binding tests in the gate.
 Perl polynomial, chromatic, independence and metric suites passed. No further changes are needed; the full gate continues.
+Perl passed 6,566 checks. The full MATLAB stage now passes, including package installation and all 1,327 replay rows with zero differences; Excel and XLL checks remain.
