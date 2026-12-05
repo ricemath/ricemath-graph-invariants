@@ -24,11 +24,15 @@ function sandbox(run) {
   }
 }
 
-function invoke(dir, source) {
+function invoke(dir, source, systemTools = false) {
   writeFileSync(join(dir, "tools/gate.sh"), source);
   return spawnSync("/bin/bash", ["tools/gate.sh"], {
     cwd: dir,
-    env: { HOME: dir, PATH: join(dir, "bin"), RICEMATH_JS_TOOLS: join(dir, "js") },
+    env: {
+      HOME: dir,
+      PATH: systemTools ? process.env.PATH : join(dir, "bin"),
+      RICEMATH_JS_TOOLS: join(dir, "js"),
+    },
     encoding: "utf8",
     timeout: 1000,
   });
@@ -170,4 +174,71 @@ test("only repository-file skips remain", () => {
       /SKIPPED: (?:no C files|excel\/(?:manifest\.xml|tools\/addin\.mjs) is not present)/,
     );
   }
+});
+
+const citation = readFileSync(new URL("../../CITATION.cff", import.meta.url), "utf8");
+
+for (const changed of [
+  null,
+  "CITATION.cff",
+  ".zenodo.json",
+  "publication_date",
+  "creator orcid",
+  "citation orcid",
+  "date-released",
+  "title",
+  "license",
+  "cff-version",
+  "empty owner fields",
+]) {
+  const passes = changed === null || changed === "empty owner fields";
+  test(`release files: ${changed ?? "real files"} ${passes ? "pass" : "fails"}`, () =>
+    sandbox((dir) => {
+      const zenodo = readFileSync(new URL("../../.zenodo.json", import.meta.url), "utf8");
+      writeFileSync(
+        join(dir, "CITATION.cff"),
+        citation.replace(
+          "cff-version: 1.2.0",
+          `cff-version: ${changed === "cff-version" ? "1.1.0" : "1.2.0"}`,
+        ) +
+          (changed === "CITATION.cff" ? '\ndoi: "10.1234/example"\n' : "") +
+          (changed === "citation orcid" ? '\n    orcid: "filled"\n' : "") +
+          (changed === "date-released" ? '\ndate-released: "filled"\n' : "") +
+          (changed === "empty owner fields" ? '\norcid: ""\ndoi: ""\ndate-released: ""\n' : ""),
+      );
+      const metadata = JSON.parse(zenodo);
+      if (changed === ".zenodo.json") metadata.doi = "10.1234/example";
+      if (changed === "publication_date") metadata.publication_date = "filled";
+      if (changed === "creator orcid") metadata.creators.push({ name: "Example", orcid: "filled" });
+      if (changed === "title") metadata.title = "different";
+      if (changed === "license") metadata.license = "different";
+      writeFileSync(join(dir, ".zenodo.json"), JSON.stringify(metadata));
+      const start = gate.indexOf('step "release files: CITATION.cff and .zenodo.json"');
+      assert.ok(start >= 0, "release file gate step exists");
+      const end = gate.indexOf("\nstep ", start + 1);
+      const result = invoke(
+        dir,
+        "set -euo pipefail\nstep() { :; }\n" + gate.slice(start, end < 0 ? undefined : end),
+        true,
+      );
+      assert.equal(result.error, undefined);
+      assert.equal(result.status, passes ? 0 : 1, result.stdout + result.stderr);
+      if (!passes) assert.match(result.stderr, /release files:/);
+    }));
+}
+
+test("CI runs setup, prerequisite tests and offline gate on pushes and pull requests", () => {
+  const workflow = readFileSync(new URL("ci.yml", import.meta.url), "utf8");
+  assert.match(workflow, /^name: gate$/m);
+  assert.match(workflow, /^on: \[push, pull_request\]$/m);
+  assert.match(workflow, /^permissions:\n  contents: read$/m);
+  assert.match(workflow, /^jobs:\n  gate:\n    runs-on: ubuntu-24\.04$/m);
+  assert.match(
+    workflow,
+    /run: bash \.github\/workflows\/gate-setup\.sh\n\s+- run: node --test \.github\/workflows\/gate-prerequisites\.mjs\n\s+- run: nice -n 10 tools\/gate\.sh/,
+  );
+  const actions = workflow.split("\n").filter((line) => line.includes("uses:"));
+  assert.equal(actions.length, 3);
+  for (const action of actions) assert.match(action, /@[a-f0-9]{40} # v\d+\.\d+\.\d+$/);
+  assert.doesNotMatch(workflow, /dtolnay\/rust-toolchain/);
 });
