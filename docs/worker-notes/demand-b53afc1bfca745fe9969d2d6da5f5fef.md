@@ -16,3 +16,4 @@ All checks through Excel pass, as do XLL build and lint. Wine cannot create its 
 A focused XLL harness retry confirms Wine still targets /run/user/1000/wine despite XDG_RUNTIME_DIR, which is read-only in this sandbox. This is an environment limitation; repository tests and XLL build/lint passed.
 Both XDG_RUNTIME_DIR and TMPDIR overrides leave Wine using the protected /run/user/1000 directory. The fix is complete; the only unexecuted validation is the XLL UDF harness because Wine cannot start.
 Final gate retry is still completing the unchanged Perl suite; prior complete run passed every stage except Wine startup. No additional repository edits are needed.
+Final retry again passed all 6,566 Perl checks and entered MATLAB. Repository whitespace checks are clean; waiting for the final gate result.
