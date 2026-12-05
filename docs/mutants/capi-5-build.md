@@ -27,4 +27,23 @@ zero capacity and the final nul. No production change is needed or made here.
 
 ## Validation
 
-Validation results will be recorded after the mutation runs and project gate.
+Both runs used cargo-mutants 27.1.0, offline, with this command (under
+`nice -n 10` and `CARGO_BUILD_JOBS=2`):
+
+```sh
+CARGO_NET_OFFLINE=true cargo mutants -p ricemath-graph-invariants-capi -f capi/src/lib.rs --no-shuffle -j 4 -o target/mutants-capi-5
+```
+
+Each run tested 69 mutants in three minutes: 58 caught, 8 unviable, the two
+equivalent comparisons missed, and the `copy_text` change timed out. Both
+returned status 3 due to these documented outcomes. The repeated run included
+the new regression tests.
+
+`cargo test --offline --workspace -j 2` passed. The focused test binary passed
+both tests in 1.50 seconds under concurrent validation load; the gate ran both
+in 0.25 seconds total. Formatting and workspace Clippy passed.
+
+The first gate passed Rust, C, firmware, WebAssembly and Python checks, then
+stopped because staticcheck could not write its default cache on a read-only
+filesystem. A second gate uses writable caches under `target/`; its final
+outcome is recorded below.
