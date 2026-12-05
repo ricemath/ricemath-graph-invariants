@@ -29,7 +29,10 @@ fn check_detail(detail: &capi::RmGraphinvErrorDetail, code: i32, field: &str, re
         (detail.field.as_slice(), field),
         (detail.reason.as_slice(), reason),
     ] {
-        for (actual, byte) in buffer.iter().zip(expected.bytes().chain(core::iter::repeat(0))) {
+        for (actual, byte) in buffer
+            .iter()
+            .zip(expected.bytes().chain(core::iter::repeat(0)))
+        {
             assert_eq!(actual.to_ne_bytes(), [byte]);
         }
         assert_eq!(buffer.last(), Some(&0));
