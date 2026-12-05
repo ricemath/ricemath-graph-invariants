@@ -16,3 +16,4 @@ Still monitoring the repeated mutation run and gate; no production files were ch
 Still monitoring the repeated mutation run and gate; no production files were changed and no additional work is needed in the test implementation.
 Still monitoring the repeated mutation run and gate; no production files were changed and no additional work is needed in the test implementation.
 Still monitoring the repeated mutation run and gate; no production files were changed and no additional work is needed in the test implementation.
+Repeated mutations matched the baseline exactly; gate passed all checks through XLL lint but Wine could not create its server directory under read-only /run/user/1000. Rerunning with XDG_RUNTIME_DIR under target/.
