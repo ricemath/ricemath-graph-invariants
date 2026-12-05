@@ -9,3 +9,4 @@ The full gate passed Rust, C, wasm and Python checks, then staticcheck failed be
 The cache-adjusted gate is progressing; C export unit tests and independent fixture replay pass. The documentation correction requires no ABI, fixture or generator changes.
 The unchanged gate now passes Go staticcheck and golangci-lint with the writable cache; Go race tests and remaining language bindings are running.
 Go race tests and benchmarks pass; the gate is building the declared cross-platform Go targets before Perl, MATLAB, Excel and XLL checks.
+Go cross builds passed. Perl syntax, documentation, lint and formatting checks pass; waiting for the remaining binding tests in the gate.
