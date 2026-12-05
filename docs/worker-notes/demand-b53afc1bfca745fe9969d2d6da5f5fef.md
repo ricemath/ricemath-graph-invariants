@@ -10,3 +10,4 @@ The cache-adjusted gate is progressing; C export unit tests and independent fixt
 The unchanged gate now passes Go staticcheck and golangci-lint with the writable cache; Go race tests and remaining language bindings are running.
 Go race tests and benchmarks pass; the gate is building the declared cross-platform Go targets before Perl, MATLAB, Excel and XLL checks.
 Go cross builds passed. Perl syntax, documentation, lint and formatting checks pass; waiting for the remaining binding tests in the gate.
+Perl polynomial, chromatic, independence and metric suites passed. No further changes are needed; the full gate continues.
