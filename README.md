@@ -121,6 +121,7 @@ It also builds without `std` and is not published; see [docs/c-api.md](docs/c-ap
 
 A pure Go port of every function is in `go/` (package `graphinvariants`, standard library only, `float32` and `float64`); see [docs/go.md](docs/go.md).
 A pure-Perl port in `perl/` needs no compiler or non-core runtime dependency; see [docs/perl.md](docs/perl.md).
+- [Excel add-in](docs/excel.md)
 
 - MATLAB/Octave functions in `matlab/` wrap the C library with double and single spectra; see [docs/matlab.md](docs/matlab.md).
 
