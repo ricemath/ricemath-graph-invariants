@@ -13,3 +13,4 @@ The rerun passes the complete 62-test prerequisite suite and release/pinning che
 The unchanged gate rerun continues with writable sandbox caches. Release and workflow checks remain green; waiting for the remaining language and platform checks.
 Writable caches resolved the Go lint failure: staticcheck and golangci-lint pass with zero issues. The gate is running Go race/benchmark and cross-platform checks next.
 Go race tests, benchmarks, and all cross builds passed. Gate advanced through Perl checks; no further code changes are needed.
+Perl syntax, perlcritic, and perltidy checks passed. Existing Perl fixture tests are still running without reported failures; waiting for the gate to finish.
