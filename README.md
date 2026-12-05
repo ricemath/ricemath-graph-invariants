@@ -3,20 +3,20 @@
 <!-- factory-progress:start -->
 ## Factory progress
 
-Updated: 2026-12-05 01:43:08 UTC
+Updated: 2026-12-05 16:58:09 UTC
 Development branch: `dev-002`
-Commits main..dev-002: 1
-Commits to the 500 close: 499
+Commits main..dev-002: 4
+Commits to the 500 close: 496
 
 | Done | Ready | Blocked | In work |
 | ---: | ---: | ---: | ---: |
-| 88 | 0 | 1 | 1 |
+| 91 | 0 | 1 | 0 |
 
 Last 10 merged tasks:
 - None recorded.
 
 In work now:
-- `GRAPHINV-OWNER-FIX-ROOT-RELEASE-FILES`
+- None.
 
 Last cycle close: dev-001 → dev-002 at 2026-12-05 01:26:20 UTC
 <!-- factory-progress:end -->
