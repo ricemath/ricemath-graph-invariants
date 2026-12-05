@@ -17,3 +17,4 @@ A focused XLL harness retry confirms Wine still targets /run/user/1000/wine desp
 Both XDG_RUNTIME_DIR and TMPDIR overrides leave Wine using the protected /run/user/1000 directory. The fix is complete; the only unexecuted validation is the XLL UDF harness because Wine cannot start.
 Final gate retry is still completing the unchanged Perl suite; prior complete run passed every stage except Wine startup. No additional repository edits are needed.
 Final retry again passed all 6,566 Perl checks and entered MATLAB. Repository whitespace checks are clean; waiting for the final gate result.
+Finished: documented all 18 missing MATLAB wrappers and corrected the maximum-matching export note. Focused test_docs and every gate stage through XLL build/lint pass; GATE GREEN is blocked solely by Wine attempting to write /run/user/1000/wine on a read-only filesystem.
