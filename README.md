@@ -159,3 +159,4 @@ They were called for oracle values; their source was not read. NetworkX was not 
 See [PROVENANCE.md](PROVENANCE.md) and [NOTICE](NOTICE) for the recorded provenance.
 
 Licence: **MIT OR Apache-2.0**, as declared in [Cargo.toml](Cargo.toml).
+Development cycle dev-002 starts from main commit bd59e6b766d1bc92ffc8d101a4950c6d52e4c4e8.
