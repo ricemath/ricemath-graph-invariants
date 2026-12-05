@@ -170,6 +170,46 @@ int32_t rm_graphinv_unlabeled_forest_count_f32(size_t n, rm_graphinv_u128 *out, 
 int32_t rm_graphinv_labeled_even_graph_count(size_t n, rm_graphinv_u128 *out, rm_graphinv_error_detail *detail);
 /* Returns labeled even graph count. Exact for both ABI names. */
 int32_t rm_graphinv_labeled_even_graph_count_f32(size_t n, rm_graphinv_u128 *out, rm_graphinv_error_detail *detail);
+/* Returns labeled bicoloured graph count. Exact for both ABI names. */
+int32_t rm_graphinv_labeled_bicoloured_graph_count(size_t n, rm_graphinv_u128 *out, rm_graphinv_error_detail *detail);
+/* Returns labeled bicoloured graph count. Exact for both ABI names. */
+int32_t rm_graphinv_labeled_bicoloured_graph_count_f32(size_t n, rm_graphinv_u128 *out, rm_graphinv_error_detail *detail);
+/* Returns domination polynomial. Exact for both ABI names. */
+int32_t rm_graphinv_domination_polynomial(const rm_graphinv_graph *g, rm_graphinv_poly *out, rm_graphinv_error_detail *detail);
+/* Returns domination polynomial. Exact for both ABI names. */
+int32_t rm_graphinv_domination_polynomial_f32(const rm_graphinv_graph *g, rm_graphinv_poly *out, rm_graphinv_error_detail *detail);
+/* Returns domination number. Exact for both ABI names. */
+int32_t rm_graphinv_domination_number(const rm_graphinv_graph *g, size_t *out, rm_graphinv_error_detail *detail);
+/* Returns domination number. Exact for both ABI names. */
+int32_t rm_graphinv_domination_number_f32(const rm_graphinv_graph *g, size_t *out, rm_graphinv_error_detail *detail);
+/* Returns independent domination number. Exact for both ABI names. */
+int32_t rm_graphinv_independent_domination_number(const rm_graphinv_graph *g, size_t *out, rm_graphinv_error_detail *detail);
+/* Returns independent domination number. Exact for both ABI names. */
+int32_t rm_graphinv_independent_domination_number_f32(const rm_graphinv_graph *g, size_t *out, rm_graphinv_error_detail *detail);
+/* Returns vertex cover number. Exact for both ABI names. */
+int32_t rm_graphinv_vertex_cover_number(const rm_graphinv_graph *g, size_t *out, rm_graphinv_error_detail *detail);
+/* Returns vertex cover number. Exact for both ABI names. */
+int32_t rm_graphinv_vertex_cover_number_f32(const rm_graphinv_graph *g, size_t *out, rm_graphinv_error_detail *detail);
+/* Returns matching number. Exact for both ABI names. */
+int32_t rm_graphinv_matching_number(const rm_graphinv_graph *g, size_t *out, rm_graphinv_error_detail *detail);
+/* Returns matching number. Exact for both ABI names. */
+int32_t rm_graphinv_matching_number_f32(const rm_graphinv_graph *g, size_t *out, rm_graphinv_error_detail *detail);
+/* Returns hosoya index. Exact for both ABI names. */
+int32_t rm_graphinv_hosoya_index(const rm_graphinv_graph *g, rm_graphinv_u128 *out, rm_graphinv_error_detail *detail);
+/* Returns hosoya index. Exact for both ABI names. */
+int32_t rm_graphinv_hosoya_index_f32(const rm_graphinv_graph *g, rm_graphinv_u128 *out, rm_graphinv_error_detail *detail);
+/* Returns edge cover number. Exact for both ABI names. */
+int32_t rm_graphinv_edge_cover_number(const rm_graphinv_graph *g, size_t *out, rm_graphinv_error_detail *detail);
+/* Returns edge cover number. Exact for both ABI names. */
+int32_t rm_graphinv_edge_cover_number_f32(const rm_graphinv_graph *g, size_t *out, rm_graphinv_error_detail *detail);
+/* Returns vertex eccentricity; exact for both ABI names. */
+int32_t rm_graphinv_eccentricity(const rm_graphinv_graph *g, size_t v, size_t *out, rm_graphinv_error_detail *detail);
+/* Writes maximum matching pairs as consecutive endpoints; `out_len` is capacity in pairs. */
+int32_t rm_graphinv_maximum_matching(const rm_graphinv_graph *g, size_t *out, size_t out_len, size_t *count, rm_graphinv_error_detail *detail);
+/* Returns vertex eccentricity; exact for both ABI names. */
+int32_t rm_graphinv_eccentricity_f32(const rm_graphinv_graph *g, size_t v, size_t *out, rm_graphinv_error_detail *detail);
+/* Writes maximum matching pairs as consecutive endpoints; `out_len` is capacity in pairs. */
+int32_t rm_graphinv_maximum_matching_f32(const rm_graphinv_graph *g, size_t *out, size_t out_len, size_t *count, rm_graphinv_error_detail *detail);
 /* Returns the proper colouring count with k labelled colours. */
 int32_t rm_graphinv_proper_colouring_count(const rm_graphinv_graph *g, uint32_t k, rm_graphinv_u128 *out, rm_graphinv_error_detail *detail);
 /* Returns the exact proper colouring count; identical to the unsuffixed export. */
