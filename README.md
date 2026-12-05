@@ -124,6 +124,7 @@ A pure-Perl port in `perl/` needs no compiler or non-core runtime dependency; se
 - [Excel add-in](docs/excel.md)
 
 - MATLAB/Octave functions in `matlab/` wrap the C library with double and single spectra; see [docs/matlab.md](docs/matlab.md).
+- [Excel XLL](docs/excel-xll.md)
 
 ## JavaScript and WebAssembly
 

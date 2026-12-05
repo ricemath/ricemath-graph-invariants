@@ -55,6 +55,7 @@ static int bits_equal(double left, double right) {
 }
 /* The fixed gate builds this harness as one translation unit. */
 #include "replay.c" // NOLINT(bugprone-suspicious-include): The fixed gate compiles the harness as one translation unit.
+#include "docs.c" // NOLINT(bugprone-suspicious-include): The fixed gate compiles the harness as one translation unit.
 static unsigned coverage(void) {
     const char *required[] = {
         "characteristic_polynomial", "laplacian_characteristic_polynomial", "signless_laplacian_characteristic_polynomial", "distance_characteristic_polynomial",
@@ -124,6 +125,7 @@ int main(int argc, char **argv) {
     if (open == NULL || close == NULL || info == NULL) { return 1; }
     check(open() == 1);
     failures += coverage();
+    failures += docs_check(dll);
     for (size_t i = 0; i < sizeof rows / sizeof rows[0]; ++i) { check(registered[i] == 1); }
     valid_inputs(dll); invalid_inputs(dll);
     failures += replay(dll, argc >= 3 ? argv[2] : "");
