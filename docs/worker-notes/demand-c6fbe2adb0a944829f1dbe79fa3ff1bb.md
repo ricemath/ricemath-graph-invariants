@@ -11,3 +11,4 @@ Full gate stopped at Go staticcheck because its default cache is read-only in th
 The rerun passes the complete 62-test prerequisite suite and release/pinning checks with writable caches. Final review confirms CITATION.cff is unchanged and no root validation report was introduced.
 - 2026-12-05T00:48:50Z launcher: no commit for 60 s; 304 s elapsed. Files changed so far: .github/workflows/ci.yml, .github/workflows/gate-prerequisites.mjs, .github/workflows/gate-setup.sh, .zenodo.json, docs/worker-notes/demand-c6fbe2adb0a944829f1dbe79fa3ff1bb.md, tools/gate.sh.
 The unchanged gate rerun continues with writable sandbox caches. Release and workflow checks remain green; waiting for the remaining language and platform checks.
+Writable caches resolved the Go lint failure: staticcheck and golangci-lint pass with zero issues. The gate is running Go race/benchmark and cross-platform checks next.
