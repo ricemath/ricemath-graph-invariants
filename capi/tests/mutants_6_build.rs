@@ -48,13 +48,13 @@ fn every_single_edge_at_maximum_order_matches_core_through_c() {
     // Given every endpoint pair at order 32, when C rebuilds it, then core topology and walk counts agree.
     for u in 0..32 {
         for v in (u + 1)..32 {
-            let core = Graph::from_edges(32, &[[u, v]]).unwrap();
+            let reference = Graph::from_edges(32, &[[u, v]]).unwrap();
             let input = capi::RmGraphinvGraph {
                 n: 32,
-                adjacency: core::array::from_fn(|vertex| core.neighbors(vertex)),
+                adjacency: core::array::from_fn(|vertex| reference.neighbors(vertex)),
             };
-            assert_eq!(capi::build(&input), Ok(core));
-            let expected = charpoly::walk_count(&core, 1).unwrap();
+            assert_eq!(capi::build(&input), Ok(reference));
+            let expected = charpoly::walk_count(&reference, 1).unwrap();
             let mut out = capi::RmGraphinvU128 { lo: 17, hi: 19 };
             let mut detail = dirty_detail();
             // SAFETY: input is readable; out and detail are separate aligned writable objects.
@@ -71,9 +71,9 @@ fn every_single_edge_at_maximum_order_matches_core_through_c() {
 #[test]
 fn diagonal_and_asymmetric_bits_at_last_vertex_preserve_c_output() {
     // Given invalid bits at vertex 31, when C builds, then it rejects g before writing output.
-    let core = Graph::empty(32).unwrap();
+    let reference = Graph::empty(32).unwrap();
     for (u, v) in [(31, 31), (0, 31), (31, 0)] {
-        let mut input = capi::graph_of(&core);
+        let mut input = capi::graph_of(&reference);
         *input.adjacency.get_mut(u).unwrap() |= 1 << v;
         let error = capi::build(&input).unwrap_err();
         let ricemath_graph_invariants::Error::InvalidInput { name, reason } = error else {

@@ -3,3 +3,4 @@ I will add focused regression coverage for the two build comparison mutants and 
 I will keep production code unchanged, document equivalent mutants if any, and run the project gate.
 The two build comparisons are equivalent by validation and undirected insertion; added maximum-order endpoint coverage through the walk-count export while the baseline mutation run proceeds.
 Both new C ABI tests passed in 0.11 seconds total; documented both equivalence proofs and the UTF-8 timeout, and started the gate with writable tool caches.
+The gate caught Clippy similar_names for core/code; renamed the graph binding to reference and will rerun validation without lint exceptions.
