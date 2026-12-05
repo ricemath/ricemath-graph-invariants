@@ -1,5 +1,26 @@
 # ricemath-graph-invariants
 
+<!-- factory-progress:start -->
+## Factory progress
+
+Updated: 2026-12-05 01:43:08 UTC
+Development branch: `dev-002`
+Commits main..dev-002: 1
+Commits to the 500 close: 499
+
+| Done | Ready | Blocked | In work |
+| ---: | ---: | ---: | ---: |
+| 88 | 0 | 1 | 1 |
+
+Last 10 merged tasks:
+- None recorded.
+
+In work now:
+- `GRAPHINV-OWNER-FIX-ROOT-RELEASE-FILES`
+
+Last cycle close: dev-001 → dev-002 at 2026-12-05 01:26:20 UTC
+<!-- factory-progress:end -->
+
 Compute exact graph polynomials, counts and distances, and adjacency and Laplacian eigenvalues in Rust for engineers and scientists, using Kirchhoff's matrix-tree theorem, Faddeev-LeVerrier recursion, deletion-contraction and the cyclic Jacobi method.
 
 ## What you can compute
