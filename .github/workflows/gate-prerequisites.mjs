@@ -24,11 +24,15 @@ function sandbox(run) {
   }
 }
 
-function invoke(dir, source) {
+function invoke(dir, source, systemTools = false) {
   writeFileSync(join(dir, "tools/gate.sh"), source);
   return spawnSync("/bin/bash", ["tools/gate.sh"], {
     cwd: dir,
-    env: { HOME: dir, PATH: join(dir, "bin"), RICEMATH_JS_TOOLS: join(dir, "js") },
+    env: {
+      HOME: dir,
+      PATH: systemTools ? process.env.PATH : join(dir, "bin"),
+      RICEMATH_JS_TOOLS: join(dir, "js"),
+    },
     encoding: "utf8",
     timeout: 1000,
   });
@@ -171,3 +175,29 @@ test("only repository-file skips remain", () => {
     );
   }
 });
+
+const citation = readFileSync(new URL("../../CITATION.cff", import.meta.url), "utf8");
+
+for (const changed of [null, "CITATION.cff", ".zenodo.json"]) {
+  test(`release files: ${changed === null ? "real files pass" : `${changed} filled doi fails`}`, () =>
+    sandbox((dir) => {
+      const zenodo = readFileSync(new URL("../../.zenodo.json", import.meta.url), "utf8");
+      writeFileSync(
+        join(dir, "CITATION.cff"),
+        citation + (changed === "CITATION.cff" ? '\ndoi: "10.1234/example"\n' : ""),
+      );
+      const metadata = JSON.parse(zenodo);
+      if (changed === ".zenodo.json") metadata.doi = "10.1234/example";
+      writeFileSync(join(dir, ".zenodo.json"), JSON.stringify(metadata));
+      const start = gate.indexOf('step "release files: CITATION.cff and .zenodo.json"');
+      assert.ok(start >= 0, "release file gate step exists");
+      const end = gate.indexOf("\nstep ", start + 1);
+      const result = invoke(
+        dir,
+        "set -euo pipefail\nstep() { :; }\n" + gate.slice(start, end < 0 ? undefined : end),
+        true,
+      );
+      assert.equal(result.error, undefined);
+      assert.equal(result.status, changed === null ? 0 : 1, result.stdout + result.stderr);
+    }));
+}
