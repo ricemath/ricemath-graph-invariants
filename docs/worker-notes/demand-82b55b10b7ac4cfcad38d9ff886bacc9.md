@@ -7,3 +7,4 @@ The gate caught Clippy similar_names for core/code; renamed the graph binding to
 The first mutation run reports exactly the two expected comparison survivors so far; workspace tests and the corrected gate are running.
 The new tests cover every endpoint pair at order 32 and rejection at vertex 31; continuing the full mutation, workspace and gate checks.
 Baseline mutation run finished: 69 tested, 58 caught, 8 unviable, 2 equivalent survivors, 1 timeout; workspace tests passed and the gate passed Rust lint and tests; started the required repeated mutation run.
+Workspace validation passed, including both new tests in 0.02 seconds; the gate has reached no_std checks and the repeated mutation run is progressing.
