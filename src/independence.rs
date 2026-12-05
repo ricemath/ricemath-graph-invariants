@@ -342,3 +342,16 @@ pub fn independent_domination_number(g: &Graph) -> usize {
 pub fn vertex_cover_number(g: &Graph) -> usize {
     g.order() - independence_number(g)
 }
+
+#[cfg(test)]
+mod mutation_tests {
+    use super::independent_dominating;
+    use crate::graph::Graph;
+
+    #[test]
+    fn impossible_partial_domination_has_a_strict_upper_sentinel() {
+        let g = Graph::empty(3).unwrap();
+        assert_eq!(independent_dominating(&g, 0, 1), 4);
+        assert_eq!(independent_dominating(&g, 0, 0), 0);
+    }
+}
