@@ -31,3 +31,4 @@ All 6566 Perl tests passed. MATLAB generated-file consistency and miss_hit style
 Gate exited 1 at Octave shutdown after MATLAB replay reported 1327 rows and zero differences; stderr named an execution_exception during exit. Checking an isolated Octave startup/shutdown to distinguish environment failure before a retry.
 Isolated Octave reproduced the shutdown diagnostic; a run-local OCTAVE_HISTFILE removed it. Retrying the full gate with that environment variable and the required local TMPDIR/cache, without changing repository settings.
 Full gate retry is running with run-local Octave history. No definitions were changed in response to test output; only the validation environment was adjusted.
+Retry passed the early checks and standard Rust tests again using cached builds. Continuing toward the previous Octave stop and remaining platform checks.
