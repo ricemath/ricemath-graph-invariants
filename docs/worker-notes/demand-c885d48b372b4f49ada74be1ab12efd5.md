@@ -39,3 +39,4 @@ The final gate retry has passed lint and workspace fixture checks again. The iso
 The current gate retry passed Rust/no_std tests, C checks, and the 1327-row WebAssembly equal-word replay. It has reached Python and Go validation with no new failure.
 The current run passed all Python tests, Go lint, race tests, and benchmarks. Go cross-builds are running before the existing Perl suite and final MATLAB/Excel/XLL stages.
 Go cross-builds and Perl syntax/lint/format checks passed in the current run. The existing Perl suite is executing; its previous complete run passed all 6566 tests.
+Final diff verification still shows only the example, baseline, and required work record; whitespace checks pass. Perl tests are still running, with the polynomial checks passing.
