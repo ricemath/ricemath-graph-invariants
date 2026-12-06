@@ -41,3 +41,4 @@ The current run passed all Python tests, Go lint, race tests, and benchmarks. Go
 Go cross-builds and Perl syntax/lint/format checks passed in the current run. The existing Perl suite is executing; its previous complete run passed all 6566 tests.
 Final diff verification still shows only the example, baseline, and required work record; whitespace checks pass. Perl tests are still running, with the polynomial checks passing.
 All 6566 Perl tests passed in the current run. MATLAB generation and lint checks are passing; its package test now has the default outside-checkout temporary directory that passed in isolation.
+MATLAB build, package installation, and all 1327 fixture rows passed with zero differences. The gate has reached Excel and XLL validation; all earlier stages are green in this run.
