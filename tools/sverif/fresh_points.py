@@ -7,7 +7,6 @@ Writes tests/sverif/generated/fresh_points.tsv. No reference value is typed by h
 import argparse
 import importlib.util
 import pathlib
-import random
 import sys
 
 import mpmath as mp  # pyright: ignore[reportMissingImports]
@@ -32,6 +31,17 @@ def gtext(g):
     return f"{g[0]}:" + ",".join(f"{u}-{v}" for u, v in g[1])
 
 
+class Lcg:
+    """Small deterministic generator (a test-point picker, not for security)."""
+
+    def __init__(self, seed):
+        self.state = seed
+
+    def random(self):
+        self.state = (self.state * 6364136223846793005 + 1442695040888963407) % (1 << 64)
+        return (self.state >> 11) / (1 << 53)
+
+
 def gnp(rng, n, p):
     return (n, tuple((u, v) for u in range(n) for v in range(u + 1, n) if rng.random() < p))
 
@@ -39,7 +49,7 @@ def gnp(rng, n, p):
 def fixture_keys():
     """Every (graph, ints) pair of tests/fixtures/ and tests/data/."""
     keys = set()
-    paths = list((ROOT / "tests" / "fixtures").glob("*.tsv")) + list((ROOT / "tests" / "data").glob("*.tsv"))
+    paths = [*(ROOT / "tests" / "fixtures").glob("*.tsv"), *(ROOT / "tests" / "data").glob("*.tsv")]
     for path in paths:
         cols = None
         for line in path.read_text().splitlines():
@@ -72,9 +82,9 @@ def make_graphs(rng):
     graphs = [(f"gnp{n}_{i}", gnp(rng, n, p)) for i, (n, p) in enumerate(sizes)]
     path = tuple((i, i + 1) for i in range(31))
     graphs.append(("sparse_forest", gnp(rng, 12, .08)))
-    graphs.append(("cycle31", (31, tuple((i, i + 1) for i in range(30)) + ((0, 30),))))
+    graphs.append(("cycle31", (31, (*((i, i + 1) for i in range(30)), (0, 30)))))
     graphs.append(("path32", (32, path)))
-    graphs.append(("cycle32", (32, path + ((0, 31),))))
+    graphs.append(("cycle32", (32, (*path, (0, 31)))))
     graphs.append(("k55", (10, tuple((u, v) for u in range(5) for v in range(5, 10)))))
     return graphs
 
@@ -114,7 +124,7 @@ def poly_rows(add, case, g):
     if len(edges) <= 13:
         add("tutte_polynomial", case, g, "-", ";".join(map(str, F.tutte_flat(F.tutte_o(n, tuple(edges))))))
     if len(edges) > 24:
-        add("tutte_polynomial", case, g, "-", "-", err="InvalidInput:g")
+        add("tutte_polynomial", case, g, "-", "-", "-", "InvalidInput:g")
 
 
 def graph_rows(add, case, g, x_ok):
@@ -123,9 +133,9 @@ def graph_rows(add, case, g, x_ok):
     add("spanning_tree_count", case, g, "-", str(F.tree_count_o(g)), x)
     for fn in ("component_count", "diameter", "radius", "wiener_index"):
         v = F.metric_value(fn, d, g)
-        add(fn, case, g, "-", "-" if v is None else str(v), err="NoValue" if v is None else "-")
+        add(fn, case, g, "-", "-" if v is None else str(v), "-", "NoValue" if v is None else "-")
     v = F.girth_o(g)
-    add("girth", case, g, "-", "-" if v is None else str(v), err="NoValue" if v is None else "-")
+    add("girth", case, g, "-", "-" if v is None else str(v), "-", "NoValue" if v is None else "-")
     add("triangle_count", case, g, "-", str(F.triangles_o(g)))
 
 
@@ -142,10 +152,11 @@ def main():
     seen = fixture_keys()
     rows = []
 
-    def add(fn, case, g, ints, o, x="-", err="-"):
+    def add(fn, case, g, ints, *vals):
+        o, x, err = [*vals, "-", "-"][:3]
         rows.append([fn, case, gtext(g), ints, err, o, x])
 
-    for case, g in make_graphs(random.Random(20261206)):
+    for case, g in make_graphs(Lcg(20261206)):
         if (gtext(g), "-") in seen or (gtext(g), str(g[0])) in seen:
             continue
         graph_rows(add, case, g, bool(a.upstream_src))
