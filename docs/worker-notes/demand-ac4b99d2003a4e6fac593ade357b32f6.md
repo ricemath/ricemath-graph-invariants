@@ -20,3 +20,4 @@ Standard Rust/C API tests, doctests and validation-report comparison passed. Gat
 no_std test compilation is still running without a reported failure. No edits to the requirements or project code.
 no_std tests, warning-free documentation build and microcontroller build passed. Gate entered C smoke and binding-chain checks.
 C smoke completed 1169 checks; C examples and no_std static library passed. WebAssembly release build and declaration check passed; waiting for binding replay results.
+WebAssembly replay passed all 1327 fixture rows and wrapper checks; Python ctypes passed all 85 existing tests. Gate is validating Go.
