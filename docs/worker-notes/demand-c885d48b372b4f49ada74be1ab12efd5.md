@@ -15,3 +15,4 @@ WebAssembly replay again matched all 1327 rows by words, and all 85 Python tests
 Writable caches resolved the environment failure: Go lint reports zero issues, race tests and cross-builds passed. Gate is checking Perl and the remaining bindings.
 Perl syntax, critic, and formatting checks passed; prove is running the existing Perl suite. No source or fixture changes since final validation.
 Perl polynomial, chromatic, and independence suites passed; waiting for the remaining gate checks.
+All 6566 Perl tests and MATLAB generation/lint checks passed. MEX/Octave execution emitted a database-lock diagnostic; awaiting its exit result before deciding whether a rerun is needed.
