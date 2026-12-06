@@ -13,6 +13,7 @@ import importlib.util
 import pathlib
 import sys
 from collections.abc import Callable
+from dataclasses import dataclass
 from types import ModuleType
 
 import mpmath as mp  # pyright: ignore[reportMissingImports]
@@ -41,12 +42,11 @@ def gtext(g: Graph) -> str:
     return f"{g[0]}:" + ",".join(f"{u}-{v}" for u, v in g[1])
 
 
+@dataclass
 class Lcg:
     """Small deterministic generator (a test-point picker, not for security)."""
 
-    def __init__(self, seed: int) -> None:
-        """Initialize the reproducible point picker."""
-        self.state = seed
+    state: int
 
     def random(self) -> float:
         """Return the next fraction in the interval [0, 1)."""
