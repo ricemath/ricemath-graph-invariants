@@ -3,20 +3,20 @@
 <!-- factory-progress:start -->
 ## Factory progress
 
-Updated: 2026-12-05 16:58:09 UTC
+Updated: 2026-12-06 05:50:41 UTC
 Development branch: `dev-002`
-Commits main..dev-002: 4
-Commits to the 500 close: 496
+Commits main..dev-002: 6
+Commits to the 500 close: 494
 
 | Done | Ready | Blocked | In work |
 | ---: | ---: | ---: | ---: |
-| 91 | 0 | 1 | 0 |
+| 93 | 1 | 1 | 1 |
 
 Last 10 merged tasks:
 - None recorded.
 
 In work now:
-- None.
+- `GRAPHINV-REFACTORY-5-FLOAT`
 
 Last cycle close: dev-001 → dev-002 at 2026-12-05 01:26:20 UTC
 <!-- factory-progress:end -->
