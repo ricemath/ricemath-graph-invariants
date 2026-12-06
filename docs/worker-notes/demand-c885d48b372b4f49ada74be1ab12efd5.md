@@ -31,3 +31,5 @@ Checkout-local temporary space resolved the cross-build failure. All Go cross bu
 Perl test execution continues without a reported failure. All requested source changes and focused checks are complete; the remaining work is the final gate result.
 Perl polynomial, chromatic, and independence tests passed. Remaining Perl and later binding checks are still running, with no failure reported.
 All 6566 Perl tests passed. MATLAB generated-file, style, lint, metric, and C lint checks passed; MEX compilation and Octave tests are running.
+MATLAB replay matched all 1327 fixture rows with zero differences, but Octave exited with an execution_exception during shutdown, stopping the gate. I am checking the gate invocation to identify an environment-only way to complete the run.
+A minimal Octave exit(0) succeeds despite its shutdown warning. The gate therefore appears to have a separate MATLAB test failure; I am rerunning those existing tests with normal diagnostics to identify it without changing their code.
