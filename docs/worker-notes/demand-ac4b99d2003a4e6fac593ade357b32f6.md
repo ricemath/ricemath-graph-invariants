@@ -34,3 +34,4 @@ Full gate retry is running with run-local Octave history. No definitions were ch
 Retry passed the early checks and standard Rust tests again using cached builds. Continuing toward the previous Octave stop and remaining platform checks.
 Retry passed no_std tests and doctests; documentation and binding validation continue. No requirement or source changes.
 Retry passed C smoke, WebAssembly replay, Python tests and Go static analysis; Go test stage is running again.
+Retry passed Go tests and cross builds and reached Perl. Waiting for the repeated Octave validation with local history.
