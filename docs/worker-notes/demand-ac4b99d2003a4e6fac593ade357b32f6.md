@@ -6,3 +6,4 @@ Scope and signatures read; a filter exposed Go test declarations and inline sign
 - 2026-12-06T20:31:11Z launcher: no commit for 60 s; 120 s elapsed. Files changed so far: docs/worker-notes/demand-ac4b99d2003a4e6fac593ade357b32f6.md.
 - 2026-12-06T20:32:12Z launcher: no commit for 60 s; 181 s elapsed. Files changed so far: docs/worker-notes/demand-ac4b99d2003a4e6fac593ade357b32f6.md.
 - 2026-12-06T20:33:14Z launcher: no commit for 61 s; 243 s elapsed. Files changed so far: docs/worker-notes/demand-ac4b99d2003a4e6fac593ade357b32f6.md.
+Drafted the input-derived D1–D7 requirements and explicit binding inventories; upstream text unavailable under the no-network rule. Next validate document structure and run the mandated gate after the draft is fixed.
