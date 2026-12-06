@@ -126,11 +126,6 @@ mod common {
             .ok_or_else(|| invalid("missing field"))
     }
 
-    /// `err <= bound` (false for NaN): the form of every bound check of the helpers.
-    pub(super) fn within(err: f64, bound: f64) -> bool {
-        err <= bound
-    }
-
     /// A `TuttePoly` as `dx; dy;` then the coefficients row-major (the layout of the fixtures).
     pub(super) fn tutte(t: &TuttePoly) -> Result<Vec<i128>, Error> {
         let (dx, dy) = (t.x_degree(), t.y_degree());
@@ -336,7 +331,8 @@ mod common {
             let bound = num(field(r, ck)?)? * unit;
             let err = max_diff(&y, &o);
             report.worst = report.worst.max(err / unit);
-            if !within(err, bound) {
+            let within_bound = err <= bound;
+            if !within_bound {
                 failures.push(format!(
                     "{at}: route O: error {err:e}, bound {bound:e} ({} values, oracle {})",
                     y.len(),
@@ -346,7 +342,8 @@ mod common {
             if field(r, cx)? != "-" {
                 let x = values::<f64>(field(r, cx)?)?;
                 report.x_rows += 1;
-                if !within(max_diff(&y, &x), bound + max_diff(&x, &o)) {
+                let within_bound = max_diff(&y, &x) <= bound + max_diff(&x, &o);
+                if !within_bound {
                     failures.push(format!("{at}: route X: error {:e}", max_diff(&y, &x)));
                 }
             }
@@ -422,7 +419,7 @@ fn spectra<T: Float>(entries: &mut Entries, kind: &str) -> io::Result<()> {
     Ok(())
 }
 
-fn report_entries() -> io::Result<Entries> {
+fn write_report() -> io::Result<()> {
     let mut entries = Entries::new();
     exact(&mut entries, "characteristic_polynomial", |g, _| {
         characteristic_polynomial(g).map(|p| p.coefficients().to_vec())
@@ -496,11 +493,6 @@ fn report_entries() -> io::Result<Entries> {
     spectra::<f32>(&mut entries, "f32")?;
     spectra::<f64>(&mut entries, "f64")?;
 
-    Ok(entries)
-}
-
-fn write_report() -> io::Result<()> {
-    let entries = report_entries()?;
     let mut out = io::stdout().lock();
     writeln!(out, "{{")?;
     let mut remaining = entries.len();
