@@ -175,3 +175,23 @@ fn main() -> ExitCode {
         Err(_) => ExitCode::FAILURE,
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::common;
+
+    #[test]
+    fn malformed_fixture_fields_return_errors() {
+        assert!(common::parse_numbers::<usize>("not-a-number").is_err());
+        assert!(common::graph("3:0-4").is_err());
+        assert!(common::graph("bad-graph").is_err());
+    }
+
+    #[test]
+    fn absent_fields_and_failed_replays_return_errors() {
+        let table = common::Table::read_file("exact.tsv").unwrap();
+        assert!(table.col("missing-column").is_err());
+        assert!(common::replay_exact("missing-function", |_, _| Ok(vec![])).is_err());
+        assert!(common::replay_exact("component_count", |_, _| Ok(vec![-1])).is_err());
+    }
+}
