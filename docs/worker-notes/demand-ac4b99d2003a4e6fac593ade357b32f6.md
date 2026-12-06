@@ -39,3 +39,4 @@ Retry Perl syntax, static analysis and formatting passed. Perl tests continue; n
 Perl test stage remains active without a reported failure. Continuing to wait for the full gate result.
 Retry Perl polynomial, chromatic, independence and metric tests passed; remaining Perl cases are running.
 Retry Perl suite passed all 6566 tests. MATLAB checks passed again; Octave replay is running with run-local history enabled.
+Second full gate also exited 1 at the Octave stage after a zero-difference replay, without the shutdown diagnostic. The history setting removed only stderr, not the underlying failure. Inspecting only gate invocation lines for diagnosis after requirements were fixed.
