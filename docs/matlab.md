@@ -197,7 +197,6 @@ apply through this binding too. See the [function limits](../README.md#find-a-fu
 | `rm_graphinv_proper_colouring_count_f32` | `ricemath.graphinvariants.proper_colouring_count_f32(g, k)` | g, k | U128: lo, hi |
 | `rm_graphinv_walk_count` | `ricemath.graphinvariants.walk_count(g, k)` | g, k | U128: lo, hi |
 | `rm_graphinv_closed_walk_count` | `ricemath.graphinvariants.closed_walk_count(g, k)` | g, k | U128: lo, hi |
-
 | `rm_graphinv_center` | `ricemath.graphinvariants.center(g)` | g | uint32 vertex bitset |
 | `rm_graphinv_center_f32` | `ricemath.graphinvariants.center_f32(g)` | g | uint32 vertex bitset |
 | `rm_graphinv_periphery` | `ricemath.graphinvariants.periphery(g)` | g | uint32 vertex bitset |
