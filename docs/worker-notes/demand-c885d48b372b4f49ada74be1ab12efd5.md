@@ -37,3 +37,4 @@ Normal MATLAB diagnostics identified the package test: it requires temporary out
 The isolated MATLAB package test passes with its default temporary directory. The full gate is running with the narrower GOTMPDIR override and writable lint caches, preserving every test and project setting.
 The final gate retry has passed lint and workspace fixture checks again. The isolated package test already confirmed that removing the broad TMPDIR override resolves the MATLAB test failure.
 The current gate retry passed Rust/no_std tests, C checks, and the 1327-row WebAssembly equal-word replay. It has reached Python and Go validation with no new failure.
+The current run passed all Python tests, Go lint, race tests, and benchmarks. Go cross-builds are running before the existing Perl suite and final MATLAB/Excel/XLL stages.
