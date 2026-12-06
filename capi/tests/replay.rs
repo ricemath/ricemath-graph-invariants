@@ -81,7 +81,7 @@ mod replay {
     macro_rules! marker {
         ($($t:ty => $v:expr),*) => { $(impl Marker for $t { fn marker() -> Self { $v } })* };
     }
-    marker!(usize => 987_654_321, u64 => 987_654_321, RmGraphinvU128 => u128_of(0x1234_5678_9abc_def0_1234),
+    marker!(u32 => 987_654_321, i32 => -987_654_321, usize => 987_654_321, u64 => 987_654_321, RmGraphinvU128 => u128_of(0x1234_5678_9abc_def0_1234),
         RmGraphinvPoly => RmGraphinvPoly { degree: 77, coefficients: [i128_of(-5); 33] },
         RmGraphinvTutte => RmGraphinvTutte { x_degree: 77, y_degree: 78, coefficients: [9; 625] });
     /// Makes a plain core value or a core result into a result.
@@ -96,7 +96,7 @@ mod replay {
     macro_rules! lift_plain {
         ($($t:ty),*) => { $(impl Lift<$t> for $t { fn lift(self) -> Result<$t, Error> { Ok(self) } })* };
     }
-    lift_plain!(usize, u64, u128, IntPoly);
+    lift_plain!(bool, usize, u64, u128, IntPoly);
     fn expected_code(
         row: &Row<'_>,
         e: &Error,
@@ -314,6 +314,15 @@ mod replay {
     }
     more_table! {
         graph: [
+            ("center", core_fns::metric::center, rm_graphinv_center, rm_graphinv_center_f32, core::convert::identity),
+            ("periphery", core_fns::metric::periphery, rm_graphinv_periphery, rm_graphinv_periphery_f32, core::convert::identity),
+            ("is_bipartite", core_fns::metric::is_bipartite, rm_graphinv_is_bipartite, rm_graphinv_is_bipartite_f32, i32::from),
+            ("odd_girth", core_fns::metric::odd_girth, rm_graphinv_odd_girth, rm_graphinv_odd_girth_f32, core::convert::identity),
+            ("hyper_wiener_index", core_fns::metric::hyper_wiener_index, rm_graphinv_hyper_wiener_index, rm_graphinv_hyper_wiener_index_f32, core::convert::identity),
+            ("degree_distance", core_fns::metric::degree_distance, rm_graphinv_degree_distance, rm_graphinv_degree_distance_f32, core::convert::identity),
+            ("gutman_index", core_fns::metric::gutman_index, rm_graphinv_gutman_index, rm_graphinv_gutman_index_f32, core::convert::identity),
+            ("flow_polynomial", core_fns::tutte::flow_polynomial, rm_graphinv_flow_polynomial, rm_graphinv_flow_polynomial_f32, |p: IntPoly| poly_of(&p)),
+            ("reliability_polynomial", core_fns::tutte::reliability_polynomial, rm_graphinv_reliability_polynomial, rm_graphinv_reliability_polynomial_f32, |p: IntPoly| poly_of(&p)),
             ("edge_cover_number", core_fns::matching::edge_cover_number, rm_graphinv_edge_cover_number, rm_graphinv_edge_cover_number_f32, core::convert::identity),
             ("hosoya_index", core_fns::matching::hosoya_index, rm_graphinv_hosoya_index, rm_graphinv_hosoya_index_f32, u128_of),
             ("matching_number", core_fns::matching::matching_number, rm_graphinv_matching_number, rm_graphinv_matching_number_f32, core::convert::identity),
@@ -344,6 +353,7 @@ mod replay {
             include_str!("../../tests/data/domination.tsv"),
             include_str!("../../tests/data/matching_more.tsv"),
             include_str!("../../tests/data/metric_more.tsv"),
+            include_str!("../../tests/data/tutte_more.tsv"),
             include_str!("../../tests/data/chromatic_more.tsv"),
             include_str!("../../tests/data/families_more.tsv"),
             include_str!("../../tests/data/families_euler.tsv"),
@@ -359,7 +369,7 @@ mod replay {
                 }
             }
         }
-        assert_eq!(seen.len(), 20);
+        assert_eq!(seen.len(), 29);
         assert!(diffs.is_empty(), "{diffs:?}");
         println!(
             "additional C functions: {}, skipped rows: {skipped}",

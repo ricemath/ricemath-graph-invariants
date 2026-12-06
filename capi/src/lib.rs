@@ -452,6 +452,24 @@ exact! { "Returns hosoya index. Exact for both ABI names.", rm_graphinv_hosoya_i
 exact! { "Returns hosoya index. Exact for both ABI names.", rm_graphinv_hosoya_index_f32, g: *const RmGraphinvGraph, RmGraphinvU128, u128_of, Ok, core_fns::matching::hosoya_index }
 exact! { "Returns edge cover number. Exact for both ABI names.", rm_graphinv_edge_cover_number, g: *const RmGraphinvGraph, usize, core::convert::identity, core::convert::identity, core_fns::matching::edge_cover_number }
 exact! { "Returns edge cover number. Exact for both ABI names.", rm_graphinv_edge_cover_number_f32, g: *const RmGraphinvGraph, usize, core::convert::identity, core::convert::identity, core_fns::matching::edge_cover_number }
+exact! { "Returns center. Exact for both ABI names.", rm_graphinv_center, g: *const RmGraphinvGraph, u32, core::convert::identity, core::convert::identity, core_fns::metric::center }
+exact! { "Returns center. Exact for both ABI names.", rm_graphinv_center_f32, g: *const RmGraphinvGraph, u32, core::convert::identity, core::convert::identity, core_fns::metric::center }
+exact! { "Returns periphery. Exact for both ABI names.", rm_graphinv_periphery, g: *const RmGraphinvGraph, u32, core::convert::identity, core::convert::identity, core_fns::metric::periphery }
+exact! { "Returns periphery. Exact for both ABI names.", rm_graphinv_periphery_f32, g: *const RmGraphinvGraph, u32, core::convert::identity, core::convert::identity, core_fns::metric::periphery }
+exact! { "Returns is bipartite. Exact for both ABI names.", rm_graphinv_is_bipartite, g: *const RmGraphinvGraph, i32, i32::from, Ok, core_fns::metric::is_bipartite }
+exact! { "Returns is bipartite. Exact for both ABI names.", rm_graphinv_is_bipartite_f32, g: *const RmGraphinvGraph, i32, i32::from, Ok, core_fns::metric::is_bipartite }
+exact! { "Returns odd girth. Exact for both ABI names.", rm_graphinv_odd_girth, g: *const RmGraphinvGraph, usize, core::convert::identity, core::convert::identity, core_fns::metric::odd_girth }
+exact! { "Returns odd girth. Exact for both ABI names.", rm_graphinv_odd_girth_f32, g: *const RmGraphinvGraph, usize, core::convert::identity, core::convert::identity, core_fns::metric::odd_girth }
+exact! { "Returns hyper wiener index. Exact for both ABI names.", rm_graphinv_hyper_wiener_index, g: *const RmGraphinvGraph, u64, core::convert::identity, core::convert::identity, core_fns::metric::hyper_wiener_index }
+exact! { "Returns hyper wiener index. Exact for both ABI names.", rm_graphinv_hyper_wiener_index_f32, g: *const RmGraphinvGraph, u64, core::convert::identity, core::convert::identity, core_fns::metric::hyper_wiener_index }
+exact! { "Returns degree distance. Exact for both ABI names.", rm_graphinv_degree_distance, g: *const RmGraphinvGraph, u64, core::convert::identity, core::convert::identity, core_fns::metric::degree_distance }
+exact! { "Returns degree distance. Exact for both ABI names.", rm_graphinv_degree_distance_f32, g: *const RmGraphinvGraph, u64, core::convert::identity, core::convert::identity, core_fns::metric::degree_distance }
+exact! { "Returns gutman index. Exact for both ABI names.", rm_graphinv_gutman_index, g: *const RmGraphinvGraph, u64, core::convert::identity, core::convert::identity, core_fns::metric::gutman_index }
+exact! { "Returns gutman index. Exact for both ABI names.", rm_graphinv_gutman_index_f32, g: *const RmGraphinvGraph, u64, core::convert::identity, core::convert::identity, core_fns::metric::gutman_index }
+exact! { "Returns flow polynomial. Exact for both ABI names.", rm_graphinv_flow_polynomial, g: *const RmGraphinvGraph, RmGraphinvPoly, |v| poly_of(&v), core::convert::identity, core_fns::tutte::flow_polynomial }
+exact! { "Returns flow polynomial. Exact for both ABI names.", rm_graphinv_flow_polynomial_f32, g: *const RmGraphinvGraph, RmGraphinvPoly, |v| poly_of(&v), core::convert::identity, core_fns::tutte::flow_polynomial }
+exact! { "Returns reliability polynomial. Exact for both ABI names.", rm_graphinv_reliability_polynomial, g: *const RmGraphinvGraph, RmGraphinvPoly, |v| poly_of(&v), core::convert::identity, core_fns::tutte::reliability_polynomial }
+exact! { "Returns reliability polynomial. Exact for both ABI names.", rm_graphinv_reliability_polynomial_f32, g: *const RmGraphinvGraph, RmGraphinvPoly, |v| poly_of(&v), core::convert::identity, core_fns::tutte::reliability_polynomial }
 /// Returns vertex eccentricity; exact for both ABI names.
 /// # Safety
 /// g and out are nonnull, aligned and valid for one read and write respectively.

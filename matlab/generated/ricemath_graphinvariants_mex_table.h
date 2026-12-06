@@ -619,6 +619,114 @@ static mxArray *call_edge_cover_number_f32(const mxArray *const *args, size_t i,
     *status = rm_graphinv_edge_cover_number_f32(&g, &out, detail);
     return pack_size_t(&out, 1);
 }
+static mxArray *call_center(const mxArray *const *args, size_t i, rm_graphinv_error_detail *detail, int32_t *status) {
+    rm_graphinv_graph g = read_graph(args[0], i);
+    uint32_t out = {0};
+    *status = rm_graphinv_center(&g, &out, detail);
+    return pack_uint32_t(&out, 1);
+}
+static mxArray *call_center_f32(const mxArray *const *args, size_t i, rm_graphinv_error_detail *detail, int32_t *status) {
+    rm_graphinv_graph g = read_graph(args[0], i);
+    uint32_t out = {0};
+    *status = rm_graphinv_center_f32(&g, &out, detail);
+    return pack_uint32_t(&out, 1);
+}
+static mxArray *call_periphery(const mxArray *const *args, size_t i, rm_graphinv_error_detail *detail, int32_t *status) {
+    rm_graphinv_graph g = read_graph(args[0], i);
+    uint32_t out = {0};
+    *status = rm_graphinv_periphery(&g, &out, detail);
+    return pack_uint32_t(&out, 1);
+}
+static mxArray *call_periphery_f32(const mxArray *const *args, size_t i, rm_graphinv_error_detail *detail, int32_t *status) {
+    rm_graphinv_graph g = read_graph(args[0], i);
+    uint32_t out = {0};
+    *status = rm_graphinv_periphery_f32(&g, &out, detail);
+    return pack_uint32_t(&out, 1);
+}
+static mxArray *call_is_bipartite(const mxArray *const *args, size_t i, rm_graphinv_error_detail *detail, int32_t *status) {
+    rm_graphinv_graph g = read_graph(args[0], i);
+    int32_t out = {0};
+    *status = rm_graphinv_is_bipartite(&g, &out, detail);
+    return pack_int32_t(&out, 1);
+}
+static mxArray *call_is_bipartite_f32(const mxArray *const *args, size_t i, rm_graphinv_error_detail *detail, int32_t *status) {
+    rm_graphinv_graph g = read_graph(args[0], i);
+    int32_t out = {0};
+    *status = rm_graphinv_is_bipartite_f32(&g, &out, detail);
+    return pack_int32_t(&out, 1);
+}
+static mxArray *call_odd_girth(const mxArray *const *args, size_t i, rm_graphinv_error_detail *detail, int32_t *status) {
+    rm_graphinv_graph g = read_graph(args[0], i);
+    size_t out = {0};
+    *status = rm_graphinv_odd_girth(&g, &out, detail);
+    return pack_size_t(&out, 1);
+}
+static mxArray *call_odd_girth_f32(const mxArray *const *args, size_t i, rm_graphinv_error_detail *detail, int32_t *status) {
+    rm_graphinv_graph g = read_graph(args[0], i);
+    size_t out = {0};
+    *status = rm_graphinv_odd_girth_f32(&g, &out, detail);
+    return pack_size_t(&out, 1);
+}
+static mxArray *call_hyper_wiener_index(const mxArray *const *args, size_t i, rm_graphinv_error_detail *detail, int32_t *status) {
+    rm_graphinv_graph g = read_graph(args[0], i);
+    uint64_t out = {0};
+    *status = rm_graphinv_hyper_wiener_index(&g, &out, detail);
+    return pack_uint64_t(&out, 1);
+}
+static mxArray *call_hyper_wiener_index_f32(const mxArray *const *args, size_t i, rm_graphinv_error_detail *detail, int32_t *status) {
+    rm_graphinv_graph g = read_graph(args[0], i);
+    uint64_t out = {0};
+    *status = rm_graphinv_hyper_wiener_index_f32(&g, &out, detail);
+    return pack_uint64_t(&out, 1);
+}
+static mxArray *call_degree_distance(const mxArray *const *args, size_t i, rm_graphinv_error_detail *detail, int32_t *status) {
+    rm_graphinv_graph g = read_graph(args[0], i);
+    uint64_t out = {0};
+    *status = rm_graphinv_degree_distance(&g, &out, detail);
+    return pack_uint64_t(&out, 1);
+}
+static mxArray *call_degree_distance_f32(const mxArray *const *args, size_t i, rm_graphinv_error_detail *detail, int32_t *status) {
+    rm_graphinv_graph g = read_graph(args[0], i);
+    uint64_t out = {0};
+    *status = rm_graphinv_degree_distance_f32(&g, &out, detail);
+    return pack_uint64_t(&out, 1);
+}
+static mxArray *call_gutman_index(const mxArray *const *args, size_t i, rm_graphinv_error_detail *detail, int32_t *status) {
+    rm_graphinv_graph g = read_graph(args[0], i);
+    uint64_t out = {0};
+    *status = rm_graphinv_gutman_index(&g, &out, detail);
+    return pack_uint64_t(&out, 1);
+}
+static mxArray *call_gutman_index_f32(const mxArray *const *args, size_t i, rm_graphinv_error_detail *detail, int32_t *status) {
+    rm_graphinv_graph g = read_graph(args[0], i);
+    uint64_t out = {0};
+    *status = rm_graphinv_gutman_index_f32(&g, &out, detail);
+    return pack_uint64_t(&out, 1);
+}
+static mxArray *call_flow_polynomial(const mxArray *const *args, size_t i, rm_graphinv_error_detail *detail, int32_t *status) {
+    rm_graphinv_graph g = read_graph(args[0], i);
+    rm_graphinv_poly out = {0};
+    *status = rm_graphinv_flow_polynomial(&g, &out, detail);
+    return pack_rm_graphinv_poly(&out, 1);
+}
+static mxArray *call_flow_polynomial_f32(const mxArray *const *args, size_t i, rm_graphinv_error_detail *detail, int32_t *status) {
+    rm_graphinv_graph g = read_graph(args[0], i);
+    rm_graphinv_poly out = {0};
+    *status = rm_graphinv_flow_polynomial_f32(&g, &out, detail);
+    return pack_rm_graphinv_poly(&out, 1);
+}
+static mxArray *call_reliability_polynomial(const mxArray *const *args, size_t i, rm_graphinv_error_detail *detail, int32_t *status) {
+    rm_graphinv_graph g = read_graph(args[0], i);
+    rm_graphinv_poly out = {0};
+    *status = rm_graphinv_reliability_polynomial(&g, &out, detail);
+    return pack_rm_graphinv_poly(&out, 1);
+}
+static mxArray *call_reliability_polynomial_f32(const mxArray *const *args, size_t i, rm_graphinv_error_detail *detail, int32_t *status) {
+    rm_graphinv_graph g = read_graph(args[0], i);
+    rm_graphinv_poly out = {0};
+    *status = rm_graphinv_reliability_polynomial_f32(&g, &out, detail);
+    return pack_rm_graphinv_poly(&out, 1);
+}
 static mxArray *call_eccentricity(const mxArray *const *args, size_t i, rm_graphinv_error_detail *detail, int32_t *status) {
     rm_graphinv_graph g = read_graph(args[0], i);
     const size_t v = (size_t)read_number(args[1], i, (double)SIZE_MAX + 1.0);
@@ -743,6 +851,24 @@ static const Entry entries[] = {
     {"hosoya_index_f32", 1, 0, call_hosoya_index_f32},
     {"edge_cover_number", 1, 0, call_edge_cover_number},
     {"edge_cover_number_f32", 1, 0, call_edge_cover_number_f32},
+    {"center", 1, 0, call_center},
+    {"center_f32", 1, 0, call_center_f32},
+    {"periphery", 1, 0, call_periphery},
+    {"periphery_f32", 1, 0, call_periphery_f32},
+    {"is_bipartite", 1, 0, call_is_bipartite},
+    {"is_bipartite_f32", 1, 0, call_is_bipartite_f32},
+    {"odd_girth", 1, 0, call_odd_girth},
+    {"odd_girth_f32", 1, 0, call_odd_girth_f32},
+    {"hyper_wiener_index", 1, 0, call_hyper_wiener_index},
+    {"hyper_wiener_index_f32", 1, 0, call_hyper_wiener_index_f32},
+    {"degree_distance", 1, 0, call_degree_distance},
+    {"degree_distance_f32", 1, 0, call_degree_distance_f32},
+    {"gutman_index", 1, 0, call_gutman_index},
+    {"gutman_index_f32", 1, 0, call_gutman_index_f32},
+    {"flow_polynomial", 1, 0, call_flow_polynomial},
+    {"flow_polynomial_f32", 1, 0, call_flow_polynomial_f32},
+    {"reliability_polynomial", 1, 0, call_reliability_polynomial},
+    {"reliability_polynomial_f32", 1, 0, call_reliability_polynomial_f32},
     {"eccentricity", 2, 0, call_eccentricity},
     {"eccentricity_f32", 2, 0, call_eccentricity_f32},
     {"proper_colouring_count", 2, 0, call_proper_colouring_count},
