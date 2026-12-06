@@ -62,6 +62,8 @@ Implementation prerequisites common to drafts: owner authorizes future row file
 sets, module exports, independent generator changes and generated fixtures.
 Current row restrictions do not grant that authority. Keep no_std, fixed stack
 storage, checked arithmetic, existing lint gates and the C error-detail contract.
+C4 bindings must preserve the C success-only output rule: choose bounded staging
+or a preflight/recompute design, rather than exposing Rust partial writes at C.
 No new lint checker or dependency is needed for C1–C4. Future tests must run in
 under one minute each; use sparse capacity cases, not dense exponential cases.
 No task-board read or Petri change is needed by any proposed numerical function.
