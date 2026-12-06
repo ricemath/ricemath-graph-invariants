@@ -20,3 +20,5 @@ The retry passed workspace and no_std tests, doctests, documentation, and C buil
 Writable caches resolved the environment failure: staticcheck and golangci-lint passed with zero issues. WebAssembly and Python replay checks passed again; Go race tests and remaining bindings are running.
 The gate remains in Go race-test execution with no new failure. Implementation, focused tests, baseline checks, and report output comparison are complete; only the full gate is pending.
 Go lint, race tests, and benchmarks passed. The gate stopped during Go cross-compilation because the filesystem has no free space; I am inspecting only build/cache usage to determine whether validation can finish safely.
+The checkout filesystem has ample space; only /tmp is full. I will rerun the unchanged gate with TMPDIR inside target, retaining the writable lint cache configuration. No cache cleanup or source changes are required.
+The third gate run uses checkout-local temporary build space and lint caches. The source change is final; this retry addresses only the full /tmp mount encountered in cross-compilation.
