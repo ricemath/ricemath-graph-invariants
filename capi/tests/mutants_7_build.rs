@@ -41,7 +41,9 @@ fn check_spectrum(g: &Graph) {
     let input = capi::graph_of(g);
     let mut expected = [17.0_f64; 32];
     let mut actual = expected;
-    let n = adjacency_spectrum(g, &mut expected).unwrap();
+    let Ok(n) = adjacency_spectrum(g, &mut expected) else {
+        panic!("the core spectrum must exist for these graphs");
+    };
     let mut count = usize::MAX;
     let mut detail = dirty_detail();
     // SAFETY: graph, output, count and detail occupy separate live aligned storage.
@@ -102,10 +104,8 @@ fn diagonal_bits_are_rejected_before_edge_insertion() {
         assert_eq!(code, 257);
         assert_eq!(capi::rm_graphinv_error_kind(code), 1);
         // SAFETY: the export returns a static nul-terminated string.
-        assert_eq!(
-            unsafe { CStr::from_ptr(capi::rm_graphinv_error_kind_name(code)) },
-            c"invalid_input"
-        );
+        let name = unsafe { CStr::from_ptr(capi::rm_graphinv_error_kind_name(code)) };
+        assert_eq!(name, c"invalid_input");
         check_detail(
             &detail,
             257,
@@ -132,10 +132,8 @@ fn error_kind_names_ignore_argument_position_for_every_kind() {
             let code = kind + 256 * argument;
             assert_eq!(capi::rm_graphinv_error_kind(code), kind);
             // SAFETY: the export returns a static nul-terminated string.
-            assert_eq!(
-                unsafe { CStr::from_ptr(capi::rm_graphinv_error_kind_name(code)) },
-                name
-            );
+            let actual = unsafe { CStr::from_ptr(capi::rm_graphinv_error_kind_name(code)) };
+            assert_eq!(actual, name);
         }
     }
     // Given a null graph, when the export runs, then it reports argument one.
