@@ -22,3 +22,4 @@ no_std tests, warning-free documentation build and microcontroller build passed.
 C smoke completed 1169 checks; C examples and no_std static library passed. WebAssembly release build and declaration check passed; waiting for binding replay results.
 WebAssembly replay passed all 1327 fixture rows and wrapper checks; Python ctypes passed all 85 existing tests. Gate is validating Go.
 Go build, vet and formatting checks passed; static analysis remains in progress. Document and source files are unchanged.
+Go static analysis completed with zero issues; gate is running Go race-detector tests and its single benchmark pass.
