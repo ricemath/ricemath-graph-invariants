@@ -36,3 +36,4 @@ A minimal Octave exit(0) succeeds despite its shutdown warning. The gate therefo
 Normal MATLAB diagnostics identified the package test: it requires temporary output outside the checkout, so the broad TMPDIR override conflicts with that test. I will use GOTMPDIR for Go only and retain Octave's default temporary location; /tmp now has 1.6 GiB free.
 The isolated MATLAB package test passes with its default temporary directory. The full gate is running with the narrower GOTMPDIR override and writable lint caches, preserving every test and project setting.
 The final gate retry has passed lint and workspace fixture checks again. The isolated package test already confirmed that removing the broad TMPDIR override resolves the MATLAB test failure.
+The current gate retry passed Rust/no_std tests, C checks, and the 1327-row WebAssembly equal-word replay. It has reached Python and Go validation with no new failure.
