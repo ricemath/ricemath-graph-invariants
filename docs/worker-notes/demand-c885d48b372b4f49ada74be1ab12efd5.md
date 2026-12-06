@@ -18,3 +18,4 @@ The unchanged gate is running again with writable lint caches. Earlier source ch
 The gate retry has passed initial checks and workspace replay tests again. Writable cache paths are set only in the gate process environment; no project configuration changed.
 The retry passed workspace and no_std tests, doctests, documentation, and C build/smoke checks. The cross-language checks are repeating successfully before the cache-sensitive Go lint stage.
 Writable caches resolved the environment failure: staticcheck and golangci-lint passed with zero issues. WebAssembly and Python replay checks passed again; Go race tests and remaining bindings are running.
+The gate remains in Go race-test execution with no new failure. Implementation, focused tests, baseline checks, and report output comparison are complete; only the full gate is pending.
