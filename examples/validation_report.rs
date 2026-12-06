@@ -81,7 +81,7 @@ mod common {
         }
     }
 
-    fn invalid(message: impl std::fmt::Display) -> io::Error {
+    fn invalid(message: impl core::fmt::Display) -> io::Error {
         io::Error::new(io::ErrorKind::InvalidData, message.to_string())
     }
 
@@ -89,9 +89,9 @@ mod common {
         field.parse().map_err(invalid)
     }
 
-    fn values<V: std::str::FromStr>(field: &str) -> io::Result<Vec<V>>
+    fn values<V: core::str::FromStr>(field: &str) -> io::Result<Vec<V>>
     where
-        V::Err: std::fmt::Display,
+        V::Err: core::fmt::Display,
     {
         if field == "-" {
             return Ok(Vec::new());
@@ -186,7 +186,7 @@ mod common {
         Ok(out)
     }
 
-    /// Panics with the list of failures, if there is one.
+    /// Returns the list of failures as an error, if there is one.
     fn finish(file: &str, failures: &[String]) -> io::Result<()> {
         if failures.is_empty() {
             return Ok(());
@@ -433,7 +433,7 @@ fn spectra<T: Float>(entries: &mut Entries, kind: &str) -> io::Result<()> {
     Ok(())
 }
 
-fn write_report() -> io::Result<()> {
+fn report_entries() -> io::Result<Entries> {
     let mut entries = Entries::new();
     exact(&mut entries, "characteristic_polynomial", |g, _| {
         characteristic_polynomial(g).map(|p| common::poly(&p))
@@ -507,6 +507,11 @@ fn write_report() -> io::Result<()> {
     spectra::<f32>(&mut entries, "f32")?;
     spectra::<f64>(&mut entries, "f64")?;
 
+    Ok(entries)
+}
+
+fn write_report() -> io::Result<()> {
+    let entries = report_entries()?;
     let mut out = io::stdout().lock();
     writeln!(out, "{{")?;
     let mut remaining = entries.len();

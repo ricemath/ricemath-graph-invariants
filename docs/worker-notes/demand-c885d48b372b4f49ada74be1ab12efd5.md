@@ -4,3 +4,4 @@ I will keep arithmetic and public APIs unchanged, and reduce only the matching b
 I will run focused lint validation and the declared project gate, then record the results.
 The five exceptions cover the imported test helper module; it cannot be changed in this row. I am replacing that import with checked report-specific replay helpers and preserving the existing arithmetic expressions.
 Added regression checks for malformed rows, invalid arguments, count overflow, wrong replay results, and missing functions. The report now has private checked readers; the baseline entry has been removed. Focused compilation is next.
+Focused Clippy passes with -D warnings; both new regression tests pass in 0.02 seconds. The lint checker passes with three remaining baseline exceptions, down from eight. The full gate and byte comparison are running.
