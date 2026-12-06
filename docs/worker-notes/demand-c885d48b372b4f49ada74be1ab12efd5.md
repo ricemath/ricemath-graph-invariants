@@ -14,3 +14,4 @@ Rerun passed workspace tests, report comparison, no_std tests and cross-build, d
 WebAssembly replay again matched all 1327 rows by words, and all 85 Python tests passed; waiting for Go linting with writable caches.
 Writable caches resolved the environment failure: Go lint reports zero issues, race tests and cross-builds passed. Gate is checking Perl and the remaining bindings.
 Perl syntax, critic, and formatting checks passed; prove is running the existing Perl suite. No source or fixture changes since final validation.
+Perl polynomial, chromatic, and independence suites passed; waiting for the remaining gate checks.
