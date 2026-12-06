@@ -20,7 +20,7 @@ mod common {
     use std::io::{self, Write};
     use std::path::PathBuf;
 
-    use ricemath_graph_invariants::{Error, Float, Graph, IntPoly, TuttePoly};
+    use ricemath_graph_invariants::{Error, Float, Graph, TuttePoly};
 
     /// One fixture file: the column names and the data rows (the header lines `#` are skipped).
     pub(super) struct Table {
@@ -30,15 +30,6 @@ mod common {
     }
 
     impl Table {
-        /// Reads `tests/fixtures/values.tsv` (f64) or `values_f32.tsv` (f32).
-        pub(super) fn read<T: Float>() -> io::Result<Self> {
-            if T::MANTISSA_DIGITS == 53 {
-                Self::read_file("values.tsv")
-            } else {
-                Self::read_file("values_f32.tsv")
-            }
-        }
-
         /// Reads `tests/fixtures/<name>`.
         pub(super) fn read_file(name: &str) -> io::Result<Self> {
             let path: PathBuf = [env!("CARGO_MANIFEST_DIR"), "tests", "fixtures", name]
@@ -138,16 +129,6 @@ mod common {
     /// `err <= bound` (false for NaN): the form of every bound check of the helpers.
     pub(super) fn within(err: f64, bound: f64) -> bool {
         err <= bound
-    }
-
-    /// The machine epsilon of `T` as `f64`.
-    pub(super) fn eps<T: Float>() -> f64 {
-        T::EPSILON.to_f64()
-    }
-
-    /// The coefficients of an `IntPoly`, from `x^0` up.
-    pub(super) fn poly(p: &IntPoly) -> Vec<i128> {
-        p.coefficients().to_vec()
     }
 
     /// A `TuttePoly` as `dx; dy;` then the coefficients row-major (the layout of the fixtures).
@@ -304,7 +285,11 @@ mod common {
         function: &str,
         f: F,
     ) -> io::Result<Report> {
-        let t = Table::read::<T>()?;
+        let t = Table::read_file(if T::MANTISSA_DIGITS == 53 {
+            "values.tsv"
+        } else {
+            "values_f32.tsv"
+        })?;
         let (cf, cc, cg, ci) = (
             t.col("function")?,
             t.col("case")?,
@@ -347,7 +332,7 @@ mod common {
                     continue;
                 }
             };
-            let unit = eps::<T>() * num(field(r, cs)?)?;
+            let unit = T::EPSILON.to_f64() * num(field(r, cs)?)?;
             let bound = num(field(r, ck)?)? * unit;
             let err = max_diff(&y, &o);
             report.worst = report.worst.max(err / unit);
@@ -410,7 +395,11 @@ fn spectra<T: Float>(entries: &mut Entries, kind: &str) -> io::Result<()> {
             signless_laplacian_spectrum::<T>,
         ),
     ];
-    let table = common::Table::read::<T>()?;
+    let table = common::Table::read_file(if T::MANTISSA_DIGITS == 53 {
+        "values.tsv"
+    } else {
+        "values_f32.tsv"
+    })?;
     let (cf, ck) = (table.col("function")?, table.col("k")?);
     for (name, f) in functions {
         let r = common::replay_float::<T, _>(name, |g, i| common::spectrum(g, i, f))?;
@@ -436,15 +425,15 @@ fn spectra<T: Float>(entries: &mut Entries, kind: &str) -> io::Result<()> {
 fn report_entries() -> io::Result<Entries> {
     let mut entries = Entries::new();
     exact(&mut entries, "characteristic_polynomial", |g, _| {
-        characteristic_polynomial(g).map(|p| common::poly(&p))
+        characteristic_polynomial(g).map(|p| p.coefficients().to_vec())
     })?;
     exact(
         &mut entries,
         "laplacian_characteristic_polynomial",
-        |g, _| laplacian_characteristic_polynomial(g).map(|p| common::poly(&p)),
+        |g, _| laplacian_characteristic_polynomial(g).map(|p| p.coefficients().to_vec()),
     )?;
     exact(&mut entries, "chromatic_polynomial", |g, _| {
-        Ok(common::poly(&chromatic_polynomial(g)))
+        Ok(chromatic_polynomial(g).coefficients().to_vec())
     })?;
     exact(&mut entries, "chromatic_number", |g, _| {
         common::one(chromatic_number(g))
@@ -453,16 +442,16 @@ fn report_entries() -> io::Result<Entries> {
         tutte_polynomial(g).and_then(|t| common::tutte(&t))
     })?;
     exact(&mut entries, "matching_polynomial", |g, _| {
-        Ok(common::poly(&matching_polynomial(g)))
+        Ok(matching_polynomial(g).coefficients().to_vec())
     })?;
     exact(&mut entries, "perfect_matching_count", |g, _| {
         common::one(perfect_matching_count(g))
     })?;
     exact(&mut entries, "independence_polynomial", |g, _| {
-        Ok(common::poly(&independence_polynomial(g)))
+        Ok(independence_polynomial(g).coefficients().to_vec())
     })?;
     exact(&mut entries, "clique_polynomial", |g, _| {
-        Ok(common::poly(&clique_polynomial(g)))
+        Ok(clique_polynomial(g).coefficients().to_vec())
     })?;
     exact(&mut entries, "independence_number", |g, _| {
         common::one(independence_number(g))
