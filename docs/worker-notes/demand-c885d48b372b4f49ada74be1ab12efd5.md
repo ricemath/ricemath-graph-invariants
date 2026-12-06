@@ -29,3 +29,4 @@ Go race tests and benchmarks passed again. The gate is now cross-compiling for f
 Cross-compilation is still running without a new error; no implementation work remains. I am waiting for the declared gate to finish rather than changing any test or gate setting.
 Checkout-local temporary space resolved the cross-build failure. All Go cross builds passed; Perl syntax, documentation, lint, and formatting checks passed, and Perl tests are running.
 Perl test execution continues without a reported failure. All requested source changes and focused checks are complete; the remaining work is the final gate result.
+Perl polynomial, chromatic, and independence tests passed. Remaining Perl and later binding checks are still running, with no failure reported.
