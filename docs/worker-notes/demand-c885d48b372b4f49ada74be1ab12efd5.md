@@ -14,3 +14,5 @@ The no_std host build finished; its fixture replay and property tests are passin
 no_std tests, documentation, microcontroller builds, C smoke checks (1109), and C examples passed. WebAssembly compiled successfully and its types matched; cross-language replay checks are now running.
 WebAssembly replay passed 1327 fixture rows with equal words plus 23 wrapper checks. Python binding tests passed (85 tests in 3.66 seconds); the gate has reached Go validation.
 The gate stopped at staticcheck because its default cache directory is read-only. I will rerun the unchanged gate with XDG and golangci-lint cache locations under the ignored target directory, preserving the existing Go build cache.
+The unchanged gate is running again with writable lint caches. Earlier source checks and the report byte comparison remain green; no further code changes are pending.
+The gate retry has passed initial checks and workspace replay tests again. Writable cache paths are set only in the gate process environment; no project configuration changed.
