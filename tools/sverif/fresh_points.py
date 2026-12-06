@@ -96,18 +96,16 @@ def make_graphs(rng: Lcg) -> list[tuple[str, Graph]]:
     sizes = [(6, 0.5), (7, 0.4), (8, 0.3), (9, 0.35), (10, 0.25), (11, 0.2)]
     graphs = [(f"gnp{n}_{i}", gnp(rng, n, p)) for i, (n, p) in enumerate(sizes)]
     path = tuple((i, i + 1) for i in range(31))
-    graphs.append(("sparse_forest", gnp(rng, 12, 0.08)))
-    graphs.append(("cycle31", (31, (*((i, i + 1) for i in range(30)), (0, 30)))))
-    graphs.append(("path32", (32, path)))
-    graphs.append(("cycle32", (32, (*path, (0, 31)))))
-    graphs.append(("k55", (10, tuple((u, v) for u in range(5) for v in range(5, 10)))))
+    graphs.extend(
+        (
+            ("sparse_forest", gnp(rng, 12, 0.08)),
+            ("cycle31", (31, (*((i, i + 1) for i in range(30)), (0, 30)))),
+            ("path32", (32, path)),
+            ("cycle32", (32, (*path, (0, 31)))),
+            ("k55", (10, tuple((u, v) for u in range(5) for v in range(5, 10)))),
+        )
+    )
     return graphs
-
-
-def upstream_spectrum(np: ModuleType, m: list[list]) -> str:
-    """Evaluate the independent NumPy spectrum route."""
-    arr = np.array([[float(c) for c in r] for r in m])
-    return ";".join(repr(float(v)) for v in sorted(np.linalg.eigvalsh(arr)))
 
 
 def small_rows(add: Add, case: str, g: Graph, np: ModuleType | None) -> None:
@@ -130,7 +128,10 @@ def small_rows(add: Add, case: str, g: Graph, np: ModuleType | None) -> None:
         ("laplacian", F.lap_matrix(g, -1)),
         ("signless_laplacian", F.lap_matrix(g, 1)),
     ):
-        x = upstream_spectrum(np, m) if np is not None else "-"
+        x = "-"
+        if np is not None:
+            arr = np.array([[float(c) for c in r] for r in m])
+            x = ";".join(repr(float(v)) for v in sorted(np.linalg.eigvalsh(arr)))
         add(f"{kind}_spectrum", case, g, str(n), ";".join(mp.nstr(v, 17) for v in F.eig_sym(m)), x)
     nm, ok = norm_matrix(g)
     if ok:
@@ -162,7 +163,7 @@ def poly_rows(add: Add, case: str, g: Graph) -> None:
             case,
             g,
             "-",
-            ";".join(map(str, F.tutte_flat(F.tutte_o(n, tuple(edges))))),
+            ";".join(map(str, F.tutte_flat(F.tutte_o(n, edges)))),
         )
     if len(edges) > 24:
         add("tutte_polynomial", case, g, "-", "-", "-", "InvalidInput:g")
