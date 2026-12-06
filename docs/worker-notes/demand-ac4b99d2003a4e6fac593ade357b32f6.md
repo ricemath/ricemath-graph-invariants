@@ -25,3 +25,4 @@ Go build, vet and formatting checks passed; static analysis remains in progress.
 Go static analysis completed with zero issues; gate is running Go race-detector tests and its single benchmark pass.
 Go and cgo race tests and benchmark pass completed successfully. Gate is checking Go cross-platform builds.
 Cross-platform builds continue without a reported error. Waiting for remaining gate stages; requirements remain fixed.
+Go cross builds completed. Existing gate Perl syntax, static analysis and formatting passed; Perl tests are running as part of the required project gate.
