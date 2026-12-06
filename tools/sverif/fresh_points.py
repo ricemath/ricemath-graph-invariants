@@ -18,7 +18,8 @@ ORACLE = ROOT / "tools" / "oracle"
 
 def load(name):
     spec = importlib.util.spec_from_file_location(name, ORACLE / f"{name}.py")
-    assert spec is not None and spec.loader is not None
+    assert spec is not None
+    assert spec.loader is not None
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod
