@@ -59,3 +59,14 @@ The final run completed in seven minutes: 69 mutants tested, 58 caught,
 Its only TIMEOUT entry was `capi/src/lib.rs:177:13`, `-=` to `/=` in
 `copy_text`, stopped by the test runner after 150 seconds; the mutated loop
 itself has no limit. No additional survivor or production defect was found.
+
+The gate passed every preceding check, including workspace tests, host and
+firmware no_std checks, C smoke and linking examples, WebAssembly and MATLAB
+fixture replay, Python tests, Go race tests and cross builds, Perl tests, Excel
+tests, and the XLL Windows build and lint checks. It stopped at the final
+`XLL: UDF harness under wine` step: `wineserver` could not create its server
+directory under `/run/user/1000/wine` because that filesystem is read-only.
+The gate exited 1 and did not print `GATE GREEN`. Writable cache and runtime
+locations under `target/` did not prevent Wine from selecting that directory.
+The remaining harness needs an environment with a writable Wine server path;
+no gate check was bypassed and no environment configuration file was changed.
