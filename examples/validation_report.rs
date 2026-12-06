@@ -1,16 +1,5 @@
 //! Deterministic release validation against every exact and spectrum fixture row.
 
-#[expect(
-    dead_code,
-    clippy::panic,
-    clippy::unwrap_used,
-    clippy::indexing_slicing,
-    clippy::print_stderr,
-    reason = "shared test helper reused by the validation report example"
-)]
-#[path = "../tests/common/mod.rs"]
-mod common;
-
 use std::collections::BTreeMap;
 use std::io::{self, Write};
 use std::process::ExitCode;
@@ -173,5 +162,28 @@ fn main() -> ExitCode {
             ExitCode::FAILURE
         }
         Err(_) => ExitCode::FAILURE,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::common;
+
+    #[test]
+    fn malformed_fixture_data_returns_errors() {
+        assert!(common::Table::parse("broken.tsv", "function\tcase\na\tb\tc").is_err());
+        assert!(common::Table::parse("empty.tsv", "# comment").is_err());
+        assert!(common::graph("bad").is_err());
+        assert!(common::graph("2:0-2").is_err());
+        assert!(common::ints("-1").is_err());
+        assert!(common::num("bad").is_err());
+        assert!(common::one(u128::MAX).is_err());
+    }
+
+    #[test]
+    fn replay_rejects_wrong_results_and_missing_functions() {
+        assert!(common::replay_exact("spanning_tree_count", |_, _| common::one(0)).is_err());
+        assert!(common::replay_exact("missing", |_, _| common::one(0)).is_err());
+        assert!(common::replay_float::<f64, _>("adjacency_spectrum", |_, _| Ok(Vec::new())).is_err());
     }
 }
