@@ -8,3 +8,5 @@ Combining report construction exposed Clippy's 80-line limit; enumerating output
 Final source passes workspace Clippy with warnings denied, lint-standard checking, and both example regression tests (0.02 s); the added non-generic function count is 12. Awaiting the remaining cross-language gate checks.
 - 2026-12-06T16:28:31Z launcher: no commit for 61 s; 275 s elapsed. Files changed so far: docs/worker-notes/demand-c885d48b372b4f49ada74be1ab12efd5.md, examples/validation_report.rs, tools/lint/baseline.txt.
 Gate passed Rust, C, WebAssembly (1327 equal-word fixture rows), and Python checks, then staticcheck failed on a read-only cache directory. Rerunning the unchanged gate with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE directed to writable target directories.
+The gate rerun uses writable tool caches and has passed the final source's lint checks; Rust fixture and binding tests are progressing. No further source changes are needed.
+- 2026-12-06T16:29:33Z launcher: no commit for 60 s; 338 s elapsed. Files changed so far: docs/worker-notes/demand-c885d48b372b4f49ada74be1ab12efd5.md, examples/validation_report.rs, tools/lint/baseline.txt.
