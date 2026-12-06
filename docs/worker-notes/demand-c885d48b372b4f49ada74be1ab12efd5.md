@@ -16,3 +16,4 @@ WebAssembly replay passed 1327 fixture rows with equal words plus 23 wrapper che
 The gate stopped at staticcheck because its default cache directory is read-only. I will rerun the unchanged gate with XDG and golangci-lint cache locations under the ignored target directory, preserving the existing Go build cache.
 The unchanged gate is running again with writable lint caches. Earlier source checks and the report byte comparison remain green; no further code changes are pending.
 The gate retry has passed initial checks and workspace replay tests again. Writable cache paths are set only in the gate process environment; no project configuration changed.
+The retry passed workspace and no_std tests, doctests, documentation, and C build/smoke checks. The cross-language checks are repeating successfully before the cache-sensitive Go lint stage.
