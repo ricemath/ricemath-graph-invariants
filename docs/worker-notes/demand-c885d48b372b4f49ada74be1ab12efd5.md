@@ -12,3 +12,5 @@ Workspace Rust fixture replays and C API unit tests have passed so far; the gate
 All workspace tests, C fixture replays, thread checks, and doctests passed. The gate confirmed the report output is unchanged and has reached no_std validation.
 The no_std host build finished; its fixture replay and property tests are passing. The remaining wait is the full cross-language gate, with no failing check reported.
 no_std tests, documentation, microcontroller builds, C smoke checks (1109), and C examples passed. WebAssembly compiled successfully and its types matched; cross-language replay checks are now running.
+WebAssembly replay passed 1327 fixture rows with equal words plus 23 wrapper checks. Python binding tests passed (85 tests in 3.66 seconds); the gate has reached Go validation.
+The gate stopped at staticcheck because its default cache directory is read-only. I will rerun the unchanged gate with XDG and golangci-lint cache locations under the ignored target directory, preserving the existing Go build cache.
