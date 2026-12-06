@@ -42,3 +42,4 @@ Go cross-builds and Perl syntax/lint/format checks passed in the current run. Th
 Final diff verification still shows only the example, baseline, and required work record; whitespace checks pass. Perl tests are still running, with the polynomial checks passing.
 All 6566 Perl tests passed in the current run. MATLAB generation and lint checks are passing; its package test now has the default outside-checkout temporary directory that passed in isolation.
 MATLAB build, package installation, and all 1327 fixture rows passed with zero differences. The gate has reached Excel and XLL validation; all earlier stages are green in this run.
+About five minutes of the session budget remain. All 48 Excel tests and fixture replays passed; the Windows XLL build passed, and only XLL lint plus the Wine harness remain before the gate result.
