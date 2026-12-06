@@ -14,7 +14,6 @@ import mpmath as mp  # pyright: ignore[reportMissingImports]
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 ORACLE = ROOT / "tools" / "oracle"
-mp.mp.prec = 200
 
 
 def load(name):
@@ -67,10 +66,6 @@ def norm_matrix(g):
     return m, min(deg) > 0
 
 
-def fnum(v):
-    return mp.nstr(v, 17)
-
-
 def make_graphs(rng):
     sizes = [(6, .5), (7, .4), (8, .3), (9, .35), (10, .25), (11, .2)]
     graphs = [(f"gnp{n}_{i}", gnp(rng, n, p)) for i, (n, p) in enumerate(sizes)]
@@ -103,10 +98,10 @@ def small_rows(add, case, g, np):
     for kind, m in (("adjacency", F.adj_matrix(g)), ("laplacian", F.lap_matrix(g, -1)),
                     ("signless_laplacian", F.lap_matrix(g, 1))):
         x = upstream_spectrum(np, m) if np is not None else "-"
-        add(f"{kind}_spectrum", case, g, str(n), ";".join(fnum(v) for v in F.eig_sym(m)), x)
+        add(f"{kind}_spectrum", case, g, str(n), ";".join(mp.nstr(v, 17) for v in F.eig_sym(m)), x)
     nm, ok = norm_matrix(g)
     if ok:
-        add("normalized_laplacian_spectrum", case, g, str(n), ";".join(fnum(v) for v in F.eig_sym(nm)))
+        add("normalized_laplacian_spectrum", case, g, str(n), ";".join(mp.nstr(v, 17) for v in F.eig_sym(nm)))
 
 
 def poly_rows(add, case, g):
