@@ -11,3 +11,4 @@ Gate passed Rust, C, WebAssembly (1327 equal-word fixture rows), and Python chec
 The gate rerun uses writable tool caches and has passed the final source's lint checks; Rust fixture and binding tests are progressing. No further source changes are needed.
 - 2026-12-06T16:29:33Z launcher: no commit for 60 s; 338 s elapsed. Files changed so far: docs/worker-notes/demand-c885d48b372b4f49ada74be1ab12efd5.md, examples/validation_report.rs, tools/lint/baseline.txt.
 Rerun passed workspace tests, report comparison, no_std tests and cross-build, documentation checks, and C smoke tests; WebAssembly replay is in progress.
+WebAssembly replay again matched all 1327 rows by words, and all 85 Python tests passed; waiting for Go linting with writable caches.
