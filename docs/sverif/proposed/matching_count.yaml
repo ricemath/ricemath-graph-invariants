@@ -1,0 +1,29 @@
+name: matching_count
+module: matching
+status: proposed
+row: PROPOSED-MATCHING-COUNT
+functions: [matching_count]
+signatures: |
+  pub fn matching_count(g: &Graph, k: usize) -> u128
+summary: "Number of matchings with exactly k edges, including the empty matching."
+fixture: "proposed generated exact rows; no fixture file changed by this proposal"
+formula: "Return zero first if k > floor(n/2); otherwise take the magnitude of coefficient x^(n-2k) of the existing matching polynomial. Equivalent recurrence M(G,k)=M(G-v,k)+sum_{u adjacent v} M(G-v-u,k-1), with M(G,0)=1."
+range_note: "All Graph values, n <= 32; k may be usize::MAX and yields zero without arithmetic on 2*k. No allocation; exponential cost inherited from matching_polynomial. Counts fit u128 since they are bounded by the corresponding complete-graph matching counts; prove this bound before implementation."
+citations:
+  - source: "Repository spec/matching.yaml (MIT OR Apache-2.0)"
+    locator: "formula and signatures"
+    read: direct
+  - source: "Bondy and Murty, Graph Theory; Godsil, Algebraic Combinatorics"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "Given generated Python integer vertex-recurrence counts for sparse, empty and disconnected graphs, when replay runs, then exact counts match; include k=0, floor(n/2), its successor and usize::MAX."
+    test: "tests/matching_count.rs::replay_counts (proposed)"
+  - route: X
+    what: "None; route S independently enumerates edge subsets for m <= 16 and groups disjoint-endpoint subsets by cardinality, sharing no recurrence or Rust code. Given both columns, when replay runs, then both agree exactly."
+    test: "tests/matching_count.rs::replay_counts (proposed)"
+  - route: P
+    what: "Given paths, complete graphs and disjoint unions, when counts are computed, then sum_k M_k is hosoya_index, the last even-order count is perfect_matching_count, and union counts obey convolution. Given edgeless orders 0 and 32, when queried, then only k=0 has count one."
+    test: "tests/matching_count.rs::identities_and_limits (proposed)"
+types: [u128]
