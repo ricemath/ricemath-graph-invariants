@@ -1,8 +1,4 @@
 //! Exported graph validation and undirected edge reconstruction boundaries.
-#[cfg(test)]
-#[path = "../../tests/common/mod.rs"]
-mod common;
-
 use core::{ffi::CStr, ptr};
 use ricemath_graph_invariants::{Graph, spectrum::adjacency_spectrum};
 use ricemath_graph_invariants_capi as capi;
