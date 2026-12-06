@@ -32,3 +32,4 @@ Gate exited 1 at Octave shutdown after MATLAB replay reported 1327 rows and zero
 Isolated Octave reproduced the shutdown diagnostic; a run-local OCTAVE_HISTFILE removed it. Retrying the full gate with that environment variable and the required local TMPDIR/cache, without changing repository settings.
 Full gate retry is running with run-local Octave history. No definitions were changed in response to test output; only the validation environment was adjusted.
 Retry passed the early checks and standard Rust tests again using cached builds. Continuing toward the previous Octave stop and remaining platform checks.
+Retry passed no_std tests and doctests; documentation and binding validation continue. No requirement or source changes.
