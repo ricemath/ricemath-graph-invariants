@@ -1,0 +1,32 @@
+name: laplacian_spectra
+module: spectrum
+status: proposed
+row: PROPOSED-LAPLACIAN-SPECTRA
+functions: [laplacian_spectra]
+signatures: |
+  pub fn laplacian_spectra<T: Float>(graphs: &[Graph], out: &mut [T]) -> Result<usize, Error>
+summary: "Packed batches of ascending Laplacian spectra in input graph order."
+fixture: "proposed generated batch cases referring to independent float rows in both precisions"
+formula: "Offsets are prefix sums of graph orders; each segment contains the eigenvalues of D-A for that graph. Call the existing scalar solver sequentially in T; no change to Jacobi, normalization or libm."
+range_note: "Checked total N=sum order: overflow is NoValue; then out.len()<N is InvalidInput out. Preflight errors leave output unchanged. Success returns N, leaves tail untouched; zero graphs and zero-order graphs contribute no values. On scalar NoValue, completed segments remain, failing segment is unspecified, later segments and tail unchanged. Each graph has n<=32; linear number of scalar calls, fixed per-call scratch, no allocation; no SIMD promise."
+citations:
+  - source: "Repository spec/spectrum.yaml and PLAN.md (MIT OR Apache-2.0)"
+    locator: "signatures, validation and C6-C8"
+    read: direct
+  - source: "Golub and Van Loan, Matrix Computations; Biggs, Algebraic Graph Theory"
+    locator: missing
+    read: none
+  - source: "mpmath 1.3.0; numpy 2.3.5 (BSD-3-Clause), proposed value sources only"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "Given mixed generated batches, when f32/f64 results are replayed, then every segment matches mpmath eigsy at 60 digits using its own C8 mirror-derived bound; S uses eighe. Never derive oracle values from scalar Rust calls."
+    test: "tests/laplacian_spectra.rs::replay_batches (proposed)"
+  - route: X
+    what: "Given numpy 2.3.5 eigvalsh values of independently built Laplacians, when replay runs, then each segment meets the same precision-specific bound; never inflate bounds to fit batch output."
+    test: "tests/laplacian_spectra.rs::replay_batches (proposed)"
+  - route: P
+    what: "Given empty, isolated, disconnected and repeated-eigenvalue graphs through order 32 in mixed batches, when called, then each segment is sorted, trace is 2m within propagated bounds, and its bits equal a separate scalar call. Given capacities N-1/N/N+1, when called, then validation/count/tail rules hold. Review and exercise solver-error write behavior only with a reproducible failure; report unavailable coverage rather than inventing an input."
+    test: "tests/laplacian_spectra.rs::segments_and_buffers (proposed)"
+types: [f32, f64]

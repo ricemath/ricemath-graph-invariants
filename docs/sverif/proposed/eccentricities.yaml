@@ -1,0 +1,32 @@
+name: eccentricities
+module: metric
+status: proposed
+row: PROPOSED-ECCENTRICITIES
+functions: [eccentricities]
+signatures: |
+  pub fn eccentricities(g: &Graph, out: &mut [usize]) -> Result<usize, Error>
+summary: "All vertex eccentricities in vertex order in a caller-owned slice."
+fixture: "proposed generated exact vector rows and output-capacity/error arguments"
+formula: "For each vertex v, BFS computes max_u d(v,u); stage results in a fixed 32-entry array and copy the n-element prefix only after all searches succeed."
+range_note: "Check out.len() >= n first, else InvalidInput out; then empty or disconnected graph gives NoValue as in scalar eccentricity. Singleton gives zero. Success returns n and leaves the tail unchanged; every error leaves all output unchanged. n <= 32; O(n(n+m)) traversal work, no allocation."
+citations:
+  - source: "Repository spec/metric_more.yaml (MIT OR Apache-2.0)"
+    locator: "eccentricity formula and range_note"
+    read: direct
+  - source: "Bondy and Murty, Graph Theory"
+    locator: missing
+    read: none
+  - source: "scipy 1.16.3 (BSD-3-Clause), proposed value source only"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "Given independently generated Python integer BFS vectors and error rows, when replay runs, then every entry and error matches; S uses Floyd-Warshall with a distinct implementation."
+    test: "tests/eccentricities.rs::replay_vectors (proposed)"
+  - route: X
+    what: "Given scipy 1.16.3 sparse.csgraph.shortest_path row maxima generated independently of Rust, when replay runs, then connected graph outputs agree exactly; disconnected distances independently classify NoValue."
+    test: "tests/eccentricities.rs::replay_vectors (proposed)"
+  - route: P
+    what: "Given connected paths, cycles and relabeled graphs through order 32, when called, then min/max equal radius/diameter and entries follow relabeling. Given lengths n-1, n, n+1, null/singleton/disconnected inputs and joint faults, when called, then buffer-first errors, unchanged errors/tails and returned count follow range_note."
+    test: "tests/eccentricities.rs::identities_and_buffers (proposed)"
+types: [usize]
