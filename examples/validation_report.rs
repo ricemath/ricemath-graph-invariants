@@ -72,12 +72,8 @@ mod common {
         }
     }
 
-    fn invalid(message: impl core::fmt::Display) -> io::Error {
+    pub(super) fn invalid(message: impl core::fmt::Display) -> io::Error {
         io::Error::new(io::ErrorKind::InvalidData, message.to_string())
-    }
-
-    pub(super) fn num(field: &str) -> io::Result<f64> {
-        field.parse().map_err(invalid)
     }
 
     fn values<V: core::str::FromStr>(field: &str) -> io::Result<Vec<V>>
@@ -327,8 +323,8 @@ mod common {
                     continue;
                 }
             };
-            let unit = T::EPSILON.to_f64() * num(field(r, cs)?)?;
-            let bound = num(field(r, ck)?)? * unit;
+            let unit = T::EPSILON.to_f64() * field(r, cs)?.parse::<f64>().map_err(invalid)?;
+            let bound = field(r, ck)?.parse::<f64>().map_err(invalid)? * unit;
             let err = max_diff(&y, &o);
             report.worst = report.worst.max(err / unit);
             let within_bound = err <= bound;
@@ -406,7 +402,7 @@ fn spectra<T: Float>(entries: &mut Entries, kind: &str) -> io::Result<()> {
             .filter(|row| row.get(cf).is_some_and(|value| value == name))
             .filter_map(|row| row.get(ck))
             .filter(|value| *value != "-")
-            .map(|value| common::num(value))
+            .map(|value| value.parse::<f64>().map_err(common::invalid))
             .try_fold(0.0_f64, |max, value| value.map(|v| max.max(v)))?;
         entries.insert(
             format!("{name}_{kind}"),
@@ -495,10 +491,8 @@ fn write_report() -> io::Result<()> {
 
     let mut out = io::stdout().lock();
     writeln!(out, "{{")?;
-    let mut remaining = entries.len();
-    for (name, value) in entries {
-        remaining -= 1;
-        let comma = if remaining == 0 { "" } else { "," };
+    for (index, (name, value)) in entries.iter().enumerate() {
+        let comma = if index + 1 == entries.len() { "" } else { "," };
         writeln!(out, "  \"{name}\": {value}{comma}")?;
     }
     writeln!(out, "}}")
@@ -527,7 +521,7 @@ mod tests {
         assert!(common::graph("bad").is_err());
         assert!(common::graph("2:0-2").is_err());
         assert!(common::ints("-1").is_err());
-        assert!(common::num("bad").is_err());
+        assert!(common::ints("bad").is_err());
         assert!(common::one(u128::MAX).is_err());
     }
 
