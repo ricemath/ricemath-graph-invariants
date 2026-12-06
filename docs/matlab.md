@@ -198,6 +198,25 @@ apply through this binding too. See the [function limits](../README.md#find-a-fu
 | `rm_graphinv_walk_count` | `ricemath.graphinvariants.walk_count(g, k)` | g, k | U128: lo, hi |
 | `rm_graphinv_closed_walk_count` | `ricemath.graphinvariants.closed_walk_count(g, k)` | g, k | U128: lo, hi |
 
+| `rm_graphinv_center` | `ricemath.graphinvariants.center(g)` | g | uint32 vertex bitset |
+| `rm_graphinv_center_f32` | `ricemath.graphinvariants.center_f32(g)` | g | uint32 vertex bitset |
+| `rm_graphinv_periphery` | `ricemath.graphinvariants.periphery(g)` | g | uint32 vertex bitset |
+| `rm_graphinv_periphery_f32` | `ricemath.graphinvariants.periphery_f32(g)` | g | uint32 vertex bitset |
+| `rm_graphinv_is_bipartite` | `ricemath.graphinvariants.is_bipartite(g)` | g | int32 (0 or 1) |
+| `rm_graphinv_is_bipartite_f32` | `ricemath.graphinvariants.is_bipartite_f32(g)` | g | int32 (0 or 1) |
+| `rm_graphinv_odd_girth` | `ricemath.graphinvariants.odd_girth(g)` | g | uint64 |
+| `rm_graphinv_odd_girth_f32` | `ricemath.graphinvariants.odd_girth_f32(g)` | g | uint64 |
+| `rm_graphinv_hyper_wiener_index` | `ricemath.graphinvariants.hyper_wiener_index(g)` | g | uint64 |
+| `rm_graphinv_hyper_wiener_index_f32` | `ricemath.graphinvariants.hyper_wiener_index_f32(g)` | g | uint64 |
+| `rm_graphinv_degree_distance` | `ricemath.graphinvariants.degree_distance(g)` | g | uint64 |
+| `rm_graphinv_degree_distance_f32` | `ricemath.graphinvariants.degree_distance_f32(g)` | g | uint64 |
+| `rm_graphinv_gutman_index` | `ricemath.graphinvariants.gutman_index(g)` | g | uint64 |
+| `rm_graphinv_gutman_index_f32` | `ricemath.graphinvariants.gutman_index_f32(g)` | g | uint64 |
+| `rm_graphinv_flow_polynomial` | `ricemath.graphinvariants.flow_polynomial(g)` | g | Poly: degree, coefficients |
+| `rm_graphinv_flow_polynomial_f32` | `ricemath.graphinvariants.flow_polynomial_f32(g)` | g | Poly: degree, coefficients |
+| `rm_graphinv_reliability_polynomial` | `ricemath.graphinvariants.reliability_polynomial(g)` | g | Poly: degree, coefficients |
+| `rm_graphinv_reliability_polynomial_f32` | `ricemath.graphinvariants.reliability_polynomial_f32(g)` | g | Poly: degree, coefficients |
+
 The C exports `rm_graphinv_maximum_matching` and
 `rm_graphinv_maximum_matching_f32` have no MATLAB wrappers yet; the gateway
 generator skips their matching-pair output buffers.
@@ -221,7 +240,10 @@ The MATLAB steps check generated wrappers with
 and `mh_metric` over `matlab/`, lint the gateway with GCC, clang-tidy and cppcheck
 when installed, build the MEX, generate native fixture results and run every
 `matlab/tests/test_*.m` through `matlab/tests/run_tests.m`. The fixture replay
-checks every native reference row. MATLAB tests finish in under one minute.
+checks every native reference row. The metric and Tutte exports added after the
+native reference stream are listed in its explicit coverage exclusions. Their
+C API unit tests and replay cover both ABI names. MATLAB tests finish in under
+one minute.
 
 Lint exceptions must use `%| pragma Justify(mh_metric, "<metric>", "<reason>");`
 or `% mh:ignore_style -- <reason>`. The generated wrappers have their own
