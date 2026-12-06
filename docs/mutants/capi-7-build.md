@@ -34,3 +34,21 @@ The original loop strictly decreases the index, reaches a boundary after at
 most its initial value in iterations, and cannot pass zero (always a boundary).
 Existing private tests already exercise UTF-8 truncation, short and empty
 buffers, and exact-capacity final nul termination. Production code is unchanged.
+
+## Validation
+
+The initial cargo-mutants 27.1.0 run tested 69 mutants: 59 caught, 8 unviable,
+1 missed (`build`, `<` to `<=`) and 1 timeout (`copy_text`, `-=` to `/=`).
+Both originally reported comparison mutants remain classified by the code facts
+above; a reported catch alone does not establish an observable difference.
+The final run uses the completed test file.
+
+Commands use `nice -n 10`; mutation workers share two jobserver tasks:
+
+```sh
+CARGO_NET_OFFLINE=true cargo mutants -p ricemath-graph-invariants-capi -f capi/src/lib.rs --no-shuffle -j 4 --jobserver-tasks 2 -o target/mutants-capi-7
+cargo test --offline --locked -j 2 --workspace
+```
+
+The workspace tests and focused Clippy pass. The three new tests initially
+passed in 0.09 seconds total. No production source or existing tests changed.
