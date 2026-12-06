@@ -33,3 +33,4 @@ Isolated Octave reproduced the shutdown diagnostic; a run-local OCTAVE_HISTFILE 
 Full gate retry is running with run-local Octave history. No definitions were changed in response to test output; only the validation environment was adjusted.
 Retry passed the early checks and standard Rust tests again using cached builds. Continuing toward the previous Octave stop and remaining platform checks.
 Retry passed no_std tests and doctests; documentation and binding validation continue. No requirement or source changes.
+Retry passed C smoke, WebAssembly replay, Python tests and Go static analysis; Go test stage is running again.
