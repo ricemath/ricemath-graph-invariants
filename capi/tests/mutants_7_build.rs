@@ -41,9 +41,7 @@ fn check_spectrum(g: &Graph) {
     let input = capi::graph_of(g);
     let mut expected = [17.0_f64; 32];
     let mut actual = expected;
-    let Ok(n) = adjacency_spectrum(g, &mut expected) else {
-        panic!("the core spectrum must exist for these graphs");
-    };
+    let result = adjacency_spectrum(g, &mut expected);
     let mut count = usize::MAX;
     let mut detail = dirty_detail();
     // SAFETY: graph, output, count and detail occupy separate live aligned storage.
@@ -56,7 +54,8 @@ fn check_spectrum(g: &Graph) {
             &raw mut detail,
         )
     };
-    assert_eq!((code, count), (0, n));
+    assert_eq!(code, 0);
+    assert_eq!(result, Ok(count));
     assert_eq!(actual.map(f64::to_bits), expected.map(f64::to_bits));
     check_detail(&detail, 0, "", "");
 }
