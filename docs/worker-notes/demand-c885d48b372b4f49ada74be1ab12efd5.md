@@ -24,3 +24,4 @@ The checkout filesystem has ample space; only /tmp is full. I will rerun the unc
 The third gate run uses checkout-local temporary build space and lint caches. The source change is final; this retry addresses only the full /tmp mount encountered in cross-compilation.
 The gate retry with checkout-local temporary space is progressing through the same passing Rust and C checks. No source or configuration edits have been made during validation retries.
 The retry again passed Rust, no_std, documentation, C smoke, and C example checks. WebAssembly verification is running; checkout-local temporary space remains configured for subsequent cross-builds.
+WebAssembly equal-word replay and all 85 Python tests passed again. Go lint reports zero issues; race tests are running before the cross-build stage that previously exhausted /tmp.
