@@ -28,3 +28,4 @@ Cross-platform builds continue without a reported error. Waiting for remaining g
 Go cross builds completed. Existing gate Perl syntax, static analysis and formatting passed; Perl tests are running as part of the required project gate.
 Perl tests continue; cases reported so far passed. No project code or fixture changes have been made.
 All 6566 Perl tests passed. MATLAB generated-file consistency and miss_hit style/lint/metrics passed; MEX gateway checks are running.
+Gate exited 1 at Octave shutdown after MATLAB replay reported 1327 rows and zero differences; stderr named an execution_exception during exit. Checking an isolated Octave startup/shutdown to distinguish environment failure before a retry.
