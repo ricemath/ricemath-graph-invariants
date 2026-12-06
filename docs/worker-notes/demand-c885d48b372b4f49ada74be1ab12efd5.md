@@ -33,3 +33,5 @@ Perl polynomial, chromatic, and independence tests passed. Remaining Perl and la
 All 6566 Perl tests passed. MATLAB generated-file, style, lint, metric, and C lint checks passed; MEX compilation and Octave tests are running.
 MATLAB replay matched all 1327 fixture rows with zero differences, but Octave exited with an execution_exception during shutdown, stopping the gate. I am checking the gate invocation to identify an environment-only way to complete the run.
 A minimal Octave exit(0) succeeds despite its shutdown warning. The gate therefore appears to have a separate MATLAB test failure; I am rerunning those existing tests with normal diagnostics to identify it without changing their code.
+Normal MATLAB diagnostics identified the package test: it requires temporary output outside the checkout, so the broad TMPDIR override conflicts with that test. I will use GOTMPDIR for Go only and retain Octave's default temporary location; /tmp now has 1.6 GiB free.
+The isolated MATLAB package test passes with its default temporary directory. The full gate is running with the narrower GOTMPDIR override and writable lint caches, preserving every test and project setting.
