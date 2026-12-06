@@ -8,3 +8,4 @@ Focused Clippy passes with -D warnings; both new regression tests pass in 0.02 s
 The validation report matches docs/validation-report.json byte for byte. Comparison against the declared base confirms five exceptions removed, no other baseline increase, and no public API or fixture changes. The gate has passed its initial checks and is running C lint checks.
 The gate passed all lint stages and reached workspace tests. git diff --check passes; changes remain limited to the example, its five-entry baseline removal, and this required work record.
 - 2026-12-06T15:53:38Z launcher: no commit for 60 s; 307 s elapsed. Files changed so far: docs/worker-notes/demand-c885d48b372b4f49ada74be1ab12efd5.md, examples/validation_report.rs, tools/lint/baseline.txt.
+Workspace Rust fixture replays and C API unit tests have passed so far; the gate continues through remaining integration checks. No implementation changes were needed after the focused lint and regression checks passed.
