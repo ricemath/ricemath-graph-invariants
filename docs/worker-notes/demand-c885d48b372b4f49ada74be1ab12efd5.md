@@ -27,3 +27,4 @@ The retry again passed Rust, no_std, documentation, C smoke, and C example check
 WebAssembly equal-word replay and all 85 Python tests passed again. Go lint reports zero issues; race tests are running before the cross-build stage that previously exhausted /tmp.
 Go race tests and benchmarks passed again. The gate is now cross-compiling for five platform pairs and checking big-endian code, using checkout-local temporary files.
 Cross-compilation is still running without a new error; no implementation work remains. I am waiting for the declared gate to finish rather than changing any test or gate setting.
+Checkout-local temporary space resolved the cross-build failure. All Go cross builds passed; Perl syntax, documentation, lint, and formatting checks passed, and Perl tests are running.
