@@ -37,3 +37,5 @@ Retry passed C smoke, WebAssembly replay, Python tests and Go static analysis; G
 Retry passed Go tests and cross builds and reached Perl. Waiting for the repeated Octave validation with local history.
 Retry Perl syntax, static analysis and formatting passed. Perl tests continue; no new failure has appeared.
 Perl test stage remains active without a reported failure. Continuing to wait for the full gate result.
+Retry Perl polynomial, chromatic, independence and metric tests passed; remaining Perl cases are running.
+Retry Perl suite passed all 6566 tests. MATLAB checks passed again; Octave replay is running with run-local history enabled.
