@@ -17,3 +17,4 @@ The gate stopped at staticcheck because its default cache directory is read-only
 The unchanged gate is running again with writable lint caches. Earlier source checks and the report byte comparison remain green; no further code changes are pending.
 The gate retry has passed initial checks and workspace replay tests again. Writable cache paths are set only in the gate process environment; no project configuration changed.
 The retry passed workspace and no_std tests, doctests, documentation, and C build/smoke checks. The cross-language checks are repeating successfully before the cache-sensitive Go lint stage.
+Writable caches resolved the environment failure: staticcheck and golangci-lint passed with zero issues. WebAssembly and Python replay checks passed again; Go race tests and remaining bindings are running.
