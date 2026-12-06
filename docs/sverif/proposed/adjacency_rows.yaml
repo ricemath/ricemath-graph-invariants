@@ -1,0 +1,29 @@
+name: adjacency_rows
+module: adjacency_rows
+status: proposed
+row: PROPOSED-ADJACENCY-ROWS
+functions: [from_adjacency_rows]
+signatures: |
+  pub fn from_adjacency_rows(rows: &[u32]) -> Result<Graph, Error>
+summary: "Build a small simple undirected graph from one neighbor bitset per vertex."
+fixture: "proposed generated exact rows with raw row arguments and named errors"
+formula: "n=rows.len(); bit v of row u means edge u-v. After validation, create the graph from upper-triangle pairs using existing Graph operations; no upstream code or new Graph representation."
+range_note: "n <= 32 else InvalidInput rows. Visit rows in ascending u: reject bits outside 0..n, then diagonal bit, then asymmetric pairs with v>u in ascending v; all errors named rows. Empty input gives Graph::empty(0). Use shift-safe masks at n=32. O(n^2) time, fixed storage, no allocation or dependency. Free function needs owner-approved module/export, not a shared Graph edit."
+citations:
+  - source: "Repository PLAN.md and Graph public API (MIT OR Apache-2.0)"
+    locator: "C2; Graph::neighbors and Graph::from_edges"
+    read: direct
+  - source: "Bondy and Murty, Graph Theory"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "Given independently generated bit rows, when constructed, then order and sorted edge pairs equal a Python bit-pair reconstruction; malformed inputs report InvalidInput rows. Extend oracle input encoding in an authorized fixture row."
+    test: "tests/adjacency_rows.rs::replay_rows (proposed)"
+  - route: X
+    what: "None; S independently treats input as a Boolean matrix and checks dimension, symmetry and zero diagonal, without calling Rust or route O. Given malformed matrices, when checked, then validity agrees."
+    test: "tests/adjacency_rows.rs::replay_rows (proposed)"
+  - route: P
+    what: "Given graphs and relabelings at orders 0, 1 and 32, when neighbor rows are reconstructed, then every edge and order round trips. Given 33 rows, an out-of-range bit, a loop, asymmetry or combined faults, when constructed, then the ordered validation rule rejects without panic."
+    test: "tests/adjacency_rows.rs::round_trip_and_errors (proposed)"
+types: [Graph, u32]
