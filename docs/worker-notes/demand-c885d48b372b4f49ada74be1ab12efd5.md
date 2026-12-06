@@ -16,3 +16,4 @@ Writable caches resolved the environment failure: Go lint reports zero issues, r
 Perl syntax, critic, and formatting checks passed; prove is running the existing Perl suite. No source or fixture changes since final validation.
 Perl polynomial, chromatic, and independence suites passed; waiting for the remaining gate checks.
 All 6566 Perl tests and MATLAB generation/lint checks passed. MEX/Octave execution emitted a database-lock diagnostic; awaiting its exit result before deciding whether a rerun is needed.
+Octave completed successfully with 1327 replay rows and zero differences despite nonfatal diagnostics. Excel types, lint, formatting, and manifest checks passed; Node runtime tests are running.
