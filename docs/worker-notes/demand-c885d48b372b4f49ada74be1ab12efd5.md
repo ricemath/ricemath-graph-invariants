@@ -43,3 +43,4 @@ Final diff verification still shows only the example, baseline, and required wor
 All 6566 Perl tests passed in the current run. MATLAB generation and lint checks are passing; its package test now has the default outside-checkout temporary directory that passed in isolation.
 MATLAB build, package installation, and all 1327 fixture rows passed with zero differences. The gate has reached Excel and XLL validation; all earlier stages are green in this run.
 About five minutes of the session budget remain. All 48 Excel tests and fixture replays passed; the Windows XLL build passed, and only XLL lint plus the Wine harness remain before the gate result.
+Every gate stage through XLL lint passed. Wine could not start because XDG_RUNTIME_DIR points at read-only /run/user/1000. I am retrying the final harness with a private writable runtime directory; the full gate has not yet printed GATE GREEN.
