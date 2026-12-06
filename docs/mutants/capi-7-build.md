@@ -52,3 +52,10 @@ cargo test --offline --locked -j 2 --workspace
 
 The workspace tests and focused Clippy pass. The three new tests initially
 passed in 0.09 seconds total. No production source or existing tests changed.
+
+The final run completed in seven minutes: 69 mutants tested, 58 caught,
+8 unviable, 2 missed and 1 timeout (exit status 3). Its only MISSED entries were
+`capi/src/lib.rs:62:25`, `<` to `>` and `<` to `<=`, both listed above.
+Its only TIMEOUT entry was `capi/src/lib.rs:177:13`, `-=` to `/=` in
+`copy_text`, stopped by the test runner after 150 seconds; the mutated loop
+itself has no limit. No additional survivor or production defect was found.
