@@ -190,6 +190,52 @@ static void independence_matching_metric(void) {
     OK(rm_graphinv_maximum_matching_f32(&g, pairs, 2, &n, &d)); CHECK(n == 2 && pairs[0] == 0 && pairs[1] == 1 && pairs[2] == 2 && pairs[3] == 3);
     CHECK(rm_graphinv_maximum_matching_f32(&g, pairs, 1, &n, &d) == 513);
 }
+/* Given P4 and C5, both ABI names preserve exact metric and polynomial values. */
+static void metric_tutte(void) {
+    rm_graphinv_graph path = {0}; rm_graphinv_graph cycle = {0};
+    rm_graphinv_poly p = {0}; uint32_t bits = 0; int32_t flag = -1;
+    size_t n = 0; uint64_t w = 0; rm_graphinv_error_detail d;
+    OK(rm_graphinv_graph_path(4, &path, NULL));
+    OK(rm_graphinv_graph_cycle(5, &cycle, NULL));
+    OK(rm_graphinv_center(&path, &bits, &d)); CHECK(bits == 6);
+    CHECK(rm_graphinv_center(&path, NULL, &d) == 515);
+    OK(rm_graphinv_periphery(&path, &bits, &d)); CHECK(bits == 9);
+    CHECK(rm_graphinv_periphery(&path, NULL, &d) == 515);
+    OK(rm_graphinv_is_bipartite(&path, &flag, &d)); CHECK(flag == 1);
+    CHECK(rm_graphinv_is_bipartite(&path, NULL, &d) == 515);
+    OK(rm_graphinv_odd_girth(&cycle, &n, &d)); CHECK(n == 5);
+    CHECK(rm_graphinv_odd_girth(&cycle, NULL, &d) == 515);
+    OK(rm_graphinv_hyper_wiener_index(&path, &w, &d)); CHECK(w == 15);
+    CHECK(rm_graphinv_hyper_wiener_index(&path, NULL, &d) == 515);
+    OK(rm_graphinv_degree_distance(&path, &w, &d)); CHECK(w == 28);
+    CHECK(rm_graphinv_degree_distance(&path, NULL, &d) == 515);
+    OK(rm_graphinv_gutman_index(&path, &w, &d)); CHECK(w == 19);
+    CHECK(rm_graphinv_gutman_index(&path, NULL, &d) == 515);
+    OK(rm_graphinv_flow_polynomial(&cycle, &p, &d)); CHECK(p.degree == 1 && p.coefficients[0].lo == UINT64_MAX && p.coefficients[0].hi == -1 && p.coefficients[1].lo == 1 && p.coefficients[1].hi == 0);
+    CHECK(rm_graphinv_flow_polynomial(&cycle, NULL, &d) == 515);
+    OK(rm_graphinv_reliability_polynomial(&path, &p, &d)); CHECK(p.degree == 3 && p.coefficients[3].lo == 1 && p.coefficients[3].hi == 0);
+    CHECK(rm_graphinv_reliability_polynomial(&path, NULL, &d) == 515);
+    OK(rm_graphinv_is_bipartite(&cycle, &flag, &d)); CHECK(flag == 0);
+    OK(rm_graphinv_center_f32(&path, &bits, &d)); CHECK(bits == 6);
+    CHECK(rm_graphinv_center_f32(&path, NULL, &d) == 515);
+    OK(rm_graphinv_periphery_f32(&path, &bits, &d)); CHECK(bits == 9);
+    CHECK(rm_graphinv_periphery_f32(&path, NULL, &d) == 515);
+    OK(rm_graphinv_is_bipartite_f32(&path, &flag, &d)); CHECK(flag == 1);
+    CHECK(rm_graphinv_is_bipartite_f32(&path, NULL, &d) == 515);
+    OK(rm_graphinv_odd_girth_f32(&cycle, &n, &d)); CHECK(n == 5);
+    CHECK(rm_graphinv_odd_girth_f32(&cycle, NULL, &d) == 515);
+    OK(rm_graphinv_hyper_wiener_index_f32(&path, &w, &d)); CHECK(w == 15);
+    CHECK(rm_graphinv_hyper_wiener_index_f32(&path, NULL, &d) == 515);
+    OK(rm_graphinv_degree_distance_f32(&path, &w, &d)); CHECK(w == 28);
+    CHECK(rm_graphinv_degree_distance_f32(&path, NULL, &d) == 515);
+    OK(rm_graphinv_gutman_index_f32(&path, &w, &d)); CHECK(w == 19);
+    CHECK(rm_graphinv_gutman_index_f32(&path, NULL, &d) == 515);
+    OK(rm_graphinv_flow_polynomial_f32(&cycle, &p, &d)); CHECK(p.degree == 1 && p.coefficients[0].lo == UINT64_MAX && p.coefficients[0].hi == -1 && p.coefficients[1].lo == 1 && p.coefficients[1].hi == 0);
+    CHECK(rm_graphinv_flow_polynomial_f32(&cycle, NULL, &d) == 515);
+    OK(rm_graphinv_reliability_polynomial_f32(&path, &p, &d)); CHECK(p.degree == 3 && p.coefficients[3].lo == 1 && p.coefficients[3].hi == 0);
+    CHECK(rm_graphinv_reliability_polynomial_f32(&path, NULL, &d) == 515);
+    OK(rm_graphinv_is_bipartite_f32(&cycle, &flag, &d)); CHECK(flag == 0);
+}
 static void spectra(const rm_graphinv_graph *g) {
     double out[32] = {0}; float narrow[32] = {0}; size_t count = 0;
     OK(rm_graphinv_adjacency_spectrum(g, out, 32, &count, NULL)); CHECK(count == 10);
@@ -240,7 +286,7 @@ static void error_details(void) {
 }
 int main(void) {
     rm_graphinv_graph g = {0};
-    layouts(); constructors(&g); exact(&g); more_charpoly(); chromatic_families(); independence_matching_metric(); spectra(&g); errors(&g); error_details();
+    layouts(); constructors(&g); exact(&g); more_charpoly(); chromatic_families(); independence_matching_metric(); metric_tutte(); spectra(&g); errors(&g); error_details();
     printf("%u checks\n", checks);
     return status;
 }
