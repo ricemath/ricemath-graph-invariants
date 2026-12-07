@@ -1,8 +1,8 @@
 /* Native Excel bridge; graph arguments are square 0/1 adjacency ranges. */
+#include <stddef.h>
 #include "xll_abi.h"
 #include "ricemath_graphinv.h"
 #include <string.h>
-#include <stddef.h>
 #include <stdint.h>
 #include <minwindef.h>
 #include <libloaderapi.h>

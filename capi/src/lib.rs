@@ -452,6 +452,24 @@ exact! { "Returns hosoya index. Exact for both ABI names.", rm_graphinv_hosoya_i
 exact! { "Returns hosoya index. Exact for both ABI names.", rm_graphinv_hosoya_index_f32, g: *const RmGraphinvGraph, RmGraphinvU128, u128_of, Ok, core_fns::matching::hosoya_index }
 exact! { "Returns edge cover number. Exact for both ABI names.", rm_graphinv_edge_cover_number, g: *const RmGraphinvGraph, usize, core::convert::identity, core::convert::identity, core_fns::matching::edge_cover_number }
 exact! { "Returns edge cover number. Exact for both ABI names.", rm_graphinv_edge_cover_number_f32, g: *const RmGraphinvGraph, usize, core::convert::identity, core::convert::identity, core_fns::matching::edge_cover_number }
+exact! { "Returns center. Exact for both ABI names.", rm_graphinv_center, g: *const RmGraphinvGraph, u32, core::convert::identity, core::convert::identity, core_fns::metric::center }
+exact! { "Returns center. Exact for both ABI names.", rm_graphinv_center_f32, g: *const RmGraphinvGraph, u32, core::convert::identity, core::convert::identity, core_fns::metric::center }
+exact! { "Returns periphery. Exact for both ABI names.", rm_graphinv_periphery, g: *const RmGraphinvGraph, u32, core::convert::identity, core::convert::identity, core_fns::metric::periphery }
+exact! { "Returns periphery. Exact for both ABI names.", rm_graphinv_periphery_f32, g: *const RmGraphinvGraph, u32, core::convert::identity, core::convert::identity, core_fns::metric::periphery }
+exact! { "Returns is bipartite. Exact for both ABI names.", rm_graphinv_is_bipartite, g: *const RmGraphinvGraph, i32, i32::from, Ok, core_fns::metric::is_bipartite }
+exact! { "Returns is bipartite. Exact for both ABI names.", rm_graphinv_is_bipartite_f32, g: *const RmGraphinvGraph, i32, i32::from, Ok, core_fns::metric::is_bipartite }
+exact! { "Returns odd girth. Exact for both ABI names.", rm_graphinv_odd_girth, g: *const RmGraphinvGraph, usize, core::convert::identity, core::convert::identity, core_fns::metric::odd_girth }
+exact! { "Returns odd girth. Exact for both ABI names.", rm_graphinv_odd_girth_f32, g: *const RmGraphinvGraph, usize, core::convert::identity, core::convert::identity, core_fns::metric::odd_girth }
+exact! { "Returns hyper wiener index. Exact for both ABI names.", rm_graphinv_hyper_wiener_index, g: *const RmGraphinvGraph, u64, core::convert::identity, core::convert::identity, core_fns::metric::hyper_wiener_index }
+exact! { "Returns hyper wiener index. Exact for both ABI names.", rm_graphinv_hyper_wiener_index_f32, g: *const RmGraphinvGraph, u64, core::convert::identity, core::convert::identity, core_fns::metric::hyper_wiener_index }
+exact! { "Returns degree distance. Exact for both ABI names.", rm_graphinv_degree_distance, g: *const RmGraphinvGraph, u64, core::convert::identity, core::convert::identity, core_fns::metric::degree_distance }
+exact! { "Returns degree distance. Exact for both ABI names.", rm_graphinv_degree_distance_f32, g: *const RmGraphinvGraph, u64, core::convert::identity, core::convert::identity, core_fns::metric::degree_distance }
+exact! { "Returns gutman index. Exact for both ABI names.", rm_graphinv_gutman_index, g: *const RmGraphinvGraph, u64, core::convert::identity, core::convert::identity, core_fns::metric::gutman_index }
+exact! { "Returns gutman index. Exact for both ABI names.", rm_graphinv_gutman_index_f32, g: *const RmGraphinvGraph, u64, core::convert::identity, core::convert::identity, core_fns::metric::gutman_index }
+exact! { "Returns flow polynomial. Exact for both ABI names.", rm_graphinv_flow_polynomial, g: *const RmGraphinvGraph, RmGraphinvPoly, |v| poly_of(&v), core::convert::identity, core_fns::tutte::flow_polynomial }
+exact! { "Returns flow polynomial. Exact for both ABI names.", rm_graphinv_flow_polynomial_f32, g: *const RmGraphinvGraph, RmGraphinvPoly, |v| poly_of(&v), core::convert::identity, core_fns::tutte::flow_polynomial }
+exact! { "Returns reliability polynomial. Exact for both ABI names.", rm_graphinv_reliability_polynomial, g: *const RmGraphinvGraph, RmGraphinvPoly, |v| poly_of(&v), core::convert::identity, core_fns::tutte::reliability_polynomial }
+exact! { "Returns reliability polynomial. Exact for both ABI names.", rm_graphinv_reliability_polynomial_f32, g: *const RmGraphinvGraph, RmGraphinvPoly, |v| poly_of(&v), core::convert::identity, core_fns::tutte::reliability_polynomial }
 /// Returns vertex eccentricity; exact for both ABI names.
 /// # Safety
 /// g and out are nonnull, aligned and valid for one read and write respectively.
@@ -1265,6 +1283,16 @@ mod tests {
     new_export_test! { matching_number_exports, rm_graphinv_matching_number, rm_graphinv_matching_number_f32, usize, &graph_of(&Graph::path(4).unwrap()), &RmGraphinvGraph { n: 33, adjacency: [0; 32] }, core_fns::matching::matching_number(&Graph::path(4).unwrap()), 257, "g", 99 }
     new_export_test! { hosoya_index_exports, rm_graphinv_hosoya_index, rm_graphinv_hosoya_index_f32, RmGraphinvU128, &graph_of(&Graph::path(4).unwrap()), &RmGraphinvGraph { n: 33, adjacency: [0; 32] }, u128_of(core_fns::matching::hosoya_index(&Graph::path(4).unwrap())), 257, "g", u128_of(99) }
     new_export_test! { edge_cover_number_exports, rm_graphinv_edge_cover_number, rm_graphinv_edge_cover_number_f32, usize, &graph_of(&Graph::path(4).unwrap()), &graph_of(&Graph::empty(1).unwrap()), core_fns::matching::edge_cover_number(&Graph::path(4).unwrap()).unwrap(), 2, "", 99 }
+    // Given metric and Tutte inputs, both ABI names preserve exact values and error outputs.
+    new_export_test! { center_exports, rm_graphinv_center, rm_graphinv_center_f32, u32, &graph_of(&Graph::path(4).unwrap()), &graph_of(&Graph::empty(0).unwrap()), core_fns::metric::center(&Graph::path(4).unwrap()).unwrap(), 2, "", 99 }
+    new_export_test! { periphery_exports, rm_graphinv_periphery, rm_graphinv_periphery_f32, u32, &graph_of(&Graph::path(4).unwrap()), &graph_of(&Graph::empty(2).unwrap()), core_fns::metric::periphery(&Graph::path(4).unwrap()).unwrap(), 2, "", 99 }
+    new_export_test! { is_bipartite_exports, rm_graphinv_is_bipartite, rm_graphinv_is_bipartite_f32, i32, &graph_of(&Graph::path(4).unwrap()), &RmGraphinvGraph { n: 33, adjacency: [0; 32] }, i32::from(core_fns::metric::is_bipartite(&Graph::path(4).unwrap())), 257, "g", 99 }
+    new_export_test! { odd_girth_exports, rm_graphinv_odd_girth, rm_graphinv_odd_girth_f32, usize, &graph_of(&Graph::cycle(5).unwrap()), &graph_of(&Graph::path(4).unwrap()), core_fns::metric::odd_girth(&Graph::cycle(5).unwrap()).unwrap(), 2, "", 99 }
+    new_export_test! { hyper_wiener_index_exports, rm_graphinv_hyper_wiener_index, rm_graphinv_hyper_wiener_index_f32, u64, &graph_of(&Graph::path(3).unwrap()), &graph_of(&Graph::empty(0).unwrap()), core_fns::metric::hyper_wiener_index(&Graph::path(3).unwrap()).unwrap(), 2, "", 99 }
+    new_export_test! { degree_distance_exports, rm_graphinv_degree_distance, rm_graphinv_degree_distance_f32, u64, &graph_of(&Graph::path(3).unwrap()), &graph_of(&Graph::empty(2).unwrap()), core_fns::metric::degree_distance(&Graph::path(3).unwrap()).unwrap(), 2, "", 99 }
+    new_export_test! { gutman_index_exports, rm_graphinv_gutman_index, rm_graphinv_gutman_index_f32, u64, &graph_of(&Graph::path(3).unwrap()), &graph_of(&Graph::empty(2).unwrap()), core_fns::metric::gutman_index(&Graph::path(3).unwrap()).unwrap(), 2, "", 99 }
+    new_export_test! { flow_polynomial_exports, rm_graphinv_flow_polynomial, rm_graphinv_flow_polynomial_f32, RmGraphinvPoly, &graph_of(&Graph::cycle(5).unwrap()), &graph_of(&Graph::complete(8).unwrap()), poly_of(&core_fns::tutte::flow_polynomial(&Graph::cycle(5).unwrap()).unwrap()), 257, "g", poly_of(&IntPoly::from_coefficients(&[99]).unwrap()) }
+    new_export_test! { reliability_polynomial_exports, rm_graphinv_reliability_polynomial, rm_graphinv_reliability_polynomial_f32, RmGraphinvPoly, &graph_of(&Graph::path(4).unwrap()), &graph_of(&Graph::complete(8).unwrap()), poly_of(&core_fns::tutte::reliability_polynomial(&Graph::path(4).unwrap()).unwrap()), 257, "g", poly_of(&IntPoly::from_coefficients(&[99]).unwrap()) }
     test_case! { eccentricity_exports {
         let graph = Graph::path(4).unwrap(); let g = graph_of(&graph);
         for export in [rm_graphinv_eccentricity, rm_graphinv_eccentricity_f32] {

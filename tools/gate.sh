@@ -59,6 +59,46 @@ for workflow in .github/workflows/*.yml; do
 done
 shopt -u nullglob
 
+step "release files: CITATION.cff and .zenodo.json"
+python3 -I - <<'PY'
+import json
+import re
+from pathlib import Path
+
+
+def require(condition, message):
+    if not condition:
+        raise SystemExit(f"release files: {message}")
+
+
+fields = {}
+for line in Path("CITATION.cff").read_text(encoding="utf-8").splitlines():
+    match = re.fullmatch(
+        r'\s*(?:-\s+)?(cff-version|title|license|orcid|doi|date-released):[ \t]*(.*)', line
+    )
+    if match:
+        key, value = match.groups()
+        value = value.strip()
+        if key in {"orcid", "doi", "date-released"}:
+            require(value in {'""', "''"}, f"CITATION.cff {key} must be empty")
+        else:
+            require(key not in fields, f"duplicate CITATION.cff {key}")
+            fields[key] = value.strip('"\'')
+
+require(fields.get("cff-version") == "1.2.0", "CITATION.cff cff-version must be 1.2.0")
+require(bool(fields.get("title")), "CITATION.cff title is required")
+require(fields.get("license") == "MIT OR Apache-2.0", "CITATION.cff license mismatch")
+metadata = json.loads(Path(".zenodo.json").read_text(encoding="utf-8"))
+require(metadata.get("title") == fields["title"], ".zenodo.json title mismatch")
+require(metadata.get("license") == "MIT OR Apache-2.0", ".zenodo.json license mismatch")
+for key in ("doi", "publication_date"):
+    require(metadata.get(key) == "", f".zenodo.json {key} must be empty")
+creators = metadata.get("creators")
+require(isinstance(creators, list) and bool(creators), ".zenodo.json creators are required")
+for creator in creators:
+    require(creator.get("orcid") == "", ".zenodo.json creator orcid must be empty")
+PY
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
@@ -146,6 +186,7 @@ cp target/wasm32-unknown-unknown/release/ricemath_graph_invariants_wasm.wasm tar
 node wasm/tests/check-types.mjs target/wasm/ricemath_graph_invariants_wasm.wasm
 cargo run --offline --locked $J --quiet -p ricemath-graph-invariants-wasm --example fixture_results > target/wasm/fixture_results.tsv
 node wasm/tests/replay.mjs target/wasm/ricemath_graph_invariants_wasm.wasm < target/wasm/fixture_results.tsv
+node wasm/tests/replay_oracle.mjs target/wasm/ricemath_graph_invariants_wasm.wasm
 
 step "WebAssembly: example of docs/wasm.md, output as in the document"
 node wasm/js/example.mjs target/wasm/ricemath_graph_invariants_wasm.wasm > target/wasm/example.actual
