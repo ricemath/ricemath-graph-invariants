@@ -193,7 +193,7 @@ fn float_helper_accepts_the_f32_oracle() {
 }
 
 /// Runs `f` and returns its panic message, or `None` when it does not panic.
-fn panic_text<F: FnOnce() + std::panic::UnwindSafe>(f: F) -> Option<String> {
+fn panic_text<F: FnOnce() + core::panic::UnwindSafe>(f: F) -> Option<String> {
     std::panic::catch_unwind(f).err().map(|e| {
         e.downcast_ref::<String>()
             .cloned()
@@ -235,7 +235,7 @@ fn exact_route_mutation_is_rejected(route: &str, label: &str, min: usize) {
             continue;
         };
         let target = key(&common::graph(&g), &common::ints(&i));
-        let msg = panic_text(std::panic::AssertUnwindSafe(|| {
+        let msg = panic_text(core::panic::AssertUnwindSafe(|| {
             common::replay_exact(&function, |g, ints| {
                 if key(g, ints) == target {
                     let mut y = common::exact(&v);
@@ -281,7 +281,7 @@ fn float_route_mutation_is_rejected(route: &str, label: &str) {
             continue;
         };
         let target = key(&common::graph(&g), &common::ints(&i));
-        let msg = panic_text(std::panic::AssertUnwindSafe(|| {
+        let msg = panic_text(core::panic::AssertUnwindSafe(|| {
             common::replay_float::<f64, _>(&function, |g, ints| {
                 if key(g, ints) == target {
                     let mut y = common::nums(&v);
@@ -395,8 +395,7 @@ fn replay_route_p(mutate: Option<usize>) {
     let mut rows = 0;
     for (g, i, _) in route_rows(&t, "adjacency_spectrum", "o") {
         let graph = common::graph(&g);
-        let mut y =
-            common::spectrum(&graph, &common::ints(&i), adjacency_spectrum::<f64>).unwrap();
+        let mut y = common::spectrum(&graph, &common::ints(&i), adjacency_spectrum::<f64>).unwrap();
         if y.is_empty() || y.len() != graph.order() {
             continue;
         }

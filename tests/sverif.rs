@@ -1771,7 +1771,14 @@ fn compile_outside(
     }
     let o = cmd
         .current_dir(env!("CARGO_MANIFEST_DIR"))
-        .args(["--edition", "2021", "--crate-type", "lib", "--crate-name", "outside"])
+        .args([
+            "--edition",
+            "2021",
+            "--crate-type",
+            "lib",
+            "--crate-name",
+            "outside",
+        ])
         .args(["--emit", "metadata", "--out-dir"])
         .arg(out)
         .arg("--extern")
@@ -1779,7 +1786,10 @@ fn compile_outside(
         .arg(&file)
         .output()
         .unwrap();
-    (o.status.success(), String::from_utf8_lossy(&o.stderr).into_owned())
+    (
+        o.status.success(),
+        String::from_utf8_lossy(&o.stderr).into_owned(),
+    )
 }
 
 /// The folders that hold the rlibs of this build: the folder of the test executable (the
@@ -1787,9 +1797,16 @@ fn compile_outside(
 fn rlib_dirs() -> Vec<std::path::PathBuf> {
     let exe = std::env::current_exe().unwrap();
     let mut dirs = vec![exe.parent().unwrap().to_path_buf()];
-    if let Some(build) = exe.ancestors().find(|a| a.file_name().is_some_and(|n| n == "build")) {
+    if let Some(build) = exe
+        .ancestors()
+        .find(|a| a.file_name().is_some_and(|n| n == "build"))
+    {
         for package in std::fs::read_dir(build).into_iter().flatten().flatten() {
-            for hash in std::fs::read_dir(package.path()).into_iter().flatten().flatten() {
+            for hash in std::fs::read_dir(package.path())
+                .into_iter()
+                .flatten()
+                .flatten()
+            {
                 let out = hash.path().join("out");
                 if out.is_dir() {
                     dirs.push(out);
@@ -1813,9 +1830,10 @@ fn float_is_sealed() {
         .flatten()
         .filter_map(|e| e.ok().map(|e| e.path()))
         .filter(|p| {
-            p.file_name().and_then(|n| n.to_str()).is_some_and(|n| {
-                n.starts_with("libricemath_graph_invariants-") && n.ends_with(".rlib")
-            })
+            p.extension().is_some_and(|x| x == "rlib")
+                && p.file_name()
+                    .and_then(|n| n.to_str())
+                    .is_some_and(|n| n.starts_with("libricemath_graph_invariants-"))
         })
         .collect();
     libs.sort_by_key(|p| std::fs::metadata(p).and_then(|m| m.modified()).ok());
