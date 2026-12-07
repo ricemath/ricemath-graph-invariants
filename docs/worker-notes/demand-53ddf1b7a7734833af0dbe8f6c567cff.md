@@ -4,3 +4,4 @@ Plan: two tests in tests/sverif.rs fail under qemu cross runs.
 - float_is_sealed: builds a control program with host rustc against the rlib built for the cross target (E0461 target mismatch). Fix: pass the test's own target triple to rustc, or skip-compile check consistently.
 - fresh_property_identities: a wall-clock assert (time budget) fails under qemu emulation slowness. Fix: scale/skip the time bound when the run is emulated, not change results.
 No fixture or tolerance change.
+- 2026-12-07T23:20:28Z launcher: no commit for 60 s; 120 s elapsed. Files changed so far: docs/worker-notes/demand-53ddf1b7a7734833af0dbe8f6c567cff.md, tests/sverif.rs.
