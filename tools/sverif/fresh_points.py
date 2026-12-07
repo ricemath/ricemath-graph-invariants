@@ -16,7 +16,8 @@ import sys
 from collections.abc import Callable
 from dataclasses import dataclass
 from itertools import combinations
-from math import comb
+from fractions import Fraction
+from math import comb, factorial
 from types import FunctionType, ModuleType
 
 import mpmath as mp  # pyright: ignore[reportMissingImports]
@@ -482,6 +483,13 @@ def count_s(fn: str, n: int) -> str:
     if fn == "unlabeled_forest_count":
         trees = [0] + [F.unlabeled_trees_s(k) for k in range(1, n + 1)]
         return str(euler_transform(trees, n)[n])
+    if fn == "labeled_forest_count":  # exp of the tree EGF: n a_n = sum k t_k a_(n-k)
+        t = [Fraction(0)] + [Fraction(k ** (k - 2) if k > 1 else 1, factorial(k))
+                             for k in range(1, n + 1)]
+        e = [Fraction(1)]
+        for m in range(1, n + 1):
+            e.append(sum(k * t[k] * e[m - k] for k in range(1, m + 1)) / m)
+        return str(int(e[n] * factorial(n)))
     if fn == "labeled_even_graph_count":
         return str(2 ** (n * (n - 1) // 2 - n + 1)) if n else "1"
     return "-"
