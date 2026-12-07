@@ -65,7 +65,7 @@ def _outcome(call: Callable[[], object]) -> tuple[object, ...]:
         return ("error", type(error).__name__, str(error), getattr(error, "code", None))
 
 
-def _plain(value: object) -> object:
+def _plain(value: Any) -> object:
     """Fields of a Graph or Tutte, and float bits, so that results compare bit for bit."""
     if isinstance(value, (ctypes_package.Graph, NATIVE.Graph)):
         return ("Graph", value.n, tuple(value.adjacency))
