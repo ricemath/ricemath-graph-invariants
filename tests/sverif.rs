@@ -7,7 +7,9 @@ fn exact(f: &str, g: &Graph) -> Result<Vec<i128>, Error> {
     use r::*;
     Ok(match f {
         "characteristic_polynomial" => common::poly(&characteristic_polynomial(g)?),
-        "laplacian_characteristic_polynomial" => common::poly(&laplacian_characteristic_polynomial(g)?),
+        "laplacian_characteristic_polynomial" => {
+            common::poly(&laplacian_characteristic_polynomial(g)?)
+        }
         "chromatic_polynomial" => common::poly(&chromatic_polynomial(g)),
         "matching_polynomial" => common::poly(&matching_polynomial(g)),
         "independence_polynomial" => common::poly(&independence_polynomial(g)),
@@ -39,7 +41,10 @@ fn spectra<T: Float>(f: &str, g: &Graph) -> Vec<T> {
 }
 fn fresh<T: Float>() {
     let mut rows = 0;
-    for line in include_str!("sverif/generated/fresh_points.tsv").lines().skip(3) {
+    for line in include_str!("sverif/generated/fresh_points.tsv")
+        .lines()
+        .skip(3)
+    {
         let c: Vec<_> = line.split('\t').collect();
         let g = common::graph(c[2]);
         if c[0].ends_with("_spectrum") {
@@ -61,7 +66,10 @@ fn fresh<T: Float>() {
                     }
                 }
                 "NoValue" => assert!(matches!(got, Err(Error::NoValue { .. })), "{line}"),
-                e => assert!(matches!(got, Err(Error::InvalidInput { name, .. }) if Some(name) == e.strip_prefix("InvalidInput:")), "{line}"),
+                e => assert!(
+                    matches!(got, Err(Error::InvalidInput { name, .. }) if Some(name) == e.strip_prefix("InvalidInput:")),
+                    "{line}"
+                ),
             }
         }
         rows += 1;
@@ -69,23 +77,46 @@ fn fresh<T: Float>() {
     assert!(rows > 100);
 }
 #[test]
-fn fresh_f64() { fresh::<f64>(); }
+fn fresh_f64() {
+    fresh::<f64>();
+}
 #[test]
-fn fresh_f32() { fresh::<f32>(); }
+fn fresh_f32() {
+    fresh::<f32>();
+}
 
 // Given output sentinels, when spectra run, then only the first n slots change (D3.5).
 #[test]
 fn sentinels_and_short_outputs() {
-    for call in [r::adjacency_spectrum::<f64>, r::laplacian_spectrum, r::signless_laplacian_spectrum, r::normalized_laplacian_spectrum] {
+    for call in [
+        r::adjacency_spectrum::<f64>,
+        r::laplacian_spectrum,
+        r::signless_laplacian_spectrum,
+        r::normalized_laplacian_spectrum,
+    ] {
         let g = Graph::path(6).unwrap();
         let mut reference = [0.0; 6];
         call(&g, &mut reference).unwrap();
-        for v in [0.0, -0.0, -1.0, f64::NAN, f64::INFINITY, f64::NEG_INFINITY, f64::from_bits(1), f64::MAX] {
+        for v in [
+            0.0,
+            -0.0,
+            -1.0,
+            f64::NAN,
+            f64::INFINITY,
+            f64::NEG_INFINITY,
+            f64::from_bits(1),
+            f64::MAX,
+        ] {
             let mut out = [v; 7];
             assert_eq!(call(&g, &mut out), Ok(6));
             assert_eq!(out[6].to_bits(), v.to_bits());
-            for (a, b) in out.iter().zip(reference) { assert_eq!(a.to_bits(), b.to_bits()); }
+            for (a, b) in out.iter().zip(reference) {
+                assert_eq!(a.to_bits(), b.to_bits());
+            }
         }
-        assert!(matches!(call(&g, &mut [0.0; 5]), Err(Error::InvalidInput { name: "out", .. })));
+        assert!(matches!(
+            call(&g, &mut [0.0; 5]),
+            Err(Error::InvalidInput { name: "out", .. })
+        ));
     }
 }
