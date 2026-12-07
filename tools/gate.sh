@@ -107,8 +107,8 @@ import tarfile
 import tempfile
 from pathlib import Path
 
-# Extra paths of the Cargo.toml include list that a test reads (include_str!).
-EXTRA = ("spec/*.yaml", "docs/guide/*.md", "docs/sverif/report.md")
+# Extra paths of the Cargo.toml include list that a test reads (include_str!): none.
+EXTRA = ()
 ROOT_FILES = {
     "Cargo.toml", "Cargo.toml.orig", "Cargo.lock", ".cargo_vcs_info.json", "README.md",
     "LICENSE-MIT", "LICENSE-APACHE", "NOTICE", "PROVENANCE.md", "CHANGELOG.md", "CITATION.cff",
