@@ -489,3 +489,587 @@ fn complete_function_inventory() {
     assert_eq!(listed, 61);
     assert_eq!(names.len(), 61);
 }
+
+// Route P on the fresh graphs (D4.1 to D4.20 except D4.13 and D4.15): each identity is checked on
+// every distinct graph of fresh_points.tsv, on its relabelings and complement, and on the family
+// graphs (complete, cycle, path, complete bipartite, edgeless) of the fresh orders.
+fn fresh_graphs() -> Vec<Graph> {
+    let mut out: Vec<Graph> = Vec::new();
+    for line in include_str!("sverif/generated/fresh_points.tsv")
+        .lines()
+        .skip(3)
+    {
+        let field = line.split('\t').nth(2).unwrap();
+        if field != "-" {
+            let g = common::graph(field);
+            if !out.contains(&g) {
+                out.push(g);
+            }
+        }
+    }
+    out
+}
+fn relabel(g: &Graph, p: &[usize]) -> Graph {
+    let e: Vec<[usize; 2]> = g.edges().map(|[u, v]| [p[u], p[v]]).collect();
+    Graph::from_edges(g.order(), &e).unwrap()
+}
+/// Breadth-first distances from `s`, written here (route P), not by the crate.
+fn bfs(g: &Graph, s: usize) -> Vec<Option<u64>> {
+    let mut d = vec![None; g.order()];
+    d[s] = Some(0);
+    let mut queue = std::collections::VecDeque::from([s]);
+    while let Some(u) = queue.pop_front() {
+        for v in 0..g.order() {
+            if g.has_edge(u, v) && d[v].is_none() {
+                d[v] = Some(d[u].unwrap() + 1);
+                queue.push_back(v);
+            }
+        }
+    }
+    d
+}
+fn is_forest(g: &Graph) -> bool {
+    g.size() + r::metric::component_count(g) == g.order()
+}
+fn is_complete(g: &Graph) -> bool {
+    g.size() == g.order() * g.order().saturating_sub(1) / 2
+}
+fn regular_degree(g: &Graph) -> Option<usize> {
+    let d: Vec<usize> = (0..g.order()).map(|v| g.degree(v)).collect();
+    d.first().copied().filter(|x| d.iter().all(|y| y == x))
+}
+fn is_cycle(g: &Graph) -> bool {
+    g.order() >= 3 && r::metric::component_count(g) == 1 && regular_degree(g) == Some(2)
+}
+fn max_degree(g: &Graph) -> usize {
+    (0..g.order()).map(|v| g.degree(v)).max().unwrap_or(0)
+}
+/// Spanning forests and connected spanning subgraphs by an edge subset census (route P).
+fn census(g: &Graph) -> (i128, i128) {
+    let edges: Vec<[usize; 2]> = g.edges().collect();
+    let (mut forests, mut connected) = (0, 0);
+    for mask in 0_u32..1 << edges.len() {
+        let mut parent: Vec<usize> = (0..g.order()).collect();
+        let find = |p: &[usize], mut x: usize| {
+            while p[x] != x {
+                x = p[x];
+            }
+            x
+        };
+        let (mut acyclic, mut parts) = (true, g.order());
+        for (i, &[u, v]) in edges.iter().enumerate() {
+            if mask >> i & 1 == 1 {
+                let (a, b) = (find(&parent, u), find(&parent, v));
+                if a == b {
+                    acyclic = false;
+                } else {
+                    parent[a] = b;
+                    parts -= 1;
+                }
+            }
+        }
+        forests += i128::from(acyclic);
+        connected += i128::from(parts <= 1);
+    }
+    (forests, connected)
+}
+fn falling(k: i128, n: usize) -> i128 {
+    (0..n as i128).map(|i| k - i).product()
+}
+fn sign(e: usize) -> i128 {
+    if e % 2 == 0 { 1 } else { -1 }
+}
+type Spec<T> = fn(&Graph, &mut [T]) -> Result<usize, Error>;
+/// D4.2, D4.3 and the spectral part of D4.4, with bounds that grow with n, the degree and eps.
+fn spectral_identities<T: Float>(g: &Graph) {
+    use r::metric::*;
+    let (n, m) = (g.order(), g.size() as f64);
+    let bound = |scale: f64| 64.0 * (n.max(1) as f64) * common::eps::<T>() * scale.max(1.0);
+    let f = |call: Spec<T>| -> Vec<f64> {
+        let mut v: Vec<f64> = common::spectrum::<T>(g, &[n], call)
+            .unwrap()
+            .iter()
+            .map(|x| x.to_f64())
+            .collect();
+        v.sort_by(f64::total_cmp);
+        v
+    };
+    let (a, l, q, nl) = (
+        f(r::adjacency_spectrum::<T>),
+        f(r::laplacian_spectrum::<T>),
+        f(r::signless_laplacian_spectrum::<T>),
+        f(r::normalized_laplacian_spectrum::<T>),
+    );
+    let d = max_degree(g) as f64;
+    // D4.2: trace zero, squared trace 2m, bipartite symmetry.
+    assert!(common::within(a.iter().sum::<f64>().abs(), bound(d)), "{g:?}");
+    let sq = a.iter().map(|x| x * x).sum::<f64>();
+    assert!(common::within((sq - 2.0 * m).abs(), 4.0 * bound(d * d)), "{g:?}");
+    if is_bipartite(g) {
+        for (x, y) in a.iter().zip(a.iter().rev()) {
+            assert!(common::within((x + y).abs(), bound(d)), "{g:?}");
+        }
+    }
+    // D4.3: L trace 2m, zero multiplicity c, Q = L on bipartite graphs, normalized in [0, 2].
+    let tol = bound(2.0 * d);
+    assert!(common::within((l.iter().sum::<f64>() - 2.0 * m).abs(), tol), "{g:?}");
+    let zero = 1e3 * tol;
+    let zeros = l.iter().filter(|x| x.abs() <= zero).count();
+    assert_eq!(zeros, component_count(g), "{g:?}");
+    if is_bipartite(g) {
+        for (x, y) in l.iter().zip(&q) {
+            assert!(common::within((x - y).abs(), tol), "{g:?}");
+        }
+    }
+    for x in &nl {
+        assert!(*x >= -bound(2.0) && *x <= 2.0 + bound(2.0), "{g:?}");
+    }
+    // D4.4: tau = product of the nonzero L eigenvalues / n on connected graphs.
+    if component_count(g) == 1 && n > 0 {
+        let tau = r::trees::spanning_tree_count(g).unwrap() as f64;
+        let prod: f64 = l.iter().filter(|x| x.abs() > zero).product::<f64>() / n as f64;
+        let rel = 4.0 * n as f64 * tol;
+        assert!((prod - tau).abs() <= rel * tau.max(1.0), "{g:?} {prod} {tau}");
+    }
+}
+/// The exact identities of D4.1 and D4.4 to D4.12, D4.14, D4.18 to D4.20 on one graph.
+fn graph_identities(g: &Graph, small: bool) {
+    use r::{charpoly::*, chromatic::*, independence::*, matching::*, metric::*, tutte::*};
+    let (n, m) = (g.order(), g.size());
+    let c = component_count(g);
+    let tri = i128::from(triangle_count(g));
+    let tau = r::trees::spanning_tree_count(g).unwrap() as i128;
+    // D4.1: the complement is an involution; clique(G) = independence(complement G).
+    let gc = g.complement();
+    assert_eq!(gc.complement(), *g);
+    if small {
+        assert_eq!(clique_polynomial(g), independence_polynomial(&gc), "{g:?}");
+    }
+    // D4.7: walks of length one and closed walks of lengths two and three; regular walks n d^k.
+    assert_eq!(walk_count(g, 1), Ok(2 * m as u128));
+    assert_eq!(closed_walk_count(g, 2), Ok(2 * m as u128));
+    assert_eq!(closed_walk_count(g, 3), Ok(6 * tri as u128));
+    if let Some(d) = regular_degree(g) {
+        for k in 0..6 {
+            assert_eq!(walk_count(g, k), Ok(n as u128 * (d as u128).pow(k)), "{g:?}");
+        }
+    }
+    // D4.7: S(complement G) = -S(G), so the coefficient of x^k changes by (-1)^(n-k).
+    if let (Ok(s), Ok(sc)) = (
+        seidel_characteristic_polynomial(g),
+        seidel_characteristic_polynomial(&gc),
+    ) {
+        for k in 0..=n {
+            assert_eq!(sc.coefficient(k), sign(n - k) * s.coefficient(k), "{g:?}");
+        }
+    }
+    // D4.4 (exact part), D4.5 and D4.6: charpoly coefficients.
+    if let (Ok(a), Ok(l), Ok(q)) = (
+        characteristic_polynomial(g),
+        laplacian_characteristic_polynomial(g),
+        signless_laplacian_characteristic_polynomial(g),
+    ) {
+        if n >= 2 {
+            assert_eq!(a.coefficient(n - 2), -(m as i128));
+        }
+        if n >= 3 {
+            assert_eq!(a.coefficient(n - 3), -2 * tri);
+        }
+        if is_forest(g) && small {
+            assert_eq!(a, matching_polynomial(g), "{g:?}");
+        }
+        assert_eq!(l.coefficient(0), 0);
+        if n > 0 {
+            assert_eq!(l.coefficient(1), sign(n - 1) * n as i128 * tau, "{g:?}");
+            assert_eq!(q.coefficient(n - 1), -2 * m as i128);
+        }
+        if is_bipartite(g) {
+            assert_eq!(q, l, "{g:?}");
+        }
+        if let Ok(dp) = distance_characteristic_polynomial(g) {
+            if n > 0 {
+                assert_eq!(dp.coefficient(n - 1), 0);
+            }
+            if is_complete(g) {
+                assert_eq!(dp, a, "{g:?}");
+            }
+        }
+    }
+    // D4.4: closed forms.
+    if is_forest(g) {
+        assert_eq!(tau, i128::from(c == 1));
+    }
+    if is_cycle(g) {
+        assert_eq!(tau, n as i128);
+    }
+    if is_complete(g) && n >= 2 {
+        assert_eq!(tau, (n as i128).pow(n as u32 - 2));
+    }
+    // D4.18: radius <= diameter <= 2 radius on connected nonempty graphs.
+    // D4.19: center and periphery masks select the minimum and maximum eccentricities.
+    if let (Ok(rad), Ok(dia)) = (radius(g), diameter(g)) {
+        assert!(rad <= dia && dia <= 2 * rad, "{g:?}");
+        let (mut cm, mut pm) = (0_u32, 0_u32);
+        for v in 0..n {
+            let e = eccentricity(g, v).unwrap();
+            cm |= u32::from(e == rad) << v;
+            pm |= u32::from(e == dia) << v;
+        }
+        assert_eq!(center(g), Ok(cm));
+        assert_eq!(periphery(g), Ok(pm));
+    }
+    // D4.19: odd girth is odd when defined and absent iff bipartite.
+    match odd_girth(g) {
+        Ok(k) => assert!(k % 2 == 1 && !is_bipartite(g), "{g:?}"),
+        Err(_) => assert!(is_bipartite(g), "{g:?}"),
+    }
+    // D4.20: each unordered pair once; adding an edge does not increase distances.
+    if c == 1 && n > 0 {
+        let (mut w, mut hw, mut dd, mut gu) = (0, 0, 0, 0);
+        for u in 0..n {
+            let d = bfs(g, u);
+            for (v, x) in d.iter().enumerate().skip(u + 1) {
+                let x = x.unwrap();
+                let (du, dv) = (g.degree(u) as u64, g.degree(v) as u64);
+                w += x;
+                hw += (x * x + x) / 2;
+                dd += (du + dv) * x;
+                gu += du * dv * x;
+            }
+        }
+        assert_eq!(
+            (
+                wiener_index(g),
+                hyper_wiener_index(g),
+                degree_distance(g),
+                gutman_index(g)
+            ),
+            (Ok(w), Ok(hw), Ok(dd), Ok(gu)),
+            "{g:?}"
+        );
+        if let Some([u, v]) = gc.edges().next() {
+            let h = g.with_edge(u, v);
+            for s in 0..n {
+                let (a, b) = (bfs(g, s), bfs(&h, s));
+                assert!(a.iter().zip(&b).all(|(x, y)| y <= x));
+                assert!(eccentricity(&h, s).unwrap() <= eccentricity(g, s).unwrap());
+            }
+            assert!(wiener_index(&h).unwrap() < w && hyper_wiener_index(&h).unwrap() < hw);
+        }
+    }
+    if small {
+        exponential_identities(g, tau);
+    }
+}
+/// The identities that call the exponential-time functions (graphs of at most 12 vertices).
+fn exponential_identities(g: &Graph, tau: i128) {
+    use r::{chromatic::*, independence::*, matching::*, metric::*, tutte::*};
+    let (n, m) = (g.order(), g.size());
+    let c = component_count(g);
+    // D4.14: independence and clique coefficients and degrees.
+    let (ip, cp) = (independence_polynomial(g), clique_polynomial(g));
+    assert_eq!((ip.coefficient(0), cp.coefficient(0)), (1, 1));
+    assert_eq!((ip.coefficient(1), cp.coefficient(1)), (n as i128, n as i128));
+    if n >= 2 {
+        assert_eq!(cp.coefficient(2), m as i128);
+    }
+    assert_eq!(
+        (ip.degree(), cp.degree()),
+        (independence_number(g), clique_number(g))
+    );
+    // D4.12: perfect matchings and the signed constant matching coefficient.
+    let mp = matching_polynomial(g);
+    let pm = perfect_matching_count(g) as i128;
+    if n % 2 == 1 {
+        assert_eq!(pm, 0);
+    } else {
+        assert_eq!(pm, sign(n / 2) * mp.coefficient(0), "{g:?}");
+    }
+    // D4.8: deletion-contraction and family forms of P(G, k).
+    let p = chromatic_polynomial(g);
+    let chi = chromatic_number(g);
+    if let Some([u, v]) = g.edges().next() {
+        let del = chromatic_polynomial(&g.without_edge(u, v));
+        let con = chromatic_polynomial(&g.contract(u, v));
+        for k in -2..6 {
+            let want = del.evaluate(k).unwrap() - con.evaluate(k).unwrap();
+            assert_eq!(p.evaluate(k), Ok(want));
+        }
+    }
+    for k in 0..6_i128 {
+        let pk = p.evaluate(k).unwrap();
+        if is_complete(g) {
+            assert_eq!(pk, falling(k, n));
+        }
+        if is_cycle(g) {
+            assert_eq!(pk, (k - 1).pow(n as u32) + sign(n) * (k - 1));
+        }
+        if is_forest(g) && c == 1 {
+            assert_eq!(pk, k * (k - 1).pow(n as u32 - 1));
+        }
+        // D4.9: proper colourings equal P(G, k) and vanish exactly below chi.
+        if let Ok(pc) = proper_colouring_count(g, k as u32) {
+            assert_eq!(pc as i128, pk);
+            assert_eq!(pk == 0, (k as usize) < chi, "{g:?}");
+        }
+    }
+    // D4.9: Vizing bounds, bipartite chromatic index, orientations = (-1)^n P(G, -1).
+    let delta = max_degree(g);
+    if let Ok(ci) = chromatic_index(g) {
+        assert!(delta <= ci && ci <= delta + 1);
+        if is_bipartite(g) {
+            assert_eq!(ci, delta);
+        }
+    }
+    if let Ok(ao) = acyclic_orientation_count(g) {
+        assert_eq!(ao as i128, sign(n) * p.evaluate(-1).unwrap());
+        if is_complete(g) {
+            assert_eq!(ao as i128, falling(n as i128, n));
+        }
+    }
+    if is_cycle(g) {
+        let lg = line_graph(g).unwrap();
+        assert!(lg.order() == n && is_cycle(&lg), "{g:?}");
+    }
+    // D4.8 and D4.10: Tutte evaluations against P(G, k) and an edge subset census.
+    if let Ok(t) = tutte_polynomial(g) {
+        for k in 0..6_i128 {
+            let rhs = sign(n - c) * k.pow(c as u32) * t.evaluate(1 - k, 0).unwrap();
+            assert_eq!(p.evaluate(k), Ok(rhs), "{g:?}");
+        }
+        assert_eq!(t.evaluate(2, 2), Ok(1 << m));
+        if c == 1 {
+            assert_eq!(t.evaluate(1, 1), Ok(tau));
+        }
+        if m <= 16 {
+            let (forests, connected) = census(g);
+            assert_eq!(t.evaluate(2, 1), Ok(forests));
+            if c == 1 {
+                assert_eq!(t.evaluate(1, 2), Ok(connected));
+            }
+        }
+        reliability_identities(g, c);
+    }
+}
+/// D4.11: reliability in [0, 1] and nondecreasing at p = a/10, endpoint values, tree form; a
+/// bridge leaves no nowhere-zero flow.
+fn reliability_identities(g: &Graph, c: usize) {
+    use r::{metric::*, tutte::*};
+    let n = g.order();
+    let rel = reliability_polynomial(g).unwrap();
+    let (b, dg) = (10_i128, rel.degree() as u32);
+    let num = |a: i128| -> i128 {
+        (0..=dg)
+            .map(|i| rel.coefficient(i as usize) * a.pow(i) * b.pow(dg - i))
+            .sum()
+    };
+    let mut last = -1;
+    for a in 0..=b {
+        let x = num(a);
+        assert!(x >= last && x >= 0 && x <= b.pow(dg), "{g:?}");
+        last = x;
+    }
+    if n >= 2 {
+        assert_eq!(rel.evaluate(1), Ok(i128::from(c == 1)), "{g:?}");
+    }
+    if is_forest(g) && c == 1 && n >= 1 {
+        assert_eq!(common::poly(&rel), [vec![0; n - 1], vec![1]].concat());
+    }
+    let bridge = g
+        .edges()
+        .any(|[u, v]| component_count(&g.without_edge(u, v)) > c);
+    if bridge {
+        let f = flow_polynomial(g).unwrap();
+        assert!(f.coefficients().iter().all(|x| *x == 0), "{g:?}");
+    }
+}
+fn invariants(g: &Graph, small: bool) -> Vec<String> {
+    use r::{charpoly::*, chromatic::*, independence::*, matching::*, metric::*, tutte::*};
+    let tau = r::trees::spanning_tree_count(g);
+    let mut v = vec![
+        format!("{:?}", (component_count(g), diameter(g), radius(g), wiener_index(g))),
+        format!("{:?}", (girth(g), triangle_count(g), tau, is_bipartite(g), odd_girth(g))),
+        format!("{:?}", (hyper_wiener_index(g), degree_distance(g), gutman_index(g))),
+        format!("{:?}", (walk_count(g, 4), closed_walk_count(g, 5))),
+        format!("{:?}", characteristic_polynomial(g)),
+        format!("{:?}", laplacian_characteristic_polynomial(g)),
+        format!("{:?}", signless_laplacian_characteristic_polynomial(g)),
+        format!("{:?}", distance_characteristic_polynomial(g)),
+        format!("{:?}", seidel_characteristic_polynomial(g)),
+    ];
+    if small {
+        v.push(format!("{:?}", (chromatic_polynomial(g), chromatic_number(g))));
+        v.push(format!("{:?}", (matching_polynomial(g), perfect_matching_count(g))));
+        v.push(format!("{:?}", (independence_polynomial(g), clique_polynomial(g))));
+        v.push(format!("{:?}", (matching_number(g), hosoya_index(g), edge_cover_number(g))));
+        v.push(format!("{:?}", (chromatic_index(g), acyclic_orientation_count(g))));
+        v.push(format!("{:?}", (domination_polynomial(g), domination_number(g))));
+        v.push(format!("{:?}", (vertex_cover_number(g), independent_domination_number(g))));
+        v.push(format!("{:?}", tutte_polynomial(g)));
+        v.push(format!("{:?}", line_graph(g).map(|l| (l.order(), l.size()))));
+    }
+    v
+}
+/// D4.1: invariants survive relabeling; masks, eccentricities, matching endpoints and spectra
+/// move with the labels.
+fn relabel_identities(g: &Graph, small: bool) {
+    use r::{matching::*, metric::*};
+    let n = g.order();
+    for shift in [1, 3] {
+        let p: Vec<usize> = (0..n).map(|v| (n - 1 - v + shift) % n).collect();
+        let h = relabel(g, &p);
+        assert_eq!(invariants(g, small), invariants(&h, small), "{g:?}");
+        let mv = |mask: u32| {
+            (0..n)
+                .filter(|v| mask >> v & 1 == 1)
+                .fold(0_u32, |a, v| a | 1 << p[v])
+        };
+        assert_eq!(center(g).map(mv), center(&h));
+        assert_eq!(periphery(g).map(mv), periphery(&h));
+        for v in 0..n {
+            assert_eq!(eccentricity(g, v), eccentricity(&h, p[v]));
+        }
+        if !small {
+            continue;
+        }
+        let mut out = vec![[usize::MAX; 2]; n + 1];
+        let k = maximum_matching(g, &mut out).unwrap();
+        assert!(out.iter().take(k).all(|&[a, b]| h.has_edge(p[a], p[b])));
+        let mut other = vec![[usize::MAX; 2]; n + 1];
+        assert_eq!(Ok(k), maximum_matching(&h, &mut other));
+        let calls: [Spec<f64>; 4] = [
+            r::adjacency_spectrum::<f64>,
+            r::laplacian_spectrum::<f64>,
+            r::signless_laplacian_spectrum::<f64>,
+            r::normalized_laplacian_spectrum::<f64>,
+        ];
+        for call in calls {
+            let x = common::spectrum(g, &[n], call).unwrap();
+            let y = common::spectrum(&h, &[n], call).unwrap();
+            for (s, t) in x.iter().zip(&y) {
+                assert!(common::within((s - t).abs(), 1e-9), "{g:?}");
+            }
+        }
+    }
+}
+/// D4.4, D4.12, D4.14 and D4.18 family closed forms at the fresh orders.
+fn family_identities(n: usize) {
+    use r::{independence::*, matching::*, metric::*};
+    let (p, cy) = (Graph::path(n).unwrap(), Graph::cycle(n).unwrap());
+    let k = Graph::complete(n).unwrap();
+    let nn = n as u64;
+    assert_eq!(diameter(&p), Ok(n - 1));
+    assert_eq!(wiener_index(&p), Ok((nn * nn * nn - nn) / 6));
+    assert!(girth(&p).is_err() && triangle_count(&p) == 0);
+    assert_eq!(diameter(&cy), Ok(n / 2));
+    let wc = if n % 2 == 1 {
+        nn * (nn * nn - 1) / 8
+    } else {
+        nn * nn * nn / 8
+    };
+    assert_eq!(wiener_index(&cy), Ok(wc));
+    assert_eq!((girth(&cy), triangle_count(&cy)), (Ok(n), u64::from(n == 3)));
+    assert_eq!(diameter(&k), Ok(1));
+    assert_eq!(wiener_index(&k), Ok(nn * (nn - 1) / 2));
+    let t3 = nn * (nn - 1) * (nn - 2) / 6;
+    assert_eq!((girth(&k), triangle_count(&k)), (Ok(3), t3));
+    assert_eq!(gutman_index(&k), Ok(nn * (nn - 1) / 2 * (nn - 1) * (nn - 1)));
+    assert_eq!(r::trees::spanning_tree_count(&cy), Ok(n as u128));
+    if n > 12 {
+        return;
+    }
+    let (x, y) = (n / 2, n - n / 2);
+    let b = Graph::complete_bipartite(x, y).unwrap();
+    let (xu, yu) = (x as u128, y as u128);
+    let want = xu.pow(y as u32 - 1) * yu.pow(x as u32 - 1);
+    assert_eq!(r::trees::spanning_tree_count(&b), Ok(want));
+    let fib = (0..n).fold((1_i128, 2_i128), |(a, b), _| (b, a + b)).0;
+    assert_eq!(independence_polynomial(&p).evaluate(1), Ok(fib));
+    assert_eq!(common::poly(&independence_polynomial(&k)), [1, n as i128]);
+    let e = Graph::empty(n).unwrap();
+    assert_eq!(independence_polynomial(&e).evaluate(1), Ok(1 << n));
+    let dfact = (1..n as u128).step_by(2).product::<u128>();
+    let pm = if n % 2 == 0 { dfact } else { 0 };
+    assert_eq!(perfect_matching_count(&k), pm);
+    for g in [&p, &cy, &k, &b, &e] {
+        graph_identities(g, true);
+        spectral_identities::<f64>(g);
+        spectral_identities::<f32>(g);
+    }
+}
+/// D4.16 and D4.17: count bounds over the common valid domain.
+fn count_identities() {
+    use r::families::*;
+    type C = fn(usize) -> Result<u128, Error>;
+    let pairs: [(C, C); 5] = [
+        (labeled_graph_count, unlabeled_graph_count),
+        (connected_labeled_graph_count, unlabeled_connected_graph_count),
+        (labeled_tree_count, unlabeled_tree_count),
+        (labeled_forest_count, unlabeled_forest_count),
+        (labeled_rooted_tree_count, unlabeled_rooted_tree_count),
+    ];
+    let mut seen = 0;
+    for n in 0..64_usize {
+        let fact = (1..=n as u128).try_fold(1_u128, u128::checked_mul);
+        for (l, u) in pairs {
+            if let (Ok(a), Ok(b)) = (l(n), u(n)) {
+                // n! * b above u128 is above a, which fits u128.
+                let top = fact.and_then(|f| f.checked_mul(b));
+                assert!(b <= a && top.is_none_or(|t| a <= t), "{n}");
+                seen += 1;
+            }
+        }
+        if n >= 1 {
+            if let (Ok(a), Ok(b)) = (labeled_rooted_tree_count(n), labeled_tree_count(n)) {
+                assert_eq!(a, n as u128 * b);
+            }
+            if let (Ok(a), Ok(b)) = (unlabeled_rooted_tree_count(n), unlabeled_tree_count(n)) {
+                assert!(a >= b);
+            }
+            if let (Ok(a), Ok(b)) = (unlabeled_forest_count(n), unlabeled_tree_count(n)) {
+                assert!(a >= b);
+            }
+            if let (Ok(a), Ok(b)) = (labeled_even_graph_count(n), labeled_graph_count(n - 1)) {
+                assert_eq!(a, b);
+            }
+        }
+        if let (Ok(a), Ok(b)) = (
+            unlabeled_connected_graph_count(n),
+            unlabeled_graph_count(n),
+        ) {
+            assert!(a <= b);
+        }
+        if let Ok(a) = labeled_bicoloured_graph_count(n) {
+            assert!(1_u128.checked_shl(n as u32).is_none_or(|x| a >= x));
+        }
+    }
+    assert!(seen > 20);
+}
+// Given the fresh graphs, when fresh_property_identities runs, then every conjunct of D4.1 to
+// D4.20 holds for each graph (D4.13 and D4.15 are proved in matching_more.rs and domination.rs),
+// and the test finishes in under 5 seconds.
+#[test]
+fn fresh_property_identities() {
+    let start = std::time::Instant::now();
+    let graphs = fresh_graphs();
+    assert!(graphs.len() >= 8);
+    let mut orders = Vec::new();
+    for g in &graphs {
+        let small = g.order() <= 12;
+        graph_identities(g, small);
+        graph_identities(&g.complement(), small);
+        relabel_identities(g, small);
+        if small {
+            spectral_identities::<f64>(g);
+            spectral_identities::<f32>(g);
+        }
+        if !orders.contains(&g.order()) {
+            orders.push(g.order());
+        }
+    }
+    for n in orders {
+        family_identities(n);
+    }
+    count_identities();
+    assert!(start.elapsed().as_secs_f64() < 5.0, "{:?}", start.elapsed());
+}
