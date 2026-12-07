@@ -51,9 +51,14 @@ fn fresh<T: Float>() {
             let y = spectra::<T>(c[0], &g);
             let o = common::nums(c[5]);
             assert_eq!(y.len(), o.len());
+            let k = common::num(c[if T::MANTISSA_DIGITS == 53 { 7 } else { 8 }]);
+            let scale = o.iter().fold(1.0_f64, |a, b| a.max(b.abs()));
+            assert!(k <= 64.0);
             for column in [c[5], c[6]].into_iter().filter(|s| *s != "-") {
-                for (a, b) in y.iter().zip(common::nums(column)) {
-                    assert!(common::close(*a, T::from_f64(b), 64.0), "{line}: {a:?}");
+                let expected = common::nums(column);
+                assert_eq!(y.len(), expected.len());
+                for (a, b) in y.iter().zip(expected) {
+                    assert!(common::within((a.to_f64() - b).abs(), k * common::eps::<T>() * scale), "{line}: {a:?}");
                 }
             }
         } else {
@@ -119,4 +124,35 @@ fn sentinels_and_short_outputs() {
             Err(Error::InvalidInput { name: "out", .. })
         ));
     }
+}
+
+// Given generated points, when compared with all fixture graphs, then no inputs overlap.
+#[test]
+fn fresh_inputs_and_report_inventory() {
+    use std::collections::BTreeSet;
+    let mut existing = BTreeSet::new();
+    for dir in ["tests/fixtures", "tests/data"] {
+        for path in std::fs::read_dir(dir).unwrap().map(|p| p.unwrap().path()) {
+            if path.extension().is_some_and(|s| s == "tsv") {
+                for line in std::fs::read_to_string(path).unwrap().lines().filter(|s| !s.starts_with('#')) {
+                    let c: Vec<_> = line.split('\t').collect();
+                    if c.len() >= 7 && c[2].contains(':') {
+                        existing.insert((c[2].to_owned(), c[3].to_owned()));
+                    }
+                }
+            }
+        }
+    }
+    let tsv = include_str!("sverif/generated/fresh_points.tsv");
+    assert!(tsv.lines().next().unwrap().contains("tools/sverif/fresh_points.py 2026-12-06 mpmath"));
+    for line in tsv.lines().skip(3) {
+        let c: Vec<_> = line.split('\t').collect();
+        assert!(!existing.contains(&(c[2].to_owned(), c[3].to_owned())), "{line}");
+    }
+    let report = include_str!("../docs/sverif/report.md");
+    for line in include_str!("../docs/sverif/dod.md").lines().filter(|s| s.starts_with("| D")) {
+        let id = line.split('|').nth(1).unwrap().trim();
+        assert!(report.contains(&format!("| {id} |")), "missing {id}");
+    }
+    assert!(report.lines().last().unwrap().starts_with("SVERIF: B 2026-12-06 "));
 }
