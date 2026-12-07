@@ -16,9 +16,13 @@ import time
 from array import array
 from collections.abc import Callable
 from types import ModuleType, SimpleNamespace
+from typing import Any
 
-import pyrmgraphinvariants as ctypes_package
+import pyrmgraphinvariants
 import pytest
+
+# Typed as Any: the tests pass duck-typed graphs and raw buffers on purpose, and read __all__.
+ctypes_package: Any = pyrmgraphinvariants
 
 # The test hooks of the dependency row GRAPHINV-PYTHON-PYO3-PYRMGRAPHINVARIANTS-1; they are not
 # part of the ctypes API and test_pyo3_errors.py uses them.
@@ -54,14 +58,14 @@ def _shape(function: Callable) -> list[tuple[str, object, object]]:
     return [(p.name, p.kind, p.default) for p in inspect.signature(function).parameters.values()]
 
 
-def _outcome(call: Callable[[], object]) -> object:
+def _outcome(call: Callable[[], object]) -> tuple[object, ...]:
     try:
         return ("ok", _plain(call()))
     except Exception as error:  # noqa: BLE001 - the error itself is the compared result
         return ("error", type(error).__name__, str(error), getattr(error, "code", None))
 
 
-def _plain(value: object) -> object:
+def _plain(value: Any) -> object:
     """Fields of a Graph or Tutte, and float bits, so that results compare bit for bit."""
     if hasattr(value, "adjacency"):
         return ("Graph", value.n, tuple(value.adjacency))
@@ -218,7 +222,7 @@ def test_invalid_arguments_raise_the_same_errors() -> None:
             ours = _outcome(lambda name=name, g=g: getattr(NATIVE, name)(g))
             assert ours == theirs, (name, g)
     for n in (-1, 2**64, 1.5, "3", 40, 10**6):
-        for name in [*ORDER_FUNCTIONS, "empty", "path", "cycle", "complete", "star", "wheel"]:
+        for name in (*ORDER_FUNCTIONS, "empty", "path", "cycle", "complete", "star", "wheel"):
             theirs = _outcome(lambda name=name, n=n: getattr(ctypes_package, name)(n))
             ours = _outcome(lambda name=name, n=n: getattr(NATIVE, name)(n))
             assert ours == theirs, (name, n)
