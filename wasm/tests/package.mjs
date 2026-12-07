@@ -61,11 +61,12 @@ test('npm pack tarball installs offline; load() and load(bytes) give the recorde
     execFileSync('npm', ['install', '--offline', '--no-audit', '--no-fund', '--no-package-lock', tarball], { cwd: app, stdio: 'pipe' });
     const entry = createRequire(join(app, 'index.js')).resolve('@ricemath/graph-invariants');
     assert(entry.startsWith(join(app, 'node_modules')), `resolved from the install: ${entry}`);
-    const { load } = await import(pathToFileURL(entry).href);
+    const { load, WASM_FILE } = await import(pathToFileURL(entry).href);
+    assert.equal(WASM_FILE, wasmFile, 'WASM_FILE names the packaged module');
     const row = await recordedRow();
     const m = await load();
     assert.deepEqual([...m.call(row.name, row.args)], row.want, `${row.name} through load()`);
-    const bytes = await readFile(join(app, 'node_modules', '@ricemath', 'graph-invariants', wasmFile));
+    const bytes = await readFile(join(app, 'node_modules', '@ricemath', 'graph-invariants', WASM_FILE));
     const m2 = await load(bytes);
     assert.deepEqual([...m2.call(row.name, row.args)], row.want, `${row.name} through load(bytes)`);
     assert.equal(m.version, m2.version);
