@@ -200,3 +200,10 @@ Gate: `bash tools/gate.sh` with the default TMPDIR exited 0 and its last line wa
 No check showed that the code is wrong. Grade stays **B**: the open findings are F2 and F3, both B. Follow-up rows: docs/sverif/followups.md.
 
 SVERIF: B 2026-12-07 e9928143bfd4d56ff1ecd65c3133ea74ff84ac20
+
+## Fix r3-2: cgo extension replay (GRAPHINV-SVERIF-FIX-R3-2-CGO-EXTENSION-REPLAY)
+
+Tests only; no API function added, no test ignored.
+
+- ctypes: python/tests/test_replay.py test_extension_functions_not_exposed checks that the package exposes none of the 34 extension functions in tests/data/*.tsv; test_exposed_functions_all_replayed checks that each exposed computing function (27, with their _f32 forms) is in the replayed set. ctypes extension inventory: not exposed (exempt, not inferred): `acyclic_orientation_count`, `center`, `chromatic_index`, `closed_walk_count`, `degree_distance`, `distance_characteristic_polynomial`, `domination_number`, `domination_polynomial`, `eccentricity`, `edge_cover_number`, `flow_polynomial`, `gutman_index`, `hosoya_index`, `hyper_wiener_index`, `independent_domination_number`, `is_bipartite`, `labeled_bicoloured_graph_count`, `labeled_even_graph_count`, `labeled_forest_count`, `labeled_rooted_tree_count`, `line_graph`, `matching_number`, `maximum_matching`, `odd_girth`, `periphery`, `proper_colouring_count`, `reliability_polynomial`, `seidel_characteristic_polynomial`, `signless_laplacian_characteristic_polynomial`, `unlabeled_connected_graph_count`, `unlabeled_forest_count`, `unlabeled_rooted_tree_count`, `vertex_cover_number`, `walk_count`.
+- cgo: still open. go/cgo/graphinvariantscgo.go wraps only the 27 base functions and the constructors, and Go does not allow `import "C"` in a _test.go file, so a tests-only change cannot call the 34 C extension exports from go/cgo. The owner question (NEEDS_OWNER.json) asks whether a non-test wrapper file may be added. D5.9 to D5.14 and D5.16 stay SKIPPED for the cgo part.
