@@ -1132,7 +1132,10 @@ fn graph_identities(g: &Graph, small: bool) {
     // D4.7: walks of length one and closed walks of lengths two and three; regular walks n d^k.
     assert_eq!(walk_count(g, 1), Ok(2 * m as u128));
     assert_eq!(closed_walk_count(g, 2), Ok(2 * m as u128));
-    assert_eq!(closed_walk_count(g, 3), Ok(6 * u128::try_from(tri).unwrap()));
+    assert_eq!(
+        closed_walk_count(g, 3),
+        Ok(6 * u128::try_from(tri).unwrap())
+    );
     if let Some(d) = regular_degree(g) {
         for k in 0..6 {
             assert_eq!(
@@ -1227,7 +1230,7 @@ fn distance_identities(g: &Graph, gc: &Graph) {
 }
 /// D4.4 (exact part), D4.5, D4.6 and the Seidel part of D4.7 (graphs of at most 12 vertices).
 fn charpoly_identities(g: &Graph, gc: &Graph, tau: Option<i128>) {
-    use r::{charpoly::*, matching::*, metric::*};
+    use r::metric::*;
     let (n, m) = (g.order(), g.size());
     let tri = i128::from(triangle_count(g));
     seidel_identities(g, gc);
@@ -1286,9 +1289,8 @@ fn charpoly_coefficients(g: &Graph, n: usize, m: usize, tri: i128, tau: Option<i
 }
 /// The identities that call the exponential-time functions (graphs of at most 12 vertices).
 fn exponential_identities(g: &Graph, tau: Option<i128>) {
-    use r::{chromatic::*, independence::*, matching::*, metric::*, tutte::*};
+    use r::{independence::*, matching::*, tutte::*};
     let (n, m) = (g.order(), g.size());
-    let c = component_count(g);
     // D4.14: independence and clique coefficients and degrees.
     let (ip, cp) = (independence_polynomial(g), clique_polynomial(g));
     assert_eq!((ip.coefficient(0), cp.coefficient(0)), (1, 1));
@@ -1321,8 +1323,7 @@ fn exponential_identities(g: &Graph, tau: Option<i128>) {
 }
 /// D4.8 and D4.9 on a graph that the chromatic functions accept.
 fn chromatic_identities(g: &Graph, tau: Option<i128>) {
-    use r::{chromatic::*, metric::*};
-    let n = g.order();
+    use r::chromatic::*;
     // D4.8: deletion-contraction and family forms of P(G, k).
     let p = chromatic_polynomial(g);
     let chi = chromatic_number(g);
@@ -1561,7 +1562,7 @@ fn relabel_identities(g: &Graph, small: bool) {
 }
 /// D4.4, D4.12, D4.14 and D4.18 family closed forms at the fresh orders.
 fn family_identities(n: usize) {
-    use r::{independence::*, matching::*, metric::*};
+    use r::metric::*;
     let (p, cy) = (Graph::path(n).unwrap(), Graph::cycle(n).unwrap());
     let k = Graph::complete(n).unwrap();
     let nn = n as u64;
