@@ -1613,33 +1613,19 @@ fn fresh_property_identities() {
     let mut orders = Vec::new();
     for g in &graphs {
         let small = g.order() <= 12;
-        let t0 = start.elapsed();
         graph_identities(g, small);
-        let t1 = start.elapsed();
         graph_identities(&g.complement(), small);
-        let t2 = start.elapsed();
         relabel_identities(g, small);
-        let t3 = start.elapsed();
         if small {
             spectral_identities::<f64>(g);
             spectral_identities::<f32>(g);
         }
-        eprintln!(
-            "TIMING {} {} {:?} {:?} {:?} {:?}",
-            g.order(),
-            g.size(),
-            t0,
-            t1,
-            t2,
-            t3
-        );
         if !orders.contains(&g.order()) {
             orders.push(g.order());
         }
     }
     for n in orders {
         family_identities(n);
-        eprintln!("TIMING family {n} {:?}", start.elapsed());
     }
     count_identities();
     assert!(start.elapsed().as_secs_f64() < 5.0, "{:?}", start.elapsed());
