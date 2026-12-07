@@ -167,13 +167,38 @@ macro_rules! builder {
     };
 }
 
-builder!(empty, "Return empty through the C library.", Graph::empty, n);
+builder!(
+    empty,
+    "Return empty through the C library.",
+    Graph::empty,
+    n
+);
 builder!(path, "Return path through the C library.", Graph::path, n);
-builder!(cycle, "Return cycle through the C library.", Graph::cycle, n);
-builder!(complete, "Return complete through the C library.", Graph::complete, n);
+builder!(
+    cycle,
+    "Return cycle through the C library.",
+    Graph::cycle,
+    n
+);
+builder!(
+    complete,
+    "Return complete through the C library.",
+    Graph::complete,
+    n
+);
 builder!(star, "Return star through the C library.", Graph::star, n);
-builder!(wheel, "Return wheel through the C library.", Graph::wheel, n);
-builder!(hypercube, "Return hypercube through the C library.", Graph::hypercube, d);
+builder!(
+    wheel,
+    "Return wheel through the C library.",
+    Graph::wheel,
+    n
+);
+builder!(
+    hypercube,
+    "Return hypercube through the C library.",
+    Graph::hypercube,
+    d
+);
 builder!(
     complete_bipartite,
     "Return complete bipartite through the C library.",
@@ -181,7 +206,13 @@ builder!(
     a,
     b
 );
-builder!(grid, "Return grid through the C library.", Graph::grid, r, c);
+builder!(
+    grid,
+    "Return grid through the C library.",
+    Graph::grid,
+    r,
+    c
+);
 builder!(petersen, "Return petersen through the C library.", || {
     Ok::<Graph, Error>(Graph::petersen())
 });

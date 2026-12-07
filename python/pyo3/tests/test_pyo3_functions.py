@@ -161,7 +161,7 @@ def test_buffer_protocol_inputs() -> None:
             theirs = _outcome(lambda name=name, g=g: getattr(ctypes_package, name)(g))
             ours = _outcome(lambda name=name, g=g: getattr(NATIVE, name)(g))
             assert ours == theirs, (name, type(adjacency))
-            assert ours[0] == "ok"
+            assert ours == _outcome(lambda name=name: getattr(ctypes_package, name)(path))
     edge_inputs = [
         [array("Q", e) for e in edges],
         [memoryview(array("I", e)) for e in edges],
@@ -249,11 +249,12 @@ def test_invalid_arguments_raise_the_same_errors() -> None:
 
 def _slow_call() -> Callable[[], object]:
     """A pure-math call that takes long enough for another thread to run during it."""
-    dense = NATIVE.complete(8)
     candidates = [
-        lambda: NATIVE.tutte_polynomial(dense),
+        lambda: NATIVE.tutte_polynomial(NATIVE.wheel(13)),
+        lambda: NATIVE.tutte_polynomial(NATIVE.complete(7)),
         lambda: NATIVE.chromatic_polynomial(NATIVE.grid(5, 6)),
         lambda: NATIVE.independence_polynomial(NATIVE.empty(28)),
+        lambda: NATIVE.unlabeled_graph_count(32),
     ]
     for call in candidates:
         start = time.perf_counter()
