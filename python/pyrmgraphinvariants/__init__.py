@@ -1,4 +1,4 @@
-"""Exact graph invariants: the compiled pyo3 module, else the ctypes layer (Python 3.10+).
+"""Exact graph invariants: the compiled pyo3 module, else the ctypes layer (Python 3.11+).
 
 The wheel holds both. `import pyrmgraphinvariants` uses `pyrmgraphinvariants._native_pyo3`
 when it imports; else it uses the ctypes layer over the bundled C library. The public names
