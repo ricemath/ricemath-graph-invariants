@@ -153,12 +153,12 @@ func TestDominationNumberDominationPolynomialFamilyIdentities(t *testing.T) {
 		requirePort(t, e == nil && err == nil && p.Degree() == n && p.Coefficient(n).Cmp(big.NewInt(1)) == 0 && v.Cmp(big.NewInt(1)) == 0, n)
 		requirePort(t, IndependentDominationNumber(&empty) == n, n)
 		for _, g := range []Graph{path, complete, empty} {
-			gamma, e := DominationNumber(&g)
+			gamma, ge := DominationNumber(&g)
 			i, alpha := IndependentDominationNumber(&g), IndependenceNumber(&g)
-			requirePort(t, e == nil && gamma <= i && i <= alpha && VertexCoverNumber(&g)+alpha == n, n, e)
-			p, e := DominationPolynomial(&g)
-			count, err := p.Evaluate(big.NewInt(1))
-			requirePort(t, e == nil && err == nil && count.Bit(0) == 1, n, e, err)
+			requirePort(t, ge == nil && gamma <= i && i <= alpha && VertexCoverNumber(&g)+alpha == n, n, ge)
+			dp, ge := DominationPolynomial(&g)
+			count, err := dp.Evaluate(big.NewInt(1))
+			requirePort(t, ge == nil && err == nil && count.Bit(0) == 1, n, ge, err)
 		}
 		gamma, e := DominationNumber(&path)
 		requirePort(t, e == nil && gamma == (n+2)/3, n, gamma, e)
@@ -176,13 +176,13 @@ func TestDominationNumberLimitsAndErrors(t *testing.T) {
 	requirePort(t, e == nil && gamma == 1, gamma, e)
 	for _, build := range []func(int) (Graph, error){GraphEmpty, GraphComplete} {
 		for _, n := range []int{MaxDominationVertices + 1, 32} {
-			g := graphValue(build(n))
-			_, e := DominationPolynomial(&g)
+			large := graphValue(build(n))
+			_, le := DominationPolynomial(&large)
 			var invalid *InvalidInputError
-			requirePort(t, errors.As(e, &invalid) && invalid.Name == "g", e)
-			_, e = DominationNumber(&g)
-			requirePort(t, errors.As(e, &invalid) && invalid.Name == "g", e)
-			requirePort(t, IndependentDominationNumber(&g) == IndependenceNumber(&g), n)
+			requirePort(t, errors.As(le, &invalid) && invalid.Name == "g", le)
+			_, le = DominationNumber(&large)
+			requirePort(t, errors.As(le, &invalid) && invalid.Name == "g", le)
+			requirePort(t, IndependentDominationNumber(&large) == IndependenceNumber(&large), n)
 		}
 	}
 	g = GraphPetersen()

@@ -10,26 +10,27 @@ type tutteMulti struct {
 	length int
 }
 
-func (g tutteMulti) without(i int) tutteMulti {
-	g.length--
-	g.edges[i] = g.edges[g.length]
-	return g
+func (g *tutteMulti) without(i int) tutteMulti {
+	out := *g
+	out.length--
+	out.edges[i] = out.edges[out.length]
+	return out
 }
 
-func (g tutteMulti) contract(i int) tutteMulti {
+func (g *tutteMulti) contract(i int) tutteMulti {
 	keep, gone := g.edges[i][0], g.edges[i][1]
-	g = g.without(i)
-	for j := 0; j < g.length; j++ {
-		for k := range g.edges[j] {
-			if g.edges[j][k] == gone {
-				g.edges[j][k] = keep
+	out := g.without(i)
+	for j := 0; j < out.length; j++ {
+		for k := range out.edges[j] {
+			if out.edges[j][k] == gone {
+				out.edges[j][k] = keep
 			}
 		}
 	}
-	return g
+	return out
 }
 
-func (g tutteMulti) bridge(i int) bool {
+func (g *tutteMulti) bridge(i int) bool {
 	u, v := g.edges[i][0], g.edges[i][1]
 	if u == v {
 		return false
@@ -60,8 +61,7 @@ func (g tutteMulti) bridge(i int) bool {
 	return seen&bit(v) == 0
 }
 
-func (g *tutteMulti) reduce() (int, int) {
-	bridges, loops := 0, 0
+func (g *tutteMulti) reduce() (bridges, loops int) {
 	for {
 		for i := 0; i < g.length; {
 			if g.edges[i][0] == g.edges[i][1] {
@@ -128,18 +128,21 @@ func tutteShiftSum(a, b *TuttePoly, dx, dy int) (TuttePoly, error) {
 	return out, nil
 }
 
-func tutteDeletionContraction(g tutteMulti) (TuttePoly, error) {
+func tutteDeletionContraction(src *tutteMulti) (TuttePoly, error) {
+	g := *src
 	bridges, loops := g.reduce()
 	if g.length == 0 {
 		var out TuttePoly
 		e := tutteAdd(&out, bridges, loops, 1)
 		return out, e
 	}
-	deleted, e := tutteDeletionContraction(g.without(0))
+	deletedGraph := g.without(0)
+	deleted, e := tutteDeletionContraction(&deletedGraph)
 	if e != nil {
 		return TuttePoly{}, e
 	}
-	contracted, e := tutteDeletionContraction(g.contract(0))
+	contractedGraph := g.contract(0)
+	contracted, e := tutteDeletionContraction(&contractedGraph)
 	if e != nil {
 		return TuttePoly{}, e
 	}
@@ -163,7 +166,7 @@ func TuttePolynomial(g *Graph) (TuttePoly, error) {
 		multi.edges[multi.length] = edge
 		multi.length++
 	}
-	return tutteDeletionContraction(multi)
+	return tutteDeletionContraction(&multi)
 }
 
 func tutteExpand(out *IntPoly, offset, power int, scale *big.Int) error {
