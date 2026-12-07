@@ -1,67 +1,66 @@
-KEY_TAIL: SVERIF-FIX-R2-1-RUSTDOC-CITATIONS
-TITLE: Add citation and number-type lines to public rustdoc
+KEY_TAIL: SVERIF-FIX-R3-1-CORE-ERROR-CHARPOLY-SPECTRA
+TITLE: Prove the core error, charpoly and spectrum limit statements
 SIZE: m
 DEPENDS_ON: none
 TEXT:
-Resolve the open part of F1 (D6.1, D6.3). Every public function rustdoc states its citation (or the citation status of its spec) and its number-type rule; the characteristic polynomial functions in src/charpoly.rs state the exact-integer exemption. Copy citation text and locators from spec/*.yaml only; do not invent a locator or mark unread text as read. No ignored tests to turn on. No behavior change.
-Files it may change: src/ (rustdoc comments only), tests/fn_docs.rs, docs/sverif/report.md.
-Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
-CRITERIA:
-1. Given each public function of src/, when tests/fn_docs.rs rustdoc_citation_status runs, then each rustdoc names a citation or an explicit unresolved status that matches its spec.
-2. Given the integer-result functions of src/charpoly.rs, when tests/fn_docs.rs rustdoc_number_type_rule runs, then each rustdoc states the exact-integer type rule.
-3. Given the head, when src/ is compared with the base, then only `///` and `//!` lines changed.
-
-KEY_TAIL: SVERIF-FIX-R2-2-FRESH-ROUTES-S-X
-TITLE: Rerun fresh subset and upstream routes for module statements
-SIZE: m
-DEPENDS_ON: none
-TEXT:
-Resolve the F2/F3 parts of D2.1 to D2.19. Add the separate subset/edge-subset route S and the numpy route X to the fresh rows for every module of D2, with 3 to 6 inputs per function and the endpoint regimes of dod.md. Keep route O as is (recheck 1 reproduced it exactly). No ignored tests to turn on.
-Files it may change: tools/sverif/fresh_points.py, tests/sverif.rs, tests/sverif/generated/fresh_points.tsv, docs/sverif/report.md.
-Limits: tests only.
-Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
-CRITERIA:
-1. Given the fresh TSV, when tests/sverif.rs fresh_route_s_agrees runs, then each D2 module has route S values equal to route O.
-2. Given the fresh TSV, when tests/sverif.rs fresh_f64 and fresh_f32 run, then every row with an x value meets its k bound.
-3. Given the generator, when it runs twice, then the TSV is byte-identical.
-
-KEY_TAIL: SVERIF-FIX-R2-3-BOUNDARY-MATRIX
-TITLE: Complete paired-invalid and special-value boundary matrix
-SIZE: m
-DEPENDS_ON: none
-TEXT:
-Resolve the F3 parts of D3.1 to D3.20 (except D3.3 and D3.7) and D2.19. For each function, test predecessor, boundary and successor of each limit, paired-invalid argument order, the full f32 sentinel matrix and every Float member special value. No ignored tests to turn on.
-Files it may change: tests/sverif.rs, tools/sverif/fresh_points.py, tests/sverif/generated/fresh_points.tsv, docs/sverif/report.md.
-Limits: tests only.
-Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
-CRITERIA:
-1. Given each limit of dod.md D3, when tests/sverif.rs boundary_matrix runs, then predecessor and boundary succeed and successor gives the documented error.
-2. Given two invalid arguments, when tests/sverif.rs paired_invalid_order runs, then the documented first error is returned.
-3. Given f32 and every Float member, when tests/sverif.rs float_member_specials runs, then the documented bits hold for NaN, infinities, zeros and subnormals.
-
-KEY_TAIL: SVERIF-FIX-R2-4-PROPERTY-ROUTES
-TITLE: Run route P identities on fresh graphs
-SIZE: m
-DEPENDS_ON: none
-TEXT:
-Resolve the F3 parts of D4.1 to D4.20 (except D4.13 and D4.15). Apply every conjunct of each D4 identity to the fresh graphs of tests/sverif/generated/fresh_points.tsv. No ignored tests to turn on.
+Resolve the F3 parts of D3.4, D3.8 and D3.20. Add sverif tests for 32-vertex, repeated-eigenvalue, empty, isolated, disconnected and bipartite spectra against C8; empty characteristic polynomials equal one, disconnected distance charpoly gives NoValue, recurrence intermediate overflow gives NoValue; Error Display, core::error::Error and both kinds reachable from public calls. No ignored tests to turn on.
 Files it may change: tests/sverif.rs, docs/sverif/report.md.
 Limits: tests only.
 Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
 CRITERIA:
-1. Given the fresh graphs, when tests/sverif.rs fresh_property_identities runs, then every conjunct of D4.1 to D4.20 holds for each graph.
-2. Given the test, when it runs, then it finishes in under 5 seconds.
+1. Given the spectrum cases of D3.4, when tests/sverif.rs spectra_c8_cases runs, then every eigenvalue is finite, multiplicities are kept and the C8 bound holds.
+2. Given the charpoly cases of D3.8, when tests/sverif.rs charpoly_limits runs, then empty graphs give [1] and disconnected distance charpoly and intermediate overflow give NoValue.
+3. Given InvalidInput and NoValue from public calls, when tests/sverif.rs error_contract runs, then Display gives the documented text and the value is a core::error::Error.
 
-KEY_TAIL: SVERIF-FIX-R2-5-BINDING-EXT-REPLAY
-TITLE: Replay extension functions in wasm, cgo and ctypes
+KEY_TAIL: SVERIF-FIX-R3-2-CGO-EXTENSION-REPLAY
+TITLE: Replay the extension functions through cgo against the oracle
 SIZE: m
 DEPENDS_ON: none
 TEXT:
-Resolve the F2/F3 parts of D5.1 to D5.18 and D6.2/D6.6. Extend the replay of the present bindings to the 34 extension functions listed in docs/sverif/report.md (C: the five characteristic/walk functions), compare with oracle columns, and add injected panic/unknown error checks where a test hook exists. Add no API function. No ignored tests to turn on.
-Files it may change: capi/tests/, wasm/tests/, go/*_test.go, go/cgo/*_test.go, python/tests/, docs/sverif/report.md.
+Resolve the F2 part of D5.9 to D5.14 and D5.16. Replay every row of tests/data/*.tsv for the 34 extension functions through go/cgo and compare with the oracle column `o` and the error column. For ctypes, record in the report that no extension function is exposed (exempt, not inferred). No ignored tests to turn on.
+Files it may change: go/cgo/*_test.go, go/*_test.go, python/tests/, docs/sverif/report.md.
 Limits: tests only.
 Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
 CRITERIA:
-1. Given the extension fixture rows, when capi/tests/replay.rs, wasm/tests/replay.mjs, go/cgo/graphinvariantscgo_test.go and python/tests/test_replay.py run, then every extension function present in the binding matches the oracle columns.
-2. Given the boundary kinds 3, 4, 5 and 100, when each binding triggers or injects them, then the documented diagnostic is returned.
-3. Given each binding inventory, when the example census runs, then every public member has a run example.
+1. Given the extension fixture rows, when go/cgo/graphinvariantscgo_test.go TestExtensionReplay runs, then each cgo extension call equals the oracle column `o` or the error column.
+2. Given the ctypes package inventory, when python/tests/test_replay.py runs, then each exposed function is replayed and the report names the extension functions as not exposed.
+
+KEY_TAIL: SVERIF-FIX-R3-3-BINDING-INJECTION-KINDS
+TITLE: Check panic and unknown diagnostics in each binding
+SIZE: m
+DEPENDS_ON: none
+TEXT:
+Resolve the F3 parts of D5.6, D5.15, D5.17 and D5.18. Trigger or inject the boundary kinds 4, 5 and 100 in C, wasm, cgo and ctypes through a test-only hook, and check the documented diagnostic. Add no public API function. No ignored tests to turn on.
+Files it may change: capi/tests/, wasm/tests/, go/cgo/*_test.go, python/tests/, docs/sverif/report.md.
+Limits: tests only.
+Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
+CRITERIA:
+1. Given each binding, when its kinds test injects kinds 4, 5 and 100, then the documented code and detail are returned.
+2. Given the head, when the public API inventory is compared with the base, then no public function is added.
+
+KEY_TAIL: SVERIF-FIX-R3-4-BINDING-EXAMPLE-CENSUS
+TITLE: Run one example for every public member of each binding
+SIZE: m
+DEPENDS_ON: none
+TEXT:
+Resolve the F3 parts of D6.2 and D6.6. Add a census that lists every public member of the Rust crate, C header, wasm module, Go packages and ctypes package and checks that each one has a run example and a stated ownership and concurrency rule. No ignored tests to turn on.
+Files it may change: tests/sverif.rs, docs/sverif/report.md.
+Limits: tests only.
+Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
+CRITERIA:
+1. Given each binding inventory, when tests/sverif.rs example_census runs, then every public member has an example that runs in the gate.
+2. Given docs/c-api.md, docs/wasm.md, docs/go.md and docs/python.md, when the census runs, then each public member states ownership and concurrency.
+
+KEY_TAIL: SVERIF-FIX-R3-5-SEALING-MUTATION-GATE
+TITLE: Prove trait sealing, route mutation sensitivity and the local gate
+SIZE: m
+DEPENDS_ON: none
+TEXT:
+Resolve the F3 parts of D1.2, D7.4 and D7.7, and record D1.24 as not checkable without an approved upstream documentation source. Add a compile_fail doctest or test that shows an outside type cannot implement Float; mutate each O/S/X/P route in a test and show that the replay rejects it; run the gate with the checkout-local TMPDIR and XDG_CACHE_HOME. No ignored tests to turn on.
+Files it may change: tests/sverif.rs, tests/replay_guard.rs, docs/sverif/report.md.
+Limits: tests only.
+Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
+CRITERIA:
+1. Given an outside type, when tests/sverif.rs float_is_sealed runs, then the implementation of Float does not compile.
+2. Given a mutated route O, S, X or P value, when tests/replay_guard.rs runs, then each mutation is rejected.
+3. Given the checkout-local TMPDIR and XDG_CACHE_HOME, when `tools/gate.sh` runs, then it exits 0 and its last line is `GATE GREEN`.
