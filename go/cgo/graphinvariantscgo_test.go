@@ -7,6 +7,8 @@ import (
 	"fmt"
 	"math"
 	"math/big"
+	"os"
+	"path/filepath"
 	"reflect"
 	"strconv"
 	"strings"
@@ -345,4 +347,221 @@ func compareConstructor(t *testing.T, pair [2]any, args ...any) {
 	if ea != nil || !reflect.DeepEqual(a, b) {
 		t.Errorf("args %v: %v / %v errors %v / %v", args, a, b, ea, eb)
 	}
+}
+
+// extGraph parses the `n:a-b,c-d` graph column of tests/data/*.tsv.
+func extGraph(text string) (pure.Graph, error) {
+	head, list, _ := strings.Cut(text, ":")
+	n, err := strconv.Atoi(head)
+	if err != nil {
+		return pure.Graph{}, err
+	}
+	var edges [][2]int
+	for _, e := range strings.Split(list, ",") {
+		if e == "" || e == "-" {
+			continue
+		}
+		a, b, _ := strings.Cut(e, "-")
+		u, err1 := strconv.Atoi(a)
+		v, err2 := strconv.Atoi(b)
+		if err1 != nil || err2 != nil {
+			return pure.Graph{}, fmt.Errorf("bad edge %q", e)
+		}
+		edges = append(edges, [2]int{u, v})
+	}
+	return pure.GraphFromEdges(n, edges)
+}
+
+// extText writes a cgo result in the text form of the oracle column `o`.
+func extText(v any) string {
+	switch x := v.(type) {
+	case int:
+		return strconv.Itoa(x)
+	case uint32:
+		return strconv.FormatUint(uint64(x), 10)
+	case uint64:
+		return strconv.FormatUint(x, 10)
+	case bool:
+		if x {
+			return "1"
+		}
+		return "0"
+	case *big.Int:
+		return x.String()
+	case pure.IntPoly:
+		parts := []string{}
+		for _, c := range x.Coefficients() {
+			parts = append(parts, c.String())
+		}
+		return strings.Join(parts, ",")
+	case pure.Graph:
+		edges := []string{}
+		for a := 0; a < x.Order(); a++ {
+			for b := a + 1; b < x.Order(); b++ {
+				if x.Neighbors(a)&(uint32(1)<<b) != 0 {
+					edges = append(edges, fmt.Sprintf("%d-%d", a, b))
+				}
+			}
+		}
+		return fmt.Sprintf("%d:%s", x.Order(), strings.Join(edges, ","))
+	case [][2]int:
+		return strconv.Itoa(len(x))
+	}
+	return fmt.Sprint(v)
+}
+
+func extensionCalls() map[string]func(g *pure.Graph, in []int) (any, error) {
+	poly := func(f func(*pure.Graph) (pure.IntPoly, error)) func(*pure.Graph, []int) (any, error) {
+		return func(g *pure.Graph, _ []int) (any, error) { return f(g) }
+	}
+	size := func(f func(*pure.Graph) (int, error)) func(*pure.Graph, []int) (any, error) {
+		return func(g *pure.Graph, _ []int) (any, error) { return f(g) }
+	}
+	big1 := func(f func(*pure.Graph) (*big.Int, error)) func(*pure.Graph, []int) (any, error) {
+		return func(g *pure.Graph, _ []int) (any, error) { return f(g) }
+	}
+	u64 := func(f func(*pure.Graph) (uint64, error)) func(*pure.Graph, []int) (any, error) {
+		return func(g *pure.Graph, _ []int) (any, error) { return f(g) }
+	}
+	set := func(f func(*pure.Graph) (uint32, error)) func(*pure.Graph, []int) (any, error) {
+		return func(g *pure.Graph, _ []int) (any, error) { return f(g) }
+	}
+	order := func(f func(int) (*big.Int, error)) func(*pure.Graph, []int) (any, error) {
+		return func(_ *pure.Graph, in []int) (any, error) { return f(in[0]) }
+	}
+	walk := func(f func(*pure.Graph, int) (*big.Int, error)) func(*pure.Graph, []int) (any, error) {
+		return func(g *pure.Graph, in []int) (any, error) { return f(g, in[0]) }
+	}
+	return map[string]func(*pure.Graph, []int) (any, error){
+		"signless_laplacian_characteristic_polynomial": poly(SignlessLaplacianCharacteristicPolynomial),
+		"distance_characteristic_polynomial":           poly(DistanceCharacteristicPolynomial),
+		"seidel_characteristic_polynomial":             poly(SeidelCharacteristicPolynomial),
+		"domination_polynomial":                        poly(DominationPolynomial),
+		"flow_polynomial":                              poly(FlowPolynomial),
+		"reliability_polynomial":                       poly(ReliabilityPolynomial),
+		"line_graph":                                   func(g *pure.Graph, _ []int) (any, error) { return LineGraph(g) },
+		"chromatic_index":                              size(ChromaticIndex),
+		"domination_number":                            size(DominationNumber),
+		"independent_domination_number":                size(IndependentDominationNumber),
+		"vertex_cover_number":                          size(VertexCoverNumber),
+		"matching_number":                              size(MatchingNumber),
+		"edge_cover_number":                            size(EdgeCoverNumber),
+		"odd_girth":                                    size(OddGirth),
+		"acyclic_orientation_count":                    big1(AcyclicOrientationCount),
+		"hosoya_index":                                 big1(HosoyaIndex),
+		"center":                                       set(Center),
+		"periphery":                                    set(Periphery),
+		"is_bipartite":                                 func(g *pure.Graph, _ []int) (any, error) { return IsBipartite(g) },
+		"degree_distance":                              u64(DegreeDistance),
+		"gutman_index":                                 u64(GutmanIndex),
+		"hyper_wiener_index":                           u64(HyperWienerIndex),
+		"labeled_rooted_tree_count":                    order(LabeledRootedTreeCount),
+		"labeled_forest_count":                         order(LabeledForestCount),
+		"unlabeled_rooted_tree_count":                  order(UnlabeledRootedTreeCount),
+		"unlabeled_connected_graph_count":              order(UnlabeledConnectedGraphCount),
+		"unlabeled_forest_count":                       order(UnlabeledForestCount),
+		"labeled_even_graph_count":                     order(LabeledEvenGraphCount),
+		"labeled_bicoloured_graph_count":               order(LabeledBicolouredGraphCount),
+		"eccentricity":                                 func(g *pure.Graph, in []int) (any, error) { return Eccentricity(g, in[0]) },
+		"proper_colouring_count":                       walk(ProperColouringCount),
+		"walk_count":                                   walk(WalkCount),
+		"closed_walk_count":                            walk(ClosedWalkCount),
+		"maximum_matching":                             func(g *pure.Graph, _ []int) (any, error) { return MaximumMatching(g) },
+	}
+}
+
+// extErrorOK checks a cgo error against the error column (NoValue, InvalidInput:<name>, other).
+func extErrorOK(want string, err error) bool {
+	var invalid *pure.InvalidInputError
+	var none *pure.NoValueError
+	switch {
+	case err == nil:
+		return false
+	case want == "NoValue":
+		return errors.As(err, &none)
+	case strings.HasPrefix(want, "InvalidInput:"):
+		return errors.As(err, &invalid) && invalid.Name == strings.TrimPrefix(want, "InvalidInput:")
+	}
+	return !errors.As(err, &invalid) && !errors.As(err, &none)
+}
+
+// Given the extension fixture rows, when each cgo extension call runs, then the value equals the
+// oracle column `o` or the error matches the error column.
+func TestExtensionReplay(t *testing.T) {
+	calls := extensionCalls()
+	if len(calls) != 34 {
+		t.Fatalf("extension call table has %d entries, expected 34", len(calls))
+	}
+	files, err := filepath.Glob(filepath.Join("..", "..", "tests", "data", "*.tsv"))
+	if err != nil || len(files) == 0 {
+		t.Fatalf("no extension data files: %v", err)
+	}
+	seen := map[string]bool{}
+	rows, errorRows := 0, 0
+	for _, file := range files {
+		body, err := os.ReadFile(file)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, line := range strings.Split(string(body), "\n") {
+			if line == "" || strings.HasPrefix(line, "#") {
+				continue
+			}
+			col := strings.Split(line, "\t")
+			if len(col) < 6 {
+				t.Errorf("%s: short row %q", file, line)
+				continue
+			}
+			name, id, gtext, itext, want, o := col[0], col[1], col[2], col[3], col[4], col[5]
+			f, ok := calls[name]
+			if !ok {
+				t.Errorf("%s %s: no cgo extension call", file, name)
+				continue
+			}
+			rows++
+			seen[name] = true
+			var in []int
+			if itext != "-" {
+				for _, s := range strings.Split(itext, ";") {
+					v, err := strconv.Atoi(s)
+					if err != nil {
+						t.Fatalf("%s %s %s: bad integer %q", file, name, id, s)
+					}
+					in = append(in, v)
+				}
+			}
+			var g pure.Graph
+			if gtext != "-" {
+				if g, err = extGraph(gtext); err != nil {
+					t.Fatalf("%s %s %s: bad graph: %v", file, name, id, err)
+				}
+			}
+			got, err := f(&g, in)
+			if want != "-" {
+				errorRows++
+				if !extErrorOK(want, err) {
+					t.Errorf("%s %s %s: error %v, want %s", file, name, id, err, want)
+				}
+				continue
+			}
+			if err != nil {
+				t.Errorf("%s %s %s: unexpected error %v", file, name, id, err)
+				continue
+			}
+			expect := o
+			if name == "maximum_matching" && strings.Contains(o, "-") {
+				expect = strconv.Itoa(len(strings.Split(o, ",")))
+			}
+			if text := extText(got); text != expect {
+				t.Errorf("%s %s %s: cgo %s, oracle o %s", file, name, id, text, expect)
+			}
+		}
+	}
+	if len(seen) != 34 {
+		t.Errorf("replayed %d extension functions, expected 34", len(seen))
+	}
+	if errorRows == 0 {
+		t.Error("no error rows replayed")
+	}
+	t.Logf("cgo oracle replay: %d extension rows, %d error rows, %d functions", rows, errorRows, len(seen))
 }
