@@ -1,6 +1,0 @@
-GRAPHINV-SVERIF-FIX-R2-3-BOUNDARY-MATRIX: boundary, paired-invalid and Float special tests
-
-Add boundary_matrix (D3.1, D3.2, D3.9, D3.11-D3.17, D3.19, D2.19), paired_invalid_order and
-float_member_specials (D3.6) to tests/sverif.rs.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
