@@ -1959,6 +1959,68 @@ fn covers(pattern: &str, member: &str) -> bool {
         .map_or(pattern == member, |p| member.starts_with(p))
 }
 
+// The value of `name` in a `#define`, `const` or `pub const` line of `text`.
+fn constant(text: &str, name: &str) -> String {
+    let line = text
+        .lines()
+        .find(|l| {
+            let t = l.split(name).next().unwrap_or_default().trim();
+            ["#define", "const", "pub const"].contains(&t) && has_word(l, name)
+        })
+        .unwrap_or_else(|| panic!("{name}: no constant"));
+    let value = line.split(name).nth(1).unwrap_or_default();
+    let value = value.split("/*").next().unwrap_or_default();
+    let value = value.trim().trim_start_matches('=').trim();
+    value.trim_end_matches('u').trim_matches('"').to_owned()
+}
+
+// census-constants-begin: the example of each binding constant. Given the C header, the Go
+// package and the crate, when the constants are compared, then they agree with the crate and
+// with the kind table of docs/c-api.md.
+#[test]
+fn binding_constants_agree() {
+    let h = read("capi/include/ricemath_graphinv.h");
+    let num = |name: &str| constant(&h, name).parse::<usize>().expect(name);
+    assert_eq!(num("RM_GRAPHINV_MAX_VERTICES"), r::MAX_VERTICES);
+    assert_eq!(num("RM_GRAPHINV_POLY_LEN"), r::MAX_VERTICES + 1);
+    assert_eq!(num("RM_GRAPHINV_MAX_TUTTE_EDGES"), r::MAX_TUTTE_EDGES);
+    assert_eq!(num("RM_GRAPHINV_TUTTE_LEN"), r::MAX_TUTTE_EDGES + 1);
+    let kinds = [
+        "RM_GRAPHINV_OK",
+        "RM_GRAPHINV_INVALID_INPUT",
+        "RM_GRAPHINV_NO_VALUE",
+        "RM_GRAPHINV_NULL_POINTER",
+        "RM_GRAPHINV_PANIC",
+        "RM_GRAPHINV_UNKNOWN_ERROR",
+    ];
+    let doc = read("docs/c-api.md");
+    for (k, name) in kinds.iter().enumerate() {
+        assert_eq!(num(name), k, "{name}");
+        assert!(doc.contains(&format!("| {k} | `{name}` |")), "{name}");
+    }
+    let bits = [
+        "RM_GRAPHINV_DETAIL_EXPECTED",
+        "RM_GRAPHINV_DETAIL_FOUND",
+        "RM_GRAPHINV_DETAIL_INDEX",
+        "RM_GRAPHINV_DETAIL_EXPECTED_VALUE",
+        "RM_GRAPHINV_DETAIL_FOUND_VALUE",
+    ];
+    let mut all = 0;
+    for name in bits {
+        let bit = num(name);
+        assert!(bit.is_power_of_two() && all & bit == 0, "{name}");
+        all |= bit;
+    }
+    assert_eq!(all, (1 << bits.len()) - 1);
+    let go = files("go", |f| f.ends_with(".go") && !f.ends_with("_test.go"));
+    let go: String = go.iter().map(|f| read(f)).collect::<Vec<_>>().join("\n");
+    assert_eq!(constant(&go, "MaxVertices"), r::MAX_VERTICES.to_string());
+    assert_eq!(constant(&go, "MaxTutteEdges"), r::MAX_TUTTE_EDGES.to_string());
+    assert_eq!(constant(&go, "Version"), r::VERSION);
+    assert_eq!(r::VERSION, env!("CARGO_PKG_VERSION"));
+}
+// census-constants-end
+
 // Given each binding inventory, when example_census runs, then every public member has an
 // example that runs in the gate. Given docs/c-api.md, docs/wasm.md, docs/go.md and
 // docs/python.md, when the census runs, then each public member states ownership and concurrency.
@@ -1991,8 +2053,18 @@ fn example_census() {
             corpus.push_str(&read(f));
             corpus.push('\n');
         }
+        // The constant example above runs in the gate for the crate, the C header and Go.
+        let me = read("tests/sverif.rs");
+        let consts = me.split("// census-constants-begin").nth(1).unwrap_or_default();
+        corpus.push_str(consts.split("// census-constants-end").next().unwrap_or_default());
+        // The gate step "binding census" runs the wasm members that no other example calls.
+        let step = gate.split("# census-wasm-begin").nth(1).unwrap_or_default();
+        corpus.push_str(step.split("# census-wasm-end").next().unwrap_or_default());
+        // The wrapper calls the raw wasm exports at load and on each error, under every example.
+        let wrapper = read("wasm/js/graph-invariants.js");
         for m in &b.members {
-            if !has_word(&corpus, m) {
+            let raw = m.starts_with("rm_graphinv_wasm_") && has_word(&wrapper, m);
+            if !raw && !has_word(&corpus, m) {
                 gaps.push(format!("{}: {m}: no example", b.name));
             }
         }
