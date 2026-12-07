@@ -3,12 +3,29 @@
 ## Status
 
 Parts 1 to 4 are done: the ctypes package, public functions and stubs, fixture
-replay, thread tests, and this checked example. The package is not published;
-there is no wheel. Python 3.10 or later is required.
+replay, thread tests, and this checked example. The PyPI package
+`pyrmgraphinvariants` is a platform wheel (`py3-none-<platform>`) with the C
+library inside. Python 3.10 or later is required.
+
+## Install
+
+```sh
+pip install pyrmgraphinvariants
+```
+
+```python
+import pyrmgraphinvariants
+```
+
+The wheel holds the shared C library in `pyrmgraphinvariants/_lib/`, so an
+installed package needs neither Rust nor `RICEMATH_GRAPH_INVARIANTS_LIB`.
+`python/setup.py` builds that library with Cargo when it builds the wheel;
+`.github/workflows/wheels.yml` builds wheels for Linux (x86_64, aarch64),
+macOS (x86_64, arm64) and Windows (AMD64) and does not publish them.
 
 ## Why ctypes
 
-`python/ricemath_graph_invariants` is pure Python over the C library. It uses only
+`python/pyrmgraphinvariants` is pure Python over the C library. It uses only
 the standard library and contains no formulas. Users need the shared C library,
 but need no compiler when that library is supplied for their platform. Building
 that library from this checkout requires Rust and Cargo.
@@ -22,15 +39,16 @@ cargo build --release -p ricemath-graph-invariants-capi
 PYTHONPATH=python python3 python/examples/example.py
 ```
 
-The loader defaults to the library in `target/release/`: a `.so` on Linux,
-`.dylib` on macOS, or `.dll` on Windows. Set
-`RICEMATH_GRAPH_INVARIANTS_LIB=<path>` to select another shared library.
+The loader tries, in order, `RICEMATH_GRAPH_INVARIANTS_LIB=<path>`, then
+`_lib/<library>` next to `_native.py` (an installed wheel), then the library in
+`target/release/`: a `.so` on Linux, `.dylib` on macOS, or `.dll` on Windows.
+The not-found error names all three.
 `PYTHONPATH=python` makes the local package importable; the library override
 selects the native library and does not replace the Python import path.
 
 ## API
 
-Import `ricemath_graph_invariants` (abbreviated `gi` in the example). The table
+Import `pyrmgraphinvariants` (abbreviated `gi` in the example). The table
 names every public export. C names below include the `rm_graphinv_` prefix.
 Functions taking `g` accept a `Graph`; counts and constructor dimensions are
 nonnegative integers that fit the platform C `size_t`.

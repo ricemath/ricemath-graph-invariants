@@ -156,9 +156,10 @@ instructions and a Node example.
 
 ## Python
 
-The package `ricemath_graph_invariants` in `python/` binds every function of the C
-library with ctypes (standard library only), with exact integers as `int` and
-spectra in f64 and f32, replayed against the fixtures. It is not published; see
+The PyPI package `pyrmgraphinvariants` (`pip install pyrmgraphinvariants`) is in `python/`.
+It binds every function of the C library with ctypes (standard library only), with
+exact integers as `int` and spectra in f64 and f32, replayed against the fixtures. Its
+platform wheels hold the C library; see
 [docs/python.md](docs/python.md) for setup and a checked example.
 
 ## Citations and licence

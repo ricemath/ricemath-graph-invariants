@@ -5,7 +5,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-import ricemath_graph_invariants as gi
+import pyrmgraphinvariants as gi
 
 ROOT = Path(__file__).resolve().parents[2]
 

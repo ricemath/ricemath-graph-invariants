@@ -1919,7 +1919,7 @@ fn go_bindings() -> [Binding; 2] {
 }
 
 fn python_binding() -> Binding {
-    let init = read("python/ricemath_graph_invariants/__init__.py");
+    let init = read("python/pyrmgraphinvariants/__init__.py");
     let list = init.split("__all__ = [").nth(1).expect("__all__");
     let list = list.split(']').next().unwrap_or_default();
     let members = list.split('"').skip(1).step_by(2).map(str::to_owned);
