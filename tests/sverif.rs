@@ -1678,20 +1678,27 @@ fn fresh_property_identities() {
     let mut orders = Vec::new();
     for g in &graphs {
         let small = g.order() <= 12;
+        let t = std::time::Instant::now();
         graph_identities(g, small);
         graph_identities(&g.complement(), small);
+        let t1 = t.elapsed();
         relabel_identities(g, small);
+        let t2 = t.elapsed();
         if small {
             spectral_identities::<f64>(g);
             spectral_identities::<f32>(g);
         }
+        eprintln!("TIME n={} m={} gi={t1:?} rel={t2:?} all={:?}", g.order(), g.size(), t.elapsed());
         if !orders.contains(&g.order()) {
             orders.push(g.order());
         }
     }
+    eprintln!("TIME graphs {:?}", start.elapsed());
     for n in orders {
         family_identities(n);
     }
+    eprintln!("TIME fam {:?}", start.elapsed());
     count_identities();
+    eprintln!("TIME cnt {:?}", start.elapsed());
     assert!(start.elapsed().as_secs_f64() < 5.0, "{:?}", start.elapsed());
 }
