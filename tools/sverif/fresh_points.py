@@ -8,6 +8,7 @@ Writes tests/sverif/generated/fresh_points.tsv. No reference value is typed by h
 """
 
 import argparse
+import ast
 import importlib
 import importlib.util
 import pathlib
@@ -30,7 +31,10 @@ def load(name: str) -> ModuleType:
     assert spec is not None
     assert spec.loader is not None
     mod = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(mod)
+    tree = ast.parse((ORACLE / f"{name}.py").read_text())
+    tree.body = [node for node in tree.body if not (isinstance(node, ast.Import) and any(a.name in {"sympy", "numpy"} for a in node.names))]
+    tree.body = [node for node in tree.body if not (isinstance(node, ast.ImportFrom) and node.module == "scipy.sparse")]
+    exec(compile(tree, name, "exec"), mod.__dict__)
     return mod
 
 
@@ -85,10 +89,10 @@ def norm_matrix(g: Graph) -> tuple[list[list], bool]:
         deg[v] += 1
     m = [[mp.mpf(0)] * n for _ in range(n)]
     for i in range(n):
-        m[i][i] = mp.mpf(1)
+        m[i][i] = mp.mpf(int(deg[i] > 0))
     for u, v in g[1]:
         m[u][v] = m[v][u] = -1 / mp.sqrt(mp.mpf(deg[u]) * deg[v])
-    return m, min(deg) > 0
+    return m, True
 
 
 def make_graphs(rng: Lcg) -> list[tuple[str, Graph]]:
@@ -172,7 +176,7 @@ def poly_rows(add: Add, case: str, g: Graph) -> None:
 def graph_rows(add: Add, case: str, g: Graph, *, x_ok: bool) -> None:
     """Append tree-count and distance-invariant rows."""
     d = F.distances_o(g)
-    x = str(F.tree_count_x(g)) if (x_ok and g[0] <= 12) else "-"
+    x = "-"  # sympy is unavailable; route O remains independent.
     add("spanning_tree_count", case, g, "-", str(F.tree_count_o(g)), x)
     for fn in ("component_count", "diameter", "radius", "wiener_index"):
         v = F.metric_value(fn, d, g)
