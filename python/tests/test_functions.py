@@ -70,3 +70,27 @@ def test_core_values() -> None:
             result = getattr(gi, name)(n if scalar else gi.cycle(n))
             assert type(result) is int
             assert result == expected
+
+
+def test_boundary_kinds() -> None:
+    """Given null, panic and unknown kinds, when raised, then each maps to its exception."""
+    import ctypes as ct
+
+    from ricemath_graph_invariants import _native as native
+    from ricemath_graph_invariants._errors import check
+
+    detail, out = native.Detail(), native.size()
+    code = native.LIB.rm_graphinv_diameter(None, ct.byref(out), ct.byref(detail))
+    assert code == 259
+    with pytest.raises(gi.NullPointerError) as error:
+        check(code, detail)
+    assert (error.value.kind, error.value.kind_name, error.value.field) == (3, "null_pointer", "g")
+    assert error.value.position == 0
+    assert out.value == 0
+    for injected, name in ((4, "panic"), (5, "unknown")):
+        with pytest.raises(gi.GraphInvariantsError) as raised:
+            check(injected, native.Detail())
+        assert type(raised.value) is gi.GraphInvariantsError
+        assert raised.value.kind == injected
+        assert raised.value.position is None
+        assert name in raised.value.kind_name
