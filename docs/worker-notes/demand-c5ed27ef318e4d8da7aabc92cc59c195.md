@@ -5,3 +5,4 @@ that resolve the F3 parts of D3.4, D3.8, D3.20; update docs/sverif/report.md for
 Why: the task asks for tests only; no src change. Keep tools/gate.sh green.
 
 - start: reading AGENTS.md, tests/sverif.rs, src/error.rs, src/charpoly.rs, src/spectra API.
+- wrote spectra_c8_cases, charpoly_limits, error_contract in tests/sverif.rs; running them next
