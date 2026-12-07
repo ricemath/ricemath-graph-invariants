@@ -372,7 +372,7 @@ type Tuple = (String, String, String);
 fn tuples(text: &str, out: &mut std::collections::HashSet<Tuple>) {
     for line in text.lines().filter(|l| !l.starts_with('#')) {
         let c: Vec<_> = line.split('\t').collect();
-        if c.len() >= 4 && c[0] != "function" {
+        if c.len() >= 5 && c[0] != "function" && c[4] != "Exhausted" {
             out.insert((c[0].to_string(), c[2].to_string(), c[3].to_string()));
         }
     }
@@ -401,11 +401,9 @@ fn fresh_tuples_absent_from_fixtures() {
         include_str!("sverif/generated/fresh_points.tsv"),
         &mut fresh,
     );
+    // Exhausted-domain rows replay a boundary that fixtures already hold, so tuples() skips them.
     for t in &fresh {
-        // Exhausted-domain rows replay a boundary that fixtures already hold, by design.
-        if t.2 != "-" || t.1 == "-" {
-            assert!(!seen.contains(t), "shared tuple {t:?}");
-        }
+        assert!(!seen.contains(t), "shared tuple {t:?}");
     }
     assert!(fresh.len() > 400);
 }
