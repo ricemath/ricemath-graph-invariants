@@ -48,9 +48,9 @@ use crate::poly::IntPoly;
 /// # Citation
 ///
 /// Citation status from `spec/chromatic.yaml` (copied; `read: none` means no source text was read):
-/// - Bondy, J. A. and Murty, U. S. R., Graph Theory (book; not read in the seed session); locator: missing; read: none.
-/// - Tutte, W. T., A contribution to the theory of chromatic polynomials (1954; not read in the seed session); locator: missing; read: none.
-/// - mpmath, numpy, scipy and sympy (BSD-3-Clause), value sources of the generator; locator: routes O, S and X of tools/oracle/gen_fixtures.py; documentation only; read: none.
+/// - Bondy, J. A. and Murty, U. S. R., Graph Theory (book; not read in the seed session); locator: `missing`; read: `none`.
+/// - Tutte, W. T., A contribution to the theory of chromatic polynomials (1954; not read in the seed session); locator: `missing`; read: `none`.
+/// - mpmath, numpy, scipy and sympy (BSD-3-Clause), value sources of the generator; locator: `routes O, S and X of tools/oracle/gen_fixtures.py; documentation only`; read: `none`.
 ///
 /// # Number type
 ///
@@ -103,9 +103,9 @@ pub fn chromatic_polynomial(g: &Graph) -> IntPoly {
 /// # Citation
 ///
 /// Citation status from `spec/chromatic.yaml` (copied; `read: none` means no source text was read):
-/// - Bondy, J. A. and Murty, U. S. R., Graph Theory (book; not read in the seed session); locator: missing; read: none.
-/// - Tutte, W. T., A contribution to the theory of chromatic polynomials (1954; not read in the seed session); locator: missing; read: none.
-/// - mpmath, numpy, scipy and sympy (BSD-3-Clause), value sources of the generator; locator: routes O, S and X of tools/oracle/gen_fixtures.py; documentation only; read: none.
+/// - Bondy, J. A. and Murty, U. S. R., Graph Theory (book; not read in the seed session); locator: `missing`; read: `none`.
+/// - Tutte, W. T., A contribution to the theory of chromatic polynomials (1954; not read in the seed session); locator: `missing`; read: `none`.
+/// - mpmath, numpy, scipy and sympy (BSD-3-Clause), value sources of the generator; locator: `routes O, S and X of tools/oracle/gen_fixtures.py; documentation only`; read: `none`.
 ///
 /// # Number type
 ///
@@ -176,7 +176,7 @@ fn colourable(g: &Graph, k: usize, classes: &mut [u32; MAX_VERTICES], used: usiz
 /// # Citation
 ///
 /// Citation status from `spec/chromatic_more.yaml` (copied; `read: none` means no source text was read):
-/// - Bondy, J. A. and Murty, U. S. R., Graph Theory (book; not read); locator: missing; read: none.
+/// - Bondy, J. A. and Murty, U. S. R., Graph Theory (book; not read); locator: `missing`; read: `none`.
 ///
 /// # Number type
 ///
@@ -222,7 +222,7 @@ pub fn line_graph(g: &Graph) -> Result<Graph, Error> {
 /// # Citation
 ///
 /// Citation status from `spec/chromatic_more.yaml` (copied; `read: none` means no source text was read):
-/// - Bondy, J. A. and Murty, U. S. R., Graph Theory (book; not read); locator: missing; read: none.
+/// - Bondy, J. A. and Murty, U. S. R., Graph Theory (book; not read); locator: `missing`; read: `none`.
 ///
 /// # Number type
 ///
@@ -257,7 +257,7 @@ pub fn chromatic_index(g: &Graph) -> Result<usize, Error> {
 /// # Citation
 ///
 /// Citation status from `spec/chromatic_more.yaml` (copied; `read: none` means no source text was read):
-/// - Bondy, J. A. and Murty, U. S. R., Graph Theory (book; not read); locator: missing; read: none.
+/// - Bondy, J. A. and Murty, U. S. R., Graph Theory (book; not read); locator: `missing`; read: `none`.
 ///
 /// # Number type
 ///
@@ -293,7 +293,7 @@ pub fn acyclic_orientation_count(g: &Graph) -> Result<u128, Error> {
 /// # Citation
 ///
 /// Citation status from `spec/chromatic_more.yaml` (copied; `read: none` means no source text was read):
-/// - Bondy, J. A. and Murty, U. S. R., Graph Theory (book; not read); locator: missing; read: none.
+/// - Bondy, J. A. and Murty, U. S. R., Graph Theory (book; not read); locator: `missing`; read: `none`.
 ///
 /// # Number type
 ///

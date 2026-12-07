@@ -71,8 +71,8 @@ fn distances(g: &Graph, source: usize) -> [usize; MAX_VERTICES] {
 /// # Citation
 ///
 /// Citation status from `spec/metric.yaml` (copied; `read: none` means no source text was read):
-/// - Bondy, J. A. and Murty, U. S. R., Graph Theory (book; not read in the seed session); locator: missing; read: none.
-/// - mpmath, numpy, scipy and sympy (BSD-3-Clause), value sources of the generator; locator: routes O, S and X of tools/oracle/gen_fixtures.py; documentation only; read: none.
+/// - Bondy, J. A. and Murty, U. S. R., Graph Theory (book; not read in the seed session); locator: `missing`; read: `none`.
+/// - mpmath, numpy, scipy and sympy (BSD-3-Clause), value sources of the generator; locator: `routes O, S and X of tools/oracle/gen_fixtures.py; documentation only`; read: `none`.
 ///
 /// # Number type
 ///
@@ -154,8 +154,8 @@ fn distance_stats(g: &Graph) -> Result<(usize, usize, u64), Error> {
 /// # Citation
 ///
 /// Citation status from `spec/metric.yaml` (copied; `read: none` means no source text was read):
-/// - Bondy, J. A. and Murty, U. S. R., Graph Theory (book; not read in the seed session); locator: missing; read: none.
-/// - mpmath, numpy, scipy and sympy (BSD-3-Clause), value sources of the generator; locator: routes O, S and X of tools/oracle/gen_fixtures.py; documentation only; read: none.
+/// - Bondy, J. A. and Murty, U. S. R., Graph Theory (book; not read in the seed session); locator: `missing`; read: `none`.
+/// - mpmath, numpy, scipy and sympy (BSD-3-Clause), value sources of the generator; locator: `routes O, S and X of tools/oracle/gen_fixtures.py; documentation only`; read: `none`.
 ///
 /// # Number type
 ///
@@ -199,8 +199,8 @@ pub fn diameter(g: &Graph) -> Result<usize, Error> {
 /// # Citation
 ///
 /// Citation status from `spec/metric.yaml` (copied; `read: none` means no source text was read):
-/// - Bondy, J. A. and Murty, U. S. R., Graph Theory (book; not read in the seed session); locator: missing; read: none.
-/// - mpmath, numpy, scipy and sympy (BSD-3-Clause), value sources of the generator; locator: routes O, S and X of tools/oracle/gen_fixtures.py; documentation only; read: none.
+/// - Bondy, J. A. and Murty, U. S. R., Graph Theory (book; not read in the seed session); locator: `missing`; read: `none`.
+/// - mpmath, numpy, scipy and sympy (BSD-3-Clause), value sources of the generator; locator: `routes O, S and X of tools/oracle/gen_fixtures.py; documentation only`; read: `none`.
 ///
 /// # Number type
 ///
@@ -245,8 +245,8 @@ pub fn radius(g: &Graph) -> Result<usize, Error> {
 /// # Citation
 ///
 /// Citation status from `spec/metric.yaml` (copied; `read: none` means no source text was read):
-/// - Bondy, J. A. and Murty, U. S. R., Graph Theory (book; not read in the seed session); locator: missing; read: none.
-/// - mpmath, numpy, scipy and sympy (BSD-3-Clause), value sources of the generator; locator: routes O, S and X of tools/oracle/gen_fixtures.py; documentation only; read: none.
+/// - Bondy, J. A. and Murty, U. S. R., Graph Theory (book; not read in the seed session); locator: `missing`; read: `none`.
+/// - mpmath, numpy, scipy and sympy (BSD-3-Clause), value sources of the generator; locator: `routes O, S and X of tools/oracle/gen_fixtures.py; documentation only`; read: `none`.
 ///
 /// # Number type
 ///
@@ -289,8 +289,8 @@ pub fn wiener_index(g: &Graph) -> Result<u64, Error> {
 /// # Citation
 ///
 /// Citation status from `spec/metric.yaml` (copied; `read: none` means no source text was read):
-/// - Bondy, J. A. and Murty, U. S. R., Graph Theory (book; not read in the seed session); locator: missing; read: none.
-/// - mpmath, numpy, scipy and sympy (BSD-3-Clause), value sources of the generator; locator: routes O, S and X of tools/oracle/gen_fixtures.py; documentation only; read: none.
+/// - Bondy, J. A. and Murty, U. S. R., Graph Theory (book; not read in the seed session); locator: `missing`; read: `none`.
+/// - mpmath, numpy, scipy and sympy (BSD-3-Clause), value sources of the generator; locator: `routes O, S and X of tools/oracle/gen_fixtures.py; documentation only`; read: `none`.
 ///
 /// # Number type
 ///
@@ -339,8 +339,8 @@ pub fn girth(g: &Graph) -> Result<usize, Error> {
 /// # Citation
 ///
 /// Citation status from `spec/metric.yaml` (copied; `read: none` means no source text was read):
-/// - Bondy, J. A. and Murty, U. S. R., Graph Theory (book; not read in the seed session); locator: missing; read: none.
-/// - mpmath, numpy, scipy and sympy (BSD-3-Clause), value sources of the generator; locator: routes O, S and X of tools/oracle/gen_fixtures.py; documentation only; read: none.
+/// - Bondy, J. A. and Murty, U. S. R., Graph Theory (book; not read in the seed session); locator: `missing`; read: `none`.
+/// - mpmath, numpy, scipy and sympy (BSD-3-Clause), value sources of the generator; locator: `routes O, S and X of tools/oracle/gen_fixtures.py; documentation only`; read: `none`.
 ///
 /// # Number type
 ///
@@ -374,7 +374,7 @@ pub fn triangle_count(g: &Graph) -> u64 {
 /// # Citation
 ///
 /// Citation status from `spec/metric_more.yaml` (copied; `read: none` means no source text was read):
-/// - Bondy, J. A. and Murty, U. S. R., Graph Theory; locator: missing; read: none.
+/// - Bondy, J. A. and Murty, U. S. R., Graph Theory; locator: `missing`; read: `none`.
 ///
 /// # Number type
 ///
@@ -420,7 +420,7 @@ fn extremal_vertices(g: &Graph, minimum: bool) -> Result<u32, Error> {
 /// # Citation
 ///
 /// Citation status from `spec/metric_more.yaml` (copied; `read: none` means no source text was read):
-/// - Bondy, J. A. and Murty, U. S. R., Graph Theory; locator: missing; read: none.
+/// - Bondy, J. A. and Murty, U. S. R., Graph Theory; locator: `missing`; read: `none`.
 ///
 /// # Number type
 ///
@@ -445,7 +445,7 @@ pub fn center(g: &Graph) -> Result<u32, Error> {
 /// # Citation
 ///
 /// Citation status from `spec/metric_more.yaml` (copied; `read: none` means no source text was read):
-/// - Bondy, J. A. and Murty, U. S. R., Graph Theory; locator: missing; read: none.
+/// - Bondy, J. A. and Murty, U. S. R., Graph Theory; locator: `missing`; read: `none`.
 ///
 /// # Number type
 ///
@@ -468,7 +468,7 @@ pub fn periphery(g: &Graph) -> Result<u32, Error> {
 /// # Citation
 ///
 /// Citation status from `spec/metric_more.yaml` (copied; `read: none` means no source text was read):
-/// - Bondy, J. A. and Murty, U. S. R., Graph Theory; locator: missing; read: none.
+/// - Bondy, J. A. and Murty, U. S. R., Graph Theory; locator: `missing`; read: `none`.
 ///
 /// # Number type
 ///
@@ -495,7 +495,7 @@ pub fn is_bipartite(g: &Graph) -> bool {
 /// # Citation
 ///
 /// Citation status from `spec/metric_more.yaml` (copied; `read: none` means no source text was read):
-/// - Bondy, J. A. and Murty, U. S. R., Graph Theory; locator: missing; read: none.
+/// - Bondy, J. A. and Murty, U. S. R., Graph Theory; locator: `missing`; read: `none`.
 ///
 /// # Number type
 ///
@@ -567,7 +567,7 @@ fn weighted_distances(g: &Graph, kind: u8) -> Result<u64, Error> {
 /// # Citation
 ///
 /// Citation status from `spec/metric_more.yaml` (copied; `read: none` means no source text was read):
-/// - Bondy, J. A. and Murty, U. S. R., Graph Theory; locator: missing; read: none.
+/// - Bondy, J. A. and Murty, U. S. R., Graph Theory; locator: `missing`; read: `none`.
 ///
 /// # Number type
 ///
@@ -592,7 +592,7 @@ pub fn hyper_wiener_index(g: &Graph) -> Result<u64, Error> {
 /// # Citation
 ///
 /// Citation status from `spec/metric_more.yaml` (copied; `read: none` means no source text was read):
-/// - Bondy, J. A. and Murty, U. S. R., Graph Theory; locator: missing; read: none.
+/// - Bondy, J. A. and Murty, U. S. R., Graph Theory; locator: `missing`; read: `none`.
 ///
 /// # Number type
 ///
@@ -617,7 +617,7 @@ pub fn degree_distance(g: &Graph) -> Result<u64, Error> {
 /// # Citation
 ///
 /// Citation status from `spec/metric_more.yaml` (copied; `read: none` means no source text was read):
-/// - Bondy, J. A. and Murty, U. S. R., Graph Theory; locator: missing; read: none.
+/// - Bondy, J. A. and Murty, U. S. R., Graph Theory; locator: `missing`; read: `none`.
 ///
 /// # Number type
 ///
