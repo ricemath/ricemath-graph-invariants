@@ -169,6 +169,8 @@ Tools: system `python3 -I` has mpmath 1.3.0 but no sympy; cargo public-api is st
 
 F1 — **B**, still open for D6.1 and D6.3 only: public rustdoc in src/ still has no per-function citation and no exact-integer type rule (example: seidel_characteristic_polynomial in src/charpoly.rs). Closed: D1.25, D6.4 and D6.5 (tests/fn_docs.rs scope_consistency, public_contract_fields and provenance_consistency pass).
 
+Fix row FIX-R2-1-RUSTDOC-CITATIONS (for the next recheck; this row does not change a grade): every public function rustdoc in src/ now has a `# Citation` section. For the 61 functions named in a spec `functions:` list it names the spec and copies each source, locator and `read` value of the spec (all `read: none`; no locator was added). For the 33 shared-API functions of src/graph.rs and src/poly.rs, which no spec covers, it states `citation status: none`. Each spec function also has a `# Number type` section: the 7 functions of src/charpoly.rs state the exact-integer exemption (checked integer arithmetic in the spec types, no floating point, overflow is `Error::NoValue`); the other integer modules state the exact-integer exemption with their spec types; the 4 spectra state the caller float type `T` rule. Only `///` lines of src/ changed. Proof: tests/fn_docs.rs rustdoc_citation_status and rustdoc_number_type_rule pass.
+
 F2 — **B**, still open for D2.1 to D2.19 and the D5 replay groups. Closed: D7.5 (complete_function_inventory: 61 of 61 functions have fresh or exhausted-domain rows; 562 rows).
 
 F3 — **B**, still open for every SKIPPED row. D7.7 is no longer a failure: the default-TMPDIR gate exited 0 with `GATE GREEN` and test_pkg.m passed; the checkout-local TMPDIR run was not done in this session.

@@ -91,6 +91,17 @@ fn independence_of(g: &Graph, set: u32) -> IntPoly {
 /// of all independent sets, not only maximal ones. The constant term counts the
 /// empty set. The recursion has exponential cost.
 ///
+/// # Citation
+///
+/// Citation status from `spec/independence.yaml` (copied; `read: none` means no source text was read):
+/// - Bondy, J. A. and Murty, U. S. R., Graph Theory (book; not read in the seed session); locator: `missing`; read: `none`.
+/// - mpmath, numpy, scipy and sympy (BSD-3-Clause), value sources of the generator; locator: `routes O, S and X of tools/oracle/gen_fixtures.py; documentation only`; read: `none`.
+///
+/// # Number type
+///
+/// Exact-integer exemption: exact results in the spec types `i128`, `usize`;
+/// no floating point and no caller float type `T`.
+///
 /// # Examples
 ///
 /// ```
@@ -122,6 +133,17 @@ pub fn independence_polynomial(g: &Graph) -> IntPoly {
 /// including disconnected graphs. Coefficients are exact `i128` counts of all
 /// cliques, not only maximal cliques. The empty clique contributes the constant
 /// term `1`. The recursion has exponential cost.
+///
+/// # Citation
+///
+/// Citation status from `spec/independence.yaml` (copied; `read: none` means no source text was read):
+/// - Bondy, J. A. and Murty, U. S. R., Graph Theory (book; not read in the seed session); locator: `missing`; read: `none`.
+/// - mpmath, numpy, scipy and sympy (BSD-3-Clause), value sources of the generator; locator: `routes O, S and X of tools/oracle/gen_fixtures.py; documentation only`; read: `none`.
+///
+/// # Number type
+///
+/// Exact-integer exemption: exact results in the spec types `i128`, `usize`;
+/// no floating point and no caller float type `T`.
 ///
 /// # Examples
 ///
@@ -155,6 +177,17 @@ pub fn clique_polynomial(g: &Graph) -> IntPoly {
 /// result counts vertices, not independent sets; no vertices gives `0`.
 /// Computing the polynomial has exponential cost.
 ///
+/// # Citation
+///
+/// Citation status from `spec/independence.yaml` (copied; `read: none` means no source text was read):
+/// - Bondy, J. A. and Murty, U. S. R., Graph Theory (book; not read in the seed session); locator: `missing`; read: `none`.
+/// - mpmath, numpy, scipy and sympy (BSD-3-Clause), value sources of the generator; locator: `routes O, S and X of tools/oracle/gen_fixtures.py; documentation only`; read: `none`.
+///
+/// # Number type
+///
+/// Exact-integer exemption: exact results in the spec types `i128`, `usize`;
+/// no floating point and no caller float type `T`.
+///
 /// # Examples
 ///
 /// ```
@@ -185,6 +218,17 @@ pub fn independence_number(g: &Graph) -> usize {
 /// undirected graph on 0 to 32 vertices, including disconnected graphs. The
 /// result counts vertices, not cliques; no vertices gives `0`.
 /// Computing the polynomial has exponential cost.
+///
+/// # Citation
+///
+/// Citation status from `spec/independence.yaml` (copied; `read: none` means no source text was read):
+/// - Bondy, J. A. and Murty, U. S. R., Graph Theory (book; not read in the seed session); locator: `missing`; read: `none`.
+/// - mpmath, numpy, scipy and sympy (BSD-3-Clause), value sources of the generator; locator: `routes O, S and X of tools/oracle/gen_fixtures.py; documentation only`; read: `none`.
+///
+/// # Number type
+///
+/// Exact-integer exemption: exact results in the spec types `i128`, `usize`;
+/// no floating point and no caller float type `T`.
 ///
 /// # Examples
 ///
@@ -235,6 +279,16 @@ fn domination_terms(
 /// # Errors
 /// [`crate::Error::InvalidInput`] named `g` above [`MAX_DOMINATION_VERTICES`],
 /// before computing; checked integer overflow is [`crate::Error::NoValue`].
+/// # Citation
+///
+/// Citation status from `spec/domination.yaml` (copied; `read: none` means no source text was read):
+/// - Bondy, J. A. and Murty, U. S. R., Graph Theory; locator: `missing`; read: `none`.
+///
+/// # Number type
+///
+/// Exact-integer exemption: exact results in the spec types `i128`, `usize`;
+/// no floating point and no caller float type `T`.
+///
 /// # Examples
 /// ```
 /// use ricemath_graph_invariants::{Graph, independence::domination_polynomial};
@@ -278,6 +332,16 @@ pub fn domination_polynomial(g: &Graph) -> Result<IntPoly, crate::Error> {
 /// # Errors
 /// [`crate::Error::InvalidInput`] named `g` above [`MAX_DOMINATION_VERTICES`];
 /// [`crate::Error::NoValue`] on checked integer overflow.
+/// # Citation
+///
+/// Citation status from `spec/domination.yaml` (copied; `read: none` means no source text was read):
+/// - Bondy, J. A. and Murty, U. S. R., Graph Theory; locator: `missing`; read: `none`.
+///
+/// # Number type
+///
+/// Exact-integer exemption: exact results in the spec types `i128`, `usize`;
+/// no floating point and no caller float type `T`.
+///
 /// # Examples
 /// ```
 /// use ricemath_graph_invariants::{Graph, independence::domination_number};
@@ -314,6 +378,16 @@ fn independent_dominating(g: &Graph, available: u32, undominated: u32) -> usize 
 /// Every graph is accepted; no vertices gives zero.
 /// # Errors
 /// None; every finite graph has a maximal independent set.
+/// # Citation
+///
+/// Citation status from `spec/domination.yaml` (copied; `read: none` means no source text was read):
+/// - Bondy, J. A. and Murty, U. S. R., Graph Theory; locator: `missing`; read: `none`.
+///
+/// # Number type
+///
+/// Exact-integer exemption: exact results in the spec types `i128`, `usize`;
+/// no floating point and no caller float type `T`.
+///
 /// # Examples
 /// ```
 /// use ricemath_graph_invariants::{Graph, independence::independent_domination_number};
@@ -331,6 +405,16 @@ pub fn independent_domination_number(g: &Graph) -> usize {
 /// using [`independence_number`], with exponential time and linear stack space.
 /// # Errors
 /// None; every graph has a vertex cover.
+/// # Citation
+///
+/// Citation status from `spec/domination.yaml` (copied; `read: none` means no source text was read):
+/// - Bondy, J. A. and Murty, U. S. R., Graph Theory; locator: `missing`; read: `none`.
+///
+/// # Number type
+///
+/// Exact-integer exemption: exact results in the spec types `i128`, `usize`;
+/// no floating point and no caller float type `T`.
+///
 /// # Examples
 /// ```
 /// use ricemath_graph_invariants::{Graph, independence::vertex_cover_number};
