@@ -45,6 +45,17 @@ use crate::{Error, Graph};
 /// matching contributes at degree `n - 2k` with sign `(-1)^k`, not at degree `k`.
 /// The recursion has exponential cost.
 ///
+/// # Citation
+///
+/// Citation status from `spec/matching.yaml` (copied; `read: none` means no source text was read):
+/// - Godsil, C. D., Algebraic Combinatorics (book; not read in the seed session); locator: `missing`; read: `none`.
+/// - mpmath, numpy, scipy and sympy (BSD-3-Clause), value sources of the generator; locator: `routes O, S and X of tools/oracle/gen_fixtures.py; documentation only`; read: `none`.
+///
+/// # Number type
+///
+/// Exact-integer exemption: exact results in the spec types `i128`, `u128`;
+/// no floating point and no caller float type `T`.
+///
 /// # Examples
 ///
 /// ```
@@ -102,6 +113,17 @@ fn polynomial_on(g: &Graph, set: u32) -> IntPoly {
 /// vertex count gives `0`, while no vertices gives `1` for the empty matching.
 /// This counts matchings, not matched edges; recursion has exponential cost.
 ///
+/// # Citation
+///
+/// Citation status from `spec/matching.yaml` (copied; `read: none` means no source text was read):
+/// - Godsil, C. D., Algebraic Combinatorics (book; not read in the seed session); locator: `missing`; read: `none`.
+/// - mpmath, numpy, scipy and sympy (BSD-3-Clause), value sources of the generator; locator: `routes O, S and X of tools/oracle/gen_fixtures.py; documentation only`; read: `none`.
+///
+/// # Number type
+///
+/// Exact-integer exemption: exact results in the spec types `i128`, `u128`;
+/// no floating point and no caller float type `T`.
+///
 /// # Examples
 ///
 /// ```
@@ -143,6 +165,16 @@ fn perfect_on(g: &Graph, set: u32) -> u128 {
 ///
 /// `g` may be any graph on 0 to 32 vertices. Exponential-time recursion on
 /// vertex bitsets; no allocation.
+///
+/// # Citation
+///
+/// Citation status from `spec/matching_more.yaml` (copied; `read: none` means no source text was read):
+/// - Lovasz, L. and Plummer, M. D., Matching Theory (book; unresolved: not listed in PROVENANCE.md, not read); locator: `missing`; read: `none`.
+///
+/// # Number type
+///
+/// Exact-integer exemption: exact results in the spec types `usize`, `u128`;
+/// no floating point and no caller float type `T`.
 ///
 /// # Examples
 ///
@@ -190,6 +222,16 @@ fn nu_on(g: &Graph, set: u32) -> usize {
 /// # Errors
 ///
 /// [`Error::InvalidInput`] named `out` when `out` is shorter than `g.order() / 2`.
+///
+/// # Citation
+///
+/// Citation status from `spec/matching_more.yaml` (copied; `read: none` means no source text was read):
+/// - Lovasz, L. and Plummer, M. D., Matching Theory (book; unresolved: not listed in PROVENANCE.md, not read); locator: `missing`; read: `none`.
+///
+/// # Number type
+///
+/// Exact-integer exemption: exact results in the spec types `usize`, `u128`;
+/// no floating point and no caller float type `T`.
 ///
 /// # Examples
 ///
@@ -242,6 +284,16 @@ pub fn maximum_matching(g: &Graph, out: &mut [[usize; 2]]) -> Result<usize, Erro
 /// Sum of the absolute values of the coefficients of [`matching_polynomial`].
 /// Fits `u128` for at most 32 vertices.
 ///
+/// # Citation
+///
+/// Citation status from `spec/matching_more.yaml` (copied; `read: none` means no source text was read):
+/// - Lovasz, L. and Plummer, M. D., Matching Theory (book; unresolved: not listed in PROVENANCE.md, not read); locator: `missing`; read: `none`.
+///
+/// # Number type
+///
+/// Exact-integer exemption: exact results in the spec types `usize`, `u128`;
+/// no floating point and no caller float type `T`.
+///
 /// # Examples
 ///
 /// ```
@@ -270,6 +322,16 @@ pub fn hosoya_index(g: &Graph) -> u128 {
 /// # Errors
 ///
 /// [`Error::NoValue`] when a vertex is isolated.
+///
+/// # Citation
+///
+/// Citation status from `spec/matching_more.yaml` (copied; `read: none` means no source text was read):
+/// - Lovasz, L. and Plummer, M. D., Matching Theory (book; unresolved: not listed in PROVENANCE.md, not read); locator: `missing`; read: `none`.
+///
+/// # Number type
+///
+/// Exact-integer exemption: exact results in the spec types `usize`, `u128`;
+/// no floating point and no caller float type `T`.
 ///
 /// # Examples
 ///
