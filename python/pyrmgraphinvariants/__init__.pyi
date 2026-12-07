@@ -8,6 +8,7 @@ from ._errors import NullPointerError as NullPointerError
 from ._native import LibraryNotFoundError as LibraryNotFoundError
 
 __version__: str
+BACKEND: str
 
 @dataclass(frozen=True)
 class Graph:
