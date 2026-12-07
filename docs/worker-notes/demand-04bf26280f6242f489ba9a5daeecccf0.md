@@ -3,3 +3,4 @@ Task: add fresh_property_identities test in tests/sverif.rs applying D4.1-D4.20 
 Plan: read D4 identities in report.md, graph parsing in sverif.rs, write test, run gate.
 - 2026-12-07T06:22:43Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-04bf26280f6242f489ba9a5daeecccf0.md.
 - 2026-12-07T06:23:43Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: docs/worker-notes/demand-04bf26280f6242f489ba9a5daeecccf0.md.
+- wrote fresh_property_identities draft; compiling and running next
