@@ -275,3 +275,15 @@ adjacency_spectrum_f32: -2 -2 -2 -2 0.999999 1 1 1 1 3
 labeled_tree_count(10): 100000000
 diameter(empty): 2 2 no_value the graph has no vertices
 ```
+
+## Ownership and concurrency per member
+
+The first row whose names or `prefix*` pattern match a public member states its rule.
+`tests/sverif.rs` (`example_census`) checks that every public member matches a row.
+
+| Members | Ownership | Concurrency |
+|---|---|---|
+| `RM_GRAPHINV_*` | Compile-time macros; nothing to own or free. | Constants; usable from any thread. |
+| `rm_graphinv_version`, `rm_graphinv_error_kind`, `rm_graphinv_error_kind_name` | Returned strings are static and owned by the library; never free them. `rm_graphinv_error_kind` returns a plain integer. | Pure; any thread at any time. |
+| `rm_graphinv_graph`, `rm_graphinv_i128`, `rm_graphinv_u128`, `rm_graphinv_poly`, `rm_graphinv_tutte`, `rm_graphinv_error_detail` | Plain caller-owned structs; the library keeps no pointer to them after a call returns. | Many threads may read one struct; a struct written as an output or detail belongs to one call in progress. |
+| `rm_graphinv_*` (graph constructors and invariant functions) | Inputs are borrowed for the call only; outputs and the detail struct are caller-owned and written before return; nothing is allocated or kept. | Reentrant with no shared state; concurrent calls are safe when each call has its own outputs and detail. |

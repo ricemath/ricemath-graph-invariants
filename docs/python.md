@@ -155,3 +155,15 @@ adjacency_spectrum_f32: -2 -2 -2 -2 0.999999 1 1 1 1 3
 labeled_tree_count(10): 100000000
 diameter(empty): 2 2 no_value the graph has no vertices
 ```
+
+## Ownership and concurrency per member
+
+The first row whose names or `prefix*` pattern match a public member states its rule.
+`tests/sverif.rs` (`example_census`) checks that every public member matches a row.
+
+| Members | Ownership | Concurrency |
+|---|---|---|
+| `__version__` | Module string constant. | Any thread. |
+| `Graph`, `Tutte` | Immutable values owned by the caller. | Safe to share between threads. |
+| `GraphInvariantsError`, `InvalidInputError`, `NoValueError`, `NullPointerError`, `LibraryNotFoundError` | Each raised error is a new object owned by the caller. | Belongs to the thread that caught it. |
+| `*` (graph constructors and invariant functions) | Each call makes its own output buffers and detail struct and returns new Python objects. | The Python lock is released during the C call; concurrent calls are safe (`python/tests/test_threads.py`). |
