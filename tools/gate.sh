@@ -99,6 +99,61 @@ for creator in creators:
     require(creator.get("orcid") == "", ".zenodo.json creator orcid must be empty")
 PY
 
+step "crates.io package: file list and size"
+python3 -I - <<'PY'
+import fnmatch
+import subprocess
+import tarfile
+import tempfile
+from pathlib import Path
+
+# Extra paths of the Cargo.toml include list that a test reads (include_str!).
+EXTRA = ("spec/*.yaml", "docs/guide/*.md", "docs/sverif/report.md")
+ROOT_FILES = {
+    "Cargo.toml", "Cargo.toml.orig", "Cargo.lock", ".cargo_vcs_info.json", "README.md",
+    "LICENSE-MIT", "LICENSE-APACHE", "NOTICE", "PROVENANCE.md", "CHANGELOG.md", "CITATION.cff",
+}
+REQUIRED = ("Cargo.toml", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "src/lib.rs")
+LIMIT = 5_000_000
+
+
+def fail(message):
+    raise SystemExit(f"crates.io package: {message}")
+
+
+def allowed(path):
+    if path in ROOT_FILES or path.split("/", 1)[0] in {"src", "tests", "examples"}:
+        return "/" in path or path in ROOT_FILES
+    return any(
+        fnmatch.fnmatchcase(path, pattern) and path.count("/") == pattern.count("/")
+        for pattern in EXTRA
+    )
+
+
+run = subprocess.run(
+    ["cargo", "package", "--list", "--allow-dirty", "--offline"],
+    capture_output=True, text=True, check=False,
+)
+if run.returncode != 0:
+    fail(f"cargo package --list failed (exit {run.returncode}): {run.stderr.strip()}")
+files = [line.strip() for line in run.stdout.splitlines() if line.strip()]
+for path in files:
+    if not allowed(path):
+        fail(f"path not allowed in the package: {path}")
+for path in REQUIRED:
+    if path not in files:
+        fail(f"required file missing from the package: {path}")
+with tempfile.NamedTemporaryFile(suffix=".tar.gz") as archive:
+    with tarfile.open(archive.name, "w:gz") as tar:
+        for path in files:
+            if Path(path).is_file():
+                tar.add(path)
+    size = Path(archive.name).stat().st_size
+if size > LIMIT:
+    fail(f"archive is {size} bytes, more than {LIMIT}")
+print(f"crates.io package: {len(files)} files, archive {size} bytes")
+PY
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
