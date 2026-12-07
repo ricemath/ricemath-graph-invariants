@@ -32,8 +32,14 @@ fn spanning_tree_count_large_complete_bipartite_exact() {
 /// boundary graphs.
 #[test]
 fn spanning_tree_count_around_prime_size() {
-    assert_eq!(spanning_tree_count(&Graph::complete(17).unwrap()), Ok(17_u128.pow(15)));
-    assert_eq!(spanning_tree_count(&Graph::complete(18).unwrap()), Ok(18_u128.pow(16)));
+    assert_eq!(
+        spanning_tree_count(&Graph::complete(17).unwrap()),
+        Ok(17_u128.pow(15))
+    );
+    assert_eq!(
+        spanning_tree_count(&Graph::complete(18).unwrap()),
+        Ok(18_u128.pow(16))
+    );
     assert_eq!(spanning_tree_count(&Graph::complete(1).unwrap()), Ok(1));
     assert_eq!(spanning_tree_count(&Graph::complete(2).unwrap()), Ok(1));
     assert_eq!(spanning_tree_count(&Graph::path(6).unwrap()), Ok(1));
@@ -58,6 +64,9 @@ fn line_graph_of_star_is_complete_without_loops() {
 fn chromatic_number_exact_small_graphs() {
     assert_eq!(chromatic_number(&Graph::petersen()), 3);
     assert_eq!(chromatic_number(&Graph::complete(6).unwrap()), 6);
-    assert_eq!(chromatic_number(&Graph::complete_bipartite(3, 4).unwrap()), 2);
+    assert_eq!(
+        chromatic_number(&Graph::complete_bipartite(3, 4).unwrap()),
+        2
+    );
     assert_eq!(chromatic_number(&Graph::path(1).unwrap()), 1);
 }
