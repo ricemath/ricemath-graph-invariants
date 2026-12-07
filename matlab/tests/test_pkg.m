@@ -7,13 +7,19 @@ function test_pkg(folder, archive)
     end
     root = fileparts(fileparts(fileparts(mfilename('fullpath'))));
     folder = tempname();
+    if strncmp(folder, [root, filesep], numel(root) + 1)
+        % The gate sets a checkout-local TMPDIR; the builder rejects output there.
+        folder = tempname('/tmp', 'ricemath_pkg_');
+    end
+    assert(~strncmp(folder, [root, filesep], numel(root) + 1), ...
+           'Output must be outside the checkout');
     mkdir(folder);
     cleanup = onCleanup(@() rmdir(folder, 's'));
     saved_path = path();
     restore = onCleanup(@() path(saved_path));
     addpath(fullfile(root, 'matlab', 'pkg'));
     mex_file = which('ricemath_graphinvariants_mex');
-    for output_dir = {root, fullfile(root, 'unstaged', '..', 'package')}
+    for output_dir = {root, fullfile(root, 'unstaged', '..', 'package'), fullfile(root, 'tmp', 'x')}
         rejected = false;
         try
             build_pkg(output_dir{1}, mex_file);
