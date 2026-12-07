@@ -101,9 +101,9 @@ fn gcd(mut a: usize, mut b: usize) -> usize {
 /// # Citation
 ///
 /// Citation status from `spec/families.yaml` (copied; `read: none` means no source text was read):
-/// - Harary, F. and Palmer, E. M., Graphical Enumeration (book; not read in the seed session); locator: missing; read: none.
-/// - Otter, R., The number of trees (1948; not read in the seed session); locator: missing; read: none.
-/// - mpmath, numpy, scipy and sympy (BSD-3-Clause), value sources of the generator; locator: routes O, S and X of tools/oracle/gen_fixtures.py; documentation only; read: none.
+/// - Harary, F. and Palmer, E. M., Graphical Enumeration (book; not read in the seed session); locator: `missing`; read: `none`.
+/// - Otter, R., The number of trees (1948; not read in the seed session); locator: `missing`; read: `none`.
+/// - mpmath, numpy, scipy and sympy (BSD-3-Clause), value sources of the generator; locator: `routes O, S and X of tools/oracle/gen_fixtures.py; documentation only`; read: `none`.
 ///
 /// # Number type
 ///
@@ -149,9 +149,9 @@ pub fn labeled_graph_count(n: usize) -> Result<u128, Error> {
 /// # Citation
 ///
 /// Citation status from `spec/families.yaml` (copied; `read: none` means no source text was read):
-/// - Harary, F. and Palmer, E. M., Graphical Enumeration (book; not read in the seed session); locator: missing; read: none.
-/// - Otter, R., The number of trees (1948; not read in the seed session); locator: missing; read: none.
-/// - mpmath, numpy, scipy and sympy (BSD-3-Clause), value sources of the generator; locator: routes O, S and X of tools/oracle/gen_fixtures.py; documentation only; read: none.
+/// - Harary, F. and Palmer, E. M., Graphical Enumeration (book; not read in the seed session); locator: `missing`; read: `none`.
+/// - Otter, R., The number of trees (1948; not read in the seed session); locator: `missing`; read: `none`.
+/// - mpmath, numpy, scipy and sympy (BSD-3-Clause), value sources of the generator; locator: `routes O, S and X of tools/oracle/gen_fixtures.py; documentation only`; read: `none`.
 ///
 /// # Number type
 ///
@@ -212,9 +212,9 @@ pub fn connected_labeled_graph_count(n: usize) -> Result<u128, Error> {
 /// # Citation
 ///
 /// Citation status from `spec/families.yaml` (copied; `read: none` means no source text was read):
-/// - Harary, F. and Palmer, E. M., Graphical Enumeration (book; not read in the seed session); locator: missing; read: none.
-/// - Otter, R., The number of trees (1948; not read in the seed session); locator: missing; read: none.
-/// - mpmath, numpy, scipy and sympy (BSD-3-Clause), value sources of the generator; locator: routes O, S and X of tools/oracle/gen_fixtures.py; documentation only; read: none.
+/// - Harary, F. and Palmer, E. M., Graphical Enumeration (book; not read in the seed session); locator: `missing`; read: `none`.
+/// - Otter, R., The number of trees (1948; not read in the seed session); locator: `missing`; read: `none`.
+/// - mpmath, numpy, scipy and sympy (BSD-3-Clause), value sources of the generator; locator: `routes O, S and X of tools/oracle/gen_fixtures.py; documentation only`; read: `none`.
 ///
 /// # Number type
 ///
@@ -263,9 +263,9 @@ pub fn labeled_tree_count(n: usize) -> Result<u128, Error> {
 /// # Citation
 ///
 /// Citation status from `spec/families.yaml` (copied; `read: none` means no source text was read):
-/// - Harary, F. and Palmer, E. M., Graphical Enumeration (book; not read in the seed session); locator: missing; read: none.
-/// - Otter, R., The number of trees (1948; not read in the seed session); locator: missing; read: none.
-/// - mpmath, numpy, scipy and sympy (BSD-3-Clause), value sources of the generator; locator: routes O, S and X of tools/oracle/gen_fixtures.py; documentation only; read: none.
+/// - Harary, F. and Palmer, E. M., Graphical Enumeration (book; not read in the seed session); locator: `missing`; read: `none`.
+/// - Otter, R., The number of trees (1948; not read in the seed session); locator: `missing`; read: `none`.
+/// - mpmath, numpy, scipy and sympy (BSD-3-Clause), value sources of the generator; locator: `routes O, S and X of tools/oracle/gen_fixtures.py; documentation only`; read: `none`.
 ///
 /// # Number type
 ///
@@ -408,9 +408,9 @@ fn rooted_counts(n: usize) -> Result<[u128; 85], Error> {
 /// # Citation
 ///
 /// Citation status from `spec/families.yaml` (copied; `read: none` means no source text was read):
-/// - Harary, F. and Palmer, E. M., Graphical Enumeration (book; not read in the seed session); locator: missing; read: none.
-/// - Otter, R., The number of trees (1948; not read in the seed session); locator: missing; read: none.
-/// - mpmath, numpy, scipy and sympy (BSD-3-Clause), value sources of the generator; locator: routes O, S and X of tools/oracle/gen_fixtures.py; documentation only; read: none.
+/// - Harary, F. and Palmer, E. M., Graphical Enumeration (book; not read in the seed session); locator: `missing`; read: `none`.
+/// - Otter, R., The number of trees (1948; not read in the seed session); locator: `missing`; read: `none`.
+/// - mpmath, numpy, scipy and sympy (BSD-3-Clause), value sources of the generator; locator: `routes O, S and X of tools/oracle/gen_fixtures.py; documentation only`; read: `none`.
 ///
 /// # Number type
 ///
@@ -461,8 +461,8 @@ pub fn unlabeled_tree_count(n: usize) -> Result<u128, Error> {
 /// # Citation
 ///
 /// Citation status from `spec/families_more.yaml` (copied; `read: none` means no source text was read):
-/// - Harary, F. and Palmer, E. M., Graphical Enumeration; locator: missing; read: none.
-/// - Otter, R., The number of trees (1948); locator: missing; read: none.
+/// - Harary, F. and Palmer, E. M., Graphical Enumeration; locator: `missing`; read: `none`.
+/// - Otter, R., The number of trees (1948); locator: `missing`; read: `none`.
 ///
 /// # Number type
 ///
@@ -500,8 +500,8 @@ pub fn labeled_rooted_tree_count(n: usize) -> Result<u128, Error> {
 /// # Citation
 ///
 /// Citation status from `spec/families_more.yaml` (copied; `read: none` means no source text was read):
-/// - Harary, F. and Palmer, E. M., Graphical Enumeration; locator: missing; read: none.
-/// - Otter, R., The number of trees (1948); locator: missing; read: none.
+/// - Harary, F. and Palmer, E. M., Graphical Enumeration; locator: `missing`; read: `none`.
+/// - Otter, R., The number of trees (1948); locator: `missing`; read: `none`.
 ///
 /// # Number type
 ///
@@ -547,8 +547,8 @@ pub fn labeled_forest_count(n: usize) -> Result<u128, Error> {
 /// # Citation
 ///
 /// Citation status from `spec/families_more.yaml` (copied; `read: none` means no source text was read):
-/// - Harary, F. and Palmer, E. M., Graphical Enumeration; locator: missing; read: none.
-/// - Otter, R., The number of trees (1948); locator: missing; read: none.
+/// - Harary, F. and Palmer, E. M., Graphical Enumeration; locator: `missing`; read: `none`.
+/// - Otter, R., The number of trees (1948); locator: `missing`; read: `none`.
 ///
 /// # Number type
 ///
@@ -582,7 +582,7 @@ fn times(a: u128, b: u128) -> Result<u128, Error> {
 /// # Citation
 ///
 /// Citation status from `spec/families_euler.yaml` (copied; `read: none` means no source text was read):
-/// - Harary, F. and Palmer, E. M., Graphical Enumeration; locator: missing; read: none.
+/// - Harary, F. and Palmer, E. M., Graphical Enumeration; locator: `missing`; read: `none`.
 ///
 /// # Number type
 ///
@@ -630,7 +630,7 @@ pub fn unlabeled_connected_graph_count(n: usize) -> Result<u128, Error> {
 /// # Citation
 ///
 /// Citation status from `spec/families_euler.yaml` (copied; `read: none` means no source text was read):
-/// - Harary, F. and Palmer, E. M., Graphical Enumeration; locator: missing; read: none.
+/// - Harary, F. and Palmer, E. M., Graphical Enumeration; locator: `missing`; read: `none`.
 ///
 /// # Number type
 ///
@@ -678,7 +678,7 @@ pub fn unlabeled_forest_count(n: usize) -> Result<u128, Error> {
 /// # Citation
 ///
 /// Citation status from `spec/families_euler.yaml` (copied; `read: none` means no source text was read):
-/// - Harary, F. and Palmer, E. M., Graphical Enumeration; locator: missing; read: none.
+/// - Harary, F. and Palmer, E. M., Graphical Enumeration; locator: `missing`; read: `none`.
 ///
 /// # Number type
 ///
@@ -707,7 +707,7 @@ pub fn labeled_even_graph_count(n: usize) -> Result<u128, Error> {
 /// # Citation
 ///
 /// Citation status from `spec/families_euler.yaml` (copied; `read: none` means no source text was read):
-/// - Harary, F. and Palmer, E. M., Graphical Enumeration; locator: missing; read: none.
+/// - Harary, F. and Palmer, E. M., Graphical Enumeration; locator: `missing`; read: `none`.
 ///
 /// # Number type
 ///

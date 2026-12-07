@@ -291,13 +291,7 @@ fn public_fns(source: &str) -> Vec<String> {
             let rest = line
                 .strip_prefix("pub fn ")
                 .or_else(|| line.strip_prefix("pub const fn "))?;
-            Some(
-                rest.split(['(', '<'])
-                    .next()
-                    .unwrap()
-                    .trim()
-                    .to_owned(),
-            )
+            Some(rest.split(['(', '<']).next().unwrap().trim().to_owned())
         })
         .collect()
 }
@@ -315,10 +309,16 @@ fn rustdoc_citation_status() {
         assert!(!citations.is_empty(), "{file} has no citation");
         for name in spec_list(&text, "functions") {
             let doc = fn_doc(&source, &name).unwrap_or_else(|| panic!("{module}::{name}"));
-            assert!(doc.contains("/// # Citation"), "{name}: no citation section");
-            assert!(doc.contains(&format!("`spec/{file}`")), "{name}: spec not named");
+            assert!(
+                doc.contains("/// # Citation"),
+                "{name}: no citation section"
+            );
+            assert!(
+                doc.contains(&format!("`spec/{file}`")),
+                "{name}: spec not named"
+            );
             for (cited, locator, read) in &citations {
-                let line = format!("/// - {cited}; locator: {locator}; read: {read}.");
+                let line = format!("/// - {cited}; locator: `{locator}`; read: `{read}`.");
                 assert!(doc.contains(&line), "{name}: lacks {line}");
             }
             covered.push((format!("{module}.rs"), name));

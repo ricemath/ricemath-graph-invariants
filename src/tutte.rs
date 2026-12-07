@@ -273,9 +273,9 @@ fn deletion_contraction(mut g: Multi) -> Result<TuttePoly, Error> {
 /// # Citation
 ///
 /// Citation status from `spec/tutte.yaml` (copied; `read: none` means no source text was read):
-/// - Tutte, W. T., A contribution to the theory of chromatic polynomials (1954; not read in the seed session); locator: missing; read: none.
-/// - Bondy, J. A. and Murty, U. S. R., Graph Theory (book; not read in the seed session); locator: missing; read: none.
-/// - mpmath, numpy, scipy and sympy (BSD-3-Clause), value sources of the generator; locator: routes O, S and X of tools/oracle/gen_fixtures.py; documentation only; read: none.
+/// - Tutte, W. T., A contribution to the theory of chromatic polynomials (1954; not read in the seed session); locator: `missing`; read: `none`.
+/// - Bondy, J. A. and Murty, U. S. R., Graph Theory (book; not read in the seed session); locator: `missing`; read: `none`.
+/// - mpmath, numpy, scipy and sympy (BSD-3-Clause), value sources of the generator; locator: `routes O, S and X of tools/oracle/gen_fixtures.py; documentation only`; read: `none`.
 ///
 /// # Number type
 ///
@@ -340,7 +340,7 @@ fn expand(out: &mut IntPoly, offset: usize, power: usize, scale: i128) -> Result
 /// # Citation
 ///
 /// Citation status from `spec/tutte_more.yaml` (copied; `read: none` means no source text was read):
-/// - Tutte, W. T., A contribution to the theory of chromatic polynomials (1954); locator: missing; read: none.
+/// - Tutte, W. T., A contribution to the theory of chromatic polynomials (1954); locator: `missing`; read: `none`.
 ///
 /// # Number type
 ///
@@ -390,7 +390,7 @@ pub fn flow_polynomial(g: &Graph) -> Result<IntPoly, Error> {
 /// # Citation
 ///
 /// Citation status from `spec/tutte_more.yaml` (copied; `read: none` means no source text was read):
-/// - Tutte, W. T., A contribution to the theory of chromatic polynomials (1954); locator: missing; read: none.
+/// - Tutte, W. T., A contribution to the theory of chromatic polynomials (1954); locator: `missing`; read: `none`.
 ///
 /// # Number type
 ///

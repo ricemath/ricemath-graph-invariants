@@ -79,9 +79,9 @@ fn spectrum_of<T: Float>(g: &Graph, kind: Kind, out: &mut [T]) -> Result<usize, 
 /// # Citation
 ///
 /// Citation status from `spec/spectrum.yaml` (copied; `read: none` means no source text was read):
-/// - Biggs, N., Algebraic Graph Theory (book; not read in the seed session); locator: missing; read: none.
-/// - Golub, G. H. and Van Loan, C. F., Matrix Computations (book; not read in the seed session); locator: missing; read: none.
-/// - mpmath, numpy, scipy and sympy (BSD-3-Clause), value sources of the generator; locator: routes O, S and X of tools/oracle/gen_fixtures.py; documentation only; read: none.
+/// - Biggs, N., Algebraic Graph Theory (book; not read in the seed session); locator: `missing`; read: `none`.
+/// - Golub, G. H. and Van Loan, C. F., Matrix Computations (book; not read in the seed session); locator: `missing`; read: `none`.
+/// - mpmath, numpy, scipy and sympy (BSD-3-Clause), value sources of the generator; locator: `routes O, S and X of tools/oracle/gen_fixtures.py; documentation only`; read: `none`.
 ///
 /// # Number type
 ///
@@ -127,9 +127,9 @@ pub fn adjacency_spectrum<T: Float>(g: &Graph, out: &mut [T]) -> Result<usize, E
 /// # Citation
 ///
 /// Citation status from `spec/spectrum.yaml` (copied; `read: none` means no source text was read):
-/// - Biggs, N., Algebraic Graph Theory (book; not read in the seed session); locator: missing; read: none.
-/// - Golub, G. H. and Van Loan, C. F., Matrix Computations (book; not read in the seed session); locator: missing; read: none.
-/// - mpmath, numpy, scipy and sympy (BSD-3-Clause), value sources of the generator; locator: routes O, S and X of tools/oracle/gen_fixtures.py; documentation only; read: none.
+/// - Biggs, N., Algebraic Graph Theory (book; not read in the seed session); locator: `missing`; read: `none`.
+/// - Golub, G. H. and Van Loan, C. F., Matrix Computations (book; not read in the seed session); locator: `missing`; read: `none`.
+/// - mpmath, numpy, scipy and sympy (BSD-3-Clause), value sources of the generator; locator: `routes O, S and X of tools/oracle/gen_fixtures.py; documentation only`; read: `none`.
 ///
 /// # Number type
 ///
@@ -174,9 +174,9 @@ pub fn laplacian_spectrum<T: Float>(g: &Graph, out: &mut [T]) -> Result<usize, E
 /// # Citation
 ///
 /// Citation status from `spec/spectrum.yaml` (copied; `read: none` means no source text was read):
-/// - Biggs, N., Algebraic Graph Theory (book; not read in the seed session); locator: missing; read: none.
-/// - Golub, G. H. and Van Loan, C. F., Matrix Computations (book; not read in the seed session); locator: missing; read: none.
-/// - mpmath, numpy, scipy and sympy (BSD-3-Clause), value sources of the generator; locator: routes O, S and X of tools/oracle/gen_fixtures.py; documentation only; read: none.
+/// - Biggs, N., Algebraic Graph Theory (book; not read in the seed session); locator: `missing`; read: `none`.
+/// - Golub, G. H. and Van Loan, C. F., Matrix Computations (book; not read in the seed session); locator: `missing`; read: `none`.
+/// - mpmath, numpy, scipy and sympy (BSD-3-Clause), value sources of the generator; locator: `routes O, S and X of tools/oracle/gen_fixtures.py; documentation only`; read: `none`.
 ///
 /// # Number type
 ///
@@ -220,9 +220,9 @@ pub fn signless_laplacian_spectrum<T: Float>(g: &Graph, out: &mut [T]) -> Result
 /// # Citation
 ///
 /// Citation status from `spec/spectrum.yaml` (copied; `read: none` means no source text was read):
-/// - Biggs, N., Algebraic Graph Theory (book; not read in the seed session); locator: missing; read: none.
-/// - Golub, G. H. and Van Loan, C. F., Matrix Computations (book; not read in the seed session); locator: missing; read: none.
-/// - mpmath, numpy, scipy and sympy (BSD-3-Clause), value sources of the generator; locator: routes O, S and X of tools/oracle/gen_fixtures.py; documentation only; read: none.
+/// - Biggs, N., Algebraic Graph Theory (book; not read in the seed session); locator: `missing`; read: `none`.
+/// - Golub, G. H. and Van Loan, C. F., Matrix Computations (book; not read in the seed session); locator: `missing`; read: `none`.
+/// - mpmath, numpy, scipy and sympy (BSD-3-Clause), value sources of the generator; locator: `routes O, S and X of tools/oracle/gen_fixtures.py; documentation only`; read: `none`.
 ///
 /// # Number type
 ///

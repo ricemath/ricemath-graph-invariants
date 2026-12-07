@@ -102,9 +102,9 @@ fn det_mod(g: &Graph, p: u64) -> u64 {
 /// # Citation
 ///
 /// Citation status from `spec/trees.yaml` (copied; `read: none` means no source text was read):
-/// - Biggs, N., Algebraic Graph Theory (book; not read in the seed session); locator: missing; read: none.
-/// - Godsil, C. D., Algebraic Combinatorics (book; not read in the seed session); locator: missing; read: none.
-/// - mpmath, numpy, scipy and sympy (BSD-3-Clause), value sources of the generator; locator: routes O, S and X of tools/oracle/gen_fixtures.py; documentation only; read: none.
+/// - Biggs, N., Algebraic Graph Theory (book; not read in the seed session); locator: `missing`; read: `none`.
+/// - Godsil, C. D., Algebraic Combinatorics (book; not read in the seed session); locator: `missing`; read: `none`.
+/// - mpmath, numpy, scipy and sympy (BSD-3-Clause), value sources of the generator; locator: `routes O, S and X of tools/oracle/gen_fixtures.py; documentation only`; read: `none`.
 ///
 /// # Number type
 ///

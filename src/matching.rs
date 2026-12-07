@@ -48,8 +48,8 @@ use crate::{Error, Graph};
 /// # Citation
 ///
 /// Citation status from `spec/matching.yaml` (copied; `read: none` means no source text was read):
-/// - Godsil, C. D., Algebraic Combinatorics (book; not read in the seed session); locator: missing; read: none.
-/// - mpmath, numpy, scipy and sympy (BSD-3-Clause), value sources of the generator; locator: routes O, S and X of tools/oracle/gen_fixtures.py; documentation only; read: none.
+/// - Godsil, C. D., Algebraic Combinatorics (book; not read in the seed session); locator: `missing`; read: `none`.
+/// - mpmath, numpy, scipy and sympy (BSD-3-Clause), value sources of the generator; locator: `routes O, S and X of tools/oracle/gen_fixtures.py; documentation only`; read: `none`.
 ///
 /// # Number type
 ///
@@ -116,8 +116,8 @@ fn polynomial_on(g: &Graph, set: u32) -> IntPoly {
 /// # Citation
 ///
 /// Citation status from `spec/matching.yaml` (copied; `read: none` means no source text was read):
-/// - Godsil, C. D., Algebraic Combinatorics (book; not read in the seed session); locator: missing; read: none.
-/// - mpmath, numpy, scipy and sympy (BSD-3-Clause), value sources of the generator; locator: routes O, S and X of tools/oracle/gen_fixtures.py; documentation only; read: none.
+/// - Godsil, C. D., Algebraic Combinatorics (book; not read in the seed session); locator: `missing`; read: `none`.
+/// - mpmath, numpy, scipy and sympy (BSD-3-Clause), value sources of the generator; locator: `routes O, S and X of tools/oracle/gen_fixtures.py; documentation only`; read: `none`.
 ///
 /// # Number type
 ///
@@ -169,7 +169,7 @@ fn perfect_on(g: &Graph, set: u32) -> u128 {
 /// # Citation
 ///
 /// Citation status from `spec/matching_more.yaml` (copied; `read: none` means no source text was read):
-/// - Lovasz, L. and Plummer, M. D., Matching Theory (book; unresolved: not listed in PROVENANCE.md, not read); locator: missing; read: none.
+/// - Lovasz, L. and Plummer, M. D., Matching Theory (book; unresolved: not listed in PROVENANCE.md, not read); locator: `missing`; read: `none`.
 ///
 /// # Number type
 ///
@@ -226,7 +226,7 @@ fn nu_on(g: &Graph, set: u32) -> usize {
 /// # Citation
 ///
 /// Citation status from `spec/matching_more.yaml` (copied; `read: none` means no source text was read):
-/// - Lovasz, L. and Plummer, M. D., Matching Theory (book; unresolved: not listed in PROVENANCE.md, not read); locator: missing; read: none.
+/// - Lovasz, L. and Plummer, M. D., Matching Theory (book; unresolved: not listed in PROVENANCE.md, not read); locator: `missing`; read: `none`.
 ///
 /// # Number type
 ///
@@ -287,7 +287,7 @@ pub fn maximum_matching(g: &Graph, out: &mut [[usize; 2]]) -> Result<usize, Erro
 /// # Citation
 ///
 /// Citation status from `spec/matching_more.yaml` (copied; `read: none` means no source text was read):
-/// - Lovasz, L. and Plummer, M. D., Matching Theory (book; unresolved: not listed in PROVENANCE.md, not read); locator: missing; read: none.
+/// - Lovasz, L. and Plummer, M. D., Matching Theory (book; unresolved: not listed in PROVENANCE.md, not read); locator: `missing`; read: `none`.
 ///
 /// # Number type
 ///
@@ -326,7 +326,7 @@ pub fn hosoya_index(g: &Graph) -> u128 {
 /// # Citation
 ///
 /// Citation status from `spec/matching_more.yaml` (copied; `read: none` means no source text was read):
-/// - Lovasz, L. and Plummer, M. D., Matching Theory (book; unresolved: not listed in PROVENANCE.md, not read); locator: missing; read: none.
+/// - Lovasz, L. and Plummer, M. D., Matching Theory (book; unresolved: not listed in PROVENANCE.md, not read); locator: `missing`; read: `none`.
 ///
 /// # Number type
 ///
