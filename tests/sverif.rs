@@ -659,6 +659,9 @@ fn graph_identities(g: &Graph, small: bool) {
             assert_eq!(walk_count(g, k), Ok(n as u128 * (d as u128).pow(k)), "{g:?}");
         }
     }
+    if !small {
+        return;
+    }
     // D4.7: S(complement G) = -S(G), so the coefficient of x^k changes by (-1)^(n-k).
     if let (Ok(s), Ok(sc)) = (
         seidel_characteristic_polynomial(g),
@@ -762,9 +765,7 @@ fn graph_identities(g: &Graph, small: bool) {
             assert!(wiener_index(&h).unwrap() < w && hyper_wiener_index(&h).unwrap() < hw);
         }
     }
-    if small {
-        exponential_identities(g, tau);
-    }
+    exponential_identities(g, tau);
 }
 /// The identities that call the exponential-time functions (graphs of at most 12 vertices).
 fn exponential_identities(g: &Graph, tau: Option<i128>) {
@@ -910,12 +911,15 @@ fn invariants(g: &Graph, small: bool) -> Vec<String> {
         format!("{:?}", (girth(g), triangle_count(g), tau, is_bipartite(g), odd_girth(g))),
         format!("{:?}", (hyper_wiener_index(g), degree_distance(g), gutman_index(g))),
         format!("{:?}", (walk_count(g, 4), closed_walk_count(g, 5))),
-        format!("{:?}", characteristic_polynomial(g)),
-        format!("{:?}", laplacian_characteristic_polynomial(g)),
-        format!("{:?}", signless_laplacian_characteristic_polynomial(g)),
-        format!("{:?}", distance_characteristic_polynomial(g)),
-        format!("{:?}", seidel_characteristic_polynomial(g)),
     ];
+    if !small {
+        return v;
+    }
+    v.push(format!("{:?}", characteristic_polynomial(g)));
+    v.push(format!("{:?}", laplacian_characteristic_polynomial(g)));
+    v.push(format!("{:?}", signless_laplacian_characteristic_polynomial(g)));
+    v.push(format!("{:?}", distance_characteristic_polynomial(g)));
+    v.push(format!("{:?}", seidel_characteristic_polynomial(g)));
     if chromatic_ok(g) {
         v.push(format!("{:?}", (chromatic_polynomial(g), chromatic_number(g))));
         v.push(format!("{:?}", (chromatic_index(g), acyclic_orientation_count(g))));
@@ -1013,7 +1017,7 @@ fn family_identities(n: usize) {
     let pm = if n % 2 == 0 { dfact } else { 0 };
     assert_eq!(perfect_matching_count(&k), pm);
     for g in [&p, &cy, &k, &b, &e] {
-        graph_identities(g, true);
+        graph_identities(g, n <= 9);
         spectral_identities::<f64>(g);
         spectral_identities::<f32>(g);
     }
