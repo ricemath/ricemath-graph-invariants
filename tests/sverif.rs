@@ -269,13 +269,22 @@ fn specials<T: Float>() {
     let bits = |x: T| x.to_f64().to_bits();
     assert!(!T::from_f64(f64::NAN).is_finite());
     assert!(!T::from_f64(f64::INFINITY).is_finite());
-    assert_eq!(bits(T::from_f64(f64::NEG_INFINITY)), f64::NEG_INFINITY.to_bits());
+    assert_eq!(
+        bits(T::from_f64(f64::NEG_INFINITY)),
+        f64::NEG_INFINITY.to_bits()
+    );
     assert_eq!(bits(T::from_f64(-0.0)), (-0.0_f64).to_bits());
     assert_eq!(bits(T::from_f64(-0.0).abs()), 0.0_f64.to_bits());
-    assert_eq!(bits(T::from_f64(f64::NEG_INFINITY).abs()), f64::INFINITY.to_bits());
+    assert_eq!(
+        bits(T::from_f64(f64::NEG_INFINITY).abs()),
+        f64::INFINITY.to_bits()
+    );
     assert!(T::from_f64(f64::NAN).abs().to_f64().is_nan());
     assert!(T::from_f64(-1.0).sqrt().to_f64().is_nan());
-    assert_eq!(bits(T::from_f64(f64::INFINITY).sqrt()), f64::INFINITY.to_bits());
+    assert_eq!(
+        bits(T::from_f64(f64::INFINITY).sqrt()),
+        f64::INFINITY.to_bits()
+    );
     assert_eq!(bits(T::from_f64(4.0).sqrt()), 2.0_f64.to_bits());
     assert_eq!(bits(T::from_f64(0.0).sqrt()), 0.0_f64.to_bits());
     assert_eq!(bits(T::from_usize(3)), 3.0_f64.to_bits());
@@ -292,7 +301,10 @@ fn float_special_values() {
     // A value above the f32 range converts to infinity; a subnormal converts exactly.
     assert!(!<f32 as Float>::from_f64(1e300).is_finite());
     let tiny = f64::from(f32::from_bits(1));
-    assert_eq!(<f32 as Float>::from_f64(tiny).to_f64().to_bits(), tiny.to_bits());
+    assert_eq!(
+        <f32 as Float>::from_f64(tiny).to_f64().to_bits(),
+        tiny.to_bits()
+    );
     assert_eq!(<f32 as Float>::MANTISSA_DIGITS, 24);
     assert_eq!(<f64 as Float>::MANTISSA_DIGITS, 53);
 }
@@ -373,7 +385,10 @@ fn fresh_tuples_absent_from_fixtures() {
         tuples(text, &mut seen);
     }
     let mut fresh = std::collections::HashSet::new();
-    tuples(include_str!("sverif/generated/fresh_points.tsv"), &mut fresh);
+    tuples(
+        include_str!("sverif/generated/fresh_points.tsv"),
+        &mut fresh,
+    );
     for t in &fresh {
         // Exhausted-domain rows replay a boundary that fixtures already hold, by design.
         if t.2 != "-" || t.1 == "-" {
@@ -415,9 +430,16 @@ fn complete_function_inventory() {
         include_str!("../spec/tutte_more.yaml"),
     ] {
         let line = spec.lines().find(|l| l.starts_with("functions:")).unwrap();
-        for f in line["functions:".len()..].trim().trim_matches(['[', ']']).split(',') {
+        for f in line["functions:".len()..]
+            .trim()
+            .trim_matches(['[', ']'])
+            .split(',')
+        {
             let f = f.trim();
-            assert!(names.contains(f), "no fresh or exhausted-domain row for {f}");
+            assert!(
+                names.contains(f),
+                "no fresh or exhausted-domain row for {f}"
+            );
             listed += 1;
         }
     }
