@@ -1,0 +1,146 @@
+# Release verification report
+
+Grade **B**: no numerical defect was reproduced. Documentation and verification gaps prevent A; SKIPPED never means yes. This is a bounded audit, not a proof of all inputs.
+
+Base: `b384a8264a583b1e6f1760b35b6c3f91a401281a`; date: 2026-12-06. Scope: all 118 numbered statements in dod.md, including the expanded 61-function API. Implementation and protected paths are unchanged. No board read, service access, network, publication or Petri change occurred.
+
+Evidence: `python3 -I tools/check_specs.py` reports 18 specs, 61 functions, 61 implemented; `python3 -I tools/lint/check_fn_docs.py` reports public function rustdoc sections: ok. Section presence alone does not establish documentation completeness. cargo public-api is not installed: fallback is src/lib.rs pub use inventory plus public module signatures/spec comparison.
+
+Fresh generation used cached mpmath 1.4.1 (60 digits), with system numpy recorded in the TSV header. This differs from the seed mpmath 1.3.0 pin; exact routes use Python integers/fractions. No upstream source code was read. Optional imports unavailable to route X are omitted when loading the unchanged oracle definitions; no expected values come from the crate. The generator excludes existing fixture graph/argument pairs, including tests/data. Graph labels and integer arguments are exactly representable in both floats. All 182 rows are committed in tests/sverif/generated/fresh_points.tsv; their complete input tuples and O/X values are the numerical evidence. Each precision has a mirror-derived power-of-two k (32 minimum, 64 maximum), independent of Rust results.
+
+Focused commands: `cargo test --offline --locked -j 2 --test sverif` initially reported `4 passed; 0 failed; 0 ignored`, 0.29 s. `cargo test --offline --test sverif -- --ignored` reported `0 passed; 0 failed; 0 ignored`, 4 filtered out. There are no C/D/F findings and thus no ignored defect tests; no fabricated failing test is included. Final rerun outcomes follow below.
+
+| ID | Result | Evidence / limitation |
+|---|---|---|
+| D1.1 | yes | src/lib.rs exports; tests/fixtures.rs and Rust consumers compile Graph, Edges, Float, Error, both polynomials and constants. |
+| D1.2 | SKIPPED | F3: src/float.rs seals f32/f64 and defines every member; no external compile-fail consumer was executed. |
+| D1.3 | yes | src/graph.rs builders; graph unit tests and tests/mutants_1_trees_graph.rs exercise named families. |
+| D1.4 | yes | src/graph.rs Graph/Edges implementations and graph unit tests cover edits and edge enumeration. |
+| D1.5 | yes | src/poly.rs checked evaluations and coefficient methods; its unit tests exercise overflow/layout. |
+| D1.6 | yes | spec/charpoly.yaml signatures checked by tools/check_specs.py; tests/charpoly.rs compiles typed calls and replay assertions (module exports, not necessarily root re-exports). |
+| D1.7 | yes | spec/charpoly_more.yaml signatures checked by tools/check_specs.py; tests/charpoly_more.rs compiles typed calls and replay assertions (module exports, not necessarily root re-exports). |
+| D1.8 | yes | spec/charpoly_seidel.yaml signatures checked by tools/check_specs.py; tests/charpoly_seidel.rs compiles typed calls and replay assertions (module exports, not necessarily root re-exports). |
+| D1.9 | yes | spec/chromatic.yaml signatures checked by tools/check_specs.py; tests/chromatic.rs compiles typed calls and replay assertions (module exports, not necessarily root re-exports). |
+| D1.10 | yes | spec/chromatic_more.yaml signatures checked by tools/check_specs.py; tests/chromatic_more.rs compiles typed calls and replay assertions (module exports, not necessarily root re-exports). |
+| D1.11 | yes | spec/domination.yaml signatures checked by tools/check_specs.py; tests/domination.rs compiles typed calls and replay assertions (module exports, not necessarily root re-exports). |
+| D1.12 | yes | spec/families.yaml signatures checked by tools/check_specs.py; tests/families.rs compiles typed calls and replay assertions (module exports, not necessarily root re-exports). |
+| D1.13 | yes | spec/families_euler.yaml signatures checked by tools/check_specs.py; tests/families_euler.rs compiles typed calls and replay assertions (module exports, not necessarily root re-exports). |
+| D1.14 | yes | spec/families_more.yaml signatures checked by tools/check_specs.py; tests/families_more.rs compiles typed calls and replay assertions (module exports, not necessarily root re-exports). |
+| D1.15 | yes | spec/independence.yaml signatures checked by tools/check_specs.py; tests/independence.rs compiles typed calls and replay assertions (module exports, not necessarily root re-exports). |
+| D1.16 | yes | spec/matching.yaml signatures checked by tools/check_specs.py; tests/matching.rs compiles typed calls and replay assertions (module exports, not necessarily root re-exports). |
+| D1.17 | yes | spec/matching_more.yaml signatures checked by tools/check_specs.py; tests/matching_more.rs compiles typed calls and replay assertions (module exports, not necessarily root re-exports). |
+| D1.18 | yes | spec/metric.yaml signatures checked by tools/check_specs.py; tests/metric.rs compiles typed calls and replay assertions (module exports, not necessarily root re-exports). |
+| D1.19 | yes | spec/metric_more.yaml signatures checked by tools/check_specs.py; tests/metric_more.rs compiles typed calls and replay assertions (module exports, not necessarily root re-exports). |
+| D1.20 | yes | spec/spectrum.yaml signatures checked by tools/check_specs.py; tests/spectrum.rs compiles typed calls and replay assertions (module exports, not necessarily root re-exports). |
+| D1.21 | yes | spec/trees.yaml signatures checked by tools/check_specs.py; tests/trees.rs compiles typed calls and replay assertions (module exports, not necessarily root re-exports). |
+| D1.22 | yes | spec/tutte.yaml signatures checked by tools/check_specs.py; tests/tutte.rs compiles typed calls and replay assertions (module exports, not necessarily root re-exports). |
+| D1.23 | yes | spec/tutte_more.yaml signatures checked by tools/check_specs.py; tests/tutte_more.rs compiles typed calls and replay assertions (module exports, not necessarily root re-exports). |
+| D1.24 | SKIPPED | F3: approved upstream documentation census unavailable; NetworkX not installed or read. |
+| D1.25 | no | F1: PLAN.md still defers flow, reliability and unlabeled connected graphs; implemented extension specs contradict that prose. |
+| D1.26 | yes | rg -n todo!|unimplemented!|panic! src/ found no matches (exit 1); check_specs: 61 implemented. |
+| D1.27 | yes | Cargo.toml: libm only, no dev-dependencies; src/lib.rs forbids unsafe; gate checks std and no_std; fixed arrays in core. |
+| D2.1 | SKIPPED | F2/F3: tests/spectrum.rs checks existing independent fixtures; the full fresh O/S/X input campaign required by this statement is incomplete. No wrong result observed. |
+| D2.2 | SKIPPED | F2/F3: tests/trees.rs checks existing independent fixtures; the full fresh O/S/X input campaign required by this statement is incomplete. No wrong result observed. |
+| D2.3 | SKIPPED | F2/F3: tests/charpoly.rs checks existing independent fixtures; the full fresh O/S/X input campaign required by this statement is incomplete. No wrong result observed. |
+| D2.4 | SKIPPED | F2/F3: tests/charpoly_more.rs checks existing independent fixtures; the full fresh O/S/X input campaign required by this statement is incomplete. No wrong result observed. |
+| D2.5 | SKIPPED | F2/F3: tests/charpoly_seidel.rs checks existing independent fixtures; the full fresh O/S/X input campaign required by this statement is incomplete. No wrong result observed. |
+| D2.6 | SKIPPED | F2/F3: tests/chromatic.rs checks existing independent fixtures; the full fresh O/S/X input campaign required by this statement is incomplete. No wrong result observed. |
+| D2.7 | SKIPPED | F2/F3: tests/chromatic_more.rs checks existing independent fixtures; the full fresh O/S/X input campaign required by this statement is incomplete. No wrong result observed. |
+| D2.8 | SKIPPED | F2/F3: tests/tutte.rs checks existing independent fixtures; the full fresh O/S/X input campaign required by this statement is incomplete. No wrong result observed. |
+| D2.9 | SKIPPED | F2/F3: tests/tutte_more.rs checks existing independent fixtures; the full fresh O/S/X input campaign required by this statement is incomplete. No wrong result observed. |
+| D2.10 | SKIPPED | F2/F3: tests/matching.rs checks existing independent fixtures; the full fresh O/S/X input campaign required by this statement is incomplete. No wrong result observed. |
+| D2.11 | SKIPPED | F2/F3: tests/matching_more.rs checks existing independent fixtures; the full fresh O/S/X input campaign required by this statement is incomplete. No wrong result observed. |
+| D2.12 | SKIPPED | F2/F3: tests/independence.rs checks existing independent fixtures; the full fresh O/S/X input campaign required by this statement is incomplete. No wrong result observed. |
+| D2.13 | SKIPPED | F2/F3: tests/domination.rs checks existing independent fixtures; the full fresh O/S/X input campaign required by this statement is incomplete. No wrong result observed. |
+| D2.14 | SKIPPED | F2/F3: tests/families.rs checks existing independent fixtures; the full fresh O/S/X input campaign required by this statement is incomplete. No wrong result observed. |
+| D2.15 | SKIPPED | F2/F3: tests/families_more.rs checks existing independent fixtures; the full fresh O/S/X input campaign required by this statement is incomplete. No wrong result observed. |
+| D2.16 | SKIPPED | F2/F3: tests/families_euler.rs checks existing independent fixtures; the full fresh O/S/X input campaign required by this statement is incomplete. No wrong result observed. |
+| D2.17 | SKIPPED | F2/F3: tests/metric.rs checks existing independent fixtures; the full fresh O/S/X input campaign required by this statement is incomplete. No wrong result observed. |
+| D2.18 | SKIPPED | F2/F3: tests/metric_more.rs checks existing independent fixtures; the full fresh O/S/X input campaign required by this statement is incomplete. No wrong result observed. |
+| D2.19 | SKIPPED | F3: checked arithmetic inspected and existing overflow rows replayed; new exhaustive intermediate-overflow campaign unavailable. |
+| D2.20 | yes | src/eigen.rs MAX_SWEEPS=64, T norm/off sums and eps-squared criterion; src/trees.rs modular determinant/CRT; tests/trees.rs. |
+| D3.1 | SKIPPED | F3: existing module replay includes limits/errors; the complete paired-invalid and predecessor/boundary/successor matrix in dod.md has not been demonstrated independently. |
+| D3.2 | SKIPPED | F3: existing module replay includes limits/errors; the complete paired-invalid and predecessor/boundary/successor matrix in dod.md has not been demonstrated independently. |
+| D3.3 | yes | tests/spectrum.rs types_and_slices and sverif sentinels_and_short_outputs; empty rows in spectral fixtures. |
+| D3.4 | SKIPPED | F3: existing module replay includes limits/errors; the complete paired-invalid and predecessor/boundary/successor matrix in dod.md has not been demonstrated independently. |
+| D3.5 | SKIPPED | F3: sverif sentinels_and_short_outputs passes all listed f64 sentinels and tail-bit checks; full f32 sentinel matrix absent. |
+| D3.6 | SKIPPED | F3: src/float.rs inspected; a complete special-value matrix for every trait member is not present. |
+| D3.7 | yes | tests/spectrum.rs replay_f32/replay_f64 and fresh_f32/fresh_f64 use separate epsilons and independently measured bounds. |
+| D3.8 | SKIPPED | F3: existing module replay includes limits/errors; the complete paired-invalid and predecessor/boundary/successor matrix in dod.md has not been demonstrated independently. |
+| D3.9 | SKIPPED | F3: existing module replay includes limits/errors; the complete paired-invalid and predecessor/boundary/successor matrix in dod.md has not been demonstrated independently. |
+| D3.10 | SKIPPED | F3: existing module replay includes limits/errors; the complete paired-invalid and predecessor/boundary/successor matrix in dod.md has not been demonstrated independently. |
+| D3.11 | SKIPPED | F3: existing module replay includes limits/errors; the complete paired-invalid and predecessor/boundary/successor matrix in dod.md has not been demonstrated independently. |
+| D3.12 | SKIPPED | F3: existing module replay includes limits/errors; the complete paired-invalid and predecessor/boundary/successor matrix in dod.md has not been demonstrated independently. |
+| D3.13 | SKIPPED | F3: existing module replay includes limits/errors; the complete paired-invalid and predecessor/boundary/successor matrix in dod.md has not been demonstrated independently. |
+| D3.14 | SKIPPED | F3: existing module replay includes limits/errors; the complete paired-invalid and predecessor/boundary/successor matrix in dod.md has not been demonstrated independently. |
+| D3.15 | SKIPPED | F3: existing module replay includes limits/errors; the complete paired-invalid and predecessor/boundary/successor matrix in dod.md has not been demonstrated independently. |
+| D3.16 | SKIPPED | F3: existing module replay includes limits/errors; the complete paired-invalid and predecessor/boundary/successor matrix in dod.md has not been demonstrated independently. |
+| D3.17 | SKIPPED | F3: existing module replay includes limits/errors; the complete paired-invalid and predecessor/boundary/successor matrix in dod.md has not been demonstrated independently. |
+| D3.18 | SKIPPED | F3: existing module replay includes limits/errors; the complete paired-invalid and predecessor/boundary/successor matrix in dod.md has not been demonstrated independently. |
+| D3.19 | SKIPPED | F3: existing module replay includes limits/errors; the complete paired-invalid and predecessor/boundary/successor matrix in dod.md has not been demonstrated independently. |
+| D3.20 | SKIPPED | F3: existing module replay includes limits/errors; the complete paired-invalid and predecessor/boundary/successor matrix in dod.md has not been demonstrated independently. |
+| D4.1 | SKIPPED | F3: tests/independence.rs contains route P identities; the additional fresh graphs and every conjunct requested by dod.md were not all exercised. |
+| D4.2 | SKIPPED | F3: tests/spectrum.rs contains route P identities; the additional fresh graphs and every conjunct requested by dod.md were not all exercised. |
+| D4.3 | SKIPPED | F3: tests/spectrum.rs contains route P identities; the additional fresh graphs and every conjunct requested by dod.md were not all exercised. |
+| D4.4 | SKIPPED | F3: tests/trees.rs contains route P identities; the additional fresh graphs and every conjunct requested by dod.md were not all exercised. |
+| D4.5 | SKIPPED | F3: tests/charpoly.rs contains route P identities; the additional fresh graphs and every conjunct requested by dod.md were not all exercised. |
+| D4.6 | SKIPPED | F3: tests/charpoly_more.rs contains route P identities; the additional fresh graphs and every conjunct requested by dod.md were not all exercised. |
+| D4.7 | SKIPPED | F3: tests/charpoly_seidel.rs contains route P identities; the additional fresh graphs and every conjunct requested by dod.md were not all exercised. |
+| D4.8 | SKIPPED | F3: tests/chromatic.rs contains route P identities; the additional fresh graphs and every conjunct requested by dod.md were not all exercised. |
+| D4.9 | SKIPPED | F3: tests/chromatic_more.rs contains route P identities; the additional fresh graphs and every conjunct requested by dod.md were not all exercised. |
+| D4.10 | SKIPPED | F3: tests/tutte.rs contains route P identities; the additional fresh graphs and every conjunct requested by dod.md were not all exercised. |
+| D4.11 | SKIPPED | F3: tests/tutte_more.rs contains route P identities; the additional fresh graphs and every conjunct requested by dod.md were not all exercised. |
+| D4.12 | SKIPPED | F3: tests/matching.rs contains route P identities; the additional fresh graphs and every conjunct requested by dod.md were not all exercised. |
+| D4.13 | SKIPPED | F3: tests/matching_more.rs contains route P identities; the additional fresh graphs and every conjunct requested by dod.md were not all exercised. |
+| D4.14 | SKIPPED | F3: tests/independence.rs contains route P identities; the additional fresh graphs and every conjunct requested by dod.md were not all exercised. |
+| D4.15 | SKIPPED | F3: tests/domination.rs contains route P identities; the additional fresh graphs and every conjunct requested by dod.md were not all exercised. |
+| D4.16 | SKIPPED | F3: tests/families_more.rs contains route P identities; the additional fresh graphs and every conjunct requested by dod.md were not all exercised. |
+| D4.17 | SKIPPED | F3: tests/families_euler.rs contains route P identities; the additional fresh graphs and every conjunct requested by dod.md were not all exercised. |
+| D4.18 | SKIPPED | F3: tests/metric.rs contains route P identities; the additional fresh graphs and every conjunct requested by dod.md were not all exercised. |
+| D4.19 | SKIPPED | F3: tests/metric_more.rs contains route P identities; the additional fresh graphs and every conjunct requested by dod.md were not all exercised. |
+| D4.20 | SKIPPED | F3: tests/metric_more.rs contains route P identities; the additional fresh graphs and every conjunct requested by dod.md were not all exercised. |
+| D5.1 | SKIPPED | F2/F3: capi/tests/replay.rs (27 base functions); complete fresh cross-binding replay required by this statement is absent; existing fixture replay remains enabled. |
+| D5.2 | SKIPPED | F2/F3: capi/tests/replay.rs (27 base functions); complete fresh cross-binding replay required by this statement is absent; existing fixture replay remains enabled. |
+| D5.3 | SKIPPED | F2/F3: capi/tests/replay.rs (27 base functions); complete fresh cross-binding replay required by this statement is absent; existing fixture replay remains enabled. |
+| D5.4 | SKIPPED | F2/F3: capi/tests/replay.rs (27 base functions); complete fresh cross-binding replay required by this statement is absent; existing fixture replay remains enabled. |
+| D5.5 | SKIPPED | F2/F3: capi/tests/replay.rs (27 base functions); complete fresh cross-binding replay required by this statement is absent; existing fixture replay remains enabled. |
+| D5.6 | SKIPPED | F3: capi/tests/mutants_1_build.rs through mutants_7_build.rs and threads.rs cover graph validation/detail isolation; public panic/unknown injection not demonstrated. |
+| D5.7 | SKIPPED | F2/F3: wasm/tests/replay.mjs (27 base functions); complete fresh cross-binding replay required by this statement is absent; existing fixture replay remains enabled. |
+| D5.8 | SKIPPED | F2/F3: wasm/tests/replay.mjs limits fixture indices to 11..37; extension generic entries and kinds 3/4/5/100 lack complete replay. |
+| D5.9 | SKIPPED | F2/F3: go/*_test.go (61 callable ports); complete fresh cross-binding replay required by this statement is absent; existing fixture replay remains enabled. |
+| D5.10 | SKIPPED | F2/F3: go/*_test.go (61 callable ports); complete fresh cross-binding replay required by this statement is absent; existing fixture replay remains enabled. |
+| D5.11 | SKIPPED | F2/F3: go/*_test.go (61 callable ports); complete fresh cross-binding replay required by this statement is absent; existing fixture replay remains enabled. |
+| D5.12 | SKIPPED | F2/F3: go/*_test.go (61 callable ports); complete fresh cross-binding replay required by this statement is absent; existing fixture replay remains enabled. |
+| D5.13 | SKIPPED | F2/F3: go/cgo/graphinvariantscgo_test.go (27 base functions); complete fresh cross-binding replay required by this statement is absent; existing fixture replay remains enabled. |
+| D5.14 | SKIPPED | F2/F3: go/cgo/graphinvariantscgo_test.go (27 base functions); complete fresh cross-binding replay required by this statement is absent; existing fixture replay remains enabled. |
+| D5.15 | SKIPPED | F3: Go TestErrors and cgo checkErrors cover invalid input/NoValue; cgo null/panic/unknown mappings lack injected checks. |
+| D5.16 | SKIPPED | F2/F3: python/tests/test_replay.py (27 base functions); complete fresh cross-binding replay required by this statement is absent; existing fixture replay remains enabled. |
+| D5.17 | SKIPPED | F3: Python test_errors and test_missing_library exercise core kinds and library absence; boundary kinds 3/4/5 not exercised. |
+| D5.18 | SKIPPED | F3: present C, wasm, Go, cgo and ctypes inventoried; absent pyo3/SIMD exempt. Open-row evidence cannot be obtained without prohibited service access; do not infer a C defect. |
+| D6.1 | no | F1: e.g. src/charpoly.rs characteristic_polynomial rustdoc has range/errors/example but no citation; extension docs often omit the exact-integer type exemption. |
+| D6.2 | SKIPPED | F3: Rust doctests and binding examples run in gate; no per-item example census for every binding member. |
+| D6.3 | no | F1: src/spectrum.rs module documents T arithmetic; src/charpoly.rs seidel_characteristic_polynomial does not explicitly state the exact-integer exemption from D45. |
+| D6.4 | no | F1: public method caps and isolated normalized convention are documented, but PLAN.md later-work prose contradicts implemented extensions. |
+| D6.5 | no | F1: spec/matching_more.yaml cites Matching Theory, which is absent from PROVENANCE.md; read:none/missing retained, no text consulted. |
+| D6.6 | SKIPPED | F3: docs/c-api.md, docs/wasm.md, docs/go.md and docs/python.md describe bindings; exhaustive per-item ownership/concurrency census unavailable. |
+| D7.1 | yes | tools/oracle/formulas.py uses independent Python integer/fraction arithmetic and mpmath; fresh_points loads those definitions and never calls Rust. |
+| D7.2 | yes | python3 -I tools/check_fixtures.py: 6 files match MANIFEST; protected fixture paths unchanged. |
+| D7.3 | yes | tests/common/mod.rs replay_exact compares O and X; replay_float applies row k*eps*scale; extension replay tests compare both columns. |
+| D7.4 | SKIPPED | F3: tests/replay_guard.rs rejects incorrect results; individual mutation sensitivity of every extended O/S/X/P route has not been established. |
+| D7.5 | no | F2: 182 generated rows cover 22 graph functions; 39 spec functions lack fresh replay. Spectral mirror bounds measured independently; enumeration domains already exhaustively covered by fixtures. |
+| D7.6 | yes | sverif focused run: four initial tests passed in 0.29 s; no ignored tests. New inventory test also runs in focused suite. |
+| D7.7 | SKIPPED | F3: final gate result pending; initial run failed during authoring because the generated TSV did not yet exist. |
+
+F1 — **B**, D1.25, D6.1/D6.3/D6.4/D6.5: documentation gaps. Proof: PLAN.md “Later, not in 0.1” includes flow/reliability/unlabeled connected counts, while matching implemented spec files and tests exist. `src/charpoly.rs` public docs lack per-function citations; `seidel_characteristic_polynomial` lacks a number-type rule. `spec/matching_more.yaml` names Matching Theory absent from the approved source table. The section checker passes despite these omissions. No source text or locator is invented.
+
+F2 — **B**, D2.1–D2.19, D5 replay groups, D7.5: verification gaps. Proof: generated function census has 22 names versus check_specs' 61. Five original family functions and all 34 extension functions lack fresh generated rows. Existing enumeration fixtures already cover every valid integer n, so three unseen valid n values cannot be selected; this is a coverage limitation, not incorrect enumeration. Existing base binding replay assertions count 27 functions, not the expanded 61. Keep their passing tests enabled.
+
+F3 — **B**, all SKIPPED table rows: grouped unavailable or uncompleted checks. Missing: cargo public-api; approved upstream documentation and NetworkX; locally usable sympy; exact pinned oracle environment; complete fresh extension O/S/X campaigns, per-item binding example census and special-value matrices. No download attempted because network is prohibited. No external sealing compile-fail test was executed. Runtime panic/unknown injection is not demonstrated. Coverage outcome is recorded below; coverage is not correctness evidence.
+
+Binding inventory and test read: C mutants_1_build through mutants_7_build validate rebuilding, asymmetry, diagonal/outside bits, last-vertex boundaries and independent details; replay.rs checks exact O/X plus f32/f64 fixture bounds, threads.rs checks independent calls. Those tests do not replay extension functions. wasm replay checks exact result words and core kinds 1/2, with wrapper samples; it does not replay all generic extension entries or every boundary error. Go pure has all 61 ports and per-module O/X replay plus properties; cgo Agreement and SpectrumAgreement cover only the original 27, comparing both oracle columns. Python replay similarly checks 1327 base rows and f32 aliases; test_functions checks core errors and test_package missing-library behavior, not all boundary exceptions. These comparisons against core validate transport only; core correctness evidence comes from independent oracle routes.
+
+Unreplayed extension inventory for the base-only binding suites: signless_laplacian_characteristic_polynomial, distance_characteristic_polynomial, seidel_characteristic_polynomial, walk_count, closed_walk_count; line_graph, chromatic_index, acyclic_orientation_count, proper_colouring_count; domination_polynomial, domination_number, independent_domination_number, vertex_cover_number; labeled_rooted_tree_count, labeled_forest_count, unlabeled_rooted_tree_count, unlabeled_connected_graph_count, unlabeled_forest_count, labeled_even_graph_count, labeled_bicoloured_graph_count; matching_number, maximum_matching, hosoya_index, edge_cover_number; eccentricity, center, periphery, is_bipartite, odd_girth, hyper_wiener_index, degree_distance, gutman_index; flow_polynomial, reliability_polynomial. Presence and replay coverage are distinct. No task-service evidence for open additions is available, so missing additions remain SKIPPED rather than C findings. Wholly absent pyo3 and SIMD are exempt under owner D5.
+
+Validation rerun: pending.
+
+SVERIF: B 2026-12-06 b384a8264a583b1e6f1760b35b6c3f91a401281a
