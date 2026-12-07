@@ -128,3 +128,31 @@ fn sentinels_and_short_outputs() {
         ));
     }
 }
+
+// Given the binding rows D5.1-D5.18, when the report is graded, then each row names present
+// evidence files that exist, and open or absent surfaces stay SKIPPED (exempt, not inferred).
+#[test]
+fn binding_inventory_evidence() {
+    let report = include_str!("../docs/sverif/report.md");
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    for n in 1..=18 {
+        let key = format!("| D5.{n} |");
+        let row = report
+            .lines()
+            .find(|l| l.starts_with(&key))
+            .unwrap_or_else(|| panic!("missing row {key}"));
+        let cells: Vec<_> = row.split('|').map(str::trim).collect();
+        assert!(cells[2] == "SKIPPED", "{row}: unfinished rows stay exempt");
+        assert!(cells[3].starts_with("F2/F3:") || cells[3].starts_with("F3:"), "{row}");
+        let named: Vec<_> = cells[3]
+            .split(|c: char| c.is_whitespace() || c == ',' || c == ';' || c == ':')
+            .filter(|w| w.contains('/') && [".rs", ".mjs", ".py"].iter().any(|e| w.ends_with(e)))
+            .collect();
+        assert!(!named.is_empty(), "{row}: names no evidence file");
+        for file in named {
+            assert!(root.join(file).is_file(), "{row}: {file} is absent");
+        }
+    }
+    let absent = report.lines().find(|l| l.starts_with("| D5.18 |")).unwrap();
+    assert!(absent.contains("absent pyo3/SIMD exempt"));
+}
