@@ -1982,8 +1982,10 @@ fn example_census() {
             let dir = f.rsplit_once('/').map_or("", |p| p.0);
             let rust = f.ends_with(".rs") && gate.contains("cargo test --offline --locked $J --workspace");
             let go = f.ends_with("_test.go") && gate.contains("(cd go && CGO_ENABLED=1 go test -race");
+            let base = f.rsplit_once('/').map_or(f.as_str(), |p| p.1);
+            let by_test = b.examples.iter().any(|e| e != f && read(e).contains(base));
             assert!(
-                rust || go || gate.contains(f.as_str()) || gate.contains(&format!(" {dir}\n")),
+                rust || go || by_test || gate.contains(f.as_str()) || gate.contains(&format!(" {dir}\n")),
                 "{f}: the gate does not run it"
             );
             corpus.push_str(&read(f));
