@@ -47,7 +47,8 @@ def test_error_classes_match_the_ctypes_layer() -> None:
         assert ours.__doc__ == theirs.__doc__
         ours_bases = [getattr(NATIVE, b.__name__, b) for b in theirs.__bases__]
         assert list(ours.__bases__) == ours_bases
-    assert NATIVE.KINDS == {1: NATIVE.InvalidInputError, 2: NATIVE.NoValueError, 3: NATIVE.NullPointerError}
+    kinds = {1: NATIVE.InvalidInputError, 2: NATIVE.NoValueError, 3: NATIVE.NullPointerError}
+    assert kinds == NATIVE.KINDS
     assert issubclass(NATIVE.InvalidInputError, ValueError)
     assert issubclass(NATIVE.NoValueError, ArithmeticError)
 
