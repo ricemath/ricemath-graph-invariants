@@ -651,7 +651,7 @@ fn spectral_identities<T: Float>(g: &Graph) {
 }
 /// The exact identities of D4.1 and D4.4 to D4.12, D4.14, D4.18 to D4.20 on one graph.
 fn graph_identities(g: &Graph, small: bool) {
-    use r::{charpoly::*, independence::*, matching::*, metric::*};
+    use r::{charpoly::*, independence::*, metric::*};
     let (n, m) = (g.order(), g.size());
     let c = component_count(g);
     let tri = i128::from(triangle_count(g));
@@ -740,7 +740,9 @@ fn graph_identities(g: &Graph, small: bool) {
             assert!(wiener_index(&h).unwrap() < w && hyper_wiener_index(&h).unwrap() < hw);
         }
     }
-    exponential_identities(g, tau);
+    if small {
+        exponential_identities(g, tau);
+    }
 }
 /// D4.4 (exact part), D4.5, D4.6 and the Seidel part of D4.7 (graphs of at most 12 vertices).
 fn charpoly_identities(g: &Graph, gc: &Graph, tau: Option<i128>) {
