@@ -617,7 +617,7 @@ def add_routes(rows: list, np: ModuleType | None) -> None:
     for r in rows:
         fn, g_text, ints, err, o = r[0], r[2], r[3], r[4], r[5]
         r.append("-")
-        if err != "-" or o == "-":
+        if err not in {"-", "Exhausted"} or o == "-":
             continue
         if g_text == "-":
             r[9] = count_s(fn, int(ints))
@@ -626,6 +626,9 @@ def add_routes(rows: list, np: ModuleType | None) -> None:
         g = (int(n), tuple(tuple(map(int, e.split("-"))) for e in es.split(",") if e))
         if fn.endswith("_spectrum"):
             r[9] = spectrum_s(fn, g)
+            if np is not None and r[6] == "-":
+                m = np.array([[float(c) for c in row] for row in norm_matrix(g)[0]])
+                r[6] = ";".join(repr(float(v)) for v in sorted(np.linalg.eigvalsh(m)))
             continue
         r[9] = route_s(fn, g, ints)
         if np is not None and r[6] == "-":
@@ -725,7 +728,10 @@ def count_rows(rows: list) -> None:
         assert len(values) > limit, fn
         fresh = [n for n in range(limit + 1) if (fn, n) not in used]
         if not fresh:
-            rows.append([fn, "exhausted", "-", str(limit), "Exhausted", "-", "-", "-", "-"])
+            rows.append(
+                [fn, "exhausted", "-", str(limit), "Exhausted", str(values[limit]), "-", "-", "-"])
+        if len(fresh) > 6:  # 3 to 6 inputs: both ends of the fresh range and evenly spaced points
+            fresh = sorted({fresh[round(i * (len(fresh) - 1) / 5)] for i in range(6)})
         rows.extend(
             [fn, f"fresh_n{n}", "-", str(n), "-", str(values[n]), "-", "-", "-"] for n in fresh
         )
