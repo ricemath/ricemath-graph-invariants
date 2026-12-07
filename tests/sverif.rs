@@ -401,6 +401,318 @@ fn size_boundaries() {
     ));
 }
 
+fn bad(r: Result<impl std::fmt::Debug, Error>, want: &str) {
+    assert!(
+        matches!(&r, Err(Error::InvalidInput { name, .. }) if *name == want),
+        "want InvalidInput {want}, got {r:?}"
+    );
+}
+fn none<T: std::fmt::Debug>(r: Result<T, Error>) {
+    assert!(matches!(r, Err(Error::NoValue { .. })), "{r:?}");
+}
+
+// Given each limit of dod.md D3, when boundary_matrix runs, then the predecessor and the
+// boundary succeed and the successor gives the documented error (D3.1, D3.2, D3.9-D3.19).
+#[test]
+fn boundary_matrix() {
+    graph_limits();
+    builder_limits();
+    edge_limits();
+    family_limits();
+    argument_limits();
+}
+fn graph_limits() {
+    // D3.1: orders 31 and 32 are valid, 33 and usize::MAX are not; endpoint n-1 is valid, n is not.
+    for n in [0, 31, 32] {
+        assert_eq!(Graph::empty(n).unwrap().order(), n);
+        assert_eq!(Graph::from_edges(n, &[]).unwrap().order(), n);
+    }
+    for n in [33, usize::MAX] {
+        bad(Graph::empty(n), "n");
+        bad(Graph::from_edges(n, &[]), "n");
+    }
+    for n in [2, 31, 32] {
+        assert!(Graph::from_edges(n, &[[0, n - 1]]).unwrap().has_edge(n - 1, 0));
+        bad(Graph::from_edges(n, &[[0, n]]), "edges");
+        bad(Graph::from_edges(n, &[[n, 0]]), "edges");
+        bad(Graph::from_edges(n, &[[0, usize::MAX]]), "edges");
+        bad(Graph::from_edges(n, &[[n - 1, n - 1]]), "edges");
+        bad(Graph::from_edges(n, &[[0, n - 1], [n - 1, 0]]), "edges");
+    }
+}
+fn builder_limits() {
+    // D3.2: last invalid, first valid and last valid orders of each builder.
+    for (f, low, high) in [
+        (Graph::path as fn(usize) -> Result<Graph, Error>, 0, 32),
+        (Graph::complete, 0, 32),
+        (Graph::cycle, 3, 32),
+        (Graph::star, 1, 32),
+        (Graph::wheel, 4, 32),
+    ] {
+        for n in [low, low + 1, high - 1, high] {
+            assert_eq!(f(n).unwrap().order(), n);
+        }
+        if low > 0 {
+            bad(f(low - 1), "n");
+        }
+        bad(f(high + 1), "n");
+        bad(f(usize::MAX), "n");
+    }
+    for d in [0, 4, 5] {
+        assert_eq!(Graph::hypercube(d).unwrap().order(), 1 << d);
+    }
+    for d in [6, 64, usize::MAX] {
+        bad(Graph::hypercube(d), "d");
+    }
+    for (a, b) in [(0, 0), (0, 32), (32, 0), (16, 16), (31, 1)] {
+        assert_eq!(Graph::complete_bipartite(a, b).unwrap().order(), a + b);
+    }
+    for (a, b) in [(16, 17), (33, 0), (0, 33), (usize::MAX, 1), (1, usize::MAX)] {
+        bad(Graph::complete_bipartite(a, b), "a");
+    }
+    for (r, c) in [(0, 0), (4, 8), (1, 32), (32, 1), (0, usize::MAX), (usize::MAX, 0)] {
+        assert_eq!(Graph::grid(r, c).unwrap().order(), r * c);
+    }
+    for (r, c) in [(3, 11), (1, 33), (33, 1), (usize::MAX, 2), (2, usize::MAX)] {
+        bad(Graph::grid(r, c), "r");
+    }
+}
+fn edge_limits() {
+    use r::{chromatic::*, independence::*, tutte::*};
+    // D3.11: 31 and 32 edges are valid for line_graph and chromatic_index, 33 is not.
+    let c32 = Graph::cycle(32).unwrap();
+    let p32 = Graph::path(32).unwrap();
+    for g in [&p32, &c32] {
+        assert_eq!(line_graph(g).unwrap().order(), g.size());
+        assert_eq!(chromatic_index(g), Ok(2));
+    }
+    let c33 = c32.with_edge(0, 2);
+    assert_eq!(c33.size(), 33);
+    bad(line_graph(&c33), "g");
+    bad(chromatic_index(&c33), "g");
+    // D3.12: 23 and 24 edges are valid for the Tutte family, 25 is not.
+    for e in [23, 24] {
+        let g = Graph::path(e + 1).unwrap();
+        assert!(tutte_polynomial(&g).is_ok());
+        assert!(flow_polynomial(&g).is_ok());
+        assert!(reliability_polynomial(&g).is_ok());
+    }
+    let p26 = Graph::path(26).unwrap();
+    bad(tutte_polynomial(&p26), "g");
+    bad(flow_polynomial(&p26), "g");
+    bad(reliability_polynomial(&p26), "g");
+    // D3.13: domination accepts orders 23 and 24, rejects 25 and 32; the others stay defined.
+    for n in [23, 24] {
+        let g = Graph::empty(n).unwrap();
+        assert_eq!(domination_number(&g), Ok(n));
+        assert_eq!(domination_polynomial(&g).unwrap().degree(), Some(n));
+    }
+    for n in [25, 32] {
+        let g = Graph::empty(n).unwrap();
+        bad(domination_polynomial(&g), "g");
+        bad(domination_number(&g), "g");
+        assert_eq!(independent_domination_number(&g), n);
+        assert_eq!(vertex_cover_number(&g), 0);
+    }
+}
+fn family_limits() {
+    use r::families::*;
+    // D3.15-D3.17: each count accepts its maximum and maximum - 1 and rejects the successor.
+    type Count = fn(usize) -> Result<u128, Error>;
+    let rows: [(Count, usize, u128); 12] = [
+        (labeled_graph_count, 16, 1),
+        (connected_labeled_graph_count, 16, 1),
+        (labeled_tree_count, 28, 1),
+        (unlabeled_graph_count, 16, 1),
+        (unlabeled_tree_count, 84, 1),
+        (labeled_rooted_tree_count, 27, 0),
+        (labeled_forest_count, 28, 1),
+        (unlabeled_rooted_tree_count, 84, 0),
+        (unlabeled_connected_graph_count, 16, 1),
+        (unlabeled_forest_count, 84, 1),
+        (labeled_even_graph_count, 17, 1),
+        (labeled_bicoloured_graph_count, 20, 1),
+    ];
+    for (f, max, at_zero) in rows {
+        assert_eq!(f(0), Ok(at_zero), "{max}");
+        assert!(f(1).is_ok() && f(max - 1).is_ok() && f(max).is_ok(), "{max}");
+        assert!(f(max - 1).unwrap() < f(max).unwrap(), "{max}");
+        for n in [max + 1, max + 2, usize::MAX] {
+            bad(f(n), "n");
+        }
+    }
+}
+fn argument_limits() {
+    use r::{charpoly::*, chromatic::*, matching::*, metric::*, trees::*};
+    // D3.9: walk lengths 0, 1 and 128 are accepted when representable, 129 is not.
+    for n in [0, 1, 5] {
+        let g = Graph::path(n).unwrap();
+        assert_eq!(walk_count(&g, 0), Ok(n as u128));
+        assert_eq!(closed_walk_count(&g, 0), Ok(n as u128));
+    }
+    let k2 = Graph::complete(2).unwrap();
+    for k in [1, 127, 128] {
+        assert_eq!(walk_count(&k2, k), Ok(2));
+        assert_eq!(closed_walk_count(&k2, k), Ok(if k % 2 == 0 { 2 } else { 0 }));
+    }
+    for k in [129, u32::MAX] {
+        bad(walk_count(&k2, k), "k");
+        bad(closed_walk_count(&Graph::empty(0).unwrap(), k), "k");
+    }
+    // D3.11: colouring count at k = 0 and k = u32::MAX.
+    assert_eq!(proper_colouring_count(&Graph::empty(0).unwrap(), 0), Ok(1));
+    assert_eq!(proper_colouring_count(&k2, 0), Ok(0));
+    let m = u128::from(u32::MAX);
+    assert_eq!(proper_colouring_count(&k2, u32::MAX), Ok(m * (m - 1)));
+    none(proper_colouring_count(&Graph::complete(32).unwrap(), u32::MAX));
+    // D3.14: maximum_matching needs floor(n/2) slots: one fewer fails, exact and one more work.
+    for n in [0, 1, 4, 5, 32] {
+        let g = Graph::path(n).unwrap();
+        let need = n / 2;
+        for len in [need, need + 1] {
+            let mut out = vec![[usize::MAX; 2]; len];
+            assert_eq!(maximum_matching(&g, &mut out), Ok(need));
+        }
+        if need > 0 {
+            let mut out = vec![[usize::MAX; 2]; need - 1];
+            bad(maximum_matching(&g, &mut out), "out");
+        }
+    }
+    // D3.19: v = n - 1 is valid, v = n and usize::MAX are not.
+    let c5 = Graph::cycle(5).unwrap();
+    assert_eq!(eccentricity(&c5, 4), Ok(2));
+    bad(eccentricity(&c5, 5), "v");
+    bad(eccentricity(&c5, usize::MAX), "v");
+    // D2.19: K28 tree count fits u128 and equals Cayley's count; K29 overflows to NoValue.
+    assert_eq!(
+        spanning_tree_count(&Graph::complete(28).unwrap()),
+        r::families::labeled_tree_count(28)
+    );
+    none(spanning_tree_count(&Graph::complete(29).unwrap()));
+    none(spanning_tree_count(&Graph::complete(32).unwrap()));
+}
+
+// Given two invalid arguments, when paired_invalid_order runs, then the documented first
+// error is returned (D3.1, D3.2, D3.19, D3.9).
+#[test]
+fn paired_invalid_order() {
+    use r::{charpoly::*, matching::*, metric::*};
+    // The order is checked before any edge.
+    bad(Graph::from_edges(33, &[[0, 0]]), "n");
+    bad(Graph::from_edges(usize::MAX, &[[5, 5], [0, 1], [0, 1]]), "n");
+    // Edges are checked in list order; inside one edge, range comes before loop.
+    let reason = |r: Result<Graph, Error>| match r {
+        Err(Error::InvalidInput { name: "edges", reason }) => reason,
+        other => panic!("{other:?}"),
+    };
+    let range = reason(Graph::from_edges(3, &[[0, 3]]));
+    let looped = reason(Graph::from_edges(3, &[[1, 1]]));
+    let repeated = reason(Graph::from_edges(3, &[[0, 1], [1, 0]]));
+    assert!(range != looped && looped != repeated && range != repeated);
+    assert_eq!(reason(Graph::from_edges(3, &[[3, 3]])), range);
+    assert_eq!(reason(Graph::from_edges(3, &[[1, 1], [0, 3]])), looped);
+    assert_eq!(reason(Graph::from_edges(3, &[[0, 3], [1, 1]])), range);
+    assert_eq!(reason(Graph::from_edges(3, &[[0, 1], [0, 1], [2, 2]])), repeated);
+    // Two oversize dimensions name the first parameter.
+    bad(Graph::complete_bipartite(usize::MAX, usize::MAX), "a");
+    bad(Graph::grid(usize::MAX, usize::MAX), "r");
+    bad(Graph::grid(33, 33), "r");
+    // An invalid vertex on a disconnected or empty graph is InvalidInput v, not NoValue.
+    let two = Graph::from_edges(4, &[[0, 1], [2, 3]]).unwrap();
+    for v in [4, usize::MAX] {
+        bad(eccentricity(&two, v), "v");
+    }
+    bad(eccentricity(&Graph::empty(0).unwrap(), 0), "v");
+    // An invalid walk length on a graph whose walks would overflow is InvalidInput k.
+    let k32 = Graph::complete(32).unwrap();
+    bad(walk_count(&k32, 129), "k");
+    bad(closed_walk_count(&k32, u32::MAX), "k");
+    // A short matching buffer is rejected even when the graph has no edge.
+    bad(maximum_matching(&Graph::empty(4).unwrap(), &mut []), "out");
+}
+
+fn member_specials<T: Float>() {
+    let b = |x: T| x.to_f64().to_bits();
+    let min_sub = if T::MANTISSA_DIGITS == 24 {
+        f64::from(f32::from_bits(1))
+    } else {
+        f64::from_bits(1)
+    };
+    let max = if T::MANTISSA_DIGITS == 24 {
+        f64::from(f32::MAX)
+    } else {
+        f64::MAX
+    };
+    // Zeros, subnormals, largest finite and infinities round-trip bit for bit.
+    for v in [0.0, -0.0, min_sub, -min_sub, max, -max, f64::INFINITY, f64::NEG_INFINITY] {
+        let x = T::from_f64(v);
+        assert_eq!(b(x), v.to_bits(), "{v:e}");
+        assert_eq!(x.is_finite(), v.is_finite(), "{v:e}");
+        assert_eq!(b(x.abs()), v.abs().to_bits(), "{v:e}");
+    }
+    // NaN of either sign stays NaN through every method and is never finite.
+    for v in [f64::NAN, -f64::NAN] {
+        let x = T::from_f64(v);
+        assert!(x.to_f64().is_nan() && x.abs().to_f64().is_nan() && x.sqrt().to_f64().is_nan());
+        assert!(!x.is_finite());
+        assert!(!x.abs().to_f64().is_sign_negative());
+    }
+    // sqrt: signed zero keeps its sign, negatives and -inf give NaN, a subnormal stays positive.
+    assert_eq!(b(T::from_f64(-0.0).sqrt()), (-0.0_f64).to_bits());
+    assert_eq!(b(T::from_f64(0.0).sqrt()), 0.0_f64.to_bits());
+    for v in [-min_sub, -1.0, -max, f64::NEG_INFINITY] {
+        assert!(T::from_f64(v).sqrt().to_f64().is_nan(), "{v:e}");
+    }
+    let root = T::from_f64(min_sub).sqrt();
+    assert!(root.is_finite() && root.to_f64() > 0.0);
+    assert!(T::from_f64(max).sqrt().is_finite());
+    // Integer conversions follow the primitive `as` casts.
+    let (u, s) = if T::MANTISSA_DIGITS == 24 {
+        (f64::from(u32::MAX as f32), usize::MAX as f32 as f64)
+    } else {
+        (f64::from(u32::MAX), usize::MAX as f64)
+    };
+    assert_eq!(b(T::from_u32(u32::MAX)), u.to_bits());
+    assert_eq!(b(T::from_usize(usize::MAX)), s.to_bits());
+    assert_eq!(b(T::from_u32(0)), 0.0_f64.to_bits());
+    assert_eq!(b(T::from_usize(0)), 0.0_f64.to_bits());
+}
+
+// Given f32 and every Float member, when float_member_specials runs, then the documented bits
+// hold for NaN, infinities, zeros and subnormals (D3.6).
+#[test]
+fn float_member_specials() {
+    member_specials::<f32>();
+    member_specials::<f64>();
+    // f32 narrowing: overflow goes to a signed infinity, values below half the smallest
+    // subnormal go to a signed zero, and each result matches the primitive `as` cast.
+    for v in [
+        f64::MAX,
+        -f64::MAX,
+        1e39,
+        f64::from_bits(1),
+        -f64::from_bits(1),
+        f64::MIN_POSITIVE,
+        f64::from(f32::MIN_POSITIVE),
+        f64::from(f32::MIN_POSITIVE) / 2.0,
+        0.1,
+    ] {
+        let x = <f32 as Float>::from_f64(v);
+        assert_eq!(x.to_bits(), (v as f32).to_bits(), "{v:e}");
+    }
+    assert_eq!(<f32 as Float>::from_f64(f64::MAX), f32::INFINITY);
+    assert_eq!(<f32 as Float>::from_f64(-f64::MAX), f32::NEG_INFINITY);
+    assert_eq!(<f32 as Float>::from_f64(-f64::from_bits(1)).to_bits(), (-0.0_f32).to_bits());
+    assert_eq!(<f32 as Float>::from_f64(f64::from_bits(1)).to_bits(), 0);
+    // Each f32 sentinel bit pattern is preserved by the trait methods.
+    for bits in [0_u32, 0x8000_0000, 1, 0x8000_0001, 0x007f_ffff, 0x7f7f_ffff, 0x7f80_0000, 0xff80_0000] {
+        let x = f32::from_bits(bits);
+        assert_eq!(<f32 as Float>::from_f64(x.to_f64()).to_bits(), bits);
+        assert_eq!(Float::abs(x).to_bits(), bits & 0x7fff_ffff);
+        assert_eq!(Float::is_finite(x), x.is_finite());
+    }
+}
+
 type Tuple = (String, String, String);
 fn tuples(text: &str, out: &mut std::collections::HashSet<Tuple>) {
     for line in text.lines().filter(|l| !l.starts_with('#')) {
