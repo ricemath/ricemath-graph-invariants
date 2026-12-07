@@ -5,8 +5,8 @@ from concurrent.futures import Future, ThreadPoolExecutor
 from threading import Barrier
 from time import monotonic
 
-import pytest
 import pyrmgraphinvariants as gi
+import pytest
 from pyrmgraphinvariants import _native as native
 from pyrmgraphinvariants._errors import check
 from test_replay import (

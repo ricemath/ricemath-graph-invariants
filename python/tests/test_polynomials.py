@@ -4,8 +4,8 @@ import inspect
 import struct
 from dataclasses import FrozenInstanceError
 
-import pytest
 import pyrmgraphinvariants as gi
+import pytest
 
 
 def test_forest_identity() -> None:

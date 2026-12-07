@@ -8,8 +8,8 @@ from dataclasses import dataclass, replace
 from itertools import chain
 from pathlib import Path
 
-import pytest
 import pyrmgraphinvariants as gi
+import pytest
 from pyrmgraphinvariants import _native as native
 from pyrmgraphinvariants._errors import check
 
