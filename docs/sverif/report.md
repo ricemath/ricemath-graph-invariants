@@ -90,15 +90,15 @@ Focused commands: `cargo test --offline --locked -j 2 --test sverif` initially r
 | D4.9 | yes | F3: tests/chromatic_more.rs contains route P identities; the additional fresh graphs and every conjunct requested by dod.md were not all exercised. Recheck 2, closed: sverif fresh_property_identities passes every conjunct on the fresh graphs, their relabelings and complements, and the family graphs. |
 | D4.10 | yes | F3: tests/tutte.rs contains route P identities; the additional fresh graphs and every conjunct requested by dod.md were not all exercised. Recheck 2, closed: sverif fresh_property_identities passes every conjunct on the fresh graphs, their relabelings and complements, and the family graphs. |
 | D4.11 | yes | F3: tests/tutte_more.rs contains route P identities; the additional fresh graphs and every conjunct requested by dod.md were not all exercised. Recheck 2, closed: sverif fresh_property_identities passes every conjunct on the fresh graphs, their relabelings and complements, and the family graphs. |
-| D4.12 | SKIPPED | F3: tests/matching.rs contains route P identities; the additional fresh graphs and every conjunct requested by dod.md were not all exercised. Recheck 2, closed: sverif fresh_property_identities passes every conjunct on the fresh graphs, their relabelings and complements, and the family graphs. |
+| D4.12 | yes | F3: tests/matching.rs contains route P identities; the additional fresh graphs and every conjunct requested by dod.md were not all exercised. Recheck 2, closed: sverif fresh_property_identities passes every conjunct on the fresh graphs, their relabelings and complements, and the family graphs. |
 | D4.13 | yes | tests/matching_more.rs identities and check_matching validate disjoint returned edges, perfect-matching equivalence, Hosoya recurrence and edge-cover identity on paths, complete graphs and stars; gate reruns these. |
-| D4.14 | SKIPPED | F3: tests/independence.rs contains route P identities; the additional fresh graphs and every conjunct requested by dod.md were not all exercised. Recheck 2, closed: sverif fresh_property_identities passes every conjunct on the fresh graphs, their relabelings and complements, and the family graphs. |
+| D4.14 | yes | F3: tests/independence.rs contains route P identities; the additional fresh graphs and every conjunct requested by dod.md were not all exercised. Recheck 2, closed: sverif fresh_property_identities passes every conjunct on the fresh graphs, their relabelings and complements, and the family graphs. |
 | D4.15 | yes | tests/domination.rs family_identities checks gamma<=i<=alpha, tau+alpha=n, odd D(G,1), complete/edgeless/path/cycle formulas for n=0..10. |
-| D4.16 | SKIPPED | F3: tests/families_more.rs contains route P identities; the additional fresh graphs and every conjunct requested by dod.md were not all exercised. Recheck 2, closed: sverif fresh_property_identities passes every conjunct on the fresh graphs, their relabelings and complements, and the family graphs. |
-| D4.17 | SKIPPED | F3: tests/families_euler.rs contains route P identities; the additional fresh graphs and every conjunct requested by dod.md were not all exercised. Recheck 2, closed: sverif fresh_property_identities passes every conjunct on the fresh graphs, their relabelings and complements, and the family graphs. |
-| D4.18 | SKIPPED | F3: tests/metric.rs contains route P identities; the additional fresh graphs and every conjunct requested by dod.md were not all exercised. Recheck 2, closed: sverif fresh_property_identities passes every conjunct on the fresh graphs, their relabelings and complements, and the family graphs. |
-| D4.19 | SKIPPED | F3: tests/metric_more.rs contains route P identities; the additional fresh graphs and every conjunct requested by dod.md were not all exercised. Recheck 2, closed: sverif fresh_property_identities passes every conjunct on the fresh graphs, their relabelings and complements, and the family graphs. |
-| D4.20 | SKIPPED | F3: tests/metric_more.rs contains route P identities; the additional fresh graphs and every conjunct requested by dod.md were not all exercised. Recheck 2, closed: sverif fresh_property_identities passes every conjunct on the fresh graphs, their relabelings and complements, and the family graphs. |
+| D4.16 | yes | F3: tests/families_more.rs contains route P identities; the additional fresh graphs and every conjunct requested by dod.md were not all exercised. Recheck 2, closed: sverif fresh_property_identities passes every conjunct on the fresh graphs, their relabelings and complements, and the family graphs. |
+| D4.17 | yes | F3: tests/families_euler.rs contains route P identities; the additional fresh graphs and every conjunct requested by dod.md were not all exercised. Recheck 2, closed: sverif fresh_property_identities passes every conjunct on the fresh graphs, their relabelings and complements, and the family graphs. |
+| D4.18 | yes | F3: tests/metric.rs contains route P identities; the additional fresh graphs and every conjunct requested by dod.md were not all exercised. Recheck 2, closed: sverif fresh_property_identities passes every conjunct on the fresh graphs, their relabelings and complements, and the family graphs. |
+| D4.19 | yes | F3: tests/metric_more.rs contains route P identities; the additional fresh graphs and every conjunct requested by dod.md were not all exercised. Recheck 2, closed: sverif fresh_property_identities passes every conjunct on the fresh graphs, their relabelings and complements, and the family graphs. |
+| D4.20 | yes | F3: tests/metric_more.rs contains route P identities; the additional fresh graphs and every conjunct requested by dod.md were not all exercised. Recheck 2, closed: sverif fresh_property_identities passes every conjunct on the fresh graphs, their relabelings and complements, and the family graphs. |
 | D5.1 | SKIPPED | F2/F3: capi/tests/replay.rs (27 base plus 29 extension functions compared with core); complete fresh cross-binding replay required by this statement is absent; existing fixture replay remains enabled. |
 | D5.2 | SKIPPED | F2/F3: capi/tests/replay.rs (27 base plus 29 extension functions compared with core); complete fresh cross-binding replay required by this statement is absent; existing fixture replay remains enabled. |
 | D5.3 | SKIPPED | F2/F3: capi/tests/replay.rs (27 base plus 29 extension functions compared with core); complete fresh cross-binding replay required by this statement is absent; existing fixture replay remains enabled. |
@@ -179,4 +179,22 @@ F3 — **B**, still open for every SKIPPED row. D7.7 is no longer a failure: the
 
 No check showed that the code is wrong. Grade stays **B**: the open findings are F1, F2 and F3, all B. Follow-up rows: docs/sverif/followups.md.
 
-SVERIF: B 2026-12-07 33aa09af5d1b4417a6650ad9082d8a1c54051987
+Recheck 1 grade line (history): `SVERIF: B 2026-12-07 33aa09af5d1b4417a6650ad9082d8a1c54051987`.
+
+## Recheck 2 (GRAPHINV-SVERIF-4-RECHECK-2)
+
+Base: `e9928143bfd4d56ff1ecd65c3133ea74ff84ac20`, after the fix rows FIX-R2-1-RUSTDOC-CITATIONS, FIX-R2-2-FRESH-ROUTES-S-X, FIX-R2-3-BOUNDARY-MATRIX, FIX-R2-4-PROPERTY-ROUTES and FIX-R2-5-BINDING-EXT-REPLAY. This row changed no line of src/ or of the other protected folders, and no test.
+
+Tests: `cargo test --offline --test sverif` gave 15 passed, 0 failed, 0 ignored (3.79 s). `cargo test --offline --test fn_docs` gave 12 passed, 0 failed, 0 ignored, including rustdoc_citation_status and rustdoc_number_type_rule. tests/sverif.rs has no `#[ignore]`: no fix row left an ignored test and no check showed a defect.
+
+Tools: system `python3 -I` has mpmath 1.3.0 and no sympy. The project venv with numpy and scipy needed an approval that this session did not get, so the generator was not run again. Route X stays proved by the committed x and k columns that fresh_f64 and fresh_f32 check. cargo public-api is still not installed.
+
+F1: **closed**. D6.1 and D6.3 are yes: fn_docs rustdoc_citation_status and rustdoc_number_type_rule pass.
+
+F2: **B**, still open for the D5 replay groups only. Closed: D2.1 to D2.18 (fresh_route_s_agrees, fresh_f64, fresh_f32) and D2.19 (argument_limits, family_limits). Open: cgo has no extension replay against the oracle column `o`, and ctypes exposes no extension function (D5.1 to D5.16).
+
+F3: **B**, still open for the remaining SKIPPED rows: D1.2 (no external compile-fail check of the sealed Float trait), D1.24 (no approved upstream documentation census; no network), D3.4, D3.8 and D3.20 (no sverif test names them), D5.1 to D5.18 (cgo replay; no injection hook for kinds 4, 5 and 100), D6.2 and D6.6 (no per-member example and ownership census), D7.4 (no mutation check per O/S/X/P route) and D7.7 (the checkout-local TMPDIR gate needed an approval again; the default gate result is below). Closed: D3.1, D3.2, D3.5, D3.6, D3.9 to D3.19 (boundary_matrix, paired_invalid_order, sentinels_both_precisions, float_member_specials) and D4.1 to D4.20 except D4.13 and D4.15, which were yes before (fresh_property_identities).
+
+No check showed that the code is wrong. Grade stays **B**: the open findings are F2 and F3, both B. Follow-up rows: docs/sverif/followups.md.
+
+SVERIF: B 2026-12-07 e9928143bfd4d56ff1ecd65c3133ea74ff84ac20
