@@ -432,7 +432,11 @@ fn graph_limits() {
         bad(Graph::from_edges(n, &[]), "n");
     }
     for n in [2, 31, 32] {
-        assert!(Graph::from_edges(n, &[[0, n - 1]]).unwrap().has_edge(n - 1, 0));
+        assert!(
+            Graph::from_edges(n, &[[0, n - 1]])
+                .unwrap()
+                .has_edge(n - 1, 0)
+        );
         bad(Graph::from_edges(n, &[[0, n]]), "edges");
         bad(Graph::from_edges(n, &[[n, 0]]), "edges");
         bad(Graph::from_edges(n, &[[0, usize::MAX]]), "edges");
@@ -472,7 +476,14 @@ fn builder_limits() {
     for (a, b) in [(16, 17), (33, 0), (0, 33), (usize::MAX, 1), (1, usize::MAX)] {
         bad(Graph::complete_bipartite(a, b), "a");
     }
-    for (r, c) in [(0, 0), (4, 8), (1, 32), (32, 1), (0, usize::MAX), (usize::MAX, 0)] {
+    for (r, c) in [
+        (0, 0),
+        (4, 8),
+        (1, 32),
+        (32, 1),
+        (0, usize::MAX),
+        (usize::MAX, 0),
+    ] {
         assert_eq!(Graph::grid(r, c).unwrap().order(), r * c);
     }
     for (r, c) in [(3, 11), (1, 33), (33, 1), (usize::MAX, 2), (2, usize::MAX)] {
@@ -537,7 +548,10 @@ fn family_limits() {
     ];
     for (f, max, at_zero) in rows {
         assert_eq!(f(0), Ok(at_zero), "{max}");
-        assert!(f(1).is_ok() && f(max - 1).is_ok() && f(max).is_ok(), "{max}");
+        assert!(
+            f(1).is_ok() && f(max - 1).is_ok() && f(max).is_ok(),
+            "{max}"
+        );
         assert!(f(max - 1).unwrap() < f(max).unwrap(), "{max}");
         for n in [max + 1, max + 2, usize::MAX] {
             bad(f(n), "n");
@@ -555,7 +569,10 @@ fn argument_limits() {
     let k2 = Graph::complete(2).unwrap();
     for k in [1, 127, 128] {
         assert_eq!(walk_count(&k2, k), Ok(2));
-        assert_eq!(closed_walk_count(&k2, k), Ok(if k % 2 == 0 { 2 } else { 0 }));
+        assert_eq!(
+            closed_walk_count(&k2, k),
+            Ok(if k % 2 == 0 { 2 } else { 0 })
+        );
     }
     for k in [129, u32::MAX] {
         bad(walk_count(&k2, k), "k");
@@ -566,7 +583,10 @@ fn argument_limits() {
     assert_eq!(proper_colouring_count(&k2, 0), Ok(0));
     let m = u128::from(u32::MAX);
     assert_eq!(proper_colouring_count(&k2, u32::MAX), Ok(m * (m - 1)));
-    none(proper_colouring_count(&Graph::complete(32).unwrap(), u32::MAX));
+    none(proper_colouring_count(
+        &Graph::complete(32).unwrap(),
+        u32::MAX,
+    ));
     // D3.14: maximum_matching needs floor(n/2) slots: one fewer fails, exact and one more work.
     for n in [0, 1, 4, 5, 32] {
         let g = Graph::path(n).unwrap();
@@ -601,10 +621,16 @@ fn paired_invalid_order() {
     use r::{charpoly::*, matching::*, metric::*};
     // The order is checked before any edge.
     bad(Graph::from_edges(33, &[[0, 0]]), "n");
-    bad(Graph::from_edges(usize::MAX, &[[5, 5], [0, 1], [0, 1]]), "n");
+    bad(
+        Graph::from_edges(usize::MAX, &[[5, 5], [0, 1], [0, 1]]),
+        "n",
+    );
     // Edges are checked in list order; inside one edge, range comes before loop.
     let reason = |r: Result<Graph, Error>| match r {
-        Err(Error::InvalidInput { name: "edges", reason }) => reason,
+        Err(Error::InvalidInput {
+            name: "edges",
+            reason,
+        }) => reason,
         other => panic!("{other:?}"),
     };
     let range = reason(Graph::from_edges(3, &[[0, 3]]));
@@ -614,7 +640,10 @@ fn paired_invalid_order() {
     assert_eq!(reason(Graph::from_edges(3, &[[3, 3]])), range);
     assert_eq!(reason(Graph::from_edges(3, &[[1, 1], [0, 3]])), looped);
     assert_eq!(reason(Graph::from_edges(3, &[[0, 3], [1, 1]])), range);
-    assert_eq!(reason(Graph::from_edges(3, &[[0, 1], [0, 1], [2, 2]])), repeated);
+    assert_eq!(
+        reason(Graph::from_edges(3, &[[0, 1], [0, 1], [2, 2]])),
+        repeated
+    );
     // Two oversize dimensions name the first parameter.
     bad(Graph::complete_bipartite(usize::MAX, usize::MAX), "a");
     bad(Graph::grid(usize::MAX, usize::MAX), "r");
@@ -646,7 +675,16 @@ fn member_specials<T: Float>() {
         f64::MAX
     };
     // Zeros, subnormals, largest finite and infinities round-trip bit for bit.
-    for v in [0.0, -0.0, min_sub, -min_sub, max, -max, f64::INFINITY, f64::NEG_INFINITY] {
+    for v in [
+        0.0,
+        -0.0,
+        min_sub,
+        -min_sub,
+        max,
+        -max,
+        f64::INFINITY,
+        f64::NEG_INFINITY,
+    ] {
         let x = T::from_f64(v);
         assert_eq!(b(x), v.to_bits(), "{v:e}");
         assert_eq!(x.is_finite(), v.is_finite(), "{v:e}");
@@ -706,10 +744,22 @@ fn float_member_specials() {
     }
     assert_eq!(<f32 as Float>::from_f64(f64::MAX), f32::INFINITY);
     assert_eq!(<f32 as Float>::from_f64(-f64::MAX), f32::NEG_INFINITY);
-    assert_eq!(<f32 as Float>::from_f64(-f64::from_bits(1)).to_bits(), (-0.0_f32).to_bits());
+    assert_eq!(
+        <f32 as Float>::from_f64(-f64::from_bits(1)).to_bits(),
+        (-0.0_f32).to_bits()
+    );
     assert_eq!(<f32 as Float>::from_f64(f64::from_bits(1)).to_bits(), 0);
     // Each f32 sentinel bit pattern is preserved by the trait methods.
-    for bits in [0_u32, 0x8000_0000, 1, 0x8000_0001, 0x007f_ffff, 0x7f7f_ffff, 0x7f80_0000, 0xff80_0000] {
+    for bits in [
+        0_u32,
+        0x8000_0000,
+        1,
+        0x8000_0001,
+        0x007f_ffff,
+        0x7f7f_ffff,
+        0x7f80_0000,
+        0xff80_0000,
+    ] {
         let x = f32::from_bits(bits);
         assert_eq!(<f32 as Float>::from_f64(x.to_f64()).to_bits(), bits);
         assert_eq!(Float::abs(x).to_bits(), bits & 0x7fff_ffff);
