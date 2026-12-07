@@ -195,6 +195,8 @@ F2: **B**, still open for the D5 replay groups only. Closed: D2.1 to D2.18 (fres
 
 F3: **B**, still open for the remaining SKIPPED rows: D1.2 (no external compile-fail check of the sealed Float trait), D1.24 (no approved upstream documentation census; no network), D3.4, D3.8 and D3.20 (no sverif test names them), D5.1 to D5.18 (cgo replay; no injection hook for kinds 4, 5 and 100), D6.2 and D6.6 (no per-member example and ownership census), D7.4 (no mutation check per O/S/X/P route) and D7.7 (the checkout-local TMPDIR gate needed an approval again; the default gate result is below). Closed: D3.1, D3.2, D3.5, D3.6, D3.9 to D3.19 (boundary_matrix, paired_invalid_order, sentinels_both_precisions, float_member_specials) and D4.1 to D4.20 except D4.13 and D4.15, which were yes before (fresh_property_identities).
 
+Gate: `bash tools/gate.sh` with the default TMPDIR exited 0 and its last line was `GATE GREEN`. The checkout-local TMPDIR form was not run, so D7.7 stays SKIPPED.
+
 No check showed that the code is wrong. Grade stays **B**: the open findings are F2 and F3, both B. Follow-up rows: docs/sverif/followups.md.
 
 SVERIF: B 2026-12-07 e9928143bfd4d56ff1ecd65c3133ea74ff84ac20
