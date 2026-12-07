@@ -1783,7 +1783,7 @@ fn rust_binding() -> Binding {
         "pub trait ",
         "pub const ",
     ];
-    for f in files("src", |f| f.ends_with(".rs")) {
+    for f in files("src", |f| has_ext(f, "rs")) {
         let text = read(&f);
         let text = text.split("#[cfg(test)]").next().unwrap_or_default();
         for name in declared(text, &starts) {
@@ -1793,8 +1793,8 @@ fn rust_binding() -> Binding {
             }
         }
     }
-    let mut examples = files("tests", |f| f.ends_with(".rs"));
-    examples.extend(files("examples", |f| f.ends_with(".rs")));
+    let mut examples = files("tests", |f| has_ext(f, "rs"));
+    examples.extend(files("examples", |f| has_ext(f, "rs")));
     Binding {
         name: "Rust crate",
         members,
@@ -1820,9 +1820,7 @@ fn c_binding() -> Binding {
         }
     }
     let mut examples = vec!["capi/examples/example.c".to_owned()];
-    examples.extend(files("capi/tests", |f| {
-        f.ends_with(".rs") || f.ends_with(".c")
-    }));
+    examples.extend(files("capi/tests", |f| has_ext(f, "rs") || has_ext(f, "c")));
     Binding {
         name: "C header",
         members,
@@ -1861,7 +1859,7 @@ fn wasm_binding() -> Binding {
         }
     }
     let mut examples = vec!["wasm/js/example.mjs".to_owned()];
-    examples.extend(files("wasm/tests", |f| f.ends_with(".mjs")));
+    examples.extend(files("wasm/tests", |f| has_ext(f, "mjs")));
     Binding {
         name: "wasm module",
         members,
@@ -1873,7 +1871,7 @@ fn wasm_binding() -> Binding {
 // Exported Go names: functions, methods, types, and top-level or grouped const and var names.
 fn go_exported(dir: &str) -> Vec<String> {
     let mut members: Vec<String> = Vec::new();
-    for f in files(dir, |f| f.ends_with(".go") && !f.ends_with("_test.go")) {
+    for f in files(dir, |f| has_ext(f, "go") && !f.ends_with("_test.go")) {
         let text = read(&f);
         let mut group = false;
         for line in text.lines() {
@@ -1926,7 +1924,7 @@ fn python_binding() -> Binding {
     let list = list.split(']').next().unwrap_or_default();
     let members = list.split('"').skip(1).step_by(2).map(str::to_owned);
     let mut examples = vec!["python/examples/example.py".to_owned()];
-    examples.extend(files("python/tests", |f| f.ends_with(".py")));
+    examples.extend(files("python/tests", |f| has_ext(f, "py")));
     Binding {
         name: "ctypes package",
         members: members.collect(),
@@ -2013,7 +2011,7 @@ fn binding_constants_agree() {
         all |= bit;
     }
     assert_eq!(all, (1 << bits.len()) - 1);
-    let go = files("go", |f| f.ends_with(".go") && !f.ends_with("_test.go"));
+    let go = files("go", |f| has_ext(f, "go") && !f.ends_with("_test.go"));
     let go: String = go.iter().map(|f| read(f)).collect::<Vec<_>>().join("\n");
     assert_eq!(constant(&go, "MaxVertices"), r::MAX_VERTICES.to_string());
     assert_eq!(
@@ -2047,7 +2045,7 @@ fn example_census() {
         for f in &b.examples {
             let dir = f.rsplit_once('/').map_or("", |p| p.0);
             let rust =
-                f.ends_with(".rs") && gate.contains("cargo test --offline --locked $J --workspace");
+                has_ext(f, "rs") && gate.contains("cargo test --offline --locked $J --workspace");
             let go =
                 f.ends_with("_test.go") && gate.contains("(cd go && CGO_ENABLED=1 go test -race");
             let base = f.rsplit_once('/').map_or(f.as_str(), |p| p.1);
@@ -2098,4 +2096,10 @@ fn example_census() {
         }
     }
     assert!(gaps.is_empty(), "{} gaps:\n{}", gaps.len(), gaps.join("\n"));
+}
+
+fn has_ext(file: &str, ext: &str) -> bool {
+    std::path::Path::new(file)
+        .extension()
+        .is_some_and(|e| e.eq_ignore_ascii_case(ext))
 }
