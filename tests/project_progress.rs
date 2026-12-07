@@ -12,10 +12,16 @@ fn readme_has_one_progress_block_after_first_heading() {
     let end = "<!-- factory-progress:end -->";
     assert_eq!(text.matches(start).count(), 1, "one start marker");
     assert_eq!(text.matches(end).count(), 1, "one end marker");
-    let first_heading = text.find("\n# ").or_else(|| text.find("# ")).expect("heading");
+    let first_heading = text
+        .find("\n# ")
+        .or_else(|| text.find("# "))
+        .expect("heading");
     let s = text.find(start).unwrap();
     let e = text.find(end).unwrap();
-    assert!(first_heading < s && s < e, "block lies after the first heading");
+    assert!(
+        first_heading < s && s < e,
+        "block lies after the first heading"
+    );
     let block = &text[s..e + end.len()];
     assert!(block.contains("## Factory progress"));
     assert!(block.contains("| 112 | 4 | 0 | 2 |"));
