@@ -1683,9 +1683,9 @@ impl Clock {
     fn start() -> Self {
         Clock(thread_cpu_ns(), std::time::Instant::now())
     }
-    fn elapsed(&self) -> std::time::Duration {
+    fn elapsed(&self) -> core::time::Duration {
         match (self.0, thread_cpu_ns()) {
-            (Some(a), Some(b)) => std::time::Duration::from_nanos(b.saturating_sub(a)),
+            (Some(a), Some(b)) => core::time::Duration::from_nanos(b.saturating_sub(a)),
             _ => self.1.elapsed(),
         }
     }
