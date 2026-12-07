@@ -1,4 +1,5 @@
 // Injects the boundary kinds 4, 5 and 100 through a test-only wrapper of the module exports,
+// Code 100 (bad_call) has no argument position (docs/wasm.md), so it is injected alone.
 // and checks the documented code, kind, kind name, field and reason of the thrown GraphError.
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
@@ -26,7 +27,7 @@ WebAssembly.instantiate = original;
 assert.deepEqual([KIND.PANIC, KIND.UNKNOWN_ERROR, KIND.BAD_CALL], [4, 5, 100]);
 assert.equal(m.graphs.path(3).n, 3);
 for (const [kind, kindName] of [[4, 'panic'], [5, 'unknown_error'], [100, 'bad_call']]) {
-  for (const code of [kind, kind + 256]) {
+  for (const code of kind === 100 ? [kind] : [kind, kind + 256]) {
     injected = code;
     assert.throws(() => m.graphs.path(3), error => {
       assert(error instanceof GraphError);
