@@ -457,42 +457,62 @@ def odd_girth_s(adj: list) -> int | None:
 
 def euler_transform(b: list, limit: int) -> list:
     """Multisets of the objects counted by b (index 1..limit)."""
-    c = [0] + [sum(dd * b[dd] for dd in range(1, k + 1) if k % dd == 0) for k in range(1, limit + 1)]
+    c = [0] + [sum(dd * b[dd] for dd in range(1, k + 1) if k % dd == 0)
+               for k in range(1, limit + 1)]
     a = [1]
     for n in range(1, limit + 1):
         a.append(sum(c[k] * a[n - k] for k in range(1, n + 1)) // n)
     return a
 
 
+def labeled_forest_s(n: int) -> int:
+    """Labelled forests as the exponential of the tree EGF: m a_m = sum k t_k a_(m-k)."""
+    t = [Fraction(0)] + [Fraction(k ** (k - 2) if k > 1 else 1, factorial(k))
+                         for k in range(1, n + 1)]
+    e = [Fraction(1)]
+    for m in range(1, n + 1):
+        e.append(sum(k * t[k] * e[m - k] for k in range(1, m + 1)) / m)
+    return int(e[n] * factorial(n))
+
+
 def count_s(fn: str, n: int) -> str:
     """Route S for the count functions: a second formula, or '-' where none is coded."""
-    if fn == "labeled_graph_count":
-        return str(sum(comb(n * (n - 1) // 2, k) for k in range(n * (n - 1) // 2 + 1)))
-    if fn == "connected_labeled_graph_count":
-        return str(F.connected_s(n))
-    if fn == "labeled_tree_count":
-        return str(F.labeled_trees_s(n)) if n else "1"
-    if fn == "labeled_rooted_tree_count":
-        return str(n * F.labeled_trees_s(n)) if n else "0"
-    if fn == "unlabeled_graph_count" and n <= 8:  # Burnside over n! permutations
-        return str(F.unlabeled_s(n))
-    if fn == "unlabeled_tree_count":
-        return str(F.unlabeled_trees_s(n))
-    if fn == "unlabeled_rooted_tree_count":
-        return str(F.rooted_trees_euler(n)[n]) if n else "0"
-    if fn == "unlabeled_forest_count":
-        trees = [0] + [F.unlabeled_trees_s(k) for k in range(1, n + 1)]
-        return str(euler_transform(trees, n)[n])
-    if fn == "labeled_forest_count":  # exp of the tree EGF: n a_n = sum k t_k a_(n-k)
-        t = [Fraction(0)] + [Fraction(k ** (k - 2) if k > 1 else 1, factorial(k))
-                             for k in range(1, n + 1)]
-        e = [Fraction(1)]
-        for m in range(1, n + 1):
-            e.append(sum(k * t[k] * e[m - k] for k in range(1, m + 1)) / m)
-        return str(int(e[n] * factorial(n)))
-    if fn == "labeled_even_graph_count":
-        return str(2 ** (n * (n - 1) // 2 - n + 1)) if n else "1"
-    return "-"
+    table = {
+        "labeled_graph_count": lambda: sum(
+            comb(n * (n - 1) // 2, k) for k in range(n * (n - 1) // 2 + 1)),
+        "connected_labeled_graph_count": lambda: F.connected_s(n),
+        "labeled_tree_count": lambda: F.labeled_trees_s(n) if n else 1,
+        "labeled_rooted_tree_count": lambda: n * F.labeled_trees_s(n) if n else 0,
+        "unlabeled_tree_count": lambda: F.unlabeled_trees_s(n),
+        "unlabeled_rooted_tree_count": lambda: F.rooted_trees_euler(n)[n] if n else 0,
+        "unlabeled_forest_count": lambda: euler_transform(
+            [0] + [F.unlabeled_trees_s(k) for k in range(1, n + 1)], n)[n],
+        "labeled_forest_count": lambda: labeled_forest_s(n),
+        "labeled_even_graph_count": lambda: 2 ** (n * (n - 1) // 2 - n + 1) if n else 1,
+    }
+    if n <= 8:  # Burnside over n! permutations
+        table["unlabeled_graph_count"] = lambda: F.unlabeled_s(n)
+    f = table.get(fn)
+    return "-" if f is None else str(f())
+
+
+def route_s_metric(fn: str, g: Graph, ints: str, adj: list) -> str | None:
+    """Route S of the distance and tree functions (None: not a metric function)."""
+    table = {
+        **dict.fromkeys(("component_count", "diameter", "radius", "wiener_index"),
+                        lambda: str(F.metric_value(fn, F.distances_s(g), g))),
+        "spanning_tree_count": lambda: str(F.tree_count_s(g)),
+        "triangle_count": lambda: str(F.triangles_s(g)),
+        **dict.fromkeys(("eccentricity", "center", "periphery", "hyper_wiener_index",
+                         "degree_distance", "gutman_index"),
+                        lambda: metric_more_s(fn, g, ints)),
+    }
+    if g[0] <= 12:
+        table["girth"] = lambda: str(F.girth_s(g))
+        table["is_bipartite"] = lambda: str(int(odd_girth_s(adj) is None))
+        table["odd_girth"] = lambda: str(odd_girth_s(adj))
+    f = table.get(fn)
+    return None if f is None else f()
 
 
 def route_s(fn: str, g: Graph, ints: str) -> str:
@@ -501,23 +521,9 @@ def route_s(fn: str, g: Graph, ints: str) -> str:
     adj = [[0] * n for _ in range(n)]
     for u, v in edges:
         adj[u][v] = adj[v][u] = 1
-    small = n <= 12
-    if fn in {"component_count", "diameter", "radius", "wiener_index"}:
-        return str(F.metric_value(fn, F.distances_s(g), g))
-    if fn == "spanning_tree_count":
-        return str(F.tree_count_s(g))
-    if fn == "triangle_count":
-        return str(F.triangles_s(g))
-    if fn == "girth" and small:
-        return str(F.girth_s(g))
-    if fn in {"eccentricity", "center", "periphery", "hyper_wiener_index", "degree_distance",
-              "gutman_index"}:
-        return metric_more_s(fn, g, ints)
-    if fn in {"is_bipartite", "odd_girth"} and small:
-        odd = odd_girth_s(adj)
-        return str(int(odd is None)) if fn == "is_bipartite" else str(odd)
-    if not small:
-        return "-"
+    metric = route_s_metric(fn, g, ints, adj)
+    if metric is not None or n > 12:
+        return metric or "-"
     if fn.endswith("characteristic_polynomial"):
         return principal_minor_poly(matrices(g)[fn])
     if fn in {"walk_count", "closed_walk_count"}:
@@ -531,6 +537,12 @@ def route_s(fn: str, g: Graph, ints: str) -> str:
     }
     if fn in match:
         return match[fn]
+    return route_s_rest(fn, g, ints)
+
+
+def route_s_rest(fn: str, g: Graph, ints: str) -> str:
+    """Route S of the vertex-subset, domination and edge-subset functions."""
+    n, edges = g
     ind, cli = F.independence_s(g), F.independence_s(F.complement(g))
     vert = {
         "independence_polynomial": poly_str(ind), "clique_polynomial": poly_str(cli),
@@ -544,6 +556,12 @@ def route_s(fn: str, g: Graph, ints: str) -> str:
         return {"domination_polynomial": poly_str(cs),
                 "domination_number": str(next(i for i, c in enumerate(cs) if c)),
                 "independent_domination_number": str(idn)}[fn]
+    return route_s_edges(fn, g, ints)
+
+
+def route_s_edges(fn: str, g: Graph, ints: str) -> str:
+    """Route S of the edge-subset functions (line graph, edge colouring, Tutte, chromatic)."""
+    n, edges = g
     if fn == "line_graph":
         ld = sorted(sum(1 for f in edges if f != e and set(f) & set(e)) for e in edges)
         return poly_str([len(edges), sum(ld) // 2, *ld])
@@ -598,10 +616,9 @@ def route_x(fn: str, g: Graph, ints: str, np: ModuleType) -> str:
     lap = np.diag(a.sum(axis=1)) - a
     if fn == "spanning_tree_count":
         return str(round(float(np.linalg.det(lap[1:, 1:].astype(float))))) if n else "-"
-    if fn == "component_count":
-        return str(n - int(np.linalg.matrix_rank(lap.astype(float))))
-    if fn == "triangle_count":
-        return str(int(np.trace(a @ a @ a)) // 6)
+    if fn in {"component_count", "triangle_count"}:
+        return str(n - int(np.linalg.matrix_rank(lap.astype(float))) if fn == "component_count"
+                   else int(np.trace(a @ a @ a)) // 6)
     if fn in {"walk_count", "closed_walk_count"}:
         p = np.linalg.matrix_power(a, int(ints))
         return str(int(p.trace() if fn == "closed_walk_count" else p.sum()))
