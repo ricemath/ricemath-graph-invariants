@@ -91,7 +91,7 @@ func TestDocsGoNamesEveryFunction(t *testing.T) {
 				return true
 			}
 			value := entry.Value
-			if generic, ok := value.(*ast.IndexExpr); ok {
+			if generic, isIndex := value.(*ast.IndexExpr); isIndex {
 				value = generic.X
 			}
 			name, ok := value.(*ast.Ident)

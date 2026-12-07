@@ -98,8 +98,8 @@ func DominationNumber(g *Graph) (int, error) {
 	if e != nil {
 		return 0, e
 	}
-	for k, v := range p.coeffs {
-		if v.Sign() > 0 {
+	for k := range p.coeffs {
+		if p.coeffs[k].Sign() > 0 {
 			return k, nil
 		}
 	}
