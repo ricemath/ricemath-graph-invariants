@@ -11,6 +11,7 @@ from pathlib import Path
 import pyrmgraphinvariants as gi
 import pytest
 from pyrmgraphinvariants import _native as native
+from pyrmgraphinvariants._errors import GraphInvariantsError as CtypesError
 from pyrmgraphinvariants._errors import check
 
 _MASK = (1 << 64) - 1
@@ -147,7 +148,8 @@ def compare_row(row: FixtureRow) -> str | None:
                     function = getattr(gi, row.name + "_f32")
                 value = function(graph)
         words = encode(value)
-    except gi.GraphInvariantsError as error:
+    # The short-spectrum rows call the C prototype (ctypes errors); the rest use the backend.
+    except (gi.GraphInvariantsError, CtypesError) as error:
         code, field = error.code, error.field
     if code != row.code:
         difference = f"code {code}, expected {row.code}"
