@@ -200,6 +200,41 @@ awk '
 test -s target/wasm/example.expected
 diff -u target/wasm/example.expected target/wasm/example.actual
 
+step "WebAssembly: binding census, an example for each wrapper member that no other example calls"
+# census-wasm-begin (tests/sverif.rs example_census reads this block)
+node --input-type=module -e '
+import { readFileSync } from "node:fs";
+const { load, KIND, GraphError } = await import(process.cwd() + "/wasm/js/graph-invariants.js");
+const m = await load(readFileSync(process.argv[1]));
+const g = m.graphs;
+const check = (ok, what) => { if (!ok) throw new Error("census: " + what); };
+const p = g.path(5);
+check(p.n === 5 && m.diameter(p) === 4 && m.spanningTreeCount(p) === 1n, "path");
+const c = g.cycle(5);
+check(c.n === 5 && m.girth(c) === 5 && m.spanningTreeCount(c) === 5n, "cycle");
+const k = g.complete(5);
+check(k.n === 5 && m.triangleCount(k) === 10n && m.spanningTreeCount(k) === 125n, "complete");
+const s = g.star(5);
+check(m.diameter(s) === 2 && m.triangleCount(s) === 0n && m.spanningTreeCount(s) === 1n, "star");
+const w = g.wheel(6);
+check(m.radius(w) === 1 && m.girth(w) === 3 && m.componentCount(w) === 1, "wheel");
+const q = g.hypercube(3);
+check(q.n === 8 && m.girth(q) === 4 && m.diameter(q) === 3, "hypercube");
+const b = g.completeBipartite(2, 3);
+check(b.n === 5 && m.girth(b) === 4 && m.spanningTreeCount(b) === 12n, "completeBipartite");
+const even = g.cycle(6);
+const lap = Array.from(m.laplacianSpectrum(even)).sort((x, y) => x - y);
+const signless = Array.from(m.signlessLaplacianSpectrum(even)).sort((x, y) => x - y);
+check(lap.every((x, i) => Math.abs(x - signless[i]) < 1e-9), "signlessLaplacianSpectrum");
+const norm = m.normalizedLaplacianSpectrum(c).reduce((x, y) => x + y, 0);
+check(Math.abs(norm - c.n) < 1e-9, "normalizedLaplacianSpectrum");
+let kind = KIND.OK;
+try { g.path(m.graphs.complete(32).n + 1); } catch (e) { kind = e instanceof GraphError ? e.kind : -1; }
+check(kind === KIND.INVALID_INPUT, "KIND");
+console.log("binding census: wasm members ran");
+' target/wasm/ricemath_graph_invariants_wasm.wasm
+# census-wasm-end
+
 step "Python: ruff check and ruff format --check (python/)"
 ruff check --config tools/lint/ruff.toml python && ruff format --config tools/lint/ruff.toml --check python
 step "Python: package tests under pytest (ctypes over the C library)"
