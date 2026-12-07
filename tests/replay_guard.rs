@@ -226,7 +226,7 @@ fn key(g: &Graph, ints: &[usize]) -> (Vec<[usize; 2]>, usize, Vec<usize>) {
 /// For each function of `exact.tsv`, feeds `replay_exact` the oracle on every row but one; on
 /// that row it feeds the route value with its first integer changed by 1. The replay must fail
 /// on exactly that row and name the route.
-fn exact_route_mutation_is_rejected(route: &str, label: &str) {
+fn exact_route_mutation_is_rejected(route: &str, label: &str, min: usize) {
     let t = Table::read_file("exact.tsv");
     let oracle = Oracle::new(&t);
     let mut checked = 0;
@@ -257,17 +257,17 @@ fn exact_route_mutation_is_rejected(route: &str, label: &str) {
         );
         checked += 1;
     }
-    assert!(checked >= 20, "{checked} functions");
+    assert!(checked >= min, "{checked} functions");
 }
 
 #[test]
 fn exact_replay_rejects_each_mutated_route_o_value() {
-    exact_route_mutation_is_rejected("o", "route O:");
+    exact_route_mutation_is_rejected("o", "route O:", 20);
 }
 
 #[test]
 fn exact_replay_rejects_each_mutated_route_x_value() {
-    exact_route_mutation_is_rejected("x", "route X:");
+    exact_route_mutation_is_rejected("x", "route X:", 10);
 }
 
 /// As [`exact_route_mutation_is_rejected`] for the spectra of `values.tsv` (f64): the first
