@@ -106,7 +106,10 @@ mod replay_oracle {
     }
 
     fn oracle_poly(o: &str) -> RmGraphinvPoly {
-        let c: Vec<i128> = o.split(',').map(|x| x.parse().expect("coefficient")).collect();
+        let c: Vec<i128> = o
+            .split(',')
+            .map(|x| x.parse().expect("coefficient"))
+            .collect();
         let degree = u32::try_from(c.len() - 1).expect("degree");
         RmGraphinvPoly {
             degree,
@@ -131,8 +134,12 @@ mod replay_oracle {
             "signless_laplacian_characteristic_polynomial" => {
                 Some(rm_graphinv_signless_laplacian_characteristic_polynomial)
             }
-            "distance_characteristic_polynomial" => Some(rm_graphinv_distance_characteristic_polynomial),
-            "seidel_characteristic_polynomial" => Some(rm_graphinv_seidel_characteristic_polynomial),
+            "distance_characteristic_polynomial" => {
+                Some(rm_graphinv_distance_characteristic_polynomial)
+            }
+            "seidel_characteristic_polynomial" => {
+                Some(rm_graphinv_seidel_characteristic_polynomial)
+            }
             _ => None,
         }
     }
@@ -161,26 +168,23 @@ mod replay_oracle {
         if rc != want_code {
             diffs.push(format!("{tag}: code {rc} vs oracle {want_code}"));
         }
-        match want {
-            Some(v) => {
-                if out != v {
-                    diffs.push(format!("{tag}: value differs from o column"));
-                }
-                if detail != zero_detail() {
-                    diffs.push(format!("{tag}: detail not zero"));
-                }
+        if let Some(v) = want {
+            if out != v {
+                diffs.push(format!("{tag}: value differs from o column"));
             }
-            None => {
-                if out != marker {
-                    diffs.push(format!("{tag}: output changed on error"));
-                }
-                if detail.code != want_code {
-                    diffs.push(format!("{tag}: detail code {} vs {want_code}", detail.code));
-                }
-                let mut fresh = marker;
-                if call(&raw mut fresh, core::ptr::null_mut()) != want_code || fresh != marker {
-                    diffs.push(format!("{tag}: null detail call differs"));
-                }
+            if detail != zero_detail() {
+                diffs.push(format!("{tag}: detail not zero"));
+            }
+        } else {
+            if out != marker {
+                diffs.push(format!("{tag}: output changed on error"));
+            }
+            if detail.code != want_code {
+                diffs.push(format!("{tag}: detail code {} vs {want_code}", detail.code));
+            }
+            let mut fresh = marker;
+            if call(&raw mut fresh, core::ptr::null_mut()) != want_code || fresh != marker {
+                diffs.push(format!("{tag}: null detail call differs"));
             }
         }
     }
@@ -228,7 +232,10 @@ mod replay_oracle {
         assert!(diffs.is_empty(), "{diffs:#?}");
         assert_eq!(seen.len(), 5, "{seen:?}");
         assert!(errors > 0);
-        println!("C oracle replay: {rows_done} rows, {errors} error rows, {} functions", seen.len());
+        println!(
+            "C oracle replay: {rows_done} rows, {errors} error rows, {} functions",
+            seen.len()
+        );
     }
 
     // Given a null graph or a null output, when each of the five exports runs,
