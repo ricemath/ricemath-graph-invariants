@@ -4,7 +4,8 @@
 //! of `K_n`, and `a^(b-1) b^(a-1)` for `K_{a,b}`. The list of equivalent mutants and the timeout
 //! review are in `docs/mutants/5-trees-chromatic.md`.
 
-use ricemath_graph_invariants::{Graph, chromatic_number, line_graph, spanning_tree_count};
+use ricemath_graph_invariants::chromatic::line_graph;
+use ricemath_graph_invariants::{Graph, chromatic_number, spanning_tree_count};
 
 /// Counts above every Garner prime where `count mod p1 > count mod p2`: the first Garner step
 /// must reduce `a1` modulo `p2` before the subtraction.
