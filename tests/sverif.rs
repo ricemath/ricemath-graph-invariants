@@ -228,8 +228,7 @@ fn route_s_matches(c: &[&str]) -> bool {
         let (o, s) = (common::nums(c[5]), common::nums(c[9]));
         let scale = o.iter().fold(1.0_f64, |a, b| a.max(b.abs()));
         o.len() == s.len()
-            && o
-                .iter()
+            && o.iter()
                 .zip(&s)
                 .all(|(a, b)| common::within((a - b).abs(), 1e-12 * scale))
     } else {
