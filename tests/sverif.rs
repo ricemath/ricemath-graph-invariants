@@ -2016,7 +2016,10 @@ fn binding_constants_agree() {
     let go = files("go", |f| f.ends_with(".go") && !f.ends_with("_test.go"));
     let go: String = go.iter().map(|f| read(f)).collect::<Vec<_>>().join("\n");
     assert_eq!(constant(&go, "MaxVertices"), r::MAX_VERTICES.to_string());
-    assert_eq!(constant(&go, "MaxTutteEdges"), r::MAX_TUTTE_EDGES.to_string());
+    assert_eq!(
+        constant(&go, "MaxTutteEdges"),
+        r::MAX_TUTTE_EDGES.to_string()
+    );
     assert_eq!(constant(&go, "Version"), r::VERSION);
     assert_eq!(r::VERSION, env!("CARGO_PKG_VERSION"));
 }
@@ -2043,12 +2046,17 @@ fn example_census() {
         let mut corpus = String::new();
         for f in &b.examples {
             let dir = f.rsplit_once('/').map_or("", |p| p.0);
-            let rust = f.ends_with(".rs") && gate.contains("cargo test --offline --locked $J --workspace");
-            let go = f.ends_with("_test.go") && gate.contains("(cd go && CGO_ENABLED=1 go test -race");
+            let rust =
+                f.ends_with(".rs") && gate.contains("cargo test --offline --locked $J --workspace");
+            let go =
+                f.ends_with("_test.go") && gate.contains("(cd go && CGO_ENABLED=1 go test -race");
             let base = f.rsplit_once('/').map_or(f.as_str(), |p| p.1);
             let by_test = b.examples.iter().any(|e| e != f && read(e).contains(base));
             assert!(
-                rust || go || by_test || gate.contains(f.as_str()) || gate.contains(&format!(" {dir}\n")),
+                rust || go
+                    || by_test
+                    || gate.contains(f.as_str())
+                    || gate.contains(&format!(" {dir}\n")),
                 "{f}: the gate does not run it"
             );
             corpus.push_str(&read(f));
@@ -2056,8 +2064,16 @@ fn example_census() {
         }
         // The constant example above runs in the gate for the crate, the C header and Go.
         let me = read("tests/sverif.rs");
-        let consts = me.split("// census-constants-begin").nth(1).unwrap_or_default();
-        corpus.push_str(consts.split("// census-constants-end").next().unwrap_or_default());
+        let consts = me
+            .split("// census-constants-begin")
+            .nth(1)
+            .unwrap_or_default();
+        corpus.push_str(
+            consts
+                .split("// census-constants-end")
+                .next()
+                .unwrap_or_default(),
+        );
         // The gate step "binding census" runs the wasm members that no other example calls.
         let step = gate.split("# census-wasm-begin").nth(1).unwrap_or_default();
         corpus.push_str(step.split("# census-wasm-end").next().unwrap_or_default());
@@ -2074,7 +2090,10 @@ fn example_census() {
         for m in &b.members {
             let row = rows.iter().find(|r| r.0.iter().any(|p| covers(p, m)));
             if !row.is_some_and(|r| !r.1.is_empty() && !r.2.is_empty()) {
-                gaps.push(format!("{}: {m}: no ownership and concurrency in {doc}", b.name));
+                gaps.push(format!(
+                    "{}: {m}: no ownership and concurrency in {doc}",
+                    b.name
+                ));
             }
         }
     }
