@@ -120,3 +120,98 @@ fn crate_public_functions_have_required_docs() {
         String::from_utf8_lossy(&output.stderr)
     );
 }
+
+fn read_text(path: &str) -> String {
+    std::fs::read_to_string(format!("{}/{path}", env!("CARGO_MANIFEST_DIR"))).unwrap()
+}
+
+fn spec_files() -> Vec<(String, String)> {
+    let dir = format!("{}/spec", env!("CARGO_MANIFEST_DIR"));
+    let mut files: Vec<_> = std::fs::read_dir(dir)
+        .unwrap()
+        .map(|entry| entry.unwrap().path())
+        .filter(|path| path.extension().is_some_and(|ext| ext == "yaml"))
+        .map(|path| {
+            (
+                path.file_name().unwrap().to_string_lossy().into_owned(),
+                std::fs::read_to_string(&path).unwrap(),
+            )
+        })
+        .collect();
+    files.sort();
+    files
+}
+
+#[test]
+fn scope_consistency() {
+    // Given the extension specs, when PLAN.md is compared, then scope prose agrees with them.
+    let plan = read_text("PLAN.md");
+    let later = plan
+        .split("Later, not in 0.1:")
+        .nth(1)
+        .unwrap()
+        .split("## Design points")
+        .next()
+        .unwrap();
+    let specs = spec_files();
+    for name in ["tutte_more.yaml", "families_euler.yaml"] {
+        assert!(
+            specs
+                .iter()
+                .any(|(file, text)| file == name && text.contains("status: implemented")),
+            "{name}"
+        );
+    }
+    assert!(!later.contains("flow and reliability"), "{later}");
+    assert!(!plan.contains("(unlabeled connected graphs, regular graphs)"));
+    assert!(plan.contains("spec/tutte_more.yaml") && plan.contains("spec/families_euler.yaml"));
+}
+
+#[test]
+fn public_contract_fields() {
+    // Given each spec, when checked, then range, errors, type rule and citation status are stated.
+    for (file, text) in spec_files() {
+        for key in [
+            "summary:",
+            "signatures:",
+            "range_note:",
+            "types:",
+            "citations:",
+            "    read:",
+        ] {
+            assert!(text.contains(key), "{file} lacks {key}");
+        }
+    }
+}
+
+#[test]
+fn provenance_consistency() {
+    // Given spec citations, when provenance is checked, then each source is approved or unresolved.
+    let provenance = read_text("PROVENANCE.md");
+    for (file, text) in spec_files() {
+        let lines: Vec<&str> = text.lines().collect();
+        for (index, line) in lines.iter().enumerate() {
+            let Some(source) = line.trim().strip_prefix("- source:") else {
+                continue;
+            };
+            let surname = source
+                .trim()
+                .trim_matches('"')
+                .split([',', ' '])
+                .next()
+                .unwrap();
+            let unresolved = source.contains("unresolved");
+            assert!(
+                provenance.contains(surname) || unresolved,
+                "{file}: {source} is neither approved nor unresolved"
+            );
+            let rest = lines.get(index + 1..index + 3).unwrap().join("\n");
+            if rest.contains("read: none") {
+                assert!(
+                    rest.contains("missing") || rest.contains("documentation only"),
+                    "{file}: invented locator for {source}"
+                );
+            }
+        }
+    }
+}
