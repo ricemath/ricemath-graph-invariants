@@ -23,3 +23,5 @@ No product file may change (Limits: tests only), so I make no code change.
 - 2026-12-07T07:23:18Z launcher: no commit for 61 s; 1106 s elapsed. Files changed so far: capi/tests/replay_oracle.rs, docs/sverif/report.md, docs/worker-notes/demand-eda0dfeee87b4eccbc1b2820aaa128fe.md, tools/gate.sh, wasm/tests/replay_oracle.mjs.
 - 2026-12-07T07:24:26Z launcher: no commit for 66 s; 1175 s elapsed. Files changed so far: capi/tests/replay_oracle.rs, docs/sverif/report.md, docs/worker-notes/demand-eda0dfeee87b4eccbc1b2820aaa128fe.md, tools/gate.sh, wasm/tests/replay_oracle.mjs.
 - 2026-12-07T07:25:31Z launcher: no commit for 61 s; 1239 s elapsed. Files changed so far: capi/tests/replay_oracle.rs, docs/sverif/report.md, docs/worker-notes/demand-eda0dfeee87b4eccbc1b2820aaa128fe.md, tools/gate.sh, wasm/tests/replay_oracle.mjs.
+- gate.sh was stopped by the 20-minute tool limit at the XLL/wine step; no failure before that point. Not restarted (session time).
+- Final: no product change. The diffs at d6629324 and 53df0199 against f31fee98 touch only tests/sverif.rs, so the tests-only check holds.
