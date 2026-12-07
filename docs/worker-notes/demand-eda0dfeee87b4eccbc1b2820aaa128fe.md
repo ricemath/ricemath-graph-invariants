@@ -13,3 +13,4 @@ No product file may change (Limits: tests only), so I make no code change.
 - 2026-12-07T07:12:58Z launcher: no commit for 60 s; 486 s elapsed. Files changed so far: capi/tests/replay_oracle.rs, docs/sverif/report.md, docs/worker-notes/demand-eda0dfeee87b4eccbc1b2820aaa128fe.md, tools/gate.sh, wasm/tests/replay_oracle.mjs.
 - 2026-12-07T07:14:00Z launcher: no commit for 60 s; 548 s elapsed. Files changed so far: capi/tests/replay_oracle.rs, docs/sverif/report.md, docs/worker-notes/demand-eda0dfeee87b4eccbc1b2820aaa128fe.md, tools/gate.sh, wasm/tests/replay_oracle.mjs.
 - 2026-12-07T07:15:02Z launcher: no commit for 61 s; 611 s elapsed. Files changed so far: capi/tests/replay_oracle.rs, docs/sverif/report.md, docs/worker-notes/demand-eda0dfeee87b4eccbc1b2820aaa128fe.md, tools/gate.sh, wasm/tests/replay_oracle.mjs.
+- gate.sh is long (>10 min); waiting for it in background
