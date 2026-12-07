@@ -2,3 +2,4 @@
 - Review finding: mechanical "tests only: the diff changes no product file against f31fee98".
 - Plan: verify the diff vs f31fee98 touches only tests/sverif.rs (allowed, test-only), run the three focused tests and tools/gate.sh.
 - Task limits say "tests only", so no product file may change; the finding states a condition the branch should satisfy.
+- Gate failed on 6 clippy errors in tests/sverif.rs (pass-by-value, std vs core, cognitive complexity, f64->f32 cast). Fixed without allow/expect; clippy clean, 13 sverif tests pass. Next: full gate.
