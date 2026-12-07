@@ -39,7 +39,7 @@ Focused commands: `cargo test --offline --locked -j 2 --test sverif` initially r
 | D1.25 | no | F1: PLAN.md still defers flow, reliability and unlabeled connected graphs; implemented extension specs contradict that prose. |
 | D1.26 | yes | rg -n todo!|unimplemented!|panic! src/ found no matches (exit 1); check_specs: 61 implemented. |
 | D1.27 | yes | Cargo.toml: libm only, no dev-dependencies; src/lib.rs forbids unsafe; gate checks std and no_std; fixed arrays in core. |
-| D2.1 | SKIPPED | F2/F3: tests/spectrum.rs checks existing independent fixtures; the full fresh O/S/X input campaign required by this statement is incomplete. No wrong result observed. |
+| D2.1 | SKIPPED | F3: fresh_f32/fresh_f64 compare all four matrices on eight fresh graphs, including normalized isolates; independent eighe route S was not rerun. No wrong result observed. |
 | D2.2 | SKIPPED | F2/F3: tests/trees.rs checks existing independent fixtures; the full fresh O/S/X input campaign required by this statement is incomplete. No wrong result observed. |
 | D2.3 | SKIPPED | F2/F3: tests/charpoly.rs checks existing independent fixtures; the full fresh O/S/X input campaign required by this statement is incomplete. No wrong result observed. |
 | D2.4 | SKIPPED | F2/F3: tests/charpoly_more.rs checks existing independent fixtures; the full fresh O/S/X input campaign required by this statement is incomplete. No wrong result observed. |
@@ -48,9 +48,9 @@ Focused commands: `cargo test --offline --locked -j 2 --test sverif` initially r
 | D2.7 | SKIPPED | F2/F3: tests/chromatic_more.rs checks existing independent fixtures; the full fresh O/S/X input campaign required by this statement is incomplete. No wrong result observed. |
 | D2.8 | SKIPPED | F2/F3: tests/tutte.rs checks existing independent fixtures; the full fresh O/S/X input campaign required by this statement is incomplete. No wrong result observed. |
 | D2.9 | SKIPPED | F2/F3: tests/tutte_more.rs checks existing independent fixtures; the full fresh O/S/X input campaign required by this statement is incomplete. No wrong result observed. |
-| D2.10 | SKIPPED | F2/F3: tests/matching.rs checks existing independent fixtures; the full fresh O/S/X input campaign required by this statement is incomplete. No wrong result observed. |
+| D2.10 | SKIPPED | F3: fresh matching recursion is replayed on eight graphs; tests/matching.rs checks existing O/X rows. Fresh independent edge-subset route S was not rerun. |
 | D2.11 | SKIPPED | F2/F3: tests/matching_more.rs checks existing independent fixtures; the full fresh O/S/X input campaign required by this statement is incomplete. No wrong result observed. |
-| D2.12 | SKIPPED | F2/F3: tests/independence.rs checks existing independent fixtures; the full fresh O/S/X input campaign required by this statement is incomplete. No wrong result observed. |
+| D2.12 | SKIPPED | F3: fresh independence/clique recursions are replayed on eight graphs; fresh separate subset-census route S was not rerun. |
 | D2.13 | SKIPPED | F2/F3: tests/domination.rs checks existing independent fixtures; the full fresh O/S/X input campaign required by this statement is incomplete. No wrong result observed. |
 | D2.14 | SKIPPED | F2/F3: tests/families.rs checks existing independent fixtures; the full fresh O/S/X input campaign required by this statement is incomplete. No wrong result observed. |
 | D2.15 | SKIPPED | F2/F3: tests/families_more.rs checks existing independent fixtures; the full fresh O/S/X input campaign required by this statement is incomplete. No wrong result observed. |
@@ -91,9 +91,9 @@ Focused commands: `cargo test --offline --locked -j 2 --test sverif` initially r
 | D4.10 | SKIPPED | F3: tests/tutte.rs contains route P identities; the additional fresh graphs and every conjunct requested by dod.md were not all exercised. |
 | D4.11 | SKIPPED | F3: tests/tutte_more.rs contains route P identities; the additional fresh graphs and every conjunct requested by dod.md were not all exercised. |
 | D4.12 | SKIPPED | F3: tests/matching.rs contains route P identities; the additional fresh graphs and every conjunct requested by dod.md were not all exercised. |
-| D4.13 | SKIPPED | F3: tests/matching_more.rs contains route P identities; the additional fresh graphs and every conjunct requested by dod.md were not all exercised. |
+| D4.13 | yes | tests/matching_more.rs identities and check_matching validate disjoint returned edges, perfect-matching equivalence, Hosoya recurrence and edge-cover identity on paths, complete graphs and stars; gate reruns these. |
 | D4.14 | SKIPPED | F3: tests/independence.rs contains route P identities; the additional fresh graphs and every conjunct requested by dod.md were not all exercised. |
-| D4.15 | SKIPPED | F3: tests/domination.rs contains route P identities; the additional fresh graphs and every conjunct requested by dod.md were not all exercised. |
+| D4.15 | yes | tests/domination.rs family_identities checks gamma<=i<=alpha, tau+alpha=n, odd D(G,1), complete/edgeless/path/cycle formulas for n=0..10. |
 | D4.16 | SKIPPED | F3: tests/families_more.rs contains route P identities; the additional fresh graphs and every conjunct requested by dod.md were not all exercised. |
 | D4.17 | SKIPPED | F3: tests/families_euler.rs contains route P identities; the additional fresh graphs and every conjunct requested by dod.md were not all exercised. |
 | D4.18 | SKIPPED | F3: tests/metric.rs contains route P identities; the additional fresh graphs and every conjunct requested by dod.md were not all exercised. |
@@ -141,6 +141,6 @@ Binding inventory and test read: C mutants_1_build through mutants_7_build valid
 
 Unreplayed extension inventory for the base-only binding suites: signless_laplacian_characteristic_polynomial, distance_characteristic_polynomial, seidel_characteristic_polynomial, walk_count, closed_walk_count; line_graph, chromatic_index, acyclic_orientation_count, proper_colouring_count; domination_polynomial, domination_number, independent_domination_number, vertex_cover_number; labeled_rooted_tree_count, labeled_forest_count, unlabeled_rooted_tree_count, unlabeled_connected_graph_count, unlabeled_forest_count, labeled_even_graph_count, labeled_bicoloured_graph_count; matching_number, maximum_matching, hosoya_index, edge_cover_number; eccentricity, center, periphery, is_bipartite, odd_girth, hyper_wiener_index, degree_distance, gutman_index; flow_polynomial, reliability_polynomial. Presence and replay coverage are distinct. No task-service evidence for open additions is available, so missing additions remain SKIPPED rather than C findings. Wholly absent pyo3 and SIMD are exempt under owner D5.
 
-Coverage command `cargo llvm-cov --offline --locked -j 2 --summary-only` exited 0: 93.87% regions, 91.69% functions, 96.98% lines. This was the earlier four-test replay revision; coverage is not a correctness proof. Canonical tuple census: no overlap with any fixture/data TSV; all integer inputs remain exact in f32 and f64. Final gate rerun pending.
+Coverage command `cargo llvm-cov --offline --locked -j 2 --summary-only` exited 0: 93.87% regions, 91.69% functions, 96.98% lines. This was the earlier four-test replay revision; coverage is not a correctness proof. Canonical tuple census: no overlap with any fixture/data TSV; all integer inputs remain exact in f32 and f64. Final focused suite: 4 passed, 0 failed, 0 ignored in 0.34 s; ignored-only run: 0 tests, exit 0. Final gate rerun pending.
 
 SVERIF: B 2026-12-06 b384a8264a583b1e6f1760b35b6c3f91a401281a
