@@ -119,7 +119,9 @@ func invoke(f any, args ...any) (any, error) {
 	out := reflect.ValueOf(f).Call(in)
 	var err error
 	if len(out) > 1 {
-		err, _ = out[1].Interface().(error)
+		if e, ok := out[1].Interface().(error); ok {
+			err = e
+		}
 	}
 	return out[0].Interface(), err
 }

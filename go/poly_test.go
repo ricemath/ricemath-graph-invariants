@@ -67,9 +67,9 @@ func TestTuttePoly(t *testing.T) {
 		t.Fatal(p)
 	}
 	for _, c := range [][3]int64{{1, 1, 3}, {2, 2, 8}} {
-		v, err := p.Evaluate(big.NewInt(c[0]), big.NewInt(c[1]))
-		if err != nil || v.Int64() != c[2] {
-			t.Fatal(v, err)
+		got, evalErr := p.Evaluate(big.NewInt(c[0]), big.NewInt(c[1]))
+		if evalErr != nil || got.Int64() != c[2] {
+			t.Fatal(got, evalErr)
 		}
 	}
 	u, err := TuttePolyFromCoefficients(1, 0, []uint64{0, 1})
@@ -81,10 +81,10 @@ func TestTuttePoly(t *testing.T) {
 		t.Fatal(v, err)
 	}
 	for _, c := range []struct {
-		dx, dy int
 		c      []uint64
-	}{{1, 1, []uint64{1}}, {25, 0, make([]uint64, 26)}, {0, 25, nil}, {-1, 0, nil}} {
-		if _, err := TuttePolyFromCoefficients(c.dx, c.dy, c.c); !errorOK("InvalidInput:c", err) {
+		dx, dy int
+	}{{[]uint64{1}, 1, 1}, {make([]uint64, 26), 25, 0}, {nil, 0, 25}, {nil, -1, 0}} {
+		if _, err = TuttePolyFromCoefficients(c.dx, c.dy, c.c); !errorOK("InvalidInput:c", err) {
 			t.Fatal(err)
 		}
 	}
