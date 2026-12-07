@@ -51,7 +51,6 @@ jobs:
             RICEMATH_GRAPH_INVARIANTS_RESULTS="$GITHUB_WORKSPACE/target/python/fixture_results.tsv"
           CIBW_ENVIRONMENT_WINDOWS: >-
             RICEMATH_GRAPH_INVARIANTS_RESULTS="$GITHUB_WORKSPACE/target/python/fixture_results.tsv"
-          CIBW_ENVIRONMENT_PASS_LINUX: ""
           CIBW_TEST_REQUIRES: pytest
           # The replay test runs from a temporary folder outside python/, against the installed wheel.
           CIBW_TEST_COMMAND: python -m pytest -q -p no:cacheprovider {project}/python/tests/test_replay.py
