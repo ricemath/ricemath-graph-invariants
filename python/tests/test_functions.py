@@ -94,3 +94,22 @@ def test_boundary_kinds() -> None:
         assert raised.value.kind == injected
         assert raised.value.position is None
         assert name in raised.value.kind_name
+
+
+def test_injected_kinds_carry_detail() -> None:
+    """Given injected kinds 4, 5 and 100 with a detail, when checked, then code and detail stay."""
+    from ricemath_graph_invariants import _native as native
+    from ricemath_graph_invariants._errors import check
+
+    for kind, name in ((4, "panic"), (5, "unknown_error"), (100, "unknown")):
+        for code in (kind, kind + 512):
+            detail = native.Detail()
+            detail.code, detail.reason = code, b"injected"
+            with pytest.raises(gi.GraphInvariantsError) as raised:
+                check(code, detail)
+            error = raised.value
+            assert type(error) is gi.GraphInvariantsError
+            assert (error.code, error.kind, error.kind_name) == (code, kind, name)
+            assert (error.field, error.reason) == ("", "injected")
+            assert error.position == (None if code < 256 else 1)
+            assert error.expected is None and error.found_value is None
