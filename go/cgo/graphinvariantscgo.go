@@ -35,14 +35,15 @@ func statusError(code C.int32_t, d *C.rm_graphinv_error_detail, inputs ...string
 	}
 }
 
-func call[R, T any](f func(*R, *C.rm_graphinv_error_detail) C.int32_t, convert func(R) (T, error), inputs ...string) (T, error) {
+func call[R, T any](f func(*R, *C.rm_graphinv_error_detail) C.int32_t, convert func(*R) (T, error), inputs ...string) (T, error) {
 	var out R
 	var d C.rm_graphinv_error_detail
-	if err := statusError(f(&out, &d), &d, inputs...); err != nil {
+	err := statusError(f(&out, &d), &d, inputs...)
+	if err != nil {
 		var zero T
 		return zero, err
 	}
-	return convert(out)
+	return convert(&out)
 }
 
 func must[T any](v T, err error) T {
@@ -61,7 +62,7 @@ func cGraph(g *pure.Graph) C.rm_graphinv_graph {
 	return out
 }
 
-func goGraph(g C.rm_graphinv_graph) (pure.Graph, error) {
+func goGraph(g *C.rm_graphinv_graph) (pure.Graph, error) {
 	var edges [][2]int
 	for u := 0; u < int(g.n); u++ {
 		for v := u + 1; v < int(g.n); v++ {
@@ -73,13 +74,13 @@ func goGraph(g C.rm_graphinv_graph) (pure.Graph, error) {
 	return pure.GraphFromEdges(int(g.n), edges)
 }
 
-func unsigned(v C.rm_graphinv_u128) (*big.Int, error) {
+func unsigned(v *C.rm_graphinv_u128) (*big.Int, error) {
 	hi := new(big.Int).SetUint64(uint64(v.hi))
 	hi.Lsh(hi, 64)
 	return hi.Add(hi, new(big.Int).SetUint64(uint64(v.lo))), nil
 }
 
-func polynomial(p C.rm_graphinv_poly) (pure.IntPoly, error) {
+func polynomial(p *C.rm_graphinv_poly) (pure.IntPoly, error) {
 	coeffs := make([]*big.Int, int(p.degree)+1)
 	for i := range coeffs {
 		v := p.coefficients[i]
@@ -90,7 +91,7 @@ func polynomial(p C.rm_graphinv_poly) (pure.IntPoly, error) {
 	return pure.IntPolyFromCoefficients(coeffs)
 }
 
-func tutte(p C.rm_graphinv_tutte) (pure.TuttePoly, error) {
+func tutte(p *C.rm_graphinv_tutte) (pure.TuttePoly, error) {
 	dx, dy := int(p.x_degree), int(p.y_degree)
 	coeffs := make([]uint64, 0, (dx+1)*(dy+1))
 	for i := 0; i <= dx; i++ {
@@ -100,8 +101,8 @@ func tutte(p C.rm_graphinv_tutte) (pure.TuttePoly, error) {
 	}
 	return pure.TuttePolyFromCoefficients(dx, dy, coeffs)
 }
-func integer(v C.size_t) (int, error)      { return int(v), nil }
-func count64(v C.uint64_t) (uint64, error) { return uint64(v), nil }
+func integer(v *C.size_t) (int, error)      { return int(*v), nil }
+func count64(v *C.uint64_t) (uint64, error) { return uint64(*v), nil }
 
 // GraphEmpty constructs the same graph as graphinvariants.GraphEmpty through Rust.
 func GraphEmpty(n int) (pure.Graph, error) {
@@ -196,7 +197,8 @@ func spectrum[T, R pure.Float](g *pure.Graph, out []T, f func(*C.rm_graphinv_gra
 	var data [pure.MaxVertices]R
 	var count C.size_t
 	var d C.rm_graphinv_error_detail
-	if err := statusError(f(&cg, &data[0], C.size_t(len(out)), &count, &d), &d, "g", "out"); err != nil {
+	err := statusError(f(&cg, &data[0], C.size_t(len(out)), &count, &d), &d, "g", "out")
+	if err != nil {
 		return 0, err
 	}
 	for i := 0; i < int(count); i++ {
