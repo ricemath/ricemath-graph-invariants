@@ -11,8 +11,10 @@ use pyo3::prelude::*;
 use pyo3::types::{PyDict, PyTuple, PyType};
 use ricemath_graph_invariants::{Error, Graph, diameter};
 
+mod functions;
+
 /// The import name of this module.
-const MODULE: &str = "pyrmgraphinvariants._native_pyo3";
+pub(crate) const MODULE: &str = "pyrmgraphinvariants._native_pyo3";
 
 /// The status kind of an invalid input (C `invalid_input`).
 const INVALID_INPUT: i32 = 1;
@@ -95,7 +97,7 @@ fn exception(m: &Bound<'_, PyModule>, code: i32, field: &str, reason: &str) -> P
 
 /// Converts a core error of a call whose inputs have the names `inputs` into the exception
 /// that the ctypes layer raises for the same C status.
-fn to_py(m: &Bound<'_, PyModule>, e: &Error, inputs: &[&str]) -> PyErr {
+pub(crate) fn to_py(m: &Bound<'_, PyModule>, e: &Error, inputs: &[&str]) -> PyErr {
     let (field, reason) = match e {
         Error::InvalidInput { name, reason } => (*name, *reason),
         Error::NoValue { reason } => ("", *reason),
@@ -204,5 +206,6 @@ fn native_pyo3(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(error_for_status, m)?)?;
     m.add_function(wrap_pyfunction!(path_order, m)?)?;
     m.add_function(wrap_pyfunction!(empty_diameter, m)?)?;
+    functions::register(m)?;
     Ok(())
 }
