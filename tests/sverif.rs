@@ -2102,4 +2102,53 @@ fn has_ext(file: &str, ext: &str) -> bool {
     std::path::Path::new(file)
         .extension()
         .is_some_and(|e| e.eq_ignore_ascii_case(ext))
+=======
+    dirs
+}
+
+// Given an outside type, when float_is_sealed runs, then the implementation of Float does not
+// compile (D1.2, design point C1): the only missing bound is the private seal. The control
+// program, the same crate without the impl, compiles against the same rlib, so the failure
+// comes from the seal and not from the set-up.
+#[test]
+fn float_is_sealed() {
+    let dirs = rlib_dirs();
+    let mut libs: Vec<_> = dirs
+        .iter()
+        .filter_map(|d| std::fs::read_dir(d).ok())
+        .flatten()
+        .filter_map(|e| e.ok().map(|e| e.path()))
+        .filter(|p| {
+            p.extension().is_some_and(|x| x == "rlib")
+                && p.file_name()
+                    .and_then(|n| n.to_str())
+                    .is_some_and(|n| n.starts_with("libricemath_graph_invariants-"))
+        })
+        .collect();
+    libs.sort_by_key(|p| std::fs::metadata(p).and_then(|m| m.modified()).ok());
+    libs.reverse();
+    assert!(!libs.is_empty(), "no crate rlib in {dirs:?}");
+    let out = std::env::temp_dir().join(format!("graphinv-float-sealed-{}", std::process::id()));
+    std::fs::create_dir_all(&out).unwrap();
+    let control = OUTSIDE_FLOAT.replace("{IMPL}", OUTSIDE_CONTROL);
+    let mut setup = Vec::new();
+    let lib = libs
+        .iter()
+        .find(|lib| {
+            let (ok, msg) = compile_outside(&control, lib, &dirs, &out);
+            setup.push(msg);
+            ok
+        })
+        .unwrap_or_else(|| panic!("the control program does not compile: {setup:?}"));
+    let (ok, msg) = compile_outside(
+        &OUTSIDE_FLOAT.replace("{IMPL}", OUTSIDE_IMPL),
+        lib,
+        &dirs,
+        &out,
+    );
+    std::fs::remove_dir_all(&out).unwrap();
+    assert!(!ok, "an outside type implements Float");
+    assert!(msg.contains("E0277") && msg.contains("Sealed"), "{msg}");
+    assert_eq!(msg.matches("error[").count(), 1, "{msg}");
+>>>>>>> origin/dev-003
 }
