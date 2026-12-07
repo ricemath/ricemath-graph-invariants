@@ -15,8 +15,8 @@ import pathlib
 import sys
 from collections.abc import Callable
 from dataclasses import dataclass
-from itertools import combinations
 from fractions import Fraction
+from itertools import combinations
 from math import comb, factorial
 from types import FunctionType, ModuleType
 
@@ -495,7 +495,7 @@ def count_s(fn: str, n: int) -> str:
     return "-"
 
 
-def route_s(fn: str, g: Graph, ints: str) -> str:  # noqa: C901, PLR0911, PLR0912
+def route_s(fn: str, g: Graph, ints: str) -> str:
     """Route S value of one exact row (a subset, edge-subset or second-formula method)."""
     n, edges = g
     adj = [[0] * n for _ in range(n)]
@@ -589,7 +589,7 @@ def np_distances(np: ModuleType, g: Graph) -> object:
     return d
 
 
-def route_x(fn: str, g: Graph, ints: str, np: ModuleType) -> str:  # noqa: PLR0911
+def route_x(fn: str, g: Graph, ints: str, np: ModuleType) -> str:
     """Route X value of one exact row computed with numpy, or '-'."""
     n, edges = g
     a = np.zeros((n, n), dtype=np.int64)
