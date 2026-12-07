@@ -205,7 +205,7 @@ fn nu_on(g: &Graph, set: u32) -> usize {
         neighbors &= !bit(u);
         best = best.max(1 + nu_on(g, rest & !bit(u)));
     }
-    if best <= bound {
+    if best < bound {
         best = best.max(nu_on(g, rest));
     }
     best
