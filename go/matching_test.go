@@ -158,19 +158,19 @@ func TestPerfectMatchingCountCompleteAndEdgeCases(t *testing.T) {
 	g = Graph{}
 	requirePort(t, PerfectMatchingCount(&g).Cmp(big.NewInt(1)) == 0, g)
 	for n := 1; n <= 31; n += 2 {
-		g, err := GraphComplete(n)
+		complete, err := GraphComplete(n)
 		if err != nil {
 			t.Fatal(err)
 		}
-		requirePort(t, PerfectMatchingCount(&g).Sign() == 0, n)
+		requirePort(t, PerfectMatchingCount(&complete).Sign() == 0, n)
 	}
 	for _, n := range []int{1, 2, 31, 32} {
-		g, err := GraphEmpty(n)
+		empty, err := GraphEmpty(n)
 		if err != nil {
 			t.Fatal(err)
 		}
-		p := MatchingPolynomial(&g)
-		requirePort(t, PerfectMatchingCount(&g).Sign() == 0 && p.Degree() == n && p.Coefficient(n).Cmp(big.NewInt(1)) == 0, n)
+		p := MatchingPolynomial(&empty)
+		requirePort(t, PerfectMatchingCount(&empty).Sign() == 0 && p.Degree() == n && p.Coefficient(n).Cmp(big.NewInt(1)) == 0, n)
 		for k := 0; k < n; k++ {
 			requirePort(t, p.Coefficient(k).Sign() == 0, n, k)
 		}

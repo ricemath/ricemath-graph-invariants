@@ -45,10 +45,16 @@ func ConnectedLabeledGraphCount(n int) (*big.Int, error) {
 	for m := 1; m <= n; m++ {
 		sum := natural(0)
 		for k := 1; k < m; k++ {
-			g, _ := LabeledGraphCount(m - k)
+			g, e := LabeledGraphCount(m - k)
+			if e != nil {
+				return nil, e
+			}
 			sum = c.add(sum, c.mul(c.mul(c.choose(m-1, k-1), counts[k]), g))
 		}
-		g, _ := LabeledGraphCount(m)
+		g, e := LabeledGraphCount(m)
+		if e != nil {
+			return nil, e
+		}
 		counts[m] = c.sub(g, sum)
 	}
 	return counts[n], c.err
@@ -204,7 +210,10 @@ func LabeledForestCount(n int) (*big.Int, error) {
 	for m := 1; m <= n; m++ {
 		sum := natural(0)
 		for k := 1; k <= m; k++ {
-			trees, _ := LabeledTreeCount(k)
+			trees, e := LabeledTreeCount(k)
+			if e != nil {
+				return nil, e
+			}
 			sum = c.add(sum, c.mul(c.mul(c.choose(m-1, k-1), trees), f[m-k]))
 		}
 		f[m] = sum
@@ -294,7 +303,7 @@ func LabeledEvenGraphCount(n int) (*big.Int, error) {
 	return v, c.err
 }
 
-// LabeledBicolouredGraphCount returns sum C(n,k)2^(k(n-k)), counting graphs with chosen labelled colours.
+// LabeledBicolouredGraphCount returns sum C(n,k)2^(k(n-k)), counting graphs with chosen labeled colors.
 // Counts are unitless. InvalidInputError names n outside 0..20; NoValueError reports u128 overflow.
 func LabeledBicolouredGraphCount(n int) (*big.Int, error) {
 	if e := familyLimit(n, 20); e != nil {

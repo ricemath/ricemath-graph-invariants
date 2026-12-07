@@ -82,13 +82,13 @@ func TestCharacteristicPolynomialAdjacencyEdgeAndTriangleCoefficients(t *testing
 		if err != nil {
 			t.Fatal(err)
 		}
-		if p.Coefficient(g.n-2).Int64() != -int64(g.Size()) || p.Coefficient(g.n-3).Int64() != -2*triangles(g) {
+		if p.Coefficient(g.n-2).Int64() != -int64(g.Size()) || p.Coefficient(g.n-3).Int64() != -2*triangles(&g) {
 			t.Fatal(p)
 		}
 	}
 }
 
-func triangles(g Graph) int64 {
+func triangles(g *Graph) int64 {
 	var n int64
 	for u := 0; u < g.n; u++ {
 		for v := u + 1; v < g.n; v++ {
@@ -254,7 +254,7 @@ func TestSeidelCharacteristicPolynomialRoutePIdentities(t *testing.T) {
 				f    func(*Graph, int) (*big.Int, error)
 				k    int
 				want int64
-			}{{WalkCount, 1, 2 * int64(g.Size())}, {ClosedWalkCount, 2, 2 * int64(g.Size())}, {ClosedWalkCount, 3, 6 * triangles(g)}} {
+			}{{WalkCount, 1, 2 * int64(g.Size())}, {ClosedWalkCount, 2, 2 * int64(g.Size())}, {ClosedWalkCount, 3, 6 * triangles(&g)}} {
 				v, err := c.f(&g, c.k)
 				if err != nil || v.Int64() != c.want {
 					t.Fatal(v, err, c.want)
@@ -282,9 +282,9 @@ func TestWalkCountRegularGraphsAndEdge(t *testing.T) {
 		for _, k := range []int{0, 1, 2, 3, 7} {
 			want := new(big.Int).Exp(big.NewInt(int64(g.Degree(0))), big.NewInt(int64(k)), nil)
 			want.Mul(want, big.NewInt(int64(g.n)))
-			v, err := WalkCount(&g, k)
-			if err != nil || v.Cmp(want) != 0 {
-				t.Fatal(v, err, want)
+			v, walkErr := WalkCount(&g, k)
+			if walkErr != nil || v.Cmp(want) != 0 {
+				t.Fatal(v, walkErr, want)
 			}
 		}
 	}
