@@ -473,7 +473,7 @@ def count_s(fn: str, n: int) -> str:
         return str(F.labeled_trees_s(n)) if n else "1"
     if fn == "labeled_rooted_tree_count":
         return str(n * F.labeled_trees_s(n)) if n else "0"
-    if fn == "unlabeled_graph_count":
+    if fn == "unlabeled_graph_count" and n <= 8:  # Burnside over n! permutations
         return str(F.unlabeled_s(n))
     if fn == "unlabeled_tree_count":
         return str(F.unlabeled_trees_s(n))
