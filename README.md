@@ -1,5 +1,26 @@
 # ricemath-graph-invariants
 
+<!-- factory-progress:start -->
+## Factory progress
+
+Updated: 2026-12-07 00:49:29 UTC
+Development branch: `dev-002`
+Commits main..dev-002: 15
+Commits to the 500 close: 485
+
+| Done | Ready | Blocked | In work |
+| ---: | ---: | ---: | ---: |
+| 103 | 0 | 0 | 0 |
+
+Last 10 merged tasks:
+- None recorded.
+
+In work now:
+- None.
+
+Last cycle close: dev-001 → dev-002 at 2026-12-05 01:26:20 UTC
+<!-- factory-progress:end -->
+
 Compute exact graph polynomials, counts and distances, and adjacency and Laplacian eigenvalues in Rust for engineers and scientists, using Kirchhoff's matrix-tree theorem, Faddeev-LeVerrier recursion, deletion-contraction and the cyclic Jacobi method.
 
 ## What you can compute
@@ -159,3 +180,4 @@ They were called for oracle values; their source was not read. NetworkX was not 
 See [PROVENANCE.md](PROVENANCE.md) and [NOTICE](NOTICE) for the recorded provenance.
 
 Licence: **MIT OR Apache-2.0**, as declared in [Cargo.toml](Cargo.toml).
+Development cycle dev-002 starts from main commit bd59e6b766d1bc92ffc8d101a4950c6d52e4c4e8.

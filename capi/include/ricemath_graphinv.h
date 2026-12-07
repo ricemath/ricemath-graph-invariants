@@ -202,6 +202,42 @@ int32_t rm_graphinv_hosoya_index_f32(const rm_graphinv_graph *g, rm_graphinv_u12
 int32_t rm_graphinv_edge_cover_number(const rm_graphinv_graph *g, size_t *out, rm_graphinv_error_detail *detail);
 /* Returns edge cover number. Exact for both ABI names. */
 int32_t rm_graphinv_edge_cover_number_f32(const rm_graphinv_graph *g, size_t *out, rm_graphinv_error_detail *detail);
+/* Returns center. Exact for both ABI names. */
+int32_t rm_graphinv_center(const rm_graphinv_graph *g, uint32_t *out, rm_graphinv_error_detail *detail);
+/* Returns center. Exact for both ABI names. */
+int32_t rm_graphinv_center_f32(const rm_graphinv_graph *g, uint32_t *out, rm_graphinv_error_detail *detail);
+/* Returns periphery. Exact for both ABI names. */
+int32_t rm_graphinv_periphery(const rm_graphinv_graph *g, uint32_t *out, rm_graphinv_error_detail *detail);
+/* Returns periphery. Exact for both ABI names. */
+int32_t rm_graphinv_periphery_f32(const rm_graphinv_graph *g, uint32_t *out, rm_graphinv_error_detail *detail);
+/* Returns is bipartite. Exact for both ABI names. */
+int32_t rm_graphinv_is_bipartite(const rm_graphinv_graph *g, int32_t *out, rm_graphinv_error_detail *detail);
+/* Returns is bipartite. Exact for both ABI names. */
+int32_t rm_graphinv_is_bipartite_f32(const rm_graphinv_graph *g, int32_t *out, rm_graphinv_error_detail *detail);
+/* Returns odd girth. Exact for both ABI names. */
+int32_t rm_graphinv_odd_girth(const rm_graphinv_graph *g, size_t *out, rm_graphinv_error_detail *detail);
+/* Returns odd girth. Exact for both ABI names. */
+int32_t rm_graphinv_odd_girth_f32(const rm_graphinv_graph *g, size_t *out, rm_graphinv_error_detail *detail);
+/* Returns hyper wiener index. Exact for both ABI names. */
+int32_t rm_graphinv_hyper_wiener_index(const rm_graphinv_graph *g, uint64_t *out, rm_graphinv_error_detail *detail);
+/* Returns hyper wiener index. Exact for both ABI names. */
+int32_t rm_graphinv_hyper_wiener_index_f32(const rm_graphinv_graph *g, uint64_t *out, rm_graphinv_error_detail *detail);
+/* Returns degree distance. Exact for both ABI names. */
+int32_t rm_graphinv_degree_distance(const rm_graphinv_graph *g, uint64_t *out, rm_graphinv_error_detail *detail);
+/* Returns degree distance. Exact for both ABI names. */
+int32_t rm_graphinv_degree_distance_f32(const rm_graphinv_graph *g, uint64_t *out, rm_graphinv_error_detail *detail);
+/* Returns gutman index. Exact for both ABI names. */
+int32_t rm_graphinv_gutman_index(const rm_graphinv_graph *g, uint64_t *out, rm_graphinv_error_detail *detail);
+/* Returns gutman index. Exact for both ABI names. */
+int32_t rm_graphinv_gutman_index_f32(const rm_graphinv_graph *g, uint64_t *out, rm_graphinv_error_detail *detail);
+/* Returns flow polynomial. Exact for both ABI names. */
+int32_t rm_graphinv_flow_polynomial(const rm_graphinv_graph *g, rm_graphinv_poly *out, rm_graphinv_error_detail *detail);
+/* Returns flow polynomial. Exact for both ABI names. */
+int32_t rm_graphinv_flow_polynomial_f32(const rm_graphinv_graph *g, rm_graphinv_poly *out, rm_graphinv_error_detail *detail);
+/* Returns reliability polynomial. Exact for both ABI names. */
+int32_t rm_graphinv_reliability_polynomial(const rm_graphinv_graph *g, rm_graphinv_poly *out, rm_graphinv_error_detail *detail);
+/* Returns reliability polynomial. Exact for both ABI names. */
+int32_t rm_graphinv_reliability_polynomial_f32(const rm_graphinv_graph *g, rm_graphinv_poly *out, rm_graphinv_error_detail *detail);
 /* Returns vertex eccentricity; exact for both ABI names. */
 int32_t rm_graphinv_eccentricity(const rm_graphinv_graph *g, size_t v, size_t *out, rm_graphinv_error_detail *detail);
 /* Writes maximum matching pairs as consecutive endpoints; `out_len` is capacity in pairs. */

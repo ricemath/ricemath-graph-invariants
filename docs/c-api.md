@@ -159,6 +159,23 @@ use `float *out` for `_f32`.
 | matching | `edge_cover_number` (also `_f32`) | g | `size_t` |
 | metric | `eccentricity` (also `_f32`) | g, `size_t v` | `size_t` |
 
+| metric | `center` (also `_f32`) | g | `uint32_t vertex bitset` |
+| metric | `periphery` (also `_f32`) | g | `uint32_t vertex bitset` |
+| metric | `is_bipartite` (also `_f32`) | g | `int32_t (0 or 1)` |
+| metric | `odd_girth` (also `_f32`) | g | `size_t` |
+| metric | `hyper_wiener_index` (also `_f32`) | g | `uint64_t` |
+| metric | `degree_distance` (also `_f32`) | g | `uint64_t` |
+| metric | `gutman_index` (also `_f32`) | g | `uint64_t` |
+| tutte | `flow_polynomial` (also `_f32`) | g | `rm_graphinv_poly` |
+| tutte | `reliability_polynomial` (also `_f32`) | g | `rm_graphinv_poly` |
+
+The nine metric/Tutte functions use exact integer layouts in both ABI names.
+`is_bipartite` writes 1 for true and 0 for false, including disconnected graphs.
+`center` and `periphery` write vertex bitsets. Empty or disconnected graphs give
+`no_value` for these bitsets and the three weighted distance sums. `odd_girth`
+gives `no_value` for bipartite graphs. The polynomial exports retain the core
+limit of 24 edges (`invalid_input` named `g`) and checked arithmetic errors.
+
 The ten chromatic/family `_f32` twins use the same exact integer and graph layouts
 as their unsuffixed exports. They do not convert through floating-point values.
 
