@@ -32,7 +32,7 @@ def load(name: str) -> ModuleType:
     assert spec.loader is not None
     mod = importlib.util.module_from_spec(spec)
     tree = ast.parse((ORACLE / f"{name}.py").read_text())
-    tree.body = [node for node in tree.body if not (isinstance(node, ast.Import) and any(a.name in {"sympy", "numpy"} for a in node.names))]
+    tree.body = [node for node in tree.body if not (isinstance(node, ast.Import) and name == "formulas" and any(a.name in {"sympy", "numpy"} for a in node.names))]
     tree.body = [node for node in tree.body if not (isinstance(node, ast.ImportFrom) and node.module == "scipy.sparse")]
     exec(compile(tree, name, "exec"), mod.__dict__)
     return mod
@@ -199,10 +199,24 @@ def main() -> None:
         up = f"numpy {np.__version__}"
     seen = fixture_keys()
     rows = []
+    mirror = load("mirror") if np is not None else None
 
     def add(fn: str, case: str, g: Graph, ints: str, *vals: str) -> None:
         o, x, err = [*vals, "-", "-"][:3]
-        rows.append([fn, case, gtext(g), ints, err, o, x])
+        bounds = []
+        if fn.endswith("_spectrum") and mirror is not None:
+            refs = [float(v) for v in o.split(";")]
+            scale = max(1.0, *map(abs, refs))
+            for ty in (np.float64, np.float32):
+                values = mirror.spectrum(fn.removesuffix("_spectrum"), g, ty)
+                assert values is not None
+                worst = max(abs(a - b) for a, b in zip(values, refs))
+                k = 32
+                while k * np.finfo(ty).eps * scale < 8 * worst:
+                    k *= 2
+                assert k <= 64, (fn, case, k)
+                bounds.append(str(k))
+        rows.append([fn, case, gtext(g), ints, err, o, x, *bounds] if bounds else [fn, case, gtext(g), ints, err, o, x, "-", "-"])
 
     for case, g in make_graphs(Lcg(20261206)):
         if (gtext(g), "-") in seen or (gtext(g), str(g[0])) in seen:
@@ -222,7 +236,7 @@ def main() -> None:
         "InvalidInput:<name>; o: route O (exact integers, or 17 significant digits for spectra); "
         "x: route X value or -\n"
     )
-    head += "function\tcase\tgraph\tints\terror\to\tx\n"
+    head += "function\tcase\tgraph\tints\terror\to\tx\tk64\tk32\n"
     out.write_text(head + "".join("\t".join(r) + "\n" for r in rows))
     print(f"wrote {len(rows)} rows to {out.relative_to(ROOT)}")
 
