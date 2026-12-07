@@ -414,69 +414,29 @@ def dominating_census(n: int, edges: tuple) -> tuple[list[int], int]:
 def walks_s(adj: list, k: int) -> tuple[int, int]:
     """Total and closed k-walks by repeated vector products (route S)."""
     n = len(adj)
-
-    def power(vec: list) -> list:
-        for _ in range(k):
-            vec = [sum(adj[i][j] * vec[j] for j in range(n)) for i in range(n)]
-        return vec
-
-    total = sum(power([1] * n))
-    closed = sum(power([int(i == j) for i in range(n)])[j] for j in range(n))
-    return total, closed
-
-
-def metric_more_s(fn: str, g: Graph, ints: str) -> str:
-    """Metric extension values from the Floyd-Warshall distances (route S)."""
-    n, edges = g
-    d = F.distances_s(g)
-    deg = [0] * n
-    for u, v in edges:
-        deg[u] += 1
-        deg[v] += 1
-    ecc = [max(r) for r in d]
-    pairs = list(combinations(range(n), 2))
-    value = {
-        "eccentricity": lambda: ecc[int(ints)] if ints != "-" else 0,
-        "center": lambda: sum(1 << u for u in range(n) if ecc[u] == min(ecc)),
-        "periphery": lambda: sum(1 << u for u in range(n) if ecc[u] == max(ecc)),
-        "hyper_wiener_index": lambda: sum((d[u][w] ** 2 + d[u][w]) // 2 for u, w in pairs),
-        "degree_distance": lambda: sum((deg[u] + deg[w]) * d[u][w] for u, w in pairs),
-        "gutman_index": lambda: sum(deg[u] * deg[w] * d[u][w] for u, w in pairs),
-    }[fn]
-    return str(value())
-
-
-def odd_girth_s(adj: list) -> int | None:
-    """Smallest odd k with trace(A^k) > 0 (route S); None for a bipartite graph."""
-    n = len(adj)
-    for k in range(1, n + 1, 2):
-        if walks_s(adj, k)[1] > 0:
-            return k
-    return None
-
-
-def euler_transform(b: list, limit: int) -> list:
-    """Multisets of the objects counted by b (index 1..limit)."""
-    c = [0] + [sum(dd * b[dd] for dd in range(1, k + 1) if k % dd == 0)
-               for k in range(1, limit + 1)]
-    a = [1]
-    for n in range(1, limit + 1):
-        a.append(sum(c[k] * a[n - k] for k in range(1, n + 1)) // n)
-    return a
-
-
-def labeled_forest_s(n: int) -> int:
-    """Labelled forests as the exponential of the tree EGF: m a_m = sum k t_k a_(m-k)."""
-    t = [Fraction(0)] + [Fraction(k ** (k - 2) if k > 1 else 1, factorial(k))
-                         for k in range(1, n + 1)]
-    e = [Fraction(1)]
-    for m in range(1, n + 1):
-        e.append(sum(k * t[k] * e[m - k] for k in range(1, m + 1)) / m)
-    return int(e[n] * factorial(n))
+    vecs = [[1] * n] + [[int(i == j) for i in range(n)] for j in range(n)]
+    for _ in range(k):
+        vecs = [[sum(adj[i][j] * v[j] for j in range(n)) for i in range(n)] for v in vecs]
+    return sum(vecs[0]), sum(vecs[1 + j][j] for j in range(n))
 
 
 def count_s(fn: str, n: int) -> str:
     """Route S for the count functions: a second formula, or '-' where none is coded."""
+    if fn == "unlabeled_forest_count":  # Euler transform of the tree counts
+        b = [0] + [F.unlabeled_trees_s(k) for k in range(1, n + 1)]
+        c = [0] + [sum(dd * b[dd] for dd in range(1, k + 1) if k % dd == 0)
+                   for k in range(1, n + 1)]
+        a = [1]
+        for m in range(1, n + 1):
+            a.append(sum(c[k] * a[m - k] for k in range(1, m + 1)) // m)
+        return str(a[n])
+    if fn == "labeled_forest_count":  # exponential of the tree EGF: m e_m = sum k t_k e_(m-k)
+        t = [Fraction(0)] + [Fraction(k ** (k - 2) if k > 1 else 1, factorial(k))
+                             for k in range(1, n + 1)]
+        e = [Fraction(1)]
+        for m in range(1, n + 1):
+            e.append(Fraction(sum(k * t[k] * e[m - k] for k in range(1, m + 1)), m))
+        return str(int(e[n] * factorial(n)))
     table = {
         "labeled_graph_count": lambda: sum(
             comb(n * (n - 1) // 2, k) for k in range(n * (n - 1) // 2 + 1)),
@@ -485,9 +445,6 @@ def count_s(fn: str, n: int) -> str:
         "labeled_rooted_tree_count": lambda: n * F.labeled_trees_s(n) if n else 0,
         "unlabeled_tree_count": lambda: F.unlabeled_trees_s(n),
         "unlabeled_rooted_tree_count": lambda: F.rooted_trees_euler(n)[n] if n else 0,
-        "unlabeled_forest_count": lambda: euler_transform(
-            [0] + [F.unlabeled_trees_s(k) for k in range(1, n + 1)], n)[n],
-        "labeled_forest_count": lambda: labeled_forest_s(n),
         "labeled_even_graph_count": lambda: 2 ** (n * (n - 1) // 2 - n + 1) if n else 1,
     }
     if n <= 8:  # Burnside over n! permutations
@@ -498,21 +455,30 @@ def count_s(fn: str, n: int) -> str:
 
 def route_s_metric(fn: str, g: Graph, ints: str, adj: list) -> str | None:
     """Route S of the distance and tree functions (None: not a metric function)."""
+    n = g[0]
+    d = F.distances_s(g)
+    deg = [sum(r) for r in adj]
+    ecc = [max(r) for r in d]
+    pairs = list(combinations(range(n), 2))
     table = {
         **dict.fromkeys(("component_count", "diameter", "radius", "wiener_index"),
-                        lambda: str(F.metric_value(fn, F.distances_s(g), g))),
-        "spanning_tree_count": lambda: str(F.tree_count_s(g)),
-        "triangle_count": lambda: str(F.triangles_s(g)),
-        **dict.fromkeys(("eccentricity", "center", "periphery", "hyper_wiener_index",
-                         "degree_distance", "gutman_index"),
-                        lambda: metric_more_s(fn, g, ints)),
+                        lambda: F.metric_value(fn, d, g)),
+        "spanning_tree_count": lambda: F.tree_count_s(g),
+        "triangle_count": lambda: F.triangles_s(g),
+        "eccentricity": lambda: ecc[int(ints)] if ints != "-" else 0,
+        "center": lambda: sum(1 << u for u in range(n) if ecc[u] == min(ecc)),
+        "periphery": lambda: sum(1 << u for u in range(n) if ecc[u] == max(ecc)),
+        "hyper_wiener_index": lambda: sum((d[u][w] ** 2 + d[u][w]) // 2 for u, w in pairs),
+        "degree_distance": lambda: sum((deg[u] + deg[w]) * d[u][w] for u, w in pairs),
+        "gutman_index": lambda: sum(deg[u] * deg[w] * d[u][w] for u, w in pairs),
     }
-    if g[0] <= 12:
-        table["girth"] = lambda: str(F.girth_s(g))
-        table["is_bipartite"] = lambda: str(int(odd_girth_s(adj) is None))
-        table["odd_girth"] = lambda: str(odd_girth_s(adj))
+    if n <= 12:  # odd girth: the smallest odd k with trace(A^k) > 0
+        table["girth"] = lambda: F.girth_s(g)
+        table["odd_girth"] = lambda: next(
+            (k for k in range(1, n + 1, 2) if walks_s(adj, k)[1] > 0), None)
+        table["is_bipartite"] = lambda: int(table["odd_girth"]() is None)
     f = table.get(fn)
-    return None if f is None else f()
+    return None if f is None else str(f())
 
 
 def route_s(fn: str, g: Graph, ints: str) -> str:
@@ -528,35 +494,23 @@ def route_s(fn: str, g: Graph, ints: str) -> str:
         return principal_minor_poly(matrices(g)[fn])
     if fn in {"walk_count", "closed_walk_count"}:
         return str(walks_s(adj, int(ints))[fn == "closed_walk_count"])
-    ms = F.matching_s(g)
-    nu = (n - next(i for i, c in enumerate(ms) if c)) // 2
-    match = {
-        "matching_polynomial": poly_str(ms), "perfect_matching_count": str(abs(ms[0])),
-        "matching_number": str(nu), "maximum_matching": str(nu),
-        "hosoya_index": str(sum(map(abs, ms))), "edge_cover_number": str(n - nu),
-    }
-    if fn in match:
-        return match[fn]
-    return route_s_rest(fn, g, ints)
-
-
-def route_s_rest(fn: str, g: Graph, ints: str) -> str:
-    """Route S of the vertex-subset, domination and edge-subset functions."""
-    n, edges = g
-    ind, cli = F.independence_s(g), F.independence_s(F.complement(g))
-    vert = {
-        "independence_polynomial": poly_str(ind), "clique_polynomial": poly_str(cli),
-        "independence_number": str(len(ind) - 1), "clique_number": str(len(cli) - 1),
-        "vertex_cover_number": str(n - (len(ind) - 1)),
-    }
-    if fn in vert:
-        return vert[fn]
     if fn.startswith("domination") or fn == "independent_domination_number":
         cs, idn = dominating_census(n, edges)
         return {"domination_polynomial": poly_str(cs),
                 "domination_number": str(next(i for i, c in enumerate(cs) if c)),
                 "independent_domination_number": str(idn)}[fn]
-    return route_s_edges(fn, g, ints)
+    ms = F.matching_s(g)
+    nu = (n - next(i for i, c in enumerate(ms) if c)) // 2
+    ind, cli = F.independence_s(g), F.independence_s(F.complement(g))
+    table = {
+        "matching_polynomial": poly_str(ms), "perfect_matching_count": str(abs(ms[0])),
+        "matching_number": str(nu), "maximum_matching": str(nu),
+        "hosoya_index": str(sum(map(abs, ms))), "edge_cover_number": str(n - nu),
+        "independence_polynomial": poly_str(ind), "clique_polynomial": poly_str(cli),
+        "independence_number": str(len(ind) - 1), "clique_number": str(len(cli) - 1),
+        "vertex_cover_number": str(n - (len(ind) - 1)),
+    }
+    return table[fn] if fn in table else route_s_edges(fn, g, ints)
 
 
 def route_s_edges(fn: str, g: Graph, ints: str) -> str:
@@ -584,29 +538,6 @@ def route_s_edges(fn: str, g: Graph, ints: str) -> str:
     return "-"
 
 
-def spectrum_s(fn: str, g: Graph) -> str:
-    """Route S of a spectrum: mpmath eighe (complex Householder) at 60 digits."""
-    m = {"adjacency_spectrum": F.adj_matrix(g), "laplacian_spectrum": F.lap_matrix(g, -1),
-         "signless_laplacian_spectrum": F.lap_matrix(g, 1),
-         "normalized_laplacian_spectrum": norm_matrix(g)[0]}[fn]
-    return ";".join(mp.nstr(mp.re(v), 17) for v in F.eig_gen(m))
-
-
-def np_distances(np: ModuleType, g: Graph) -> object:
-    """Distances by boolean reachability products in numpy (-1 unreachable)."""
-    n = g[0]
-    a = np.zeros((n, n), dtype=np.int64)
-    for u, v in g[1]:
-        a[u, v] = a[v, u] = 1
-    d = np.full((n, n), -1, dtype=np.int64)
-    reach = np.eye(n, dtype=np.int64)
-    np.fill_diagonal(d, 0)
-    for k in range(1, n):
-        reach = ((reach + reach @ a) > 0).astype(np.int64)
-        d[(reach > 0) & (d < 0)] = k
-    return d
-
-
 def route_x(fn: str, g: Graph, ints: str, np: ModuleType) -> str:
     """Route X value of one exact row computed with numpy, or '-'."""
     n, edges = g
@@ -623,12 +554,18 @@ def route_x(fn: str, g: Graph, ints: str, np: ModuleType) -> str:
         p = np.linalg.matrix_power(a, int(ints))
         return str(int(p.trace() if fn == "closed_walk_count" else p.sum()))
     if fn in {"diameter", "radius", "wiener_index", "eccentricity", "hyper_wiener_index"}:
-        d = np_distances(np, g)
+        # distances by boolean reachability products (-1 unreachable)
+        d = np.full((n, n), -1, dtype=np.int64)
+        reach = np.eye(n, dtype=np.int64)
+        np.fill_diagonal(d, 0)
+        for k in range(1, n):
+            reach = ((reach + reach @ a) > 0).astype(np.int64)
+            d[(reach > 0) & (d < 0)] = k
         ecc = d.max(axis=1)
-        return {"diameter": lambda: int(ecc.max()), "radius": lambda: int(ecc.min()),
-                "wiener_index": lambda: int(d.sum()) // 2,
-                "eccentricity": lambda: int(ecc[int(ints)]),
-                "hyper_wiener_index": lambda: int((d * d + d).sum()) // 4}[fn]().__str__()
+        return str({"diameter": lambda: int(ecc.max()), "radius": lambda: int(ecc.min()),
+                    "wiener_index": lambda: int(d.sum()) // 2,
+                    "eccentricity": lambda: int(ecc[int(ints)]),
+                    "hyper_wiener_index": lambda: int((d * d + d).sum()) // 4}[fn]())
     if fn in {"characteristic_polynomial", "laplacian_characteristic_polynomial",
               "signless_laplacian_characteristic_polynomial"} and n <= 12:
         m = np.array(matrices(g)[fn], dtype=float)
@@ -648,9 +585,13 @@ def add_routes(rows: list, np: ModuleType | None) -> None:
             r[9] = count_s(fn, int(ints))
             continue
         n, es = g_text.split(":")
-        g = (int(n), tuple(tuple(map(int, e.split("-"))) for e in es.split(",") if e))
-        if fn.endswith("_spectrum"):
-            r[9] = spectrum_s(fn, g)
+        pairs = (e.split("-") for e in es.split(",") if e)
+        g: Graph = (int(n), tuple((int(u), int(v)) for u, v in pairs))
+        if fn.endswith("_spectrum"):  # mpmath eighe (complex Householder) at 60 digits
+            m = {"adjacency_spectrum": F.adj_matrix(g), "laplacian_spectrum": F.lap_matrix(g, -1),
+                 "signless_laplacian_spectrum": F.lap_matrix(g, 1),
+                 "normalized_laplacian_spectrum": norm_matrix(g)[0]}[fn]
+            r[9] = ";".join(str(mp.nstr(mp.re(v), 17)) for v in F.eig_gen(m))
             if np is not None and r[6] == "-":
                 m = np.array([[float(c) for c in row] for row in norm_matrix(g)[0]])
                 r[6] = ";".join(repr(float(v)) for v in sorted(np.linalg.eigvalsh(m)))
@@ -665,24 +606,17 @@ ENDPOINTS = ("sparse_forest", "cycle31", "path32", "cycle32", "k55")
 
 def keep_six(rows: list) -> list:
     """Keep 3 to 6 graph inputs per function and argument: endpoint regimes first."""
-    def key(r: list) -> tuple:
-        arg = r[3] if r[0] in {"walk_count", "closed_walk_count", "proper_colouring_count"} else (
-            r[3] == "0" if r[0] == "eccentricity" else "")
-        return r[0], arg
-
-    def rank(r: list) -> int:
-        return ENDPOINTS.index(r[1]) if r[1] in ENDPOINTS else len(ENDPOINTS)
-
     seen: dict = {}
-    keep = []
-    for r in sorted(rows, key=rank):
+    kept = set()
+    for r in sorted(rows, key=lambda r: ENDPOINTS.index(r[1]) if r[1] in ENDPOINTS
+                    else len(ENDPOINTS)):
         if r[2] == "-":
             continue
-        k = key(r)
-        seen[k] = seen.get(k, 0) + 1
-        if seen[k] <= 6:
-            keep.append(id(r))
-    kept = set(keep)
+        arg = r[3] if r[0] in {"walk_count", "closed_walk_count", "proper_colouring_count"} else (
+            r[3] == "0" if r[0] == "eccentricity" else "")
+        seen[r[0], arg] = seen.get((r[0], arg), 0) + 1
+        if seen[r[0], arg] <= 6:
+            kept.add(id(r))
     return [r for r in rows if r[2] == "-" or id(r) in kept]
 
 
