@@ -1713,7 +1713,88 @@ fn fresh_property_identities() {
         family_identities(n);
     }
     count_identities();
-    assert!(start.elapsed().as_secs_f64() < 5.0, "{:?}", start.elapsed());
+    let spent = start.elapsed();
+    // A test built for a foreign target runs under a user-mode emulator on the build machine,
+    // and the emulator, not the library, sets its CPU time; the bound holds for native runs.
+    if !runs_emulated() {
+        assert!(spent.as_secs_f64() < 5.0, "{spent:?}");
+    }
+}
+
+/// The host triple of the compiler (`rustc -vV`), or `None` when no compiler runs.
+fn rustc_host() -> Option<String> {
+    let rustc = std::env::var("RUSTC").unwrap_or_else(|_| "rustc".into());
+    let o = std::process::Command::new(rustc).arg("-vV").output().ok()?;
+    let text = String::from_utf8_lossy(&o.stdout).into_owned();
+    text.lines()
+        .find_map(|l| l.strip_prefix("host: "))
+        .map(|h| h.trim().to_owned())
+}
+
+/// The target triples that the compiler knows (`rustc --print target-list`); empty when no
+/// compiler runs.
+fn rustc_targets() -> Vec<String> {
+    let rustc = std::env::var("RUSTC").unwrap_or_else(|_| "rustc".into());
+    std::process::Command::new(rustc)
+        .args(["--print", "target-list"])
+        .output()
+        .map(|o| {
+            String::from_utf8_lossy(&o.stdout)
+                .lines()
+                .map(|l| l.trim().to_owned())
+                .filter(|l| !l.is_empty())
+                .collect()
+        })
+        .unwrap_or_default()
+}
+
+/// The target triple of a build named by the path of its test executable: cargo puts the
+/// output of `--target T` under a folder named `T`. `None` for a build without `--target`.
+fn build_triple(exe: &std::path::Path, targets: &[String]) -> Option<String> {
+    exe.ancestors()
+        .filter_map(|a| a.file_name().and_then(|n| n.to_str()))
+        .find(|n| targets.iter().any(|t| t == n))
+        .map(str::to_owned)
+}
+
+/// The `--target` triple that this test executable was built with, if any.
+fn own_triple() -> Option<String> {
+    build_triple(&std::env::current_exe().ok()?, &rustc_targets())
+}
+
+/// True when this executable was built for a target whose architecture differs from the
+/// compiler host, so that it runs under an emulator on the build machine.
+fn runs_emulated() -> bool {
+    let arch = |t: &str| t.split('-').next().unwrap_or("").to_owned();
+    match (own_triple(), rustc_host()) {
+        (Some(own), Some(host)) => arch(&own) != arch(&host),
+        _ => false,
+    }
+}
+
+// Given the path of a test executable of a cross build, when build_triple reads it, then it
+// names the target folder; a host build and an unknown folder name give None. These are the
+// inputs of the cross runs where float_is_sealed built its control program for the host.
+#[test]
+fn build_triple_reads_the_target_folder() {
+    let targets: Vec<String> = [
+        "aarch64-unknown-linux-gnu",
+        "riscv64gc-unknown-linux-gnu",
+        "s390x-unknown-linux-gnu",
+        "x86_64-unknown-linux-gnu",
+    ]
+    .iter()
+    .map(|s| (*s).to_owned())
+    .collect();
+    for t in &targets[..3] {
+        let exe = std::path::PathBuf::from(format!("/w/target/{t}/debug/deps/sverif-0123"));
+        assert_eq!(build_triple(&exe, &targets).as_deref(), Some(t.as_str()));
+    }
+    let host = std::path::Path::new("/w/target/debug/deps/sverif-0123");
+    assert_eq!(build_triple(host, &targets), None);
+    let odd = std::path::Path::new("/w/my-target-dir/debug/deps/sverif-0123");
+    assert_eq!(build_triple(odd, &targets), None);
+    assert_eq!(build_triple(host, &[]), None);
 }
 
 // D6.2 and D6.6 census. A member is a public name of one binding; `examples` are the files that
@@ -2156,6 +2237,10 @@ fn compile_outside(
         std::process::Command::new(std::env::var("RUSTC").unwrap_or_else(|_| "rustc".into()));
     for d in dirs {
         cmd.arg("-L").arg(format!("dependency={}", d.display()));
+    }
+    // A cross build holds rlibs of its target; the outside crate must name the same target.
+    if let Some(t) = own_triple() {
+        cmd.arg("--target").arg(t);
     }
     let o = cmd
         .current_dir(env!("CARGO_MANIFEST_DIR"))
