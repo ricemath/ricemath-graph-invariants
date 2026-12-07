@@ -2,3 +2,4 @@
 Plan: clear 12 Go lint findings (govet, gocritic, errcheck, misspell) in 10 go/ files, behaviour unchanged.
 Find sites via golangci-lint or tools/lint baseline, fix, lower tools/lint/baseline.txt, run gate.
 - 2026-12-07T08:54:49Z launcher: no commit for 60 s; 91 s elapsed. Files changed so far: docs/worker-notes/demand-695f8ad9eab84a7a9c58744acdaee686.md.
+- strict golangci (govet enable-all, gocritic all tags) locates the 12 sites; baseline.txt has no go lines; fixing in code.
