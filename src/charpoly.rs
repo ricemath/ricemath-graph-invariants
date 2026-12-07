@@ -216,6 +216,19 @@ fn leverrier(m: &Mat, n: usize) -> Result<IntPoly, Error> {
 /// [`Error::NoValue`] when an intermediate sum, product, negation or exact division
 /// of the Faddeev-LeVerrier recursion does not fit `i128`.
 ///
+/// # Citation
+///
+/// Citation status from `spec/charpoly.yaml` (copied; `read: none` means no source text was read):
+/// - Biggs, N., Algebraic Graph Theory (book; not read in the seed session); locator: missing; read: none.
+/// - Godsil, C. D., Algebraic Combinatorics (book; not read in the seed session); locator: missing; read: none.
+/// - mpmath, numpy, scipy and sympy (BSD-3-Clause), value sources of the generator; locator: routes O, S and X of tools/oracle/gen_fixtures.py; documentation only; read: none.
+///
+/// # Number type
+///
+/// Exact-integer exemption: the result is exact; the computation uses checked integer
+/// arithmetic (spec types `i128`), no floating point and no caller float type `T`.
+/// An overflow is `Error::NoValue`, never a wrong value.
+///
 /// # Examples
 ///
 /// ```
@@ -252,6 +265,19 @@ pub fn characteristic_polynomial(g: &Graph) -> Result<IntPoly, Error> {
 /// of the Faddeev-LeVerrier recursion does not fit `i128`. In particular, the complete
 /// graph on 32 vertices exceeds this intermediate arithmetic range.
 ///
+/// # Citation
+///
+/// Citation status from `spec/charpoly.yaml` (copied; `read: none` means no source text was read):
+/// - Biggs, N., Algebraic Graph Theory (book; not read in the seed session); locator: missing; read: none.
+/// - Godsil, C. D., Algebraic Combinatorics (book; not read in the seed session); locator: missing; read: none.
+/// - mpmath, numpy, scipy and sympy (BSD-3-Clause), value sources of the generator; locator: routes O, S and X of tools/oracle/gen_fixtures.py; documentation only; read: none.
+///
+/// # Number type
+///
+/// Exact-integer exemption: the result is exact; the computation uses checked integer
+/// arithmetic (spec types `i128`), no floating point and no caller float type `T`.
+/// An overflow is `Error::NoValue`, never a wrong value.
+///
 /// # Examples
 ///
 /// ```
@@ -284,6 +310,17 @@ pub fn laplacian_characteristic_polynomial(g: &Graph) -> Result<IntPoly, Error> 
 /// # Errors
 ///
 /// Returns [`Error::NoValue`] when an intermediate sum, product or exact division overflows.
+///
+/// # Citation
+///
+/// Citation status from `spec/charpoly_more.yaml` (copied; `read: none` means no source text was read):
+/// - Biggs, N., Algebraic Graph Theory; locator: missing; read: none.
+///
+/// # Number type
+///
+/// Exact-integer exemption: the result is exact; the computation uses checked integer
+/// arithmetic (spec types `i128`), no floating point and no caller float type `T`.
+/// An overflow is `Error::NoValue`, never a wrong value.
 ///
 /// # Examples
 ///
@@ -318,6 +355,17 @@ pub fn signless_laplacian_characteristic_polynomial(g: &Graph) -> Result<IntPoly
 /// Returns [`Error::NoValue`] for a disconnected graph or an overflowing intermediate sum,
 /// product or exact division.
 ///
+/// # Citation
+///
+/// Citation status from `spec/charpoly_more.yaml` (copied; `read: none` means no source text was read):
+/// - Biggs, N., Algebraic Graph Theory; locator: missing; read: none.
+///
+/// # Number type
+///
+/// Exact-integer exemption: the result is exact; the computation uses checked integer
+/// arithmetic (spec types `i128`), no floating point and no caller float type `T`.
+/// An overflow is `Error::NoValue`, never a wrong value.
+///
 /// # Examples
 ///
 /// ```
@@ -339,6 +387,17 @@ pub fn distance_characteristic_polynomial(g: &Graph) -> Result<IntPoly, Error> {
 /// Ascending coefficients; no vertices gives 1. Checked `i128` Faddeev-LeVerrier takes `O(n^4)` time.
 /// # Errors
 /// Returns [`Error::NoValue`] if any recurrence intermediate overflows `i128`.
+/// # Citation
+///
+/// Citation status from `spec/charpoly_seidel.yaml` (copied; `read: none` means no source text was read):
+/// - Biggs, N., Algebraic Graph Theory; locator: missing; read: none.
+///
+/// # Number type
+///
+/// Exact-integer exemption: the result is exact; the computation uses checked integer
+/// arithmetic (spec types `i128`, `u128`), no floating point and no caller float type `T`.
+/// An overflow is `Error::NoValue`, never a wrong value.
+///
 /// # Examples
 /// ```
 /// use ricemath_graph_invariants::{Graph, charpoly::seidel_characteristic_polynomial};
@@ -375,6 +434,17 @@ fn walk_vector(g: &Graph, k: u32, mut v: WalkVector) -> Result<WalkVector, Error
 /// vector in `O(k(n + m))` time using fixed stack arrays and checked `u128` sums.
 /// # Errors
 /// Returns [`Error::InvalidInput`] named `k` above 128, or [`Error::NoValue`] on overflow.
+/// # Citation
+///
+/// Citation status from `spec/charpoly_seidel.yaml` (copied; `read: none` means no source text was read):
+/// - Biggs, N., Algebraic Graph Theory; locator: missing; read: none.
+///
+/// # Number type
+///
+/// Exact-integer exemption: the result is exact; the computation uses checked integer
+/// arithmetic (spec types `i128`, `u128`), no floating point and no caller float type `T`.
+/// An overflow is `Error::NoValue`, never a wrong value.
+///
 /// # Examples
 /// ```
 /// use ricemath_graph_invariants::{Graph, charpoly::walk_count};
@@ -395,6 +465,17 @@ pub fn walk_count(g: &Graph, k: u32) -> Result<u128, Error> {
 /// vector in `O(n k(n + m))` time with checked `u128` sums and fixed stack storage.
 /// # Errors
 /// Returns [`Error::InvalidInput`] named `k` above 128, or [`Error::NoValue`] on overflow.
+/// # Citation
+///
+/// Citation status from `spec/charpoly_seidel.yaml` (copied; `read: none` means no source text was read):
+/// - Biggs, N., Algebraic Graph Theory; locator: missing; read: none.
+///
+/// # Number type
+///
+/// Exact-integer exemption: the result is exact; the computation uses checked integer
+/// arithmetic (spec types `i128`, `u128`), no floating point and no caller float type `T`.
+/// An overflow is `Error::NoValue`, never a wrong value.
+///
 /// # Examples
 /// ```
 /// use ricemath_graph_invariants::{Graph, charpoly::closed_walk_count};

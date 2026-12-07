@@ -76,6 +76,18 @@ fn spectrum_of<T: Float>(g: &Graph, kind: Kind, out: &mut [T]) -> Result<usize, 
 /// [`Error::InvalidInput`] `out` when `out.len() < g.order()`; [`Error::NoValue`] when the
 /// Jacobi method does not converge within 64 sweeps.
 ///
+/// # Citation
+///
+/// Citation status from `spec/spectrum.yaml` (copied; `read: none` means no source text was read):
+/// - Biggs, N., Algebraic Graph Theory (book; not read in the seed session); locator: missing; read: none.
+/// - Golub, G. H. and Van Loan, C. F., Matrix Computations (book; not read in the seed session); locator: missing; read: none.
+/// - mpmath, numpy, scipy and sympy (BSD-3-Clause), value sources of the generator; locator: routes O, S and X of tools/oracle/gen_fixtures.py; documentation only; read: none.
+///
+/// # Number type
+///
+/// Generic float rule: the result and all arithmetic use the caller's float type `T`
+/// (spec types `f32`, `f64`); no other float type is used.
+///
 /// # Examples
 ///
 /// ```
@@ -112,6 +124,18 @@ pub fn adjacency_spectrum<T: Float>(g: &Graph, out: &mut [T]) -> Result<usize, E
 /// [`Error::InvalidInput`] `out` when `out.len() < g.order()`; [`Error::NoValue`] when the
 /// Jacobi method does not converge within 64 sweeps.
 ///
+/// # Citation
+///
+/// Citation status from `spec/spectrum.yaml` (copied; `read: none` means no source text was read):
+/// - Biggs, N., Algebraic Graph Theory (book; not read in the seed session); locator: missing; read: none.
+/// - Golub, G. H. and Van Loan, C. F., Matrix Computations (book; not read in the seed session); locator: missing; read: none.
+/// - mpmath, numpy, scipy and sympy (BSD-3-Clause), value sources of the generator; locator: routes O, S and X of tools/oracle/gen_fixtures.py; documentation only; read: none.
+///
+/// # Number type
+///
+/// Generic float rule: the result and all arithmetic use the caller's float type `T`
+/// (spec types `f32`, `f64`); no other float type is used.
+///
 /// # Examples
 ///
 /// ```
@@ -147,6 +171,18 @@ pub fn laplacian_spectrum<T: Float>(g: &Graph, out: &mut [T]) -> Result<usize, E
 /// [`Error::InvalidInput`] `out` when `out.len() < g.order()`; [`Error::NoValue`] when the
 /// Jacobi method does not converge within 64 sweeps.
 ///
+/// # Citation
+///
+/// Citation status from `spec/spectrum.yaml` (copied; `read: none` means no source text was read):
+/// - Biggs, N., Algebraic Graph Theory (book; not read in the seed session); locator: missing; read: none.
+/// - Golub, G. H. and Van Loan, C. F., Matrix Computations (book; not read in the seed session); locator: missing; read: none.
+/// - mpmath, numpy, scipy and sympy (BSD-3-Clause), value sources of the generator; locator: routes O, S and X of tools/oracle/gen_fixtures.py; documentation only; read: none.
+///
+/// # Number type
+///
+/// Generic float rule: the result and all arithmetic use the caller's float type `T`
+/// (spec types `f32`, `f64`); no other float type is used.
+///
 /// # Examples
 ///
 /// ```
@@ -180,6 +216,18 @@ pub fn signless_laplacian_spectrum<T: Float>(g: &Graph, out: &mut [T]) -> Result
 ///
 /// [`Error::InvalidInput`] `out` when `out.len() < g.order()`; [`Error::NoValue`] when the
 /// Jacobi method does not converge within 64 sweeps.
+///
+/// # Citation
+///
+/// Citation status from `spec/spectrum.yaml` (copied; `read: none` means no source text was read):
+/// - Biggs, N., Algebraic Graph Theory (book; not read in the seed session); locator: missing; read: none.
+/// - Golub, G. H. and Van Loan, C. F., Matrix Computations (book; not read in the seed session); locator: missing; read: none.
+/// - mpmath, numpy, scipy and sympy (BSD-3-Clause), value sources of the generator; locator: routes O, S and X of tools/oracle/gen_fixtures.py; documentation only; read: none.
+///
+/// # Number type
+///
+/// Generic float rule: the result and all arithmetic use the caller's float type `T`
+/// (spec types `f32`, `f64`); no other float type is used.
 ///
 /// # Examples
 ///

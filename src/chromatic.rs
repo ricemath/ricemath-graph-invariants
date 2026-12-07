@@ -45,6 +45,18 @@ use crate::poly::IntPoly;
 /// to count colourings. Cost grows exponentially with the edge count;
 /// the spec fixtures have at most 10 vertices and 20 edges.
 ///
+/// # Citation
+///
+/// Citation status from `spec/chromatic.yaml` (copied; `read: none` means no source text was read):
+/// - Bondy, J. A. and Murty, U. S. R., Graph Theory (book; not read in the seed session); locator: missing; read: none.
+/// - Tutte, W. T., A contribution to the theory of chromatic polynomials (1954; not read in the seed session); locator: missing; read: none.
+/// - mpmath, numpy, scipy and sympy (BSD-3-Clause), value sources of the generator; locator: routes O, S and X of tools/oracle/gen_fixtures.py; documentation only; read: none.
+///
+/// # Number type
+///
+/// Exact-integer exemption: exact results in the spec types `i128`, `usize`;
+/// no floating point and no caller float type `T`.
+///
 /// # Examples
 ///
 /// ```
@@ -87,6 +99,18 @@ pub fn chromatic_polynomial(g: &Graph) -> IntPoly {
 /// even if it has no edges. Backtracking tests colourability with saturation ordering
 /// and colour symmetry removed. Cost is exponential in the vertex count in the
 /// worst case; storage is fixed and no polynomial evaluation can overflow.
+///
+/// # Citation
+///
+/// Citation status from `spec/chromatic.yaml` (copied; `read: none` means no source text was read):
+/// - Bondy, J. A. and Murty, U. S. R., Graph Theory (book; not read in the seed session); locator: missing; read: none.
+/// - Tutte, W. T., A contribution to the theory of chromatic polynomials (1954; not read in the seed session); locator: missing; read: none.
+/// - mpmath, numpy, scipy and sympy (BSD-3-Clause), value sources of the generator; locator: routes O, S and X of tools/oracle/gen_fixtures.py; documentation only; read: none.
+///
+/// # Number type
+///
+/// Exact-integer exemption: exact results in the spec types `i128`, `usize`;
+/// no floating point and no caller float type `T`.
 ///
 /// # Examples
 ///
@@ -149,6 +173,16 @@ fn colourable(g: &Graph, k: usize, classes: &mut [u32; MAX_VERTICES], used: usiz
 ///
 /// Returns [`Error::InvalidInput`] named `g` when more than 32 edges exist.
 ///
+/// # Citation
+///
+/// Citation status from `spec/chromatic_more.yaml` (copied; `read: none` means no source text was read):
+/// - Bondy, J. A. and Murty, U. S. R., Graph Theory (book; not read); locator: missing; read: none.
+///
+/// # Number type
+///
+/// Exact-integer exemption: exact results in the spec types `Graph`, `usize`, `u128`;
+/// no floating point and no caller float type `T`.
+///
 /// # Examples
 ///
 /// ```
@@ -185,6 +219,16 @@ pub fn line_graph(g: &Graph) -> Result<Graph, Error> {
 ///
 /// Returns [`Error::InvalidInput`] named `g` when more than 32 edges exist.
 ///
+/// # Citation
+///
+/// Citation status from `spec/chromatic_more.yaml` (copied; `read: none` means no source text was read):
+/// - Bondy, J. A. and Murty, U. S. R., Graph Theory (book; not read); locator: missing; read: none.
+///
+/// # Number type
+///
+/// Exact-integer exemption: exact results in the spec types `Graph`, `usize`, `u128`;
+/// no floating point and no caller float type `T`.
+///
 /// # Examples
 ///
 /// ```
@@ -209,6 +253,16 @@ pub fn chromatic_index(g: &Graph) -> Result<usize, Error> {
 /// # Errors
 ///
 /// Returns [`Error::NoValue`] if evaluation or the absolute value overflows.
+///
+/// # Citation
+///
+/// Citation status from `spec/chromatic_more.yaml` (copied; `read: none` means no source text was read):
+/// - Bondy, J. A. and Murty, U. S. R., Graph Theory (book; not read); locator: missing; read: none.
+///
+/// # Number type
+///
+/// Exact-integer exemption: exact results in the spec types `Graph`, `usize`, `u128`;
+/// no floating point and no caller float type `T`.
 ///
 /// # Examples
 ///
@@ -235,6 +289,16 @@ pub fn acyclic_orientation_count(g: &Graph) -> Result<u128, Error> {
 /// # Errors
 ///
 /// Returns [`Error::NoValue`] on a negative result or checked evaluation overflow.
+///
+/// # Citation
+///
+/// Citation status from `spec/chromatic_more.yaml` (copied; `read: none` means no source text was read):
+/// - Bondy, J. A. and Murty, U. S. R., Graph Theory (book; not read); locator: missing; read: none.
+///
+/// # Number type
+///
+/// Exact-integer exemption: exact results in the spec types `Graph`, `usize`, `u128`;
+/// no floating point and no caller float type `T`.
 ///
 /// # Examples
 ///
