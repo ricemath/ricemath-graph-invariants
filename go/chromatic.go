@@ -35,8 +35,8 @@ func ChromaticPolynomial(g *Graph) IntPoly {
 	return p
 }
 
-// ChromaticNumber returns min{k>=0:P(G,k)>0}, in colours; the null graph gives zero.
-// Saturation-ordered backtracking removes colour symmetry. No errors; exponential worst case.
+// ChromaticNumber returns min{k>=0:P(G,k)>0}, in colors; the null graph gives zero.
+// Saturation-ordered backtracking removes color symmetry. No errors; exponential worst case.
 func ChromaticNumber(g *Graph) int {
 	for k := 0; k <= g.n; k++ {
 		var classes [MaxVertices]uint32
@@ -107,7 +107,7 @@ func LineGraph(g *Graph) (Graph, error) {
 	return out, nil
 }
 
-// ChromaticIndex returns chi(L(G)), in edge colours; no edges gives zero.
+// ChromaticIndex returns chi(L(G)), in edge colors; no edges gives zero.
 // InvalidInputError names g above 32 edges. Exact search has exponential worst-case cost.
 func ChromaticIndex(g *Graph) (int, error) {
 	line, err := LineGraph(g)
@@ -131,7 +131,7 @@ func AcyclicOrientationCount(g *Graph) (*big.Int, error) {
 	return v, nil
 }
 
-// ProperColouringCount returns P(G,k), a unitless count using k labelled colours.
+// ProperColouringCount returns P(G,k), a unitless count using k labeled colors.
 // NoValueError reports signed i128 Horner overflow or a negative result; exponential cost.
 func ProperColouringCount(g *Graph, k uint32) (*big.Int, error) {
 	v, err := ChromaticPolynomial(g).Evaluate(new(big.Int).SetUint64(uint64(k)))
