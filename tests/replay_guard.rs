@@ -191,3 +191,249 @@ fn float_helper_accepts_the_f64_oracle() {
 fn float_helper_accepts_the_f32_oracle() {
     float_helper_accepts_the_oracle::<f32>();
 }
+
+/// Runs `f` and returns its panic message, or `None` when it does not panic.
+fn panic_text<F: FnOnce() + core::panic::UnwindSafe>(f: F) -> Option<String> {
+    std::panic::catch_unwind(f).err().map(|e| {
+        e.downcast_ref::<String>()
+            .cloned()
+            .or_else(|| e.downcast_ref::<&str>().map(|s| (*s).to_string()))
+            .unwrap_or_default()
+    })
+}
+
+/// The value rows of `function` in `t` with a value in the column `route`: (graph, ints, value).
+fn route_rows(t: &Table, function: &str, route: &str) -> Vec<(String, String, String)> {
+    let (f, g, i, e, c) = (
+        t.col("function"),
+        t.col("graph"),
+        t.col("ints"),
+        t.col("error"),
+        t.col(route),
+    );
+    t.rows
+        .iter()
+        .filter(|r| r[f] == function && r[e] == "-" && r[c] != "-")
+        .map(|r| (r[g].clone(), r[i].clone(), r[c].clone()))
+        .collect()
+}
+
+/// The input key of a replay call: (graph, ints) as `common::graph` and `common::ints` read them.
+fn key(g: &Graph, ints: &[usize]) -> (Vec<[usize; 2]>, usize, Vec<usize>) {
+    (g.edges().collect(), g.order(), ints.to_vec())
+}
+
+/// For each function of `exact.tsv`, feeds `replay_exact` the oracle on every row but one; on
+/// that row it feeds the route value with its first integer changed by 1. The replay must fail
+/// on exactly that row and name the route.
+fn exact_route_mutation_is_rejected(route: &str, label: &str, min: usize) {
+    let t = Table::read_file("exact.tsv");
+    let oracle = Oracle::new(&t);
+    let mut checked = 0;
+    for function in names(&t) {
+        let Some((g, i, v)) = route_rows(&t, &function, route).into_iter().next() else {
+            continue;
+        };
+        let target = key(&common::graph(&g), &common::ints(&i));
+        let msg = panic_text(core::panic::AssertUnwindSafe(|| {
+            common::replay_exact(&function, |g, ints| {
+                if key(g, ints) == target {
+                    let mut y = common::exact(&v);
+                    match y.first_mut() {
+                        Some(x) => *x = x.wrapping_add(1),
+                        None => y.push(1),
+                    }
+                    return Ok(y);
+                }
+                oracle
+                    .get(&function, g, ints)
+                    .map(|v| v.iter().map(|s| s.parse().unwrap()).collect())
+            });
+        }))
+        .unwrap_or_else(|| panic!("{function}: mutated route {route} accepted"));
+        assert!(
+            msg.contains(" failed rows") && msg.contains(label),
+            "{function}: {msg}"
+        );
+        checked += 1;
+    }
+    assert!(checked >= min, "{checked} functions");
+}
+
+#[test]
+fn exact_replay_rejects_each_mutated_route_o_value() {
+    exact_route_mutation_is_rejected("o", "route O:", 20);
+}
+
+#[test]
+fn exact_replay_rejects_each_mutated_route_x_value() {
+    exact_route_mutation_is_rejected("x", "route X:", 10);
+}
+
+/// As [`exact_route_mutation_is_rejected`] for the spectra of `values.tsv` (f64): the first
+/// value of the route moves by 1e-6 * (1 + |v|), far over every bound of the file.
+fn float_route_mutation_is_rejected(route: &str, label: &str) {
+    let t = Table::read::<f64>();
+    let oracle = Oracle::new(&t);
+    let mut checked = 0;
+    for function in names(&t) {
+        let Some((g, i, v)) = route_rows(&t, &function, route).into_iter().next() else {
+            continue;
+        };
+        let target = key(&common::graph(&g), &common::ints(&i));
+        let msg = panic_text(core::panic::AssertUnwindSafe(|| {
+            common::replay_float::<f64, _>(&function, |g, ints| {
+                if key(g, ints) == target {
+                    let mut y = common::nums(&v);
+                    if let Some(x) = y.first_mut() {
+                        *x += 1e-6 * (1.0 + x.abs());
+                    }
+                    return Ok(y);
+                }
+                oracle
+                    .get(&function, g, ints)
+                    .map(|v| v.iter().map(|s| common::num(s)).collect())
+            });
+        }))
+        .unwrap_or_else(|| panic!("{function}: mutated route {route} accepted"));
+        assert!(
+            msg.contains(" failed rows") && msg.contains(label),
+            "{function}: {msg}"
+        );
+        checked += 1;
+    }
+    assert!(checked >= 4, "{checked} functions");
+}
+
+#[test]
+fn float_replay_rejects_each_mutated_route_o_value() {
+    float_route_mutation_is_rejected("o", "route O:");
+}
+
+#[test]
+fn float_replay_rejects_each_mutated_route_x_value() {
+    float_route_mutation_is_rejected("x", "route X:");
+}
+
+/// Route S replay: on each fresh row of `spanning_tree_count` and `adjacency_spectrum` with a
+/// route S value, the crate result equals S (count) or is within 1e-9 * scale of S (spectrum).
+/// `mutate` names the route S row whose value is changed before the comparison.
+fn replay_route_s(mutate: Option<usize>) {
+    let mut failures = Vec::new();
+    let mut rows = 0;
+    for line in include_str!("sverif/generated/fresh_points.tsv")
+        .lines()
+        .skip(3)
+    {
+        let c: Vec<&str> = line.split('\t').collect();
+        if c[9] == "-" || c[4] != "-" {
+            continue;
+        }
+        let hit = mutate == Some(rows);
+        match c[0] {
+            "spanning_tree_count" => {
+                let mut s: u128 = c[9].parse().unwrap();
+                if hit {
+                    s += 1;
+                }
+                if spanning_tree_count(&common::graph(c[2])) != Ok(s) {
+                    failures.push(format!("{} {}: route S: {}", c[0], c[1], c[9]));
+                }
+            }
+            "adjacency_spectrum" => {
+                let mut s = common::nums(c[9]);
+                if hit {
+                    if let Some(x) = s.first_mut() {
+                        *x += 1e-6 * (1.0 + x.abs());
+                    }
+                }
+                let g = common::graph(c[2]);
+                let y = common::spectrum(&g, &[g.order()], adjacency_spectrum::<f64>).unwrap();
+                let scale = s.iter().fold(1.0_f64, |a, b| a.max(b.abs()));
+                let ok = y.len() == s.len()
+                    && y.iter()
+                        .zip(&s)
+                        .all(|(a, b)| common::within((a - b).abs(), 1e-9 * scale));
+                if !ok {
+                    failures.push(format!("{} {}: route S: {}", c[0], c[1], c[9]));
+                }
+            }
+            _ => continue,
+        }
+        rows += 1;
+    }
+    assert!(rows >= 6, "{rows} route S rows");
+    if let Some(m) = mutate {
+        assert!(m < rows, "no route S row {m}");
+    }
+    common::finish("fresh_points.tsv", &failures);
+}
+
+#[test]
+fn route_s_replay_rejects_each_mutated_value() {
+    replay_route_s(None);
+    let mut m = 0;
+    while let Some(msg) = panic_text(move || replay_route_s(Some(m))) {
+        if msg.starts_with("no route S row") {
+            break;
+        }
+        assert!(
+            msg.contains(": 1 failed rows") && msg.contains("route S:"),
+            "{msg}"
+        );
+        m += 1;
+    }
+    assert!(m >= 6, "{m} mutations");
+}
+
+/// Route P: the trace identities `sum l = 0` and `sum l^2 = 2 * size` of the adjacency
+/// spectrum, on every full-length value row of `adjacency_spectrum` in `values.tsv`.
+/// `mutate` names the row whose crate result is changed by 1e-6 before the check.
+fn replay_route_p(mutate: Option<usize>) {
+    let t = Table::read::<f64>();
+    let mut failures = Vec::new();
+    let mut rows = 0;
+    for (g, i, _) in route_rows(&t, "adjacency_spectrum", "o") {
+        let graph = common::graph(&g);
+        let mut y = common::spectrum(&graph, &common::ints(&i), adjacency_spectrum::<f64>).unwrap();
+        if y.is_empty() || y.len() != graph.order() {
+            continue;
+        }
+        if mutate == Some(rows) {
+            if let Some(x) = y.first_mut() {
+                *x += 1e-6;
+            }
+        }
+        let n = f64::from(u32::try_from(graph.order()).unwrap());
+        let m = f64::from(u32::try_from(graph.size()).unwrap());
+        let bound = 1e-12 * (1.0 + n) * (1.0 + m);
+        let s1: f64 = y.iter().sum();
+        let s2: f64 = y.iter().map(|x| x * x).sum();
+        if !common::within(s1.abs(), bound) || !common::within((s2 - 2.0 * m).abs(), bound) {
+            failures.push(format!("{g}: route P: sum {s1:e}, sum of squares {s2:e}"));
+        }
+        rows += 1;
+    }
+    assert!(rows >= 6, "{rows} route P rows");
+    if let Some(m) = mutate {
+        assert!(m < rows, "no route P row {m}");
+    }
+    common::finish("values.tsv", &failures);
+}
+
+#[test]
+fn route_p_replay_rejects_each_mutated_value() {
+    replay_route_p(None);
+    let mut m = 0;
+    while let Some(msg) = panic_text(move || replay_route_p(Some(m))) {
+        if msg.starts_with("no route P row") {
+            break;
+        }
+        assert!(
+            msg.contains(": 1 failed rows") && msg.contains("route P:"),
+            "{msg}"
+        );
+        m += 1;
+    }
+    assert!(m >= 6, "{m} mutations");
+}
