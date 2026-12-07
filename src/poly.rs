@@ -48,6 +48,10 @@ impl IntPoly {
     ///
     /// [`Error::InvalidInput`] `c` when `c` has more than `MAX_VERTICES + 1` values.
     ///
+    /// # Citation
+    ///
+    /// No spec in `spec/` covers this shared-API item; citation status: none (no source is cited).
+    ///
     /// # Examples
     ///
     /// ```
@@ -91,6 +95,10 @@ impl IntPoly {
     /// The slice is in ascending powers and has `degree + 1` values. The zero polynomial gives
     /// `[0]`, not an empty slice. Do not read index 0 as the leading coefficient.
     ///
+    /// # Citation
+    ///
+    /// No spec in `spec/` covers this shared-API item; citation status: none (no source is cited).
+    ///
     /// # Examples
     ///
     /// ```
@@ -116,6 +124,10 @@ impl IntPoly {
     /// a power above the degree gives 0, not an error. A common mistake is to count `k` down
     /// from the leading term; `k` is the exponent.
     ///
+    /// # Citation
+    ///
+    /// No spec in `spec/` covers this shared-API item; citation status: none (no source is cited).
+    ///
     /// # Examples
     ///
     /// ```
@@ -140,6 +152,10 @@ impl IntPoly {
     /// To size a loop over the powers or to check a result. The value is 0 to `MAX_VERTICES`
     /// (32). The zero polynomial and a nonzero constant both give 0: test
     /// [`Self::coefficients`] against `[0]` to tell them apart.
+    ///
+    /// # Citation
+    ///
+    /// No spec in `spec/` covers this shared-API item; citation status: none (no source is cited).
     ///
     /// # Examples
     ///
@@ -170,6 +186,10 @@ impl IntPoly {
     /// # Errors
     ///
     /// [`Error::NoValue`] when a step of Horner's rule does not fit `i128`.
+    ///
+    /// # Citation
+    ///
+    /// No spec in `spec/` covers this shared-API item; citation status: none (no source is cited).
     ///
     /// # Examples
     ///
@@ -230,6 +250,10 @@ impl TuttePoly {
     /// [`Error::InvalidInput`] `c` when `dx` or `dy` is above `MAX_TUTTE_EDGES` or `c` does
     /// not hold `(dx + 1) (dy + 1)` values.
     ///
+    /// # Citation
+    ///
+    /// No spec in `spec/` covers this shared-API item; citation status: none (no source is cited).
+    ///
     /// # Examples
     ///
     /// ```
@@ -278,6 +302,10 @@ impl TuttePoly {
     /// whole polynomial. `i` and `j` are any `usize`; outside the degrees the result is 0, not
     /// an error. A common mistake is to swap `i` (power of `x`) and `j` (power of `y`).
     ///
+    /// # Citation
+    ///
+    /// No spec in `spec/` covers this shared-API item; citation status: none (no source is cited).
+    ///
     /// # Examples
     ///
     /// ```
@@ -307,6 +335,10 @@ impl TuttePoly {
     /// the largest power with a nonzero coefficient, not a total degree; a constant gives 0.
     /// Loop with `0..=t.x_degree()` (inclusive), not `0..t.x_degree()`.
     ///
+    /// # Citation
+    ///
+    /// No spec in `spec/` covers this shared-API item; citation status: none (no source is cited).
+    ///
     /// # Examples
     ///
     /// ```
@@ -331,6 +363,10 @@ impl TuttePoly {
     /// To bound a loop over the powers of `y`. The value is 0 to [`MAX_TUTTE_EDGES`] (24). It is
     /// the largest power with a nonzero coefficient, not a total degree; a constant gives 0.
     /// Loop with `0..=t.y_degree()` (inclusive), not `0..t.y_degree()`.
+    ///
+    /// # Citation
+    ///
+    /// No spec in `spec/` covers this shared-API item; citation status: none (no source is cited).
     ///
     /// # Examples
     ///
@@ -361,6 +397,10 @@ impl TuttePoly {
     /// # Errors
     ///
     /// [`Error::NoValue`] when a step does not fit `i128`.
+    ///
+    /// # Citation
+    ///
+    /// No spec in `spec/` covers this shared-API item; citation status: none (no source is cited).
     ///
     /// # Examples
     ///
