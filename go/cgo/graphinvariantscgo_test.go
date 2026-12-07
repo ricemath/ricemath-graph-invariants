@@ -485,6 +485,56 @@ func extErrorOK(want string, err error) bool {
 	return !errors.As(err, &invalid) && !errors.As(err, &none)
 }
 
+// extRow replays one data row; it returns the function name, whether the row expects an
+// error, and a difference text or "".
+func extRow(calls map[string]func(*pure.Graph, []int) (any, error), file, line string) (string, bool, string) {
+	col := strings.Split(line, "\t")
+	if len(col) < 6 {
+		return "", false, fmt.Sprintf("%s: short row %q", file, line)
+	}
+	name, id, gtext, itext, want, o := col[0], col[1], col[2], col[3], col[4], col[5]
+	where := fmt.Sprintf("%s %s %s", file, name, id)
+	f, ok := calls[name]
+	if !ok {
+		return name, false, where + ": no cgo extension call"
+	}
+	var in []int
+	if itext != "-" {
+		for _, s := range strings.Split(itext, ";") {
+			v, err := strconv.Atoi(s)
+			if err != nil {
+				return name, false, fmt.Sprintf("%s: bad integer %q", where, s)
+			}
+			in = append(in, v)
+		}
+	}
+	var g pure.Graph
+	if gtext != "-" {
+		var err error
+		if g, err = extGraph(gtext); err != nil {
+			return name, false, fmt.Sprintf("%s: bad graph: %v", where, err)
+		}
+	}
+	got, err := f(&g, in)
+	if want != "-" {
+		if !extErrorOK(want, err) {
+			return name, true, fmt.Sprintf("%s: error %v, want %s", where, err, want)
+		}
+		return name, true, ""
+	}
+	if err != nil {
+		return name, false, fmt.Sprintf("%s: unexpected error %v", where, err)
+	}
+	expect := o
+	if name == "maximum_matching" && strings.Contains(o, "-") {
+		expect = strconv.Itoa(len(strings.Split(o, ",")))
+	}
+	if text := extText(got); text != expect {
+		return name, false, fmt.Sprintf("%s: cgo %s, oracle o %s", where, text, expect)
+	}
+	return name, false, ""
+}
+
 // Given the extension fixture rows, when each cgo extension call runs, then the value equals the
 // oracle column `o` or the error matches the error column.
 func TestExtensionReplay(t *testing.T) {
@@ -499,7 +549,7 @@ func TestExtensionReplay(t *testing.T) {
 	seen := map[string]bool{}
 	rows, errorRows := 0, 0
 	for _, file := range files {
-		body, err := os.ReadFile(file)
+		body, err := os.ReadFile(filepath.Clean(file))
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -507,53 +557,16 @@ func TestExtensionReplay(t *testing.T) {
 			if line == "" || strings.HasPrefix(line, "#") {
 				continue
 			}
-			col := strings.Split(line, "\t")
-			if len(col) < 6 {
-				t.Errorf("%s: short row %q", file, line)
-				continue
+			name, isError, problem := extRow(calls, file, line)
+			if problem != "" {
+				t.Error(problem)
 			}
-			name, id, gtext, itext, want, o := col[0], col[1], col[2], col[3], col[4], col[5]
-			f, ok := calls[name]
-			if !ok {
-				t.Errorf("%s %s: no cgo extension call", file, name)
-				continue
+			if _, ok := calls[name]; ok {
+				rows++
+				seen[name] = true
 			}
-			rows++
-			seen[name] = true
-			var in []int
-			if itext != "-" {
-				for _, s := range strings.Split(itext, ";") {
-					v, err := strconv.Atoi(s)
-					if err != nil {
-						t.Fatalf("%s %s %s: bad integer %q", file, name, id, s)
-					}
-					in = append(in, v)
-				}
-			}
-			var g pure.Graph
-			if gtext != "-" {
-				if g, err = extGraph(gtext); err != nil {
-					t.Fatalf("%s %s %s: bad graph: %v", file, name, id, err)
-				}
-			}
-			got, err := f(&g, in)
-			if want != "-" {
+			if isError {
 				errorRows++
-				if !extErrorOK(want, err) {
-					t.Errorf("%s %s %s: error %v, want %s", file, name, id, err, want)
-				}
-				continue
-			}
-			if err != nil {
-				t.Errorf("%s %s %s: unexpected error %v", file, name, id, err)
-				continue
-			}
-			expect := o
-			if name == "maximum_matching" && strings.Contains(o, "-") {
-				expect = strconv.Itoa(len(strings.Split(o, ",")))
-			}
-			if text := extText(got); text != expect {
-				t.Errorf("%s %s %s: cgo %s, oracle o %s", file, name, id, text, expect)
 			}
 		}
 	}
