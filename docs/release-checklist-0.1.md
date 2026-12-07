@@ -110,5 +110,6 @@ Proof run (not a gate step), last line of each command:
 - `cargo package --allow-dirty --offline`:
   `Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.82s`
 - `cargo test --offline` in a copy of `target/package/ricemath-graph-invariants-0.1.0/` outside the
-  repository (exit 0, 28 test results ok): `all doctests ran in 1.25s; merged doctests compilation took 1.08s`
+  repository (exit 0, 28 test results ok):
+  `all doctests ran in 1.25s; merged doctests compilation took 1.08s`
   The temporary folder was not removed: the run rules of this row forbid `rm`.
