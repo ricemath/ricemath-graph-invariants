@@ -1040,11 +1040,23 @@ fn sign(e: usize) -> i128 {
     if e % 2 == 0 { 1 } else { -1 }
 }
 type Spec<T> = fn(&Graph, &mut [T]) -> Result<usize, Error>;
+/// A small count as f64, exact for the test graphs.
+fn fl(x: usize) -> f64 {
+    f64::from(u32::try_from(x).unwrap())
+}
+/// A small exponent as u32.
+fn ex(x: usize) -> u32 {
+    u32::try_from(x).unwrap()
+}
+/// A nonnegative count as i128.
+fn si(x: u128) -> i128 {
+    i128::try_from(x).unwrap()
+}
 /// D4.2, D4.3 and the spectral part of D4.4, with bounds that grow with n, the degree and eps.
 fn spectral_identities<T: Float>(g: &Graph) {
     use r::metric::*;
-    let (n, m) = (g.order(), g.size() as f64);
-    let bound = |scale: f64| 64.0 * (n.max(1) as f64) * common::eps::<T>() * scale.max(1.0);
+    let (n, m) = (g.order(), fl(g.size()));
+    let bound = |scale: f64| 64.0 * fl(n.max(1)) * common::eps::<T>() * scale.max(1.0);
     let f = |call: Spec<T>| -> Vec<f64> {
         let mut v: Vec<f64> = common::spectrum::<T>(g, &[n], call)
             .unwrap()
@@ -1060,7 +1072,7 @@ fn spectral_identities<T: Float>(g: &Graph) {
         f(r::signless_laplacian_spectrum::<T>),
         f(r::normalized_laplacian_spectrum::<T>),
     );
-    let d = max_degree(g) as f64;
+    let d = fl(max_degree(g));
     // D4.2: trace zero, squared trace 2m, bipartite symmetry.
     assert!(
         common::within(a.iter().sum::<f64>().abs(), bound(d)),
@@ -1095,9 +1107,9 @@ fn spectral_identities<T: Float>(g: &Graph) {
     }
     // D4.4: tau = product of the nonzero L eigenvalues / n on connected graphs.
     if component_count(g) == 1 && n > 0 {
-        let tau = r::trees::spanning_tree_count(g).unwrap() as f64;
-        let prod: f64 = l.iter().filter(|x| x.abs() > zero).product::<f64>() / n as f64;
-        let rel = 4.0 * n as f64 * tol;
+        let tau = fl(usize::try_from(r::trees::spanning_tree_count(g).unwrap()).unwrap());
+        let prod: f64 = l.iter().filter(|x| x.abs() > zero).product::<f64>() / fl(n);
+        let rel = 4.0 * fl(n) * tol;
         assert!(
             (prod - tau).abs() <= rel * tau.max(1.0),
             "{g:?} {prod} {tau}"
@@ -1110,7 +1122,7 @@ fn graph_identities(g: &Graph, small: bool) {
     let (n, m) = (g.order(), g.size());
     let c = component_count(g);
     let tri = i128::from(triangle_count(g));
-    let tau = r::trees::spanning_tree_count(g).ok().map(|t| t as i128);
+    let tau = r::trees::spanning_tree_count(g).ok().map(si);
     // D4.1: the complement is an involution; clique(G) = independence(complement G).
     let gc = g.complement();
     assert_eq!(gc.complement(), *g);
@@ -1120,7 +1132,7 @@ fn graph_identities(g: &Graph, small: bool) {
     // D4.7: walks of length one and closed walks of lengths two and three; regular walks n d^k.
     assert_eq!(walk_count(g, 1), Ok(2 * m as u128));
     assert_eq!(closed_walk_count(g, 2), Ok(2 * m as u128));
-    assert_eq!(closed_walk_count(g, 3), Ok(6 * tri as u128));
+    assert_eq!(closed_walk_count(g, 3), Ok(6 * u128::try_from(tri).unwrap()));
     if let Some(d) = regular_degree(g) {
         for k in 0..6 {
             assert_eq!(
@@ -1141,8 +1153,20 @@ fn graph_identities(g: &Graph, small: bool) {
         assert_eq!(tau, Some(n as i128));
     }
     if is_complete(g) && n >= 2 {
-        assert_eq!(tau, Some((n as i128).pow(n as u32 - 2)));
+        assert_eq!(tau, Some((n as i128).pow(ex(n) - 2)));
     }
+    eccentricity_identities(g);
+    if c == 1 && n > 0 {
+        distance_identities(g, &gc);
+    }
+    if small {
+        exponential_identities(g, tau);
+    }
+}
+/// D4.18 and D4.19 on one graph.
+fn eccentricity_identities(g: &Graph) {
+    use r::metric::*;
+    let n = g.order();
     // D4.18: radius <= diameter <= 2 radius on connected nonempty graphs.
     // D4.19: center and periphery masks select the minimum and maximum eccentricities.
     if let (Ok(rad), Ok(dia)) = (radius(g), diameter(g)) {
@@ -1161,8 +1185,13 @@ fn graph_identities(g: &Graph, small: bool) {
         Ok(k) => assert!(k % 2 == 1 && !is_bipartite(g), "{g:?}"),
         Err(_) => assert!(is_bipartite(g), "{g:?}"),
     }
-    // D4.20: each unordered pair once; adding an edge does not increase distances.
-    if c == 1 && n > 0 {
+}
+/// D4.20 on one connected nonempty graph: each unordered pair once; adding an edge does not
+/// increase distances.
+fn distance_identities(g: &Graph, gc: &Graph) {
+    use r::metric::*;
+    let n = g.order();
+    {
         let (mut w, mut hw, mut dd, mut gu) = (0, 0, 0, 0);
         for u in 0..n {
             let d = bfs(g, u);
@@ -1170,7 +1199,7 @@ fn graph_identities(g: &Graph, small: bool) {
                 let x = x.unwrap();
                 let (du, dv) = (g.degree(u) as u64, g.degree(v) as u64);
                 w += x;
-                hw += (x * x + x) / 2;
+                hw += x * (x + 1) / 2;
                 dd += (du + dv) * x;
                 gu += du * dv * x;
             }
@@ -1195,15 +1224,19 @@ fn graph_identities(g: &Graph, small: bool) {
             assert!(wiener_index(&h).unwrap() < w && hyper_wiener_index(&h).unwrap() < hw);
         }
     }
-    if small {
-        exponential_identities(g, tau);
-    }
 }
 /// D4.4 (exact part), D4.5, D4.6 and the Seidel part of D4.7 (graphs of at most 12 vertices).
 fn charpoly_identities(g: &Graph, gc: &Graph, tau: Option<i128>) {
     use r::{charpoly::*, matching::*, metric::*};
     let (n, m) = (g.order(), g.size());
     let tri = i128::from(triangle_count(g));
+    seidel_identities(g, gc);
+    charpoly_coefficients(g, n, m, tri, tau);
+}
+/// D4.7: the Seidel polynomials of `g` and its complement.
+fn seidel_identities(g: &Graph, gc: &Graph) {
+    use r::charpoly::*;
+    let n = g.order();
     // D4.7: S(complement G) = -S(G), so the coefficient of x^k changes by (-1)^(n-k).
     if let (Ok(s), Ok(sc)) = (
         seidel_characteristic_polynomial(g),
@@ -1213,7 +1246,10 @@ fn charpoly_identities(g: &Graph, gc: &Graph, tau: Option<i128>) {
             assert_eq!(sc.coefficient(k), sign(n - k) * s.coefficient(k), "{g:?}");
         }
     }
-    // D4.4 (exact part), D4.5 and D4.6: charpoly coefficients.
+}
+/// D4.4 (exact part), D4.5 and D4.6: charpoly coefficients.
+fn charpoly_coefficients(g: &Graph, n: usize, m: usize, tri: i128, tau: Option<i128>) {
+    use r::{charpoly::*, matching::*, metric::*};
     if let (Ok(a), Ok(l), Ok(q)) = (
         characteristic_polynomial(g),
         laplacian_characteristic_polynomial(g),
@@ -1269,7 +1305,7 @@ fn exponential_identities(g: &Graph, tau: Option<i128>) {
     );
     // D4.12: perfect matchings and the signed constant matching coefficient.
     let mp = matching_polynomial(g);
-    let pm = perfect_matching_count(g) as i128;
+    let pm = si(perfect_matching_count(g));
     if n % 2 == 1 {
         assert_eq!(pm, 0);
     } else {
@@ -1281,6 +1317,12 @@ fn exponential_identities(g: &Graph, tau: Option<i128>) {
         }
         return;
     }
+    chromatic_identities(g, tau);
+}
+/// D4.8 and D4.9 on a graph that the chromatic functions accept.
+fn chromatic_identities(g: &Graph, tau: Option<i128>) {
+    use r::{chromatic::*, metric::*};
+    let n = g.order();
     // D4.8: deletion-contraction and family forms of P(G, k).
     let p = chromatic_polynomial(g);
     let chi = chromatic_number(g);
@@ -1292,23 +1334,37 @@ fn exponential_identities(g: &Graph, tau: Option<i128>) {
             assert_eq!(p.evaluate(k), Ok(want));
         }
     }
+    chromatic_values(g, &p, chi);
+    orientation_identities(g, &p, tau);
+}
+/// D4.8 and D4.9: P(G, k) for k in 0..6 against the family forms and the colouring count.
+fn chromatic_values(g: &Graph, p: &r::IntPoly, chi: usize) {
+    use r::{chromatic::*, metric::*};
+    let n = g.order();
+    let c = component_count(g);
     for k in 0..6_i128 {
         let pk = p.evaluate(k).unwrap();
         if is_complete(g) {
             assert_eq!(pk, falling(k, n));
         }
         if is_cycle(g) {
-            assert_eq!(pk, (k - 1).pow(n as u32) + sign(n) * (k - 1));
+            assert_eq!(pk, (k - 1).pow(ex(n)) + sign(n) * (k - 1));
         }
         if is_forest(g) && c == 1 {
-            assert_eq!(pk, k * (k - 1).pow(n as u32 - 1));
+            assert_eq!(pk, k * (k - 1).pow(ex(n) - 1));
         }
         // D4.9: proper colourings equal P(G, k) and vanish exactly below chi.
-        if let Ok(pc) = proper_colouring_count(g, k as u32) {
-            assert_eq!(pc as i128, pk);
-            assert_eq!(pk == 0, (k as usize) < chi, "{g:?}");
+        if let Ok(pc) = proper_colouring_count(g, u32::try_from(k).unwrap()) {
+            assert_eq!(si(pc), pk);
+            assert_eq!(pk == 0, usize::try_from(k).unwrap() < chi, "{g:?}");
         }
     }
+}
+/// D4.9 Vizing and orientations, D4.8 and D4.10 Tutte evaluations.
+fn orientation_identities(g: &Graph, p: &r::IntPoly, tau: Option<i128>) {
+    use r::{chromatic::*, metric::*, tutte::*};
+    let n = g.order();
+    let c = component_count(g);
     // D4.9: Vizing bounds, bipartite chromatic index, orientations = (-1)^n P(G, -1).
     let delta = max_degree(g);
     if let Ok(ci) = chromatic_index(g) {
@@ -1318,9 +1374,9 @@ fn exponential_identities(g: &Graph, tau: Option<i128>) {
         }
     }
     if let Ok(ao) = acyclic_orientation_count(g) {
-        assert_eq!(ao as i128, sign(n) * p.evaluate(-1).unwrap());
+        assert_eq!(si(ao), sign(n) * p.evaluate(-1).unwrap());
         if is_complete(g) {
-            assert_eq!(ao as i128, falling(n as i128, n));
+            assert_eq!(si(ao), falling(n as i128, n));
         }
     }
     if is_cycle(g) {
@@ -1330,7 +1386,7 @@ fn exponential_identities(g: &Graph, tau: Option<i128>) {
     // D4.8 and D4.10: Tutte evaluations against P(G, k) and an edge subset census.
     if let Ok(t) = tutte_polynomial(g) {
         for k in 0..6_i128 {
-            let rhs = sign(n - c) * k.pow(c as u32) * t.evaluate(1 - k, 0).unwrap();
+            let rhs = sign(n - c) * k.pow(ex(c)) * t.evaluate(1 - k, 0).unwrap();
             assert_eq!(p.evaluate(k), Ok(rhs), "{g:?}");
         }
         tutte_identities(g, &t, tau);
@@ -1361,7 +1417,7 @@ fn reliability_identities(g: &Graph, c: usize) {
     use r::{metric::*, tutte::*};
     let n = g.order();
     let rel = reliability_polynomial(g).unwrap();
-    let (b, dg) = (10_i128, rel.degree() as u32);
+    let (b, dg) = (10_i128, ex(rel.degree()));
     let num = |a: i128| -> i128 {
         (0..=dg)
             .map(|i| rel.coefficient(i as usize) * a.pow(i) * b.pow(dg - i))
@@ -1477,8 +1533,8 @@ fn relabel_identities(g: &Graph, small: bool) {
         };
         assert_eq!(center(g).map(mv), center(&h));
         assert_eq!(periphery(g).map(mv), periphery(&h));
-        for v in 0..n {
-            assert_eq!(eccentricity(g, v), eccentricity(&h, p[v]));
+        for (v, &pv) in p.iter().enumerate() {
+            assert_eq!(eccentricity(g, v), eccentricity(&h, pv));
         }
         if !small {
             continue;
@@ -1532,23 +1588,27 @@ fn family_identities(n: usize) {
         Ok(nn * (nn - 1) / 2 * (nn - 1) * (nn - 1))
     );
     assert_eq!(r::trees::spanning_tree_count(&cy), Ok(n as u128));
-    if n > 12 {
-        return;
+    if n <= 12 {
+        small_family_identities(n, &p, &cy, &k);
     }
+}
+/// The family identities that call the exponential-time functions (n at most 12).
+fn small_family_identities(n: usize, p: &Graph, cy: &Graph, k: &Graph) {
+    use r::{independence::*, matching::*};
     let (x, y) = (n / 2, n - n / 2);
     let b = Graph::complete_bipartite(x, y).unwrap();
     let (xu, yu) = (x as u128, y as u128);
-    let want = xu.pow(y as u32 - 1) * yu.pow(x as u32 - 1);
+    let want = xu.pow(ex(y) - 1) * yu.pow(ex(x) - 1);
     assert_eq!(r::trees::spanning_tree_count(&b), Ok(want));
     let fib = (0..n).fold((1_i128, 2_i128), |(a, b), _| (b, a + b)).0;
-    assert_eq!(independence_polynomial(&p).evaluate(1), Ok(fib));
-    assert_eq!(common::poly(&independence_polynomial(&k)), [1, n as i128]);
+    assert_eq!(independence_polynomial(p).evaluate(1), Ok(fib));
+    assert_eq!(common::poly(&independence_polynomial(k)), [1, n as i128]);
     let e = Graph::empty(n).unwrap();
     assert_eq!(independence_polynomial(&e).evaluate(1), Ok(1 << n));
     let dfact = (1..n as u128).step_by(2).product::<u128>();
     let pm = if n % 2 == 0 { dfact } else { 0 };
-    assert_eq!(perfect_matching_count(&k), pm);
-    for g in [&p, &cy, &k, &b, &e] {
+    assert_eq!(perfect_matching_count(k), pm);
+    for g in [p, cy, k, &b, &e] {
         graph_identities(g, n <= 9);
         spectral_identities::<f64>(g);
         spectral_identities::<f32>(g);
@@ -1597,7 +1657,7 @@ fn count_identities() {
             assert!(a <= b);
         }
         if let Ok(a) = labeled_bicoloured_graph_count(n) {
-            assert!(1_u128.checked_shl(n as u32).is_none_or(|x| a >= x));
+            assert!(1_u128.checked_shl(ex(n)).is_none_or(|x| a >= x));
         }
     }
     assert!(seen > 20);
