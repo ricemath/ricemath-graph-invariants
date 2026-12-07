@@ -169,7 +169,8 @@ func checkWalkLength(k int) error {
 	return nil
 }
 
-func walkVector(c *checkedArithmetic, g *Graph, k int, v [MaxVertices]big.Int) [MaxVertices]big.Int {
+func walkVector(c *checkedArithmetic, g *Graph, k int, start *[MaxVertices]big.Int) [MaxVertices]big.Int {
+	v := *start
 	for range k {
 		var next [MaxVertices]big.Int
 		for i := 0; i < g.n; i++ {
@@ -198,7 +199,7 @@ func WalkCount(g *Graph, k int) (*big.Int, error) {
 	for i := range v {
 		v[i].SetInt64(1)
 	}
-	v = walkVector(&c, g, k, v)
+	v = walkVector(&c, g, k, &v)
 	sum := new(big.Int)
 	for i := 0; i < g.n; i++ {
 		sum = c.add(sum, &v[i])
@@ -220,7 +221,7 @@ func ClosedWalkCount(g *Graph, k int) (*big.Int, error) {
 	for source := 0; source < g.n; source++ {
 		var v [MaxVertices]big.Int
 		v[source].SetInt64(1)
-		v = walkVector(&c, g, k, v)
+		v = walkVector(&c, g, k, &v)
 		total = c.add(total, &v[source])
 		if c.err != nil {
 			return nil, c.err

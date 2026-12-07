@@ -27,6 +27,12 @@ libm = "0.2"
 [lints]
 workspace = true
 
+# Test builds keep debug assertions and overflow checks, but optimize a little so the
+# wall-clock limits of the sverif tests hold on a loaded build machine. Rust does no
+# fast-math at any opt-level, so every floating-point result keeps the same bits.
+[profile.test]
+opt-level = 1
+
 # Lint standard v1 (ricemath plan file 29, section 1.3). Rows do not weaken these tables.
 [workspace]
 members = ["capi", "wasm"]
@@ -63,6 +69,3 @@ undocumented_unsafe_blocks = "deny"
 unimplemented = "deny"
 unreachable = "deny"
 unwrap_used = "deny"
-
-[profile.test]
-opt-level = 1
