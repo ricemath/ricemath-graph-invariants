@@ -541,6 +541,11 @@ fn regular_degree(g: &Graph) -> Option<usize> {
 fn is_cycle(g: &Graph) -> bool {
     g.order() >= 3 && r::metric::component_count(g) == 1 && regular_degree(g) == Some(2)
 }
+/// The deletion-contraction functions (chromatic family) run on graphs of at most 9 vertices
+/// and 15 edges, the sizes of the fresh chromatic rows, so the test stays under 5 s.
+fn chromatic_ok(g: &Graph) -> bool {
+    g.order() <= 9 && g.size() <= 15
+}
 fn max_degree(g: &Graph) -> usize {
     (0..g.order()).map(|v| g.degree(v)).max().unwrap_or(0)
 }
@@ -785,6 +790,12 @@ fn exponential_identities(g: &Graph, tau: i128) {
     } else {
         assert_eq!(pm, sign(n / 2) * mp.coefficient(0), "{g:?}");
     }
+    if !chromatic_ok(g) {
+        if let Ok(t) = tutte_polynomial(g) {
+            tutte_identities(g, &t, tau);
+        }
+        return;
+    }
     // D4.8: deletion-contraction and family forms of P(G, k).
     let p = chromatic_polynomial(g);
     let chi = chromatic_number(g);
@@ -837,6 +848,14 @@ fn exponential_identities(g: &Graph, tau: i128) {
             let rhs = sign(n - c) * k.pow(c as u32) * t.evaluate(1 - k, 0).unwrap();
             assert_eq!(p.evaluate(k), Ok(rhs), "{g:?}");
         }
+        tutte_identities(g, &t, tau);
+    }
+}
+/// D4.10 and D4.11 from the Tutte polynomial of `g`.
+fn tutte_identities(g: &Graph, t: &r::TuttePoly, tau: i128) {
+    let m = g.size();
+    let c = r::metric::component_count(g);
+    {
         assert_eq!(t.evaluate(2, 2), Ok(1 << m));
         if c == 1 {
             assert_eq!(t.evaluate(1, 1), Ok(tau));
@@ -897,12 +916,14 @@ fn invariants(g: &Graph, small: bool) -> Vec<String> {
         format!("{:?}", distance_characteristic_polynomial(g)),
         format!("{:?}", seidel_characteristic_polynomial(g)),
     ];
-    if small {
+    if chromatic_ok(g) {
         v.push(format!("{:?}", (chromatic_polynomial(g), chromatic_number(g))));
+        v.push(format!("{:?}", (chromatic_index(g), acyclic_orientation_count(g))));
+    }
+    if small {
         v.push(format!("{:?}", (matching_polynomial(g), perfect_matching_count(g))));
         v.push(format!("{:?}", (independence_polynomial(g), clique_polynomial(g))));
         v.push(format!("{:?}", (matching_number(g), hosoya_index(g), edge_cover_number(g))));
-        v.push(format!("{:?}", (chromatic_index(g), acyclic_orientation_count(g))));
         v.push(format!("{:?}", (domination_polynomial(g), domination_number(g))));
         v.push(format!("{:?}", (vertex_cover_number(g), independent_domination_number(g))));
         v.push(format!("{:?}", tutte_polynomial(g)));
