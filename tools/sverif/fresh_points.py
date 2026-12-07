@@ -15,6 +15,7 @@ import pathlib
 import sys
 from collections.abc import Callable
 from dataclasses import dataclass
+from math import comb
 from types import FunctionType, ModuleType
 
 import mpmath as mp  # pyright: ignore[reportMissingImports]
@@ -202,10 +203,11 @@ def poly_str(p: list) -> str:
 
 def matmul(a: list, b: list) -> list:
     """Multiply integer matrices."""
-    return [[sum(x * y for x, y in zip(r, c, strict=True)) for c in zip(*b, strict=True)] for r in a]
+    cols = list(zip(*b, strict=True))
+    return [[sum(x * y for x, y in zip(r, c, strict=True)) for c in cols] for r in a]
 
 
-def brute_edge_colours(n: int, edges: tuple) -> int:
+def brute_edge_colours(edges: tuple) -> int:
     """Smallest proper edge colouring size by backtracking (no shared code with the crate)."""
     if not edges:
         return 0
@@ -250,9 +252,7 @@ def subsets_dominating(n: int, edges: tuple) -> tuple[list[int], int]:
 
 def tutte_transforms(n: int, edges: tuple, tutte: dict) -> tuple[list, list]:
     """Flow and reliability polynomials from the Tutte coefficients (ascending)."""
-    from math import comb
-
-    c = len(F.components(((n, edges))))
+    c = len(F.components((n, edges)))
     rank = n - c
     degree = len(edges) - rank
     flow, rel = [0] * (len(edges) + 1), [0] * (len(edges) + 1)
@@ -310,8 +310,15 @@ def ext_rows(add: Add, case: str, g: Graph) -> None:
         add("independent_domination_number", case, g, "-", str(ind))
         o = F.independence_o(F.adjacency(g), frozenset(range(n)))
         add("vertex_cover_number", case, g, "-", str(n - (len(o) - 1)))
+    ext_rows_edges(add, case, g, deg)
+    ext_rows_metric(add, case, g)
+
+
+def ext_rows_edges(add: Add, case: str, g: Graph, deg: list) -> None:
+    """Edge-based extension rows: chromatic index, line graph, Tutte transforms, colourings."""
+    n, edges = g
     if len(edges) <= 13 and n <= 12:
-        add("chromatic_index", case, g, "-", str(brute_edge_colours(n, edges)))
+        add("chromatic_index", case, g, "-", str(brute_edge_colours(edges)))
         ld = sorted(deg[u] + deg[v] - 2 for u, v in edges)
         add("line_graph", case, g, "-", poly_str([len(edges), sum(ld) // 2, *ld]))
         fl, rel = tutte_transforms(n, edges, F.tutte_o(n, edges))
@@ -322,7 +329,15 @@ def ext_rows(add: Add, case: str, g: Graph) -> None:
         add("acyclic_orientation_count", case, g, "-", str(abs(F.poly_value(cp, -1))))
         for k in (2, 3, 5):
             add("proper_colouring_count", case, g, str(k), str(F.poly_value(cp, k)))
-    # Metric extensions from the independent distance matrix.
+
+
+def ext_rows_metric(add: Add, case: str, g: Graph) -> None:
+    """Metric extension rows from the independent distance matrix."""
+    n, edges = g
+    d = F.distances_o(g)
+    connected = n > 0 and all(x >= 0 for r in d for x in r)
+    eset = set(edges)
+    deg = [sum(1 for j in range(n) if (i, j) in eset or (j, i) in eset) for i in range(n)]
     odd = min((2 * row[a] + 1 for row in d for a, b in edges
                if row[a] >= 0 and row[a] == row[b]), default=None)
     add("is_bipartite", case, g, "-", str(int(odd is None)))
@@ -337,7 +352,8 @@ def ext_rows(add: Add, case: str, g: Graph) -> None:
         add("periphery", case, g, "-", str(sum(1 << u for u in range(n) if ecc[u] == max(ecc))))
         add("hyper_wiener_index", case, g, "-",
             str(sum((d[u][w] ** 2 + d[u][w]) // 2 for u, w in pairs)))
-        add("degree_distance", case, g, "-", str(sum((deg[u] + deg[w]) * d[u][w] for u, w in pairs)))
+        dd_sum = sum((deg[u] + deg[w]) * d[u][w] for u, w in pairs)
+        add("degree_distance", case, g, "-", str(dd_sum))
         add("gutman_index", case, g, "-", str(sum(deg[u] * deg[w] * d[u][w] for u, w in pairs)))
     else:
         for fn in ("center", "periphery", "hyper_wiener_index", "degree_distance", "gutman_index"):
@@ -358,8 +374,6 @@ LIMITS = {
 
 def count_values(limit: int = 84) -> dict[str, list[int]]:
     """Independent integer sequences for every count function, index n = 0..limit."""
-    from math import comb
-
     gu = [F.unlabeled_o(n) for n in range(17)]
     a = [0] * 17
     for n in range(1, 17):
@@ -368,7 +382,9 @@ def count_values(limit: int = 84) -> dict[str, list[int]]:
     for n in range(1, 17):
         cc[n] = (a[n] - sum(dd * cc[dd] for dd in range(1, n) if n % dd == 0)) // n
     trees = [F.unlabeled_trees_o(n) for n in range(limit + 1)]
-    b = [0] + [sum(dd * trees[dd] for dd in range(1, k + 1) if k % dd == 0) for k in range(1, limit + 1)]
+    b = [0] + [
+        sum(dd * trees[dd] for dd in range(1, k + 1) if k % dd == 0) for k in range(1, limit + 1)
+    ]
     fo = [1]
     for n in range(1, limit + 1):
         fo.append(sum(b[k] * fo[n - k] for k in range(1, n + 1)) // n)
@@ -414,8 +430,9 @@ def count_rows(rows: list) -> None:
         fresh = [n for n in range(limit + 1) if (fn, n) not in used]
         if not fresh:
             rows.append([fn, "exhausted", "-", str(limit), "Exhausted", "-", "-", "-", "-"])
-        for n in fresh:
-            rows.append([fn, f"fresh_n{n}", "-", str(n), "-", str(values[n]), "-", "-", "-"])
+        rows.extend(
+            [fn, f"fresh_n{n}", "-", str(n), "-", str(values[n]), "-", "-", "-"] for n in fresh
+        )
 
 
 def main() -> None:
