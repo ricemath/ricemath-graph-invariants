@@ -65,11 +65,11 @@ def _outcome(call: Callable[[], object]) -> tuple[object, ...]:
         return ("error", type(error).__name__, str(error), getattr(error, "code", None))
 
 
-def _plain(value: Any) -> object:
+def _plain(value: object) -> object:
     """Fields of a Graph or Tutte, and float bits, so that results compare bit for bit."""
-    if hasattr(value, "adjacency"):
+    if isinstance(value, (ctypes_package.Graph, NATIVE.Graph)):
         return ("Graph", value.n, tuple(value.adjacency))
-    if hasattr(value, "coefficients"):
+    if isinstance(value, (ctypes_package.Tutte, NATIVE.Tutte)):
         return ("Tutte", value.x_degree, value.y_degree, value.coefficients)
     if isinstance(value, tuple) and value and isinstance(value[0], float):
         return tuple(v.hex() for v in value)
@@ -252,7 +252,7 @@ def test_invalid_arguments_raise_the_same_errors() -> None:
 
 
 def _slow_call() -> Callable[[], object]:
-    """A pure-math call that takes long enough for another thread to run during it."""
+    """Return a pure-math call that takes long enough for another thread to run during it."""
     candidates = [
         lambda: NATIVE.tutte_polynomial(NATIVE.wheel(13)),
         lambda: NATIVE.tutte_polynomial(NATIVE.complete(7)),
