@@ -3,20 +3,21 @@
 <!-- factory-progress:start -->
 ## Factory progress
 
-Updated: 2026-12-07 00:49:29 UTC
+Updated: 2026-12-07 07:21:15 UTC
 Development branch: `dev-002`
-Commits main..dev-002: 15
-Commits to the 500 close: 485
+Commits main..dev-002: 24
+Commits to the 500 close: 476
 
 | Done | Ready | Blocked | In work |
 | ---: | ---: | ---: | ---: |
-| 103 | 0 | 0 | 0 |
+| 112 | 4 | 0 | 2 |
 
 Last 10 merged tasks:
 - None recorded.
 
 In work now:
-- None.
+- `GRAPHINV-SVERIF-FIX-R2-2-FRESH-ROUTES-S-X`
+- `GRAPHINV-SVERIF-FIX-R2-3-BOUNDARY-MATRIX`
 
 Last cycle close: dev-001 → dev-002 at 2026-12-05 01:26:20 UTC
 <!-- factory-progress:end -->
