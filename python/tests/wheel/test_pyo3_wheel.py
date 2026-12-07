@@ -7,15 +7,16 @@ wheel step runs this file with the wheel venv interpreter and RICEMATH_WHEEL set
 """
 
 import ast
+import importlib
 import inspect
 import os
-import subprocess
 import sys
 import tomllib
 import zipfile
 from pathlib import Path
 
 import pyrmgraphinvariants as gi
+import pytest
 
 ROOT = Path(__file__).resolve().parents[3]
 PYO3 = "pyrmgraphinvariants._native_pyo3"
@@ -48,22 +49,23 @@ def test_installed_wheel_uses_pyo3_module() -> None:
     assert gi.chromatic_number(gi.petersen()) == 3
 
 
-def test_fallback_to_ctypes_layer() -> None:
+def test_fallback_to_ctypes_layer(monkeypatch: pytest.MonkeyPatch) -> None:
     """Scenario 'fallback to the ctypes layer': a blocked pyo3 import gives the same names."""
-    code = (
-        "import sys; sys.modules['pyrmgraphinvariants._native_pyo3'] = None\n"
-        "import pyrmgraphinvariants as gi\n"
-        "assert 'pyrmgraphinvariants._ctypes' == gi.chromatic_number.__module__.replace("
-        "'_functions', '_ctypes') or gi.chromatic_number.__module__.endswith('_functions')\n"
-        "print(gi.BACKEND, gi.chromatic_number(gi.petersen()), *sorted(gi.__all__))\n"
-    )
-    env = {k: v for k, v in os.environ.items() if k not in {"PYTHONPATH"}}
-    done = subprocess.run(
-        [sys.executable, "-I", "-c", code], capture_output=True, text=True, env=env, check=True
-    )
-    words = done.stdout.split()
-    assert words[:2] == ["ctypes", "3"]
-    assert words[2:] == sorted(PUBLIC)
+    for name in [n for n in sys.modules if n.startswith("pyrmgraphinvariants")]:
+        monkeypatch.delitem(sys.modules, name)
+    monkeypatch.setitem(sys.modules, PYO3, None)
+    fallback = importlib.import_module("pyrmgraphinvariants")
+    assert fallback is not gi
+    assert fallback.BACKEND == "ctypes"
+    assert sorted(fallback.__all__) == sorted(PUBLIC)
+    assert all(hasattr(fallback, name) for name in PUBLIC)
+    assert fallback.chromatic_number.__module__ == "pyrmgraphinvariants._functions"
+    assert fallback.chromatic_number(fallback.petersen()) == 3
+    errors = sys.modules["pyrmgraphinvariants._errors"]
+    assert fallback.GraphInvariantsError is errors.GraphInvariantsError
+    with pytest.raises(fallback.InvalidInputError):
+        fallback.adjacency_spectrum(fallback.Graph(33, (0,) * 32))
+    assert fallback.__version__ == gi.__version__
 
 
 def test_stubs_match_module() -> None:

@@ -13,7 +13,7 @@ _impl: ModuleType
 try:
     from . import _native_pyo3 as _impl  # type: ignore[attr-defined, no-redef]
 except ImportError:
-    from . import _functions, _polynomials  # noqa: F401
+    from . import _functions, _polynomials
 
     _impl = ModuleType("pyrmgraphinvariants._ctypes")
     vars(_impl).update(vars(_functions))

@@ -4,3 +4,4 @@ Plan: read gate.sh wheel step, python/ layout, pyo3 crate; edit; add plain pytes
 - edited __init__.py (pyo3 else ctypes), replay catches both error families, pyproject -> maturin; next gate wheel step
 - 2026-12-07T22:22:01Z launcher: no commit for 60 s; 151 s elapsed. Files changed so far: .gitignore, docs/worker-notes/demand-63ae82b2f6e24ab6930a2e76ebb798ef.md, python/pyproject.toml, python/pyrmgraphinvariants/__init__.py, python/tests/test_replay.py.
 - gate wheel step uses maturin; wheels.yml rewritten; next wheel tests + stubs + docs
+- wheel tests pass (replay via pyo3, 5 wheel tests); next ruff, docs, overhead numbers, full gate
