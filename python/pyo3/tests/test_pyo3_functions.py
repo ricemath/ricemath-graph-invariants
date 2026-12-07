@@ -79,8 +79,10 @@ def _outcome(call: Callable[[], object]) -> tuple[object, ...]:
         return ("error", type(error).__name__, str(error), getattr(error, "code", None))
 
 
-def _plain(value: Any) -> object:
+def _plain(result: object) -> object:
     """Fields of a Graph or Tutte, and float bits, so that results compare bit for bit."""
+    # Typed as Any: the Graph and Tutte classes come from Any-typed modules, so no narrowing.
+    value: Any = result
     if isinstance(value, (ctypes_package.Graph, NATIVE.Graph)):
         return ("Graph", value.n, tuple(value.adjacency))
     if isinstance(value, (ctypes_package.Tutte, NATIVE.Tutte)):
