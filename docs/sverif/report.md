@@ -129,7 +129,7 @@ Focused commands: `cargo test --offline --locked -j 2 --test sverif` initially r
 | D7.4 | SKIPPED | F3: tests/replay_guard.rs rejects incorrect results; individual mutation sensitivity of every extended O/S/X/P route has not been established. |
 | D7.5 | yes | Recheck 1, closed: 562 generated rows; tests/sverif.rs complete_function_inventory (61 spec functions, 61 names) and fresh_tuples_absent_from_fixtures pass. `python3 -I tools/sverif/fresh_points.py` (mpmath 1.3.0, no upstream) reproduced the function, case, graph, ints, error and o columns of all 562 rows exactly; only the x and k columns need the numpy route. Old text: 174 generated rows cover 22 graph functions; 39 spec functions lack fresh replay. Spectral mirror bounds measured independently; some enumeration domains already exhausted by fixtures; free unlabeled trees still need fresh n points. |
 | D7.6 | yes | sverif focused run: four initial tests passed in 0.29 s; no ignored tests. Freshness is checked independently by the generator and a tuple census. |
-| D7.7 | no | F3: required checkout-local TMPDIR gate exited 1 at MATLAB test_pkg.m; package output is rejected inside the checkout. See final command evidence below. |
+| D7.7 | SKIPPED | Recheck 1: `bash tools/gate.sh` with the default TMPDIR exited 0, last line `GATE GREEN`; MATLAB test_pkg.m passed (only a doc_cache_create warning) and Excel/XLL steps ran. The checkout-local TMPDIR form needed an approval that this session did not get, so it was not run. Old text: F3: required checkout-local TMPDIR gate exited 1 at MATLAB test_pkg.m; package output is rejected inside the checkout. See final command evidence below. |
 
 F1 — **B**, D1.25, D6.1/D6.3/D6.4/D6.5: documentation gaps. Proof: PLAN.md “Later, not in 0.1” includes flow/reliability/unlabeled connected counts, while matching implemented spec files and tests exist. `src/charpoly.rs` public docs lack per-function citations; `seidel_characteristic_polynomial` lacks a number-type rule. `spec/matching_more.yaml` names Matching Theory absent from the approved source table. The section checker passes despite these omissions. No source text or locator is invented.
 
@@ -150,3 +150,21 @@ First check grade line (history): `SVERIF: B 2026-12-06 b384a8264a583b1e6f1760b3
 ## F3/D7.7 package test output location
 
 With the gate's checkout-local TMPDIR, `matlab/tests/test_pkg.m` now falls back to an output folder under `/tmp` when `tempname` lands inside the checkout. The builder still rejects checkout output, including normalized descendant paths.
+
+## Recheck 1 (GRAPHINV-SVERIF-4-RECHECK-1)
+
+Base: `33aa09af5d1b4417a6650ad9082d8a1c54051987`, after the fix rows FIX-1-DOCS, FIX-2-ORACLE-TESTS, FIX-3-BINDING-TESTS and FIX-4-GATE-TEMP. No line of src/ or of the other protected folders was changed by any fix row or by this row.
+
+Tests: `cargo test --offline --test sverif` gave 10 passed, 0 failed, 0 ignored (about 1 s); `cargo test --offline --test fn_docs` gave 10 passed, 0 failed, 0 ignored. tests/sverif.rs has no `#[ignore]`, because no finding is graded C or lower and no defect test exists.
+
+Tools: system `python3 -I` has mpmath 1.3.0 but no sympy; cargo public-api is still not installed; the venv with numpy/scipy for route X needed an approval that this session did not get. So statements that need sympy, numpy route X or cargo public-api stay SKIPPED. Regenerating tools/sverif/fresh_points.py without upstream reproduced route O for all 562 rows exactly (x and k columns become `-`), so the committed TSV was kept.
+
+F1 — **B**, still open for D6.1 and D6.3 only: public rustdoc in src/ still has no per-function citation and no exact-integer type rule (example: seidel_characteristic_polynomial in src/charpoly.rs). Closed: D1.25, D6.4 and D6.5 (tests/fn_docs.rs scope_consistency, public_contract_fields and provenance_consistency pass).
+
+F2 — **B**, still open for D2.1 to D2.19 and the D5 replay groups. Closed: D7.5 (complete_function_inventory: 61 of 61 functions have fresh or exhausted-domain rows; 562 rows).
+
+F3 — **B**, still open for every SKIPPED row. D7.7 is no longer a failure: the default-TMPDIR gate exited 0 with `GATE GREEN` and test_pkg.m passed; the checkout-local TMPDIR run was not done in this session.
+
+No check showed that the code is wrong. Grade stays **B**: the open findings are F1, F2 and F3, all B. Follow-up rows: docs/sverif/followups.md.
+
+SVERIF: B 2026-12-07 33aa09af5d1b4417a6650ad9082d8a1c54051987
