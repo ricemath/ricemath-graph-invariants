@@ -2102,7 +2102,106 @@ fn has_ext(file: &str, ext: &str) -> bool {
     std::path::Path::new(file)
         .extension()
         .is_some_and(|e| e.eq_ignore_ascii_case(ext))
-=======
+}
+
+/// An outside type with every supertrait of `Float` except the private seal, and a complete
+/// `impl Float`. `{IMPL}` is replaced by that impl (negative case) or by a use of `f64`
+/// (control case).
+const OUTSIDE_FLOAT: &str = r"
+use core::ops::{Add, Div, Mul, Neg, Sub};
+use ricemath_graph_invariants::Float;
+#[derive(Clone, Copy, Debug, Default, PartialEq, PartialOrd)]
+pub struct Outside(pub f64);
+impl core::fmt::Display for Outside {
+    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result { self.0.fmt(f) }
+}
+impl Add for Outside { type Output = Self; fn add(self, o: Self) -> Self { Self(self.0 + o.0) } }
+impl Sub for Outside { type Output = Self; fn sub(self, o: Self) -> Self { Self(self.0 - o.0) } }
+impl Mul for Outside { type Output = Self; fn mul(self, o: Self) -> Self { Self(self.0 * o.0) } }
+impl Div for Outside { type Output = Self; fn div(self, o: Self) -> Self { Self(self.0 / o.0) } }
+impl Neg for Outside { type Output = Self; fn neg(self) -> Self { Self(-self.0) } }
+{IMPL}
+";
+const OUTSIDE_IMPL: &str = r"
+impl Float for Outside {
+    const ZERO: Self = Self(0.0);
+    const ONE: Self = Self(1.0);
+    const HALF: Self = Self(0.5);
+    const EPSILON: Self = Self(f64::EPSILON);
+    const MANTISSA_DIGITS: u32 = 53;
+    fn from_f64(v: f64) -> Self { Self(v) }
+    fn from_u32(v: u32) -> Self { Self(f64::from(v)) }
+    fn from_usize(v: usize) -> Self { Self(v as f64) }
+    fn to_f64(self) -> f64 { self.0 }
+    fn abs(self) -> Self { Self(self.0.abs()) }
+    fn sqrt(self) -> Self { Self(self.0.sqrt()) }
+    fn is_finite(self) -> bool { self.0.is_finite() }
+}
+";
+const OUTSIDE_CONTROL: &str = r"
+pub fn half() -> Outside { Outside(<f64 as Float>::HALF.to_f64() + <f32 as Float>::ZERO.to_f64()) }
+";
+
+/// Compiles `src` as an outside library crate against the rlib `lib`; returns the exit status
+/// and the compiler messages.
+fn compile_outside(
+    src: &str,
+    lib: &std::path::Path,
+    dirs: &[std::path::PathBuf],
+    out: &std::path::Path,
+) -> (bool, String) {
+    let file = out.join("outside.rs");
+    std::fs::write(&file, src).unwrap();
+    let mut cmd =
+        std::process::Command::new(std::env::var("RUSTC").unwrap_or_else(|_| "rustc".into()));
+    for d in dirs {
+        cmd.arg("-L").arg(format!("dependency={}", d.display()));
+    }
+    let o = cmd
+        .current_dir(env!("CARGO_MANIFEST_DIR"))
+        .args([
+            "--edition",
+            "2021",
+            "--crate-type",
+            "lib",
+            "--crate-name",
+            "outside",
+        ])
+        .args(["--emit", "metadata", "--out-dir"])
+        .arg(out)
+        .arg("--extern")
+        .arg(format!("ricemath_graph_invariants={}", lib.display()))
+        .arg(&file)
+        .output()
+        .unwrap();
+    (
+        o.status.success(),
+        String::from_utf8_lossy(&o.stderr).into_owned(),
+    )
+}
+
+/// The folders that hold the rlibs of this build: the folder of the test executable (the
+/// classic `deps` layout) and each `build/<package>/<hash>/out` folder of the newer layout.
+fn rlib_dirs() -> Vec<std::path::PathBuf> {
+    let exe = std::env::current_exe().unwrap();
+    let mut dirs = vec![exe.parent().unwrap().to_path_buf()];
+    if let Some(build) = exe
+        .ancestors()
+        .find(|a| a.file_name().is_some_and(|n| n == "build"))
+    {
+        for package in std::fs::read_dir(build).into_iter().flatten().flatten() {
+            for hash in std::fs::read_dir(package.path())
+                .into_iter()
+                .flatten()
+                .flatten()
+            {
+                let out = hash.path().join("out");
+                if out.is_dir() {
+                    dirs.push(out);
+                }
+            }
+        }
+    }
     dirs
 }
 
@@ -2150,5 +2249,4 @@ fn float_is_sealed() {
     assert!(!ok, "an outside type implements Float");
     assert!(msg.contains("E0277") && msg.contains("Sealed"), "{msg}");
     assert_eq!(msg.matches("error[").count(), 1, "{msg}");
->>>>>>> origin/dev-003
 }
