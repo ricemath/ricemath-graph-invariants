@@ -4,3 +4,4 @@ Find sites via golangci-lint or tools/lint baseline, fix, lower tools/lint/basel
 - 2026-12-07T08:54:49Z launcher: no commit for 60 s; 91 s elapsed. Files changed so far: docs/worker-notes/demand-695f8ad9eab84a7a9c58744acdaee686.md.
 - strict golangci (govet enable-all, gocritic all tags) locates the 12 sites; baseline.txt has no go lines; fixing in code.
 - applied fixes to all 10 files; running lint and tests
+- go lint 0 issues, strict lint clean on the 12 listed sites, go test passes; cgo needs capi build -> running gate
