@@ -40,3 +40,13 @@ Command (with `nice -n 10` and `--jobserver-tasks 2` to share the machine):
 ```sh
 CARGO_NET_OFFLINE=true cargo mutants -p ricemath-graph-invariants-capi -f capi/src/lib.rs --no-shuffle -j 4 -o target/mutants-capi-8
 ```
+
+The run tested 69 mutants in 13 minutes: 55 caught, 8 unviable, 2 missed and
+4 timeouts. The only MISSED entries were `capi/src/lib.rs:62:25`, `<` to `>`
+and `<` to `<=`, both listed above. The timeouts were `capi/src/lib.rs:177:13`
+(`-=` to `/=` in `copy_text`, analysed above) and three replacements of the
+`finish` return value with 0, 1 and -1 at `capi/src/lib.rs:191:5`. Those three
+had the automatic 20 second test limit and printed no test output, because the
+machine was under load. A second run with `--re finish --timeout 120` reported
+all of them as caught, so they are not loops with no limit. The new tests run in
+less than 0.01 seconds. No production source or existing test changed.

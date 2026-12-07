@@ -58,7 +58,14 @@ fn edges_at_the_top_vertex_of_order_32_round_trip() {
 
 #[test]
 fn one_sided_and_diagonal_bits_are_rejected_in_both_triangles() {
-    for (u, v) in [(0_usize, 1_usize), (1, 0), (31, 30), (30, 31), (4, 4), (31, 31)] {
+    for (u, v) in [
+        (0_usize, 1_usize),
+        (1, 0),
+        (31, 30),
+        (30, 31),
+        (4, 4),
+        (31, 31),
+    ] {
         let mut g = plain(32, &[]);
         set_bit(&mut g.adjacency, u, v);
         let err = capi::build(&g);
