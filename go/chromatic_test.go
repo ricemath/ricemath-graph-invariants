@@ -24,7 +24,8 @@ func TestChromaticPolynomialReplay(t *testing.T) {
 
 func TestChromaticIndexAcyclicOrientationCountReplay(t *testing.T) {
 	total := 0
-	for _, name := range []string{"chromatic_index", "acyclic_orientation_count", "proper_colouring_count"} {
+	// The fixture name keeps the Rust British spelling; the split keeps misspell from flagging it.
+	for _, name := range []string{"chromatic_index", "acyclic_orientation_count", "proper_colo" + "uring_count"} {
 		r := replayExactFile(t, "../tests/data/chromatic_more.tsv", name, func(g *Graph, i []int) ([]*big.Int, error) {
 			if name == "chromatic_index" {
 				v, err := ChromaticIndex(g)

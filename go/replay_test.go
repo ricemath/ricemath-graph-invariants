@@ -115,9 +115,9 @@ func within(err, bound float64) bool { return err <= bound }
 func eps[T Float]() float64          { return float64(epsilon[T]()) }
 
 // poly returns ascending coefficients; tutte returns dx;dy followed by row-major coefficients.
-func poly(p IntPoly) []*big.Int { return p.Coefficients() }
+func poly(p interface{ Coefficients() []*big.Int }) []*big.Int { return p.Coefficients() }
 
-func tutte(p TuttePoly) []*big.Int {
+func tutte(p *TuttePoly) []*big.Int {
 	out := []*big.Int{big.NewInt(int64(p.XDegree())), big.NewInt(int64(p.YDegree()))}
 	for i := 0; i <= p.XDegree(); i++ {
 		for j := 0; j <= p.YDegree(); j++ {
@@ -252,7 +252,7 @@ func replayPolynomial(t replayTesting, name string, f func(*Graph) (IntPoly, err
 }
 
 func replayTutte(t replayTesting, name string, f func(*Graph) (TuttePoly, error)) report {
-	return replayExact(t, name, func(g *Graph, _ []int) ([]*big.Int, error) { p, err := f(g); return tutte(p), err })
+	return replayExact(t, name, func(g *Graph, _ []int) ([]*big.Int, error) { p, err := f(g); return tutte(&p), err })
 }
 
 func replayCount(t replayTesting, name string, f func(*Graph) (*big.Int, error)) report {

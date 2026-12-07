@@ -116,8 +116,8 @@ func MaximumMatching(g *Graph, out [][2]int) (int, error) {
 func HosoyaIndex(g *Graph) *big.Int {
 	p := MatchingPolynomial(g)
 	sum := new(big.Int)
-	for _, c := range p.coeffs {
-		sum.Add(sum, new(big.Int).Abs(&c))
+	for i := range p.coeffs {
+		sum.Add(sum, new(big.Int).Abs(&p.coeffs[i]))
 	}
 	return sum
 }

@@ -42,12 +42,11 @@ func ComponentCount(g *Graph) int {
 	return count
 }
 
-func distanceStats(g *Graph) (int, int, uint64, error) {
+func distanceStats(g *Graph) (minimum, maximum int, sum uint64, err error) {
 	if g.Order() == 0 {
 		return 0, 0, 0, &NoValueError{"the graph has no vertices"}
 	}
-	minimum, maximum := MaxVertices, 0
-	var sum uint64
+	minimum, maximum = MaxVertices, 0
 	for source := 0; source < g.Order(); source++ {
 		ds := distances(g, source)
 		ecc := 0

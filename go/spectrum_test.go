@@ -28,10 +28,13 @@ func spectrumReplay[T Float](t *testing.T) {
 	}
 }
 
-func spectrumValues(t *testing.T, g Graph, f func(*Graph, []float64) (int, error)) []float64 {
+// petersen returns the Petersen graph by pointer for spectrumValues.
+func petersen() *Graph { g := GraphPetersen(); return &g }
+
+func spectrumValues(t *testing.T, g *Graph, f func(*Graph, []float64) (int, error)) []float64 {
 	t.Helper()
 	out := make([]float64, g.Order())
-	n, e := f(&g, out)
+	n, e := f(g, out)
 	requirePort(t, e == nil && n == len(out), e)
 	return out
 }
@@ -42,7 +45,7 @@ func TestAdjacencySpectrumProperties(t *testing.T) {
 	grid := graphValue(GraphGrid(3, 5))
 	w := graphValue(GraphWheel(9))
 	for _, g := range []Graph{GraphPetersen(), h, grid, w} {
-		ev := spectrumValues(t, g, AdjacencySpectrum[float64])
+		ev := spectrumValues(t, &g, AdjacencySpectrum[float64])
 		sum, sq := 0.0, 0.0
 		for _, x := range ev {
 			sum += x
@@ -50,17 +53,17 @@ func TestAdjacencySpectrumProperties(t *testing.T) {
 		}
 		requirePort(t, math.Abs(sum) < 1e-12 && closeValue(sq, float64(2*g.Size()), 256), sum, sq)
 	}
-	p := spectrumValues(t, GraphPetersen(), AdjacencySpectrum[float64])
+	p := spectrumValues(t, petersen(), AdjacencySpectrum[float64])
 	for i, v := range []float64{-2, -2, -2, -2, 1, 1, 1, 1, 1, 3} {
 		requirePort(t, closeValue(p[i], v, 64), p)
 	}
 	b := graphValue(GraphGrid(4, 4))
-	ev := spectrumValues(t, b, AdjacencySpectrum[float64])
+	ev := spectrumValues(t, &b, AdjacencySpectrum[float64])
 	for i, x := range ev {
 		requirePort(t, math.Abs(x+ev[len(ev)-1-i]) < 1e-13, ev)
 	}
 	c := graphValue(GraphCycle(9))
-	ev = spectrumValues(t, c, AdjacencySpectrum[float64])
+	ev = spectrumValues(t, &c, AdjacencySpectrum[float64])
 	want := make([]float64, 9)
 	for i := range want {
 		want[i] = 2 * math.Cos(2*math.Pi*float64(i)/9)
@@ -74,7 +77,7 @@ func TestAdjacencySpectrumProperties(t *testing.T) {
 // Given disconnected and bipartite graphs, when Laplacians run, then zero counts and spectral identities hold.
 func TestLaplacianSpectrumProperties(t *testing.T) {
 	g := graph("7:0-1,1-2,3-4,4-5,3-5")
-	l := spectrumValues(t, g, LaplacianSpectrum[float64])
+	l := spectrumValues(t, &g, LaplacianSpectrum[float64])
 	zeros := 0
 	for _, x := range l {
 		if math.Abs(x) < 1e-12 {
@@ -83,24 +86,24 @@ func TestLaplacianSpectrumProperties(t *testing.T) {
 	}
 	requirePort(t, zeros == 3, l)
 	q := graphValue(GraphHypercube(3))
-	l = spectrumValues(t, q, LaplacianSpectrum[float64])
-	s := spectrumValues(t, q, SignlessLaplacianSpectrum[float64])
+	l = spectrumValues(t, &q, LaplacianSpectrum[float64])
+	s := spectrumValues(t, &q, SignlessLaplacianSpectrum[float64])
 	requirePort(t, maxDiff(l, s) < 1e-13, l, s)
 	star := graphValue(GraphStar(7))
 	c := graphValue(GraphCycle(5))
 	for _, g := range []Graph{GraphPetersen(), star, c, g} {
-		for _, x := range spectrumValues(t, g, NormalizedLaplacianSpectrum[float64]) {
+		for _, x := range spectrumValues(t, &g, NormalizedLaplacianSpectrum[float64]) {
 			requirePort(t, x > -1e-14 && x < 2+1e-14, x)
 		}
 	}
-	p := spectrumValues(t, GraphPetersen(), LaplacianSpectrum[float64])
+	p := spectrumValues(t, petersen(), LaplacianSpectrum[float64])
 	product := 1.0
 	for _, x := range p[1:] {
 		product *= x
 	}
 	requirePort(t, math.Abs(product/10-2000) < 1e-9, product)
 	k := graphValue(GraphComplete(5))
-	for _, x := range spectrumValues(t, k, LaplacianSpectrum[float64])[1:] {
+	for _, x := range spectrumValues(t, &k, LaplacianSpectrum[float64])[1:] {
 		requirePort(t, math.Abs(x-5) < 1e-14, x)
 	}
 }
