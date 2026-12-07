@@ -1735,8 +1735,9 @@ fn rep(v: f64, m: usize) -> Vec<f64> {
 /// All four spectra of `g` in `T` against closed-form references: `n` finite ascending values,
 /// one per reference value (multiplicities kept), each within the C8 bound
 /// `k eps(T) max(1, max |o|)` with `k = 64`, the largest `k` that C8 allows.
+type SpectrumFn<T> = fn(&Graph, &mut [T]) -> Result<usize, Error>;
 fn check_c8<T: Float>(name: &str, g: &Graph, refs: &[Vec<f64>; 4]) {
-    let calls: [fn(&Graph, &mut [T]) -> Result<usize, Error>; 4] = [
+    let calls: [SpectrumFn<T>; 4] = [
         r::adjacency_spectrum,
         r::laplacian_spectrum,
         r::signless_laplacian_spectrum,
@@ -1759,7 +1760,10 @@ fn check_c8<T: Float>(name: &str, g: &Graph, refs: &[Vec<f64>; 4]) {
                 T::MANTISSA_DIGITS
             );
         }
-        assert!(y.windows(2).all(|w| w[0].to_f64() <= w[1].to_f64()), "{name} {i}");
+        assert!(
+            y.windows(2).all(|w| w[0].to_f64() <= w[1].to_f64()),
+            "{name} {i}"
+        );
     }
 }
 fn c8_cases<T: Float>() {
@@ -1780,7 +1784,11 @@ fn c8_cases<T: Float>() {
     ];
     let cases: Vec<(&str, Graph, [Vec<f64>; 4])> = vec![
         ("empty", Graph::empty(0).unwrap(), regular_refs(0, &[])),
-        ("isolated5", Graph::empty(5).unwrap(), regular_refs(0, &rep(0.0, 5))),
+        (
+            "isolated5",
+            Graph::empty(5).unwrap(),
+            regular_refs(0, &rep(0.0, 5)),
+        ),
         (
             "K3+2K1",
             Graph::from_edges(5, &k3).unwrap(),
@@ -1791,7 +1799,11 @@ fn c8_cases<T: Float>() {
                 vec![0.0, 0.0, 0.0, 1.5, 1.5],
             ],
         ),
-        ("2K3", two_k3, regular_refs(2, &[rep(-1.0, 4), rep(2.0, 2)].concat())),
+        (
+            "2K3",
+            two_k3,
+            regular_refs(2, &[rep(-1.0, 4), rep(2.0, 2)].concat()),
+        ),
         ("K3,4", Graph::complete_bipartite(3, 4).unwrap(), k34),
         (
             "Petersen",
@@ -1851,7 +1863,10 @@ fn charpoly_limits() {
         assert_eq!(common::poly(&p.unwrap()), vec![1]);
     }
     let one = Graph::empty(1).unwrap();
-    assert_eq!(common::poly(&distance_characteristic_polynomial(&one).unwrap()), vec![0, 1]);
+    assert_eq!(
+        common::poly(&distance_characteristic_polynomial(&one).unwrap()),
+        vec![0, 1]
+    );
     let two_k3 = Graph::from_edges(6, &[[0, 1], [1, 2], [0, 2], [3, 4], [4, 5], [3, 5]]).unwrap();
     let sparse32 = Graph::from_edges(32, &[[0, 1]]).unwrap();
     for g in [Graph::empty(2).unwrap(), two_k3, sparse32] {
@@ -1871,7 +1886,9 @@ fn charpoly_limits() {
     let k = Graph::complete_bipartite(16, 16).unwrap();
     none(&laplacian_characteristic_polynomial(&k));
     // K32: the final coefficients do not fit either (32^31 > i128::MAX).
-    none(&laplacian_characteristic_polynomial(&Graph::complete(32).unwrap()));
+    none(&laplacian_characteristic_polynomial(
+        &Graph::complete(32).unwrap(),
+    ));
 }
 
 fn is_error<E>(_: &E)
@@ -1887,7 +1904,10 @@ fn error_contract() {
     let p3 = Graph::path(3).unwrap();
     let invalid = [
         (Graph::empty(33).map(|_| ()), "n"),
-        (r::adjacency_spectrum::<f64>(&p3, &mut [0.0; 2]).map(|_| ()), "out"),
+        (
+            r::adjacency_spectrum::<f64>(&p3, &mut [0.0; 2]).map(|_| ()),
+            "out",
+        ),
     ];
     for (res, want) in invalid {
         let e = res.unwrap_err();
@@ -1896,7 +1916,7 @@ fn error_contract() {
         match e {
             Error::InvalidInput { name, reason } => {
                 assert_eq!(name, want);
-                assert!(!reason.is_empty());
+                assert_ne!(reason, "");
                 assert_eq!(e.to_string(), format!("invalid input {name}: {reason}"));
             }
             _ => panic!("want InvalidInput, got {e:?}"),
@@ -1923,7 +1943,7 @@ fn error_contract() {
         is_error(&e);
         match e {
             Error::NoValue { reason } => {
-                assert!(!reason.is_empty());
+                assert_ne!(reason, "");
                 assert_eq!(e.to_string(), format!("no value: {reason}"));
             }
             _ => panic!("want NoValue, got {e:?}"),
