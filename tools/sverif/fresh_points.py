@@ -15,7 +15,9 @@ import pathlib
 import sys
 from collections.abc import Callable
 from dataclasses import dataclass
-from math import comb
+from fractions import Fraction
+from itertools import combinations
+from math import comb, factorial
 from types import FunctionType, ModuleType
 
 import mpmath as mp  # pyright: ignore[reportMissingImports]
@@ -84,7 +86,7 @@ def fixture_keys() -> set[tuple[str, str]]:
             if len(f) >= 7 and ":" in f[2]:
                 n, edges = f[2].split(":")
                 pairs = tuple(
-                    tuple(map(int, e.split("-")))
+                    (int(e.split("-")[0]), int(e.split("-")[1]))
                     for e in edges.split(",") if e and e != "-"
                 )
                 keys.add((gtext((int(n), pairs)), f[3]))
@@ -146,7 +148,8 @@ def small_rows(add: Add, case: str, g: Graph, np: ModuleType | None) -> None:
         if np is not None:
             arr = np.array([[float(c) for c in r] for r in m])
             x = ";".join(repr(float(v)) for v in sorted(np.linalg.eigvalsh(arr)))
-        add(f"{kind}_spectrum", case, g, str(n), ";".join(mp.nstr(v, 17) for v in F.eig_sym(m)), x)
+        o = ";".join(str(mp.nstr(v, 17)) for v in F.eig_sym(m))
+        add(f"{kind}_spectrum", case, g, str(n), o, x)
     nm, ok = norm_matrix(g)
     if ok:
         add(
@@ -154,7 +157,7 @@ def small_rows(add: Add, case: str, g: Graph, np: ModuleType | None) -> None:
             case,
             g,
             str(n),
-            ";".join(mp.nstr(v, 17) for v in F.eig_sym(nm)),
+            ";".join(str(mp.nstr(v, 17)) for v in F.eig_sym(nm)),
         )
 
 
@@ -361,6 +364,262 @@ def ext_rows_metric(add: Add, case: str, g: Graph) -> None:
         if n:
             add("eccentricity", case, g, "0", "-", "-", "NoValue")
 
+# ---------------------------------------------------------------- route S and route X
+
+
+def principal_minor_poly(m: list) -> str:
+    """det(x I - m) by the principal minor census (route S, a vertex-subset method)."""
+    n = len(m)
+    co = [0] * (n + 1)
+    co[n] = 1
+    for size in range(1, n + 1):
+        total = 0
+        for sub in combinations(range(n), size):
+            total += F.det_fraction([[m[i][j] for j in sub] for i in sub])
+        co[n - size] = (-1) ** size * total
+    return poly_str(co)
+
+
+def matrices(g: Graph) -> dict:
+    """Integer matrices of the characteristic polynomial rows (None: disconnected distance)."""
+    n, edges = g
+    eset = set(edges)
+    adj = [[int((i, j) in eset or (j, i) in eset) for j in range(n)] for i in range(n)]
+    d = F.distances_s(g)
+    return {
+        "characteristic_polynomial": adj,
+        "laplacian_characteristic_polynomial": F.lap_matrix(g),
+        "signless_laplacian_characteristic_polynomial": F.lap_matrix(g, 1),
+        "seidel_characteristic_polynomial": [
+            [0 if i == j else (-1 if adj[i][j] else 1) for j in range(n)] for i in range(n)],
+        "distance_characteristic_polynomial": d if all(x >= 0 for r in d for x in r) else None,
+    }
+
+
+def dominating_census(n: int, edges: tuple) -> tuple[list[int], int]:
+    """Dominating sets by size from closed neighbourhood sets (route S, itertools census)."""
+    closed = [{v} for v in range(n)]
+    for u, v in edges:
+        closed[u].add(v)
+        closed[v].add(u)
+    counts, indep = [0] * (n + 1), n
+    for size in range(n + 1):
+        for sub in combinations(range(n), size):
+            if set().union(*(closed[v] for v in sub)) | set() == set(range(n)):
+                counts[size] += 1
+                if all(w not in closed[v] or w == v for v in sub for w in sub):
+                    indep = min(indep, size)
+    return counts, indep
+
+
+def walks_s(adj: list, k: int) -> tuple[int, int]:
+    """Total and closed k-walks by repeated vector products (route S)."""
+    n = len(adj)
+    vecs = [[1] * n] + [[int(i == j) for i in range(n)] for j in range(n)]
+    for _ in range(k):
+        vecs = [[sum(adj[i][j] * v[j] for j in range(n)) for i in range(n)] for v in vecs]
+    return sum(vecs[0]), sum(vecs[1 + j][j] for j in range(n))
+
+
+def count_s(fn: str, n: int) -> str:
+    """Route S for the count functions: a second formula, or '-' where none is coded."""
+    if fn == "unlabeled_forest_count":  # Euler transform of the tree counts
+        b = [0] + [F.unlabeled_trees_s(k) for k in range(1, n + 1)]
+        c = [0] + [sum(dd * b[dd] for dd in range(1, k + 1) if k % dd == 0)
+                   for k in range(1, n + 1)]
+        a = [1]
+        for m in range(1, n + 1):
+            a.append(sum(c[k] * a[m - k] for k in range(1, m + 1)) // m)
+        return str(a[n])
+    if fn == "labeled_forest_count":  # exponential of the tree EGF: m e_m = sum k t_k e_(m-k)
+        t = [Fraction(0)] + [Fraction(k ** (k - 2) if k > 1 else 1, factorial(k))
+                             for k in range(1, n + 1)]
+        e = [Fraction(1)]
+        for m in range(1, n + 1):
+            e.append(Fraction(sum(k * t[k] * e[m - k] for k in range(1, m + 1)), m))
+        return str(int(e[n] * factorial(n)))
+    table = {
+        "labeled_graph_count": lambda: sum(
+            comb(n * (n - 1) // 2, k) for k in range(n * (n - 1) // 2 + 1)),
+        "connected_labeled_graph_count": lambda: F.connected_s(n),
+        "labeled_tree_count": lambda: F.labeled_trees_s(n) if n else 1,
+        "labeled_rooted_tree_count": lambda: n * F.labeled_trees_s(n) if n else 0,
+        "unlabeled_tree_count": lambda: F.unlabeled_trees_s(n),
+        "unlabeled_rooted_tree_count": lambda: F.rooted_trees_euler(n)[n] if n else 0,
+        "labeled_even_graph_count": lambda: 2 ** (n * (n - 1) // 2 - n + 1) if n else 1,
+    }
+    if n <= 8:  # Burnside over n! permutations
+        table["unlabeled_graph_count"] = lambda: F.unlabeled_s(n)
+    f = table.get(fn)
+    return "-" if f is None else str(f())
+
+
+def route_s_metric(fn: str, g: Graph, ints: str, adj: list) -> str | None:
+    """Route S of the distance and tree functions (None: not a metric function)."""
+    n = g[0]
+    d = F.distances_s(g)
+    deg = [sum(r) for r in adj]
+    ecc = [max(r) for r in d]
+    pairs = list(combinations(range(n), 2))
+    table = {
+        **dict.fromkeys(("component_count", "diameter", "radius", "wiener_index"),
+                        lambda: F.metric_value(fn, d, g)),
+        "spanning_tree_count": lambda: F.tree_count_s(g),
+        "triangle_count": lambda: F.triangles_s(g),
+        "eccentricity": lambda: ecc[int(ints)] if ints != "-" else 0,
+        "center": lambda: sum(1 << u for u in range(n) if ecc[u] == min(ecc)),
+        "periphery": lambda: sum(1 << u for u in range(n) if ecc[u] == max(ecc)),
+        "hyper_wiener_index": lambda: sum((d[u][w] ** 2 + d[u][w]) // 2 for u, w in pairs),
+        "degree_distance": lambda: sum((deg[u] + deg[w]) * d[u][w] for u, w in pairs),
+        "gutman_index": lambda: sum(deg[u] * deg[w] * d[u][w] for u, w in pairs),
+    }
+    if n <= 12:  # odd girth: the smallest odd k with trace(A^k) > 0
+        table["girth"] = lambda: F.girth_s(g)
+        table["odd_girth"] = lambda: next(
+            (k for k in range(1, n + 1, 2) if walks_s(adj, k)[1] > 0), None)
+        table["is_bipartite"] = lambda: int(table["odd_girth"]() is None)
+    f = table.get(fn)
+    return None if f is None else str(f())
+
+
+def route_s(fn: str, g: Graph, ints: str) -> str:
+    """Route S value of one exact row (a subset, edge-subset or second-formula method)."""
+    n, edges = g
+    adj = [[0] * n for _ in range(n)]
+    for u, v in edges:
+        adj[u][v] = adj[v][u] = 1
+    metric = route_s_metric(fn, g, ints, adj)
+    if metric is not None or n > 12:
+        return metric or "-"
+    if fn.endswith("characteristic_polynomial"):
+        return principal_minor_poly(matrices(g)[fn])
+    if fn in {"walk_count", "closed_walk_count"}:
+        return str(walks_s(adj, int(ints))[fn == "closed_walk_count"])
+    if fn.startswith("domination") or fn == "independent_domination_number":
+        cs, idn = dominating_census(n, edges)
+        return {"domination_polynomial": poly_str(cs),
+                "domination_number": str(next(i for i, c in enumerate(cs) if c)),
+                "independent_domination_number": str(idn)}[fn]
+    ms = F.matching_s(g)
+    nu = (n - next(i for i, c in enumerate(ms) if c)) // 2
+    ind, cli = F.independence_s(g), F.independence_s(F.complement(g))
+    table = {
+        "matching_polynomial": poly_str(ms), "perfect_matching_count": str(abs(ms[0])),
+        "matching_number": str(nu), "maximum_matching": str(nu),
+        "hosoya_index": str(sum(map(abs, ms))), "edge_cover_number": str(n - nu),
+        "independence_polynomial": poly_str(ind), "clique_polynomial": poly_str(cli),
+        "independence_number": str(len(ind) - 1), "clique_number": str(len(cli) - 1),
+        "vertex_cover_number": str(n - (len(ind) - 1)),
+    }
+    return table[fn] if fn in table else route_s_edges(fn, g, ints)
+
+
+def route_s_edges(fn: str, g: Graph, ints: str) -> str:
+    """Route S of the edge-subset functions (line graph, edge colouring, Tutte, chromatic)."""
+    n, edges = g
+    if fn == "line_graph":
+        ld = sorted(sum(1 for f in edges if f != e and set(f) & set(e)) for e in edges)
+        return poly_str([len(edges), sum(ld) // 2, *ld])
+    if fn == "chromatic_index":
+        lg = (len(edges), tuple((i, j) for i, j in combinations(range(len(edges)), 2)
+                                if set(edges[i]) & set(edges[j])))
+        return str(F.chromatic_number_s(lg))
+    if fn in {"tutte_polynomial", "flow_polynomial", "reliability_polynomial"}:
+        t = F.tutte_s(g)
+        fl, rel = tutte_transforms(n, edges, t)
+        return {"tutte_polynomial": poly_str(F.tutte_flat(t)), "flow_polynomial": poly_str(fl),
+                "reliability_polynomial": poly_str(rel)}[fn]
+    if fn in {"chromatic_polynomial", "chromatic_number", "acyclic_orientation_count",
+              "proper_colouring_count"}:
+        cp = F.chromatic_s(g)
+        return {"chromatic_polynomial": lambda: poly_str(cp),
+                "chromatic_number": lambda: str(F.chromatic_number_s(g)),
+                "acyclic_orientation_count": lambda: str(abs(F.poly_value(cp, -1))),
+                "proper_colouring_count": lambda: str(F.poly_value(cp, int(ints)))}[fn]()
+    return "-"
+
+
+def route_x(fn: str, g: Graph, ints: str, np: ModuleType) -> str:
+    """Route X value of one exact row computed with numpy, or '-'."""
+    n, edges = g
+    a = np.zeros((n, n), dtype=np.int64)
+    for u, v in edges:
+        a[u, v] = a[v, u] = 1
+    lap = np.diag(a.sum(axis=1)) - a
+    if fn == "spanning_tree_count":
+        return str(round(float(np.linalg.det(lap[1:, 1:].astype(float))))) if n else "-"
+    if fn in {"component_count", "triangle_count"}:
+        return str(n - int(np.linalg.matrix_rank(lap.astype(float))) if fn == "component_count"
+                   else int(np.trace(a @ a @ a)) // 6)
+    if fn in {"walk_count", "closed_walk_count"}:
+        p = np.linalg.matrix_power(a, int(ints))
+        return str(int(p.trace() if fn == "closed_walk_count" else p.sum()))
+    if fn in {"diameter", "radius", "wiener_index", "eccentricity", "hyper_wiener_index"}:
+        # distances by boolean reachability products (-1 unreachable)
+        d = np.full((n, n), -1, dtype=np.int64)
+        reach = np.eye(n, dtype=np.int64)
+        np.fill_diagonal(d, 0)
+        for k in range(1, n):
+            reach = ((reach + reach @ a) > 0).astype(np.int64)
+            d[(reach > 0) & (d < 0)] = k
+        ecc = d.max(axis=1)
+        return str({"diameter": lambda: int(ecc.max()), "radius": lambda: int(ecc.min()),
+                    "wiener_index": lambda: int(d.sum()) // 2,
+                    "eccentricity": lambda: int(ecc[int(ints)]),
+                    "hyper_wiener_index": lambda: int((d * d + d).sum()) // 4}[fn]())
+    if fn in {"characteristic_polynomial", "laplacian_characteristic_polynomial",
+              "signless_laplacian_characteristic_polynomial"} and n <= 12:
+        m = np.array(matrices(g)[fn], dtype=float)
+        co = np.poly(np.linalg.eigvalsh(m))[::-1]
+        return poly_str([round(float(c)) for c in co])
+    return "-"
+
+
+def add_routes(rows: list, np: ModuleType | None) -> None:
+    """Fill route S (column s) and route X for the exact rows that have a value."""
+    for r in rows:
+        fn, g_text, ints, err, o = r[0], r[2], r[3], r[4], r[5]
+        r.append("-")
+        if err not in {"-", "Exhausted"} or o == "-":
+            continue
+        if g_text == "-":
+            r[9] = count_s(fn, int(ints))
+            continue
+        n, es = g_text.split(":")
+        pairs = (e.split("-") for e in es.split(",") if e)
+        g: Graph = (int(n), tuple((int(u), int(v)) for u, v in pairs))
+        if fn.endswith("_spectrum"):  # mpmath eighe (complex Householder) at 60 digits
+            m = {"adjacency_spectrum": F.adj_matrix(g), "laplacian_spectrum": F.lap_matrix(g, -1),
+                 "signless_laplacian_spectrum": F.lap_matrix(g, 1),
+                 "normalized_laplacian_spectrum": norm_matrix(g)[0]}[fn]
+            r[9] = ";".join(str(mp.nstr(mp.re(v), 17)) for v in F.eig_gen(m))
+            if np is not None and r[6] == "-":
+                m = np.array([[float(c) for c in row] for row in norm_matrix(g)[0]])
+                r[6] = ";".join(repr(float(v)) for v in sorted(np.linalg.eigvalsh(m)))
+            continue
+        r[9] = route_s(fn, g, ints)
+        if np is not None and r[6] == "-":
+            r[6] = route_x(fn, g, ints, np)
+
+
+ENDPOINTS = ("sparse_forest", "cycle31", "path32", "cycle32", "k55")
+
+
+def keep_six(rows: list) -> list:
+    """Keep 3 to 6 graph inputs per function and argument: endpoint regimes first."""
+    seen: dict = {}
+    kept = set()
+    for r in sorted(rows, key=lambda r: ENDPOINTS.index(r[1]) if r[1] in ENDPOINTS
+                    else len(ENDPOINTS)):
+        if r[2] == "-":
+            continue
+        arg = r[3] if r[0] in {"walk_count", "closed_walk_count", "proper_colouring_count"} else (
+            r[3] == "0" if r[0] == "eccentricity" else "")
+        seen[r[0], arg] = seen.get((r[0], arg), 0) + 1
+        if seen[r[0], arg] <= 6:
+            kept.add(id(r))
+    return [r for r in rows if r[2] == "-" or id(r) in kept]
+
 
 LIMITS = {
     "labeled_graph_count": 16, "connected_labeled_graph_count": 16, "labeled_tree_count": 28,
@@ -429,7 +688,10 @@ def count_rows(rows: list) -> None:
         assert len(values) > limit, fn
         fresh = [n for n in range(limit + 1) if (fn, n) not in used]
         if not fresh:
-            rows.append([fn, "exhausted", "-", str(limit), "Exhausted", "-", "-", "-", "-"])
+            rows.append(
+                [fn, "exhausted", "-", str(limit), "Exhausted", str(values[limit]), "-", "-", "-"])
+        if len(fresh) > 6:  # 3 to 6 inputs: both ends of the fresh range and evenly spaced points
+            fresh = sorted({fresh[round(i * (len(fresh) - 1) / 5)] for i in range(6)})
         rows.extend(
             [fn, f"fresh_n{n}", "-", str(n), "-", str(values[n]), "-", "-", "-"] for n in fresh
         )
@@ -453,7 +715,7 @@ def main() -> None:
     def add(fn: str, case: str, g: Graph, ints: str, *vals: str) -> None:
         o, x, err = [*vals, "-", "-"][:3]
         bounds = []
-        if fn.endswith("_spectrum") and mirror is not None:
+        if fn.endswith("_spectrum") and mirror is not None and np is not None:
             refs = [float(v) for v in o.split(";")]
             scale = max(1.0, *map(abs, refs))
             for ty in (np.float64, np.float32):
@@ -475,7 +737,9 @@ def main() -> None:
             small_rows(add, case, g, np)
         poly_rows(add, case, g)
         ext_rows(add, case, g)
+    rows = keep_six(rows)
     count_rows(rows)
+    add_routes(rows, np)
     out = ROOT / "tests" / "sverif" / "generated" / "fresh_points.tsv"
     out.parent.mkdir(parents=True, exist_ok=True)
     head = (
@@ -485,9 +749,9 @@ def main() -> None:
     head += (
         "# graph: n:u-v,...; ints: output slice length for spectra; error: - or NoValue or "
         "InvalidInput:<name>; o: route O (exact integers, or 17 significant digits for spectra); "
-        "x: route X value or -\n"
+        "x: route X value (numpy) or -; s: route S (subset, edge-subset or second formula) or -\n"
     )
-    head += "function\tcase\tgraph\tints\terror\to\tx\tk64\tk32\n"
+    head += "function\tcase\tgraph\tints\terror\to\tx\tk64\tk32\ts\n"
     out.write_text(head + "".join("\t".join(r) + "\n" for r in rows))
     print(f"wrote {len(rows)} rows to {out.relative_to(ROOT)}")
 
