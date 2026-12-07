@@ -151,6 +151,14 @@ First check grade line (history): `SVERIF: B 2026-12-06 b384a8264a583b1e6f1760b3
 
 With the gate's checkout-local TMPDIR, `matlab/tests/test_pkg.m` now falls back to an output folder under `/tmp` when `tempname` lands inside the checkout. The builder still rejects checkout output, including normalized descendant paths.
 
+## Fix row R2-5: extension replay in the bindings (GRAPHINV-SVERIF-FIX-R2-5-BINDING-EXT-REPLAY)
+
+Tests only; no API function added, no test ignored.
+
+- C: `capi/tests/replay_oracle.rs` replays every row of tests/data/charpoly_more.tsv and charpoly_seidel.tsv for the five characteristic/walk exports (signless Laplacian, distance and Seidel characteristic polynomials, walk_count, closed_walk_count) and compares the C output directly with the oracle column `o` and the error column (code, untouched output, detail code, null-detail call). It also triggers kind 3 (null g: 259; null out: 515 or 771) on the five exports. With replay.rs, all 34 extension exports are replayed in C.
+- wasm: `wasm/tests/replay_oracle.mjs` (run by tools/gate.sh after replay.mjs) replays all 1104 rows of tests/data/*.tsv through the generic f64 entry of each of the 34 extension functions and compares with the oracle column `o` (maximum_matching: the size) and the error column (NoValue code 2; InvalidInput kind 1 with its field). 136 error rows.
+- Still open: cgo (go/cgo/graphinvariantscgo_test.go) extension replay against `o`; the ctypes package exposes no extension function, so test_replay.py has nothing to add. Kinds 4, 5 and 100 have no public injection hook in C, wasm or cgo, so no injected check was added. D6.2/D6.6 per-member example census not done. D5.1 to D5.18 stay SKIPPED until the cgo part and the injection hooks exist.
+
 ## Recheck 1 (GRAPHINV-SVERIF-4-RECHECK-1)
 
 Base: `33aa09af5d1b4417a6650ad9082d8a1c54051987`, after the fix rows FIX-1-DOCS, FIX-2-ORACLE-TESTS, FIX-3-BINDING-TESTS and FIX-4-GATE-TEMP. No line of src/ or of the other protected folders was changed by any fix row or by this row.
