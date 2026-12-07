@@ -36,7 +36,7 @@ Focused commands: `cargo test --offline --locked -j 2 --test sverif` initially r
 | D1.22 | yes | spec/tutte.yaml signatures checked by tools/check_specs.py; tests/tutte.rs compiles typed calls and replay assertions (module exports, not necessarily root re-exports). |
 | D1.23 | yes | spec/tutte_more.yaml signatures checked by tools/check_specs.py; tests/tutte_more.rs compiles typed calls and replay assertions (module exports, not necessarily root re-exports). |
 | D1.24 | SKIPPED | F3: approved upstream documentation census unavailable; NetworkX not used or read; its current installation was not established. |
-| D1.25 | no | F1: PLAN.md still defers flow, reliability and unlabeled connected graphs; implemented extension specs contradict that prose. |
+| D1.25 | yes | Recheck 1, closed: PLAN.md DISC-9 item 3 and the later-work list now name unlabeled connected graphs/forests and the flow/reliability polynomials as extensions; tests/fn_docs.rs scope_consistency passes. Old text: PLAN.md still defers flow, reliability and unlabeled connected graphs; implemented extension specs contradict that prose. |
 | D1.26 | yes | Stub scan for todo!, unimplemented! and panic! found no matches (exit 1); check_specs: 61 implemented. |
 | D1.27 | yes | Cargo.toml: libm only, no dev-dependencies; src/lib.rs forbids unsafe; gate checks std and no_std; fixed arrays in core. |
 | D2.1 | SKIPPED | F3: fresh_f32/fresh_f64 compare all four matrices on eight fresh graphs, including normalized isolates; independent eighe route S was not rerun. No wrong result observed. |
@@ -117,17 +117,17 @@ Focused commands: `cargo test --offline --locked -j 2 --test sverif` initially r
 | D5.16 | SKIPPED | F2/F3: python/tests/test_replay.py (27 base functions); complete fresh cross-binding replay required by this statement is absent; existing fixture replay remains enabled. |
 | D5.17 | SKIPPED | F3: Python test_errors and test_missing_library exercise core kinds and library absence; test_boundary_kinds in python/tests/test_functions.py now triggers kind 3 (null g, code 259) and injects kinds 4/5 through check; ctypes core-oracle parity stays in test_replay.py. Row stays SKIPPED: no public panic injection. |
 | D5.18 | SKIPPED | F3: capi/tests/replay.rs, wasm/tests/replay.mjs: present C, wasm, Go, cgo and ctypes inventoried; absent pyo3/SIMD exempt. Open-row evidence cannot be obtained without prohibited service access; do not infer a C defect. |
-| D6.1 | no | F1: e.g. src/charpoly.rs characteristic_polynomial rustdoc has range/errors/example but no citation; extension docs often omit the exact-integer type exemption. |
+| D6.1 | no | F1 open (recheck 1): no src/ line changed since the first check; the seidel_characteristic_polynomial rustdoc in src/charpoly.rs (Usage, Errors, Examples, See also) still has no citation. Old text: e.g. src/charpoly.rs characteristic_polynomial rustdoc has range/errors/example but no citation; extension docs often omit the exact-integer type exemption. |
 | D6.2 | SKIPPED | F3: Rust doctests and binding examples run in gate; no per-item example census for every binding member. |
-| D6.3 | no | F1: src/spectrum.rs module documents T arithmetic; src/charpoly.rs seidel_characteristic_polynomial does not explicitly state the exact-integer exemption from D45. |
-| D6.4 | no | F1: public method caps and isolated normalized convention are documented, but PLAN.md later-work prose contradicts implemented extensions. |
-| D6.5 | no | F1: spec/matching_more.yaml cites Matching Theory, which is absent from PROVENANCE.md; read:none/missing retained, no text consulted. |
+| D6.3 | no | F1 open (recheck 1): the seidel_characteristic_polynomial rustdoc still states no exact-integer type rule. Old text: src/spectrum.rs module documents T arithmetic; src/charpoly.rs seidel_characteristic_polynomial does not explicitly state the exact-integer exemption from D45. |
+| D6.4 | yes | Recheck 1, closed: the PLAN.md later-work contradiction is removed (see D1.25); tests/fn_docs.rs scope_consistency and public_contract_fields pass. Old text: public method caps and isolated normalized convention are documented, but PLAN.md later-work prose contradicts implemented extensions. |
+| D6.5 | yes | Recheck 1, closed: spec/matching_more.yaml now marks Matching Theory as unresolved (not listed in PROVENANCE.md, not read), locator missing, read none; tests/fn_docs.rs provenance_consistency passes. Old text: spec/matching_more.yaml cites Matching Theory, which is absent from PROVENANCE.md; read:none/missing retained, no text consulted. |
 | D6.6 | SKIPPED | F3: docs/c-api.md, docs/wasm.md, docs/go.md and docs/python.md describe bindings; exhaustive per-item ownership/concurrency census unavailable. |
 | D7.1 | yes | tools/oracle/formulas.py uses independent Python integer/fraction arithmetic and mpmath; fresh_points loads those definitions and never calls Rust. |
 | D7.2 | yes | python3 -I tools/check_fixtures.py: 6 files match MANIFEST; protected fixture paths unchanged. |
 | D7.3 | yes | tests/common/mod.rs replay_exact compares O and X; replay_float applies row k*eps*scale; extension replay tests compare both columns. |
 | D7.4 | SKIPPED | F3: tests/replay_guard.rs rejects incorrect results; individual mutation sensitivity of every extended O/S/X/P route has not been established. |
-| D7.5 | no | F2: 174 generated rows cover 22 graph functions; 39 spec functions lack fresh replay. Spectral mirror bounds measured independently; some enumeration domains already exhausted by fixtures; free unlabeled trees still need fresh n points. |
+| D7.5 | yes | Recheck 1, closed: 562 generated rows; tests/sverif.rs complete_function_inventory (61 spec functions, 61 names) and fresh_tuples_absent_from_fixtures pass. `python3 -I tools/sverif/fresh_points.py` (mpmath 1.3.0, no upstream) reproduced the function, case, graph, ints, error and o columns of all 562 rows exactly; only the x and k columns need the numpy route. Old text: 174 generated rows cover 22 graph functions; 39 spec functions lack fresh replay. Spectral mirror bounds measured independently; some enumeration domains already exhausted by fixtures; free unlabeled trees still need fresh n points. |
 | D7.6 | yes | sverif focused run: four initial tests passed in 0.29 s; no ignored tests. Freshness is checked independently by the generator and a tuple census. |
 | D7.7 | no | F3: required checkout-local TMPDIR gate exited 1 at MATLAB test_pkg.m; package output is rejected inside the checkout. See final command evidence below. |
 
@@ -145,7 +145,7 @@ Coverage command `cargo llvm-cov --offline --locked -j 2 --summary-only` exited 
 
 Gate evidence: `TMPDIR="$PWD/target/sverif-tmp" XDG_CACHE_HOME="$PWD/target/sverif-cache" bash tools/gate.sh` exited **1**. Last output: `MATLAB replay: 1327 rows (int 903, f64 212, f32 212), 0 differences`, followed by `error: ignoring const execution_exception& while preparing to exit`. An exact Octave rerun also exited 1. Per-file diagnostic: `test_docs.m 1/1`, `test_errors.m 1/1`, `test_part1.m 6/6`, **`test_pkg.m 0/1`**, `test_replay.m 2/2`, `test_shapes.m 5/5`; verbose failure: **`Package output must be outside the checkout`**. `matlab/tests/test_pkg.m` creates its output with `tempname()` under TMPDIR, whereas the package builder rejects checkout output. This conflicts with the mandated checkout-local TMPDIR. No numerical disagreement was observed. Protected MATLAB/gate files were not changed. GATE GREEN was not reached; the audit remains partial.
 
-SVERIF: B 2026-12-06 b384a8264a583b1e6f1760b35b6c3f91a401281a
+First check grade line (history): `SVERIF: B 2026-12-06 b384a8264a583b1e6f1760b35b6c3f91a401281a`.
 
 ## F3/D7.7 package test output location
 

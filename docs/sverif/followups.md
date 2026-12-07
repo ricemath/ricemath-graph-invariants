@@ -1,46 +1,67 @@
-KEY_TAIL: SVERIF-FIX-1-DOCS
-TITLE: Complete public documentation and provenance records
+KEY_TAIL: SVERIF-FIX-R2-1-RUSTDOC-CITATIONS
+TITLE: Add citation and number-type lines to public rustdoc
 SIZE: m
 DEPENDS_ON: none
 TEXT:
-Resolve F1 (D1.25, D6.1, D6.3, D6.4, D6.5). Reconcile scope prose with implemented extensions; document per-item citation, units and integer/type rules. Do not invent read locators or claim unread text was read. Review the Matching Theory citation without reading unapproved sources. May change PLAN.md, PROVENANCE.md, spec/matching_more.yaml, src/ public documentation, tests/fn_docs.rs and docs/sverif/report.md. No ignored tests to enable. Implementation behavior remains unchanged.
+Resolve the open part of F1 (D6.1, D6.3). Every public function rustdoc states its citation (or the citation status of its spec) and its number-type rule; the characteristic polynomial functions in src/charpoly.rs state the exact-integer exemption. Copy citation text and locators from spec/*.yaml only; do not invent a locator or mark unread text as read. No ignored tests to turn on. No behavior change.
+Files it may change: src/ (rustdoc comments only), tests/fn_docs.rs, docs/sverif/report.md.
 Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
 CRITERIA:
-1. Given the extension specs, when PLAN.md is compared, then flow/reliability and connected counts have consistent scope (tests/fn_docs.rs, scope_consistency).
-2. Given the public inventory, when documentation is checked, then every item states applicable units, range, errors, type rule and citation status (tests/fn_docs.rs, public_contract_fields).
-3. Given spec citations, when provenance is checked, then every source is approved or explicitly unresolved without invented locators (tests/fn_docs.rs, provenance_consistency).
+1. Given each public function of src/, when tests/fn_docs.rs rustdoc_citation_status runs, then each rustdoc names a citation or an explicit unresolved status that matches its spec.
+2. Given the integer-result functions of src/charpoly.rs, when tests/fn_docs.rs rustdoc_number_type_rule runs, then each rustdoc states the exact-integer type rule.
+3. Given the head, when src/ is compared with the base, then only `///` and `//!` lines changed.
 
-KEY_TAIL: SVERIF-FIX-2-ORACLE-TESTS
-TITLE: Complete independent release boundary and fresh oracle evidence
+KEY_TAIL: SVERIF-FIX-R2-2-FRESH-ROUTES-S-X
+TITLE: Rerun fresh subset and upstream routes for module statements
 SIZE: m
 DEPENDS_ON: none
 TEXT:
-Resolve F2 and the Rust/oracle portions of F3. Extend the existing generator and replay to the 34 extension functions; preserve every passing test. Add fresh valid n points for unlabeled_tree_count. For integer enumerations whose domains are exhausted by fixtures, explicitly prove impossibility of unseen valid inputs and replay every existing boundary instead. Add the missing f32 sentinels, Float special values and paired-invalid boundaries. May change tools/sverif/fresh_points.py, tests/sverif.rs, tests/sverif/generated/fresh_points.tsv and docs/sverif/report.md only. Limits: tests only. No ignored tests to enable; never modify core or protected fixtures. Use only approved independent routes, and mark unavailable X sources SKIPPED. Each test takes less than one minute; no board reads or Petri changes.
+Resolve the F2/F3 parts of D2.1 to D2.19. Add the separate subset/edge-subset route S and the numpy route X to the fresh rows for every module of D2, with 3 to 6 inputs per function and the endpoint regimes of dod.md. Keep route O as is (recheck 1 reproduced it exactly). No ignored tests to turn on.
+Files it may change: tools/sverif/fresh_points.py, tests/sverif.rs, tests/sverif/generated/fresh_points.tsv, docs/sverif/report.md.
+Limits: tests only.
 Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
 CRITERIA:
-1. Given the 61 spec functions, when replay coverage is counted, then every function has independent generated evidence or an explicit exhausted-domain explanation (tests/sverif.rs, complete_function_inventory).
-2. Given generated inputs, when canonical graph/argument tuples are compared, then fresh tuples are absent from all applicable fixtures and both precisions meet independent bounds (tests/sverif.rs, fresh_f32 and fresh_f64).
-3. Given Float special values and invalid boundary pairs, when calls run, then documented bits, errors and argument ordering hold (tests/sverif.rs, float_and_boundary_contracts).
+1. Given the fresh TSV, when tests/sverif.rs fresh_route_s_agrees runs, then each D2 module has route S values equal to route O.
+2. Given the fresh TSV, when tests/sverif.rs fresh_f64 and fresh_f32 run, then every row with an x value meets its k bound.
+3. Given the generator, when it runs twice, then the TSV is byte-identical.
 
-KEY_TAIL: SVERIF-FIX-3-BINDING-TESTS
-TITLE: Finish present binding replay and error evidence
+KEY_TAIL: SVERIF-FIX-R2-3-BOUNDARY-MATRIX
+TITLE: Complete paired-invalid and special-value boundary matrix
 SIZE: m
 DEPENDS_ON: none
 TEXT:
-Resolve the binding portions of F2/F3, particularly D5.1–D5.18 and D6.2/D6.6. First obtain task-id-specific completion evidence for additions, respecting open binding rows and exempt absent surfaces. For functions already present, extend independent fixture replay and boundary error checks without adding API functions. May change capi/tests/, wasm/tests/, go/*_test.go, go/cgo/*_test.go, python/tests/ and docs/sverif/report.md. Limits: tests only. No ignored tests to enable. Preserve existing tests and distinguish core oracle checks from transport parity. Each new test takes less than one minute; use indexed task-id reads only, never whole-board reads, logs or Petri changes.
+Resolve the F3 parts of D3.1 to D3.20 (except D3.3 and D3.7) and D2.19. For each function, test predecessor, boundary and successor of each limit, paired-invalid argument order, the full f32 sentinel matrix and every Float member special value. No ignored tests to turn on.
+Files it may change: tests/sverif.rs, tools/sverif/fresh_points.py, tests/sverif/generated/fresh_points.tsv, docs/sverif/report.md.
+Limits: tests only.
 Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
 CRITERIA:
-1. Given present completed binding inventories, when replay runs, then every required callable has exact or bounded oracle comparison in each applicable precision (capi/tests/replay.rs; wasm/tests/replay.mjs; go/cgo/graphinvariantscgo_test.go; python/tests/test_replay.py).
-2. Given boundary kinds and core errors, when safely injected or triggered, then each binding preserves documented diagnostics and output ownership (capi/tests/replay.rs; wasm/tests/replay.mjs; go/cgo/graphinvariantscgo_test.go; python/tests/test_functions.py).
-3. Given open additions or absent bindings, when the inventory is graded, then specific completion evidence is recorded and unfinished additions are exempt (tests/sverif.rs, binding_inventory_evidence).
+1. Given each limit of dod.md D3, when tests/sverif.rs boundary_matrix runs, then predecessor and boundary succeed and successor gives the documented error.
+2. Given two invalid arguments, when tests/sverif.rs paired_invalid_order runs, then the documented first error is returned.
+3. Given f32 and every Float member, when tests/sverif.rs float_member_specials runs, then the documented bits hold for NaN, infinities, zeros and subnormals.
 
-KEY_TAIL: SVERIF-FIX-4-GATE-TEMP
-TITLE: Isolate MATLAB package output from checkout-local gate temporaries
+KEY_TAIL: SVERIF-FIX-R2-4-PROPERTY-ROUTES
+TITLE: Run route P identities on fresh graphs
 SIZE: m
 DEPENDS_ON: none
 TEXT:
-Resolve F3/D7.7. With the required checkout-local TMPDIR, matlab/tests/test_pkg.m chooses checkout output and the package builder rejects it. Make the package test choose isolated output outside the checkout while preserving the builder's rejection of checkout output and the gate's local cache/temp policy. May change matlab/tests/test_pkg.m and docs/sverif/report.md only. Limits: tests only. No ignored Rust tests to enable; the existing Octave package test must stay enabled. No implementation, Petri or dependency change; each new test takes less than one minute.
+Resolve the F3 parts of D4.1 to D4.20 (except D4.13 and D4.15). Apply every conjunct of each D4 identity to the fresh graphs of tests/sverif/generated/fresh_points.tsv. No ignored tests to turn on.
+Files it may change: tests/sverif.rs, docs/sverif/report.md.
+Limits: tests only.
 Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
 CRITERIA:
-1. Given checkout-local TMPDIR, when test_pkg runs, then package creation, isolated installation and the diameter example succeed (matlab/tests/test_pkg.m).
-2. Given checkout and normalized descendant output paths, when the builder is called, then both are rejected with the documented outside-checkout reason (matlab/tests/test_pkg.m).
+1. Given the fresh graphs, when tests/sverif.rs fresh_property_identities runs, then every conjunct of D4.1 to D4.20 holds for each graph.
+2. Given the test, when it runs, then it finishes in under 5 seconds.
+
+KEY_TAIL: SVERIF-FIX-R2-5-BINDING-EXT-REPLAY
+TITLE: Replay extension functions in wasm, cgo and ctypes
+SIZE: m
+DEPENDS_ON: none
+TEXT:
+Resolve the F2/F3 parts of D5.1 to D5.18 and D6.2/D6.6. Extend the replay of the present bindings to the 34 extension functions listed in docs/sverif/report.md (C: the five characteristic/walk functions), compare with oracle columns, and add injected panic/unknown error checks where a test hook exists. Add no API function. No ignored tests to turn on.
+Files it may change: capi/tests/, wasm/tests/, go/*_test.go, go/cgo/*_test.go, python/tests/, docs/sverif/report.md.
+Limits: tests only.
+Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
+CRITERIA:
+1. Given the extension fixture rows, when capi/tests/replay.rs, wasm/tests/replay.mjs, go/cgo/graphinvariantscgo_test.go and python/tests/test_replay.py run, then every extension function present in the binding matches the oracle columns.
+2. Given the boundary kinds 3, 4, 5 and 100, when each binding triggers or injects them, then the documented diagnostic is returned.
+3. Given each binding inventory, when the example census runs, then every public member has a run example.
