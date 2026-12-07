@@ -148,7 +148,8 @@ def small_rows(add: Add, case: str, g: Graph, np: ModuleType | None) -> None:
         if np is not None:
             arr = np.array([[float(c) for c in r] for r in m])
             x = ";".join(repr(float(v)) for v in sorted(np.linalg.eigvalsh(arr)))
-        add(f"{kind}_spectrum", case, g, str(n), ";".join(str(mp.nstr(v, 17)) for v in F.eig_sym(m)), x)
+        o = ";".join(str(mp.nstr(v, 17)) for v in F.eig_sym(m))
+        add(f"{kind}_spectrum", case, g, str(n), o, x)
     nm, ok = norm_matrix(g)
     if ok:
         add(
