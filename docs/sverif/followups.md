@@ -33,3 +33,14 @@ CRITERIA:
 1. Given present completed binding inventories, when replay runs, then every required callable has exact or bounded oracle comparison in each applicable precision (capi/tests/replay.rs; wasm/tests/replay.mjs; go/cgo/graphinvariantscgo_test.go; python/tests/test_replay.py).
 2. Given boundary kinds and core errors, when safely injected or triggered, then each binding preserves documented diagnostics and output ownership (capi/tests/replay.rs; wasm/tests/replay.mjs; go/cgo/graphinvariantscgo_test.go; python/tests/test_functions.py).
 3. Given open additions or absent bindings, when the inventory is graded, then specific completion evidence is recorded and unfinished additions are exempt (tests/sverif.rs, binding_inventory_evidence).
+
+KEY_TAIL: SVERIF-FIX-4-GATE-TEMP
+TITLE: Isolate MATLAB package output from checkout-local gate temporaries
+SIZE: m
+DEPENDS_ON: none
+TEXT:
+Resolve F3/D7.7. With the required checkout-local TMPDIR, matlab/tests/test_pkg.m chooses checkout output and the package builder rejects it. Make the package test choose isolated output outside the checkout while preserving the builder's rejection of checkout output and the gate's local cache/temp policy. May change matlab/tests/test_pkg.m and docs/sverif/report.md only. Limits: tests only. No ignored Rust tests to enable; the existing Octave package test must stay enabled. No implementation, Petri or dependency change; each new test takes less than one minute.
+Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
+CRITERIA:
+1. Given checkout-local TMPDIR, when test_pkg runs, then package creation, isolated installation and the diameter example succeed (matlab/tests/test_pkg.m).
+2. Given checkout and normalized descendant output paths, when the builder is called, then both are rejected with the documented outside-checkout reason (matlab/tests/test_pkg.m).
