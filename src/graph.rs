@@ -57,6 +57,10 @@ impl Graph {
     ///
     /// [`Error::InvalidInput`] `n` when `n > MAX_VERTICES`.
     ///
+    /// # Citation
+    ///
+    /// No spec in `spec/` covers this shared-API item; citation status: none (no source is cited).
+    ///
     /// # Examples
     ///
     /// ```
@@ -92,6 +96,10 @@ impl Graph {
     ///
     /// [`Error::InvalidInput`] `n` when `n > MAX_VERTICES`; `edges` when an edge has a
     /// vertex `>= n`, is a loop `[v, v]`, or repeats an earlier edge (in either order).
+    ///
+    /// # Citation
+    ///
+    /// No spec in `spec/` covers this shared-API item; citation status: none (no source is cited).
     ///
     /// # Examples
     ///
@@ -141,6 +149,10 @@ impl Graph {
     /// Vertex labels run from zero up to, but excluding, this count.
     /// Use [`Self::size`] for the edge count; it is a different quantity.
     ///
+    /// # Citation
+    ///
+    /// No spec in `spec/` covers this shared-API item; citation status: none (no source is cited).
+    ///
     /// # Examples
     ///
     /// ```
@@ -165,6 +177,10 @@ impl Graph {
     /// Count undirected edges, counting each pair of endpoints once.
     /// Isolated vertices contribute no edges; use [`Self::order`] to count vertices.
     /// Use [`Self::degree`] to count only edges incident to one vertex.
+    ///
+    /// # Citation
+    ///
+    /// No spec in `spec/` covers this shared-API item; citation status: none (no source is cited).
     ///
     /// # Examples
     ///
@@ -193,6 +209,10 @@ impl Graph {
     /// Endpoint order does not matter. A loop or an out-of-range label returns `false`.
     /// Use [`Self::neighbors`] when testing several neighbours of the same vertex.
     ///
+    /// # Citation
+    ///
+    /// No spec in `spec/` covers this shared-API item; citation status: none (no source is cited).
+    ///
     /// # Examples
     ///
     /// ```
@@ -220,6 +240,10 @@ impl Graph {
     /// The result is a bitset, not a count. Use [`Self::degree`] for the count or
     /// [`Self::has_edge`] for a single pair. An isolated vertex also returns zero.
     ///
+    /// # Citation
+    ///
+    /// No spec in `spec/` covers this shared-API item; citation status: none (no source is cited).
+    ///
     /// # Examples
     ///
     /// ```
@@ -246,6 +270,10 @@ impl Graph {
     /// An isolated vertex and an out-of-range label both return zero.
     /// Use [`Self::size`] for the whole graph or [`Self::neighbors`] for neighbour labels.
     ///
+    /// # Citation
+    ///
+    /// No spec in `spec/` covers this shared-API item; citation status: none (no source is cited).
+    ///
     /// # Examples
     ///
     /// ```
@@ -270,6 +298,10 @@ impl Graph {
     /// Obtain a mask with bit `v` set for every vertex label in `0..self.order()`.
     /// Isolated vertices are included. The empty graph returns zero; all 32 vertices
     /// give `u32::MAX`. Use [`Self::order`] for a count rather than a bitset.
+    ///
+    /// # Citation
+    ///
+    /// No spec in `spec/` covers this shared-API item; citation status: none (no source is cited).
     ///
     /// # Examples
     ///
@@ -296,6 +328,10 @@ impl Graph {
     /// Vertex labels and count stay the same, and no loops are introduced.
     /// Isolated vertices participate too; complementing twice restores the original.
     /// Use [`Self::without_edge`] to remove only one edge instead.
+    ///
+    /// # Citation
+    ///
+    /// No spec in `spec/` covers this shared-API item; citation status: none (no source is cited).
     ///
     /// # Examples
     ///
@@ -329,6 +365,10 @@ impl Graph {
     /// with `0 <= u < v < self.order()`. Isolated vertices produce no items.
     /// The iterator borrows the graph; use [`Self::size`] when only a count is needed.
     ///
+    /// # Citation
+    ///
+    /// No spec in `spec/` covers this shared-API item; citation status: none (no source is cited).
+    ///
     /// # Examples
     ///
     /// ```
@@ -359,6 +399,10 @@ impl Graph {
     /// Endpoint order does not matter; an absent edge, equal endpoints, or an
     /// out-of-range label leaves the graph unchanged. Vertex labels and count stay fixed.
     /// Use [`Self::without_vertex`] to remove a vertex and its incident edges instead.
+    ///
+    /// # Citation
+    ///
+    /// No spec in `spec/` covers this shared-API item; citation status: none (no source is cited).
     ///
     /// # Examples
     ///
@@ -396,6 +440,10 @@ impl Graph {
     /// This does not add vertices or report invalid labels; use [`Self::from_edges`]
     /// when an invalid edge list must return an error.
     ///
+    /// # Citation
+    ///
+    /// No spec in `spec/` covers this shared-API item; citation status: none (no source is cited).
+    ///
     /// # Examples
     ///
     /// ```
@@ -428,6 +476,10 @@ impl Graph {
     /// `v` is a zero-based vertex label in `0..self.order()`; an out-of-range label is a no-op.
     /// Labels above `v` change, so do not reuse them unchanged in the result.
     /// Use [`Self::without_edge`] to remove only an edge and preserve all labels.
+    ///
+    /// # Citation
+    ///
+    /// No spec in `spec/` covers this shared-API item; citation status: none (no source is cited).
     ///
     /// # Examples
     ///
@@ -474,6 +526,10 @@ impl Graph {
     /// Equal labels or an out-of-range label leave the graph unchanged.
     /// Labels above `max(u, v)` move down by one; loops and duplicate edges do not survive.
     /// Use [`Self::without_vertex`] when no merging is needed.
+    ///
+    /// # Citation
+    ///
+    /// No spec in `spec/` covers this shared-API item; citation status: none (no source is cited).
     ///
     /// # Examples
     ///
@@ -528,6 +584,10 @@ impl Graph {
     ///
     /// [`Error::InvalidInput`] `n` when `n > MAX_VERTICES`.
     ///
+    /// # Citation
+    ///
+    /// No spec in `spec/` covers this shared-API item; citation status: none (no source is cited).
+    ///
     /// # Examples
     ///
     /// ```
@@ -556,6 +616,10 @@ impl Graph {
     /// # Errors
     ///
     /// [`Error::InvalidInput`] `n` when `n < 3` or `n > MAX_VERTICES`.
+    ///
+    /// # Citation
+    ///
+    /// No spec in `spec/` covers this shared-API item; citation status: none (no source is cited).
     ///
     /// # Examples
     ///
@@ -590,6 +654,10 @@ impl Graph {
     ///
     /// [`Error::InvalidInput`] `n` when `n > MAX_VERTICES`.
     ///
+    /// # Citation
+    ///
+    /// No spec in `spec/` covers this shared-API item; citation status: none (no source is cited).
+    ///
     /// # Examples
     ///
     /// ```
@@ -619,6 +687,10 @@ impl Graph {
     /// # Errors
     ///
     /// [`Error::InvalidInput`] `a` when `a + b > MAX_VERTICES` or the sum overflows `usize`.
+    ///
+    /// # Citation
+    ///
+    /// No spec in `spec/` covers this shared-API item; citation status: none (no source is cited).
     ///
     /// # Examples
     ///
@@ -651,6 +723,10 @@ impl Graph {
     /// # Errors
     ///
     /// [`Error::InvalidInput`] `n` when `n == 0` or `n > MAX_VERTICES`.
+    ///
+    /// # Citation
+    ///
+    /// No spec in `spec/` covers this shared-API item; citation status: none (no source is cited).
     ///
     /// # Examples
     ///
@@ -685,6 +761,10 @@ impl Graph {
     ///
     /// [`Error::InvalidInput`] `n` when `n < 4` or `n > MAX_VERTICES`.
     ///
+    /// # Citation
+    ///
+    /// No spec in `spec/` covers this shared-API item; citation status: none (no source is cited).
+    ///
     /// # Examples
     ///
     /// ```
@@ -717,6 +797,10 @@ impl Graph {
     /// # Errors
     ///
     /// [`Error::InvalidInput`] `d` when `d > 5`.
+    ///
+    /// # Citation
+    ///
+    /// No spec in `spec/` covers this shared-API item; citation status: none (no source is cited).
     ///
     /// # Examples
     ///
@@ -753,6 +837,10 @@ impl Graph {
     ///
     /// [`Error::InvalidInput`] `r` when `r * c > MAX_VERTICES` or the product overflows `usize`.
     ///
+    /// # Citation
+    ///
+    /// No spec in `spec/` covers this shared-API item; citation status: none (no source is cited).
+    ///
     /// # Examples
     ///
     /// ```
@@ -781,6 +869,10 @@ impl Graph {
     /// It takes no input and has 10 vertices, 15 edges, and degree three at every vertex.
     /// Inner labels `5..10` form a pentagram, not a cycle in increasing label order.
     /// Use [`Self::cycle`] for a single ring with a chosen vertex count.
+    ///
+    /// # Citation
+    ///
+    /// No spec in `spec/` covers this shared-API item; citation status: none (no source is cited).
     ///
     /// # Examples
     ///
