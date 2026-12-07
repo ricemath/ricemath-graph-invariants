@@ -607,9 +607,15 @@ fn spectral_identities<T: Float>(g: &Graph) {
     );
     let d = max_degree(g) as f64;
     // D4.2: trace zero, squared trace 2m, bipartite symmetry.
-    assert!(common::within(a.iter().sum::<f64>().abs(), bound(d)), "{g:?}");
+    assert!(
+        common::within(a.iter().sum::<f64>().abs(), bound(d)),
+        "{g:?}"
+    );
     let sq = a.iter().map(|x| x * x).sum::<f64>();
-    assert!(common::within((sq - 2.0 * m).abs(), 4.0 * bound(d * d)), "{g:?}");
+    assert!(
+        common::within((sq - 2.0 * m).abs(), 4.0 * bound(d * d)),
+        "{g:?}"
+    );
     if is_bipartite(g) {
         for (x, y) in a.iter().zip(a.iter().rev()) {
             assert!(common::within((x + y).abs(), bound(d)), "{g:?}");
@@ -617,7 +623,10 @@ fn spectral_identities<T: Float>(g: &Graph) {
     }
     // D4.3: L trace 2m, zero multiplicity c, Q = L on bipartite graphs, normalized in [0, 2].
     let tol = bound(2.0 * d);
-    assert!(common::within((l.iter().sum::<f64>() - 2.0 * m).abs(), tol), "{g:?}");
+    assert!(
+        common::within((l.iter().sum::<f64>() - 2.0 * m).abs(), tol),
+        "{g:?}"
+    );
     let zero = 10.0 * tol;
     let zeros = l.iter().filter(|x| x.abs() <= zero).count();
     assert_eq!(zeros, component_count(g), "{g:?}");
@@ -634,7 +643,10 @@ fn spectral_identities<T: Float>(g: &Graph) {
         let tau = r::trees::spanning_tree_count(g).unwrap() as f64;
         let prod: f64 = l.iter().filter(|x| x.abs() > zero).product::<f64>() / n as f64;
         let rel = 4.0 * n as f64 * tol;
-        assert!((prod - tau).abs() <= rel * tau.max(1.0), "{g:?} {prod} {tau}");
+        assert!(
+            (prod - tau).abs() <= rel * tau.max(1.0),
+            "{g:?} {prod} {tau}"
+        );
     }
 }
 /// The exact identities of D4.1 and D4.4 to D4.12, D4.14, D4.18 to D4.20 on one graph.
@@ -656,52 +668,15 @@ fn graph_identities(g: &Graph, small: bool) {
     assert_eq!(closed_walk_count(g, 3), Ok(6 * tri as u128));
     if let Some(d) = regular_degree(g) {
         for k in 0..6 {
-            assert_eq!(walk_count(g, k), Ok(n as u128 * (d as u128).pow(k)), "{g:?}");
+            assert_eq!(
+                walk_count(g, k),
+                Ok(n as u128 * (d as u128).pow(k)),
+                "{g:?}"
+            );
         }
     }
-    if !small {
-        return;
-    }
-    // D4.7: S(complement G) = -S(G), so the coefficient of x^k changes by (-1)^(n-k).
-    if let (Ok(s), Ok(sc)) = (
-        seidel_characteristic_polynomial(g),
-        seidel_characteristic_polynomial(&gc),
-    ) {
-        for k in 0..=n {
-            assert_eq!(sc.coefficient(k), sign(n - k) * s.coefficient(k), "{g:?}");
-        }
-    }
-    // D4.4 (exact part), D4.5 and D4.6: charpoly coefficients.
-    if let (Ok(a), Ok(l), Ok(q)) = (
-        characteristic_polynomial(g),
-        laplacian_characteristic_polynomial(g),
-        signless_laplacian_characteristic_polynomial(g),
-    ) {
-        if n >= 2 {
-            assert_eq!(a.coefficient(n - 2), -(m as i128));
-        }
-        if n >= 3 {
-            assert_eq!(a.coefficient(n - 3), -2 * tri);
-        }
-        if is_forest(g) && small {
-            assert_eq!(a, matching_polynomial(g), "{g:?}");
-        }
-        assert_eq!(l.coefficient(0), 0);
-        if n > 0 {
-            if let Some(tau) = tau { assert_eq!(l.coefficient(1), sign(n - 1) * n as i128 * tau, "{g:?}"); }
-            assert_eq!(q.coefficient(n - 1), -2 * m as i128);
-        }
-        if is_bipartite(g) {
-            assert_eq!(q, l, "{g:?}");
-        }
-        if let Ok(dp) = distance_characteristic_polynomial(g) {
-            if n > 0 {
-                assert_eq!(dp.coefficient(n - 1), 0);
-            }
-            if is_complete(g) {
-                assert_eq!(dp, a, "{g:?}");
-            }
-        }
+    if small {
+        charpoly_identities(g, &gc, tau);
     }
     // D4.4: closed forms.
     if is_forest(g) {
@@ -767,6 +742,55 @@ fn graph_identities(g: &Graph, small: bool) {
     }
     exponential_identities(g, tau);
 }
+/// D4.4 (exact part), D4.5, D4.6 and the Seidel part of D4.7 (graphs of at most 12 vertices).
+fn charpoly_identities(g: &Graph, gc: &Graph, tau: Option<i128>) {
+    use r::{charpoly::*, matching::*, metric::*};
+    let (n, m) = (g.order(), g.size());
+    let tri = i128::from(triangle_count(g));
+    // D4.7: S(complement G) = -S(G), so the coefficient of x^k changes by (-1)^(n-k).
+    if let (Ok(s), Ok(sc)) = (
+        seidel_characteristic_polynomial(g),
+        seidel_characteristic_polynomial(gc),
+    ) {
+        for k in 0..=n {
+            assert_eq!(sc.coefficient(k), sign(n - k) * s.coefficient(k), "{g:?}");
+        }
+    }
+    // D4.4 (exact part), D4.5 and D4.6: charpoly coefficients.
+    if let (Ok(a), Ok(l), Ok(q)) = (
+        characteristic_polynomial(g),
+        laplacian_characteristic_polynomial(g),
+        signless_laplacian_characteristic_polynomial(g),
+    ) {
+        if n >= 2 {
+            assert_eq!(a.coefficient(n - 2), -(m as i128));
+        }
+        if n >= 3 {
+            assert_eq!(a.coefficient(n - 3), -2 * tri);
+        }
+        if is_forest(g) {
+            assert_eq!(a, matching_polynomial(g), "{g:?}");
+        }
+        assert_eq!(l.coefficient(0), 0);
+        if n > 0 {
+            if let Some(tau) = tau {
+                assert_eq!(l.coefficient(1), sign(n - 1) * n as i128 * tau, "{g:?}");
+            }
+            assert_eq!(q.coefficient(n - 1), -2 * m as i128);
+        }
+        if is_bipartite(g) {
+            assert_eq!(q, l, "{g:?}");
+        }
+        if let Ok(dp) = distance_characteristic_polynomial(g) {
+            if n > 0 {
+                assert_eq!(dp.coefficient(n - 1), 0);
+            }
+            if is_complete(g) {
+                assert_eq!(dp, a, "{g:?}");
+            }
+        }
+    }
+}
 /// The identities that call the exponential-time functions (graphs of at most 12 vertices).
 fn exponential_identities(g: &Graph, tau: Option<i128>) {
     use r::{chromatic::*, independence::*, matching::*, metric::*, tutte::*};
@@ -775,7 +799,10 @@ fn exponential_identities(g: &Graph, tau: Option<i128>) {
     // D4.14: independence and clique coefficients and degrees.
     let (ip, cp) = (independence_polynomial(g), clique_polynomial(g));
     assert_eq!((ip.coefficient(0), cp.coefficient(0)), (1, 1));
-    assert_eq!((ip.coefficient(1), cp.coefficient(1)), (n as i128, n as i128));
+    assert_eq!(
+        (ip.coefficient(1), cp.coefficient(1)),
+        (n as i128, n as i128)
+    );
     if n >= 2 {
         assert_eq!(cp.coefficient(2), m as i128);
     }
@@ -907,9 +934,24 @@ fn invariants(g: &Graph, small: bool) -> Vec<String> {
     use r::{charpoly::*, chromatic::*, independence::*, matching::*, metric::*, tutte::*};
     let tau = r::trees::spanning_tree_count(g);
     let mut v = vec![
-        format!("{:?}", (component_count(g), diameter(g), radius(g), wiener_index(g))),
-        format!("{:?}", (girth(g), triangle_count(g), tau, is_bipartite(g), odd_girth(g))),
-        format!("{:?}", (hyper_wiener_index(g), degree_distance(g), gutman_index(g))),
+        format!(
+            "{:?}",
+            (component_count(g), diameter(g), radius(g), wiener_index(g))
+        ),
+        format!(
+            "{:?}",
+            (
+                girth(g),
+                triangle_count(g),
+                tau,
+                is_bipartite(g),
+                odd_girth(g)
+            )
+        ),
+        format!(
+            "{:?}",
+            (hyper_wiener_index(g), degree_distance(g), gutman_index(g))
+        ),
         format!("{:?}", (walk_count(g, 4), closed_walk_count(g, 5))),
     ];
     if !small {
@@ -917,21 +959,48 @@ fn invariants(g: &Graph, small: bool) -> Vec<String> {
     }
     v.push(format!("{:?}", characteristic_polynomial(g)));
     v.push(format!("{:?}", laplacian_characteristic_polynomial(g)));
-    v.push(format!("{:?}", signless_laplacian_characteristic_polynomial(g)));
+    v.push(format!(
+        "{:?}",
+        signless_laplacian_characteristic_polynomial(g)
+    ));
     v.push(format!("{:?}", distance_characteristic_polynomial(g)));
     v.push(format!("{:?}", seidel_characteristic_polynomial(g)));
     if chromatic_ok(g) {
-        v.push(format!("{:?}", (chromatic_polynomial(g), chromatic_number(g))));
-        v.push(format!("{:?}", (chromatic_index(g), acyclic_orientation_count(g))));
+        v.push(format!(
+            "{:?}",
+            (chromatic_polynomial(g), chromatic_number(g))
+        ));
+        v.push(format!(
+            "{:?}",
+            (chromatic_index(g), acyclic_orientation_count(g))
+        ));
     }
     if small {
-        v.push(format!("{:?}", (matching_polynomial(g), perfect_matching_count(g))));
-        v.push(format!("{:?}", (independence_polynomial(g), clique_polynomial(g))));
-        v.push(format!("{:?}", (matching_number(g), hosoya_index(g), edge_cover_number(g))));
-        v.push(format!("{:?}", (domination_polynomial(g), domination_number(g))));
-        v.push(format!("{:?}", (vertex_cover_number(g), independent_domination_number(g))));
+        v.push(format!(
+            "{:?}",
+            (matching_polynomial(g), perfect_matching_count(g))
+        ));
+        v.push(format!(
+            "{:?}",
+            (independence_polynomial(g), clique_polynomial(g))
+        ));
+        v.push(format!(
+            "{:?}",
+            (matching_number(g), hosoya_index(g), edge_cover_number(g))
+        ));
+        v.push(format!(
+            "{:?}",
+            (domination_polynomial(g), domination_number(g))
+        ));
+        v.push(format!(
+            "{:?}",
+            (vertex_cover_number(g), independent_domination_number(g))
+        ));
         v.push(format!("{:?}", tutte_polynomial(g)));
-        v.push(format!("{:?}", line_graph(g).map(|l| (l.order(), l.size()))));
+        v.push(format!(
+            "{:?}",
+            line_graph(g).map(|l| (l.order(), l.size()))
+        ));
     }
     v
 }
@@ -993,12 +1062,18 @@ fn family_identities(n: usize) {
         nn * nn * nn / 8
     };
     assert_eq!(wiener_index(&cy), Ok(wc));
-    assert_eq!((girth(&cy), triangle_count(&cy)), (Ok(n), u64::from(n == 3)));
+    assert_eq!(
+        (girth(&cy), triangle_count(&cy)),
+        (Ok(n), u64::from(n == 3))
+    );
     assert_eq!(diameter(&k), Ok(1));
     assert_eq!(wiener_index(&k), Ok(nn * (nn - 1) / 2));
     let t3 = nn * (nn - 1) * (nn - 2) / 6;
     assert_eq!((girth(&k), triangle_count(&k)), (Ok(3), t3));
-    assert_eq!(gutman_index(&k), Ok(nn * (nn - 1) / 2 * (nn - 1) * (nn - 1)));
+    assert_eq!(
+        gutman_index(&k),
+        Ok(nn * (nn - 1) / 2 * (nn - 1) * (nn - 1))
+    );
     assert_eq!(r::trees::spanning_tree_count(&cy), Ok(n as u128));
     if n > 12 {
         return;
@@ -1028,7 +1103,10 @@ fn count_identities() {
     type C = fn(usize) -> Result<u128, Error>;
     let pairs: [(C, C); 5] = [
         (labeled_graph_count, unlabeled_graph_count),
-        (connected_labeled_graph_count, unlabeled_connected_graph_count),
+        (
+            connected_labeled_graph_count,
+            unlabeled_connected_graph_count,
+        ),
         (labeled_tree_count, unlabeled_tree_count),
         (labeled_forest_count, unlabeled_forest_count),
         (labeled_rooted_tree_count, unlabeled_rooted_tree_count),
@@ -1058,10 +1136,7 @@ fn count_identities() {
                 assert_eq!(a, b);
             }
         }
-        if let (Ok(a), Ok(b)) = (
-            unlabeled_connected_graph_count(n),
-            unlabeled_graph_count(n),
-        ) {
+        if let (Ok(a), Ok(b)) = (unlabeled_connected_graph_count(n), unlabeled_graph_count(n)) {
             assert!(a <= b);
         }
         if let Ok(a) = labeled_bicoloured_graph_count(n) {
@@ -1092,7 +1167,15 @@ fn fresh_property_identities() {
             spectral_identities::<f64>(g);
             spectral_identities::<f32>(g);
         }
-        eprintln!("TIMING {} {} {:?} {:?} {:?} {:?}", g.order(), g.size(), t0, t1, t2, t3);
+        eprintln!(
+            "TIMING {} {} {:?} {:?} {:?} {:?}",
+            g.order(),
+            g.size(),
+            t0,
+            t1,
+            t2,
+            t3
+        );
         if !orders.contains(&g.order()) {
             orders.push(g.order());
         }
