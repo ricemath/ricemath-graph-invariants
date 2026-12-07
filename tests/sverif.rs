@@ -3,9 +3,56 @@
 mod common;
 use ricemath_graph_invariants::{self as r, Error, Float, Graph};
 
-fn exact(f: &str, g: &Graph) -> Result<Vec<i128>, Error> {
-    use r::*;
+fn exact(f: &str, g: &Graph, ints: &[i128]) -> Result<Vec<i128>, Error> {
+    use r::{charpoly::*, chromatic::*, independence::*, matching::*, metric::*, tutte::*, *};
+    let k = || u32::try_from(ints[0]).unwrap();
+    let v = || usize::try_from(ints[0]).unwrap();
     Ok(match f {
+        "signless_laplacian_characteristic_polynomial" => {
+            common::poly(&signless_laplacian_characteristic_polynomial(g)?)
+        }
+        "distance_characteristic_polynomial" => {
+            common::poly(&distance_characteristic_polynomial(g)?)
+        }
+        "seidel_characteristic_polynomial" => common::poly(&seidel_characteristic_polynomial(g)?),
+        "walk_count" => common::one(walk_count(g, k())?),
+        "closed_walk_count" => common::one(closed_walk_count(g, k())?),
+        "chromatic_index" => common::one(chromatic_index(g)?),
+        "acyclic_orientation_count" => common::one(acyclic_orientation_count(g)?),
+        "proper_colouring_count" => common::one(proper_colouring_count(g, k())?),
+        "line_graph" => {
+            let l = line_graph(g)?;
+            let mut d: Vec<i128> = (0..l.order()).map(|u| l.degree(u) as i128).collect();
+            d.sort_unstable();
+            [vec![l.order() as i128, l.size() as i128], d].concat()
+        }
+        "matching_number" => common::one(matching_number(g)),
+        "maximum_matching" => {
+            let mut out = vec![[usize::MAX; 2]; g.order() + 1];
+            let c = maximum_matching(g, &mut out)?;
+            let mut used = 0_u32;
+            for &[a, b] in out.iter().take(c) {
+                assert!(g.has_edge(a, b) && used & (1 << a | 1 << b) == 0);
+                used |= 1 << a | 1 << b;
+            }
+            common::one(c)
+        }
+        "hosoya_index" => common::one(hosoya_index(g)),
+        "edge_cover_number" => common::one(edge_cover_number(g)?),
+        "domination_polynomial" => common::poly(&domination_polynomial(g)?),
+        "domination_number" => common::one(domination_number(g)?),
+        "independent_domination_number" => common::one(independent_domination_number(g)?),
+        "vertex_cover_number" => common::one(vertex_cover_number(g)?),
+        "flow_polynomial" => common::poly(&flow_polynomial(g)?),
+        "reliability_polynomial" => common::poly(&reliability_polynomial(g)?),
+        "eccentricity" => common::one(eccentricity(g, v())?),
+        "center" => common::one(center(g)?),
+        "periphery" => common::one(periphery(g)?),
+        "is_bipartite" => common::one(is_bipartite(g)),
+        "odd_girth" => common::one(odd_girth(g)?),
+        "hyper_wiener_index" => common::one(hyper_wiener_index(g)?),
+        "degree_distance" => common::one(degree_distance(g)?),
+        "gutman_index" => common::one(gutman_index(g)?),
         "characteristic_polynomial" => common::poly(&characteristic_polynomial(g)?),
         "laplacian_characteristic_polynomial" => {
             common::poly(&laplacian_characteristic_polynomial(g)?)
@@ -39,6 +86,40 @@ fn spectra<T: Float>(f: &str, g: &Graph) -> Vec<T> {
     };
     common::spectrum(g, &[g.order()], call).unwrap()
 }
+fn count(f: &str, n: usize) -> Result<u128, Error> {
+    use r::families::*;
+    match f {
+        "labeled_graph_count" => labeled_graph_count(n),
+        "connected_labeled_graph_count" => connected_labeled_graph_count(n),
+        "labeled_tree_count" => labeled_tree_count(n),
+        "unlabeled_graph_count" => unlabeled_graph_count(n),
+        "unlabeled_tree_count" => unlabeled_tree_count(n),
+        "unlabeled_connected_graph_count" => unlabeled_connected_graph_count(n),
+        "unlabeled_forest_count" => unlabeled_forest_count(n),
+        "labeled_even_graph_count" => labeled_even_graph_count(n),
+        "labeled_bicoloured_graph_count" => labeled_bicoloured_graph_count(n),
+        "labeled_rooted_tree_count" => labeled_rooted_tree_count(n),
+        "labeled_forest_count" => labeled_forest_count(n),
+        "unlabeled_rooted_tree_count" => unlabeled_rooted_tree_count(n),
+        _ => panic!("unknown count {f}"),
+    }
+}
+/// Integer-argument rows: a fresh n, or a proof row that fixtures exhaust every valid n.
+fn count_row(c: &[&str]) {
+    let n: usize = c[3].parse().unwrap();
+    if c[4] == "Exhausted" {
+        // The generator proved that every n in 0..=limit is in a fixture; n = limit is the last
+        // valid input and limit + 1 the first invalid one, so no unseen valid input exists.
+        assert!(count(c[0], n).is_ok(), "{}", c[0]);
+        assert!(matches!(
+            count(c[0], n + 1),
+            Err(Error::InvalidInput { name: "n", .. })
+        ));
+        return;
+    }
+    let want: u128 = c[5].parse().unwrap();
+    assert_eq!(count(c[0], n), Ok(want), "{} {n}", c[0]);
+}
 fn fresh<T: Float>() {
     let mut rows = 0;
     for line in include_str!("sverif/generated/fresh_points.tsv")
@@ -46,7 +127,17 @@ fn fresh<T: Float>() {
         .skip(3)
     {
         let c: Vec<_> = line.split('\t').collect();
+        if c[2] == "-" {
+            count_row(&c);
+            rows += 1;
+            continue;
+        }
         let g = common::graph(c[2]);
+        let ints: Vec<i128> = if c[3] == "-" || c[0].ends_with("_spectrum") {
+            vec![]
+        } else {
+            common::exact(c[3])
+        };
         if c[0].ends_with("_spectrum") {
             let y = spectra::<T>(c[0], &g);
             let o = common::nums(c[5]);
@@ -65,7 +156,7 @@ fn fresh<T: Float>() {
                 }
             }
         } else {
-            let got = exact(c[0], &g);
+            let got = exact(c[0], &g, &ints);
             match c[4] {
                 "-" => {
                     let v = got.unwrap();
