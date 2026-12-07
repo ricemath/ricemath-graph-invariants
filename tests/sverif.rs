@@ -613,7 +613,7 @@ fn spectral_identities<T: Float>(g: &Graph) {
     // D4.3: L trace 2m, zero multiplicity c, Q = L on bipartite graphs, normalized in [0, 2].
     let tol = bound(2.0 * d);
     assert!(common::within((l.iter().sum::<f64>() - 2.0 * m).abs(), tol), "{g:?}");
-    let zero = 1e3 * tol;
+    let zero = 10.0 * tol;
     let zeros = l.iter().filter(|x| x.abs() <= zero).count();
     assert_eq!(zeros, component_count(g), "{g:?}");
     if is_bipartite(g) {
@@ -634,7 +634,7 @@ fn spectral_identities<T: Float>(g: &Graph) {
 }
 /// The exact identities of D4.1 and D4.4 to D4.12, D4.14, D4.18 to D4.20 on one graph.
 fn graph_identities(g: &Graph, small: bool) {
-    use r::{charpoly::*, chromatic::*, independence::*, matching::*, metric::*, tutte::*};
+    use r::{charpoly::*, independence::*, matching::*, metric::*};
     let (n, m) = (g.order(), g.size());
     let c = component_count(g);
     let tri = i128::from(triangle_count(g));
@@ -1056,19 +1056,25 @@ fn fresh_property_identities() {
     let mut orders = Vec::new();
     for g in &graphs {
         let small = g.order() <= 12;
+        let t0 = start.elapsed();
         graph_identities(g, small);
+        let t1 = start.elapsed();
         graph_identities(&g.complement(), small);
+        let t2 = start.elapsed();
         relabel_identities(g, small);
+        let t3 = start.elapsed();
         if small {
             spectral_identities::<f64>(g);
             spectral_identities::<f32>(g);
         }
+        eprintln!("TIMING {} {} {:?} {:?} {:?} {:?}", g.order(), g.size(), t0, t1, t2, t3);
         if !orders.contains(&g.order()) {
             orders.push(g.order());
         }
     }
     for n in orders {
         family_identities(n);
+        eprintln!("TIMING family {n} {:?}", start.elapsed());
     }
     count_identities();
     assert!(start.elapsed().as_secs_f64() < 5.0, "{:?}", start.elapsed());
