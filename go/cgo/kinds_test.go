@@ -6,19 +6,17 @@ import (
 	"errors"
 	"reflect"
 	"testing"
-	"unsafe"
 
 	pure "github.com/ricemath/ricemath-graph-invariants-rust/go"
 )
 
-// injectedCall runs call with a test-only C stand-in that writes code and reason into the
-// caller-owned detail (code at byte 0, reason at byte 80) and returns code.
+// injectedCall runs call with a test-only C stand-in that writes reason into the
+// caller-owned detail (reason at byte 80; statusError reads no detail code) and returns code.
 func injectedCall(code int32, reason string) (int, error) {
 	run := reflect.ValueOf(call[int, int])
 	stand := reflect.MakeFunc(run.Type().In(0), func(args []reflect.Value) []reflect.Value {
 		detail := (*[208]byte)(args[1].UnsafePointer())
 		clear(detail[:])
-		*(*int32)(unsafe.Pointer(&detail[0])) = code
 		copy(detail[80:207], reason)
 		return []reflect.Value{reflect.ValueOf(code).Convert(run.Type().In(0).Out(0))}
 	})
