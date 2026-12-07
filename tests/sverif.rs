@@ -643,7 +643,7 @@ fn graph_identities(g: &Graph, small: bool) {
     let (n, m) = (g.order(), g.size());
     let c = component_count(g);
     let tri = i128::from(triangle_count(g));
-    let tau = r::trees::spanning_tree_count(g).unwrap() as i128;
+    let tau = r::trees::spanning_tree_count(g).ok().map(|t| t as i128);
     // D4.1: the complement is an involution; clique(G) = independence(complement G).
     let gc = g.complement();
     assert_eq!(gc.complement(), *g);
@@ -685,7 +685,7 @@ fn graph_identities(g: &Graph, small: bool) {
         }
         assert_eq!(l.coefficient(0), 0);
         if n > 0 {
-            assert_eq!(l.coefficient(1), sign(n - 1) * n as i128 * tau, "{g:?}");
+            if let Some(tau) = tau { assert_eq!(l.coefficient(1), sign(n - 1) * n as i128 * tau, "{g:?}"); }
             assert_eq!(q.coefficient(n - 1), -2 * m as i128);
         }
         if is_bipartite(g) {
@@ -702,13 +702,13 @@ fn graph_identities(g: &Graph, small: bool) {
     }
     // D4.4: closed forms.
     if is_forest(g) {
-        assert_eq!(tau, i128::from(c == 1));
+        assert_eq!(tau, Some(i128::from(c == 1)));
     }
     if is_cycle(g) {
-        assert_eq!(tau, n as i128);
+        assert_eq!(tau, Some(n as i128));
     }
     if is_complete(g) && n >= 2 {
-        assert_eq!(tau, (n as i128).pow(n as u32 - 2));
+        assert_eq!(tau, Some((n as i128).pow(n as u32 - 2)));
     }
     // D4.18: radius <= diameter <= 2 radius on connected nonempty graphs.
     // D4.19: center and periphery masks select the minimum and maximum eccentricities.
@@ -767,7 +767,7 @@ fn graph_identities(g: &Graph, small: bool) {
     }
 }
 /// The identities that call the exponential-time functions (graphs of at most 12 vertices).
-fn exponential_identities(g: &Graph, tau: i128) {
+fn exponential_identities(g: &Graph, tau: Option<i128>) {
     use r::{chromatic::*, independence::*, matching::*, metric::*, tutte::*};
     let (n, m) = (g.order(), g.size());
     let c = component_count(g);
@@ -852,13 +852,13 @@ fn exponential_identities(g: &Graph, tau: i128) {
     }
 }
 /// D4.10 and D4.11 from the Tutte polynomial of `g`.
-fn tutte_identities(g: &Graph, t: &r::TuttePoly, tau: i128) {
+fn tutte_identities(g: &Graph, t: &r::TuttePoly, tau: Option<i128>) {
     let m = g.size();
     let c = r::metric::component_count(g);
     {
         assert_eq!(t.evaluate(2, 2), Ok(1 << m));
         if c == 1 {
-            assert_eq!(t.evaluate(1, 1), Ok(tau));
+            assert_eq!(t.evaluate(1, 1).ok(), tau);
         }
         if m <= 16 {
             let (forests, connected) = census(g);

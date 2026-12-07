@@ -19,3 +19,4 @@ Plan: read D4 identities in report.md, graph parsing in sverif.rs, write test, r
 - 2026-12-07T06:38:18Z launcher: no commit for 60 s; 1026 s elapsed. Files changed so far: docs/worker-notes/demand-04bf26280f6242f489ba9a5daeecccf0.md, tests/sverif.rs.
 - 2026-12-07T06:39:18Z launcher: no commit for 60 s; 1086 s elapsed. Files changed so far: docs/worker-notes/demand-04bf26280f6242f489ba9a5daeecccf0.md, tests/sverif.rs.
 - 2026-12-07T06:40:19Z launcher: no commit for 60 s; 1147 s elapsed. Files changed so far: docs/worker-notes/demand-04bf26280f6242f489ba9a5daeecccf0.md, tests/sverif.rs.
+- all identities pass; total 9s, trimming time
