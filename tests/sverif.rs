@@ -143,7 +143,10 @@ fn binding_inventory_evidence() {
             .unwrap_or_else(|| panic!("missing row {key}"));
         let cells: Vec<_> = row.split('|').map(str::trim).collect();
         assert!(cells[2] == "SKIPPED", "{row}: unfinished rows stay exempt");
-        assert!(cells[3].starts_with("F2/F3:") || cells[3].starts_with("F3:"), "{row}");
+        assert!(
+            cells[3].starts_with("F2/F3:") || cells[3].starts_with("F3:"),
+            "{row}"
+        );
         let named: Vec<_> = cells[3]
             .split(|c: char| c.is_whitespace() || c == ',' || c == ';' || c == ':')
             .filter(|w| w.contains('/') && [".rs", ".mjs", ".py"].iter().any(|e| w.ends_with(e)))
