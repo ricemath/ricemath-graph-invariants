@@ -116,7 +116,7 @@ fn graph_out(m: &Bound<'_, PyModule>, g: &Graph) -> PyResult<Py<PyAny>> {
 
 /// The coefficients of a polynomial in ascending powers, as a tuple.
 fn poly_out(py: Python<'_>, p: &IntPoly) -> PyResult<Py<PyAny>> {
-    let coefficients = (0..=p.degree()).map(|k| p.coefficient(k));
+    let coefficients: Vec<i128> = (0..=p.degree()).map(|k| p.coefficient(k)).collect();
     Ok(PyTuple::new(py, coefficients)?.into_any().unbind())
 }
 
@@ -125,10 +125,8 @@ fn tutte_out(m: &Bound<'_, PyModule>, t: &TuttePoly) -> PyResult<Py<PyAny>> {
     let py = m.py();
     let mut rows = Vec::new();
     for i in 0..=t.x_degree() {
-        rows.push(PyTuple::new(
-            py,
-            (0..=t.y_degree()).map(|j| t.coefficient(i, j)),
-        )?);
+        let row: Vec<u64> = (0..=t.y_degree()).map(|j| t.coefficient(i, j)).collect();
+        rows.push(PyTuple::new(py, row)?);
     }
     let coefficients = PyTuple::new(py, rows)?;
     let tutte = m.getattr("Tutte")?;
@@ -443,49 +441,49 @@ macro_rules! spectrum {
 
 spectrum!(
     adjacency_spectrum,
-    "Return adjacency_spectrum in ascending order.",
+    "Return the adjacency spectrum in ascending order.",
     adjacency_spectrum,
     f64
 );
 spectrum!(
     adjacency_spectrum_f32,
-    "Return adjacency_spectrum with f32 precision.",
+    "Return the adjacency spectrum with f32 precision.",
     adjacency_spectrum,
     f32
 );
 spectrum!(
     laplacian_spectrum,
-    "Return laplacian_spectrum in ascending order.",
+    "Return the laplacian spectrum in ascending order.",
     laplacian_spectrum,
     f64
 );
 spectrum!(
     laplacian_spectrum_f32,
-    "Return laplacian_spectrum with f32 precision.",
+    "Return the laplacian spectrum with f32 precision.",
     laplacian_spectrum,
     f32
 );
 spectrum!(
     signless_laplacian_spectrum,
-    "Return signless_laplacian_spectrum in ascending order.",
+    "Return the signless laplacian spectrum in ascending order.",
     signless_laplacian_spectrum,
     f64
 );
 spectrum!(
     signless_laplacian_spectrum_f32,
-    "Return signless_laplacian_spectrum with f32 precision.",
+    "Return the signless laplacian spectrum with f32 precision.",
     signless_laplacian_spectrum,
     f32
 );
 spectrum!(
     normalized_laplacian_spectrum,
-    "Return normalized_laplacian_spectrum in ascending order.",
+    "Return the normalized laplacian spectrum in ascending order.",
     normalized_laplacian_spectrum,
     f64
 );
 spectrum!(
     normalized_laplacian_spectrum_f32,
-    "Return normalized_laplacian_spectrum with f32 precision.",
+    "Return the normalized laplacian spectrum with f32 precision.",
     normalized_laplacian_spectrum,
     f32
 );
