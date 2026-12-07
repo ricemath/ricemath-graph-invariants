@@ -2,9 +2,9 @@
 //! remove the pruning at the bound `|set| / 2`. Without the pruning the search on a
 //! complete graph visits every matching, so these tests give the search a time limit.
 
+use core::time::Duration;
 use std::sync::mpsc;
 use std::thread;
-use std::time::Duration;
 
 use ricemath_graph_invariants::Graph;
 use ricemath_graph_invariants::matching::{matching_number, maximum_matching};
