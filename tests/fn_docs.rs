@@ -215,3 +215,167 @@ fn provenance_consistency() {
         }
     }
 }
+
+/// The value of a top-level `key:` line of a spec, without quotes.
+fn spec_field<'a>(text: &'a str, key: &str) -> &'a str {
+    text.lines()
+        .find_map(|line| line.strip_prefix(key)?.strip_prefix(':'))
+        .unwrap_or_else(|| panic!("no {key}"))
+        .trim()
+        .trim_matches('"')
+}
+
+/// The items of a `[a, b]` list field of a spec.
+fn spec_list(text: &str, key: &str) -> Vec<String> {
+    spec_field(text, key)
+        .trim_matches(['[', ']'])
+        .split(',')
+        .map(|item| item.trim().to_owned())
+        .collect()
+}
+
+/// The `(source, locator, read)` triples of the citations of a spec.
+fn spec_citations(text: &str) -> Vec<(String, String, String)> {
+    let lines: Vec<&str> = text.lines().collect();
+    let value = |line: &str, key: &str| {
+        line.trim()
+            .strip_prefix(key)
+            .unwrap_or_else(|| panic!("{line} lacks {key}"))
+            .trim()
+            .trim_matches('"')
+            .to_owned()
+    };
+    lines
+        .iter()
+        .enumerate()
+        .filter(|(_, line)| line.trim().starts_with("- source:"))
+        .map(|(index, line)| {
+            (
+                value(line, "- source:"),
+                value(lines[index + 1], "locator:"),
+                value(lines[index + 2], "read:"),
+            )
+        })
+        .collect()
+}
+
+/// The `///` block above `pub fn <name>` (or `pub const fn`) in `source`, trimmed lines.
+fn fn_doc(source: &str, name: &str) -> Option<String> {
+    let lines: Vec<&str> = source.lines().collect();
+    let at = lines.iter().position(|line| {
+        let line = line.trim_start();
+        [format!("pub fn {name}"), format!("pub const fn {name}")]
+            .iter()
+            .any(|head| {
+                line.strip_prefix(head.as_str())
+                    .is_some_and(|rest| rest.starts_with(['(', '<']))
+            })
+    })?;
+    let mut docs: Vec<&str> = lines[..at]
+        .iter()
+        .rev()
+        .map(|line| line.trim())
+        .skip_while(|line| line.starts_with("#["))
+        .take_while(|line| line.starts_with("///"))
+        .collect();
+    docs.reverse();
+    Some(docs.join("\n"))
+}
+
+/// The public function names declared in `source` (code lines only).
+fn public_fns(source: &str) -> Vec<String> {
+    source
+        .lines()
+        .filter_map(|line| {
+            let line = line.trim_start();
+            let rest = line
+                .strip_prefix("pub fn ")
+                .or_else(|| line.strip_prefix("pub const fn "))?;
+            Some(rest.split(['(', '<']).next().unwrap().trim().to_owned())
+        })
+        .collect()
+}
+
+#[test]
+fn rustdoc_citation_status() {
+    // Given each public function of src/, when its rustdoc is read, then it names the citation
+    // status of its spec (every source, locator and read value), or the explicit status `none`
+    // for the shared-API items that no spec covers.
+    let mut covered: Vec<(String, String)> = Vec::new();
+    for (file, text) in spec_files() {
+        let module = spec_field(&text, "module");
+        let source = read_text(&format!("src/{module}.rs"));
+        let citations = spec_citations(&text);
+        assert!(!citations.is_empty(), "{file} has no citation");
+        for name in spec_list(&text, "functions") {
+            let doc = fn_doc(&source, &name).unwrap_or_else(|| panic!("{module}::{name}"));
+            assert!(
+                doc.contains("/// # Citation"),
+                "{name}: no citation section"
+            );
+            assert!(
+                doc.contains(&format!("`spec/{file}`")),
+                "{name}: spec not named"
+            );
+            for (cited, locator, read) in &citations {
+                let line = format!("/// - {cited}; locator: `{locator}`; read: `{read}`.");
+                assert!(doc.contains(&line), "{name}: lacks {line}");
+            }
+            covered.push((format!("{module}.rs"), name));
+        }
+    }
+    let dir = format!("{}/src", env!("CARGO_MANIFEST_DIR"));
+    let mut checked = 0;
+    for entry in std::fs::read_dir(dir).unwrap() {
+        let path = entry.unwrap().path();
+        let file = path.file_name().unwrap().to_string_lossy().into_owned();
+        let source = std::fs::read_to_string(&path).unwrap();
+        for name in public_fns(&source) {
+            checked += 1;
+            if covered.iter().any(|(f, n)| *f == file && *n == name) {
+                continue;
+            }
+            // A public function with no spec is only allowed in the shared API files.
+            assert!(
+                file == "graph.rs" || file == "poly.rs",
+                "{file}: {name} has no spec"
+            );
+            let doc = fn_doc(&source, &name).unwrap_or_else(|| panic!("{file}: {name}"));
+            assert!(
+                doc.contains("/// # Citation") && doc.contains("citation status: none"),
+                "{file}: {name} states no citation status"
+            );
+        }
+    }
+    assert!(checked > covered.len(), "{checked}");
+}
+
+#[test]
+fn rustdoc_number_type_rule() {
+    // Given the integer-result functions of src/charpoly.rs, when their rustdoc is read, then
+    // each states the exact-integer type rule with the integer types of its spec.
+    let source = read_text("src/charpoly.rs");
+    let mut count = 0;
+    for (file, text) in spec_files() {
+        if spec_field(&text, "module") != "charpoly" {
+            continue;
+        }
+        for name in spec_list(&text, "functions") {
+            let doc = fn_doc(&source, &name).unwrap_or_else(|| panic!("{name}"));
+            for needed in [
+                "/// # Number type",
+                "Exact-integer exemption",
+                "checked integer",
+                "no floating point",
+                "`Error::NoValue`",
+            ] {
+                assert!(doc.contains(needed), "{name} ({file}) lacks {needed}");
+            }
+            for kind in spec_list(&text, "types") {
+                assert!(doc.contains(&format!("`{kind}`")), "{name} lacks {kind}");
+            }
+            count += 1;
+        }
+    }
+    assert_eq!(count, public_fns(&source).len());
+}

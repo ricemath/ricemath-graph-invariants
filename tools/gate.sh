@@ -186,6 +186,7 @@ cp target/wasm32-unknown-unknown/release/ricemath_graph_invariants_wasm.wasm tar
 node wasm/tests/check-types.mjs target/wasm/ricemath_graph_invariants_wasm.wasm
 cargo run --offline --locked $J --quiet -p ricemath-graph-invariants-wasm --example fixture_results > target/wasm/fixture_results.tsv
 node wasm/tests/replay.mjs target/wasm/ricemath_graph_invariants_wasm.wasm < target/wasm/fixture_results.tsv
+node wasm/tests/replay_oracle.mjs target/wasm/ricemath_graph_invariants_wasm.wasm
 
 step "WebAssembly: example of docs/wasm.md, output as in the document"
 node wasm/js/example.mjs target/wasm/ricemath_graph_invariants_wasm.wasm > target/wasm/example.actual

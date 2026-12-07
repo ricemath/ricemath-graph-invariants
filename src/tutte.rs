@@ -270,6 +270,18 @@ fn deletion_contraction(mut g: Multi) -> Result<TuttePoly, Error> {
 /// [`Error::NoValue`] when an exponent is above [`MAX_TUTTE_EDGES`] or a coefficient does
 /// not fit `u64`. An overflow is that error, never a wrapped value.
 ///
+/// # Citation
+///
+/// Citation status from `spec/tutte.yaml` (copied; `read: none` means no source text was read):
+/// - Tutte, W. T., A contribution to the theory of chromatic polynomials (1954; not read in the seed session); locator: `missing`; read: `none`.
+/// - Bondy, J. A. and Murty, U. S. R., Graph Theory (book; not read in the seed session); locator: `missing`; read: `none`.
+/// - mpmath, numpy, scipy and sympy (BSD-3-Clause), value sources of the generator; locator: `routes O, S and X of tools/oracle/gen_fixtures.py; documentation only`; read: `none`.
+///
+/// # Number type
+///
+/// Exact-integer exemption: exact results in the spec types `u64`;
+/// no floating point and no caller float type `T`.
+///
 /// # Examples
 ///
 /// ```
@@ -325,6 +337,16 @@ fn expand(out: &mut IntPoly, offset: usize, power: usize, scale: i128) -> Result
 /// Returns [`Error::InvalidInput`] named `g` above 24 edges, and [`Error::NoValue`]
 /// if a coefficient or intermediate value does not fit `i128`.
 ///
+/// # Citation
+///
+/// Citation status from `spec/tutte_more.yaml` (copied; `read: none` means no source text was read):
+/// - Tutte, W. T., A contribution to the theory of chromatic polynomials (1954); locator: `missing`; read: `none`.
+///
+/// # Number type
+///
+/// Exact-integer exemption: exact results in the spec types `i128`;
+/// no floating point and no caller float type `T`.
+///
 /// # Examples
 ///
 /// ```
@@ -364,6 +386,16 @@ pub fn flow_polynomial(g: &Graph) -> Result<IntPoly, Error> {
 ///
 /// Returns [`Error::InvalidInput`] named `g` above 24 edges, and [`Error::NoValue`]
 /// if a coefficient or intermediate value does not fit `i128`.
+///
+/// # Citation
+///
+/// Citation status from `spec/tutte_more.yaml` (copied; `read: none` means no source text was read):
+/// - Tutte, W. T., A contribution to the theory of chromatic polynomials (1954); locator: `missing`; read: `none`.
+///
+/// # Number type
+///
+/// Exact-integer exemption: exact results in the spec types `i128`;
+/// no floating point and no caller float type `T`.
 ///
 /// # Examples
 ///
