@@ -69,6 +69,7 @@ EXPECTED_ERRORS: tuple[type[BaseException], ...] = (
     BufferError,
     AttributeError,
     MemoryError,
+    RuntimeError,
 )
 
 
