@@ -82,7 +82,10 @@ def fixture_keys() -> set[tuple[str, str]]:
             f = line.split("\t")
             if len(f) >= 7 and ":" in f[2]:
                 n, edges = f[2].split(":")
-                pairs = tuple(tuple(map(int, e.split("-"))) for e in edges.split(",") if "-" in e)
+                pairs = tuple(
+                    tuple(map(int, e.split("-")))
+                    for e in edges.split(",") if e and e != "-"
+                )
                 keys.add((gtext((int(n), pairs)), f[3]))
     return keys
 
