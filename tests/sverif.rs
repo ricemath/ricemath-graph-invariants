@@ -149,7 +149,9 @@ fn binding_inventory_evidence() {
         );
         let named: Vec<_> = cells[3]
             .split(|c: char| c.is_whitespace() || c == ',' || c == ';' || c == ':')
-            .filter(|w| w.contains('/') && [".rs", ".mjs", ".py"].iter().any(|e| w.ends_with(e)))
+            .filter(|w| {
+                w.contains('/') && [".rs", ".mjs", ".py", ".go"].iter().any(|e| w.ends_with(e))
+            })
             .collect();
         assert!(!named.is_empty(), "{row}: names no evidence file");
         for file in named {
