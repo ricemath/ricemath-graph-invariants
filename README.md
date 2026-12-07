@@ -3,21 +3,20 @@
 <!-- factory-progress:start -->
 ## Factory progress
 
-Updated: 2026-12-06 18:28:13 UTC
+Updated: 2026-12-07 00:49:29 UTC
 Development branch: `dev-002`
-Commits main..dev-002: 9
-Commits to the 500 close: 491
+Commits main..dev-002: 15
+Commits to the 500 close: 485
 
 | Done | Ready | Blocked | In work |
 | ---: | ---: | ---: | ---: |
-| 97 | 0 | 0 | 2 |
+| 103 | 0 | 0 | 0 |
 
 Last 10 merged tasks:
 - None recorded.
 
 In work now:
-- `GRAPHINV-CAPI-MUTANTS-7-BUILD`
-- `GRAPHINV-C-EXPORT-3-METRIC-TUTTE`
+- None.
 
 Last cycle close: dev-001 → dev-002 at 2026-12-05 01:26:20 UTC
 <!-- factory-progress:end -->
