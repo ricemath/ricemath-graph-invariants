@@ -181,3 +181,4 @@ See [PROVENANCE.md](PROVENANCE.md) and [NOTICE](NOTICE) for the recorded provena
 
 Licence: **MIT OR Apache-2.0**, as declared in [Cargo.toml](Cargo.toml).
 Development cycle dev-002 starts from main commit bd59e6b766d1bc92ffc8d101a4950c6d52e4c4e8.
+Development cycle dev-003 starts from main commit 03380d573f0a5fc432ea8934a76f51269cba4f18.
