@@ -58,10 +58,24 @@ def _shape(function: Callable) -> list[tuple[str, object, object]]:
     return [(p.name, p.kind, p.default) for p in inspect.signature(function).parameters.values()]
 
 
+# The error classes that a ctypes or pyo3 call can raise; the error itself is the compared result.
+EXPECTED_ERRORS: tuple[type[BaseException], ...] = (
+    ctypes_package.GraphInvariantsError,
+    NATIVE.GraphInvariantsError,
+    TypeError,
+    ValueError,
+    ArithmeticError,
+    LookupError,
+    BufferError,
+    AttributeError,
+    MemoryError,
+)
+
+
 def _outcome(call: Callable[[], object]) -> tuple[object, ...]:
     try:
         return ("ok", _plain(call()))
-    except Exception as error:  # noqa: BLE001 - the error itself is the compared result
+    except EXPECTED_ERRORS as error:
         return ("error", type(error).__name__, str(error), getattr(error, "code", None))
 
 
