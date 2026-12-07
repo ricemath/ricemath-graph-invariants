@@ -226,7 +226,7 @@ def test_extension_functions_not_exposed() -> None:
 
 
 def test_exposed_functions_all_replayed() -> None:
-    """Given the ctypes inventory, when compared with FUNCTIONS, then each computing call is replayed."""
+    """Given the ctypes inventory, when compared with FUNCTIONS, then each call is replayed."""
     constructors = {"complete", "complete_bipartite", "cycle", "empty", "from_edges", "grid"}
     constructors |= {"hypercube", "path", "petersen", "star", "wheel"}
     names = {
