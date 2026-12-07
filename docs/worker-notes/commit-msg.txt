@@ -1,3 +1,0 @@
-GRAPHINV-PYTHON-PYO3-PYRMGRAPHINVARIANTS-2: type _plain argument as Any for pyright
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
