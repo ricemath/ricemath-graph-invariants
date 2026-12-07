@@ -218,3 +218,17 @@ labeled_tree_count(10): 100000000
 labeled_graph_count(16): 1329227995784915872903807060280344576
 diameter(empty): 2 2 no_value the graph has no vertices
 ```
+
+## Ownership and concurrency per member
+
+The first row whose names or `prefix*` pattern match a public member states its rule.
+`tests/sverif.rs` (`example_census`) checks that every public member matches a row.
+
+| Members | Ownership | Concurrency |
+|---|---|---|
+| `rm_graphinv_wasm_*` | The instance owns its argument, result and detail buffers; an address stays valid only until the next call on that instance. Name and version strings are static. | One instance for one thread; calls on one instance must not interleave. |
+| `KIND` | Frozen constant object. | Any thread. |
+| `GraphError` | Each thrown error is a new object owned by the catcher. | Belongs to the thread that caught it. |
+| `load` | Returns a new instance that owns its module memory. | Each worker loads its own instance; loads may run in parallel. |
+| `version`, `exports`, `functionNames`, `call`, `graphs`, `f32`, `f64` | Properties of one loaded instance; `functionNames` is frozen; `call` returns a copy of the result words. | Use only on the thread of the instance. |
+| `*` (graph builders, spectra, polynomials, numbers and counts of the wrapper) | Each call returns a new caller-owned Graph, Float64Array, BigInt array or value copied out of instance memory. | Use only on the thread of the instance; results may then move to any thread. |

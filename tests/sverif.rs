@@ -1787,7 +1787,8 @@ fn rust_binding() -> Binding {
         let text = read(&f);
         let text = text.split("#[cfg(test)]").next().unwrap_or_default();
         for name in declared(text, &starts) {
-            if !members.contains(&name) {
+            // `float::sealed::Sealed` is in a private module: no caller can name it.
+            if name != "Sealed" && !members.contains(&name) {
                 members.push(name);
             }
         }
