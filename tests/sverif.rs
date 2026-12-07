@@ -1715,3 +1715,294 @@ fn fresh_property_identities() {
     count_identities();
     assert!(start.elapsed().as_secs_f64() < 5.0, "{:?}", start.elapsed());
 }
+
+// D6.2 and D6.6 census. A member is a public name of one binding; `examples` are the files that
+// the gate runs for that binding, and `doc` is the binding document whose "Ownership and
+// concurrency per member" table must cover the member.
+struct Binding {
+    name: &'static str,
+    members: Vec<String>,
+    examples: Vec<String>,
+    doc: Option<&'static str>,
+}
+
+fn read(path: &str) -> String {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    std::fs::read_to_string(root.join(path)).unwrap_or_else(|e| panic!("{path}: {e}"))
+}
+
+fn files(dir: &str, keep: impl Fn(&str) -> bool) -> Vec<String> {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let mut out: Vec<String> = std::fs::read_dir(root.join(dir))
+        .unwrap_or_else(|e| panic!("{dir}: {e}"))
+        .filter_map(|e| e.ok()?.file_name().into_string().ok())
+        .filter(|f| keep(f))
+        .map(|f| format!("{dir}/{f}"))
+        .collect();
+    out.sort();
+    out
+}
+
+fn ident(text: &str) -> String {
+    text.chars()
+        .take_while(|c| c.is_ascii_alphanumeric() || *c == '_')
+        .collect()
+}
+
+// The names that follow any of the `starts` at the start of a trimmed line.
+fn declared(text: &str, starts: &[&str]) -> Vec<String> {
+    let mut out = Vec::new();
+    for line in text.lines() {
+        let t = line.trim_start();
+        for s in starts {
+            if let Some(rest) = t.strip_prefix(s) {
+                let name = ident(rest.trim_start());
+                if !name.is_empty() && !out.contains(&name) {
+                    out.push(name);
+                }
+            }
+        }
+    }
+    out
+}
+
+fn has_word(text: &str, word: &str) -> bool {
+    let part = |c: Option<char>| c.is_some_and(|c| c.is_ascii_alphanumeric() || c == '_');
+    text.match_indices(word).any(|(i, _)| {
+        !part(text[..i].chars().next_back()) && !part(text[i + word.len()..].chars().next())
+    })
+}
+
+fn rust_binding() -> Binding {
+    let mut members: Vec<String> = Vec::new();
+    let starts = [
+        "pub fn ",
+        "pub const fn ",
+        "pub struct ",
+        "pub enum ",
+        "pub trait ",
+        "pub const ",
+    ];
+    for f in files("src", |f| f.ends_with(".rs")) {
+        let text = read(&f);
+        let text = text.split("#[cfg(test)]").next().unwrap_or_default();
+        for name in declared(text, &starts) {
+            if !members.contains(&name) {
+                members.push(name);
+            }
+        }
+    }
+    let mut examples = files("tests", |f| f.ends_with(".rs"));
+    examples.extend(files("examples", |f| f.ends_with(".rs")));
+    Binding {
+        name: "Rust crate",
+        members,
+        examples,
+        doc: None,
+    }
+}
+
+fn c_binding() -> Binding {
+    let header = read("capi/include/ricemath_graphinv.h");
+    let mut members: Vec<String> = Vec::new();
+    for line in header.lines() {
+        for (i, _) in line.match_indices("rm_graphinv_") {
+            let name = ident(&line[i..]);
+            let after = line[i + name.len()..].trim_start();
+            let decl = after.starts_with('(') || after.starts_with(';') || after.starts_with('{');
+            if decl && !members.contains(&name) {
+                members.push(name);
+            }
+        }
+        if let Some(rest) = line.strip_prefix("#define RM_GRAPHINV_") {
+            members.push(format!("RM_GRAPHINV_{}", ident(rest)));
+        }
+    }
+    let mut examples = vec!["capi/examples/example.c".to_owned()];
+    examples.extend(files("capi/tests", |f| {
+        f.ends_with(".rs") || f.ends_with(".c")
+    }));
+    Binding {
+        name: "C header",
+        members,
+        examples,
+        doc: Some("docs/c-api.md"),
+    }
+}
+
+fn wasm_binding() -> Binding {
+    let doc = read("docs/wasm.md");
+    let mut members: Vec<String> = Vec::new();
+    let table = doc.split("| Export |").nth(1).expect("wasm ABI table");
+    for row in table.lines().skip(2).take_while(|l| l.starts_with('|')) {
+        let first = row.split('|').nth(1).unwrap_or_default();
+        let names = first.split('`').skip(1).step_by(2);
+        members.extend(names.map(|n| format!("rm_graphinv_wasm_{n}")));
+    }
+    let dts = read("wasm/js/graph-invariants.d.ts");
+    let starts = [
+        "export declare const ",
+        "export declare class ",
+        "export declare function ",
+    ];
+    members.extend(declared(&dts, &starts));
+    for block in [
+        "export interface Graphs {",
+        "export interface Spectra {",
+        "export interface GraphInvariants {",
+    ] {
+        let body = dts.split(block).nth(1).expect(block);
+        let body = body.split('}').next().unwrap_or_default();
+        for name in body.lines().map(|l| ident(l.trim())) {
+            if !name.is_empty() && !members.contains(&name) {
+                members.push(name);
+            }
+        }
+    }
+    let mut examples = vec!["wasm/js/example.mjs".to_owned()];
+    examples.extend(files("wasm/tests", |f| f.ends_with(".mjs")));
+    Binding {
+        name: "wasm module",
+        members,
+        examples,
+        doc: Some("docs/wasm.md"),
+    }
+}
+
+// Exported Go names: functions, methods, types, and top-level or grouped const and var names.
+fn go_exported(dir: &str) -> Vec<String> {
+    let mut members: Vec<String> = Vec::new();
+    for f in files(dir, |f| f.ends_with(".go") && !f.ends_with("_test.go")) {
+        let text = read(&f);
+        let mut group = false;
+        for line in text.lines() {
+            if line == ")" {
+                group = false;
+            }
+            let decl = if line.starts_with("func (") {
+                line.split_once(") ").map(|p| p.1)
+            } else {
+                ["func ", "type ", "const ", "var "]
+                    .iter()
+                    .find_map(|s| line.strip_prefix(s))
+            };
+            let grouped = group && line.starts_with('\t') && !line.starts_with("\t\t");
+            let decl = decl.or(grouped.then(|| line.trim_start()));
+            if let Some(t) = decl {
+                let name = ident(t);
+                let exported = name.starts_with(|c: char| c.is_ascii_uppercase());
+                if exported && !members.contains(&name) {
+                    members.push(name);
+                }
+            }
+            if line == "const (" || line == "var (" {
+                group = true;
+            }
+        }
+    }
+    members
+}
+
+fn go_bindings() -> [Binding; 2] {
+    let go = Binding {
+        name: "Go package",
+        members: go_exported("go"),
+        examples: files("go", |f| f.ends_with("_test.go")),
+        doc: Some("docs/go.md"),
+    };
+    let cgo = Binding {
+        name: "Go cgo package",
+        members: go_exported("go/cgo"),
+        examples: files("go/cgo", |f| f.ends_with("_test.go")),
+        doc: Some("docs/go.md"),
+    };
+    [go, cgo]
+}
+
+fn python_binding() -> Binding {
+    let init = read("python/ricemath_graph_invariants/__init__.py");
+    let list = init.split("__all__ = [").nth(1).expect("__all__");
+    let list = list.split(']').next().unwrap_or_default();
+    let members = list.split('"').skip(1).step_by(2).map(str::to_owned);
+    let mut examples = vec!["python/examples/example.py".to_owned()];
+    examples.extend(files("python/tests", |f| f.ends_with(".py")));
+    Binding {
+        name: "ctypes package",
+        members: members.collect(),
+        examples,
+        doc: Some("docs/python.md"),
+    }
+}
+
+// Rows of the "Ownership and concurrency per member" table of a binding document:
+// (member names or `prefix*` patterns, ownership, concurrency).
+type OwnershipRow = (Vec<String>, String, String);
+fn ownership_rows(doc: &str) -> Vec<OwnershipRow> {
+    let text = read(doc);
+    let section = text
+        .split("## Ownership and concurrency per member")
+        .nth(1)
+        .unwrap_or_else(|| panic!("{doc}: no ownership and concurrency section"));
+    let section = section.split("\n## ").next().unwrap_or_default();
+    let mut rows = Vec::new();
+    for row in section.lines().filter(|l| l.starts_with('|')).skip(2) {
+        let cells: Vec<_> = row.split('|').map(str::trim).collect();
+        assert!(cells.len() == 5, "{doc}: {row}");
+        let names = cells[1].split('`').skip(1).step_by(2).map(str::to_owned);
+        rows.push((names.collect(), cells[2].to_owned(), cells[3].to_owned()));
+    }
+    rows
+}
+
+fn covers(pattern: &str, member: &str) -> bool {
+    pattern
+        .strip_suffix('*')
+        .map_or(pattern == member, |p| member.starts_with(p))
+}
+
+// Given each binding inventory, when example_census runs, then every public member has an
+// example that runs in the gate. Given docs/c-api.md, docs/wasm.md, docs/go.md and
+// docs/python.md, when the census runs, then each public member states ownership and concurrency.
+#[test]
+fn example_census() {
+    let gate = read("tools/gate.sh");
+    let [go, cgo] = go_bindings();
+    let bindings = [
+        rust_binding(),
+        c_binding(),
+        wasm_binding(),
+        go,
+        cgo,
+        python_binding(),
+    ];
+    let mut gaps = Vec::new();
+    for b in &bindings {
+        assert!(b.members.len() >= 9, "{}: {:?}", b.name, b.members);
+        let mut corpus = String::new();
+        for f in &b.examples {
+            let dir = f.rsplit_once('/').map_or("", |p| p.0);
+            let rust = f.ends_with(".rs") && gate.contains("cargo test --offline --locked $J --workspace");
+            let go = f.ends_with("_test.go") && gate.contains("go test");
+            assert!(
+                rust || go || gate.contains(f.as_str()) || gate.contains(dir),
+                "{f}: the gate does not run it"
+            );
+            corpus.push_str(&read(f));
+            corpus.push('\n');
+        }
+        for m in &b.members {
+            if !has_word(&corpus, m) {
+                gaps.push(format!("{}: {m}: no example", b.name));
+            }
+        }
+        let Some(doc) = b.doc else { continue };
+        let rows = ownership_rows(doc);
+        for m in &b.members {
+            let row = rows.iter().find(|r| r.0.iter().any(|p| covers(p, m)));
+            if !row.is_some_and(|r| !r.1.is_empty() && !r.2.is_empty()) {
+                gaps.push(format!("{}: {m}: no ownership and concurrency in {doc}", b.name));
+            }
+        }
+    }
+    assert!(gaps.is_empty(), "{} gaps:\n{}", gaps.len(), gaps.join("\n"));
+}
