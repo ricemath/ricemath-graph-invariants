@@ -81,3 +81,35 @@ these results do not claim a universal error bound for every possible graph.
   C lint reported `SKIPPED: no C files`; there are no JavaScript files to lint.
 
 No publish, tag or push command was run. `publish = false` remains set.
+
+## crates.io package
+
+Gate step `crates.io package: file list and size` output on this tree:
+
+    crates.io package: 99 files, archive 232968 bytes
+
+Extra paths of the `include` list (tuple `EXTRA` in `tools/gate.sh`), each read at build time by
+`include_str!`:
+
+- `spec/*.yaml`: `tests/sverif.rs` and `tests/doc_examples.rs`.
+- `docs/guide/*.md`: `tests/doc_examples.rs`.
+- `docs/sverif/report.md`: `tests/sverif.rs` (`binding_inventory_evidence`).
+
+Owner steps for trusted publishing, after the first publish by hand:
+
+1. crates.io, crate `ricemath-graph-invariants`, Settings, Trusted Publishing: add repository
+   `ricemath/ricemath-graph-invariants-rust`, workflow `release.yml`, environment `crates-io`.
+2. GitHub, repository Settings, Environments: create `crates-io` with required reviewers.
+3. Later versions: set the version in `Cargo.toml` and `CHANGELOG.md`, then push the tag `v<version>`.
+
+Proof run (not a gate step), last line of each command:
+
+- `cargo package --allow-dirty --offline`:
+  `Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.43s`
+- `cargo test --offline` in a copy of `target/package/ricemath-graph-invariants-0.1.0/` outside the
+  repository: `error: 4 targets failed:` (28 of 32 test targets pass). The four targets check the
+  repository, not the crate: `doc_examples` (`guide_and_readme_links_resolve`: README links to
+  `docs/release-checklist-0.1.md`), `fn_docs` and `lint_standard` (they run `tools/lint/*.py`),
+  `sverif` (`binding_constants_agree`, `binding_inventory_evidence`, `example_census`: they read
+  `capi/`, `wasm/`, `go/`, `python/` and `tools/gate.sh`). This is open for the owner in
+  `NEEDS_OWNER.json`. The temporary folder was not removed: the run rules of this row forbid `rm`.
