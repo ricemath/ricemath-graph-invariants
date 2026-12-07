@@ -1715,3 +1715,101 @@ fn fresh_property_identities() {
     count_identities();
     assert!(start.elapsed().as_secs_f64() < 5.0, "{:?}", start.elapsed());
 }
+
+/// An outside type with every supertrait of `Float` except the private seal, and a complete
+/// `impl Float`. `{IMPL}` is replaced by that impl (negative case) or by a use of `f64`
+/// (control case).
+const OUTSIDE_FLOAT: &str = r"
+use core::ops::{Add, Div, Mul, Neg, Sub};
+use ricemath_graph_invariants::Float;
+#[derive(Clone, Copy, Debug, Default, PartialEq, PartialOrd)]
+pub struct Outside(pub f64);
+impl core::fmt::Display for Outside {
+    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result { self.0.fmt(f) }
+}
+impl Add for Outside { type Output = Self; fn add(self, o: Self) -> Self { Self(self.0 + o.0) } }
+impl Sub for Outside { type Output = Self; fn sub(self, o: Self) -> Self { Self(self.0 - o.0) } }
+impl Mul for Outside { type Output = Self; fn mul(self, o: Self) -> Self { Self(self.0 * o.0) } }
+impl Div for Outside { type Output = Self; fn div(self, o: Self) -> Self { Self(self.0 / o.0) } }
+impl Neg for Outside { type Output = Self; fn neg(self) -> Self { Self(-self.0) } }
+{IMPL}
+";
+const OUTSIDE_IMPL: &str = r"
+impl Float for Outside {
+    const ZERO: Self = Self(0.0);
+    const ONE: Self = Self(1.0);
+    const HALF: Self = Self(0.5);
+    const EPSILON: Self = Self(f64::EPSILON);
+    const MANTISSA_DIGITS: u32 = 53;
+    fn from_f64(v: f64) -> Self { Self(v) }
+    fn from_u32(v: u32) -> Self { Self(f64::from(v)) }
+    fn from_usize(v: usize) -> Self { Self(v as f64) }
+    fn to_f64(self) -> f64 { self.0 }
+    fn abs(self) -> Self { Self(self.0.abs()) }
+    fn sqrt(self) -> Self { Self(self.0.sqrt()) }
+    fn is_finite(self) -> bool { self.0.is_finite() }
+}
+";
+const OUTSIDE_CONTROL: &str = r"
+pub fn half() -> Outside { Outside(<f64 as Float>::HALF.to_f64() + <f32 as Float>::ZERO.to_f64()) }
+";
+
+/// Compiles `src` as an outside library crate against the rlib `lib`; returns the exit status
+/// and the compiler messages.
+fn compile_outside(src: &str, lib: &std::path::Path, out: &std::path::Path) -> (bool, String) {
+    let file = out.join("outside.rs");
+    std::fs::write(&file, src).unwrap();
+    let deps = lib.parent().unwrap();
+    let o = std::process::Command::new(std::env::var("RUSTC").unwrap_or_else(|_| "rustc".into()))
+        .current_dir(env!("CARGO_MANIFEST_DIR"))
+        .args(["--edition", "2021", "--crate-type", "lib", "--crate-name", "outside"])
+        .args(["--emit", "metadata", "--out-dir"])
+        .arg(out)
+        .arg("-L")
+        .arg(format!("dependency={}", deps.display()))
+        .arg("--extern")
+        .arg(format!("ricemath_graph_invariants={}", lib.display()))
+        .arg(&file)
+        .output()
+        .unwrap();
+    (o.status.success(), String::from_utf8_lossy(&o.stderr).into_owned())
+}
+
+// Given an outside type, when float_is_sealed runs, then the implementation of Float does not
+// compile (D1.2, design point C1): the only missing bound is the private seal. The control
+// program, the same crate without the impl, compiles against the same rlib, so the failure
+// comes from the seal and not from the set-up.
+#[test]
+fn float_is_sealed() {
+    let exe = std::env::current_exe().unwrap();
+    let deps = exe.parent().unwrap();
+    let mut libs: Vec<_> = std::fs::read_dir(deps)
+        .unwrap()
+        .filter_map(|e| e.ok().map(|e| e.path()))
+        .filter(|p| {
+            p.file_name().and_then(|n| n.to_str()).is_some_and(|n| {
+                n.starts_with("libricemath_graph_invariants-") && n.ends_with(".rlib")
+            })
+        })
+        .collect();
+    libs.sort_by_key(|p| std::fs::metadata(p).and_then(|m| m.modified()).ok());
+    libs.reverse();
+    assert!(!libs.is_empty(), "no crate rlib in {}", deps.display());
+    let out = std::env::temp_dir().join(format!("graphinv-float-sealed-{}", std::process::id()));
+    std::fs::create_dir_all(&out).unwrap();
+    let control = OUTSIDE_FLOAT.replace("{IMPL}", OUTSIDE_CONTROL);
+    let mut setup = Vec::new();
+    let lib = libs
+        .iter()
+        .find(|lib| {
+            let (ok, msg) = compile_outside(&control, lib, &out);
+            setup.push(msg);
+            ok
+        })
+        .unwrap_or_else(|| panic!("the control program does not compile: {setup:?}"));
+    let (ok, msg) = compile_outside(&OUTSIDE_FLOAT.replace("{IMPL}", OUTSIDE_IMPL), lib, &out);
+    std::fs::remove_dir_all(&out).unwrap();
+    assert!(!ok, "an outside type implements Float");
+    assert!(msg.contains("E0277") && msg.contains("Sealed"), "{msg}");
+    assert_eq!(msg.matches("error[").count(), 1, "{msg}");
+}
