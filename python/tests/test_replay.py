@@ -202,6 +202,8 @@ def test_comparison_rejects_differences() -> None:
 
 
 _ROOT = Path(__file__).resolve().parents[2]
+# The package __all__, read through vars() so a static checker accepts it.
+_PUBLIC: list[str] = list(vars(gi)["__all__"])
 _EXTENSION_MARK = "ctypes extension inventory: not exposed (exempt, not inferred):"
 
 
@@ -220,7 +222,7 @@ def test_extension_functions_not_exposed() -> None:
     extensions = _extension_names()
     assert len(extensions) == 34
     assert not extensions & FUNCTIONS.keys()
-    exposed = {name for name in gi.__all__ if callable(getattr(gi, name))}
+    exposed = {name for name in _PUBLIC if callable(getattr(gi, name))}
     assert not {n for n in exposed if n in extensions or n.removesuffix("_f32") in extensions}
     assert not [n for n in extensions if hasattr(gi, n) or hasattr(gi, n + "_f32")]
 
@@ -231,7 +233,7 @@ def test_exposed_functions_all_replayed() -> None:
     constructors |= {"hypercube", "path", "petersen", "star", "wheel"}
     names = {
         name.removesuffix("_f32")
-        for name in gi.__all__
+        for name in _PUBLIC
         if callable(getattr(gi, name))
         and not isinstance(getattr(gi, name), type)
         and name not in constructors
