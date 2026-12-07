@@ -86,7 +86,7 @@ def fixture_keys() -> set[tuple[str, str]]:
             if len(f) >= 7 and ":" in f[2]:
                 n, edges = f[2].split(":")
                 pairs = tuple(
-                    tuple(map(int, e.split("-")))
+                    (int(e.split("-")[0]), int(e.split("-")[1]))
                     for e in edges.split(",") if e and e != "-"
                 )
                 keys.add((gtext((int(n), pairs)), f[3]))
@@ -148,7 +148,7 @@ def small_rows(add: Add, case: str, g: Graph, np: ModuleType | None) -> None:
         if np is not None:
             arr = np.array([[float(c) for c in r] for r in m])
             x = ";".join(repr(float(v)) for v in sorted(np.linalg.eigvalsh(arr)))
-        add(f"{kind}_spectrum", case, g, str(n), ";".join(mp.nstr(v, 17) for v in F.eig_sym(m)), x)
+        add(f"{kind}_spectrum", case, g, str(n), ";".join(str(mp.nstr(v, 17)) for v in F.eig_sym(m)), x)
     nm, ok = norm_matrix(g)
     if ok:
         add(
@@ -156,7 +156,7 @@ def small_rows(add: Add, case: str, g: Graph, np: ModuleType | None) -> None:
             case,
             g,
             str(n),
-            ";".join(mp.nstr(v, 17) for v in F.eig_sym(nm)),
+            ";".join(str(mp.nstr(v, 17)) for v in F.eig_sym(nm)),
         )
 
 
@@ -714,7 +714,7 @@ def main() -> None:
     def add(fn: str, case: str, g: Graph, ints: str, *vals: str) -> None:
         o, x, err = [*vals, "-", "-"][:3]
         bounds = []
-        if fn.endswith("_spectrum") and mirror is not None:
+        if fn.endswith("_spectrum") and mirror is not None and np is not None:
             refs = [float(v) for v in o.split(";")]
             scale = max(1.0, *map(abs, refs))
             for ty in (np.float64, np.float32):
