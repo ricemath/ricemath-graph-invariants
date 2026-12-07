@@ -5,7 +5,7 @@ import struct
 from dataclasses import FrozenInstanceError
 
 import pytest
-import ricemath_graph_invariants as gi
+import pyrmgraphinvariants as gi
 
 
 def test_forest_identity() -> None:

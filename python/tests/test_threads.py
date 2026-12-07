@@ -6,9 +6,9 @@ from threading import Barrier
 from time import monotonic
 
 import pytest
-import ricemath_graph_invariants as gi
-from ricemath_graph_invariants import _native as native
-from ricemath_graph_invariants._errors import check
+import pyrmgraphinvariants as gi
+from pyrmgraphinvariants import _native as native
+from pyrmgraphinvariants._errors import check
 from test_replay import (
     FUNCTIONS,
     FixtureRow,

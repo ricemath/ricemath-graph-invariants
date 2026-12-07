@@ -11,17 +11,28 @@ class LibraryNotFoundError(OSError):
 
 
 def load() -> ct.CDLL:
-    """Load the environment override, otherwise the repository release library."""
+    """Load the environment override, the wheel library, or the repository release library."""
     filename = {
         "darwin": "libricemath_graph_invariants_capi.dylib",
         "win32": "ricemath_graph_invariants_capi.dll",
     }.get(sys.platform, "libricemath_graph_invariants_capi.so")
-    fallback = Path(__file__).resolve().parents[2] / "target" / "release" / filename
-    selected = os.environ.get("RICEMATH_GRAPH_INVARIANTS_LIB", str(fallback))
+    here = Path(__file__).resolve().parent
+    bundled = here / "_lib" / filename
+    fallback = here.parents[1] / "target" / "release" / filename
+    override = os.environ.get("RICEMATH_GRAPH_INVARIANTS_LIB")
+    if override is not None:
+        selected = override
+    elif bundled.is_file():
+        selected = str(bundled)
+    else:
+        selected = str(fallback)
     try:
         return ct.CDLL(selected)
     except OSError as error:
-        message = f"RICEMATH_GRAPH_INVARIANTS_LIB={selected!r}; repository library: {fallback}"
+        message = (
+            f"RICEMATH_GRAPH_INVARIANTS_LIB={override!r}; wheel library: {bundled}; "
+            f"repository library: {fallback}; tried: {selected}"
+        )
         raise LibraryNotFoundError(message) from error
 
 

@@ -2,7 +2,7 @@
 
 import sys
 
-import ricemath_graph_invariants as gi
+import pyrmgraphinvariants as gi
 
 edges = [
     edge for i in range(5) for edge in ((i, (i + 1) % 5), (i, i + 5), (i + 5, 5 + (i + 2) % 5))

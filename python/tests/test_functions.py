@@ -3,7 +3,7 @@
 import ast
 
 import pytest
-import ricemath_graph_invariants as gi
+import pyrmgraphinvariants as gi
 
 
 def test_examples() -> None:
@@ -76,8 +76,8 @@ def test_boundary_kinds() -> None:
     """Given null, panic and unknown kinds, when raised, then each maps to its exception."""
     import ctypes as ct
 
-    from ricemath_graph_invariants import _native as native
-    from ricemath_graph_invariants._errors import check
+    from pyrmgraphinvariants import _native as native
+    from pyrmgraphinvariants._errors import check
 
     detail, out = native.Detail(), native.size()
     code = native.LIB.rm_graphinv_diameter(None, ct.byref(out), ct.byref(detail))
@@ -98,8 +98,8 @@ def test_boundary_kinds() -> None:
 
 def test_injected_kinds_carry_detail() -> None:
     """Given injected kinds 4, 5 and 100 with a detail, when checked, then code and detail stay."""
-    from ricemath_graph_invariants import _native as native
-    from ricemath_graph_invariants._errors import check
+    from pyrmgraphinvariants import _native as native
+    from pyrmgraphinvariants._errors import check
 
     for kind, name in ((4, "panic"), (5, "unknown_error"), (100, "unknown")):
         for code in (kind, kind + 512):
