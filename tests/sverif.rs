@@ -1107,7 +1107,11 @@ fn spectral_identities<T: Float>(g: &Graph) {
     }
     // D4.4: tau = product of the nonzero L eigenvalues / n on connected graphs.
     if component_count(g) == 1 && n > 0 {
-        let tau = fl(usize::try_from(r::trees::spanning_tree_count(g).unwrap()).unwrap());
+        let tau = r::trees::spanning_tree_count(g)
+            .unwrap()
+            .to_string()
+            .parse::<f64>()
+            .unwrap();
         let prod: f64 = l.iter().filter(|x| x.abs() > zero).product::<f64>() / fl(n);
         let rel = 4.0 * fl(n) * tol;
         assert!(
