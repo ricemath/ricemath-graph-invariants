@@ -111,6 +111,9 @@ fn count_row(c: &[&str]) {
         // The generator proved that every n in 0..=limit is in a fixture; n = limit is the last
         // valid input and limit + 1 the first invalid one, so no unseen valid input exists.
         assert!(count(c[0], n).is_ok(), "{}", c[0]);
+        for column in [c[5], c[9]].into_iter().filter(|s| *s != "-") {
+            assert_eq!(count(c[0], n), Ok(column.parse().unwrap()), "{} {n}", c[0]);
+        }
         assert!(matches!(
             count(c[0], n + 1),
             Err(Error::InvalidInput { name: "n", .. })
@@ -119,6 +122,9 @@ fn count_row(c: &[&str]) {
     }
     let want: u128 = c[5].parse().unwrap();
     assert_eq!(count(c[0], n), Ok(want), "{} {n}", c[0]);
+    if c[9] != "-" {
+        assert_eq!(count(c[0], n), Ok(c[9].parse().unwrap()), "{} {n} S", c[0]);
+    }
 }
 fn check_spectrum<T: Float>(c: &[&str], g: &Graph, line: &str) {
     let y = spectra::<T>(c[0], g);
@@ -127,7 +133,7 @@ fn check_spectrum<T: Float>(c: &[&str], g: &Graph, line: &str) {
     let k = common::num(c[if T::MANTISSA_DIGITS == 53 { 7 } else { 8 }]);
     let scale = o.iter().fold(1.0_f64, |a, b| a.max(b.abs()));
     assert!(k <= 64.0);
-    for column in [c[5], c[6]].into_iter().filter(|s| *s != "-") {
+    for column in [c[5], c[6], c[9]].into_iter().filter(|s| *s != "-") {
         let expected = common::nums(column);
         assert_eq!(y.len(), expected.len());
         for (a, b) in y.iter().zip(expected) {
@@ -163,7 +169,7 @@ fn fresh<T: Float>() {
             match c[4] {
                 "-" => {
                     let v = got.unwrap();
-                    for column in [c[5], c[6]].into_iter().filter(|s| *s != "-") {
+                    for column in [c[5], c[6], c[9]].into_iter().filter(|s| *s != "-") {
                         assert_eq!(v, common::exact(column), "{line}");
                     }
                 }
@@ -185,6 +191,83 @@ fn fresh_f64() {
 #[test]
 fn fresh_f32() {
     fresh::<f32>();
+}
+
+const D2_SPECS: [&str; 18] = [
+    include_str!("../spec/spectrum.yaml"),
+    include_str!("../spec/trees.yaml"),
+    include_str!("../spec/charpoly.yaml"),
+    include_str!("../spec/charpoly_more.yaml"),
+    include_str!("../spec/charpoly_seidel.yaml"),
+    include_str!("../spec/chromatic.yaml"),
+    include_str!("../spec/chromatic_more.yaml"),
+    include_str!("../spec/tutte.yaml"),
+    include_str!("../spec/tutte_more.yaml"),
+    include_str!("../spec/matching.yaml"),
+    include_str!("../spec/matching_more.yaml"),
+    include_str!("../spec/independence.yaml"),
+    include_str!("../spec/domination.yaml"),
+    include_str!("../spec/families.yaml"),
+    include_str!("../spec/families_more.yaml"),
+    include_str!("../spec/families_euler.yaml"),
+    include_str!("../spec/metric.yaml"),
+    include_str!("../spec/metric_more.yaml"),
+];
+fn spec_functions(spec: &str) -> Vec<&str> {
+    let line = spec.lines().find(|l| l.starts_with("functions:")).unwrap();
+    line["functions:".len()..]
+        .trim()
+        .trim_matches(['[', ']'])
+        .split(',')
+        .map(str::trim)
+        .collect()
+}
+/// Route S agrees with route O on one row: exact rows by equality, spectra within 1e-12 * scale.
+fn route_s_matches(c: &[&str]) -> bool {
+    if c[0].ends_with("_spectrum") {
+        let (o, s) = (common::nums(c[5]), common::nums(c[9]));
+        let scale = o.iter().fold(1.0_f64, |a, b| a.max(b.abs()));
+        o.len() == s.len()
+            && o.iter()
+                .zip(&s)
+                .all(|(a, b)| common::within((a - b).abs(), 1e-12 * scale))
+    } else {
+        c[5] == c[9]
+    }
+}
+// Given the fresh TSV, when route S is read, then each D2 module has route S values equal to
+// route O, and each graph function has 3 to 6 fresh graph inputs per argument.
+#[test]
+fn fresh_route_s_agrees() {
+    let rows: Vec<Vec<&str>> = include_str!("sverif/generated/fresh_points.tsv")
+        .lines()
+        .skip(3)
+        .map(|l| l.split('\t').collect())
+        .collect();
+    for spec in D2_SPECS {
+        let names = spec_functions(spec);
+        let mut with_s = 0;
+        for c in rows.iter().filter(|c| names.contains(&c[0])) {
+            assert_eq!(c.len(), 10, "{c:?}");
+            if c[9] != "-" {
+                assert!(route_s_matches(c), "route S differs from route O: {c:?}");
+                with_s += 1;
+            }
+        }
+        assert!(with_s >= 3, "{names:?}: {with_s} route S rows");
+    }
+    let mut inputs = std::collections::BTreeMap::<(&str, &str), usize>::new();
+    for c in rows.iter().filter(|c| c[2] != "-") {
+        let arg = match c[0] {
+            "walk_count" | "closed_walk_count" | "proper_colouring_count" => c[3],
+            "eccentricity" if c[3] == "0" => "0",
+            _ => "",
+        };
+        *inputs.entry((c[0], arg)).or_default() += 1;
+    }
+    for (key, n) in inputs {
+        assert!((3..=6).contains(&n), "{key:?}: {n} inputs");
+    }
 }
 
 // Given output sentinels, when spectra run, then only the first n slots change (D3.5).
@@ -438,7 +521,8 @@ fn fresh_tuples_absent_from_fixtures() {
     for t in &fresh {
         assert!(!seen.contains(t), "shared tuple {t:?}");
     }
-    assert!(fresh.len() > 400);
+    // 3 to 6 graph inputs per function and argument (D2 sampler) give a little over 300 tuples.
+    assert!(fresh.len() > 300);
 }
 
 // Given the 61 spec functions, when replay coverage is counted, then each has fresh rows.
