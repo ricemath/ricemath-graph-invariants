@@ -107,10 +107,10 @@ Focused commands: `cargo test --offline --locked -j 2 --test sverif` initially r
 | D5.6 | SKIPPED | F3: capi/tests/mutants_1_build.rs through mutants_7_build.rs and threads.rs cover graph validation/detail isolation; public panic/unknown injection not demonstrated. |
 | D5.7 | SKIPPED | F2/F3: wasm/tests/replay.mjs (27 base functions); complete fresh cross-binding replay required by this statement is absent; existing fixture replay remains enabled. |
 | D5.8 | SKIPPED | F2/F3: wasm/tests/replay.mjs limits fixture indices to 11..37; extension generic entries and kinds 3/4/5/100 lack complete replay. |
-| D5.9 | SKIPPED | F2/F3: go/*_test.go (61 callable ports); complete fresh cross-binding replay required by this statement is absent; existing fixture replay remains enabled. |
-| D5.10 | SKIPPED | F2/F3: go/*_test.go (61 callable ports); complete fresh cross-binding replay required by this statement is absent; existing fixture replay remains enabled. |
-| D5.11 | SKIPPED | F2/F3: go/*_test.go (61 callable ports); complete fresh cross-binding replay required by this statement is absent; existing fixture replay remains enabled. |
-| D5.12 | SKIPPED | F2/F3: go/*_test.go (61 callable ports); complete fresh cross-binding replay required by this statement is absent; existing fixture replay remains enabled. |
+| D5.9 | SKIPPED | F2/F3: go/replay_test.go, go/cgo/graphinvariantscgo_test.go (61 callable ports); complete fresh cross-binding replay required by this statement is absent; existing fixture replay remains enabled. |
+| D5.10 | SKIPPED | F2/F3: go/replay_test.go, go/cgo/graphinvariantscgo_test.go (61 callable ports); complete fresh cross-binding replay required by this statement is absent; existing fixture replay remains enabled. |
+| D5.11 | SKIPPED | F2/F3: go/replay_test.go, go/cgo/graphinvariantscgo_test.go (61 callable ports); complete fresh cross-binding replay required by this statement is absent; existing fixture replay remains enabled. |
+| D5.12 | SKIPPED | F2/F3: go/replay_test.go, go/cgo/graphinvariantscgo_test.go (61 callable ports); complete fresh cross-binding replay required by this statement is absent; existing fixture replay remains enabled. |
 | D5.13 | SKIPPED | F2/F3: go/cgo/graphinvariantscgo_test.go (27 base functions); complete fresh cross-binding replay required by this statement is absent; existing fixture replay remains enabled. |
 | D5.14 | SKIPPED | F2/F3: go/cgo/graphinvariantscgo_test.go (27 base functions); complete fresh cross-binding replay required by this statement is absent; existing fixture replay remains enabled. |
 | D5.15 | SKIPPED | F3: Go TestErrors and cgo checkErrors cover invalid input/NoValue; cgo null/panic/unknown mappings lack injected checks. |
