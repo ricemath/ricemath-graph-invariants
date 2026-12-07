@@ -120,6 +120,24 @@ fn count_row(c: &[&str]) {
     let want: u128 = c[5].parse().unwrap();
     assert_eq!(count(c[0], n), Ok(want), "{} {n}", c[0]);
 }
+fn check_spectrum<T: Float>(c: &[&str], g: &Graph, line: &str) {
+    let y = spectra::<T>(c[0], g);
+    let o = common::nums(c[5]);
+    assert_eq!(y.len(), o.len());
+    let k = common::num(c[if T::MANTISSA_DIGITS == 53 { 7 } else { 8 }]);
+    let scale = o.iter().fold(1.0_f64, |a, b| a.max(b.abs()));
+    assert!(k <= 64.0);
+    for column in [c[5], c[6]].into_iter().filter(|s| *s != "-") {
+        let expected = common::nums(column);
+        assert_eq!(y.len(), expected.len());
+        for (a, b) in y.iter().zip(expected) {
+            assert!(
+                common::within((a.to_f64() - b).abs(), k * common::eps::<T>() * scale),
+                "{line}: {a:?}"
+            );
+        }
+    }
+}
 fn fresh<T: Float>() {
     let mut rows = 0;
     for line in include_str!("sverif/generated/fresh_points.tsv")
@@ -139,22 +157,7 @@ fn fresh<T: Float>() {
             common::exact(c[3])
         };
         if c[0].ends_with("_spectrum") {
-            let y = spectra::<T>(c[0], &g);
-            let o = common::nums(c[5]);
-            assert_eq!(y.len(), o.len());
-            let k = common::num(c[if T::MANTISSA_DIGITS == 53 { 7 } else { 8 }]);
-            let scale = o.iter().fold(1.0_f64, |a, b| a.max(b.abs()));
-            assert!(k <= 64.0);
-            for column in [c[5], c[6]].into_iter().filter(|s| *s != "-") {
-                let expected = common::nums(column);
-                assert_eq!(y.len(), expected.len());
-                for (a, b) in y.iter().zip(expected) {
-                    assert!(
-                        common::within((a.to_f64() - b).abs(), k * common::eps::<T>() * scale),
-                        "{line}: {a:?}"
-                    );
-                }
-            }
+            check_spectrum::<T>(&c, &g, line);
         } else {
             let got = exact(c[0], &g, &ints);
             match c[4] {
@@ -220,8 +223,9 @@ fn sentinels_and_short_outputs() {
     }
 }
 
+type SpecFn<T> = fn(&Graph, &mut [T]) -> Result<usize, Error>;
 fn sentinels<T: Float>() {
-    let calls: [fn(&Graph, &mut [T]) -> Result<usize, Error>; 4] = [
+    let calls: [SpecFn<T>; 4] = [
         r::adjacency_spectrum::<T>,
         r::laplacian_spectrum,
         r::signless_laplacian_spectrum,
@@ -327,6 +331,11 @@ fn float_and_boundary_contracts() {
             Err(Error::InvalidInput { name: "v", .. })
         ));
     }
+    walk_boundaries();
+    size_boundaries();
+}
+fn walk_boundaries() {
+    use r::charpoly::*;
     // walk counts: k above 128 is rejected before any overflow; k = 128 overflows on K32.
     let k32 = Graph::complete(32).unwrap();
     for k in [129, u32::MAX] {
@@ -344,6 +353,9 @@ fn float_and_boundary_contracts() {
         closed_walk_count(&k32, 128),
         Err(Error::NoValue { .. })
     ));
+}
+fn size_boundaries() {
+    use r::chromatic::*;
     // size limits of the edge-subset routines.
     let k9 = Graph::complete(9).unwrap();
     assert!(matches!(
