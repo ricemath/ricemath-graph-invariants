@@ -1756,17 +1756,24 @@ pub fn half() -> Outside { Outside(<f64 as Float>::HALF.to_f64() + <f32 as Float
 
 /// Compiles `src` as an outside library crate against the rlib `lib`; returns the exit status
 /// and the compiler messages.
-fn compile_outside(src: &str, lib: &std::path::Path, out: &std::path::Path) -> (bool, String) {
+fn compile_outside(
+    src: &str,
+    lib: &std::path::Path,
+    dirs: &[std::path::PathBuf],
+    out: &std::path::Path,
+) -> (bool, String) {
     let file = out.join("outside.rs");
     std::fs::write(&file, src).unwrap();
-    let deps = lib.parent().unwrap();
-    let o = std::process::Command::new(std::env::var("RUSTC").unwrap_or_else(|_| "rustc".into()))
+    let mut cmd =
+        std::process::Command::new(std::env::var("RUSTC").unwrap_or_else(|_| "rustc".into()));
+    for d in dirs {
+        cmd.arg("-L").arg(format!("dependency={}", d.display()));
+    }
+    let o = cmd
         .current_dir(env!("CARGO_MANIFEST_DIR"))
         .args(["--edition", "2021", "--crate-type", "lib", "--crate-name", "outside"])
         .args(["--emit", "metadata", "--out-dir"])
         .arg(out)
-        .arg("-L")
-        .arg(format!("dependency={}", deps.display()))
         .arg("--extern")
         .arg(format!("ricemath_graph_invariants={}", lib.display()))
         .arg(&file)
@@ -1775,16 +1782,35 @@ fn compile_outside(src: &str, lib: &std::path::Path, out: &std::path::Path) -> (
     (o.status.success(), String::from_utf8_lossy(&o.stderr).into_owned())
 }
 
+/// The folders that hold the rlibs of this build: the folder of the test executable (the
+/// classic `deps` layout) and each `build/<package>/<hash>/out` folder of the newer layout.
+fn rlib_dirs() -> Vec<std::path::PathBuf> {
+    let exe = std::env::current_exe().unwrap();
+    let mut dirs = vec![exe.parent().unwrap().to_path_buf()];
+    if let Some(build) = exe.ancestors().find(|a| a.file_name().is_some_and(|n| n == "build")) {
+        for package in std::fs::read_dir(build).into_iter().flatten().flatten() {
+            for hash in std::fs::read_dir(package.path()).into_iter().flatten().flatten() {
+                let out = hash.path().join("out");
+                if out.is_dir() {
+                    dirs.push(out);
+                }
+            }
+        }
+    }
+    dirs
+}
+
 // Given an outside type, when float_is_sealed runs, then the implementation of Float does not
 // compile (D1.2, design point C1): the only missing bound is the private seal. The control
 // program, the same crate without the impl, compiles against the same rlib, so the failure
 // comes from the seal and not from the set-up.
 #[test]
 fn float_is_sealed() {
-    let exe = std::env::current_exe().unwrap();
-    let deps = exe.parent().unwrap();
-    let mut libs: Vec<_> = std::fs::read_dir(deps)
-        .unwrap()
+    let dirs = rlib_dirs();
+    let mut libs: Vec<_> = dirs
+        .iter()
+        .filter_map(|d| std::fs::read_dir(d).ok())
+        .flatten()
         .filter_map(|e| e.ok().map(|e| e.path()))
         .filter(|p| {
             p.file_name().and_then(|n| n.to_str()).is_some_and(|n| {
@@ -1794,7 +1820,7 @@ fn float_is_sealed() {
         .collect();
     libs.sort_by_key(|p| std::fs::metadata(p).and_then(|m| m.modified()).ok());
     libs.reverse();
-    assert!(!libs.is_empty(), "no crate rlib in {}", deps.display());
+    assert!(!libs.is_empty(), "no crate rlib in {dirs:?}");
     let out = std::env::temp_dir().join(format!("graphinv-float-sealed-{}", std::process::id()));
     std::fs::create_dir_all(&out).unwrap();
     let control = OUTSIDE_FLOAT.replace("{IMPL}", OUTSIDE_CONTROL);
@@ -1802,12 +1828,17 @@ fn float_is_sealed() {
     let lib = libs
         .iter()
         .find(|lib| {
-            let (ok, msg) = compile_outside(&control, lib, &out);
+            let (ok, msg) = compile_outside(&control, lib, &dirs, &out);
             setup.push(msg);
             ok
         })
         .unwrap_or_else(|| panic!("the control program does not compile: {setup:?}"));
-    let (ok, msg) = compile_outside(&OUTSIDE_FLOAT.replace("{IMPL}", OUTSIDE_IMPL), lib, &out);
+    let (ok, msg) = compile_outside(
+        &OUTSIDE_FLOAT.replace("{IMPL}", OUTSIDE_IMPL),
+        lib,
+        &dirs,
+        &out,
+    );
     std::fs::remove_dir_all(&out).unwrap();
     assert!(!ok, "an outside type implements Float");
     assert!(msg.contains("E0277") && msg.contains("Sealed"), "{msg}");
