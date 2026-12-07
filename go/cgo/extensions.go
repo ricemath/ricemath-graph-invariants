@@ -16,8 +16,10 @@ import (
 // This file wraps the 34 C extension exports (the f64 ABI names) so that the
 // extension functions can be replayed through cgo against the oracle rows.
 
-type cDetail = C.rm_graphinv_error_detail
-type cGraphT = C.rm_graphinv_graph
+type (
+	cDetail = C.rm_graphinv_error_detail
+	cGraphT = C.rm_graphinv_graph
+)
 
 func onGraph[R, T any](g *pure.Graph, f func(*cGraphT, *R, *cDetail) C.int32_t, convert func(*R) (T, error)) (T, error) {
 	cg := cGraph(g)
