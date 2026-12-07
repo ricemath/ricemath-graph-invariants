@@ -442,13 +442,15 @@ fn graph_limits() {
 }
 fn builder_limits() {
     // D3.2: last invalid, first valid and last valid orders of each builder.
-    for (f, low, high) in [
-        (Graph::path as fn(usize) -> Result<Graph, Error>, 0, 32),
+    type Build = fn(usize) -> Result<Graph, Error>;
+    let rows: [(Build, usize, usize); 5] = [
+        (Graph::path, 0, 32),
         (Graph::complete, 0, 32),
         (Graph::cycle, 3, 32),
         (Graph::star, 1, 32),
         (Graph::wheel, 4, 32),
-    ] {
+    ];
+    for (f, low, high) in rows {
         for n in [low, low + 1, high - 1, high] {
             assert_eq!(f(n).unwrap().order(), n);
         }
@@ -505,7 +507,7 @@ fn edge_limits() {
     for n in [23, 24] {
         let g = Graph::empty(n).unwrap();
         assert_eq!(domination_number(&g), Ok(n));
-        assert_eq!(domination_polynomial(&g).unwrap().degree(), Some(n));
+        assert_eq!(domination_polynomial(&g).unwrap().degree(), n);
     }
     for n in [25, 32] {
         let g = Graph::empty(n).unwrap();
@@ -666,14 +668,16 @@ fn member_specials<T: Float>() {
     let root = T::from_f64(min_sub).sqrt();
     assert!(root.is_finite() && root.to_f64() > 0.0);
     assert!(T::from_f64(max).sqrt().is_finite());
-    // Integer conversions follow the primitive `as` casts.
-    let (u, s) = if T::MANTISSA_DIGITS == 24 {
-        (f64::from(u32::MAX as f32), usize::MAX as f32 as f64)
-    } else {
-        (f64::from(u32::MAX), usize::MAX as f64)
-    };
-    assert_eq!(b(T::from_u32(u32::MAX)), u.to_bits());
-    assert_eq!(b(T::from_usize(usize::MAX)), s.to_bits());
+    // from_u32 is the nearest value; from_usize saturates at u32::MAX as documented.
+    let u = T::from_f64(f64::from(u32::MAX));
+    assert_eq!(b(T::from_u32(u32::MAX)), b(u));
+    let wide = usize::try_from(u64::from(u32::MAX) + 1).unwrap_or(usize::MAX);
+    for v in [u32::MAX as usize, wide, usize::MAX] {
+        assert_eq!(b(T::from_usize(v)), b(u), "{v}");
+    }
+    let exact = 1_u32 << T::MANTISSA_DIGITS.min(31);
+    assert_eq!(T::from_u32(exact).to_f64(), f64::from(exact));
+    assert_eq!(T::from_usize(exact as usize).to_f64(), f64::from(exact));
     assert_eq!(b(T::from_u32(0)), 0.0_f64.to_bits());
     assert_eq!(b(T::from_usize(0)), 0.0_f64.to_bits());
 }
