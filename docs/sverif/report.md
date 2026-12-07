@@ -37,7 +37,7 @@ Focused commands: `cargo test --offline --locked -j 2 --test sverif` initially r
 | D1.23 | yes | spec/tutte_more.yaml signatures checked by tools/check_specs.py; tests/tutte_more.rs compiles typed calls and replay assertions (module exports, not necessarily root re-exports). |
 | D1.24 | SKIPPED | F3: approved upstream documentation census unavailable; NetworkX not installed or read. |
 | D1.25 | no | F1: PLAN.md still defers flow, reliability and unlabeled connected graphs; implemented extension specs contradict that prose. |
-| D1.26 | yes | rg -n todo!|unimplemented!|panic! src/ found no matches (exit 1); check_specs: 61 implemented. |
+| D1.26 | yes | Stub scan for todo!, unimplemented! and panic! found no matches (exit 1); check_specs: 61 implemented. |
 | D1.27 | yes | Cargo.toml: libm only, no dev-dependencies; src/lib.rs forbids unsafe; gate checks std and no_std; fixed arrays in core. |
 | D2.1 | SKIPPED | F3: fresh_f32/fresh_f64 compare all four matrices on eight fresh graphs, including normalized isolates; independent eighe route S was not rerun. No wrong result observed. |
 | D2.2 | SKIPPED | F2/F3: tests/trees.rs checks existing independent fixtures; the full fresh O/S/X input campaign required by this statement is incomplete. No wrong result observed. |
