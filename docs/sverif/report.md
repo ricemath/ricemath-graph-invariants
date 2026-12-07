@@ -146,3 +146,7 @@ Coverage command `cargo llvm-cov --offline --locked -j 2 --summary-only` exited 
 Gate evidence: `TMPDIR="$PWD/target/sverif-tmp" XDG_CACHE_HOME="$PWD/target/sverif-cache" bash tools/gate.sh` exited **1**. Last output: `MATLAB replay: 1327 rows (int 903, f64 212, f32 212), 0 differences`, followed by `error: ignoring const execution_exception& while preparing to exit`. An exact Octave rerun also exited 1. Per-file diagnostic: `test_docs.m 1/1`, `test_errors.m 1/1`, `test_part1.m 6/6`, **`test_pkg.m 0/1`**, `test_replay.m 2/2`, `test_shapes.m 5/5`; verbose failure: **`Package output must be outside the checkout`**. `matlab/tests/test_pkg.m` creates its output with `tempname()` under TMPDIR, whereas the package builder rejects checkout output. This conflicts with the mandated checkout-local TMPDIR. No numerical disagreement was observed. Protected MATLAB/gate files were not changed. GATE GREEN was not reached; the audit remains partial.
 
 SVERIF: B 2026-12-06 b384a8264a583b1e6f1760b35b6c3f91a401281a
+
+## F3/D7.7 package test output location
+
+With the gate's checkout-local TMPDIR, `matlab/tests/test_pkg.m` now falls back to an output folder under `/tmp` when `tempname` lands inside the checkout. The builder still rejects checkout output, including normalized descendant paths.
