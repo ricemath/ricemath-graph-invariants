@@ -8,13 +8,14 @@ Writes tests/sverif/generated/fresh_points.tsv. No reference value is typed by h
 """
 
 import argparse
+import ast
 import importlib
 import importlib.util
 import pathlib
 import sys
 from collections.abc import Callable
 from dataclasses import dataclass
-from types import ModuleType
+from types import FunctionType, ModuleType
 
 import mpmath as mp  # pyright: ignore[reportMissingImports]
 
@@ -30,7 +31,18 @@ def load(name: str) -> ModuleType:
     assert spec is not None
     assert spec.loader is not None
     mod = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(mod)
+    tree = ast.parse((ORACLE / f"{name}.py").read_text())
+    tree.body = [
+        node for node in tree.body
+        if not (
+            name == "formulas" and (
+                (isinstance(node, ast.Import)
+                and any(a.name in {"sympy", "numpy"} for a in node.names))
+                or (isinstance(node, ast.ImportFrom) and node.module == "scipy.sparse")
+            )
+        )
+    ]
+    FunctionType(compile(tree, name, "exec"), mod.__dict__)()
     return mod
 
 
@@ -39,7 +51,7 @@ F = load("formulas")
 
 def gtext(g: Graph) -> str:
     """Encode a graph in the fixture format."""
-    return f"{g[0]}:" + ",".join(f"{u}-{v}" for u, v in g[1])
+    return f"{g[0]}:" + ",".join(f"{u}-{v}" for u, v in sorted(g[1]))
 
 
 @dataclass
@@ -64,16 +76,17 @@ def fixture_keys() -> set[tuple[str, str]]:
     keys = set()
     paths = [*(ROOT / "tests" / "fixtures").glob("*.tsv"), *(ROOT / "tests" / "data").glob("*.tsv")]
     for path in paths:
-        cols = None
         for line in path.read_text().splitlines():
             if line.startswith("#"):
                 continue
             f = line.split("\t")
-            if cols is None:
-                cols = f
-                continue
-            if "graph" in cols and "ints" in cols:
-                keys.add((f[cols.index("graph")], f[cols.index("ints")]))
+            if len(f) >= 7 and ":" in f[2]:
+                n, edges = f[2].split(":")
+                pairs = tuple(
+                    tuple(map(int, e.split("-")))
+                    for e in edges.split(",") if e and e != "-"
+                )
+                keys.add((gtext((int(n), pairs)), f[3]))
     return keys
 
 
@@ -85,10 +98,10 @@ def norm_matrix(g: Graph) -> tuple[list[list], bool]:
         deg[v] += 1
     m = [[mp.mpf(0)] * n for _ in range(n)]
     for i in range(n):
-        m[i][i] = mp.mpf(1)
+        m[i][i] = mp.mpf(int(deg[i] > 0))
     for u, v in g[1]:
         m[u][v] = m[v][u] = -1 / mp.sqrt(mp.mpf(deg[u]) * deg[v])
-    return m, min(deg) > 0
+    return m, True
 
 
 def make_graphs(rng: Lcg) -> list[tuple[str, Graph]]:
@@ -169,10 +182,10 @@ def poly_rows(add: Add, case: str, g: Graph) -> None:
         add("tutte_polynomial", case, g, "-", "-", "-", "InvalidInput:g")
 
 
-def graph_rows(add: Add, case: str, g: Graph, *, x_ok: bool) -> None:
+def graph_rows(add: Add, case: str, g: Graph) -> None:
     """Append tree-count and distance-invariant rows."""
     d = F.distances_o(g)
-    x = str(F.tree_count_x(g)) if (x_ok and g[0] <= 12) else "-"
+    x = "-"  # sympy is unavailable; route O remains independent.
     add("spanning_tree_count", case, g, "-", str(F.tree_count_o(g)), x)
     for fn in ("component_count", "diameter", "radius", "wiener_index"):
         v = F.metric_value(fn, d, g)
@@ -195,15 +208,29 @@ def main() -> None:
         up = f"numpy {np.__version__}"
     seen = fixture_keys()
     rows = []
+    mirror = load("mirror") if np is not None else None
 
     def add(fn: str, case: str, g: Graph, ints: str, *vals: str) -> None:
         o, x, err = [*vals, "-", "-"][:3]
-        rows.append([fn, case, gtext(g), ints, err, o, x])
+        bounds = []
+        if fn.endswith("_spectrum") and mirror is not None:
+            refs = [float(v) for v in o.split(";")]
+            scale = max(1.0, *map(abs, refs))
+            for ty in (np.float64, np.float32):
+                values = mirror.spectrum(fn.removesuffix("_spectrum"), g, ty)
+                assert values is not None
+                worst = max(abs(a - b) for a, b in zip(values, refs, strict=True))
+                k = 32
+                while k * np.finfo(ty).eps * scale < 8 * worst:
+                    k *= 2
+                assert k <= 64, (fn, case, k)
+                bounds.append(str(k))
+        rows.append([fn, case, gtext(g), ints, err, o, x, *(bounds or ["-", "-"])])
 
     for case, g in make_graphs(Lcg(20261206)):
         if (gtext(g), "-") in seen or (gtext(g), str(g[0])) in seen:
             continue
-        graph_rows(add, case, g, x_ok=bool(a.upstream_src))
+        graph_rows(add, case, g)
         if g[0] <= 12:
             small_rows(add, case, g, np)
         poly_rows(add, case, g)
@@ -218,7 +245,7 @@ def main() -> None:
         "InvalidInput:<name>; o: route O (exact integers, or 17 significant digits for spectra); "
         "x: route X value or -\n"
     )
-    head += "function\tcase\tgraph\tints\terror\to\tx\n"
+    head += "function\tcase\tgraph\tints\terror\to\tx\tk64\tk32\n"
     out.write_text(head + "".join("\t".join(r) + "\n" for r in rows))
     print(f"wrote {len(rows)} rows to {out.relative_to(ROOT)}")
 
