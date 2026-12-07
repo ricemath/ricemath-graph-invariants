@@ -116,7 +116,7 @@ Focused commands: `cargo test --offline --locked -j 2 --test sverif` initially r
 | D5.15 | SKIPPED | F3: go/cgo/graphinvariantscgo_test.go: Go TestErrors and cgo checkErrors cover invalid input/NoValue; cgo null/panic/unknown mappings lack injected checks. |
 | D5.16 | SKIPPED | F2/F3: python/tests/test_replay.py (27 base functions); complete fresh cross-binding replay required by this statement is absent; existing fixture replay remains enabled. |
 | D5.17 | SKIPPED | F3: Python test_errors and test_missing_library exercise core kinds and library absence; test_boundary_kinds in python/tests/test_functions.py now triggers kind 3 (null g, code 259) and injects kinds 4/5 through check; ctypes core-oracle parity stays in test_replay.py. Row stays SKIPPED: no public panic injection. |
-| D5.18 | SKIPPED | F3: present C, wasm, Go, cgo and ctypes inventoried; absent pyo3/SIMD exempt. Open-row evidence cannot be obtained without prohibited service access; do not infer a C defect. |
+| D5.18 | SKIPPED | F3: capi/tests/replay.rs, wasm/tests/replay.mjs: present C, wasm, Go, cgo and ctypes inventoried; absent pyo3/SIMD exempt. Open-row evidence cannot be obtained without prohibited service access; do not infer a C defect. |
 | D6.1 | no | F1: e.g. src/charpoly.rs characteristic_polynomial rustdoc has range/errors/example but no citation; extension docs often omit the exact-integer type exemption. |
 | D6.2 | SKIPPED | F3: Rust doctests and binding examples run in gate; no per-item example census for every binding member. |
 | D6.3 | no | F1: src/spectrum.rs module documents T arithmetic; src/charpoly.rs seidel_characteristic_polynomial does not explicitly state the exact-integer exemption from D45. |
