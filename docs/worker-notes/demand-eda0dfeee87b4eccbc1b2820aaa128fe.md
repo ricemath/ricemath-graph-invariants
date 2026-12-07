@@ -5,3 +5,4 @@ I will verify that, run the three focused tests and tools/gate.sh, and report CR
 No product file may change (Limits: tests only), so I make no code change.
 - focused tests boundary_matrix, paired_invalid_order, float_member_specials: 3 passed; running tools/gate.sh next
 - 2026-12-07T07:06:52Z launcher: no commit for 60 s; 121 s elapsed. Files changed so far: capi/tests/replay_oracle.rs, docs/sverif/report.md, docs/worker-notes/demand-eda0dfeee87b4eccbc1b2820aaa128fe.md, tools/gate.sh, wasm/tests/replay_oracle.mjs.
+- 2026-12-07T07:07:53Z launcher: no commit for 60 s; 182 s elapsed. Files changed so far: capi/tests/replay_oracle.rs, docs/sverif/report.md, docs/worker-notes/demand-eda0dfeee87b4eccbc1b2820aaa128fe.md, tools/gate.sh, wasm/tests/replay_oracle.mjs.
