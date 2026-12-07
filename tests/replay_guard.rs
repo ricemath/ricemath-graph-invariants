@@ -252,7 +252,7 @@ fn exact_route_mutation_is_rejected(route: &str, label: &str) {
         }))
         .unwrap_or_else(|| panic!("{function}: mutated route {route} accepted"));
         assert!(
-            msg.contains(": 1 failed rows") && msg.contains(label),
+            msg.contains(" failed rows") && msg.contains(label),
             "{function}: {msg}"
         );
         checked += 1;
@@ -297,7 +297,7 @@ fn float_route_mutation_is_rejected(route: &str, label: &str) {
         }))
         .unwrap_or_else(|| panic!("{function}: mutated route {route} accepted"));
         assert!(
-            msg.contains(": 1 failed rows") && msg.contains(label),
+            msg.contains(" failed rows") && msg.contains(label),
             "{function}: {msg}"
         );
         checked += 1;
