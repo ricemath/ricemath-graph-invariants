@@ -219,3 +219,208 @@ fn sentinels_and_short_outputs() {
         ));
     }
 }
+
+fn sentinels<T: Float>() {
+    let calls: [fn(&Graph, &mut [T]) -> Result<usize, Error>; 4] = [
+        r::adjacency_spectrum::<T>,
+        r::laplacian_spectrum,
+        r::signless_laplacian_spectrum,
+        r::normalized_laplacian_spectrum,
+    ];
+    for call in calls {
+        let g = Graph::path(6).unwrap();
+        let mut reference = [T::ZERO; 6];
+        call(&g, &mut reference).unwrap();
+        let specials = [
+            0.0_f64,
+            -0.0,
+            -1.0,
+            f64::NAN,
+            f64::INFINITY,
+            f64::NEG_INFINITY,
+            f64::from(f32::from_bits(1)),
+            f64::from(f32::MAX),
+            f64::from(f32::MIN_POSITIVE),
+        ];
+        for v in specials {
+            let s = T::from_f64(v);
+            let mut out = [s; 8];
+            assert_eq!(call(&g, &mut out), Ok(6));
+            assert_eq!(out[6].to_f64().to_bits(), s.to_f64().to_bits());
+            assert_eq!(out[7].to_f64().to_bits(), s.to_f64().to_bits());
+            for (a, b) in out.iter().zip(reference) {
+                assert_eq!(a.to_f64().to_bits(), b.to_f64().to_bits());
+            }
+        }
+        assert!(matches!(
+            call(&g, &mut [T::ZERO; 5]),
+            Err(Error::InvalidInput { name: "out", .. })
+        ));
+    }
+}
+// Given f32 and f64 output sentinels, when spectra run, then only the first n slots change.
+#[test]
+fn sentinels_both_precisions() {
+    sentinels::<f32>();
+    sentinels::<f64>();
+}
+
+fn specials<T: Float>() {
+    let bits = |x: T| x.to_f64().to_bits();
+    assert!(!T::from_f64(f64::NAN).is_finite());
+    assert!(!T::from_f64(f64::INFINITY).is_finite());
+    assert_eq!(bits(T::from_f64(f64::NEG_INFINITY)), f64::NEG_INFINITY.to_bits());
+    assert_eq!(bits(T::from_f64(-0.0)), (-0.0_f64).to_bits());
+    assert_eq!(bits(T::from_f64(-0.0).abs()), 0.0_f64.to_bits());
+    assert_eq!(bits(T::from_f64(f64::NEG_INFINITY).abs()), f64::INFINITY.to_bits());
+    assert!(T::from_f64(f64::NAN).abs().to_f64().is_nan());
+    assert!(T::from_f64(-1.0).sqrt().to_f64().is_nan());
+    assert_eq!(bits(T::from_f64(f64::INFINITY).sqrt()), f64::INFINITY.to_bits());
+    assert_eq!(bits(T::from_f64(4.0).sqrt()), 2.0_f64.to_bits());
+    assert_eq!(bits(T::from_f64(0.0).sqrt()), 0.0_f64.to_bits());
+    assert_eq!(bits(T::from_usize(3)), 3.0_f64.to_bits());
+    assert_eq!(bits(T::from_u32(7)), 7.0_f64.to_bits());
+    assert_eq!(bits(T::ZERO), 0.0_f64.to_bits());
+    assert_eq!(bits(T::ONE), 1.0_f64.to_bits());
+    assert_eq!(bits(T::HALF), 0.5_f64.to_bits());
+}
+// Given the Float special values, when conversions and sqrt run, then IEEE bits hold.
+#[test]
+fn float_special_values() {
+    specials::<f32>();
+    specials::<f64>();
+    // A value above the f32 range converts to infinity; a subnormal converts exactly.
+    assert!(!<f32 as Float>::from_f64(1e300).is_finite());
+    let tiny = f64::from(f32::from_bits(1));
+    assert_eq!(<f32 as Float>::from_f64(tiny).to_f64().to_bits(), tiny.to_bits());
+    assert_eq!(<f32 as Float>::MANTISSA_DIGITS, 24);
+    assert_eq!(<f64 as Float>::MANTISSA_DIGITS, 53);
+}
+
+// Given two invalid arguments at once, when the call runs, then the documented check order holds.
+#[test]
+fn float_and_boundary_contracts() {
+    use r::{charpoly::*, chromatic::*, metric::*};
+    // eccentricity: v is checked first, then connectivity.
+    let two = Graph::from_edges(4, &[[0, 1], [2, 3]]).unwrap();
+    assert!(matches!(
+        eccentricity(&two, 4),
+        Err(Error::InvalidInput { name: "v", .. })
+    ));
+    assert!(matches!(eccentricity(&two, 0), Err(Error::NoValue { .. })));
+    let empty = Graph::empty(0).unwrap();
+    for v in [0, usize::MAX] {
+        assert!(matches!(
+            eccentricity(&empty, v),
+            Err(Error::InvalidInput { name: "v", .. })
+        ));
+    }
+    // walk counts: k above 128 is rejected before any overflow; k = 128 overflows on K32.
+    let k32 = Graph::complete(32).unwrap();
+    for k in [129, u32::MAX] {
+        assert!(matches!(
+            walk_count(&k32, k),
+            Err(Error::InvalidInput { name: "k", .. })
+        ));
+        assert!(matches!(
+            closed_walk_count(&k32, k),
+            Err(Error::InvalidInput { name: "k", .. })
+        ));
+    }
+    assert!(matches!(walk_count(&k32, 128), Err(Error::NoValue { .. })));
+    assert!(matches!(
+        closed_walk_count(&k32, 128),
+        Err(Error::NoValue { .. })
+    ));
+    // size limits of the edge-subset routines.
+    let k9 = Graph::complete(9).unwrap();
+    assert!(matches!(
+        line_graph(&k9),
+        Err(Error::InvalidInput { name: "g", .. })
+    ));
+    assert!(matches!(
+        chromatic_index(&k9),
+        Err(Error::InvalidInput { name: "g", .. })
+    ));
+}
+
+type Tuple = (String, String, String);
+fn tuples(text: &str, out: &mut std::collections::HashSet<Tuple>) {
+    for line in text.lines().filter(|l| !l.starts_with('#')) {
+        let c: Vec<_> = line.split('\t').collect();
+        if c.len() >= 4 && c[0] != "function" {
+            out.insert((c[0].to_string(), c[2].to_string(), c[3].to_string()));
+        }
+    }
+}
+
+// Given generated inputs, when tuples are compared with every fixture, then none is shared.
+#[test]
+fn fresh_tuples_absent_from_fixtures() {
+    let mut seen = std::collections::HashSet::new();
+    for text in [
+        include_str!("fixtures/exact.tsv"),
+        include_str!("data/charpoly_more.tsv"),
+        include_str!("data/charpoly_seidel.tsv"),
+        include_str!("data/chromatic_more.tsv"),
+        include_str!("data/domination.tsv"),
+        include_str!("data/families_euler.tsv"),
+        include_str!("data/families_more.tsv"),
+        include_str!("data/matching_more.tsv"),
+        include_str!("data/metric_more.tsv"),
+        include_str!("data/tutte_more.tsv"),
+    ] {
+        tuples(text, &mut seen);
+    }
+    let mut fresh = std::collections::HashSet::new();
+    tuples(include_str!("sverif/generated/fresh_points.tsv"), &mut fresh);
+    for t in &fresh {
+        // Exhausted-domain rows replay a boundary that fixtures already hold, by design.
+        if t.2 != "-" || t.1 == "-" {
+            assert!(!seen.contains(t), "shared tuple {t:?}");
+        }
+    }
+    assert!(fresh.len() > 400);
+}
+
+// Given the 61 spec functions, when replay coverage is counted, then each has fresh rows.
+#[test]
+fn complete_function_inventory() {
+    let mut names = std::collections::BTreeSet::new();
+    for line in include_str!("sverif/generated/fresh_points.tsv")
+        .lines()
+        .skip(3)
+    {
+        names.insert(line.split('\t').next().unwrap());
+    }
+    let mut listed = 0;
+    for spec in [
+        include_str!("../spec/charpoly.yaml"),
+        include_str!("../spec/charpoly_more.yaml"),
+        include_str!("../spec/charpoly_seidel.yaml"),
+        include_str!("../spec/chromatic.yaml"),
+        include_str!("../spec/chromatic_more.yaml"),
+        include_str!("../spec/domination.yaml"),
+        include_str!("../spec/families.yaml"),
+        include_str!("../spec/families_euler.yaml"),
+        include_str!("../spec/families_more.yaml"),
+        include_str!("../spec/independence.yaml"),
+        include_str!("../spec/matching.yaml"),
+        include_str!("../spec/matching_more.yaml"),
+        include_str!("../spec/metric.yaml"),
+        include_str!("../spec/metric_more.yaml"),
+        include_str!("../spec/spectrum.yaml"),
+        include_str!("../spec/trees.yaml"),
+        include_str!("../spec/tutte.yaml"),
+        include_str!("../spec/tutte_more.yaml"),
+    ] {
+        let line = spec.lines().find(|l| l.starts_with("functions:")).unwrap();
+        for f in line["functions:".len()..].trim().trim_matches(['[', ']']).split(',') {
+            let f = f.trim();
+            assert!(names.contains(f), "no fresh or exhausted-domain row for {f}");
+            listed += 1;
+        }
+    }
+    assert_eq!(listed, 61);
+    assert_eq!(names.len(), 61);
+}
