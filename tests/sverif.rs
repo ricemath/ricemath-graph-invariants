@@ -522,7 +522,8 @@ fn fresh_tuples_absent_from_fixtures() {
     for t in &fresh {
         assert!(!seen.contains(t), "shared tuple {t:?}");
     }
-    assert!(fresh.len() > 400);
+    // 3 to 6 graph inputs per function and argument (D2 sampler) give a little over 300 tuples.
+    assert!(fresh.len() > 300);
 }
 
 // Given the 61 spec functions, when replay coverage is counted, then each has fresh rows.
