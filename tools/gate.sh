@@ -296,24 +296,29 @@ ruff check --config tools/lint/ruff.toml python && ruff format --config tools/li
 step "Python: package tests under pytest (ctypes over the C library)"
 mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-graph-invariants-wasm --example fixture_results > target/python/fixture_results.tsv
-PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_GRAPH_INVARIANTS_LIB="$PWD/target/release/libricemath_graph_invariants_capi.so" RICEMATH_GRAPH_INVARIANTS_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
+PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_GRAPH_INVARIANTS_LIB="$PWD/target/release/libricemath_graph_invariants_capi.so" RICEMATH_GRAPH_INVARIANTS_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider --ignore=python/tests/wheel python/tests
 step "Python: pyo3 package build, clippy -D warnings, no unsafe, tests (python/pyo3)"
 bash python/pyo3/check.sh
-step "Python: wheel build, install and replay"
+step "Python: maturin wheel build (pyo3 + ctypes), install, pyo3 module check and replay"
 wheel_dir=target/wheels
-mkdir -p "$wheel_dir"
+mkdir -p "$wheel_dir" python/pyrmgraphinvariants/_lib
 find "$wheel_dir" -name 'pyrmgraphinvariants-*.whl' -delete
-CARGO_NET_OFFLINE=true python3 -m pip wheel --quiet --no-deps --no-build-isolation --no-index -w "$wheel_dir" ./python
-wheels=$(find "$wheel_dir" -name 'pyrmgraphinvariants-0.1.0-py3-none-*.whl')
-[ "$(printf '%s\n' "$wheels" | grep -c .)" -eq 1 ] || { echo "expected exactly one pyrmgraphinvariants wheel: $wheels"; exit 1; }
-case "$wheels" in *-any.whl) echo "wheel must be platform-specific: $wheels"; exit 1 ;; esac
-python3 -m zipfile -l "$wheels" | grep -c 'pyrmgraphinvariants/_lib/' >/dev/null || { echo "wheel lacks pyrmgraphinvariants/_lib/"; exit 1; }
+# The ctypes fallback library goes into the wheel next to the pyo3 module (ignored by git).
+cp target/release/libricemath_graph_invariants_capi.so python/pyrmgraphinvariants/_lib/
+(cd python && PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH" CARGO_NET_OFFLINE=true CARGO_TARGET_DIR="$PWD/../target/pyo3" \
+  maturin build --quiet --release --offline --locked $J -o "../$wheel_dir")
+wheels=$(find "$wheel_dir" -name 'pyrmgraphinvariants-0.1.0-cp311-abi3-*.whl')
+[ "$(printf '%s\n' "$wheels" | grep -c .)" -eq 1 ] || { echo "expected exactly one abi3 pyrmgraphinvariants wheel: $wheels"; exit 1; }
+python3 -m zipfile -l "$wheels" | grep -q 'pyrmgraphinvariants/_lib/' || { echo "wheel lacks pyrmgraphinvariants/_lib/"; exit 1; }
+python3 -m zipfile -l "$wheels" | grep -q 'pyrmgraphinvariants/_native_pyo3' || { echo "wheel lacks pyrmgraphinvariants/_native_pyo3"; exit 1; }
 python3 -m venv --clear --system-site-packages target/wheel-venv
 target/wheel-venv/bin/python -m pip install --quiet --no-deps --no-index --force-reinstall "$wheels"
-replay_test="$PWD/python/tests/test_replay.py"
-results="$PWD/target/python/fixture_results.tsv"
 venv_python="$PWD/target/wheel-venv/bin/python"
-(cd target && env -u RICEMATH_GRAPH_INVARIANTS_LIB -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 RICEMATH_GRAPH_INVARIANTS_RESULTS="$results" "$venv_python" -m pytest -q -p no:cacheprovider --rootdir . "$replay_test")
+(cd target && env -u RICEMATH_GRAPH_INVARIANTS_LIB -u PYTHONPATH "$venv_python" -I -c 'import pyrmgraphinvariants as gi, sys; m = sys.modules["pyrmgraphinvariants._native_pyo3"]; assert gi.BACKEND == "pyo3" and gi.chromatic_number is m.chromatic_number, gi.BACKEND; print("pyo3 module in use:", m.__file__)')
+replay_test="$PWD/python/tests/test_replay.py"
+wheel_tests="$PWD/python/tests/wheel"
+results="$PWD/target/python/fixture_results.tsv"
+(cd target && env -u RICEMATH_GRAPH_INVARIANTS_LIB -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 RICEMATH_GRAPH_INVARIANTS_RESULTS="$results" RICEMATH_WHEEL="$PWD/../$wheels" "$venv_python" -m pytest -q -p no:cacheprovider --rootdir . "$replay_test" "$wheel_tests")
 
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=
 

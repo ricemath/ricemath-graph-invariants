@@ -1,12 +1,33 @@
-"""Exact graph invariants through the repository C library (Python 3.10+)."""
+"""Exact graph invariants: the compiled pyo3 module, else the ctypes layer (Python 3.11+).
 
-from . import _functions, _polynomials
-from ._errors import GraphInvariantsError, InvalidInputError, NoValueError, NullPointerError
-from ._functions import Graph
-from ._native import LIB, LibraryNotFoundError
-from ._polynomials import Tutte
+The wheel holds both. `import pyrmgraphinvariants` uses `pyrmgraphinvariants._native_pyo3`
+when it imports; else it uses the ctypes layer over the bundled C library. The public names
+are the same in both cases; `BACKEND` names the one in use.
+"""
 
-__version__ = LIB.rm_graphinv_version().decode()
+from types import ModuleType
+
+from ._native import LibraryNotFoundError
+
+_impl: ModuleType
+try:
+    from . import _native_pyo3 as _impl  # type: ignore[attr-defined, no-redef]
+except ImportError:
+    from . import _functions, _polynomials
+
+    _impl = ModuleType("pyrmgraphinvariants._ctypes")
+    vars(_impl).update(vars(_functions))
+    vars(_impl).update(vars(_polynomials))
+    from . import _errors as _ctypes_errors
+    from ._native import LIB
+
+    for _name in ("GraphInvariantsError", "InvalidInputError", "NoValueError", "NullPointerError"):
+        setattr(_impl, _name, getattr(_ctypes_errors, _name))
+    _impl.__version__ = LIB.rm_graphinv_version().decode()
+    BACKEND = "ctypes"
+else:
+    BACKEND = "pyo3"
+
 __all__ = [
     "Graph",
     "GraphInvariantsError",
@@ -59,45 +80,52 @@ __all__ = [
     "wheel",
     "wiener_index",
 ]
-empty = vars(_functions)["empty"]
-path = vars(_functions)["path"]
-cycle = vars(_functions)["cycle"]
-complete = vars(_functions)["complete"]
-star = vars(_functions)["star"]
-wheel = vars(_functions)["wheel"]
-hypercube = vars(_functions)["hypercube"]
-complete_bipartite = vars(_functions)["complete_bipartite"]
-grid = vars(_functions)["grid"]
-petersen = vars(_functions)["petersen"]
-from_edges = vars(_functions)["from_edges"]
-chromatic_number = vars(_functions)["chromatic_number"]
-independence_number = vars(_functions)["independence_number"]
-clique_number = vars(_functions)["clique_number"]
-component_count = vars(_functions)["component_count"]
-diameter = vars(_functions)["diameter"]
-radius = vars(_functions)["radius"]
-girth = vars(_functions)["girth"]
-triangle_count = vars(_functions)["triangle_count"]
-wiener_index = vars(_functions)["wiener_index"]
-perfect_matching_count = vars(_functions)["perfect_matching_count"]
-spanning_tree_count = vars(_functions)["spanning_tree_count"]
-labeled_graph_count = vars(_functions)["labeled_graph_count"]
-connected_labeled_graph_count = vars(_functions)["connected_labeled_graph_count"]
-labeled_tree_count = vars(_functions)["labeled_tree_count"]
-unlabeled_graph_count = vars(_functions)["unlabeled_graph_count"]
-unlabeled_tree_count = vars(_functions)["unlabeled_tree_count"]
-characteristic_polynomial = vars(_polynomials)["characteristic_polynomial"]
-laplacian_characteristic_polynomial = vars(_polynomials)["laplacian_characteristic_polynomial"]
-chromatic_polynomial = vars(_polynomials)["chromatic_polynomial"]
-matching_polynomial = vars(_polynomials)["matching_polynomial"]
-independence_polynomial = vars(_polynomials)["independence_polynomial"]
-clique_polynomial = vars(_polynomials)["clique_polynomial"]
-tutte_polynomial = vars(_polynomials)["tutte_polynomial"]
-adjacency_spectrum = vars(_polynomials)["adjacency_spectrum"]
-adjacency_spectrum_f32 = vars(_polynomials)["adjacency_spectrum_f32"]
-laplacian_spectrum = vars(_polynomials)["laplacian_spectrum"]
-laplacian_spectrum_f32 = vars(_polynomials)["laplacian_spectrum_f32"]
-signless_laplacian_spectrum = vars(_polynomials)["signless_laplacian_spectrum"]
-signless_laplacian_spectrum_f32 = vars(_polynomials)["signless_laplacian_spectrum_f32"]
-normalized_laplacian_spectrum = vars(_polynomials)["normalized_laplacian_spectrum"]
-normalized_laplacian_spectrum_f32 = vars(_polynomials)["normalized_laplacian_spectrum_f32"]
+Graph = vars(_impl)["Graph"]
+GraphInvariantsError = vars(_impl)["GraphInvariantsError"]
+InvalidInputError = vars(_impl)["InvalidInputError"]
+NoValueError = vars(_impl)["NoValueError"]
+NullPointerError = vars(_impl)["NullPointerError"]
+Tutte = vars(_impl)["Tutte"]
+__version__ = vars(_impl)["__version__"]
+adjacency_spectrum = vars(_impl)["adjacency_spectrum"]
+adjacency_spectrum_f32 = vars(_impl)["adjacency_spectrum_f32"]
+characteristic_polynomial = vars(_impl)["characteristic_polynomial"]
+chromatic_number = vars(_impl)["chromatic_number"]
+chromatic_polynomial = vars(_impl)["chromatic_polynomial"]
+clique_number = vars(_impl)["clique_number"]
+clique_polynomial = vars(_impl)["clique_polynomial"]
+complete = vars(_impl)["complete"]
+complete_bipartite = vars(_impl)["complete_bipartite"]
+component_count = vars(_impl)["component_count"]
+connected_labeled_graph_count = vars(_impl)["connected_labeled_graph_count"]
+cycle = vars(_impl)["cycle"]
+diameter = vars(_impl)["diameter"]
+empty = vars(_impl)["empty"]
+from_edges = vars(_impl)["from_edges"]
+girth = vars(_impl)["girth"]
+grid = vars(_impl)["grid"]
+hypercube = vars(_impl)["hypercube"]
+independence_number = vars(_impl)["independence_number"]
+independence_polynomial = vars(_impl)["independence_polynomial"]
+labeled_graph_count = vars(_impl)["labeled_graph_count"]
+labeled_tree_count = vars(_impl)["labeled_tree_count"]
+laplacian_characteristic_polynomial = vars(_impl)["laplacian_characteristic_polynomial"]
+laplacian_spectrum = vars(_impl)["laplacian_spectrum"]
+laplacian_spectrum_f32 = vars(_impl)["laplacian_spectrum_f32"]
+matching_polynomial = vars(_impl)["matching_polynomial"]
+normalized_laplacian_spectrum = vars(_impl)["normalized_laplacian_spectrum"]
+normalized_laplacian_spectrum_f32 = vars(_impl)["normalized_laplacian_spectrum_f32"]
+path = vars(_impl)["path"]
+perfect_matching_count = vars(_impl)["perfect_matching_count"]
+petersen = vars(_impl)["petersen"]
+radius = vars(_impl)["radius"]
+signless_laplacian_spectrum = vars(_impl)["signless_laplacian_spectrum"]
+signless_laplacian_spectrum_f32 = vars(_impl)["signless_laplacian_spectrum_f32"]
+spanning_tree_count = vars(_impl)["spanning_tree_count"]
+star = vars(_impl)["star"]
+triangle_count = vars(_impl)["triangle_count"]
+tutte_polynomial = vars(_impl)["tutte_polynomial"]
+unlabeled_graph_count = vars(_impl)["unlabeled_graph_count"]
+unlabeled_tree_count = vars(_impl)["unlabeled_tree_count"]
+wheel = vars(_impl)["wheel"]
+wiener_index = vars(_impl)["wiener_index"]

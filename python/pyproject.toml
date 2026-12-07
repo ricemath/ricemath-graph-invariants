@@ -1,7 +1,8 @@
 [build-system]
-# setuptools 77 is the first release that reads an SPDX `license` expression.
-requires = ["setuptools>=77", "wheel"]
-build-backend = "setuptools.build_meta"
+# maturin builds the pyo3 module pyrmgraphinvariants._native_pyo3 (abi3, CPython 3.11+) from
+# python/pyo3 and packs it with the ctypes layer and its C library (pyrmgraphinvariants/_lib/).
+requires = ["maturin>=1.9,<2"]
+build-backend = "maturin"
 
 [project]
 name = "pyrmgraphinvariants"
@@ -9,7 +10,7 @@ version = "0.1.0"
 description = "Exact small-graph invariants, polynomials and spectra over the ricemath C library."
 license = "MIT OR Apache-2.0"
 license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 readme = "README.md"
 dependencies = []
 classifiers = [
@@ -28,9 +29,13 @@ classifiers = [
 [project.urls]
 Repository = "https://github.com/ricemath/ricemath-graph-invariants-rust"
 
-[tool.setuptools]
-packages = ["pyrmgraphinvariants"]
-include-package-data = false
-
-[tool.setuptools.package-data]
-pyrmgraphinvariants = ["_lib/*", "py.typed", "__init__.pyi"]
+[tool.maturin]
+manifest-path = "pyo3/Cargo.toml"
+module-name = "pyrmgraphinvariants._native_pyo3"
+bindings = "pyo3"
+features = ["pyo3/abi3-py311"]
+python-source = "."
+python-packages = ["pyrmgraphinvariants"]
+# The C library of the ctypes layer: tools/gate.sh and wheels.yml copy it here before the build.
+include = [{ path = "pyrmgraphinvariants/_lib/*", format = "wheel" }]
+exclude = [{ path = "pyrmgraphinvariants/__pycache__/*", format = "wheel" }]
