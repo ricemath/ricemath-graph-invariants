@@ -24,11 +24,11 @@ WebAssembly.instantiate = async () => Object.create(WebAssembly.Instance.prototy
 const m = await load(module);
 WebAssembly.instantiate = original;
 assert.deepEqual([KIND.PANIC, KIND.UNKNOWN_ERROR, KIND.BAD_CALL], [4, 5, 100]);
-assert.equal(m.exports.path(3).n, 3);
+assert.equal(m.graphs.path(3).n, 3);
 for (const [kind, kindName] of [[4, 'panic'], [5, 'unknown_error'], [100, 'bad_call']]) {
   for (const code of [kind, kind + 256]) {
     injected = code;
-    assert.throws(() => m.exports.path(3), error => {
+    assert.throws(() => m.graphs.path(3), error => {
       assert(error instanceof GraphError);
       assert.deepEqual([error.code, error.kind, error.kindName, error.field, error.reason],
         [code, kind, kindName, '', `injected ${code}`]);
@@ -37,5 +37,5 @@ for (const [kind, kindName] of [[4, 'panic'], [5, 'unknown_error'], [100, 'bad_c
   }
 }
 injected = 0;
-assert.equal(m.exports.path(3).n, 3);
+assert.equal(m.graphs.path(3).n, 3);
 console.log('wasm kinds: 4, 5, 100 injected and checked');
