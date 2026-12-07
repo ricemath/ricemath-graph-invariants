@@ -43,7 +43,8 @@ Adjustments to the plan row DISC-9 (2026-12-01):
    fractions), brute force, sympy 1.14.0, numpy and scipy instead (see "Sources and validation routes").
 3. "Enumerations of graph families" is five counts with closed forms or recurrences (labeled graphs,
    connected labeled graphs, labeled trees, unlabeled graphs, unlabeled trees). Counts that need a
-   search (unlabeled connected graphs, regular graphs) are later.
+   search (regular graphs) are later; unlabeled connected graphs and forests came as an extension
+   (spec/families_euler.yaml), as did the flow and reliability polynomials (spec/tutte_more.yaml).
 4. The Laplacian spectra were planned as a row; they need only the matrix builders of the seed, so the
    seed writes them (a row of three one-line wrappers is too small).
 5. Results are exact integers wherever the invariant is an integer; a result or intermediate value that
@@ -51,7 +52,7 @@ Adjustments to the plan row DISC-9 (2026-12-01):
 
 Later, not in 0.1: graphs above 32 vertices (a bitset of `u64` or slices), multigraphs and directed
 graphs as inputs, weighted graphs, graph isomorphism and canonical forms, the Tutte polynomial above 24
-edges (a faster method), the flow and reliability polynomials, more enumerations, eigenvectors, a
+edges (a faster method), more enumerations, eigenvectors, a
 `petgraph` adapter (a separate crate: no dependency here), the Python package (its own repository),
 calculator pages, other languages, the platform matrix of the owner decision of 2026-11-28.
 

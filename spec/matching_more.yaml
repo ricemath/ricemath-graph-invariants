@@ -13,7 +13,7 @@ fixture: ../data/matching_more.tsv matching_number
 formula: "nu(S) = max(nu(S - v), 1 + nu(S - v - u) for u in N(v)); Hosoya index = sum of |coefficients| of the matching polynomial; edge cover = n - nu (Gallai)"
 range_note: "at most 32 vertices; out must hold order / 2 pairs; an isolated vertex gives NoValue for the edge cover number; exponential time, no allocation"
 citations:
-  - source: "Lovasz, L. and Plummer, M. D., Matching Theory"
+  - source: "Lovasz, L. and Plummer, M. D., Matching Theory (book; unresolved: not listed in PROVENANCE.md, not read)"
     locator: missing
     read: none
 validation:
