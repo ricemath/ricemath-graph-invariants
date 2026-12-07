@@ -1669,10 +1669,30 @@ fn count_identities() {
 }
 // Given the fresh graphs, when fresh_property_identities runs, then every conjunct of D4.1 to
 // D4.20 holds for each graph (D4.13 and D4.15 are proved in matching_more.rs and domination.rs),
-// and the test finishes in under 5 seconds.
+// and the test finishes in under 5 seconds of its own CPU time.
+// The library starts no threads, so the CPU time of this thread is the work of the test. Wall
+// time also counts the time that other processes take on a loaded gate machine (12 s seen).
+// On Linux, /proc/thread-self/schedstat gives that CPU time in nanoseconds; on other systems,
+// or when the file is absent, the test measures wall time.
+struct Clock(Option<u64>, std::time::Instant);
+fn thread_cpu_ns() -> Option<u64> {
+    let text = std::fs::read_to_string("/proc/thread-self/schedstat").ok()?;
+    text.split_whitespace().next()?.parse().ok()
+}
+impl Clock {
+    fn start() -> Self {
+        Clock(thread_cpu_ns(), std::time::Instant::now())
+    }
+    fn elapsed(&self) -> core::time::Duration {
+        match (self.0, thread_cpu_ns()) {
+            (Some(a), Some(b)) => core::time::Duration::from_nanos(b.saturating_sub(a)),
+            _ => self.1.elapsed(),
+        }
+    }
+}
 #[test]
 fn fresh_property_identities() {
-    let start = std::time::Instant::now();
+    let start = Clock::start();
     let graphs = fresh_graphs();
     assert!(graphs.len() >= 8);
     let mut orders = Vec::new();
