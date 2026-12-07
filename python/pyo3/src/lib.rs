@@ -73,11 +73,21 @@ fn exception(m: &Bound<'_, PyModule>, code: i32, field: &str, reason: &str) -> P
     error.setattr("code", code)?;
     error.setattr("kind", kind)?;
     error.setattr("kind_name", name)?;
-    let position = if code >= 256 { Some((code >> 8) - 1) } else { None };
+    let position = if code >= 256 {
+        Some((code >> 8) - 1)
+    } else {
+        None
+    };
     error.setattr("position", position)?;
     error.setattr("field", field)?;
     error.setattr("reason", reason)?;
-    for absent in ["expected", "found", "index", "expected_value", "found_value"] {
+    for absent in [
+        "expected",
+        "found",
+        "index",
+        "expected_value",
+        "found_value",
+    ] {
         error.setattr(absent, m.py().None())?;
     }
     Ok(PyErr::from_value(error))
@@ -99,7 +109,9 @@ fn to_py(m: &Bound<'_, PyModule>, e: &Error, inputs: &[&str]) -> PyErr {
 #[pyfunction]
 #[pyo3(pass_module)]
 fn path_order(m: &Bound<'_, PyModule>, n: usize) -> PyResult<usize> {
-    Graph::path(n).map(|g| g.order()).map_err(|e| to_py(m, &e, &["n"]))
+    Graph::path(n)
+        .map(|g| g.order())
+        .map_err(|e| to_py(m, &e, &["n"]))
 }
 
 /// Returns the diameter of the graph on `n` vertices with no edges; a core error is raised as
@@ -115,7 +127,12 @@ fn empty_diameter(m: &Bound<'_, PyModule>, n: usize) -> PyResult<usize> {
 /// detail field and reason copied in. A test hook for the status mapping.
 #[pyfunction]
 #[pyo3(pass_module)]
-fn error_for_status(m: &Bound<'_, PyModule>, code: i32, field: &str, reason: &str) -> PyResult<PyErr> {
+fn error_for_status(
+    m: &Bound<'_, PyModule>,
+    code: i32,
+    field: &str,
+    reason: &str,
+) -> PyResult<PyErr> {
     exception(m, code, field, reason)
 }
 
