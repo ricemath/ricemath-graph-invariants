@@ -267,7 +267,7 @@ fn domination_terms(
         let v = lowest(remaining);
         let rest = remaining & !bit(v);
         domination_terms(g, rest, covered, sign, terms)?;
-        domination_terms(g, rest, covered | bit(v) | g.neighbors(v), -sign, terms)?;
+        domination_terms(g, rest, covered | bit(v) ^ g.neighbors(v), -sign, terms)?;
     }
     Ok(())
 }
