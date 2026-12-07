@@ -1,8 +1,9 @@
 //! Boundary tests for the code facts that `docs/mutants/7-chromatic-graph.md` gives as the
 //! reasons why the listed mutants are equivalent. Each value comes from exact mathematics.
 
+use ricemath_graph_invariants::chromatic::line_graph;
 use ricemath_graph_invariants::independence::domination_number;
-use ricemath_graph_invariants::{Error, Graph, chromatic_number, line_graph};
+use ricemath_graph_invariants::{Error, Graph, chromatic_number};
 
 #[test]
 fn line_graph_of_a_star_is_complete_and_has_no_loop() -> Result<(), Error> {
