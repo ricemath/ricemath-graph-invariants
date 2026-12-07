@@ -1,0 +1,125 @@
+"""The installed maturin wheel: pyo3 module in use, ctypes fallback, stubs, contents, workflow.
+
+Scenarios of pyo3_wheel ('installed wheel uses the pyo3 module', 'fallback to the ctypes layer',
+'wheel contents', 'workflow builds without publish') and pyo3_parity ('stubs match the
+module'). This project runs plain pytest; the scenario names are in the docstrings. The gate
+wheel step runs this file with the wheel venv interpreter and RICEMATH_WHEEL set.
+"""
+
+import ast
+import importlib
+import inspect
+import os
+import sys
+import tomllib
+import zipfile
+from pathlib import Path
+
+import pyrmgraphinvariants as gi
+import pytest
+
+ROOT = Path(__file__).resolve().parents[3]
+PYO3 = "pyrmgraphinvariants._native_pyo3"
+PUBLIC: list[str] = list(vars(gi)["__all__"])
+
+
+def _stub_functions() -> dict[str, list[tuple[str, str | None]]]:
+    """Return each stub function with its (parameter, default source) list."""
+    tree = ast.parse((ROOT / "python" / "pyrmgraphinvariants" / "__init__.pyi").read_text())
+    out = {}
+    for node in tree.body:
+        if isinstance(node, ast.FunctionDef):
+            args = node.args.args
+            defaults = [None] * (len(args) - len(node.args.defaults)) + [
+                ast.unparse(d) for d in node.args.defaults
+            ]
+            out[node.name] = [(a.arg, d) for a, d in zip(args, defaults, strict=True)]
+    return out
+
+
+def test_installed_wheel_uses_pyo3_module() -> None:
+    """Scenario 'installed wheel uses the pyo3 module'."""
+    module = sys.modules[PYO3]
+    assert gi.BACKEND == "pyo3"
+    assert Path(str(module.__file__)).name.startswith("_native_pyo3")
+    assert "site-packages" in str(module.__file__)
+    for name in PUBLIC:
+        if name != "LibraryNotFoundError":
+            assert getattr(gi, name) is getattr(module, name), name
+    assert gi.chromatic_number(gi.petersen()) == 3
+
+
+def test_fallback_to_ctypes_layer(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Scenario 'fallback to the ctypes layer': a blocked pyo3 import gives the same names."""
+    for name in [n for n in sys.modules if n.startswith("pyrmgraphinvariants")]:
+        monkeypatch.delitem(sys.modules, name)
+    monkeypatch.setitem(sys.modules, PYO3, None)
+    fallback = importlib.import_module("pyrmgraphinvariants")
+    assert fallback is not gi
+    assert fallback.BACKEND == "ctypes"
+    assert sorted(fallback.__all__) == sorted(PUBLIC)
+    assert all(hasattr(fallback, name) for name in PUBLIC)
+    assert fallback.chromatic_number.__module__ == "pyrmgraphinvariants._functions"
+    assert fallback.chromatic_number(fallback.petersen()) == 3
+    errors = sys.modules["pyrmgraphinvariants._errors"]
+    assert fallback.GraphInvariantsError is errors.GraphInvariantsError
+    with pytest.raises(fallback.InvalidInputError):
+        fallback.adjacency_spectrum(fallback.Graph(33, (0,) * 32))
+    assert fallback.__version__ == gi.__version__
+
+
+def test_stubs_match_module() -> None:
+    """Scenario 'stubs match the module': each pyo3 function matches its stub signature."""
+    module = sys.modules[PYO3]
+    stubs = _stub_functions()
+    functions = sorted(n for n in PUBLIC if inspect.isbuiltin(getattr(module, n, None)))
+    assert functions == sorted(stubs)
+    for name in functions:
+        parameters = inspect.signature(getattr(module, name)).parameters.values()
+        shape = [
+            (p.name, None if p.default is inspect.Parameter.empty else repr(p.default))
+            for p in parameters
+        ]
+        assert shape == stubs[name], name
+    stub_text = (ROOT / "python" / "pyrmgraphinvariants" / "__init__.pyi").read_text()
+    for name in PUBLIC:
+        assert name in stub_text, name
+
+
+def test_wheel_contents() -> None:
+    """Scenario 'wheel contents': maturin pyo3 abi3 settings; both layers are in the wheel."""
+    project = tomllib.loads((ROOT / "python" / "pyproject.toml").read_text(encoding="utf-8"))
+    maturin = project["tool"]["maturin"]
+    assert project["build-system"]["build-backend"] == "maturin"
+    assert maturin["bindings"] == "pyo3"
+    assert maturin["module-name"] == PYO3
+    assert "pyo3/abi3-py311" in maturin["features"]
+    wheel = Path(os.environ["RICEMATH_WHEEL"])
+    assert "-cp311-abi3-" in wheel.name
+    names = zipfile.ZipFile(wheel).namelist()
+    assert any(n.startswith("pyrmgraphinvariants/_native_pyo3.") for n in names)
+    assert any(n.startswith("pyrmgraphinvariants/_lib/") for n in names)
+    for part in ("__init__.py", "__init__.pyi", "_native.py", "_errors.py", "_functions.py"):
+        assert f"pyrmgraphinvariants/{part}" in names, part
+    assert "pyrmgraphinvariants/_polynomials.py" in names
+
+
+def test_workflow_builds_without_publish() -> None:
+    """Scenario 'workflow builds without publish': maturin-action, same platforms, no secret."""
+    text = (ROOT / ".github" / "workflows" / "wheels.yml").read_text(encoding="utf-8")
+    assert "PyO3/maturin-action@" in text
+    assert "cibuildwheel" not in text
+    for platform in (
+        "ubuntu-24.04, archs: x86_64",
+        "ubuntu-24.04-arm, archs: aarch64",
+        "macos-13, archs: x86_64",
+        "macos-14, archs: arm64",
+        "windows-2022, archs: AMD64",
+    ):
+        assert platform in text, platform
+    assert "secrets." not in text
+    lowered = text.lower()
+    assert "pypi-publish" not in lowered
+    assert "twine" not in lowered
+    assert "maturin publish" not in lowered
+    assert "maturin upload" not in lowered
