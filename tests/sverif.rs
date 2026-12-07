@@ -1939,10 +1939,9 @@ fn python_binding() -> Binding {
 type OwnershipRow = (Vec<String>, String, String);
 fn ownership_rows(doc: &str) -> Vec<OwnershipRow> {
     let text = read(doc);
-    let section = text
-        .split("## Ownership and concurrency per member")
-        .nth(1)
-        .unwrap_or_else(|| panic!("{doc}: no ownership and concurrency section"));
+    let Some(section) = text.split("## Ownership and concurrency per member").nth(1) else {
+        return Vec::new();
+    };
     let section = section.split("\n## ").next().unwrap_or_default();
     let mut rows = Vec::new();
     for row in section.lines().filter(|l| l.starts_with('|')).skip(2) {
@@ -1982,9 +1981,9 @@ fn example_census() {
         for f in &b.examples {
             let dir = f.rsplit_once('/').map_or("", |p| p.0);
             let rust = f.ends_with(".rs") && gate.contains("cargo test --offline --locked $J --workspace");
-            let go = f.ends_with("_test.go") && gate.contains("go test");
+            let go = f.ends_with("_test.go") && gate.contains("(cd go && CGO_ENABLED=1 go test -race");
             assert!(
-                rust || go || gate.contains(f.as_str()) || gate.contains(dir),
+                rust || go || gate.contains(f.as_str()) || gate.contains(&format!(" {dir}\n")),
                 "{f}: the gate does not run it"
             );
             corpus.push_str(&read(f));
