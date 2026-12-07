@@ -68,6 +68,17 @@ fn distances(g: &Graph, source: usize) -> [usize; MAX_VERTICES] {
 /// The result counts components, not vertices: each isolated vertex forms a
 /// component, and the graph with no vertices has `0` components.
 ///
+/// # Citation
+///
+/// Citation status from `spec/metric.yaml` (copied; `read: none` means no source text was read):
+/// - Bondy, J. A. and Murty, U. S. R., Graph Theory (book; not read in the seed session); locator: `missing`; read: `none`.
+/// - mpmath, numpy, scipy and sympy (BSD-3-Clause), value sources of the generator; locator: `routes O, S and X of tools/oracle/gen_fixtures.py; documentation only`; read: `none`.
+///
+/// # Number type
+///
+/// Exact-integer exemption: exact results in the spec types `usize`, `u64`;
+/// no floating point and no caller float type `T`.
+///
 /// # Examples
 ///
 /// ```
@@ -140,6 +151,17 @@ fn distance_stats(g: &Graph) -> Result<(usize, usize, u64), Error> {
 /// The checked distance sum also returns this error on integer overflow; that
 /// sum fits in `u64` for every graph within the 32-vertex limit.
 ///
+/// # Citation
+///
+/// Citation status from `spec/metric.yaml` (copied; `read: none` means no source text was read):
+/// - Bondy, J. A. and Murty, U. S. R., Graph Theory (book; not read in the seed session); locator: `missing`; read: `none`.
+/// - mpmath, numpy, scipy and sympy (BSD-3-Clause), value sources of the generator; locator: `routes O, S and X of tools/oracle/gen_fixtures.py; documentation only`; read: `none`.
+///
+/// # Number type
+///
+/// Exact-integer exemption: exact results in the spec types `usize`, `u64`;
+/// no floating point and no caller float type `T`.
+///
 /// # Examples
 ///
 /// ```
@@ -173,6 +195,17 @@ pub fn diameter(g: &Graph) -> Result<usize, Error> {
 /// Returns [`Error::NoValue`] when `g` has no vertices or is disconnected.
 /// The checked distance sum also returns this error on integer overflow; that
 /// sum fits in `u64` for every graph within the 32-vertex limit.
+///
+/// # Citation
+///
+/// Citation status from `spec/metric.yaml` (copied; `read: none` means no source text was read):
+/// - Bondy, J. A. and Murty, U. S. R., Graph Theory (book; not read in the seed session); locator: `missing`; read: `none`.
+/// - mpmath, numpy, scipy and sympy (BSD-3-Clause), value sources of the generator; locator: `routes O, S and X of tools/oracle/gen_fixtures.py; documentation only`; read: `none`.
+///
+/// # Number type
+///
+/// Exact-integer exemption: exact results in the spec types `usize`, `u64`;
+/// no floating point and no caller float type `T`.
 ///
 /// # Examples
 ///
@@ -209,6 +242,17 @@ pub fn radius(g: &Graph) -> Result<usize, Error> {
 /// The checked distance sum also returns this error on integer overflow; that
 /// sum fits in `u64` for every graph within the 32-vertex limit.
 ///
+/// # Citation
+///
+/// Citation status from `spec/metric.yaml` (copied; `read: none` means no source text was read):
+/// - Bondy, J. A. and Murty, U. S. R., Graph Theory (book; not read in the seed session); locator: `missing`; read: `none`.
+/// - mpmath, numpy, scipy and sympy (BSD-3-Clause), value sources of the generator; locator: `routes O, S and X of tools/oracle/gen_fixtures.py; documentation only`; read: `none`.
+///
+/// # Number type
+///
+/// Exact-integer exemption: exact results in the spec types `usize`, `u64`;
+/// no floating point and no caller float type `T`.
+///
 /// # Examples
 ///
 /// ```
@@ -241,6 +285,17 @@ pub fn wiener_index(g: &Graph) -> Result<u64, Error> {
 ///
 /// Returns [`Error::NoValue`] when `g` has no cycle (a forest), including
 /// graphs with no vertices or only isolated vertices.
+///
+/// # Citation
+///
+/// Citation status from `spec/metric.yaml` (copied; `read: none` means no source text was read):
+/// - Bondy, J. A. and Murty, U. S. R., Graph Theory (book; not read in the seed session); locator: `missing`; read: `none`.
+/// - mpmath, numpy, scipy and sympy (BSD-3-Clause), value sources of the generator; locator: `routes O, S and X of tools/oracle/gen_fixtures.py; documentation only`; read: `none`.
+///
+/// # Number type
+///
+/// Exact-integer exemption: exact results in the spec types `usize`, `u64`;
+/// no floating point and no caller float type `T`.
 ///
 /// # Examples
 ///
@@ -281,6 +336,17 @@ pub fn girth(g: &Graph) -> Result<usize, Error> {
 /// counted once, not once per starting vertex or direction. A graph with no
 /// vertices or no triangles gives `0`.
 ///
+/// # Citation
+///
+/// Citation status from `spec/metric.yaml` (copied; `read: none` means no source text was read):
+/// - Bondy, J. A. and Murty, U. S. R., Graph Theory (book; not read in the seed session); locator: `missing`; read: `none`.
+/// - mpmath, numpy, scipy and sympy (BSD-3-Clause), value sources of the generator; locator: `routes O, S and X of tools/oracle/gen_fixtures.py; documentation only`; read: `none`.
+///
+/// # Number type
+///
+/// Exact-integer exemption: exact results in the spec types `usize`, `u64`;
+/// no floating point and no caller float type `T`.
+///
 /// # Examples
 ///
 /// ```
@@ -305,6 +371,16 @@ pub fn triangle_count(g: &Graph) -> u64 {
 /// Use on a connected graph; costs O(n + m) time and O(n) space.
 /// # Errors
 /// Returns `InvalidInput` named `v` if out of range, then `NoValue` if disconnected.
+/// # Citation
+///
+/// Citation status from `spec/metric_more.yaml` (copied; `read: none` means no source text was read):
+/// - Bondy, J. A. and Murty, U. S. R., Graph Theory; locator: `missing`; read: `none`.
+///
+/// # Number type
+///
+/// Exact-integer exemption: exact results in the spec types `usize`, `u32`, `bool`, `u64`;
+/// no floating point and no caller float type `T`.
+///
 /// # Examples
 ///
 ///     use ricemath_graph_invariants::{Graph, metric::eccentricity};
@@ -341,6 +417,16 @@ fn extremal_vertices(g: &Graph, minimum: bool) -> Result<u32, Error> {
 /// Costs O(n(n + m)) time and O(n) space using frontier BFS.
 /// # Errors
 /// Returns `NoValue` for an empty or disconnected graph.
+/// # Citation
+///
+/// Citation status from `spec/metric_more.yaml` (copied; `read: none` means no source text was read):
+/// - Bondy, J. A. and Murty, U. S. R., Graph Theory; locator: `missing`; read: `none`.
+///
+/// # Number type
+///
+/// Exact-integer exemption: exact results in the spec types `usize`, `u32`, `bool`, `u64`;
+/// no floating point and no caller float type `T`.
+///
 /// # Examples
 ///
 ///     use ricemath_graph_invariants::{Graph, metric::center};
@@ -356,6 +442,16 @@ pub fn center(g: &Graph) -> Result<u32, Error> {
 /// Costs O(n(n + m)) time and O(n) space using frontier BFS.
 /// # Errors
 /// Returns `NoValue` for an empty or disconnected graph.
+/// # Citation
+///
+/// Citation status from `spec/metric_more.yaml` (copied; `read: none` means no source text was read):
+/// - Bondy, J. A. and Murty, U. S. R., Graph Theory; locator: `missing`; read: `none`.
+///
+/// # Number type
+///
+/// Exact-integer exemption: exact results in the spec types `usize`, `u32`, `bool`, `u64`;
+/// no floating point and no caller float type `T`.
+///
 /// # Examples
 ///
 ///     use ricemath_graph_invariants::{Graph, metric::periphery};
@@ -369,6 +465,16 @@ pub fn periphery(g: &Graph) -> Result<u32, Error> {
 /// Whether every component admits two vertex colors with no monochromatic edge.
 /// # Usage
 /// Includes the empty graph. Frontier BFS costs O(n(n + m)) time and O(n) space.
+/// # Citation
+///
+/// Citation status from `spec/metric_more.yaml` (copied; `read: none` means no source text was read):
+/// - Bondy, J. A. and Murty, U. S. R., Graph Theory; locator: `missing`; read: `none`.
+///
+/// # Number type
+///
+/// Exact-integer exemption: exact results in the spec types `usize`, `u32`, `bool`, `u64`;
+/// no floating point and no caller float type `T`.
+///
 /// # Examples
 ///
 ///     use ricemath_graph_invariants::{Graph, metric::is_bipartite};
@@ -386,6 +492,16 @@ pub fn is_bipartite(g: &Graph) -> bool {
 /// Costs O(n(n + m)) time and O(n) space.
 /// # Errors
 /// Returns `NoValue` for a bipartite graph, including the empty graph.
+/// # Citation
+///
+/// Citation status from `spec/metric_more.yaml` (copied; `read: none` means no source text was read):
+/// - Bondy, J. A. and Murty, U. S. R., Graph Theory; locator: `missing`; read: `none`.
+///
+/// # Number type
+///
+/// Exact-integer exemption: exact results in the spec types `usize`, `u32`, `bool`, `u64`;
+/// no floating point and no caller float type `T`.
+///
 /// # Examples
 ///
 ///     use ricemath_graph_invariants::{Graph, metric::odd_girth};
@@ -448,6 +564,16 @@ fn weighted_distances(g: &Graph, kind: u8) -> Result<u64, Error> {
 /// Frontier BFS costs O(n(n + m)) time and O(n) space; a singleton gives zero.
 /// # Errors
 /// Returns `NoValue` for an empty or disconnected graph or checked u64 overflow.
+/// # Citation
+///
+/// Citation status from `spec/metric_more.yaml` (copied; `read: none` means no source text was read):
+/// - Bondy, J. A. and Murty, U. S. R., Graph Theory; locator: `missing`; read: `none`.
+///
+/// # Number type
+///
+/// Exact-integer exemption: exact results in the spec types `usize`, `u32`, `bool`, `u64`;
+/// no floating point and no caller float type `T`.
+///
 /// # Examples
 ///
 ///     use ricemath_graph_invariants::{Graph, metric::hyper_wiener_index};
@@ -463,6 +589,16 @@ pub fn hyper_wiener_index(g: &Graph) -> Result<u64, Error> {
 /// Frontier BFS costs O(n(n + m)) time and O(n) space; a singleton gives zero.
 /// # Errors
 /// Returns `NoValue` for an empty or disconnected graph or checked u64 overflow.
+/// # Citation
+///
+/// Citation status from `spec/metric_more.yaml` (copied; `read: none` means no source text was read):
+/// - Bondy, J. A. and Murty, U. S. R., Graph Theory; locator: `missing`; read: `none`.
+///
+/// # Number type
+///
+/// Exact-integer exemption: exact results in the spec types `usize`, `u32`, `bool`, `u64`;
+/// no floating point and no caller float type `T`.
+///
 /// # Examples
 ///
 ///     use ricemath_graph_invariants::{Graph, metric::degree_distance};
@@ -478,6 +614,16 @@ pub fn degree_distance(g: &Graph) -> Result<u64, Error> {
 /// Frontier BFS costs O(n(n + m)) time and O(n) space; a singleton gives zero.
 /// # Errors
 /// Returns `NoValue` for an empty or disconnected graph or checked u64 overflow.
+/// # Citation
+///
+/// Citation status from `spec/metric_more.yaml` (copied; `read: none` means no source text was read):
+/// - Bondy, J. A. and Murty, U. S. R., Graph Theory; locator: `missing`; read: `none`.
+///
+/// # Number type
+///
+/// Exact-integer exemption: exact results in the spec types `usize`, `u32`, `bool`, `u64`;
+/// no floating point and no caller float type `T`.
+///
 /// # Examples
 ///
 ///     use ricemath_graph_invariants::{Graph, metric::gutman_index};
