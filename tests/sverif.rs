@@ -316,7 +316,7 @@ fn float_special_values() {
 // Given two invalid arguments at once, when the call runs, then the documented check order holds.
 #[test]
 fn float_and_boundary_contracts() {
-    use r::{charpoly::*, chromatic::*, metric::*};
+    use r::metric::*;
     // eccentricity: v is checked first, then connectivity.
     let two = Graph::from_edges(4, &[[0, 1], [2, 3]]).unwrap();
     assert!(matches!(
