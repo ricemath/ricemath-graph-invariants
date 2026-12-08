@@ -24,7 +24,10 @@ fn tree_counts_at_the_shortcut_boundaries() -> Result<(), Error> {
 #[test]
 fn independent_domination_where_the_shortcut_decides() -> Result<(), Error> {
     // Star K_{1,3}: the centre alone dominates. Empty graph on 3 vertices: all 3 are needed.
-    assert_eq!(independent_domination_number(&Graph::complete_bipartite(1, 3)?), 1);
+    assert_eq!(
+        independent_domination_number(&Graph::complete_bipartite(1, 3)?),
+        1
+    );
     assert_eq!(independent_domination_number(&Graph::empty(3)?), 3);
     // Path P_4 needs 2; cycle C_6 needs 2 (vertices 0 and 3).
     assert_eq!(independent_domination_number(&Graph::path(4)?), 2);
