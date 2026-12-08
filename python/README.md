@@ -15,6 +15,10 @@ The package needs Python 3.11 or later.
 A wheel has no runtime dependency.
 The wheels cover Linux (x86_64, aarch64), macOS (x86_64, arm64) and Windows (AMD64).
 
+See also [Install](https://github.com/ricemath/ricemath-graph-invariants/blob/main/docs/python-install.md),
+[Wheels](https://github.com/ricemath/ricemath-graph-invariants/blob/main/docs/python-wheels.md) and
+[Python notes](https://github.com/ricemath/ricemath-graph-invariants/blob/main/docs/python-notes.md).
+
 ## Example
 
 ```python
