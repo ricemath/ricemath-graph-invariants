@@ -1,3 +1,0 @@
-- Plan: resolve README.md merge conflict keeping both sides; commit on this branch; run README test.
-- Found: README.md has no conflict markers; dev-003 is already an ancestor of HEAD. Only name/PyPI-paragraph difference remains. Keeping HEAD wording (pyrmathgraphinvariants + PyPI paragraph). Running readme test.
-- Readme test passed (4/4). Gate not re-run: launcher reported gate timeout. Stopping.
