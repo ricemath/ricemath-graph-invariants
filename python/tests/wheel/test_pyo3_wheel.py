@@ -113,8 +113,8 @@ def test_workflow_publishes_on_py_tag() -> None:
     for platform in (
         "ubuntu-24.04, archs: x86_64",
         "ubuntu-24.04-arm, archs: aarch64",
-        "macos-13, archs: x86_64",
-        "macos-14, archs: arm64",
+        "macos-15-intel, archs: x86_64",
+        "macos-15, archs: arm64",
         "windows-2022, archs: AMD64",
     ):
         assert platform in text, platform
