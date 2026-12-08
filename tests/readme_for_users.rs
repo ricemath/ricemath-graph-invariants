@@ -20,10 +20,18 @@ fn readme_starts_with_the_crate_name_and_a_description() {
     let mut lines = README.lines();
     assert_eq!(lines.next(), Some("# ricemath-graph-invariants"));
     // Then a paragraph of plain text, not a heading or a marker, comes next.
-    let first_text = lines.find(|line| !line.trim().is_empty()).unwrap_or_default();
-    assert!(!first_text.starts_with('#'), "description missing: {first_text}");
+    let first_text = lines
+        .find(|line| !line.trim().is_empty())
+        .unwrap_or_default();
+    assert!(
+        !first_text.starts_with('#'),
+        "description missing: {first_text}"
+    );
     assert!(!first_text.starts_with("<!--"), "marker before description");
-    assert!(first_text.contains("calculates"), "description: {first_text}");
+    assert!(
+        first_text.contains("calculates"),
+        "description: {first_text}"
+    );
 }
 
 #[test]
@@ -104,11 +112,17 @@ fn readme_lists_each_language_with_status_and_document() {
         assert!(start >= last, "{header} out of order");
         last = start;
         let body = section.get(start + header.len()..).unwrap_or_default();
-        let body = body.get(..body.find("\n### ").unwrap_or(body.len())).unwrap_or_default();
+        let body = body
+            .get(..body.find("\n### ").unwrap_or(body.len()))
+            .unwrap_or_default();
         assert!(
-            body.contains("Status: complete, not yet published.") || body.contains("Status: partial."),
+            body.contains("Status: complete, not yet published.")
+                || body.contains("Status: partial."),
             "{header} has no status"
         );
-        assert!(body.contains(&format!("]({document})")), "{header} has no link to {document}");
+        assert!(
+            body.contains(&format!("]({document})")),
+            "{header} has no link to {document}"
+        );
     }
 }
