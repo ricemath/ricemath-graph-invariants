@@ -1,0 +1,7 @@
+GRAPHINV-PYPI-NAME-PYRMATH: fix type-checker and lint findings in the renamed package
+
+Type annotations and attribute writes in the pyrmathgraphinvariants ctypes layer are
+rewritten so pyright reports no errors. Behaviour is unchanged. The package test reads
+__all__ through vars(). Gate stays green.
+
+Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>
