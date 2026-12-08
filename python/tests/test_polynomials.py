@@ -4,7 +4,7 @@ import inspect
 import struct
 from dataclasses import FrozenInstanceError
 
-import pyrmgraphinvariants as gi
+import pyrmathgraphinvariants as gi
 import pytest
 
 

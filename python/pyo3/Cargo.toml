@@ -1,9 +1,9 @@
 [package]
-name = "pyrmgraphinvariants-pyo3"
+name = "pyrmathgraphinvariants-pyo3"
 version = "0.1.0"
 edition = "2024"
 rust-version = "1.85"
-description = "pyo3 extension module pyrmgraphinvariants._native_pyo3 over ricemath-graph-invariants."
+description = "pyo3 extension module pyrmathgraphinvariants._native_pyo3 over ricemath-graph-invariants."
 license = "MIT OR Apache-2.0"
 # Guard: refuses `cargo publish`.
 publish = false

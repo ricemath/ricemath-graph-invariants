@@ -1,6 +1,6 @@
 """Exact graph invariants: the compiled pyo3 module, else the ctypes layer (Python 3.11+).
 
-The wheel holds both. `import pyrmgraphinvariants` uses `pyrmgraphinvariants._native_pyo3`
+The wheel holds both. `import pyrmathgraphinvariants` uses `pyrmathgraphinvariants._native_pyo3`
 when it imports; else it uses the ctypes layer over the bundled C library. The public names
 are the same in both cases; `BACKEND` names the one in use.
 """
@@ -15,7 +15,7 @@ try:
 except ImportError:
     from . import _functions, _polynomials
 
-    _impl = ModuleType("pyrmgraphinvariants._ctypes")
+    _impl = ModuleType("pyrmathgraphinvariants._ctypes")
     vars(_impl).update(vars(_functions))
     vars(_impl).update(vars(_polynomials))
     from . import _errors as _ctypes_errors

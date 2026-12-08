@@ -3,10 +3,10 @@
 import ast
 import ctypes as ct
 
-import pyrmgraphinvariants as gi
+import pyrmathgraphinvariants as gi
 import pytest
-from pyrmgraphinvariants import _native as native
-from pyrmgraphinvariants._errors import check
+from pyrmathgraphinvariants import _native as native
+from pyrmathgraphinvariants._errors import check
 
 
 def test_examples() -> None:

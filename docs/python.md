@@ -4,41 +4,41 @@
 
 Parts 1 to 4 are done: the ctypes package, public functions and stubs, fixture
 replay, thread tests, and this checked example. The pyo3 route is done: the PyPI
-package `pyrmgraphinvariants` is a maturin platform wheel
+package `pyrmathgraphinvariants` is a maturin platform wheel
 (`cp311-abi3-<platform>`). The wheel uses the compiled pyo3 module
-`pyrmgraphinvariants._native_pyo3`, and it also holds the ctypes layer with the C
+`pyrmathgraphinvariants._native_pyo3`, and it also holds the ctypes layer with the C
 library inside as a fallback. Python 3.11 or later is required.
 
 ## Install
 
 ```sh
-pip install pyrmgraphinvariants
+pip install pyrmathgraphinvariants
 ```
 
 ```python
-import pyrmgraphinvariants
+import pyrmathgraphinvariants
 ```
 
-`import pyrmgraphinvariants` uses the compiled pyo3 module
-`pyrmgraphinvariants._native_pyo3` when it imports. Else it uses the ctypes layer
-over the shared C library in `pyrmgraphinvariants/_lib/`. The public names, the
+`import pyrmathgraphinvariants` uses the compiled pyo3 module
+`pyrmathgraphinvariants._native_pyo3` when it imports. Else it uses the ctypes layer
+over the shared C library in `pyrmathgraphinvariants/_lib/`. The public names, the
 signatures and the error classes are the same in both cases;
-`pyrmgraphinvariants.BACKEND` is `"pyo3"` or `"ctypes"`. An installed package
+`pyrmathgraphinvariants.BACKEND` is `"pyo3"` or `"ctypes"`. An installed package
 needs neither Rust nor `RICEMATH_GRAPH_INVARIANTS_LIB`.
 
 `python/pyproject.toml` builds the wheel with maturin (`bindings = "pyo3"`,
-`module-name = "pyrmgraphinvariants._native_pyo3"`, abi3 for CPython 3.11+) from
-`python/pyo3`. The build copies the C library into `pyrmgraphinvariants/_lib/`
+`module-name = "pyrmathgraphinvariants._native_pyo3"`, abi3 for CPython 3.11+) from
+`python/pyo3`. The build copies the C library into `pyrmathgraphinvariants/_lib/`
 first (`tools/gate.sh` wheel step, `.github/workflows/wheels.yml`).
 `.github/workflows/wheels.yml` builds wheels with maturin-action for Linux
 (x86_64, aarch64), macOS (x86_64, arm64) and Windows (AMD64) and does not publish
 them. The gate wheel step installs the wheel in a fresh virtual environment,
-checks that `pyrmgraphinvariants._native_pyo3` is in use, and runs the fixture
+checks that `pyrmathgraphinvariants._native_pyo3` is in use, and runs the fixture
 replay and `python/tests/wheel/`.
 
 ## Why ctypes
 
-`python/pyrmgraphinvariants` is pure Python over the C library. It uses only
+`python/pyrmathgraphinvariants` is pure Python over the C library. It uses only
 the standard library and contains no formulas. Users need the shared C library,
 but need no compiler when that library is supplied for their platform. Building
 that library from this checkout requires Rust and Cargo.
@@ -61,7 +61,7 @@ selects the native library and does not replace the Python import path.
 
 ## API
 
-Import `pyrmgraphinvariants` (abbreviated `gi` in the example). The table
+Import `pyrmathgraphinvariants` (abbreviated `gi` in the example). The table
 names every public export. C names below include the `rm_graphinv_` prefix.
 Functions taking `g` accept a `Graph`; counts and constructor dimensions are
 nonnegative integers that fit the platform C `size_t`.

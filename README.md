@@ -156,7 +156,7 @@ instructions and a Node example.
 
 ## Python
 
-The PyPI package `pyrmgraphinvariants` (`pip install pyrmgraphinvariants`) is in `python/`.
+The PyPI package `pyrmathgraphinvariants` (`pip install pyrmathgraphinvariants`) is in `python/`.
 It binds every function of the C library with ctypes (standard library only), with
 exact integers as `int` and spectra in f64 and f32, replayed against the fixtures. Its
 platform wheels hold the C library; see
