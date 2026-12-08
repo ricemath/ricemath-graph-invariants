@@ -1,6 +1,6 @@
 [package]
 name = "ricemath-graph-invariants"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 rust-version = "1.85"
 description = "Exact graph polynomials, spanning tree counts, graph enumeration and distances; adjacency and Laplacian eigenvalues by Jacobi iteration. Supports no_std without allocation."
@@ -15,9 +15,6 @@ include = [
     "/CITATION.cff", "/Cargo.toml",
     "!/tests/doc_examples.rs", "!/tests/fn_docs.rs", "!/tests/lint_standard.rs", "!/tests/sverif.rs",
 ]
-# Guard: refuses `cargo publish`. The owner removes it for the first publish of the name.
-publish = false
-
 [lib]
 name = "ricemath_graph_invariants"
 

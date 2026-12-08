@@ -313,8 +313,10 @@ cp target/release/libricemath_graph_invariants_capi.so python/pyrmgraphinvariant
   maturin build --quiet --release --offline --locked $J -o "../$wheel_dir")
 wheels=$(find "$wheel_dir" -name 'pyrmgraphinvariants-0.1.0-cp311-abi3-*.whl')
 [ "$(printf '%s\n' "$wheels" | grep -c .)" -eq 1 ] || { echo "expected exactly one abi3 pyrmgraphinvariants wheel: $wheels"; exit 1; }
-python3 -m zipfile -l "$wheels" | grep -q 'pyrmgraphinvariants/_lib/' || { echo "wheel lacks pyrmgraphinvariants/_lib/"; exit 1; }
-python3 -m zipfile -l "$wheels" | grep -q 'pyrmgraphinvariants/_native_pyo3' || { echo "wheel lacks pyrmgraphinvariants/_native_pyo3"; exit 1; }
+# List the wheel once: `zipfile -l | grep -q` gets a broken pipe when grep stops at the first match.
+wheel_listing=$(python3 -m zipfile -l "$wheels")
+grep -q 'pyrmgraphinvariants/_lib/' <<<"$wheel_listing" || { echo "wheel lacks pyrmgraphinvariants/_lib/"; exit 1; }
+grep -q 'pyrmgraphinvariants/_native_pyo3' <<<"$wheel_listing" || { echo "wheel lacks pyrmgraphinvariants/_native_pyo3"; exit 1; }
 python3 -m venv --clear --system-site-packages target/wheel-venv
 target/wheel-venv/bin/python -m pip install --quiet --no-deps --no-index --force-reinstall "$wheels"
 venv_python="$PWD/target/wheel-venv/bin/python"
