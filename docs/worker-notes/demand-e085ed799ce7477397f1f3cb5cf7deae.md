@@ -1,0 +1,1 @@
+- Prior run committed the version change and gate check (95fd0e55); plan: verify each criterion, then run the full gate. No redo.
