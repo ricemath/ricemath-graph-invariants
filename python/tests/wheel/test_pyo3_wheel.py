@@ -1,7 +1,7 @@
 """The installed maturin wheel: pyo3 module in use, ctypes fallback, stubs, contents, workflow.
 
 Scenarios of pyo3_wheel ('installed wheel uses the pyo3 module', 'fallback to the ctypes layer',
-'wheel contents', 'workflow builds without publish') and pyo3_parity ('stubs match the
+'wheel contents', 'workflow publishes on a py-v tag') and pyo3_parity ('stubs match the
 module'). This project runs plain pytest; the scenario names are in the docstrings. The gate
 wheel step runs this file with the wheel venv interpreter and RICEMATH_WHEEL set.
 """
@@ -104,10 +104,11 @@ def test_wheel_contents() -> None:
     assert "pyrmathgraphinvariants/_polynomials.py" in names
 
 
-def test_workflow_builds_without_publish() -> None:
-    """Scenario 'workflow builds without publish': maturin-action, same platforms, no secret."""
+def test_workflow_publishes_on_py_tag() -> None:
+    """Scenario 'workflow publishes on a py-v tag': platforms, pins, trusted publishing."""
     text = (ROOT / ".github" / "workflows" / "wheels.yml").read_text(encoding="utf-8")
     assert "PyO3/maturin-action@" in text
+    assert "pypa/gh-action-pypi-publish@" in text
     assert "cibuildwheel" not in text
     for platform in (
         "ubuntu-24.04, archs: x86_64",
@@ -118,8 +119,10 @@ def test_workflow_builds_without_publish() -> None:
     ):
         assert platform in text, platform
     assert "secrets." not in text
+    assert 'tags: ["py-v*"]' in text
+    assert text.count("id-token: write") == 1
+    assert text.index("id-token: write") > text.index("\n  publish:\n")
     lowered = text.lower()
-    assert "pypi-publish" not in lowered
     assert "twine" not in lowered
     assert "maturin publish" not in lowered
     assert "maturin upload" not in lowered
