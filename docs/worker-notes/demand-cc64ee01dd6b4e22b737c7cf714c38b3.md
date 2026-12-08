@@ -1,1 +1,2 @@
 - Plan: resolve README.md conflict keeping both sides; fix pyrmgraphinvariants prefix to pyrmath per gate; commit.
+- 2026-12-08T15:10:47Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: README.md, docs/mutants/10-families-eigen.md, docs/worker-notes/demand-cc64ee01dd6b4e22b737c7cf714c38b3.md, tests/doc_examples.rs, tests/readme_for_users.rs.
