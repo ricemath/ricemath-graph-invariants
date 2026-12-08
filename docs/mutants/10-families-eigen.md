@@ -46,7 +46,7 @@ set in a loop does not panic and repeats forever. The only fixed limit in the th
 | `src/matching.rs:272`, `maximum_matching` | `&` to `\|`; delete `!` | None: `set` does not shrink, so the outer loop can repeat forever. |
 
 A changed line can make these loops endless: `gcd` (`src/families.rs:80`), the `neighbors`
-loops of `polynomial_on` (`src/matching.rs:90`), `perfect_on` (`src/matching.rs:154`) and
+loops of `polynomial_on` (`src/matching.rs:90`), `perfect_on` (`src/matching.rs:153`) and
 `nu_on` (`src/matching.rs:203`), and the outer `while target > 0` loop of `maximum_matching`
 (`src/matching.rs:255`). The real code is correct and terminates; this tests-only row
 changes no source line.
