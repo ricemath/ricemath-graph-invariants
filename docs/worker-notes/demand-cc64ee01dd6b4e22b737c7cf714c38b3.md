@@ -9,3 +9,4 @@
 - 2026-12-08T15:17:50Z launcher: no commit for 60 s; 512 s elapsed. Files changed so far: README.md, docs/mutants/10-families-eigen.md, docs/worker-notes/demand-cc64ee01dd6b4e22b737c7cf714c38b3.md, tests/doc_examples.rs, tests/readme_for_users.rs.
 - 2026-12-08T15:18:50Z launcher: no commit for 60 s; 573 s elapsed. Files changed so far: README.md, docs/mutants/10-families-eigen.md, docs/worker-notes/demand-cc64ee01dd6b4e22b737c7cf714c38b3.md, tests/doc_examples.rs, tests/readme_for_users.rs.
 - 2026-12-08T15:19:50Z launcher: no commit for 60 s; 633 s elapsed. Files changed so far: README.md, docs/mutants/10-families-eigen.md, docs/worker-notes/demand-cc64ee01dd6b4e22b737c7cf714c38b3.md, tests/doc_examples.rs, tests/readme_for_users.rs.
+- Gate finished: GATE GREEN, exit 0. Committing notes.
