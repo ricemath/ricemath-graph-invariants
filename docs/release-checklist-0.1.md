@@ -81,3 +81,35 @@ these results do not claim a universal error bound for every possible graph.
   C lint reported `SKIPPED: no C files`; there are no JavaScript files to lint.
 
 No publish, tag or push command was run. `publish = false` remains set.
+
+## crates.io package
+
+Gate step `crates.io package: file list and size` output on this tree:
+
+    crates.io package: 68 files, archive 177601 bytes
+
+Extra paths of the `include` list (tuple `EXTRA` in `tools/gate.sh`): none.
+
+Test files left out of the package (`!/tests/<file>.rs` entries at the end of `include`). They check
+the repository, not the crate, and do not pass in a copy of the packed folder:
+
+- `tests/doc_examples.rs`: reads `docs/guide/*.md` and follows README links to repository documents.
+- `tests/fn_docs.rs`: runs scripts in `tools/lint/` and reads `PLAN.md` and `spec/`.
+- `tests/lint_standard.rs`: runs scripts in `tools/lint/`.
+- `tests/sverif.rs`: reads `capi/`, `wasm/`, `go/`, `python/`, `docs/sverif/` and `tools/gate.sh`.
+
+Owner steps for trusted publishing, after the first publish by hand:
+
+1. crates.io, crate `ricemath-graph-invariants`, Settings, Trusted Publishing: add repository
+   `ricemath/ricemath-graph-invariants-rust`, workflow `release.yml`, environment `crates-io`.
+2. GitHub, repository Settings, Environments: create `crates-io` with required reviewers.
+3. Later versions: set the version in `Cargo.toml` and `CHANGELOG.md`, then push the tag `v<version>`.
+
+Proof run (not a gate step), last line of each command:
+
+- `cargo package --allow-dirty --offline`:
+  `Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.82s`
+- `cargo test --offline` in a copy of `target/package/ricemath-graph-invariants-0.1.0/` outside the
+  repository (exit 0, 28 test results ok):
+  `all doctests ran in 1.25s; merged doctests compilation took 1.08s`
+  The temporary folder was not removed: the run rules of this row forbid `rm`.

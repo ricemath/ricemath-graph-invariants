@@ -37,6 +37,7 @@ for target in thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu
 done
 perl -MTest2::V0 -e1 2>/dev/null || fail "required Perl module Test2::V0 is missing"
 python3 -c 'import pytest' 2>/dev/null || fail "required Python module pytest is missing"
+python3 -c 'import setuptools, wheel' 2>/dev/null || fail "required Python modules setuptools and wheel are not installed"
 cargo fmt --version >/dev/null 2>&1 || fail "required Rust component rustfmt is not installed"
 cargo clippy --version >/dev/null 2>&1 || fail "required Rust component clippy is not installed"
 require_tool eslint
@@ -97,6 +98,61 @@ creators = metadata.get("creators")
 require(isinstance(creators, list) and bool(creators), ".zenodo.json creators are required")
 for creator in creators:
     require(creator.get("orcid") == "", ".zenodo.json creator orcid must be empty")
+PY
+
+step "crates.io package: file list and size"
+python3 -I - <<'PY'
+import fnmatch
+import subprocess
+import tarfile
+import tempfile
+from pathlib import Path
+
+# Extra paths of the Cargo.toml include list that a test reads (include_str!): none.
+EXTRA = ()
+ROOT_FILES = {
+    "Cargo.toml", "Cargo.toml.orig", "Cargo.lock", ".cargo_vcs_info.json", "README.md",
+    "LICENSE-MIT", "LICENSE-APACHE", "NOTICE", "PROVENANCE.md", "CHANGELOG.md", "CITATION.cff",
+}
+REQUIRED = ("Cargo.toml", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "src/lib.rs")
+LIMIT = 5_000_000
+
+
+def fail(message):
+    raise SystemExit(f"crates.io package: {message}")
+
+
+def allowed(path):
+    if path in ROOT_FILES or path.split("/", 1)[0] in {"src", "tests", "examples"}:
+        return "/" in path or path in ROOT_FILES
+    return any(
+        fnmatch.fnmatchcase(path, pattern) and path.count("/") == pattern.count("/")
+        for pattern in EXTRA
+    )
+
+
+run = subprocess.run(
+    ["cargo", "package", "--list", "--allow-dirty", "--offline"],
+    capture_output=True, text=True, check=False,
+)
+if run.returncode != 0:
+    fail(f"cargo package --list failed (exit {run.returncode}): {run.stderr.strip()}")
+files = [line.strip() for line in run.stdout.splitlines() if line.strip()]
+for path in files:
+    if not allowed(path):
+        fail(f"path not allowed in the package: {path}")
+for path in REQUIRED:
+    if path not in files:
+        fail(f"required file missing from the package: {path}")
+with tempfile.NamedTemporaryFile(suffix=".tar.gz") as archive:
+    with tarfile.open(archive.name, "w:gz") as tar:
+        for path in files:
+            if Path(path).is_file():
+                tar.add(path)
+    size = Path(archive.name).stat().st_size
+if size > LIMIT:
+    fail(f"archive is {size} bytes, more than {LIMIT}")
+print(f"crates.io package: {len(files)} files, archive {size} bytes")
 PY
 
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
@@ -189,6 +245,10 @@ node wasm/tests/replay.mjs target/wasm/ricemath_graph_invariants_wasm.wasm < tar
 node wasm/tests/replay_oracle.mjs target/wasm/ricemath_graph_invariants_wasm.wasm
 node wasm/tests/kinds.mjs target/wasm/ricemath_graph_invariants_wasm.wasm
 
+step "WebAssembly: npm package, npm pack tarball installs offline; load() with no argument and load(bytes)"
+bash wasm/build-npm.sh --offline --locked $J
+node --test-reporter=spec wasm/tests/package.mjs target/wasm/fixture_results.tsv
+
 step "WebAssembly: example of docs/wasm.md, output as in the document"
 node wasm/js/example.mjs target/wasm/ricemath_graph_invariants_wasm.wasm > target/wasm/example.actual
 awk '
@@ -240,7 +300,29 @@ ruff check --config tools/lint/ruff.toml python && ruff format --config tools/li
 step "Python: package tests under pytest (ctypes over the C library)"
 mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-graph-invariants-wasm --example fixture_results > target/python/fixture_results.tsv
-PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_GRAPH_INVARIANTS_LIB="$PWD/target/release/libricemath_graph_invariants_capi.so" RICEMATH_GRAPH_INVARIANTS_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
+PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_GRAPH_INVARIANTS_LIB="$PWD/target/release/libricemath_graph_invariants_capi.so" RICEMATH_GRAPH_INVARIANTS_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider --ignore=python/tests/wheel python/tests
+step "Python: pyo3 package build, clippy -D warnings, no unsafe, tests (python/pyo3)"
+bash python/pyo3/check.sh
+step "Python: maturin wheel build (pyo3 + ctypes), install, pyo3 module check and replay"
+wheel_dir=target/wheels
+mkdir -p "$wheel_dir" python/pyrmgraphinvariants/_lib
+find "$wheel_dir" -name 'pyrmgraphinvariants-*.whl' -delete
+# The ctypes fallback library goes into the wheel next to the pyo3 module (ignored by git).
+cp target/release/libricemath_graph_invariants_capi.so python/pyrmgraphinvariants/_lib/
+(cd python && PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH" CARGO_NET_OFFLINE=true CARGO_TARGET_DIR="$PWD/../target/pyo3" \
+  maturin build --quiet --release --offline --locked $J -o "../$wheel_dir")
+wheels=$(find "$wheel_dir" -name 'pyrmgraphinvariants-0.1.0-cp311-abi3-*.whl')
+[ "$(printf '%s\n' "$wheels" | grep -c .)" -eq 1 ] || { echo "expected exactly one abi3 pyrmgraphinvariants wheel: $wheels"; exit 1; }
+python3 -m zipfile -l "$wheels" | grep -q 'pyrmgraphinvariants/_lib/' || { echo "wheel lacks pyrmgraphinvariants/_lib/"; exit 1; }
+python3 -m zipfile -l "$wheels" | grep -q 'pyrmgraphinvariants/_native_pyo3' || { echo "wheel lacks pyrmgraphinvariants/_native_pyo3"; exit 1; }
+python3 -m venv --clear --system-site-packages target/wheel-venv
+target/wheel-venv/bin/python -m pip install --quiet --no-deps --no-index --force-reinstall "$wheels"
+venv_python="$PWD/target/wheel-venv/bin/python"
+(cd target && env -u RICEMATH_GRAPH_INVARIANTS_LIB -u PYTHONPATH "$venv_python" -I -c 'import pyrmgraphinvariants as gi, sys; m = sys.modules["pyrmgraphinvariants._native_pyo3"]; assert gi.BACKEND == "pyo3" and gi.chromatic_number is m.chromatic_number, gi.BACKEND; print("pyo3 module in use:", m.__file__)')
+replay_test="$PWD/python/tests/test_replay.py"
+wheel_tests="$PWD/python/tests/wheel"
+results="$PWD/target/python/fixture_results.tsv"
+(cd target && env -u RICEMATH_GRAPH_INVARIANTS_LIB -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 RICEMATH_GRAPH_INVARIANTS_RESULTS="$results" RICEMATH_WHEEL="$PWD/../$wheels" "$venv_python" -m pytest -q -p no:cacheprovider --rootdir . "$replay_test" "$wheel_tests")
 
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=
 

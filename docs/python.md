@@ -3,12 +3,42 @@
 ## Status
 
 Parts 1 to 4 are done: the ctypes package, public functions and stubs, fixture
-replay, thread tests, and this checked example. The package is not published;
-there is no wheel. Python 3.10 or later is required.
+replay, thread tests, and this checked example. The pyo3 route is done: the PyPI
+package `pyrmgraphinvariants` is a maturin platform wheel
+(`cp311-abi3-<platform>`). The wheel uses the compiled pyo3 module
+`pyrmgraphinvariants._native_pyo3`, and it also holds the ctypes layer with the C
+library inside as a fallback. Python 3.11 or later is required.
+
+## Install
+
+```sh
+pip install pyrmgraphinvariants
+```
+
+```python
+import pyrmgraphinvariants
+```
+
+`import pyrmgraphinvariants` uses the compiled pyo3 module
+`pyrmgraphinvariants._native_pyo3` when it imports. Else it uses the ctypes layer
+over the shared C library in `pyrmgraphinvariants/_lib/`. The public names, the
+signatures and the error classes are the same in both cases;
+`pyrmgraphinvariants.BACKEND` is `"pyo3"` or `"ctypes"`. An installed package
+needs neither Rust nor `RICEMATH_GRAPH_INVARIANTS_LIB`.
+
+`python/pyproject.toml` builds the wheel with maturin (`bindings = "pyo3"`,
+`module-name = "pyrmgraphinvariants._native_pyo3"`, abi3 for CPython 3.11+) from
+`python/pyo3`. The build copies the C library into `pyrmgraphinvariants/_lib/`
+first (`tools/gate.sh` wheel step, `.github/workflows/wheels.yml`).
+`.github/workflows/wheels.yml` builds wheels with maturin-action for Linux
+(x86_64, aarch64), macOS (x86_64, arm64) and Windows (AMD64) and does not publish
+them. The gate wheel step installs the wheel in a fresh virtual environment,
+checks that `pyrmgraphinvariants._native_pyo3` is in use, and runs the fixture
+replay and `python/tests/wheel/`.
 
 ## Why ctypes
 
-`python/ricemath_graph_invariants` is pure Python over the C library. It uses only
+`python/pyrmgraphinvariants` is pure Python over the C library. It uses only
 the standard library and contains no formulas. Users need the shared C library,
 but need no compiler when that library is supplied for their platform. Building
 that library from this checkout requires Rust and Cargo.
@@ -22,15 +52,16 @@ cargo build --release -p ricemath-graph-invariants-capi
 PYTHONPATH=python python3 python/examples/example.py
 ```
 
-The loader defaults to the library in `target/release/`: a `.so` on Linux,
-`.dylib` on macOS, or `.dll` on Windows. Set
-`RICEMATH_GRAPH_INVARIANTS_LIB=<path>` to select another shared library.
+The loader tries, in order, `RICEMATH_GRAPH_INVARIANTS_LIB=<path>`, then
+`_lib/<library>` next to `_native.py` (an installed wheel), then the library in
+`target/release/`: a `.so` on Linux, `.dylib` on macOS, or `.dll` on Windows.
+The not-found error names all three.
 `PYTHONPATH=python` makes the local package importable; the library override
 selects the native library and does not replace the Python import path.
 
 ## API
 
-Import `ricemath_graph_invariants` (abbreviated `gi` in the example). The table
+Import `pyrmgraphinvariants` (abbreviated `gi` in the example). The table
 names every public export. C names below include the `rm_graphinv_` prefix.
 Functions taking `g` accept a `Graph`; counts and constructor dimensions are
 nonnegative integers that fit the platform C `size_t`.

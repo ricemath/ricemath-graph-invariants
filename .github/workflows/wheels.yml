@@ -1,0 +1,65 @@
+name: wheels
+# Builds the pyrmgraphinvariants platform wheels with maturin and uploads them as an artifact.
+# Each wheel is cp311-abi3-<platform>: the pyo3 module pyrmgraphinvariants._native_pyo3 plus the
+# ctypes layer and its C library (the fallback when the pyo3 module does not import).
+# There is no publish step and no secret: uploading to PyPI is a separate, manual decision.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  wheels:
+    name: wheels ${{ matrix.os }} ${{ matrix.archs }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-24.04, archs: x86_64, target: x86_64-unknown-linux-gnu, lib: libricemath_graph_invariants_capi.so }
+          - { os: ubuntu-24.04-arm, archs: aarch64, target: aarch64-unknown-linux-gnu, lib: libricemath_graph_invariants_capi.so }
+          - { os: macos-13, archs: x86_64, target: x86_64-apple-darwin, lib: libricemath_graph_invariants_capi.dylib }
+          - { os: macos-14, archs: arm64, target: aarch64-apple-darwin, lib: libricemath_graph_invariants_capi.dylib }
+          - { os: windows-2022, archs: AMD64, target: x86_64-pc-windows-msvc, lib: ricemath_graph_invariants_capi.dll }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      # The C library of the ctypes layer; on Linux it is built in the manylinux container below.
+      - name: C library (macOS, Windows)
+        if: runner.os != 'Linux'
+        shell: bash
+        run: |
+          cargo build --release --locked -p ricemath-graph-invariants-capi
+          mkdir -p python/pyrmgraphinvariants/_lib
+          cp "target/release/${{ matrix.lib }}" python/pyrmgraphinvariants/_lib/
+      - uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # v1.51.0
+        with:
+          working-directory: python
+          target: ${{ matrix.target }}
+          manylinux: auto
+          args: --release --locked --out ../wheelhouse
+          before-script-linux: >-
+            cd .. && cargo build --release --locked -p ricemath-graph-invariants-capi &&
+            mkdir -p python/pyrmgraphinvariants/_lib &&
+            cp target/release/${{ matrix.lib }} python/pyrmgraphinvariants/_lib/
+      # The replay runs from a folder outside python/, against the installed wheel.
+      - name: Replay against the installed wheel
+        shell: bash
+        run: |
+          mkdir -p target/python
+          cargo run --locked --quiet -p ricemath-graph-invariants-wasm --example fixture_results > target/python/fixture_results.tsv
+          python -m venv wheel-venv
+          venv_python=wheel-venv/bin/python
+          [ -x "$venv_python" ] || venv_python=wheel-venv/Scripts/python.exe
+          "$venv_python" -m pip install pytest
+          "$venv_python" -m pip install --no-index --no-deps wheelhouse/*.whl
+          cd target
+          RICEMATH_GRAPH_INVARIANTS_RESULTS="$PWD/python/fixture_results.tsv" "../$venv_python" -m pytest -q -p no:cacheprovider --rootdir . ../python/tests/test_replay.py
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: wheels-${{ matrix.os }}-${{ matrix.archs }}
+          path: wheelhouse/*.whl
+          if-no-files-found: error

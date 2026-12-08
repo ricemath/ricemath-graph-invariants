@@ -9,7 +9,9 @@ export declare class GraphError extends Error {
   reason: string;
   constructor(code: number, kindName: string, field?: string, reason?: string);
 }
-export declare function load(source: BufferSource | WebAssembly.Module): Promise<GraphInvariants>;
+export declare const WASM_FILE: "ricemath_graph_invariants_wasm.wasm";
+/** With no argument, loads the module packaged next to graph-invariants.js. */
+export declare function load(source?: BufferSource | WebAssembly.Module): Promise<GraphInvariants>;
 export interface Graph {
   readonly n: number;
   readonly adjacency: Uint32Array;
