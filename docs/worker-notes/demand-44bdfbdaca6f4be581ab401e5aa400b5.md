@@ -1,0 +1,4 @@
+# Worker notes: GRAPHINV-CAPI-MUTANTS-9-BUILD
+
+Plan: read capi/src/lib.rs build() near line 62 and copy_text near 177, write tests in capi/tests/mutants_9_build.rs that kill the `<` mutants, document the TIMEOUT loop in docs/mutants/capi-9-build.md, run gate.
+- read lib.rs: line 62 mutants identical to capi-8 row (equivalent); write C-boundary evidence tests + doc
