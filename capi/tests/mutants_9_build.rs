@@ -1,7 +1,7 @@
 //! C boundary evidence for the comparison in `build` (see docs/mutants/capi-9-build.md).
 use core::ffi::CStr;
 use core::ptr;
-use ricemath_graph_invariants::{Graph, matching, metric};
+use ricemath_graph_invariants::{Error, Graph, matching, metric};
 use ricemath_graph_invariants_capi as capi;
 
 fn plain(n: u32, edges: &[(usize, usize)]) -> capi::RmGraphinvGraph {
@@ -121,10 +121,7 @@ fn one_sided_and_diagonal_bits_give_invalid_input_for_g_through_c() {
             *row |= 1 << v;
         }
         let mut out = u64::MAX;
-        let mut detail = capi::Fault::detail(&capi::fault_of(
-            &ricemath_graph_invariants::Error::NoValue { reason: "x" },
-            &[],
-        ));
+        let mut detail = capi::Fault::detail(&capi::fault_of(&Error::NoValue { reason: "x" }, &[]));
         // SAFETY: g, out and detail are valid, separate and aligned.
         let code = unsafe {
             capi::rm_graphinv_triangle_count(
@@ -140,7 +137,7 @@ fn one_sided_and_diagonal_bits_give_invalid_input_for_g_through_c() {
         assert_eq!(detail.set, 0);
         assert_eq!(
             detail.field.first().copied(),
-            Some(core::ffi::c_char::from_ne_bytes([b'g']))
+            Some(core::ffi::c_char::from_ne_bytes(*b"g"))
         );
         assert_eq!(detail.field.get(1).copied(), Some(0));
         assert_eq!(out, u64::MAX, "output stays untouched");

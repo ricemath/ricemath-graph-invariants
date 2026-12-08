@@ -5,3 +5,4 @@ Plan: read capi/src/lib.rs build() near line 62 and copy_text near 177, write te
 - new tests pass (3, 1.6 s); starting cargo mutants run
 - hand mutant <= at line 62: all capi tests pass (equivalent); a snapshot caught the temporary edit, restored lib.rs from base
 - hand mutant > also survives; wrote docs/mutants/capi-9-build.md; running gate
+- fixed fmt/clippy in new test; rerunning gate
