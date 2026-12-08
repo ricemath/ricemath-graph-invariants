@@ -17,25 +17,33 @@ fn plain(n: u32, edges: &[(usize, usize)]) -> capi::RmGraphinvGraph {
     capi::RmGraphinvGraph { n, adjacency }
 }
 
-fn core_graph(n: usize, edges: &[(usize, usize)]) -> Graph {
-    let mut g = Graph::empty(n).expect("order is valid");
+fn core_graph(n: usize, edges: &[(usize, usize)]) -> Result<Graph, Error> {
+    let mut g = Graph::empty(n)?;
     for &(u, v) in edges {
         g = g.with_edge(u, v);
     }
-    g
+    Ok(g)
 }
 
 fn c_triangles(g: &capi::RmGraphinvGraph) -> (i32, u64) {
     let mut out = u64::MAX;
     // SAFETY: g and out are valid, separate and aligned; detail is null.
-    let code = unsafe { capi::rm_graphinv_triangle_count(g, &mut out, ptr::null_mut()) };
+    let code = unsafe {
+        capi::rm_graphinv_triangle_count(ptr::from_ref(g), ptr::from_mut(&mut out), ptr::null_mut())
+    };
     (code, out)
 }
 
 fn c_components(g: &capi::RmGraphinvGraph) -> (i32, usize) {
     let mut out = usize::MAX;
     // SAFETY: g and out are valid, separate and aligned; detail is null.
-    let code = unsafe { capi::rm_graphinv_component_count(g, &mut out, ptr::null_mut()) };
+    let code = unsafe {
+        capi::rm_graphinv_component_count(
+            ptr::from_ref(g),
+            ptr::from_mut(&mut out),
+            ptr::null_mut(),
+        )
+    };
     (code, out)
 }
 
@@ -45,7 +53,13 @@ fn c_matching(g: &capi::RmGraphinvGraph) -> (i32, capi::RmGraphinvPoly) {
         coefficients: [capi::i128_of(-1); 33],
     };
     // SAFETY: g and out are valid, separate and aligned; detail is null.
-    let code = unsafe { capi::rm_graphinv_matching_polynomial(g, &mut out, ptr::null_mut()) };
+    let code = unsafe {
+        capi::rm_graphinv_matching_polynomial(
+            ptr::from_ref(g),
+            ptr::from_mut(&mut out),
+            ptr::null_mut(),
+        )
+    };
     (code, out)
 }
 
@@ -53,6 +67,8 @@ fn check(n: u32, edges: &[(usize, usize)]) {
     let g = plain(n, edges);
     let order = usize::try_from(n).unwrap_or(usize::MAX);
     let core = core_graph(order, edges);
+    assert!(core.is_ok(), "{edges:?}");
+    let Ok(core) = core else { return };
     assert_eq!(
         c_triangles(&g),
         (0, metric::triangle_count(&core)),
@@ -110,7 +126,13 @@ fn one_sided_and_diagonal_bits_give_invalid_input_for_g_through_c() {
             &[],
         ));
         // SAFETY: g, out and detail are valid, separate and aligned.
-        let code = unsafe { capi::rm_graphinv_triangle_count(&g, &mut out, &mut detail) };
+        let code = unsafe {
+            capi::rm_graphinv_triangle_count(
+                ptr::from_ref(&g),
+                ptr::from_mut(&mut out),
+                ptr::from_mut(&mut detail),
+            )
+        };
         assert_eq!(code, 257, "{u} {v}");
         assert_eq!(capi::rm_graphinv_error_kind(code), 1);
         assert_eq!(kind_name(code), "invalid_input");
@@ -118,7 +140,7 @@ fn one_sided_and_diagonal_bits_give_invalid_input_for_g_through_c() {
         assert_eq!(detail.set, 0);
         assert_eq!(
             detail.field.first().copied(),
-            Some(b'g' as core::ffi::c_char)
+            Some(core::ffi::c_char::from_ne_bytes([b'g']))
         );
         assert_eq!(detail.field.get(1).copied(), Some(0));
         assert_eq!(out, u64::MAX, "output stays untouched");
