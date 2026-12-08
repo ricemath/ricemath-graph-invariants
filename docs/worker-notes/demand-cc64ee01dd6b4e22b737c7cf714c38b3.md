@@ -3,3 +3,4 @@
 - Last: gate passed every step through 'validation report'; the final no_std cargo test step was still running when I stopped (background task bz0q0zxzd). Prefix fix is in HEAD via launcher snapshot.
 - 2026-12-08T15:12:48Z launcher: no commit for 60 s; 211 s elapsed. Files changed so far: README.md, docs/mutants/10-families-eigen.md, docs/worker-notes/demand-cc64ee01dd6b4e22b737c7cf714c38b3.md, tests/doc_examples.rs, tests/readme_for_users.rs.
 - 2026-12-08T15:13:48Z launcher: no commit for 60 s; 271 s elapsed. Files changed so far: README.md, docs/mutants/10-families-eigen.md, docs/worker-notes/demand-cc64ee01dd6b4e22b737c7cf714c38b3.md, tests/doc_examples.rs, tests/readme_for_users.rs.
+- 2026-12-08T15:14:49Z launcher: no commit for 60 s; 331 s elapsed. Files changed so far: README.md, docs/mutants/10-families-eigen.md, docs/worker-notes/demand-cc64ee01dd6b4e22b737c7cf714c38b3.md, tests/doc_examples.rs, tests/readme_for_users.rs.
