@@ -1,0 +1,2 @@
+- Plan: resolve README.md conflict markers keeping both sides, verify no markers, commit.
+- Resolved README.md: kept PyPI section (HEAD) and Go/Perl/Excel/XLL/MATLAB sections (dev-003). 0 markers. Committing.
