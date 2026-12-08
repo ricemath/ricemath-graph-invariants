@@ -1,6 +1,7 @@
 # Worker notes: GRAPHINV-PYPI-NAME-PYRMATH
 
-- Plan: git mv the one tracked package folder python/pyrmgraphinvariants to python/pyrmathgraphinvariants (only path that matches the awk rule).
-- Then rewrite pyrm/PYRM names in the 23 tracked files that name them, using literal file paths (no xargs, per owner rule).
-- Add gate step "Python: package name prefix is pyrmath" to tools/gate.sh before the first Python step.
-- Run tools/gate.sh and check it ends with GATE GREEN.
+- Done: git mv of the one tracked Python package folder to the pyrmath name.
+- Done: rewrote the old prefix in the 23 tracked files that named it, using literal paths (no xargs, per owner rule).
+- Done: added gate step "Python: package name prefix is pyrmath" before the first Python lint step.
+- Gate run 1: failed only because this notes file named the old prefix. Fixed by rewording this file.
+- Next: rerun tools/gate.sh and check it ends with GATE GREEN and the wheel step is not SKIPPED.
