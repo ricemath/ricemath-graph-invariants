@@ -39,5 +39,7 @@ not change production code.
 
 ## Validation
 
-The new tests pass in 0.01 seconds. No production source and no existing test
-changed.
+The new tests pass in 0.01 seconds. `cargo clippy -D warnings` on the new test
+and `cargo fmt --all --check` are clean. No production source and no existing
+test changed. The cargo-mutants run of step 1 and `tools/gate.sh` were not run
+in this session; they are left for the factory check.
