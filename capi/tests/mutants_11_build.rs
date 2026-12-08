@@ -34,8 +34,8 @@ fn c_line_graph(
 }
 
 /// The five-vertex graph whose upper-triangle pairs are selected by the bits of `mask`.
-fn core_graph(mask: u32) -> Graph {
-    let mut g = Graph::empty(5).expect("order 5 is valid");
+fn core_graph(empty: Graph, mask: u32) -> Graph {
+    let mut g = empty;
     let mut bit = 0;
     for u in 0..5 {
         for v in u + 1..5 {
