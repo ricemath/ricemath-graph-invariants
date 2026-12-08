@@ -4,17 +4,21 @@ The workflow cannot run in the factory, so the gate checks its structure offline
 the py-v* trigger, the job order (publish needs wheels), the id-token permission only on
 publish, the version check before the upload, and a 40-hex commit pin with a version
 comment on every uses: line. It also fails when any file under .github/workflows/ names a
-retired macOS runner (macos-13 or macos-14). Run with --self-test to check that each rule
-rejects a bad file.
+retired macOS runner (macos-13 or macos-14). It also fails when the version in
+python/pyproject.toml differs from the version in the root Cargo.toml. Run with --self-test to
+check that each rule rejects a bad file.
 """
 
 import pathlib
 import re
 import sys
+import tomllib
 
 WORKFLOW = pathlib.Path(".github/workflows/wheels.yml")
 WORKFLOW_DIR = pathlib.Path(".github/workflows")
 RETIRED_RUNNER = re.compile(r"macos-1[34](?![0-9])")
+CRATE = pathlib.Path("Cargo.toml")
+PYPROJECT = pathlib.Path("python/pyproject.toml")
 ML = re.MULTILINE
 PIN = re.compile(
     r"^\s*(?:-\s+)?uses:\s+[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+(?:/[-A-Za-z0-9_./]+)?"
@@ -179,6 +183,26 @@ def check_runners(name: str, text: str) -> list[str]:
     ]
 
 
+def check_version(crate: str, pyproject: str) -> list[str]:
+    """Return an error when the two TOML texts do not state the same version."""
+    want = tomllib.loads(crate)["package"]["version"]
+    found = tomllib.loads(pyproject)["project"]["version"]
+    if found == want:
+        return []
+    return [f"{PYPROJECT} has version {found}, but {CRATE} has version {want}"]
+
+
+def self_test_version(crate: str, pyproject: str) -> list[str]:
+    """Return the failures: the real files pass and a differing version is rejected."""
+    failures = [f"the real files differ: {e}" for e in check_version(crate, pyproject)]
+    changed, count = re.subn(r'^version = ".*"$', 'version = "0.0.0"', pyproject, flags=ML)
+    if count != 1:
+        failures.append("version line not found in python/pyproject.toml")
+    elif not check_version(crate, changed):
+        failures.append("differing python version not rejected")
+    return failures
+
+
 MUTATIONS = (
     ('tags: ["py-v*"]', 'tags: ["v*"]'),
     ('tags: ["py-v*"]', 'tags: ["py-v*", "v*"]'),
@@ -226,20 +250,27 @@ def self_test_runners(text: str) -> list[str]:
 def main() -> int:
     """Check the workflow, or run the self-test with --self-test."""
     text = WORKFLOW.read_text(encoding="utf-8")
+    crate = CRATE.read_text(encoding="utf-8")
+    pyproject = PYPROJECT.read_text(encoding="utf-8")
     if "--self-test" in sys.argv[1:]:
         failures = self_test(text) + self_test_runners(text)
+        failures += self_test_version(crate, pyproject)
         for failure in failures:
             print(f"check_wheels_workflow self-test: {failure}", file=sys.stderr)
         if failures:
             return 1
-        print(f"check_wheels_workflow self-test: {len(MUTATIONS)} mutations, 2 runners rejected")
+        count = len(MUTATIONS)
+        print(f"check_wheels_workflow self-test: {count} mutations, 2 runners, 1 version rejected")
         return 0
     errors = check(text)
     for other in sorted(WORKFLOW_DIR.glob("*.y*ml")):
         errors.extend(check_runners(str(other), other.read_text(encoding="utf-8")))
     for error in errors:
         print(f"gate: ERROR: {WORKFLOW}: {error}", file=sys.stderr)
-    if errors:
+    version_errors = check_version(crate, pyproject)
+    for error in version_errors:
+        print(f"gate: ERROR: {error}", file=sys.stderr)
+    if errors or version_errors:
         return 1
     print(f"{WORKFLOW}: trigger, jobs, permissions, version check, pins and runners are correct")
     return 0
