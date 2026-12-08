@@ -6,3 +6,4 @@ Plan: read capi/src/lib.rs build() near line 62 and copy_text near 177, write te
 - hand mutant <= at line 62: all capi tests pass (equivalent); a snapshot caught the temporary edit, restored lib.rs from base
 - hand mutant > also survives; wrote docs/mutants/capi-9-build.md; running gate
 - fixed fmt/clippy in new test; rerunning gate
+- 2026-12-08T02:51:33Z launcher: no commit for 60 s; 241 s elapsed. Files changed so far: capi/tests/mutants_9_build.rs, docs/mutants/capi-9-build.md, docs/worker-notes/demand-44bdfbdaca6f4be581ab401e5aa400b5.md.
