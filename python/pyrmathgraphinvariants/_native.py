@@ -60,7 +60,9 @@ Detail = _struct(
 
 _CONSTRUCTORS = """empty:n path:n cycle:n complete:n star:n wheel:n hypercube:d
 complete_bipartite:a,b grid:r,c petersen: from_edges:n,edges"""
-CONSTRUCTORS = dict(item.split(":") for item in _CONSTRUCTORS.split())
+CONSTRUCTORS: dict[str, str] = {
+    name: params for name, params in (item.split(":") for item in _CONSTRUCTORS.split())
+}
 INTEGERS = {}
 for _names, _parameter, _type in (
     ("chromatic_number independence_number clique_number component_count", "g", size),
@@ -94,4 +96,5 @@ for _name in _SPECTRA.split():
 _TABLE += [("error_kind", [i32], i32), ("error_kind_name", [i32], string), ("version", [], string)]
 for _name, _args, _out in _TABLE:
     _function = getattr(LIB, "rm_graphinv_" + _name)
-    _function.argtypes, _function.restype = _args, _out
+    for _attr, _value in (("argtypes", _args), ("restype", _out)):
+        setattr(_function, _attr, _value)

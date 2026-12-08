@@ -16,7 +16,7 @@ def test_public_contract() -> None:
     tree = ast.parse((root / "python/pyrmathgraphinvariants/__init__.pyi").read_text())
     nodes = list(ast.walk(tree))
     names = {getattr(n, "name", getattr(n, "id", getattr(n, "asname", ""))) for n in nodes}
-    assert set(gi.__all__) <= names
+    assert set(vars(gi)["__all__"]) <= names
     for node in nodes:
         if isinstance(node, ast.FunctionDef):
             expected = [arg.arg for arg in node.args.args]

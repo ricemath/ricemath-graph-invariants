@@ -1,12 +1,14 @@
 """Exceptions copied from the detail of one C call."""
 
-from ._native import LIB, Detail
+from typing import Any
+
+from ._native import LIB
 
 
 class GraphInvariantsError(Exception):
     """A native failure with optional numeric detail fields."""
 
-    def __init__(self, code: int, detail: Detail) -> None:
+    def __init__(self, code: int, detail: Any) -> None:
         """Copy the status, kind, position, and this call's details."""
         self.code = code
         self.kind = LIB.rm_graphinv_error_kind(code)
@@ -33,7 +35,7 @@ class NullPointerError(GraphInvariantsError):
     """A required C pointer is null (kind 3)."""
 
 
-def check(code: int, detail: Detail) -> None:
+def check(code: int, detail: Any) -> None:
     """Raise the exception for a failed call using its own detail struct."""
     if code:
         error = {1: InvalidInputError, 2: NoValueError, 3: NullPointerError}.get(

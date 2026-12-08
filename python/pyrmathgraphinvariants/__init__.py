@@ -23,7 +23,7 @@ except ImportError:
 
     for _name in ("GraphInvariantsError", "InvalidInputError", "NoValueError", "NullPointerError"):
         setattr(_impl, _name, getattr(_ctypes_errors, _name))
-    _impl.__version__ = LIB.rm_graphinv_version().decode()
+    vars(_impl).update(__version__=LIB.rm_graphinv_version().decode())
     BACKEND = "ctypes"
 else:
     BACKEND = "pyo3"
