@@ -57,10 +57,11 @@ fn bytes_until_nul(text: &[core::ffi::c_char]) -> Vec<u8> {
 
 #[test]
 fn every_graph_on_five_vertices_gives_the_core_line_graph_through_the_c_function() {
+    let empty = Graph::empty(5).expect("order 5 is valid");
     for mask in 0..1024_u32 {
-        let core = core_graph(mask);
-        let plain = capi::graph_of(&core);
-        let expected = chromatic::line_graph(&core).expect("ten edges fit");
+        let base = core_graph(empty, mask);
+        let plain = capi::graph_of(&base);
+        let expected = chromatic::line_graph(&base).expect("ten edges fit");
         let (code, out, detail) = c_line_graph(&plain);
         assert_eq!(code, capi::RM_GRAPHINV_OK, "mask {mask}");
         assert_eq!(detail.code, 0, "mask {mask}");
@@ -69,7 +70,7 @@ fn every_graph_on_five_vertices_gives_the_core_line_graph_through_the_c_function
         assert_eq!(out, capi::graph_of(&expected), "mask {mask}");
         assert_eq!(
             usize::try_from(out.n).expect("small"),
-            core.size(),
+            base.size(),
             "mask {mask}"
         );
     }
@@ -78,10 +79,12 @@ fn every_graph_on_five_vertices_gives_the_core_line_graph_through_the_c_function
 #[test]
 fn full_order_and_one_sided_bits_at_the_bound() {
     // n exactly at the bound 32 with the last pair {30, 31}: one edge, line graph K1.
-    let core = Graph::empty(32).expect("order 32 is valid").with_edge(30, 31);
-    let (code, out, detail) = c_line_graph(&capi::graph_of(&core));
+    let base = Graph::empty(32)
+        .expect("order 32 is valid")
+        .with_edge(30, 31);
+    let (code, out, detail) = c_line_graph(&capi::graph_of(&base));
     assert_eq!((code, detail.code), (0, 0));
-    let expected = chromatic::line_graph(&core).expect("one edge fits");
+    let expected = chromatic::line_graph(&base).expect("one edge fits");
     assert_eq!(out, capi::graph_of(&expected));
     assert_eq!(out.n, 1);
 
