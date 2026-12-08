@@ -373,8 +373,23 @@ fn sub_poly(a: &IntPoly, b: &IntPoly) -> IntPoly {
 
 #[cfg(test)]
 mod tests {
-    use super::is_complete;
+    use super::{colourable, is_complete};
     use crate::Graph;
+    use crate::graph::MAX_VERTICES;
+
+    #[test]
+    fn colouring_of_the_five_cycle_follows_the_saturation_order() {
+        // The cycle 0-2-1-3-4-0. All degrees are 2, so the most saturated vertex is next and
+        // the highest label wins a tie: 4, 3, 1, 2, 0. Each takes its lowest free colour,
+        // which gives the classes {1, 4}, {2, 3} and {0} as vertex bitsets.
+        let g = Graph::from_edges(5, &[[0, 2], [2, 1], [1, 3], [3, 4], [4, 0]]).unwrap();
+        let mut classes = [0; MAX_VERTICES];
+        assert!(colourable(&g, 3, &mut classes, 0));
+        assert_eq!(
+            classes.get(..4),
+            Some(&[0b1_0010, 0b0_1100, 0b0_0001, 0][..])
+        );
+    }
 
     #[test]
     fn is_complete_true_for_complete_and_empty_order() {
