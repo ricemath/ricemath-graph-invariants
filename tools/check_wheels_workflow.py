@@ -3,7 +3,9 @@
 The workflow cannot run in the factory, so the gate checks its structure offline:
 the py-v* trigger, the job order (publish needs wheels), the id-token permission only on
 publish, the version check before the upload, and a 40-hex commit pin with a version
-comment on every uses: line. Run with --self-test to check that each rule rejects a bad file.
+comment on every uses: line. It also fails when any file under .github/workflows/ names a
+retired macOS runner (macos-13 or macos-14). Run with --self-test to check that each rule
+rejects a bad file.
 """
 
 import pathlib
@@ -11,6 +13,8 @@ import re
 import sys
 
 WORKFLOW = pathlib.Path(".github/workflows/wheels.yml")
+WORKFLOW_DIR = pathlib.Path(".github/workflows")
+RETIRED_RUNNER = re.compile(r"macos-1[34](?![0-9])")
 ML = re.MULTILINE
 PIN = re.compile(
     r"^\s*(?:-\s+)?uses:\s+[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+(?:/[-A-Za-z0-9_./]+)?"
@@ -166,6 +170,15 @@ def check(text: str) -> list[str]:
     return errors
 
 
+def check_runners(name: str, text: str) -> list[str]:
+    """Return one error for each line of a workflow file that names a retired macOS runner."""
+    return [
+        f"{name} line {number}: GitHub retired this macOS runner: {match.group(0)}"
+        for number, line in enumerate(text.splitlines(), 1)
+        for match in RETIRED_RUNNER.finditer(line)
+    ]
+
+
 MUTATIONS = (
     ('tags: ["py-v*"]', 'tags: ["v*"]'),
     ('tags: ["py-v*"]', 'tags: ["py-v*", "v*"]'),
@@ -199,23 +212,36 @@ def self_test(text: str) -> list[str]:
     return failures
 
 
+def self_test_runners(text: str) -> list[str]:
+    """Return the failures: the real files pass and each retired runner is rejected."""
+    failures = [f"retired runner in the real file: {e}" for e in check_runners("wheels.yml", text)]
+    for current, retired in (("macos-15-intel", "macos-13"), ("macos-15", "macos-14")):
+        if f"os: {current}," not in text:
+            failures.append(f"runner not found in the workflow: {current}")
+        elif not check_runners("wheels.yml", text.replace(f"os: {current},", f"os: {retired},", 1)):
+            failures.append(f"retired runner not rejected: {retired}")
+    return failures
+
+
 def main() -> int:
     """Check the workflow, or run the self-test with --self-test."""
     text = WORKFLOW.read_text(encoding="utf-8")
     if "--self-test" in sys.argv[1:]:
-        failures = self_test(text)
+        failures = self_test(text) + self_test_runners(text)
         for failure in failures:
             print(f"check_wheels_workflow self-test: {failure}", file=sys.stderr)
         if failures:
             return 1
-        print(f"check_wheels_workflow self-test: {len(MUTATIONS)} mutations rejected")
+        print(f"check_wheels_workflow self-test: {len(MUTATIONS)} mutations, 2 runners rejected")
         return 0
     errors = check(text)
+    for other in sorted(WORKFLOW_DIR.glob("*.y*ml")):
+        errors.extend(check_runners(str(other), other.read_text(encoding="utf-8")))
     for error in errors:
         print(f"gate: ERROR: {WORKFLOW}: {error}", file=sys.stderr)
     if errors:
         return 1
-    print(f"{WORKFLOW}: trigger, jobs, permissions, version check and pins are correct")
+    print(f"{WORKFLOW}: trigger, jobs, permissions, version check, pins and runners are correct")
     return 0
 
 
