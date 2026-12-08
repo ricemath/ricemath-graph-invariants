@@ -8,11 +8,11 @@ from dataclasses import dataclass, replace
 from itertools import chain
 from pathlib import Path
 
-import pyrmgraphinvariants as gi
+import pyrmathgraphinvariants as gi
 import pytest
-from pyrmgraphinvariants import _native as native
-from pyrmgraphinvariants._errors import GraphInvariantsError as CtypesError
-from pyrmgraphinvariants._errors import check
+from pyrmathgraphinvariants import _native as native
+from pyrmathgraphinvariants._errors import GraphInvariantsError as CtypesError
+from pyrmathgraphinvariants._errors import check
 
 _MASK = (1 << 64) - 1
 _RESULTS_ENV = "RICEMATH_GRAPH_INVARIANTS_RESULTS"

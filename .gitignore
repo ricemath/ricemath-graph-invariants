@@ -14,4 +14,4 @@ __pycache__/
 /wasm/js/LICENSE-APACHE
 /wasm/js/NOTICE
 /wasm/js/*.tgz
-/python/pyrmgraphinvariants/_lib/
+/python/pyrmathgraphinvariants/_lib/

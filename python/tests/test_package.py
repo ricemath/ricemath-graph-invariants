@@ -7,16 +7,16 @@ import subprocess
 import sys
 from pathlib import Path
 
-import pyrmgraphinvariants as gi
+import pyrmathgraphinvariants as gi
 
 
 def test_public_contract() -> None:
     """Given stubs and Cargo metadata, when inspected, then signatures/version agree."""
     root = Path(__file__).resolve().parents[2]
-    tree = ast.parse((root / "python/pyrmgraphinvariants/__init__.pyi").read_text())
+    tree = ast.parse((root / "python/pyrmathgraphinvariants/__init__.pyi").read_text())
     nodes = list(ast.walk(tree))
     names = {getattr(n, "name", getattr(n, "id", getattr(n, "asname", ""))) for n in nodes}
-    assert set(gi.__all__) <= names
+    assert set(vars(gi)["__all__"]) <= names
     for node in nodes:
         if isinstance(node, ast.FunctionDef):
             expected = [arg.arg for arg in node.args.args]
@@ -30,7 +30,7 @@ def test_missing_library(tmp_path: Path) -> None:
     """Given a missing override, when imported, then the loader identifies both paths."""
     missing = str(tmp_path / "missing-library")
     result = subprocess.run(
-        [sys.executable, "-c", "import pyrmgraphinvariants"],
+        [sys.executable, "-c", "import pyrmathgraphinvariants"],
         env={**os.environ, "RICEMATH_GRAPH_INVARIANTS_LIB": missing},
         capture_output=True,
         text=True,

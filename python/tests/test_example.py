@@ -5,7 +5,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-import pyrmgraphinvariants as gi
+import pyrmathgraphinvariants as gi
 
 ROOT = Path(__file__).resolve().parents[2]
 

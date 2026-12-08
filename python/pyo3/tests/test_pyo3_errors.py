@@ -1,4 +1,4 @@
-"""The exception classes of pyrmgraphinvariants._native_pyo3 against the ctypes layer."""
+"""The exception classes of pyrmathgraphinvariants._native_pyo3 against the ctypes layer."""
 
 import ctypes as ct
 import importlib.machinery
@@ -8,15 +8,15 @@ import sys
 from types import ModuleType
 
 import pytest
-from pyrmgraphinvariants import _errors
-from pyrmgraphinvariants._native import LIB, Detail, Graph
+from pyrmathgraphinvariants import _errors
+from pyrmathgraphinvariants._native import LIB, Detail, Graph
 
 NAMES = ["GraphInvariantsError", "InvalidInputError", "NoValueError", "NullPointerError"]
 FIELDS = "code kind kind_name position field reason expected found index expected_value found_value"
 
 
 def _load() -> ModuleType:
-    name = "pyrmgraphinvariants._native_pyo3"
+    name = "pyrmathgraphinvariants._native_pyo3"
     path = os.environ["RICEMATH_GRAPH_INVARIANTS_PYO3"]
     loader = importlib.machinery.ExtensionFileLoader(name, path)
     spec = importlib.util.spec_from_file_location(name, path, loader=loader)
@@ -43,7 +43,7 @@ def test_error_classes_match_the_ctypes_layer() -> None:
     for name in NAMES:
         ours, theirs = getattr(NATIVE, name), getattr(_errors, name)
         assert ours.__name__ == theirs.__name__
-        assert ours.__module__ == "pyrmgraphinvariants._native_pyo3"
+        assert ours.__module__ == "pyrmathgraphinvariants._native_pyo3"
         assert ours.__doc__ == theirs.__doc__
         ours_bases = [getattr(NATIVE, b.__name__, b) for b in theirs.__bases__]
         assert list(ours.__bases__) == ours_bases

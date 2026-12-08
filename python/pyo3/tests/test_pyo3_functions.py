@@ -1,4 +1,4 @@
-"""The public functions of pyrmgraphinvariants._native_pyo3 against the ctypes package.
+"""The public functions of pyrmathgraphinvariants._native_pyo3 against the ctypes package.
 
 Scenarios of pyo3_parity ('public names and signatures match', 'f64 and f32 forms match') and
 pyo3_functions ('buffer protocol inputs', 'bad buffer raises the ctypes error', 'invalid
@@ -18,13 +18,13 @@ from collections.abc import Callable
 from types import ModuleType, SimpleNamespace
 from typing import Any
 
-import pyrmgraphinvariants
+import pyrmathgraphinvariants
 import pytest
 
 # Typed as Any: the tests pass duck-typed graphs and raw buffers on purpose, and read __all__.
-ctypes_package: Any = pyrmgraphinvariants
+ctypes_package: Any = pyrmathgraphinvariants
 
-# The test hooks of the dependency row GRAPHINV-PYTHON-PYO3-PYRMGRAPHINVARIANTS-1; they are not
+# The test hooks of the dependency row GRAPHINV-PYTHON-PYO3-PYRMATHGRAPHINVARIANTS-1; they are not
 # part of the ctypes API and test_pyo3_errors.py uses them.
 HOOKS = {"KINDS", "check", "error_for_status", "path_order", "empty_diameter"}
 # The ctypes loader error has no pyo3 meaning: the pyo3 module loads no C library.
@@ -32,7 +32,7 @@ CTYPES_ONLY = {"LibraryNotFoundError"}
 
 
 def _load() -> ModuleType:
-    name = "pyrmgraphinvariants._native_pyo3"
+    name = "pyrmathgraphinvariants._native_pyo3"
     if name in sys.modules:
         return sys.modules[name]
     path = os.environ["RICEMATH_GRAPH_INVARIANTS_PYO3"]
