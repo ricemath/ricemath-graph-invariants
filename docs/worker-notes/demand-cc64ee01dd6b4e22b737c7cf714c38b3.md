@@ -1,0 +1,1 @@
+- Plan: resolve README.md conflict keeping both sides; fix pyrmgraphinvariants prefix to pyrmath per gate; commit.
