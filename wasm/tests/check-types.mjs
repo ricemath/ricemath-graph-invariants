@@ -21,7 +21,8 @@ try {
     same(members, Object.keys(object), `${name} members`);
     count += members.length;
   }
-  assert.equal(pkg.private, true, 'package private');
+  assert(!Object.hasOwn(pkg, 'private'), 'package is publishable (no "private" key)');
+  assert.deepEqual(pkg.publishConfig, { access: 'public' }, 'package publishConfig');
   assert.equal(pkg.name, '@ricemath/graph-invariants', 'package name');
   assert.equal(pkg.type, 'module', 'package type');
   assert(!Object.hasOwn(pkg, 'dependencies'), 'package must have no dependencies');
