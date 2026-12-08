@@ -18,3 +18,4 @@ Plan: read capi/src/lib.rs build() near line 62 and copy_text near 177, write te
 - 2026-12-08T03:00:38Z launcher: no commit for 60 s; 786 s elapsed. Files changed so far: capi/tests/mutants_9_build.rs, docs/mutants/capi-9-build.md, docs/worker-notes/demand-44bdfbdaca6f4be581ab401e5aa400b5.md.
 - 2026-12-08T03:01:39Z launcher: no commit for 60 s; 847 s elapsed. Files changed so far: capi/tests/mutants_9_build.rs, docs/mutants/capi-9-build.md, docs/worker-notes/demand-44bdfbdaca6f4be581ab401e5aa400b5.md.
 - 2026-12-08T03:02:39Z launcher: no commit for 60 s; 907 s elapsed. Files changed so far: capi/tests/mutants_9_build.rs, docs/mutants/capi-9-build.md, docs/worker-notes/demand-44bdfbdaca6f4be581ab401e5aa400b5.md.
+- 2026-12-08T03:03:40Z launcher: no commit for 60 s; 967 s elapsed. Files changed so far: capi/tests/mutants_9_build.rs, docs/mutants/capi-9-build.md, docs/worker-notes/demand-44bdfbdaca6f4be581ab401e5aa400b5.md.
