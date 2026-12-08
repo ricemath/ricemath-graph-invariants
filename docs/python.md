@@ -1,19 +1,15 @@
 # Python
 
-## Status
-
-Parts 1 to 4 are done: the ctypes package, public functions and stubs, fixture
-replay, thread tests, and this checked example. The pyo3 route is done: the PyPI
-package `pyrmathgraphinvariants` is a maturin platform wheel
-(`cp311-abi3-<platform>`). The wheel uses the compiled pyo3 module
-`pyrmathgraphinvariants._native_pyo3`, and it also holds the ctypes layer with the C
-library inside as a fallback. Python 3.11 or later is required.
-
 ## Install
 
 ```sh
 pip install pyrmathgraphinvariants
 ```
+
+The package needs Python 3.11 or later (`requires-python = ">=3.11"`).
+The wheel is a maturin platform wheel (`cp311-abi3-<platform>`).
+`.github/workflows/wheels.yml` builds wheels for Linux (x86_64, aarch64), macOS (x86_64, arm64) and Windows (AMD64).
+A wheel has no runtime dependency. An installed package needs neither Rust nor `RICEMATH_GRAPH_INVARIANTS_LIB`.
 
 ```python
 import pyrmathgraphinvariants
@@ -21,20 +17,33 @@ import pyrmathgraphinvariants
 
 `import pyrmathgraphinvariants` uses the compiled pyo3 module
 `pyrmathgraphinvariants._native_pyo3` when it imports. Else it uses the ctypes layer
-over the shared C library in `pyrmathgraphinvariants/_lib/`. The public names, the
-signatures and the error classes are the same in both cases;
-`pyrmathgraphinvariants.BACKEND` is `"pyo3"` or `"ctypes"`. An installed package
-needs neither Rust nor `RICEMATH_GRAPH_INVARIANTS_LIB`.
+over the shared C library in `pyrmathgraphinvariants/_lib/`. The wheel holds both.
+The public names, the signatures and the error classes are the same in both cases;
+`pyrmathgraphinvariants.BACKEND` is `"pyo3"` or `"ctypes"`.
+
+### Build from source
 
 `python/pyproject.toml` builds the wheel with maturin (`bindings = "pyo3"`,
 `module-name = "pyrmathgraphinvariants._native_pyo3"`, abi3 for CPython 3.11+) from
 `python/pyo3`. The build copies the C library into `pyrmathgraphinvariants/_lib/`
 first (`tools/gate.sh` wheel step, `.github/workflows/wheels.yml`).
-`.github/workflows/wheels.yml` builds wheels with maturin-action for Linux
-(x86_64, aarch64), macOS (x86_64, arm64) and Windows (AMD64) and does not publish
-them. The gate wheel step installs the wheel in a fresh virtual environment,
+Build the C library from the repository root, then run maturin in `python`:
+
+```sh
+cargo build --release -p ricemath-graph-invariants-capi
+cp target/release/libricemath_graph_invariants_capi.so python/pyrmathgraphinvariants/_lib/
+cd python && maturin build --release --locked --out ../wheelhouse
+```
+
+The library file is a `.dylib` on macOS and a `.dll` on Windows.
+The gate wheel step installs the wheel in a fresh virtual environment,
 checks that `pyrmathgraphinvariants._native_pyo3` is in use, and runs the fixture
 replay and `python/tests/wheel/`.
+
+## Status
+
+The ctypes package, the public functions and stubs, the fixture replay, the thread
+tests, this checked example and the pyo3 route are done.
 
 ## Why ctypes
 
