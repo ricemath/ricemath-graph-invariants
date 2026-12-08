@@ -1,52 +1,32 @@
 # ricemath-graph-invariants
 
-<!-- factory-progress:start -->
-## Factory progress
+This Rust crate calculates exact graph invariants for engineers and scientists.
+It gives graph polynomials, counts, distances, and adjacency and Laplacian eigenvalues.
+It uses Kirchhoff's matrix-tree theorem, Faddeev-LeVerrier recursion, deletion-contraction and the cyclic Jacobi method.
 
-Updated: 2026-12-07 00:49:29 UTC
-Development branch: `dev-002`
-Commits main..dev-002: 15
-Commits to the 500 close: 485
+- `no_std` support: set `default-features = false`.
+- No allocation: graphs, polynomials and matrix workspaces use fixed storage.
+- No unsafe code in the Rust crate.
+- Spectra in `f32` or `f64`; all other functions use exact integers.
+- Same bits on every platform: square roots use `libm`.
 
-| Done | Ready | Blocked | In work |
-| ---: | ---: | ---: | ---: |
-| 103 | 0 | 0 | 0 |
+## Install
 
-Last 10 merged tasks:
-- None recorded.
-
-In work now:
-- None.
-
-Last cycle close: dev-001 → dev-002 at 2026-12-05 01:26:20 UTC
-<!-- factory-progress:end -->
-
-Compute exact graph polynomials, counts and distances, and adjacency and Laplacian eigenvalues in Rust for engineers and scientists, using Kirchhoff's matrix-tree theorem, Faddeev-LeVerrier recursion, deletion-contraction and the cyclic Jacobi method.
-
-## What you can compute
-
-- [Compute adjacency and Laplacian spectra](docs/guide/compute-graph-spectra.md): adjacency, Laplacian, signless Laplacian and normalized Laplacian eigenvalues.
-- [Count spanning trees](docs/guide/count-spanning-trees.md): exact counts by Kirchhoff's matrix-tree theorem.
-- [Compute characteristic polynomials](docs/guide/compute-characteristic-polynomials.md): adjacency and Laplacian determinants by Faddeev-LeVerrier recursion.
-- [Compute chromatic and Tutte polynomials](docs/guide/compute-chromatic-and-tutte-polynomials.md): proper colourings, chromatic number and the Tutte polynomial by deletion-contraction.
-- [Count matchings, independent sets and cliques](docs/guide/count-matchings-independent-sets-and-cliques.md): polynomials, perfect matchings and largest set sizes.
-- [Count labeled and unlabeled graphs and trees](docs/guide/count-graph-and-tree-families.md): graph enumeration, Polya counting and Otter's tree formula.
-- [Compute graph distances and cycles](docs/guide/compute-graph-distances-and-cycles.md): components, diameter, radius, Wiener index, girth and triangles.
-
-See the [guide index](docs/guide/index.md) for a "Which function do I need?" map.
-The function index below covers the implemented API.
-
-## Install and count spanning trees
-
-Version 0.1.0 is ready for the owner's publish, but is not published. The manifest keeps `publish = false`.
-For a local checkout, add this dependency, replacing the path with its location:
-
-```toml
-[dependencies]
-ricemath-graph-invariants = { path = "../ricemath-graph-invariants-rust" }
+```sh
+cargo add ricemath-graph-invariants
 ```
 
-Build a graph from vertex pairs and compute its spanning tree count and diameter:
+Or add this line to the `[dependencies]` section of your Cargo.toml:
+
+```toml
+ricemath-graph-invariants = "0.1"
+```
+
+For `no_std`, set `default-features = false` on the dependency. The default feature is `std`.
+
+## Example
+
+This example makes a graph from vertex pairs. It then calculates the spanning tree count and the diameter.
 
 ```rust
 use ricemath_graph_invariants::{Graph, diameter, spanning_tree_count};
@@ -61,18 +41,30 @@ assert_eq!(graph.size(), 3);
 Ok(())
 ```
 
-The example body runs in a test returning `Result<(), ricemath_graph_invariants::Error>` in
-[tests/doc_examples.rs](tests/doc_examples.rs). See [the release checklist](docs/release-checklist-0.1.md) for publish steps.
+A test runs this body and returns `Result<(), ricemath_graph_invariants::Error>`.
+See [tests/doc_examples.rs](tests/doc_examples.rs).
+
+## What you can calculate
+
+- [Compute adjacency and Laplacian spectra](docs/guide/compute-graph-spectra.md): adjacency, Laplacian, signless Laplacian and normalized Laplacian eigenvalues.
+- [Count spanning trees](docs/guide/count-spanning-trees.md): exact counts by Kirchhoff's matrix-tree theorem.
+- [Compute characteristic polynomials](docs/guide/compute-characteristic-polynomials.md): adjacency and Laplacian determinants by Faddeev-LeVerrier recursion.
+- [Compute chromatic and Tutte polynomials](docs/guide/compute-chromatic-and-tutte-polynomials.md): proper colourings, chromatic number and the Tutte polynomial by deletion-contraction.
+- [Count matchings, independent sets and cliques](docs/guide/count-matchings-independent-sets-and-cliques.md): polynomials, perfect matchings and largest set sizes.
+- [Count labeled and unlabeled graphs and trees](docs/guide/count-graph-and-tree-families.md): graph enumeration, Polya counting and Otter's tree formula.
+- [Compute graph distances and cycles](docs/guide/compute-graph-distances-and-cycles.md): components, diameter, radius, Wiener index, girth and triangles.
+
+The [guide index](docs/guide/index.md) has a "Which function do I need?" map.
 
 ## Find a function
 
-All functions below are re-exported by [the crate root](src/lib.rs).
+[The crate root](src/lib.rs) re-exports all functions below.
 `g` is a simple, undirected, unweighted `Graph` with at most `MAX_VERTICES = 32` vertices.
-Vertex identifiers are zero-based; `n` is a vertex count and `m` an edge count.
-Eigenvalues and polynomial variables and coefficients are dimensionless; counts have no physical units.
-Distances count edges. `IntPoly` stores exact `i128` coefficients in ascending powers;
-`TuttePoly` stores exact `u64` coefficients of `x^i y^j`.
-`Result` returns the listed value or an `Error`.
+Vertex identifiers start at zero. `n` is a vertex count and `m` is an edge count.
+Eigenvalues, polynomial variables and coefficients are dimensionless. Counts have no physical units.
+Distances count edges. `IntPoly` keeps exact `i128` coefficients in ascending powers.
+`TuttePoly` keeps exact `u64` coefficients of `x^i y^j`.
+`Result` gives the listed value or an `Error`.
 
 | Function | Returns (units) | Main inputs (units) | Note |
 |---|---|---|---|
@@ -104,68 +96,86 @@ Distances count edges. `IntPoly` stores exact `i128` coefficients in ascending p
 | `girth` | `Result<usize>` edges | `g` containing a cycle | Length of a shortest cycle. |
 | `triangle_count` | `u64` triangles | `g` | Each triangle counted once. |
 
-## Handle errors and choose a float type
+## Errors and number types
 
 `Error` is a non-exhaustive enum with `InvalidInput { name, reason }` and `NoValue { reason }`.
-It implements `Display` and `core::error::Error`. Inputs are checked in argument order.
+It implements `Display` and `core::error::Error`. The functions check inputs in argument order.
 
-- `InvalidInput`: graph constructors reject more than 32 vertices, out-of-range endpoints, loops and repeated edges. Builders also check their family-specific sizes; see [Graph](src/graph.rs). Spectra reject short `out` slices; Tutte rejects more than 24 edges; family counts reject `n` above their table limits.
-- `NoValue`: diameter, radius and Wiener index require a nonempty connected graph; girth requires a cycle. Checked integer overflow, including intermediate overflow, also gives `NoValue`. Spectra give `NoValue` if Jacobi iteration does not converge within 64 sweeps.
+- `InvalidInput`: graph constructors reject more than 32 vertices, out-of-range endpoints, loops and repeated edges. Builders also check their family sizes; see [Graph](src/graph.rs). Spectra reject short `out` slices. Tutte rejects more than 24 edges. Family counts reject `n` above their table limits.
+- `NoValue`: diameter, radius and Wiener index need a nonempty connected graph. Girth needs a cycle. Checked integer overflow, also intermediate overflow, gives `NoValue`. Spectra give `NoValue` if Jacobi iteration does not converge in 64 sweeps.
 
-Functions returning a bare integer or `IntPoly` have no error return for a valid `Graph`.
-Empty and disconnected graphs have zero spanning trees; the empty characteristic polynomial is one.
-Graph limits describe supported inputs, not practical running times: chromatic, Tutte, matching,
-independence and clique computations have exponential cost. Speed has not been measured.
+Functions that return a bare integer or `IntPoly` have no error return for a valid `Graph`.
+Empty and disconnected graphs have zero spanning trees. The empty characteristic polynomial is one.
+Graph limits give the supported inputs, not practical run times.
+Chromatic, Tutte, matching, independence and clique calculations have exponential cost.
+Speed is not measured.
 
-The four spectrum functions accept either `f32` or `f64` through the sealed `Float` trait.
-Choose the output array's element type to select the precision. They write the first `g.order()`
-entries in ascending order and return that count. Square roots use `libm`.
-All remaining functions use exact integers.
-
-For `no_std`, set `default-features = false` on the dependency. The default feature is `std`.
-The library allocates nothing; graphs, polynomials and matrix workspaces use fixed storage.
+The four spectrum functions accept `f32` or `f64` through the sealed `Float` trait.
+The element type of the output array selects the precision.
+They write the first `g.order()` entries in ascending order and return that count.
+Square roots use `libm`. All other functions use exact integers.
+The library allocates nothing.
 
 ## Accuracy and validation
 
-[The validation report](docs/validation-report.json) records 903 exact rows: 856 equal route O results and 47 expected errors; 383 rows also have route X values.
-Across both precisions, spectra have 424 rows, including 16 expected errors and 400 route X comparisons; each function has 53 rows per precision.
-Route O uses exact Python arithmetic or mpmath at 60 digits; route S uses independent recurrences, brute force or higher precision; route X uses sympy, numpy, scipy or a brute force census where available.
-Route P checks identities and closed forms in Rust; [the specs](spec/) describe each route. The report counts fixture checks, not route S or P tests.
-Spectrum rows use max absolute eigenvalue error ≤ k × epsilon × max(1, max absolute oracle eigenvalue); the report's largest measured normalized error is 5.971 and largest k is 64.
-These are fixture measurements, not error guarantees for every graph; [PLAN.md](PLAN.md) records limits and validation design.
+[The validation report](docs/validation-report.json) has 903 exact rows: 856 equal route O results and 47 expected errors. 383 rows also have route X values.
+Spectra have 424 rows for the two precisions: 16 expected errors and 400 route X comparisons. Each function has 53 rows per precision.
+Route O uses exact Python arithmetic or mpmath at 60 digits.
+Route S uses independent recurrences, brute force or higher precision.
+Route X uses sympy, numpy, scipy or a brute force census where available.
+Route P checks identities and closed forms in Rust. [The specs](spec/) describe each route.
+The report counts fixture checks, not route S or P tests.
+Spectrum rows use max absolute eigenvalue error ≤ k × epsilon × max(1, max absolute oracle eigenvalue).
+The largest measured normalized error in the report is 5.971, and the largest k is 64.
+These are fixture measurements, not error guarantees for every graph.
+[PLAN.md](PLAN.md) gives the limits and the validation design.
 
-## C library
+## Other languages
 
-The C library `capi/` gives every function to C, with spectra in f64 and f32 bit for bit.
-It uses `unsafe` only at the C boundary; the Rust crate has no unsafe code.
-It also builds without `std` and is not published; see [docs/c-api.md](docs/c-api.md).
+### Python
 
-A pure Go port of every function is in `go/` (package `graphinvariants`, standard library only, `float32` and `float64`); see [docs/go.md](docs/go.md).
-A pure-Perl port in `perl/` needs no compiler or non-core runtime dependency; see [docs/perl.md](docs/perl.md).
-- [Excel add-in](docs/excel.md)
+The repository of this crate also contains a binding over the C library for Python. Status: complete, not yet published.
+The package name is `pyrmgraphinvariants`, with exact integers as `int` and spectra in f64 and f32. See [docs/python.md](docs/python.md).
 
-- MATLAB/Octave functions in `matlab/` wrap the C library with double and single spectra; see [docs/matlab.md](docs/matlab.md).
-- [Excel XLL](docs/excel-xll.md)
+### C
 
-## JavaScript and WebAssembly
+The repository of this crate also contains a binding over the Rust crate for C, in `capi/`. Status: complete, not yet published.
+It uses `unsafe` only at the C boundary and has spectra in f64 and f32, bit for bit. See [docs/c-api.md](docs/c-api.md).
 
-The WebAssembly module `wasm/` and JavaScript wrapper `wasm/js/` provide all graph
-constructors and invariants, with exact integers as BigInt and spectra in f64 and f32.
-The wrapper is private and not published; see [docs/wasm.md](docs/wasm.md) for build
-instructions and a Node example.
+### WebAssembly and JavaScript
 
-## Python
+The repository of this crate also contains a binding over the C library for WebAssembly and JavaScript. Status: complete, not yet published.
+Exact integers are BigInt, and spectra are in f64 and f32. See [docs/wasm.md](docs/wasm.md).
 
-The PyPI package `pyrmgraphinvariants` (`pip install pyrmgraphinvariants`) is in `python/`.
-It binds every function of the C library with ctypes (standard library only), with
-exact integers as `int` and spectra in f64 and f32, replayed against the fixtures. Its
-platform wheels hold the C library; see
-[docs/python.md](docs/python.md) for setup and a checked example.
+### Go
+
+The repository of this crate also contains a complete port for Go (package `graphinvariants`, standard library only). Status: complete, not yet published.
+It supports `float32` and `float64`. See [docs/go.md](docs/go.md).
+
+### Perl
+
+The repository of this crate also contains a complete port for Perl. Status: complete, not yet published.
+It is pure Perl and needs no compiler or non-core runtime dependency. See [docs/perl.md](docs/perl.md).
+
+### Excel (Office add-in)
+
+The repository of this crate also contains a binding over the C library for Excel (Office add-in), through the WebAssembly wrapper. Status: complete, not yet published.
+See [docs/excel.md](docs/excel.md).
+
+### Excel (XLL add-in)
+
+The repository of this crate also contains a binding over the C library for Excel (XLL add-in), for 64-bit Excel for Windows. Status: complete, not yet published.
+See [docs/excel-xll.md](docs/excel-xll.md).
+
+### MATLAB and Octave
+
+The repository of this crate also contains a binding over the C library for MATLAB and Octave, with double and single spectra. Status: complete, not yet published.
+See [docs/matlab.md](docs/matlab.md).
 
 ## Citations and licence
 
-The specs record the following citations with `read: none` and `locator: missing`;
-no source text was read for the formulas:
+The specs record these citations with `read: none` and `locator: missing`.
+No source text was read for the formulas.
 
 - N. Biggs, *Algebraic Graph Theory*: spectra, characteristic polynomials and spanning trees.
 - C. D. Godsil, *Algebraic Combinatorics*: characteristic and matching polynomials, spanning trees.
@@ -175,11 +185,9 @@ no source text was read for the formulas:
 - W. T. Tutte, *A contribution to the theory of chromatic polynomials* (1954).
 - R. Otter, *The number of trees* (1948).
 
-The specs also cite mpmath, numpy, scipy and sympy as BSD-3-Clause value sources,
-with `read: none` and the locator “routes O, S and X of tools/oracle/gen_fixtures.py; documentation only”.
-They were called for oracle values; their source was not read. NetworkX was not called or read.
-See [PROVENANCE.md](PROVENANCE.md) and [NOTICE](NOTICE) for the recorded provenance.
+The specs also cite mpmath, numpy, scipy and sympy as BSD-3-Clause value sources.
+They have `read: none` and the locator “routes O, S and X of tools/oracle/gen_fixtures.py; documentation only”.
+These libraries gave oracle values; their source was not read. NetworkX was not called or read.
+[PROVENANCE.md](PROVENANCE.md) and [NOTICE](NOTICE) give the recorded provenance.
 
 Licence: **MIT OR Apache-2.0**, as declared in [Cargo.toml](Cargo.toml).
-Development cycle dev-002 starts from main commit bd59e6b766d1bc92ffc8d101a4950c6d52e4c4e8.
-Development cycle dev-003 starts from main commit 03380d573f0a5fc432ea8934a76f51269cba4f18.
