@@ -1,4 +1,4 @@
-//! The public functions of the ctypes package `pyrmgraphinvariants`, grouped by the source
+//! The public functions of the ctypes package `pyrmathgraphinvariants`, grouped by the source
 //! module of the core crate. Each function has the name, parameter names and order of the
 //! ctypes function, checks its arguments as `_functions.py` (`_size`, `_graph`) and the C
 //! boundary (`capi` `build`) do, and raises the same error class and message.

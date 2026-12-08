@@ -135,7 +135,7 @@ These are fixture measurements, not error guarantees for every graph.
 ### Python
 
 The repository of this crate also contains a binding over the C library for Python. Status: complete, not yet published.
-The package name is `pyrmgraphinvariants`, with exact integers as `int` and spectra in f64 and f32. See [docs/python.md](docs/python.md).
+The package name is `pyrmathgraphinvariants`, with exact integers as `int` and spectra in f64 and f32. See [docs/python.md](docs/python.md).
 
 ### C
 
@@ -146,6 +146,12 @@ It uses `unsafe` only at the C boundary and has spectra in f64 and f32, bit for 
 
 The repository of this crate also contains a binding over the C library for WebAssembly and JavaScript. Status: complete, not yet published.
 Exact integers are BigInt, and spectra are in f64 and f32. See [docs/wasm.md](docs/wasm.md).
+
+The PyPI package `pyrmathgraphinvariants` (`pip install pyrmathgraphinvariants`) is in `python/`.
+It binds every function of the C library with ctypes (standard library only), with
+exact integers as `int` and spectra in f64 and f32, replayed against the fixtures. Its
+platform wheels hold the C library; see
+[docs/python.md](docs/python.md) for setup and a checked example.
 
 ### Go
 

@@ -188,6 +188,9 @@ fi
 step "JavaScript lint v1"
 for f in $(find wasm js tools \( -name '*.js' -o -name '*.mjs' \) 2>/dev/null | sort || true); do node --check "$f"; done
 if [ -n "$(find wasm/js -name '*.js' 2>/dev/null)" ]; then tsc -p tools/lint/tsconfig.lint.json; fi
+step "Python: package name prefix is pyrmath"
+a='py''rm'; b='PY''RM'
+if git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg'; then fail "old Python name prefix: rename to pyrmath"; fi
 step "Python lint v1"
 ruff check --config tools/lint/ruff-baseline.toml $(find tools tests -name '*.py' | sort)
 step "shell lint v1"
@@ -305,22 +308,22 @@ step "Python: pyo3 package build, clippy -D warnings, no unsafe, tests (python/p
 bash python/pyo3/check.sh
 step "Python: maturin wheel build (pyo3 + ctypes), install, pyo3 module check and replay"
 wheel_dir=target/wheels
-mkdir -p "$wheel_dir" python/pyrmgraphinvariants/_lib
-find "$wheel_dir" -name 'pyrmgraphinvariants-*.whl' -delete
+mkdir -p "$wheel_dir" python/pyrmathgraphinvariants/_lib
+find "$wheel_dir" -name 'pyrmathgraphinvariants-*.whl' -delete
 # The ctypes fallback library goes into the wheel next to the pyo3 module (ignored by git).
-cp target/release/libricemath_graph_invariants_capi.so python/pyrmgraphinvariants/_lib/
+cp target/release/libricemath_graph_invariants_capi.so python/pyrmathgraphinvariants/_lib/
 (cd python && PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH" CARGO_NET_OFFLINE=true CARGO_TARGET_DIR="$PWD/../target/pyo3" \
   maturin build --quiet --release --offline --locked $J -o "../$wheel_dir")
-wheels=$(find "$wheel_dir" -name 'pyrmgraphinvariants-0.1.0-cp311-abi3-*.whl')
-[ "$(printf '%s\n' "$wheels" | grep -c .)" -eq 1 ] || { echo "expected exactly one abi3 pyrmgraphinvariants wheel: $wheels"; exit 1; }
+wheels=$(find "$wheel_dir" -name 'pyrmathgraphinvariants-0.1.0-cp311-abi3-*.whl')
+[ "$(printf '%s\n' "$wheels" | grep -c .)" -eq 1 ] || { echo "expected exactly one abi3 pyrmathgraphinvariants wheel: $wheels"; exit 1; }
 # List the wheel once: `zipfile -l | grep -q` gets a broken pipe when grep stops at the first match.
 wheel_listing=$(python3 -m zipfile -l "$wheels")
-grep -q 'pyrmgraphinvariants/_lib/' <<<"$wheel_listing" || { echo "wheel lacks pyrmgraphinvariants/_lib/"; exit 1; }
-grep -q 'pyrmgraphinvariants/_native_pyo3' <<<"$wheel_listing" || { echo "wheel lacks pyrmgraphinvariants/_native_pyo3"; exit 1; }
+grep -q 'pyrmathgraphinvariants/_lib/' <<<"$wheel_listing" || { echo "wheel lacks pyrmathgraphinvariants/_lib/"; exit 1; }
+grep -q 'pyrmathgraphinvariants/_native_pyo3' <<<"$wheel_listing" || { echo "wheel lacks pyrmathgraphinvariants/_native_pyo3"; exit 1; }
 python3 -m venv --clear --system-site-packages target/wheel-venv
 target/wheel-venv/bin/python -m pip install --quiet --no-deps --no-index --force-reinstall "$wheels"
 venv_python="$PWD/target/wheel-venv/bin/python"
-(cd target && env -u RICEMATH_GRAPH_INVARIANTS_LIB -u PYTHONPATH "$venv_python" -I -c 'import pyrmgraphinvariants as gi, sys; m = sys.modules["pyrmgraphinvariants._native_pyo3"]; assert gi.BACKEND == "pyo3" and gi.chromatic_number is m.chromatic_number, gi.BACKEND; print("pyo3 module in use:", m.__file__)')
+(cd target && env -u RICEMATH_GRAPH_INVARIANTS_LIB -u PYTHONPATH "$venv_python" -I -c 'import pyrmathgraphinvariants as gi, sys; m = sys.modules["pyrmathgraphinvariants._native_pyo3"]; assert gi.BACKEND == "pyo3" and gi.chromatic_number is m.chromatic_number, gi.BACKEND; print("pyo3 module in use:", m.__file__)')
 replay_test="$PWD/python/tests/test_replay.py"
 wheel_tests="$PWD/python/tests/wheel"
 results="$PWD/target/python/fixture_results.tsv"

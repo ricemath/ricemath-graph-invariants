@@ -15,17 +15,17 @@ import tomllib
 import zipfile
 from pathlib import Path
 
-import pyrmgraphinvariants as gi
+import pyrmathgraphinvariants as gi
 import pytest
 
 ROOT = Path(__file__).resolve().parents[3]
-PYO3 = "pyrmgraphinvariants._native_pyo3"
+PYO3 = "pyrmathgraphinvariants._native_pyo3"
 PUBLIC: list[str] = list(vars(gi)["__all__"])
 
 
 def _stub_functions() -> dict[str, list[tuple[str, str | None]]]:
     """Return each stub function with its (parameter, default source) list."""
-    tree = ast.parse((ROOT / "python" / "pyrmgraphinvariants" / "__init__.pyi").read_text())
+    tree = ast.parse((ROOT / "python" / "pyrmathgraphinvariants" / "__init__.pyi").read_text())
     out = {}
     for node in tree.body:
         if isinstance(node, ast.FunctionDef):
@@ -51,17 +51,17 @@ def test_installed_wheel_uses_pyo3_module() -> None:
 
 def test_fallback_to_ctypes_layer(monkeypatch: pytest.MonkeyPatch) -> None:
     """Scenario 'fallback to the ctypes layer': a blocked pyo3 import gives the same names."""
-    for name in [n for n in sys.modules if n.startswith("pyrmgraphinvariants")]:
+    for name in [n for n in sys.modules if n.startswith("pyrmathgraphinvariants")]:
         monkeypatch.delitem(sys.modules, name)
     monkeypatch.setitem(sys.modules, PYO3, None)
-    fallback = importlib.import_module("pyrmgraphinvariants")
+    fallback = importlib.import_module("pyrmathgraphinvariants")
     assert fallback is not gi
     assert fallback.BACKEND == "ctypes"
     assert sorted(fallback.__all__) == sorted(PUBLIC)
     assert all(hasattr(fallback, name) for name in PUBLIC)
-    assert fallback.chromatic_number.__module__ == "pyrmgraphinvariants._functions"
+    assert fallback.chromatic_number.__module__ == "pyrmathgraphinvariants._functions"
     assert fallback.chromatic_number(fallback.petersen()) == 3
-    errors = sys.modules["pyrmgraphinvariants._errors"]
+    errors = sys.modules["pyrmathgraphinvariants._errors"]
     assert fallback.GraphInvariantsError is errors.GraphInvariantsError
     with pytest.raises(fallback.InvalidInputError):
         fallback.adjacency_spectrum(fallback.Graph(33, (0,) * 32))
@@ -81,7 +81,7 @@ def test_stubs_match_module() -> None:
             for p in parameters
         ]
         assert shape == stubs[name], name
-    stub_text = (ROOT / "python" / "pyrmgraphinvariants" / "__init__.pyi").read_text()
+    stub_text = (ROOT / "python" / "pyrmathgraphinvariants" / "__init__.pyi").read_text()
     for name in PUBLIC:
         assert name in stub_text, name
 
@@ -97,11 +97,11 @@ def test_wheel_contents() -> None:
     wheel = Path(os.environ["RICEMATH_WHEEL"])
     assert "-cp311-abi3-" in wheel.name
     names = zipfile.ZipFile(wheel).namelist()
-    assert any(n.startswith("pyrmgraphinvariants/_native_pyo3.") for n in names)
-    assert any(n.startswith("pyrmgraphinvariants/_lib/") for n in names)
+    assert any(n.startswith("pyrmathgraphinvariants/_native_pyo3.") for n in names)
+    assert any(n.startswith("pyrmathgraphinvariants/_lib/") for n in names)
     for part in ("__init__.py", "__init__.pyi", "_native.py", "_errors.py", "_functions.py"):
-        assert f"pyrmgraphinvariants/{part}" in names, part
-    assert "pyrmgraphinvariants/_polynomials.py" in names
+        assert f"pyrmathgraphinvariants/{part}" in names, part
+    assert "pyrmathgraphinvariants/_polynomials.py" in names
 
 
 def test_workflow_builds_without_publish() -> None:

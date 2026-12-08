@@ -1,6 +1,6 @@
-//! The pyo3 extension module `pyrmgraphinvariants._native_pyo3`.
+//! The pyo3 extension module `pyrmathgraphinvariants._native_pyo3`.
 //!
-//! It holds the exception classes of `pyrmgraphinvariants/_errors.py`, with the same names,
+//! It holds the exception classes of `pyrmathgraphinvariants/_errors.py`, with the same names,
 //! base classes and fields, and maps each core [`Error`] to the class that the ctypes layer
 //! raises for the same C status. The status encoding is the one of `capi/src/lib.rs`
 //! (`error_code`, `rm_graphinv_error_kind`, `rm_graphinv_error_kind_name`); `capi/` is not a
@@ -14,7 +14,7 @@ use ricemath_graph_invariants::{Error, Graph, diameter};
 mod functions;
 
 /// The import name of this module.
-pub(crate) const MODULE: &str = "pyrmgraphinvariants._native_pyo3";
+pub(crate) const MODULE: &str = "pyrmathgraphinvariants._native_pyo3";
 
 /// The status kind of an invalid input (C `invalid_input`).
 const INVALID_INPUT: i32 = 1;
@@ -162,7 +162,7 @@ fn class<'py>(
     py.get_type::<PyType>().call1((name, bases, namespace))
 }
 
-/// The module `pyrmgraphinvariants._native_pyo3`.
+/// The module `pyrmathgraphinvariants._native_pyo3`.
 #[pymodule]
 #[pyo3(name = "_native_pyo3")]
 fn native_pyo3(m: &Bound<'_, PyModule>) -> PyResult<()> {

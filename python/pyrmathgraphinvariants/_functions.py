@@ -4,6 +4,7 @@ import ctypes as ct
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from inspect import Parameter, Signature
+from typing import Any
 
 from . import _native as native
 from ._errors import check
@@ -24,7 +25,7 @@ def _size(value: int) -> int:
     return value
 
 
-def _graph(value: Graph) -> native.Graph:
+def _graph(value: Graph) -> Any:
     if len(value.adjacency) != 32 or any(not 0 <= v < 2**32 for v in (value.n, *value.adjacency)):
         message = "graph requires a uint32 order and 32 uint32 adjacency words"
         raise ValueError(message)
@@ -32,8 +33,8 @@ def _graph(value: Graph) -> native.Graph:
 
 
 def _factory(name: str, parameters: str, output: type, *, constructor: bool) -> Callable:
-    names = filter(None, parameters.split(","))
-    signature = Signature(Parameter(p, Parameter.POSITIONAL_OR_KEYWORD) for p in names)
+    names = [p for p in parameters.split(",") if p]
+    signature = Signature([Parameter(p, Parameter.POSITIONAL_OR_KEYWORD) for p in names])
     function = getattr(native.LIB, "rm_graphinv_" + ("graph_" if constructor else "") + name)
 
     def call(
@@ -60,7 +61,7 @@ def _factory(name: str, parameters: str, output: type, *, constructor: bool) -> 
         return (result.hi << 64 | result.lo) if output is native.U128 else result.value
 
     call.__name__, call.__doc__ = name, f"Return {name.replace('_', ' ')} through the C library."
-    call.__signature__ = signature
+    vars(call).update(__signature__=signature)  # read by inspect.signature, not by attribute access
     return call
 
 

@@ -19,7 +19,7 @@ cargo metadata --offline --locked --format-version 1 --no-deps > target/pyo3-roo
 cargo build --offline --locked -j 2 --manifest-path "$manifest"
 cargo clippy --offline --locked -j 2 --manifest-path "$manifest" --all-targets -- -D warnings
 cargo fmt --manifest-path "$manifest" --check
-module_dir="$CARGO_TARGET_DIR/module/pyrmgraphinvariants"
+module_dir="$CARGO_TARGET_DIR/module/pyrmathgraphinvariants"
 mkdir -p "$module_dir"
 cp "$CARGO_TARGET_DIR/debug/lib_native_pyo3.so" "$module_dir/_native_pyo3.abi3.so"
 env -u CARGO_TARGET_DIR cargo build --offline --locked -j 2 --release -p ricemath-graph-invariants-capi
