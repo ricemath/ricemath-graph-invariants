@@ -53,5 +53,8 @@ changes no source line.
 
 ## Validation
 
-`cargo mutants` 27.1.0 was run with the command of work step 1 and `--timeout 20` (so that
-the 31 slow mutants end within the session); see the scan result below.
+`cargo mutants` 27.1.0 ran the command of work step 1 with `--timeout 20` added (so that the
+31 slow mutants end within the session) on the head of this row: 347 mutants tested, 305
+caught, 4 missed, 31 timeouts, 7 unviable. The 4 missed mutants are the 4 rows of the
+"Equivalent" table and the 31 timeouts are the mutations of the "Timeout review" table.
+This row changes no line of `src/` and adds no test, so the scan of work step 7 has the same result.
