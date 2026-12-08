@@ -1,7 +1,7 @@
 //! C boundary evidence for the comparison in `build` (see docs/mutants/capi-9-build.md).
 use core::ffi::CStr;
 use core::ptr;
-use ricemath_graph_invariants::{matching, metric, Graph};
+use ricemath_graph_invariants::{Graph, matching, metric};
 use ricemath_graph_invariants_capi as capi;
 
 fn plain(n: u32, edges: &[(usize, usize)]) -> capi::RmGraphinvGraph {
@@ -53,8 +53,16 @@ fn check(n: u32, edges: &[(usize, usize)]) {
     let g = plain(n, edges);
     let order = usize::try_from(n).unwrap_or(usize::MAX);
     let core = core_graph(order, edges);
-    assert_eq!(c_triangles(&g), (0, metric::triangle_count(&core)), "{edges:?}");
-    assert_eq!(c_components(&g), (0, metric::component_count(&core)), "{edges:?}");
+    assert_eq!(
+        c_triangles(&g),
+        (0, metric::triangle_count(&core)),
+        "{edges:?}"
+    );
+    assert_eq!(
+        c_components(&g),
+        (0, metric::component_count(&core)),
+        "{edges:?}"
+    );
     let expected = capi::poly_of(&matching::matching_polynomial(&core));
     assert_eq!(c_matching(&g), (0, expected), "{edges:?}");
 }
@@ -108,7 +116,10 @@ fn one_sided_and_diagonal_bits_give_invalid_input_for_g_through_c() {
         assert_eq!(kind_name(code), "invalid_input");
         assert_eq!(detail.code, 257);
         assert_eq!(detail.set, 0);
-        assert_eq!(detail.field.first().copied(), Some(b'g' as core::ffi::c_char));
+        assert_eq!(
+            detail.field.first().copied(),
+            Some(b'g' as core::ffi::c_char)
+        );
         assert_eq!(detail.field.get(1).copied(), Some(0));
         assert_eq!(out, u64::MAX, "output stays untouched");
     }
