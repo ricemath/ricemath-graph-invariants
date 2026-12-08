@@ -4,3 +4,4 @@ Plan: read capi/src/lib.rs build() near line 62 and copy_text near 177, write te
 - read lib.rs: line 62 mutants identical to capi-8 row (equivalent); write C-boundary evidence tests + doc
 - new tests pass (3, 1.6 s); starting cargo mutants run
 - hand mutant <= at line 62: all capi tests pass (equivalent); a snapshot caught the temporary edit, restored lib.rs from base
+- hand mutant > also survives; wrote docs/mutants/capi-9-build.md; running gate
