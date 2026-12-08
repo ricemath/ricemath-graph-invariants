@@ -3,3 +3,4 @@
 Plan: read capi/src/lib.rs build() near line 62 and copy_text near 177, write tests in capi/tests/mutants_9_build.rs that kill the `<` mutants, document the TIMEOUT loop in docs/mutants/capi-9-build.md, run gate.
 - read lib.rs: line 62 mutants identical to capi-8 row (equivalent); write C-boundary evidence tests + doc
 - new tests pass (3, 1.6 s); starting cargo mutants run
+- hand mutant <= at line 62: all capi tests pass (equivalent); a snapshot caught the temporary edit, restored lib.rs from base

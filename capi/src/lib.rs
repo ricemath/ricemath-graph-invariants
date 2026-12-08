@@ -59,7 +59,7 @@ pub fn build(g: &RmGraphinvGraph) -> Result<Graph, Error> {
                     "adjacency must be symmetric, without loops and without bits at or above n",
                 ));
             }
-            if set && u <= v {
+            if set && u < v {
                 graph = graph.with_edge(u, v);
             }
         }
