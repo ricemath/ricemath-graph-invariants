@@ -5,7 +5,7 @@ use Exporter                               qw(import);
 use Math::RiceMath::GraphInvariants::Error ();
 use Math::RiceMath::GraphInvariants::Graph ();
 use Math::RiceMath::GraphInvariants::Poly  qw(sum);
-our $VERSION   = '0.1.0';
+our $VERSION   = '0.1.1';
 our @EXPORT_OK = qw(
     matching_polynomial perfect_matching_count matching_number
     maximum_matching hosoya_index edge_cover_number

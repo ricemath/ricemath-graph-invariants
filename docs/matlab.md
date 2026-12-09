@@ -32,7 +32,7 @@ pkg('load', 'ricemath-graphinvariants');
 ```
 
 `build_pkg(out_dir, mex_file)` returns the absolute path to
-`ricemath-graphinvariants-0.1.0.tar.gz`. Its output directory must be outside the
+`ricemath-graphinvariants-0.1.1.tar.gz`. Its output directory must be outside the
 checkout. It stages the source helpers, generated `+ricemath` namespace, prebuilt
 MEX, DESCRIPTION, INDEX and both licence files under that directory, removes its
 staging directory, and retains the archive. The INDEX lists the exports reported

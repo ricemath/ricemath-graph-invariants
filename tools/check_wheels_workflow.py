@@ -4,14 +4,18 @@ The workflow cannot run in the factory, so the gate checks its structure offline
 the py-v* trigger, the job order (publish needs wheels), the id-token permission only on
 publish, the version check before the upload, and a 40-hex commit pin with a version
 comment on every uses: line. It also fails when any file under .github/workflows/ names a
-retired macOS runner (macos-13 or macos-14). Run with --self-test to check that each rule
+retired macOS runner (macos-13 or macos-14), and when the version in python/pyproject.toml
+differs from the version in the root Cargo.toml. Run with --self-test to check that each rule
 rejects a bad file.
 """
 
 import pathlib
 import re
 import sys
+import tomllib
 
+CARGO = pathlib.Path("Cargo.toml")
+PYPROJECT = pathlib.Path("python/pyproject.toml")
 WORKFLOW = pathlib.Path(".github/workflows/wheels.yml")
 WORKFLOW_DIR = pathlib.Path(".github/workflows")
 RETIRED_RUNNER = re.compile(r"macos-1[34](?![0-9])")
@@ -164,13 +168,15 @@ def check_pins(lines: list[str], errors: list[str]) -> None:
 
 
 def check_action_pins(name: str, text: str) -> list[str]:
-    """Return one error per line of a workflow file that pins the bad publish commit or a sha that is not 40 hex."""
+    """Return one error per bad pin: the old publish commit, or a sha not 40 hex."""
     errors: list[str] = []
     for number, line in enumerate(text.splitlines(), 1):
         if re.match(r"^\s*#", line):
             continue
         if BAD_PUBLISH_PIN in line:
-            errors.append(f"{name} line {number}: pypa/gh-action-pypi-publish pins a commit that does not exist")
+            errors.append(
+                f"{name} line {number}: pypa/gh-action-pypi-publish pins a missing commit"
+            )
         match = USES_SHA.match(line)
         if match and not FULL_SHA.match(match.group(1)):
             errors.append(f"{name} line {number}: uses: sha is not 40 lowercase hex characters")
@@ -195,6 +201,15 @@ def check_runners(name: str, text: str) -> list[str]:
         for number, line in enumerate(text.splitlines(), 1)
         for match in RETIRED_RUNNER.finditer(line)
     ]
+
+
+def check_versions(cargo: str, pyproject: str) -> list[str]:
+    """Return an error when the Python package version is not the crate version."""
+    crate = tomllib.loads(cargo)["package"]["version"]
+    package = tomllib.loads(pyproject)["project"].get("version")
+    if package == crate:
+        return []
+    return [f"{PYPROJECT} version {package} differs from {CARGO} version {crate}"]
 
 
 MUTATIONS = (
@@ -246,7 +261,8 @@ SELF_TEST_PINS = (
     ("short sha", "      - uses: actions/checkout@9000827ccba6 # v7.0.2\n", True),
     (
         "correct file",
-        "      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3\n",
+        "      - uses: pypa/gh-action-pypi-publish@"
+        "7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3\n",
         False,
     ),
 )
@@ -262,27 +278,52 @@ def self_test_pins() -> list[str]:
     return failures
 
 
+def self_test_versions(cargo: str, pyproject: str) -> list[str]:
+    """Return the failures: the real files pass and a different version on either side fails."""
+    failures = check_versions(cargo, pyproject)
+    version = tomllib.loads(cargo)["package"]["version"]
+    line = f'\nversion = "{version}"\n'
+    other = f'\nversion = "{version}.post1"\n'
+    if line not in cargo or line not in pyproject:
+        return [*failures, "version line not found in Cargo.toml or pyproject.toml"]
+    if not check_versions(cargo, pyproject.replace(line, other, 1)):
+        failures.append("different pyproject.toml version not rejected")
+    if not check_versions(cargo.replace(line, other, 1), pyproject):
+        failures.append("different Cargo.toml version not rejected")
+    return failures
+
+
 def main() -> int:
     """Check the workflow, or run the self-test with --self-test."""
     text = WORKFLOW.read_text(encoding="utf-8")
+    cargo = CARGO.read_text(encoding="utf-8")
+    pyproject = PYPROJECT.read_text(encoding="utf-8")
     if "--self-test" in sys.argv[1:]:
         failures = self_test(text) + self_test_runners(text) + self_test_pins()
+        failures += self_test_versions(cargo, pyproject)
         for failure in failures:
             print(f"check_wheels_workflow self-test: {failure}", file=sys.stderr)
         if failures:
             return 1
-        print(f"check_wheels_workflow self-test: {len(MUTATIONS)} mutations, 2 runners, 3 pin cases")
+        print(
+            f"check_wheels_workflow self-test: {len(MUTATIONS)} mutations, 2 runners, "
+            "3 pin cases, 2 version differences rejected"
+        )
         return 0
     errors = check(text)
     for other in sorted(WORKFLOW_DIR.glob("*.y*ml")):
         other_text = other.read_text(encoding="utf-8")
         errors.extend(check_runners(str(other), other_text))
         errors.extend(check_action_pins(str(other), other_text))
+    versions = check_versions(cargo, pyproject)
     for error in errors:
         print(f"gate: ERROR: {WORKFLOW}: {error}", file=sys.stderr)
-    if errors:
+    for error in versions:
+        print(f"gate: ERROR: {error}", file=sys.stderr)
+    if errors or versions:
         return 1
     print(f"{WORKFLOW}: trigger, jobs, permissions, version check, pins and runners are correct")
+    print(f"{PYPROJECT}: the version is the version of {CARGO}")
     return 0
 
 

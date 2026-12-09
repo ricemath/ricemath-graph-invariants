@@ -60,7 +60,7 @@ for workflow in .github/workflows/*.yml; do
 done
 shopt -u nullglob
 
-step "wheels workflow: py-v* trigger, publish needs wheels, id-token only on publish, version check, pins"
+step "wheels workflow: py-v* trigger, publish needs wheels, id-token only on publish, version check, pins; Python version equals crate version"
 python3 -I tools/check_wheels_workflow.py
 python3 -I tools/check_wheels_workflow.py --self-test
 
@@ -318,7 +318,7 @@ find "$wheel_dir" -name 'pyrmathgraphinvariants-*.whl' -delete
 cp target/release/libricemath_graph_invariants_capi.so python/pyrmathgraphinvariants/_lib/
 (cd python && PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH" CARGO_NET_OFFLINE=true CARGO_TARGET_DIR="$PWD/../target/pyo3" \
   maturin build --quiet --release --offline --locked $J -o "../$wheel_dir")
-wheels=$(find "$wheel_dir" -name 'pyrmathgraphinvariants-0.1.0-cp311-abi3-*.whl')
+wheels=$(find "$wheel_dir" -name 'pyrmathgraphinvariants-0.1.1-cp311-abi3-*.whl')
 [ "$(printf '%s\n' "$wheels" | grep -c .)" -eq 1 ] || { echo "expected exactly one abi3 pyrmathgraphinvariants wheel: $wheels"; exit 1; }
 # List the wheel once: `zipfile -l | grep -q` gets a broken pipe when grep stops at the first match.
 wheel_listing=$(python3 -m zipfile -l "$wheels")
