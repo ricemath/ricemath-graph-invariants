@@ -68,11 +68,29 @@ const members = /** @type {const} */ ([
   ['unlabeledTreeCount', 'unlabeled_tree_count', 'n', 'bigint'],
 ]);
 
+/** File name of the module packaged next to this file. */
+export const WASM_FILE = 'ricemath_graph_invariants_wasm.wasm';
+
+/** Read the packaged module: node:fs for a file: URL, fetch otherwise.
+ * @returns {Promise<BufferSource>}
+ */
+async function packagedBytes() {
+  const url = new URL(WASM_FILE, import.meta.url);
+  if (url.protocol !== 'file:') return (await fetch(url)).arrayBuffer();
+  // Non-literal specifiers: the wrapper has no Node type declarations.
+  const fsName = 'node:fs/promises', urlName = 'node:url';
+  const fs = /** @type {{ readFile: (path: string) => Promise<Uint8Array> }} */ (await import(fsName));
+  const nodeUrl = /** @type {{ fileURLToPath: (url: URL) => string }} */ (await import(urlName));
+  return fs.readFile(nodeUrl.fileURLToPath(url));
+}
+
 /** Instantiate caller-supplied bytes or a compiled module, without imports.
- * @param {BufferSource | WebAssembly.Module} source
+ * With no argument, load the module packaged next to this file.
+ * @param {BufferSource | WebAssembly.Module} [source]
  * @returns {Promise<import('./graph-invariants.js').GraphInvariants>}
  */
 export async function load(source) {
+  if (source === undefined) source = await packagedBytes();
   const instantiated = /** @type {WebAssembly.Instance | WebAssembly.WebAssemblyInstantiatedSource} */ (
     await WebAssembly.instantiate(source, {}));
   const instance = instantiated instanceof WebAssembly.Instance ? instantiated : instantiated.instance;

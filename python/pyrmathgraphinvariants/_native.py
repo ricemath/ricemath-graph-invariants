@@ -11,17 +11,28 @@ class LibraryNotFoundError(OSError):
 
 
 def load() -> ct.CDLL:
-    """Load the environment override, otherwise the repository release library."""
+    """Load the environment override, the wheel library, or the repository release library."""
     filename = {
         "darwin": "libricemath_graph_invariants_capi.dylib",
         "win32": "ricemath_graph_invariants_capi.dll",
     }.get(sys.platform, "libricemath_graph_invariants_capi.so")
-    fallback = Path(__file__).resolve().parents[2] / "target" / "release" / filename
-    selected = os.environ.get("RICEMATH_GRAPH_INVARIANTS_LIB", str(fallback))
+    here = Path(__file__).resolve().parent
+    bundled = here / "_lib" / filename
+    fallback = here.parents[1] / "target" / "release" / filename
+    override = os.environ.get("RICEMATH_GRAPH_INVARIANTS_LIB")
+    if override is not None:
+        selected = override
+    elif bundled.is_file():
+        selected = str(bundled)
+    else:
+        selected = str(fallback)
     try:
         return ct.CDLL(selected)
     except OSError as error:
-        message = f"RICEMATH_GRAPH_INVARIANTS_LIB={selected!r}; repository library: {fallback}"
+        message = (
+            f"RICEMATH_GRAPH_INVARIANTS_LIB={override!r}; wheel library: {bundled}; "
+            f"repository library: {fallback}; tried: {selected}"
+        )
         raise LibraryNotFoundError(message) from error
 
 
@@ -49,7 +60,9 @@ Detail = _struct(
 
 _CONSTRUCTORS = """empty:n path:n cycle:n complete:n star:n wheel:n hypercube:d
 complete_bipartite:a,b grid:r,c petersen: from_edges:n,edges"""
-CONSTRUCTORS = dict(item.split(":") for item in _CONSTRUCTORS.split())
+CONSTRUCTORS: dict[str, str] = {
+    name: params for name, params in (item.split(":") for item in _CONSTRUCTORS.split())
+}
 INTEGERS = {}
 for _names, _parameter, _type in (
     ("chromatic_number independence_number clique_number component_count", "g", size),
@@ -83,4 +96,5 @@ for _name in _SPECTRA.split():
 _TABLE += [("error_kind", [i32], i32), ("error_kind_name", [i32], string), ("version", [], string)]
 for _name, _args, _out in _TABLE:
     _function = getattr(LIB, "rm_graphinv_" + _name)
-    _function.argtypes, _function.restype = _args, _out
+    for _attr, _value in (("argtypes", _args), ("restype", _out)):
+        setattr(_function, _attr, _value)

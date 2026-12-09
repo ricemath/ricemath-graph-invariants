@@ -1,11 +1,26 @@
 {
   "name": "@ricemath/graph-invariants",
   "version": "0.1.0",
-  "private": true,
-  "description": "JavaScript wrapper of the ricemath-graph-invariants WebAssembly module. Not published.",
+  "description": "JavaScript wrapper of the ricemath-graph-invariants WebAssembly module.",
   "license": "MIT OR Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ricemath/ricemath-graph-invariants-rust.git",
+    "directory": "wasm/js"
+  },
   "type": "module",
   "main": "./graph-invariants.js",
   "types": "./graph-invariants.d.ts",
-  "exports": { ".": { "types": "./graph-invariants.d.ts", "default": "./graph-invariants.js" } }
+  "exports": { ".": { "types": "./graph-invariants.d.ts", "default": "./graph-invariants.js" } },
+  "files": [
+    "graph-invariants.js",
+    "graph-invariants.d.ts",
+    "ricemath_graph_invariants_wasm.wasm",
+    "README.md",
+    "LICENSE-MIT",
+    "LICENSE-APACHE",
+    "NOTICE"
+  ],
+  "engines": { "node": ">=22" },
+  "publishConfig": { "access": "public" }
 }

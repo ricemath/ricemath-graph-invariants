@@ -37,6 +37,7 @@ for target in thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu
 done
 perl -MTest2::V0 -e1 2>/dev/null || fail "required Perl module Test2::V0 is missing"
 python3 -c 'import pytest' 2>/dev/null || fail "required Python module pytest is missing"
+python3 -c 'import setuptools, wheel' 2>/dev/null || fail "required Python modules setuptools and wheel are not installed"
 cargo fmt --version >/dev/null 2>&1 || fail "required Rust component rustfmt is not installed"
 cargo clippy --version >/dev/null 2>&1 || fail "required Rust component clippy is not installed"
 require_tool eslint
@@ -58,6 +59,10 @@ for workflow in .github/workflows/*.yml; do
   done < "$workflow"
 done
 shopt -u nullglob
+
+step "wheels workflow: py-v* trigger, publish needs wheels, id-token only on publish, version check, pins"
+python3 -I tools/check_wheels_workflow.py
+python3 -I tools/check_wheels_workflow.py --self-test
 
 step "release files: CITATION.cff and .zenodo.json"
 python3 -I - <<'PY'
@@ -99,6 +104,61 @@ for creator in creators:
     require(creator.get("orcid") == "", ".zenodo.json creator orcid must be empty")
 PY
 
+step "crates.io package: file list and size"
+python3 -I - <<'PY'
+import fnmatch
+import subprocess
+import tarfile
+import tempfile
+from pathlib import Path
+
+# Extra paths of the Cargo.toml include list that a test reads (include_str!): none.
+EXTRA = ()
+ROOT_FILES = {
+    "Cargo.toml", "Cargo.toml.orig", "Cargo.lock", ".cargo_vcs_info.json", "README.md",
+    "LICENSE-MIT", "LICENSE-APACHE", "NOTICE", "PROVENANCE.md", "CHANGELOG.md", "CITATION.cff",
+}
+REQUIRED = ("Cargo.toml", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "src/lib.rs")
+LIMIT = 5_000_000
+
+
+def fail(message):
+    raise SystemExit(f"crates.io package: {message}")
+
+
+def allowed(path):
+    if path in ROOT_FILES or path.split("/", 1)[0] in {"src", "tests", "examples"}:
+        return "/" in path or path in ROOT_FILES
+    return any(
+        fnmatch.fnmatchcase(path, pattern) and path.count("/") == pattern.count("/")
+        for pattern in EXTRA
+    )
+
+
+run = subprocess.run(
+    ["cargo", "package", "--list", "--allow-dirty", "--offline"],
+    capture_output=True, text=True, check=False,
+)
+if run.returncode != 0:
+    fail(f"cargo package --list failed (exit {run.returncode}): {run.stderr.strip()}")
+files = [line.strip() for line in run.stdout.splitlines() if line.strip()]
+for path in files:
+    if not allowed(path):
+        fail(f"path not allowed in the package: {path}")
+for path in REQUIRED:
+    if path not in files:
+        fail(f"required file missing from the package: {path}")
+with tempfile.NamedTemporaryFile(suffix=".tar.gz") as archive:
+    with tarfile.open(archive.name, "w:gz") as tar:
+        for path in files:
+            if Path(path).is_file():
+                tar.add(path)
+    size = Path(archive.name).stat().st_size
+if size > LIMIT:
+    fail(f"archive is {size} bytes, more than {LIMIT}")
+print(f"crates.io package: {len(files)} files, archive {size} bytes")
+PY
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
@@ -132,6 +192,9 @@ fi
 step "JavaScript lint v1"
 for f in $(find wasm js tools \( -name '*.js' -o -name '*.mjs' \) 2>/dev/null | sort || true); do node --check "$f"; done
 if [ -n "$(find wasm/js -name '*.js' 2>/dev/null)" ]; then tsc -p tools/lint/tsconfig.lint.json; fi
+step "Python: package name prefix is pyrmath"
+a='py''rm'; b='PY''RM'
+if git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg'; then fail "old Python name prefix: rename to pyrmath"; fi
 step "Python lint v1"
 ruff check --config tools/lint/ruff-baseline.toml $(find tools tests -name '*.py' | sort)
 step "shell lint v1"
@@ -189,6 +252,10 @@ node wasm/tests/replay.mjs target/wasm/ricemath_graph_invariants_wasm.wasm < tar
 node wasm/tests/replay_oracle.mjs target/wasm/ricemath_graph_invariants_wasm.wasm
 node wasm/tests/kinds.mjs target/wasm/ricemath_graph_invariants_wasm.wasm
 
+step "WebAssembly: npm package, npm pack tarball installs offline; load() with no argument and load(bytes)"
+bash wasm/build-npm.sh --offline --locked $J
+node --test-reporter=spec wasm/tests/package.mjs target/wasm/fixture_results.tsv
+
 step "WebAssembly: example of docs/wasm.md, output as in the document"
 node wasm/js/example.mjs target/wasm/ricemath_graph_invariants_wasm.wasm > target/wasm/example.actual
 awk '
@@ -200,12 +267,71 @@ awk '
 test -s target/wasm/example.expected
 diff -u target/wasm/example.expected target/wasm/example.actual
 
+step "WebAssembly: binding census, an example for each wrapper member that no other example calls"
+# census-wasm-begin (tests/sverif.rs example_census reads this block)
+node --input-type=module -e '
+import { readFileSync } from "node:fs";
+const { load, KIND, GraphError } = await import(process.cwd() + "/wasm/js/graph-invariants.js");
+const m = await load(readFileSync(process.argv[1]));
+const g = m.graphs;
+const check = (ok, what) => { if (!ok) throw new Error("census: " + what); };
+const p = g.path(5);
+check(p.n === 5 && m.diameter(p) === 4 && m.spanningTreeCount(p) === 1n, "path");
+const c = g.cycle(5);
+check(c.n === 5 && m.girth(c) === 5 && m.spanningTreeCount(c) === 5n, "cycle");
+const k = g.complete(5);
+check(k.n === 5 && m.triangleCount(k) === 10n && m.spanningTreeCount(k) === 125n, "complete");
+const s = g.star(5);
+check(m.diameter(s) === 2 && m.triangleCount(s) === 0n && m.spanningTreeCount(s) === 1n, "star");
+const w = g.wheel(6);
+check(m.radius(w) === 1 && m.girth(w) === 3 && m.componentCount(w) === 1, "wheel");
+const q = g.hypercube(3);
+check(q.n === 8 && m.girth(q) === 4 && m.diameter(q) === 3, "hypercube");
+const b = g.completeBipartite(2, 3);
+check(b.n === 5 && m.girth(b) === 4 && m.spanningTreeCount(b) === 12n, "completeBipartite");
+const even = g.cycle(6);
+const lap = Array.from(m.laplacianSpectrum(even)).sort((x, y) => x - y);
+const signless = Array.from(m.signlessLaplacianSpectrum(even)).sort((x, y) => x - y);
+check(lap.every((x, i) => Math.abs(x - signless[i]) < 1e-9), "signlessLaplacianSpectrum");
+const norm = m.normalizedLaplacianSpectrum(c).reduce((x, y) => x + y, 0);
+check(Math.abs(norm - c.n) < 1e-9, "normalizedLaplacianSpectrum");
+let kind = KIND.OK;
+try { g.path(m.graphs.complete(32).n + 1); } catch (e) { kind = e instanceof GraphError ? e.kind : -1; }
+check(kind === KIND.INVALID_INPUT, "KIND");
+console.log("binding census: wasm members ran");
+' target/wasm/ricemath_graph_invariants_wasm.wasm
+# census-wasm-end
+
 step "Python: ruff check and ruff format --check (python/)"
 ruff check --config tools/lint/ruff.toml python && ruff format --config tools/lint/ruff.toml --check python
 step "Python: package tests under pytest (ctypes over the C library)"
 mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-graph-invariants-wasm --example fixture_results > target/python/fixture_results.tsv
-PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_GRAPH_INVARIANTS_LIB="$PWD/target/release/libricemath_graph_invariants_capi.so" RICEMATH_GRAPH_INVARIANTS_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
+PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_GRAPH_INVARIANTS_LIB="$PWD/target/release/libricemath_graph_invariants_capi.so" RICEMATH_GRAPH_INVARIANTS_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider --ignore=python/tests/wheel python/tests
+step "Python: pyo3 package build, clippy -D warnings, no unsafe, tests (python/pyo3)"
+bash python/pyo3/check.sh
+step "Python: maturin wheel build (pyo3 + ctypes), install, pyo3 module check and replay"
+wheel_dir=target/wheels
+mkdir -p "$wheel_dir" python/pyrmathgraphinvariants/_lib
+find "$wheel_dir" -name 'pyrmathgraphinvariants-*.whl' -delete
+# The ctypes fallback library goes into the wheel next to the pyo3 module (ignored by git).
+cp target/release/libricemath_graph_invariants_capi.so python/pyrmathgraphinvariants/_lib/
+(cd python && PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH" CARGO_NET_OFFLINE=true CARGO_TARGET_DIR="$PWD/../target/pyo3" \
+  maturin build --quiet --release --offline --locked $J -o "../$wheel_dir")
+wheels=$(find "$wheel_dir" -name 'pyrmathgraphinvariants-0.1.0-cp311-abi3-*.whl')
+[ "$(printf '%s\n' "$wheels" | grep -c .)" -eq 1 ] || { echo "expected exactly one abi3 pyrmathgraphinvariants wheel: $wheels"; exit 1; }
+# List the wheel once: `zipfile -l | grep -q` gets a broken pipe when grep stops at the first match.
+wheel_listing=$(python3 -m zipfile -l "$wheels")
+grep -q 'pyrmathgraphinvariants/_lib/' <<<"$wheel_listing" || { echo "wheel lacks pyrmathgraphinvariants/_lib/"; exit 1; }
+grep -q 'pyrmathgraphinvariants/_native_pyo3' <<<"$wheel_listing" || { echo "wheel lacks pyrmathgraphinvariants/_native_pyo3"; exit 1; }
+python3 -m venv --clear --system-site-packages target/wheel-venv
+target/wheel-venv/bin/python -m pip install --quiet --no-deps --no-index --force-reinstall "$wheels"
+venv_python="$PWD/target/wheel-venv/bin/python"
+(cd target && env -u RICEMATH_GRAPH_INVARIANTS_LIB -u PYTHONPATH "$venv_python" -I -c 'import pyrmathgraphinvariants as gi, sys; m = sys.modules["pyrmathgraphinvariants._native_pyo3"]; assert gi.BACKEND == "pyo3" and gi.chromatic_number is m.chromatic_number, gi.BACKEND; print("pyo3 module in use:", m.__file__)')
+replay_test="$PWD/python/tests/test_replay.py"
+wheel_tests="$PWD/python/tests/wheel"
+results="$PWD/target/python/fixture_results.tsv"
+(cd target && env -u RICEMATH_GRAPH_INVARIANTS_LIB -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 RICEMATH_GRAPH_INVARIANTS_RESULTS="$results" RICEMATH_WHEEL="$PWD/../$wheels" "$venv_python" -m pytest -q -p no:cacheprovider --rootdir . "$replay_test" "$wheel_tests")
 
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=
 

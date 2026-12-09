@@ -5,10 +5,10 @@ from concurrent.futures import Future, ThreadPoolExecutor
 from threading import Barrier
 from time import monotonic
 
+import pyrmathgraphinvariants as gi
 import pytest
-import ricemath_graph_invariants as gi
-from ricemath_graph_invariants import _native as native
-from ricemath_graph_invariants._errors import check
+from pyrmathgraphinvariants import _native as native
+from pyrmathgraphinvariants._errors import check
 from test_replay import (
     FUNCTIONS,
     FixtureRow,

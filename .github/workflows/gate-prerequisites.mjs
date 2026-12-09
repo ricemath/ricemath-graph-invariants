@@ -242,3 +242,81 @@ test("CI runs setup, prerequisite tests and offline gate on pushes and pull requ
   for (const action of actions) assert.match(action, /@[a-f0-9]{40} # v\d+\.\d+\.\d+$/);
   assert.doesNotMatch(workflow, /dtolnay\/rust-toolchain/);
 });
+
+const packageStart = gate.indexOf('step "crates.io package: file list and size"');
+const packageStep = gate.slice(packageStart, gate.indexOf("\nstep ", packageStart + 1));
+const repoRoot = new URL("../../", import.meta.url).pathname;
+const cargoPath = [process.env.HOME && join(process.env.HOME, ".cargo/bin"), process.env.PATH]
+  .filter(Boolean)
+  .join(":");
+
+function packageGate(list, exitCode = 0) {
+  return sandbox((dir) => {
+    writeFileSync(join(dir, "list.txt"), list.join("\n") + "\n");
+    writeFileSync(
+      join(dir, "bin/cargo"),
+      `#!/bin/sh\ncat "${join(dir, "list.txt")}"\nexit ${exitCode}\n`,
+      { mode: 0o755 },
+    );
+    writeFileSync(join(dir, "tools/gate.sh"), "set -euo pipefail\nstep() { :; }\n" + packageStep);
+    return spawnSync("/bin/bash", ["tools/gate.sh"], {
+      cwd: dir,
+      env: { HOME: dir, PATH: `${join(dir, "bin")}:${process.env.PATH}` },
+      encoding: "utf8",
+      timeout: 5000,
+    });
+  });
+}
+
+const realList = spawnSync("cargo", ["package", "--list", "--allow-dirty", "--offline"], {
+  cwd: repoRoot,
+  env: { ...process.env, PATH: cargoPath },
+  encoding: "utf8",
+}).stdout.split("\n").filter(Boolean);
+
+test("crates.io package: the list of this repository passes", () => {
+  assert.ok(packageStart >= 0, "crates.io package gate step exists");
+  assert.ok(realList.includes("src/lib.rs"), "cargo package --list ran");
+  const result = packageGate(realList);
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+  assert.match(result.stdout, /^crates\.io package: \d+ files, archive \d+ bytes$/m);
+});
+
+test("crates.io package: an extra path fails and is named", () => {
+  const result = packageGate([...realList, "tools/gate.sh"]);
+  assert.equal(result.status, 1, result.stdout + result.stderr);
+  assert.match(result.stderr, /crates\.io package: path not allowed in the package: tools\/gate\.sh/);
+});
+
+test("crates.io package: a list without LICENSE-MIT fails", () => {
+  const result = packageGate(realList.filter((path) => path !== "LICENSE-MIT"));
+  assert.equal(result.status, 1, result.stdout + result.stderr);
+  assert.match(result.stderr, /crates\.io package: required file missing from the package: LICENSE-MIT/);
+});
+
+test("crates.io package: a failing cargo fails", () => {
+  const result = packageGate(realList, 1);
+  assert.equal(result.status, 1, result.stdout + result.stderr);
+  assert.match(result.stderr, /crates\.io package: cargo package --list failed/);
+});
+
+test("release workflow: tag trigger, OIDC in publish-crate only, pinned actions, no secrets", () => {
+  const workflow = readFileSync(new URL("release.yml", import.meta.url), "utf8");
+  assert.match(workflow, /^name: release$/m);
+  assert.match(workflow, /^on:\n  push:\n    tags: \["v\*"\]\npermissions:\n  contents: read\njobs:$/m);
+  assert.doesNotMatch(workflow, /pull_request|workflow_dispatch|schedule|branches:/);
+  assert.equal(workflow.match(/id-token: write/g).length, 1);
+  const publish = workflow.slice(workflow.indexOf("\n  publish-crate:\n"));
+  assert.match(publish, /^    needs: check$/m);
+  assert.match(publish, /^    environment: crates-io$/m);
+  assert.match(publish, /^    permissions:\n      contents: read\n      id-token: write$/m);
+  assert.ok(workflow.indexOf("id-token: write") > workflow.indexOf("\n  publish-crate:\n"));
+  assert.match(publish, /run: cargo publish --locked\n\s+if: steps\.exists\.outputs\.found == 'false'/);
+  assert.match(publish, /CARGO_REGISTRY_TOKEN: \$\{\{ steps\.auth\.outputs\.token \}\}/);
+  assert.match(workflow, /cargo publish --dry-run --locked/);
+  assert.match(workflow, /test "\$\{GITHUB_REF_NAME\}" = "v\$\{v\}"/);
+  const actions = workflow.split("\n").filter((line) => line.includes("uses:"));
+  assert.ok(actions.length >= 5);
+  for (const action of actions) assert.match(action, /@[a-f0-9]{40} # v\d+\.\d+\.\d+$/);
+  assert.doesNotMatch(workflow, /secrets\./);
+});

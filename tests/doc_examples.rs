@@ -36,11 +36,13 @@ fn readme_covers_root_functions_and_runs_each_rust_block() {
     assert_eq!(functions, 27);
     // Given the landing page, when scanning headings, then the requested sections stay in order.
     let headings = [
-        "## What you can compute",
-        "## Install and count spanning trees",
+        "## Install",
+        "## Example",
+        "## What you can calculate",
         "## Find a function",
-        "## Handle errors and choose a float type",
+        "## Errors and number types",
         "## Accuracy and validation",
+        "## Other languages",
         "## Citations and licence",
     ];
     let mut rest = readme;

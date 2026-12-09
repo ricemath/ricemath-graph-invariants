@@ -361,3 +361,16 @@ simple builds. Choose cgo when Rust's implementation and spectrum bits matter.
 The agreement tests check every original exact row and both spectrum tables;
 this run found 856 exact value rows and 204 spectrum value rows per precision
 with identical bits.
+
+## Ownership and concurrency per member
+
+The first row whose names or `prefix*` pattern match a public member states its rule.
+`tests/sverif.rs` (`example_census`) checks that every public member matches a row.
+
+| Members | Ownership | Concurrency |
+|---|---|---|
+| `MaxVertices`, `MaxDominationVertices`, `MaxTutteEdges`, `Version`, `ErrInvalidInput`, `ErrNoValue` | Package constants and sentinel error values; never modify the sentinels. | Read from any goroutine. |
+| `Graph`, `IntPoly`, `TuttePoly`, `Float` | Value types; edits and constructors return copies and never alias caller slices. | A value is safe to share between goroutines. |
+| `Edges`, `Next` | An iterator owned by the caller. | Use one iterator from one goroutine. |
+| `InvalidInputError`, `NoValueError`, `Error`, `Is` | Each error is a new value owned by the caller; the cgo package copies the C detail into it. | Safe to read from any goroutine. |
+| `*` (functions and methods of `go` and `go/cgo`) | Inputs are read, not kept; results are new caller-owned values. The cgo package uses a separate C detail per call. | No shared state; concurrent calls are safe (`go test -race` runs the tests). |

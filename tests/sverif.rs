@@ -1713,7 +1713,476 @@ fn fresh_property_identities() {
         family_identities(n);
     }
     count_identities();
-    assert!(start.elapsed().as_secs_f64() < 5.0, "{:?}", start.elapsed());
+    let spent = start.elapsed();
+    // A test built for a foreign target runs under a user-mode emulator on the build machine,
+    // and the emulator, not the library, sets its CPU time; the bound holds for native runs.
+    if !runs_emulated() {
+        assert!(spent.as_secs_f64() < 5.0, "{spent:?}");
+    }
+}
+
+/// The host triple of the compiler (`rustc -vV`), or `None` when no compiler runs.
+fn rustc_host() -> Option<String> {
+    let rustc = std::env::var("RUSTC").unwrap_or_else(|_| "rustc".into());
+    let o = std::process::Command::new(rustc).arg("-vV").output().ok()?;
+    let text = String::from_utf8_lossy(&o.stdout).into_owned();
+    text.lines()
+        .find_map(|l| l.strip_prefix("host: "))
+        .map(|h| h.trim().to_owned())
+}
+
+/// The target triples that the compiler knows (`rustc --print target-list`); empty when no
+/// compiler runs.
+fn rustc_targets() -> Vec<String> {
+    let rustc = std::env::var("RUSTC").unwrap_or_else(|_| "rustc".into());
+    std::process::Command::new(rustc)
+        .args(["--print", "target-list"])
+        .output()
+        .map(|o| {
+            String::from_utf8_lossy(&o.stdout)
+                .lines()
+                .map(|l| l.trim().to_owned())
+                .filter(|l| !l.is_empty())
+                .collect()
+        })
+        .unwrap_or_default()
+}
+
+/// The target triple of a build named by the path of its test executable: cargo puts the
+/// output of `--target T` under a folder named `T`. `None` for a build without `--target`.
+fn build_triple(exe: &std::path::Path, targets: &[String]) -> Option<String> {
+    exe.ancestors()
+        .filter_map(|a| a.file_name().and_then(|n| n.to_str()))
+        .find(|n| targets.iter().any(|t| t == n))
+        .map(str::to_owned)
+}
+
+/// The `--target` triple that this test executable was built with, if any.
+fn own_triple() -> Option<String> {
+    build_triple(&std::env::current_exe().ok()?, &rustc_targets())
+}
+
+/// True when this executable was built for a target whose architecture differs from the
+/// compiler host, so that it runs under an emulator on the build machine.
+fn runs_emulated() -> bool {
+    let arch = |t: &str| t.split('-').next().unwrap_or("").to_owned();
+    match (own_triple(), rustc_host()) {
+        (Some(own), Some(host)) => arch(&own) != arch(&host),
+        _ => false,
+    }
+}
+
+// Given the path of a test executable of a cross build, when build_triple reads it, then it
+// names the target folder; a host build and an unknown folder name give None. These are the
+// inputs of the cross runs where float_is_sealed built its control program for the host.
+#[test]
+fn build_triple_reads_the_target_folder() {
+    let targets: Vec<String> = [
+        "aarch64-unknown-linux-gnu",
+        "riscv64gc-unknown-linux-gnu",
+        "s390x-unknown-linux-gnu",
+        "x86_64-unknown-linux-gnu",
+    ]
+    .iter()
+    .map(|s| (*s).to_owned())
+    .collect();
+    for t in &targets[..3] {
+        let exe = std::path::PathBuf::from(format!("/w/target/{t}/debug/deps/sverif-0123"));
+        assert_eq!(build_triple(&exe, &targets).as_deref(), Some(t.as_str()));
+    }
+    let host = std::path::Path::new("/w/target/debug/deps/sverif-0123");
+    assert_eq!(build_triple(host, &targets), None);
+    let odd = std::path::Path::new("/w/my-target-dir/debug/deps/sverif-0123");
+    assert_eq!(build_triple(odd, &targets), None);
+    assert_eq!(build_triple(host, &[]), None);
+}
+
+// D6.2 and D6.6 census. A member is a public name of one binding; `examples` are the files that
+// the gate runs for that binding, and `doc` is the binding document whose "Ownership and
+// concurrency per member" table must cover the member.
+struct Binding {
+    name: &'static str,
+    members: Vec<String>,
+    examples: Vec<String>,
+    doc: Option<&'static str>,
+}
+
+fn read(path: &str) -> String {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    std::fs::read_to_string(root.join(path)).unwrap_or_else(|e| panic!("{path}: {e}"))
+}
+
+fn files(dir: &str, keep: impl Fn(&str) -> bool) -> Vec<String> {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let mut out: Vec<String> = std::fs::read_dir(root.join(dir))
+        .unwrap_or_else(|e| panic!("{dir}: {e}"))
+        .filter_map(|e| e.ok()?.file_name().into_string().ok())
+        .filter(|f| keep(f))
+        .map(|f| format!("{dir}/{f}"))
+        .collect();
+    out.sort();
+    out
+}
+
+fn ident(text: &str) -> String {
+    text.chars()
+        .take_while(|c| c.is_ascii_alphanumeric() || *c == '_')
+        .collect()
+}
+
+// The names that follow any of the `starts` at the start of a trimmed line.
+fn declared(text: &str, starts: &[&str]) -> Vec<String> {
+    let mut out = Vec::new();
+    for line in text.lines() {
+        let t = line.trim_start();
+        for s in starts {
+            if let Some(rest) = t.strip_prefix(s) {
+                let name = ident(rest.trim_start());
+                if !name.is_empty() && !out.contains(&name) {
+                    out.push(name);
+                }
+            }
+        }
+    }
+    out
+}
+
+fn has_word(text: &str, word: &str) -> bool {
+    let part = |c: Option<char>| c.is_some_and(|c| c.is_ascii_alphanumeric() || c == '_');
+    text.match_indices(word).any(|(i, _)| {
+        !part(text[..i].chars().next_back()) && !part(text[i + word.len()..].chars().next())
+    })
+}
+
+fn rust_binding() -> Binding {
+    let mut members: Vec<String> = Vec::new();
+    let starts = [
+        "pub fn ",
+        "pub const fn ",
+        "pub struct ",
+        "pub enum ",
+        "pub trait ",
+        "pub const ",
+    ];
+    for f in files("src", |f| has_ext(f, "rs")) {
+        let text = read(&f);
+        let text = text.split("#[cfg(test)]").next().unwrap_or_default();
+        for name in declared(text, &starts) {
+            // `float::sealed::Sealed` is in a private module: no caller can name it.
+            if name != "Sealed" && !members.contains(&name) {
+                members.push(name);
+            }
+        }
+    }
+    let mut examples = files("tests", |f| has_ext(f, "rs"));
+    examples.extend(files("examples", |f| has_ext(f, "rs")));
+    Binding {
+        name: "Rust crate",
+        members,
+        examples,
+        doc: None,
+    }
+}
+
+fn c_binding() -> Binding {
+    let header = read("capi/include/ricemath_graphinv.h");
+    let mut members: Vec<String> = Vec::new();
+    for line in header.lines() {
+        for (i, _) in line.match_indices("rm_graphinv_") {
+            let name = ident(&line[i..]);
+            let after = line[i + name.len()..].trim_start();
+            let decl = after.starts_with('(') || after.starts_with(';') || after.starts_with('{');
+            if decl && !members.contains(&name) {
+                members.push(name);
+            }
+        }
+        if let Some(rest) = line.strip_prefix("#define RM_GRAPHINV_") {
+            members.push(format!("RM_GRAPHINV_{}", ident(rest)));
+        }
+    }
+    let mut examples = vec!["capi/examples/example.c".to_owned()];
+    examples.extend(files("capi/tests", |f| has_ext(f, "rs") || has_ext(f, "c")));
+    Binding {
+        name: "C header",
+        members,
+        examples,
+        doc: Some("docs/c-api.md"),
+    }
+}
+
+fn wasm_binding() -> Binding {
+    let doc = read("docs/wasm.md");
+    let mut members: Vec<String> = Vec::new();
+    let table = doc.split("| Export |").nth(1).expect("wasm ABI table");
+    for row in table.lines().skip(2).take_while(|l| l.starts_with('|')) {
+        let first = row.split('|').nth(1).unwrap_or_default();
+        let names = first.split('`').skip(1).step_by(2);
+        members.extend(names.map(|n| format!("rm_graphinv_wasm_{n}")));
+    }
+    let dts = read("wasm/js/graph-invariants.d.ts");
+    let starts = [
+        "export declare const ",
+        "export declare class ",
+        "export declare function ",
+    ];
+    members.extend(declared(&dts, &starts));
+    for block in [
+        "export interface Graphs {",
+        "export interface Spectra {",
+        "export interface GraphInvariants {",
+    ] {
+        let body = dts.split(block).nth(1).expect(block);
+        let body = body.split('}').next().unwrap_or_default();
+        for name in body.lines().map(|l| ident(l.trim())) {
+            if !name.is_empty() && !members.contains(&name) {
+                members.push(name);
+            }
+        }
+    }
+    let mut examples = vec!["wasm/js/example.mjs".to_owned()];
+    examples.extend(files("wasm/tests", |f| has_ext(f, "mjs")));
+    Binding {
+        name: "wasm module",
+        members,
+        examples,
+        doc: Some("docs/wasm.md"),
+    }
+}
+
+// Exported Go names: functions, methods, types, and top-level or grouped const and var names.
+fn go_exported(dir: &str) -> Vec<String> {
+    let mut members: Vec<String> = Vec::new();
+    for f in files(dir, |f| has_ext(f, "go") && !f.ends_with("_test.go")) {
+        let text = read(&f);
+        let mut group = false;
+        for line in text.lines() {
+            if line == ")" {
+                group = false;
+            }
+            let decl = if line.starts_with("func (") {
+                line.split_once(") ").map(|p| p.1)
+            } else {
+                ["func ", "type ", "const ", "var "]
+                    .iter()
+                    .find_map(|s| line.strip_prefix(s))
+            };
+            let grouped = group && line.starts_with('\t') && !line.starts_with("\t\t");
+            let decl = decl.or(grouped.then(|| line.trim_start()));
+            if let Some(t) = decl {
+                let name = ident(t);
+                let exported = name.starts_with(|c: char| c.is_ascii_uppercase());
+                if exported && !members.contains(&name) {
+                    members.push(name);
+                }
+            }
+            if line == "const (" || line == "var (" {
+                group = true;
+            }
+        }
+    }
+    members
+}
+
+fn go_bindings() -> [Binding; 2] {
+    let go = Binding {
+        name: "Go package",
+        members: go_exported("go"),
+        examples: files("go", |f| f.ends_with("_test.go")),
+        doc: Some("docs/go.md"),
+    };
+    let cgo = Binding {
+        name: "Go cgo package",
+        members: go_exported("go/cgo"),
+        examples: files("go/cgo", |f| f.ends_with("_test.go")),
+        doc: Some("docs/go.md"),
+    };
+    [go, cgo]
+}
+
+fn python_binding() -> Binding {
+    let init = read("python/pyrmathgraphinvariants/__init__.py");
+    let list = init.split("__all__ = [").nth(1).expect("__all__");
+    let list = list.split(']').next().unwrap_or_default();
+    let members = list.split('"').skip(1).step_by(2).map(str::to_owned);
+    let mut examples = vec!["python/examples/example.py".to_owned()];
+    examples.extend(files("python/tests", |f| has_ext(f, "py")));
+    Binding {
+        name: "ctypes package",
+        members: members.collect(),
+        examples,
+        doc: Some("docs/python.md"),
+    }
+}
+
+// Rows of the "Ownership and concurrency per member" table of a binding document:
+// (member names or `prefix*` patterns, ownership, concurrency).
+type OwnershipRow = (Vec<String>, String, String);
+fn ownership_rows(doc: &str) -> Vec<OwnershipRow> {
+    let text = read(doc);
+    let Some(section) = text.split("## Ownership and concurrency per member").nth(1) else {
+        return Vec::new();
+    };
+    let section = section.split("\n## ").next().unwrap_or_default();
+    let mut rows = Vec::new();
+    for row in section.lines().filter(|l| l.starts_with('|')).skip(2) {
+        let cells: Vec<_> = row.split('|').map(str::trim).collect();
+        assert!(cells.len() == 5, "{doc}: {row}");
+        let names = cells[1].split('`').skip(1).step_by(2).map(str::to_owned);
+        rows.push((names.collect(), cells[2].to_owned(), cells[3].to_owned()));
+    }
+    rows
+}
+
+fn covers(pattern: &str, member: &str) -> bool {
+    pattern
+        .strip_suffix('*')
+        .map_or(pattern == member, |p| member.starts_with(p))
+}
+
+// The value of `name` in a `#define`, `const` or `pub const` line of `text`.
+fn constant(text: &str, name: &str) -> String {
+    let line = text
+        .lines()
+        .find(|l| {
+            let t = l.split(name).next().unwrap_or_default().trim();
+            ["#define", "const", "pub const"].contains(&t) && has_word(l, name)
+        })
+        .unwrap_or_else(|| panic!("{name}: no constant"));
+    let value = line.split(name).nth(1).unwrap_or_default();
+    let value = value.split("/*").next().unwrap_or_default();
+    let value = value.trim().trim_start_matches('=').trim();
+    value.trim_end_matches('u').trim_matches('"').to_owned()
+}
+
+// census-constants-begin: the example of each binding constant. Given the C header, the Go
+// package and the crate, when the constants are compared, then they agree with the crate and
+// with the kind table of docs/c-api.md.
+#[test]
+fn binding_constants_agree() {
+    let h = read("capi/include/ricemath_graphinv.h");
+    let num = |name: &str| constant(&h, name).parse::<usize>().expect(name);
+    assert_eq!(num("RM_GRAPHINV_MAX_VERTICES"), r::MAX_VERTICES);
+    assert_eq!(num("RM_GRAPHINV_POLY_LEN"), r::MAX_VERTICES + 1);
+    assert_eq!(num("RM_GRAPHINV_MAX_TUTTE_EDGES"), r::MAX_TUTTE_EDGES);
+    assert_eq!(num("RM_GRAPHINV_TUTTE_LEN"), r::MAX_TUTTE_EDGES + 1);
+    let kinds = [
+        "RM_GRAPHINV_OK",
+        "RM_GRAPHINV_INVALID_INPUT",
+        "RM_GRAPHINV_NO_VALUE",
+        "RM_GRAPHINV_NULL_POINTER",
+        "RM_GRAPHINV_PANIC",
+        "RM_GRAPHINV_UNKNOWN_ERROR",
+    ];
+    let doc = read("docs/c-api.md");
+    for (k, name) in kinds.iter().enumerate() {
+        assert_eq!(num(name), k, "{name}");
+        assert!(doc.contains(&format!("| {k} | `{name}` |")), "{name}");
+    }
+    let bits = [
+        "RM_GRAPHINV_DETAIL_EXPECTED",
+        "RM_GRAPHINV_DETAIL_FOUND",
+        "RM_GRAPHINV_DETAIL_INDEX",
+        "RM_GRAPHINV_DETAIL_EXPECTED_VALUE",
+        "RM_GRAPHINV_DETAIL_FOUND_VALUE",
+    ];
+    let mut all = 0;
+    for name in bits {
+        let bit = num(name);
+        assert!(bit.is_power_of_two() && all & bit == 0, "{name}");
+        all |= bit;
+    }
+    assert_eq!(all, (1 << bits.len()) - 1);
+    let go = files("go", |f| has_ext(f, "go") && !f.ends_with("_test.go"));
+    let go: String = go.iter().map(|f| read(f)).collect::<Vec<_>>().join("\n");
+    assert_eq!(constant(&go, "MaxVertices"), r::MAX_VERTICES.to_string());
+    assert_eq!(
+        constant(&go, "MaxTutteEdges"),
+        r::MAX_TUTTE_EDGES.to_string()
+    );
+    assert_eq!(constant(&go, "Version"), r::VERSION);
+    assert_eq!(r::VERSION, env!("CARGO_PKG_VERSION"));
+}
+// census-constants-end
+
+// Given each binding inventory, when example_census runs, then every public member has an
+// example that runs in the gate. Given docs/c-api.md, docs/wasm.md, docs/go.md and
+// docs/python.md, when the census runs, then each public member states ownership and concurrency.
+#[test]
+fn example_census() {
+    let gate = read("tools/gate.sh");
+    let [go, cgo] = go_bindings();
+    let bindings = [
+        rust_binding(),
+        c_binding(),
+        wasm_binding(),
+        go,
+        cgo,
+        python_binding(),
+    ];
+    let mut gaps = Vec::new();
+    for b in &bindings {
+        assert!(b.members.len() >= 9, "{}: {:?}", b.name, b.members);
+        let mut corpus = String::new();
+        for f in &b.examples {
+            let dir = f.rsplit_once('/').map_or("", |p| p.0);
+            let rust =
+                has_ext(f, "rs") && gate.contains("cargo test --offline --locked $J --workspace");
+            let go =
+                f.ends_with("_test.go") && gate.contains("(cd go && CGO_ENABLED=1 go test -race");
+            let base = f.rsplit_once('/').map_or(f.as_str(), |p| p.1);
+            let by_test = b.examples.iter().any(|e| e != f && read(e).contains(base));
+            assert!(
+                rust || go
+                    || by_test
+                    || gate.contains(f.as_str())
+                    || gate.contains(&format!(" {dir}\n")),
+                "{f}: the gate does not run it"
+            );
+            corpus.push_str(&read(f));
+            corpus.push('\n');
+        }
+        // The constant example above runs in the gate for the crate, the C header and Go.
+        let me = read("tests/sverif.rs");
+        let consts = me
+            .split("// census-constants-begin")
+            .nth(1)
+            .unwrap_or_default();
+        corpus.push_str(
+            consts
+                .split("// census-constants-end")
+                .next()
+                .unwrap_or_default(),
+        );
+        // The gate step "binding census" runs the wasm members that no other example calls.
+        let step = gate.split("# census-wasm-begin").nth(1).unwrap_or_default();
+        corpus.push_str(step.split("# census-wasm-end").next().unwrap_or_default());
+        // The wrapper calls the raw wasm exports at load and on each error, under every example.
+        let wrapper = read("wasm/js/graph-invariants.js");
+        for m in &b.members {
+            let raw = m.starts_with("rm_graphinv_wasm_") && has_word(&wrapper, m);
+            if !raw && !has_word(&corpus, m) {
+                gaps.push(format!("{}: {m}: no example", b.name));
+            }
+        }
+        let Some(doc) = b.doc else { continue };
+        let rows = ownership_rows(doc);
+        for m in &b.members {
+            let row = rows.iter().find(|r| r.0.iter().any(|p| covers(p, m)));
+            if !row.is_some_and(|r| !r.1.is_empty() && !r.2.is_empty()) {
+                gaps.push(format!(
+                    "{}: {m}: no ownership and concurrency in {doc}",
+                    b.name
+                ));
+            }
+        }
+    }
+    assert!(gaps.is_empty(), "{} gaps:\n{}", gaps.len(), gaps.join("\n"));
+}
+
+fn has_ext(file: &str, ext: &str) -> bool {
+    std::path::Path::new(file)
+        .extension()
+        .is_some_and(|e| e.eq_ignore_ascii_case(ext))
 }
 
 <<<<<<< HEAD
@@ -2011,6 +2480,10 @@ fn compile_outside(
         std::process::Command::new(std::env::var("RUSTC").unwrap_or_else(|_| "rustc".into()));
     for d in dirs {
         cmd.arg("-L").arg(format!("dependency={}", d.display()));
+    }
+    // A cross build holds rlibs of its target; the outside crate must name the same target.
+    if let Some(t) = own_triple() {
+        cmd.arg("--target").arg(t);
     }
     let o = cmd
         .current_dir(env!("CARGO_MANIFEST_DIR"))

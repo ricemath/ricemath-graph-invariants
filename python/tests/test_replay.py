@@ -8,10 +8,11 @@ from dataclasses import dataclass, replace
 from itertools import chain
 from pathlib import Path
 
+import pyrmathgraphinvariants as gi
 import pytest
-import ricemath_graph_invariants as gi
-from ricemath_graph_invariants import _native as native
-from ricemath_graph_invariants._errors import check
+from pyrmathgraphinvariants import _native as native
+from pyrmathgraphinvariants._errors import GraphInvariantsError as CtypesError
+from pyrmathgraphinvariants._errors import check
 
 _MASK = (1 << 64) - 1
 _RESULTS_ENV = "RICEMATH_GRAPH_INVARIANTS_RESULTS"
@@ -147,7 +148,8 @@ def compare_row(row: FixtureRow) -> str | None:
                     function = getattr(gi, row.name + "_f32")
                 value = function(graph)
         words = encode(value)
-    except gi.GraphInvariantsError as error:
+    # The short-spectrum rows call the C prototype (ctypes errors); the rest use the backend.
+    except (gi.GraphInvariantsError, CtypesError) as error:
         code, field = error.code, error.field
     if code != row.code:
         difference = f"code {code}, expected {row.code}"
@@ -199,3 +201,52 @@ def test_comparison_rejects_differences() -> None:
         difference = compare_row(row)
         assert difference is not None
         assert f"{row.kind} {row.name} {row.row_id}" in difference
+
+
+_ROOT = Path(__file__).resolve().parents[2]
+# The package __all__, read through vars() so a static checker accepts it.
+_PUBLIC: list[str] = list(vars(gi)["__all__"])
+_EXTENSION_MARK = "ctypes extension inventory: not exposed (exempt, not inferred):"
+
+
+def _extension_names() -> set[str]:
+    """Return the function column of every tests/data row: the 34 extension functions."""
+    names = set()
+    for path in sorted((_ROOT / "tests" / "data").glob("*.tsv")):
+        for line in path.read_text(encoding="utf-8").splitlines():
+            if line and not line.startswith("#"):
+                names.add(line.split("\t", 1)[0])
+    return names
+
+
+def test_extension_functions_not_exposed() -> None:
+    """Given the ctypes inventory, when compared with the extension rows, then none is exposed."""
+    extensions = _extension_names()
+    assert len(extensions) == 34
+    assert not extensions & FUNCTIONS.keys()
+    exposed = {name for name in _PUBLIC if callable(getattr(gi, name))}
+    assert not {n for n in exposed if n in extensions or n.removesuffix("_f32") in extensions}
+    assert not [n for n in extensions if hasattr(gi, n) or hasattr(gi, n + "_f32")]
+
+
+def test_exposed_functions_all_replayed() -> None:
+    """Given the ctypes inventory, when compared with FUNCTIONS, then each call is replayed."""
+    constructors = {"complete", "complete_bipartite", "cycle", "empty", "from_edges", "grid"}
+    constructors |= {"hypercube", "path", "petersen", "star", "wheel"}
+    names = {
+        name.removesuffix("_f32")
+        for name in _PUBLIC
+        if callable(getattr(gi, name))
+        and not isinstance(getattr(gi, name), type)
+        and name not in constructors
+    }
+    assert names == FUNCTIONS.keys()
+
+
+def test_report_names_extensions_not_exposed() -> None:
+    """Given docs/sverif/report.md, when read, then each extension function is named not exposed."""
+    report = (_ROOT / "docs" / "sverif" / "report.md").read_text(encoding="utf-8")
+    line = next((x for x in report.splitlines() if _EXTENSION_MARK in x), None)
+    assert line is not None, f"report lacks {_EXTENSION_MARK!r}"
+    listed = {w.strip("`.,; ") for w in line.split(_EXTENSION_MARK, 1)[1].split(",")}
+    assert listed == _extension_names()

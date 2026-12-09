@@ -1,14 +1,53 @@
 # Python
 
+## Install
+
+```sh
+pip install pyrmathgraphinvariants
+```
+
+The package needs Python 3.11 or later (`requires-python = ">=3.11"`).
+The wheel is a maturin platform wheel (`cp311-abi3-<platform>`).
+`.github/workflows/wheels.yml` builds wheels for Linux (x86_64, aarch64), macOS (x86_64, arm64) and Windows (AMD64).
+A wheel has no runtime dependency. An installed package needs neither Rust nor `RICEMATH_GRAPH_INVARIANTS_LIB`.
+
+```python
+import pyrmathgraphinvariants
+```
+
+`import pyrmathgraphinvariants` uses the compiled pyo3 module
+`pyrmathgraphinvariants._native_pyo3` when it imports. Else it uses the ctypes layer
+over the shared C library in `pyrmathgraphinvariants/_lib/`. The wheel holds both.
+The public names, the signatures and the error classes are the same in both cases;
+`pyrmathgraphinvariants.BACKEND` is `"pyo3"` or `"ctypes"`.
+
+### Build from source
+
+`python/pyproject.toml` builds the wheel with maturin (`bindings = "pyo3"`,
+`module-name = "pyrmathgraphinvariants._native_pyo3"`, abi3 for CPython 3.11+) from
+`python/pyo3`. The build copies the C library into `pyrmathgraphinvariants/_lib/`
+first (`tools/gate.sh` wheel step, `.github/workflows/wheels.yml`).
+Build the C library from the repository root, then run maturin in `python`:
+
+```sh
+cargo build --release -p ricemath-graph-invariants-capi
+cp target/release/libricemath_graph_invariants_capi.so python/pyrmathgraphinvariants/_lib/
+cd python && maturin build --release --locked --out ../wheelhouse
+```
+
+The library file is a `.dylib` on macOS and a `.dll` on Windows.
+The gate wheel step installs the wheel in a fresh virtual environment,
+checks that `pyrmathgraphinvariants._native_pyo3` is in use, and runs the fixture
+replay and `python/tests/wheel/`.
+
 ## Status
 
-Parts 1 to 4 are done: the ctypes package, public functions and stubs, fixture
-replay, thread tests, and this checked example. The package is not published;
-there is no wheel. Python 3.10 or later is required.
+The ctypes package, the public functions and stubs, the fixture replay, the thread
+tests, this checked example and the pyo3 route are done.
 
 ## Why ctypes
 
-`python/ricemath_graph_invariants` is pure Python over the C library. It uses only
+`python/pyrmathgraphinvariants` is pure Python over the C library. It uses only
 the standard library and contains no formulas. Users need the shared C library,
 but need no compiler when that library is supplied for their platform. Building
 that library from this checkout requires Rust and Cargo.
@@ -22,15 +61,16 @@ cargo build --release -p ricemath-graph-invariants-capi
 PYTHONPATH=python python3 python/examples/example.py
 ```
 
-The loader defaults to the library in `target/release/`: a `.so` on Linux,
-`.dylib` on macOS, or `.dll` on Windows. Set
-`RICEMATH_GRAPH_INVARIANTS_LIB=<path>` to select another shared library.
+The loader tries, in order, `RICEMATH_GRAPH_INVARIANTS_LIB=<path>`, then
+`_lib/<library>` next to `_native.py` (an installed wheel), then the library in
+`target/release/`: a `.so` on Linux, `.dylib` on macOS, or `.dll` on Windows.
+The not-found error names all three.
 `PYTHONPATH=python` makes the local package importable; the library override
 selects the native library and does not replace the Python import path.
 
 ## API
 
-Import `ricemath_graph_invariants` (abbreviated `gi` in the example). The table
+Import `pyrmathgraphinvariants` (abbreviated `gi` in the example). The table
 names every public export. C names below include the `rm_graphinv_` prefix.
 Functions taking `g` accept a `Graph`; counts and constructor dimensions are
 nonnegative integers that fit the platform C `size_t`.
@@ -155,3 +195,15 @@ adjacency_spectrum_f32: -2 -2 -2 -2 0.999999 1 1 1 1 3
 labeled_tree_count(10): 100000000
 diameter(empty): 2 2 no_value the graph has no vertices
 ```
+
+## Ownership and concurrency per member
+
+The first row whose names or `prefix*` pattern match a public member states its rule.
+`tests/sverif.rs` (`example_census`) checks that every public member matches a row.
+
+| Members | Ownership | Concurrency |
+|---|---|---|
+| `__version__` | Module string constant. | Any thread. |
+| `Graph`, `Tutte` | Immutable values owned by the caller. | Safe to share between threads. |
+| `GraphInvariantsError`, `InvalidInputError`, `NoValueError`, `NullPointerError`, `LibraryNotFoundError` | Each raised error is a new object owned by the caller. | Belongs to the thread that caught it. |
+| `*` (graph constructors and invariant functions) | Each call makes its own output buffers and detail struct and returns new Python objects. | The Python lock is released during the C call; concurrent calls are safe (`python/tests/test_threads.py`). |
