@@ -5,7 +5,7 @@ use Exporter                               qw(import);
 use Math::RiceMath::GraphInvariants::Error ();
 use Math::RiceMath::GraphInvariants::Graph ();
 use Math::RiceMath::GraphInvariants::Poly  ();
-our $VERSION   = '0.1.0';
+our $VERSION   = '0.1.1';
 our @EXPORT_OK = qw(
     independence_polynomial clique_polynomial independence_number clique_number
     domination_polynomial domination_number independent_domination_number
