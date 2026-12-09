@@ -60,7 +60,7 @@ for workflow in .github/workflows/*.yml; do
 done
 shopt -u nullglob
 
-step "wheels workflow: py-v* trigger, publish needs wheels, id-token only on publish, version check, pins"
+step "wheels workflow: py-v* trigger, publish needs wheels, id-token only on publish, version check, pins; Python version equals crate version"
 python3 -I tools/check_wheels_workflow.py
 python3 -I tools/check_wheels_workflow.py --self-test
 
