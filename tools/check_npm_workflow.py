@@ -12,6 +12,7 @@ Usage: check_npm_workflow.py FILE | --self-test
 
 import re
 import sys
+from itertools import pairwise
 from pathlib import Path
 
 JOB_RE = re.compile(r"^  ([A-Za-z_][\w-]*):\s*$")
@@ -71,7 +72,7 @@ def check_text(text: str) -> list[tuple[int, str]]:
               if USES_RE.match(line) and not SHA_RE.search(line)]
     starts = [i for i, line in enumerate(lines) if JOB_RE.match(line)]
     starts.append(len(lines))
-    for first, last in zip(starts, starts[1:]):
+    for first, last in pairwise(starts):
         block = lines[first:last]
         cond = next((x.split(":", 1)[1].strip() for x in block
                      if x.startswith("    if:")), "")
