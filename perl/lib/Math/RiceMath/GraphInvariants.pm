@@ -8,7 +8,7 @@ use Exporter qw(import);
 use Math::RiceMath::GraphInvariants::Error ();
 use Math::RiceMath::GraphInvariants::Graph ();
 
-our $VERSION = '0.1.0';
+our $VERSION = '0.1.1';
 
 use Math::RiceMath::GraphInvariants::Poly     ();
 use Math::RiceMath::GraphInvariants::Charpoly qw(

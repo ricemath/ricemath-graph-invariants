@@ -6,7 +6,7 @@ build-backend = "maturin"
 
 [project]
 name = "pyrmathgraphinvariants"
-version = "0.1.0"
+version = "0.1.1"
 description = "Exact graph polynomials, spanning tree counts, distances and spectra for graphs of up to 32 vertices."
 license = "MIT OR Apache-2.0"
 license-files = ["LICENSE-MIT", "LICENSE-APACHE"]

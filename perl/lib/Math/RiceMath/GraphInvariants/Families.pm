@@ -7,7 +7,7 @@ use Exporter qw(import);
 use Math::BigInt lib => 'FastCalc';
 use Math::RiceMath::GraphInvariants::Error ();
 
-our $VERSION   = '0.1.0';
+our $VERSION   = '0.1.1';
 our @EXPORT_OK = qw(
     labeled_graph_count connected_labeled_graph_count labeled_tree_count
     unlabeled_graph_count unlabeled_tree_count labeled_rooted_tree_count
