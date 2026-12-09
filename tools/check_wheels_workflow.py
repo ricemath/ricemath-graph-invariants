@@ -269,12 +269,13 @@ SELF_TEST_PINS = (
 
 
 def self_test_pins() -> list[str]:
-    """Return the failures: the bad pin and the short sha are rejected, and the correct file passes."""
+    """Return the failures: bad pin and short sha are rejected, correct file passes."""
     failures = []
     for label, text, should_fail in SELF_TEST_PINS:
         failed = bool(check_action_pins("case", text))
         if failed != should_fail:
-            failures.append(f"action pin self-test {label}: expected {'reject' if should_fail else 'pass'}")
+            expected = "reject" if should_fail else "pass"
+            failures.append(f"action pin self-test {label}: expected {expected}")
     return failures
 
 
