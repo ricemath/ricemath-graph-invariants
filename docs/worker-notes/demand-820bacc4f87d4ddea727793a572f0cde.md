@@ -2,3 +2,4 @@
 Plan: re-run tests/sverif.rs, check each open finding after the R3 fix rows, update report.md (grade, last line) and followups.md. No src changes.
 - t1: reading report, followups, tests.
 - 2026-12-09T01:46:04Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-820bacc4f87d4ddea727793a572f0cde.md.
+- 2026-12-09T01:47:05Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: docs/worker-notes/demand-820bacc4f87d4ddea727793a572f0cde.md.
