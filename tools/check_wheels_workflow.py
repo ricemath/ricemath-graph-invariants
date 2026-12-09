@@ -23,6 +23,10 @@ PIN = re.compile(
 USES = re.compile(r"^\s*(?:-\s+)?uses:")
 JOB = re.compile(r"^  ([A-Za-z0-9_-]+):\s*$")
 PUBLISH_ACTION = "pypa/gh-action-pypi-publish@"
+# A commit that does not exist in pypa/gh-action-pypi-publish: the first release failed on it.
+BAD_PUBLISH_PIN = "pypa/gh-action-pypi-publish@aef6c9b6e301dc803e1bc9133e9ce67ae9b0906b"
+USES_SHA = re.compile(r"^\s*(?:-\s+)?uses:\s+[^\s@]+@(\S+)")
+FULL_SHA = re.compile(r"^[0-9a-f]{40}$")
 Jobs = list[tuple[str, list[str]]]
 
 # Each rule of the publish job: a regular expression that must match, and the error text.
@@ -157,6 +161,20 @@ def check_pins(lines: list[str], errors: list[str]) -> None:
             errors.append(f"line {number}: uses: must pin a 40-hex commit with a version comment")
     if "owner: confirm the SHA" in "\n".join(lines):
         errors.append("remove the 'owner: confirm the SHA' comment")
+
+
+def check_action_pins(name: str, text: str) -> list[str]:
+    """Return one error per line of a workflow file that pins the bad publish commit or a sha that is not 40 hex."""
+    errors: list[str] = []
+    for number, line in enumerate(text.splitlines(), 1):
+        if re.match(r"^\s*#", line):
+            continue
+        if BAD_PUBLISH_PIN in line:
+            errors.append(f"{name} line {number}: pypa/gh-action-pypi-publish pins a commit that does not exist")
+        match = USES_SHA.match(line)
+        if match and not FULL_SHA.match(match.group(1)):
+            errors.append(f"{name} line {number}: uses: sha is not 40 lowercase hex characters")
+    return errors
 
 
 def check(text: str) -> list[str]:
