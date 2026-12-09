@@ -307,7 +307,7 @@ fn sentinels_and_short_outputs() {
 }
 
 // Given the binding rows D5.1-D5.18, when the report is graded, then each row names present
-// evidence files that exist, and open or absent surfaces stay SKIPPED (exempt, not inferred).
+// evidence files that exist, the closed rows are `yes`, and the open rows stay SKIPPED.
 #[test]
 fn binding_inventory_evidence() {
     let report = include_str!("../docs/sverif/report.md");
@@ -319,11 +319,12 @@ fn binding_inventory_evidence() {
             .find(|l| l.starts_with(&key))
             .unwrap_or_else(|| panic!("missing row {key}"));
         let cells: Vec<_> = row.split('|').map(str::trim).collect();
-        assert!(cells[2] == "SKIPPED", "{row}: unfinished rows stay exempt");
-        assert!(
-            cells[3].starts_with("F2/F3:") || cells[3].starts_with("F3:"),
-            "{row}"
-        );
+        let (status, lead) = if [6, 7, 8, 15, 17].contains(&n) {
+            ("yes", "Recheck 3, closed:")
+        } else {
+            ("SKIPPED", "Recheck 3, still open:")
+        };
+        assert!(cells[2] == status && cells[3].starts_with(lead), "{row}");
         let named: Vec<_> = cells[3]
             .split(|c: char| c.is_whitespace() || c == ',' || c == ';' || c == ':')
             .filter(|w| {
@@ -335,8 +336,8 @@ fn binding_inventory_evidence() {
             assert!(root.join(file).is_file(), "{row}: {file} is absent");
         }
     }
-    let absent = report.lines().find(|l| l.starts_with("| D5.18 |")).unwrap();
-    assert!(absent.contains("absent pyo3/SIMD exempt"));
+    let scope = report.lines().find(|l| l.starts_with("| D5.18 |")).unwrap();
+    assert!(scope.contains("pyo3 is present") && root.join("python/pyo3").is_dir());
 }
 
 type SpecFn<T> = fn(&Graph, &mut [T]) -> Result<usize, Error>;
