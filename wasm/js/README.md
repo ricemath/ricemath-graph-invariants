@@ -17,9 +17,9 @@ import { load } from '@ricemath/graph-invariants';
 
 const m = await load();
 const g = m.graphs.petersen();
-console.log(m.spanningTreeCount(g)); // 2000
+console.log(m.spanningTreeCount(g)); // 2000n
 console.log(m.chromaticNumber(g)); // 3
-console.log(m.labeledTreeCount(10)); // 100000000
+console.log(m.labeledTreeCount(10)); // 100000000n
 ```
 
 ## Example (browser)
