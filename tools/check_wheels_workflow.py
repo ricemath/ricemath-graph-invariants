@@ -29,6 +29,7 @@ JOB = re.compile(r"^  ([A-Za-z0-9_-]+):\s*$")
 PUBLISH_ACTION = "pypa/gh-action-pypi-publish@"
 # A commit that does not exist in pypa/gh-action-pypi-publish: the first release failed on it.
 BAD_PUBLISH_PIN = "pypa/gh-action-pypi-publish@aef6c9b6e301dc803e1bc9133e9ce67ae9b0906b"
+GOOD_PUBLISH_SHA = "7245906fb61fa33a13554f9d5fb856fe61758086"  # pypa/gh-action-pypi-publish v1.14.3
 USES_SHA = re.compile(r"^\s*(?:-\s+)?uses:\s+[^\s@]+@(\S+)")
 FULL_SHA = re.compile(r"^[0-9a-f]{40}$")
 Jobs = list[tuple[str, list[str]]]
@@ -261,8 +262,7 @@ SELF_TEST_PINS = (
     ("short sha", "      - uses: actions/checkout@9000827ccba6 # v7.0.2\n", True),
     (
         "correct file",
-        "      - uses: pypa/gh-action-pypi-publish@"
-        "7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3\n",
+        f"      - uses: pypa/gh-action-pypi-publish@{GOOD_PUBLISH_SHA} # v1.14.3\n",
         False,
     ),
 )
