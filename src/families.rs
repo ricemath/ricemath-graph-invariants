@@ -237,7 +237,7 @@ pub fn connected_labeled_graph_count(n: usize) -> Result<u128, Error> {
 /// - [`spanning_tree_count`](crate::spanning_tree_count): counts trees spanning a specific graph.
 pub fn labeled_tree_count(n: usize) -> Result<u128, Error> {
     check_n(n, 28)?;
-    if n < 2 {
+    if n <= 2 {
         return Ok(1);
     }
     let base = u128::try_from(n).map_err(|_| overflow())?;
@@ -432,7 +432,7 @@ fn rooted_counts(n: usize) -> Result<[u128; 85], Error> {
 /// - [`unlabeled_graph_count`]: includes graphs with cycles or multiple components.
 pub fn unlabeled_tree_count(n: usize) -> Result<u128, Error> {
     check_n(n, 84)?;
-    if n < 3 {
+    if n <= 3 {
         return Ok(1);
     }
     let r = rooted_counts(n)?;

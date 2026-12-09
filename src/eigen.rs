@@ -59,7 +59,7 @@ fn rotate<T: Float>(a: &mut Square<T>, n: usize, p: usize, q: usize) {
     }
     let (app, aqq) = (at(a, p, p), at(a, q, q));
     let theta = (aqq - app) / (apq + apq);
-    let t = if theta.abs() > T::ONE / T::EPSILON {
+    let t = if theta.abs() >= T::ONE / T::EPSILON {
         T::HALF / theta
     } else {
         let sign = if theta >= T::ZERO { T::ONE } else { -T::ONE };
