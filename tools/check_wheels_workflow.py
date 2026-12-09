@@ -241,20 +241,43 @@ def self_test_runners(text: str) -> list[str]:
     return failures
 
 
+SELF_TEST_PINS = (
+    ("bad pin", f"      - uses: {BAD_PUBLISH_PIN} # v1.14.3\n", True),
+    ("short sha", "      - uses: actions/checkout@9000827ccba6 # v7.0.2\n", True),
+    (
+        "correct file",
+        "      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3\n",
+        False,
+    ),
+)
+
+
+def self_test_pins() -> list[str]:
+    """Return the failures: the bad pin and the short sha are rejected, and the correct file passes."""
+    failures = []
+    for label, text, should_fail in SELF_TEST_PINS:
+        failed = bool(check_action_pins("case", text))
+        if failed != should_fail:
+            failures.append(f"action pin self-test {label}: expected {'reject' if should_fail else 'pass'}")
+    return failures
+
+
 def main() -> int:
     """Check the workflow, or run the self-test with --self-test."""
     text = WORKFLOW.read_text(encoding="utf-8")
     if "--self-test" in sys.argv[1:]:
-        failures = self_test(text) + self_test_runners(text)
+        failures = self_test(text) + self_test_runners(text) + self_test_pins()
         for failure in failures:
             print(f"check_wheels_workflow self-test: {failure}", file=sys.stderr)
         if failures:
             return 1
-        print(f"check_wheels_workflow self-test: {len(MUTATIONS)} mutations, 2 runners rejected")
+        print(f"check_wheels_workflow self-test: {len(MUTATIONS)} mutations, 2 runners, 3 pin cases")
         return 0
     errors = check(text)
     for other in sorted(WORKFLOW_DIR.glob("*.y*ml")):
-        errors.extend(check_runners(str(other), other.read_text(encoding="utf-8")))
+        other_text = other.read_text(encoding="utf-8")
+        errors.extend(check_runners(str(other), other_text))
+        errors.extend(check_action_pins(str(other), other_text))
     for error in errors:
         print(f"gate: ERROR: {WORKFLOW}: {error}", file=sys.stderr)
     if errors:
