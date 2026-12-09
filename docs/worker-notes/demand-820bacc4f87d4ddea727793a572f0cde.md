@@ -10,3 +10,4 @@ Plan: re-run tests/sverif.rs, check each open finding after the R3 fix rows, upd
 - 2026-12-09T01:52:07Z launcher: no commit for 60 s; 453 s elapsed. Files changed so far: docs/worker-notes/demand-820bacc4f87d4ddea727793a572f0cde.md.
 - 2026-12-09T01:53:08Z launcher: no commit for 60 s; 513 s elapsed. Files changed so far: docs/worker-notes/demand-820bacc4f87d4ddea727793a572f0cde.md.
 - 2026-12-09T01:54:09Z launcher: no commit for 60 s; 574 s elapsed. Files changed so far: docs/worker-notes/demand-820bacc4f87d4ddea727793a572f0cde.md.
+- 2026-12-09T01:55:09Z launcher: no commit for 60 s; 635 s elapsed. Files changed so far: docs/worker-notes/demand-820bacc4f87d4ddea727793a572f0cde.md.
