@@ -2185,6 +2185,249 @@ fn has_ext(file: &str, ext: &str) -> bool {
         .is_some_and(|e| e.eq_ignore_ascii_case(ext))
 }
 
+/// The reference spectra (A, L, Q, normalized L) of a `d`-regular graph from its adjacency
+/// spectrum: L = d - lambda, Q = d + lambda, normalized L = 1 - lambda / d (zero when d = 0).
+fn regular_refs(d: usize, adj: &[f64]) -> [Vec<f64>; 4] {
+    let df = fl(d);
+    [
+        adj.to_vec(),
+        adj.iter().map(|l| df - l).collect(),
+        adj.iter().map(|l| df + l).collect(),
+        adj.iter()
+            .map(|l| if d == 0 { 0.0 } else { 1.0 - l / df })
+            .collect(),
+    ]
+}
+fn rep(v: f64, m: usize) -> Vec<f64> {
+    vec![v; m]
+}
+/// All four spectra of `g` in `T` against closed-form references: `n` finite ascending values,
+/// one per reference value (multiplicities kept), each within the C8 bound
+/// `k eps(T) max(1, max |o|)` with `k = 64`, the largest `k` that C8 allows.
+type SpectrumFn<T> = fn(&Graph, &mut [T]) -> Result<usize, Error>;
+fn check_c8<T: Float>(name: &str, g: &Graph, refs: &[Vec<f64>; 4]) {
+    let calls: [SpectrumFn<T>; 4] = [
+        r::adjacency_spectrum,
+        r::laplacian_spectrum,
+        r::signless_laplacian_spectrum,
+        r::normalized_laplacian_spectrum,
+    ];
+    for (i, (call, o)) in calls.into_iter().zip(refs).enumerate() {
+        let mut o = o.clone();
+        o.sort_by(f64::total_cmp);
+        assert_eq!(o.len(), g.order(), "{name}: reference {i}");
+        let y = common::spectrum(g, &[g.order()], call).unwrap();
+        assert_eq!(y.len(), o.len(), "{name} {i}: multiplicities");
+        let scale = o.iter().fold(1.0_f64, |a, b| a.max(b.abs()));
+        let bound = 64.0 * common::eps::<T>() * scale;
+        for (a, b) in y.iter().zip(&o) {
+            let a = a.to_f64();
+            assert!(a.is_finite(), "{name} {i}: {a}");
+            assert!(
+                common::within((a - b).abs(), bound),
+                "{name} {i} ({} bits): {a} vs {b}",
+                T::MANTISSA_DIGITS
+            );
+        }
+        assert!(
+            y.windows(2).all(|w| w[0].to_f64() <= w[1].to_f64()),
+            "{name} {i}"
+        );
+    }
+}
+fn c8_cases<T: Float>() {
+    let k3 = [[0, 1], [1, 2], [0, 2]];
+    let two_k3 = Graph::from_edges(6, &[[0, 1], [1, 2], [0, 2], [3, 4], [4, 5], [3, 5]]).unwrap();
+    // Q5: eigenvalue 5 - 2i with multiplicity C(5, i).
+    let q5: Vec<f64> = [1, 5, 10, 10, 5, 1]
+        .iter()
+        .enumerate()
+        .flat_map(|(i, &m)| rep(5.0 - 2.0 * fl(i), m))
+        .collect();
+    let s12 = 12.0_f64.sqrt();
+    let k34 = [
+        [vec![-s12, s12], rep(0.0, 5)].concat(),
+        vec![0.0, 3.0, 3.0, 3.0, 4.0, 4.0, 7.0],
+        vec![0.0, 3.0, 3.0, 3.0, 4.0, 4.0, 7.0],
+        [vec![0.0, 2.0], rep(1.0, 5)].concat(),
+    ];
+    let cases: Vec<(&str, Graph, [Vec<f64>; 4])> = vec![
+        ("empty", Graph::empty(0).unwrap(), regular_refs(0, &[])),
+        (
+            "isolated5",
+            Graph::empty(5).unwrap(),
+            regular_refs(0, &rep(0.0, 5)),
+        ),
+        (
+            "K3+2K1",
+            Graph::from_edges(5, &k3).unwrap(),
+            [
+                vec![-1.0, -1.0, 0.0, 0.0, 2.0],
+                vec![0.0, 0.0, 0.0, 3.0, 3.0],
+                vec![0.0, 0.0, 1.0, 1.0, 4.0],
+                vec![0.0, 0.0, 0.0, 1.5, 1.5],
+            ],
+        ),
+        (
+            "2K3",
+            two_k3,
+            regular_refs(2, &[rep(-1.0, 4), rep(2.0, 2)].concat()),
+        ),
+        ("K3,4", Graph::complete_bipartite(3, 4).unwrap(), k34),
+        (
+            "Petersen",
+            Graph::petersen(),
+            regular_refs(3, &[rep(-2.0, 4), rep(1.0, 5), vec![3.0]].concat()),
+        ),
+        ("Q5", Graph::hypercube(5).unwrap(), regular_refs(5, &q5)),
+        (
+            "K32",
+            Graph::complete(32).unwrap(),
+            regular_refs(31, &[rep(-1.0, 31), vec![31.0]].concat()),
+        ),
+        (
+            "K16,16",
+            Graph::complete_bipartite(16, 16).unwrap(),
+            regular_refs(16, &[vec![-16.0, 16.0], rep(0.0, 30)].concat()),
+        ),
+    ];
+    for (name, g, refs) in &cases {
+        check_c8::<T>(name, g, refs);
+    }
+}
+
+// Given the spectrum cases of D3.4 (empty, isolated, disconnected, bipartite, repeated-eigenvalue
+// and 32-vertex graphs), when spectra_c8_cases runs, then every eigenvalue is finite,
+// multiplicities are kept and the C8 bound holds in f64 and f32 (closed-form route P references).
+#[test]
+fn spectra_c8_cases() {
+    c8_cases::<f64>();
+    c8_cases::<f32>();
+}
+
+/// `(x - root) p` with ascending coefficients, `None` if a coefficient leaves `i128`.
+fn times_linear(p: &[i128], root: i128) -> Option<Vec<i128>> {
+    let mut out = vec![0_i128; p.len() + 1];
+    for (i, c) in p.iter().enumerate() {
+        out[i + 1] = out[i + 1].checked_add(*c)?;
+        out[i] = out[i].checked_sub(c.checked_mul(root)?)?;
+    }
+    Some(out)
+}
+
+// Given the charpoly cases of D3.8, when charpoly_limits runs, then empty graphs give [1],
+// disconnected distance charpoly gives NoValue, and a recurrence intermediate overflow gives
+// NoValue even though every final coefficient fits i128.
+#[test]
+fn charpoly_limits() {
+    use r::charpoly::*;
+    let e = Graph::empty(0).unwrap();
+    for p in [
+        characteristic_polynomial(&e),
+        laplacian_characteristic_polynomial(&e),
+        signless_laplacian_characteristic_polynomial(&e),
+        distance_characteristic_polynomial(&e),
+        seidel_characteristic_polynomial(&e),
+    ] {
+        assert_eq!(common::poly(&p.unwrap()), vec![1]);
+    }
+    let one = Graph::empty(1).unwrap();
+    assert_eq!(
+        common::poly(&distance_characteristic_polynomial(&one).unwrap()),
+        vec![0, 1]
+    );
+    let two_k3 = Graph::from_edges(6, &[[0, 1], [1, 2], [0, 2], [3, 4], [4, 5], [3, 5]]).unwrap();
+    let sparse32 = Graph::from_edges(32, &[[0, 1]]).unwrap();
+    for g in [Graph::empty(2).unwrap(), two_k3, sparse32] {
+        none(&distance_characteristic_polynomial(&g));
+    }
+    // A large sparse graph succeeds: the path on 32 vertices, monic of degree 32.
+    let p = common::poly(&characteristic_polynomial(&Graph::path(32).unwrap()).unwrap());
+    assert_eq!((p.len(), p.last()), (33, Some(&1)));
+    // K16,16: the Laplacian charpoly is x (x - 32) (x - 16)^30. Every final coefficient fits
+    // i128 (checked here), but the recurrence overflows an intermediate value: NoValue.
+    let mut want = vec![0_i128, 1];
+    for root in core::iter::once(32).chain(core::iter::repeat_n(16, 30)) {
+        want = times_linear(&want, root).expect("the final coefficients fit i128");
+    }
+    assert_eq!(want.len(), 33);
+    assert!(want.iter().any(|c| c.unsigned_abs() > 1 << 120));
+    let k = Graph::complete_bipartite(16, 16).unwrap();
+    none(&laplacian_characteristic_polynomial(&k));
+    // K32: the final coefficients do not fit either (32^31 > i128::MAX).
+    none(&laplacian_characteristic_polynomial(
+        &Graph::complete(32).unwrap(),
+    ));
+}
+
+fn is_error<E>(_: &E)
+where
+    E: core::error::Error + core::fmt::Display + Copy + PartialEq + Send + Sync + 'static,
+{
+}
+
+// Given InvalidInput and NoValue from public calls, when error_contract runs, then Display gives
+// the documented text and the value is a core::error::Error (D3.20).
+#[test]
+fn error_contract() {
+    let p3 = Graph::path(3).unwrap();
+    let invalid = [
+        (Graph::empty(33).map(|_| ()), "n"),
+        (
+            r::adjacency_spectrum::<f64>(&p3, &mut [0.0; 2]).map(|_| ()),
+            "out",
+        ),
+    ];
+    for (res, want) in invalid {
+        let e = res.unwrap_err();
+        is_error(&e);
+        // Error is non-exhaustive: an outside crate needs the wildcard arm.
+        match e {
+            Error::InvalidInput { name, reason } => {
+                assert_eq!(name, want);
+                assert_ne!(reason, "");
+                assert_eq!(e.to_string(), format!("invalid input {name}: {reason}"));
+            }
+            _ => panic!("want InvalidInput, got {e:?}"),
+        }
+        let d: &dyn core::error::Error = &e;
+        assert!(d.source().is_none());
+        assert_eq!(d.to_string(), e.to_string());
+    }
+    assert_eq!(
+        r::adjacency_spectrum::<f64>(&p3, &mut [0.0; 2])
+            .unwrap_err()
+            .to_string(),
+        "invalid input out: must hold at least one value per vertex"
+    );
+    let two = Graph::empty(2).unwrap();
+    let k32 = Graph::complete(32).unwrap();
+    let no_value = [
+        r::diameter(&two).map(|_| ()),
+        r::charpoly::distance_characteristic_polynomial(&two).map(|_| ()),
+        r::laplacian_characteristic_polynomial(&k32).map(|_| ()),
+    ];
+    for res in no_value {
+        let e = res.unwrap_err();
+        is_error(&e);
+        match e {
+            Error::NoValue { reason } => {
+                assert_ne!(reason, "");
+                assert_eq!(e.to_string(), format!("no value: {reason}"));
+            }
+            _ => panic!("want NoValue, got {e:?}"),
+        }
+        let d: &dyn core::error::Error = &e;
+        assert!(d.source().is_none());
+    }
+    assert_eq!(
+        r::laplacian_characteristic_polynomial(&k32)
+            .unwrap_err()
+            .to_string(),
+        "no value: the result or an intermediate value does not fit the integer type"
+    );
+}
+
 /// An outside type with every supertrait of `Float` except the private seal, and a complete
 /// `impl Float`. `{IMPL}` is replaced by that impl (negative case) or by a use of `f64`
 /// (control case).
