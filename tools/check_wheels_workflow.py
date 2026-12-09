@@ -27,6 +27,11 @@ PIN = re.compile(
 USES = re.compile(r"^\s*(?:-\s+)?uses:")
 JOB = re.compile(r"^  ([A-Za-z0-9_-]+):\s*$")
 PUBLISH_ACTION = "pypa/gh-action-pypi-publish@"
+# A commit that does not exist in pypa/gh-action-pypi-publish: the first release failed on it.
+BAD_PUBLISH_PIN = "pypa/gh-action-pypi-publish@aef6c9b6e301dc803e1bc9133e9ce67ae9b0906b"
+GOOD_PUBLISH_SHA = "7245906fb61fa33a13554f9d5fb856fe61758086"  # pypa/gh-action-pypi-publish v1.14.3
+USES_SHA = re.compile(r"^\s*(?:-\s+)?uses:\s+[^\s@]+@(\S+)")
+FULL_SHA = re.compile(r"^[0-9a-f]{40}$")
 Jobs = list[tuple[str, list[str]]]
 
 # Each rule of the publish job: a regular expression that must match, and the error text.
@@ -163,6 +168,22 @@ def check_pins(lines: list[str], errors: list[str]) -> None:
         errors.append("remove the 'owner: confirm the SHA' comment")
 
 
+def check_action_pins(name: str, text: str) -> list[str]:
+    """Return one error per bad pin: the old publish commit, or a sha not 40 hex."""
+    errors: list[str] = []
+    for number, line in enumerate(text.splitlines(), 1):
+        if re.match(r"^\s*#", line):
+            continue
+        if BAD_PUBLISH_PIN in line:
+            errors.append(
+                f"{name} line {number}: pypa/gh-action-pypi-publish pins a missing commit"
+            )
+        match = USES_SHA.match(line)
+        if match and not FULL_SHA.match(match.group(1)):
+            errors.append(f"{name} line {number}: uses: sha is not 40 lowercase hex characters")
+    return errors
+
+
 def check(text: str) -> list[str]:
     """Return the errors of the workflow text (empty when it is correct)."""
     lines = text.splitlines()
@@ -236,6 +257,28 @@ def self_test_runners(text: str) -> list[str]:
     return failures
 
 
+SELF_TEST_PINS = (
+    ("bad pin", f"      - uses: {BAD_PUBLISH_PIN} # v1.14.3\n", True),
+    ("short sha", "      - uses: actions/checkout@9000827ccba6 # v7.0.2\n", True),
+    (
+        "correct file",
+        f"      - uses: pypa/gh-action-pypi-publish@{GOOD_PUBLISH_SHA} # v1.14.3\n",
+        False,
+    ),
+)
+
+
+def self_test_pins() -> list[str]:
+    """Return the failures: bad pin and short sha are rejected, correct file passes."""
+    failures = []
+    for label, text, should_fail in SELF_TEST_PINS:
+        failed = bool(check_action_pins("case", text))
+        if failed != should_fail:
+            expected = "reject" if should_fail else "pass"
+            failures.append(f"action pin self-test {label}: expected {expected}")
+    return failures
+
+
 def self_test_versions(cargo: str, pyproject: str) -> list[str]:
     """Return the failures: the real files pass and a different version on either side fails."""
     failures = check_versions(cargo, pyproject)
@@ -257,7 +300,7 @@ def main() -> int:
     cargo = CARGO.read_text(encoding="utf-8")
     pyproject = PYPROJECT.read_text(encoding="utf-8")
     if "--self-test" in sys.argv[1:]:
-        failures = self_test(text) + self_test_runners(text)
+        failures = self_test(text) + self_test_runners(text) + self_test_pins()
         failures += self_test_versions(cargo, pyproject)
         for failure in failures:
             print(f"check_wheels_workflow self-test: {failure}", file=sys.stderr)
@@ -265,12 +308,14 @@ def main() -> int:
             return 1
         print(
             f"check_wheels_workflow self-test: {len(MUTATIONS)} mutations, 2 runners, "
-            "2 version differences rejected"
+            "3 pin cases, 2 version differences rejected"
         )
         return 0
     errors = check(text)
     for other in sorted(WORKFLOW_DIR.glob("*.y*ml")):
-        errors.extend(check_runners(str(other), other.read_text(encoding="utf-8")))
+        other_text = other.read_text(encoding="utf-8")
+        errors.extend(check_runners(str(other), other_text))
+        errors.extend(check_action_pins(str(other), other_text))
     versions = check_versions(cargo, pyproject)
     for error in errors:
         print(f"gate: ERROR: {WORKFLOW}: {error}", file=sys.stderr)
