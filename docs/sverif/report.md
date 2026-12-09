@@ -210,9 +210,9 @@ Owner answer (2026-12-07): the scope was widened to one non-test file, go/cgo/ex
 
 ## Recheck 3 (GRAPHINV-SVERIF-4-RECHECK-3)
 
-Base: `06f53f5f4662f46da1854e1491b075a77c674c46`, after the fix rows FIX-R3-1 to FIX-R3-5. This row changed only docs/sverif/ (and its worker note): no test and no line of src/ or of the other protected folders.
+Base: `0f62307c79d1f440fffeb9e1beab45bc5eca0e13`, after the fix rows FIX-R3-1 to FIX-R3-5. This row changed docs/sverif/, one test of tests/sverif.rs (and its worker notes), and no line of src/ or of the other protected folders.
 
-Tests: `cargo test --offline --test sverif` gave `22 passed; 0 failed; 0 ignored` (1.92 s). tests/sverif.rs has no `#[ignore]`, so there was none to remove.
+Tests: `cargo test --offline --test sverif` gave `22 passed; 0 failed; 0 ignored`. tests/sverif.rs has no `#[ignore]`, so there was none to remove. binding_inventory_evidence expected every D5 row to be SKIPPED; it now expects `yes` for the five rows closed here and SKIPPED for the other thirteen.
 
 Closed in this recheck: D5.6, D5.7, D5.8, D5.15 and D5.17. Still SKIPPED: D1.24, D5.1 to D5.5, D5.9 to D5.14, D5.16, D5.18 and D7.7; each table row gives the reason.
 
@@ -228,4 +228,4 @@ No check showed that the code is wrong. Grade stays **B**: the open findings are
 
 GATE_LINE
 
-SVERIF: B 2026-12-08 06f53f5f4662f46da1854e1491b075a77c674c46
+SVERIF: B 2026-12-08 0f62307c79d1f440fffeb9e1beab45bc5eca0e13
