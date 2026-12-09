@@ -64,6 +64,10 @@ step "wheels workflow: py-v* trigger, publish needs wheels, id-token only on pub
 python3 -I tools/check_wheels_workflow.py
 python3 -I tools/check_wheels_workflow.py --self-test
 
+step "npm workflow: dry run on manual run, publish only for tag npm-v* from environment npm, tag/version check, sha pins (standard-library check)"
+python3 -I tools/check_npm_workflow.py --self-test
+python3 -I tools/check_npm_workflow.py .github/workflows/npm.yml
+
 step "release files: CITATION.cff and .zenodo.json"
 python3 -I - <<'PY'
 import json
