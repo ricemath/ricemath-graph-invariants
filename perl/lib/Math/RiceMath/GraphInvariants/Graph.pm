@@ -7,7 +7,7 @@ use warnings;
 
 use Math::RiceMath::GraphInvariants::Error ();
 
-our $VERSION = '0.1.0';
+our $VERSION = '0.1.1';
 
 use constant MAX_VERTICES => 32;
 use constant MASK         => 0xFFFF_FFFF;

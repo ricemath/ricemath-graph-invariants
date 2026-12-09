@@ -2,7 +2,7 @@
 
 ## Status
 
-`perl/` contains Math::RiceMath::GraphInvariants version 0.1.0, a pure-Perl
+`perl/` contains Math::RiceMath::GraphInvariants version 0.1.1, a pure-Perl
 port. It is not on CPAN and has not been published. Perl 5.20 or later is
 required. The optional exports cover the nine invariant modules below.
 
