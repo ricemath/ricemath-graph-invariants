@@ -44,6 +44,30 @@ test('package.json is publishable', async () => {
   assert.deepEqual(pkg.publishConfig, { access: 'public' });
 });
 
+test('package.json names the repository of the root Cargo.toml', async () => {
+  const cargo = await readFile(join(root, 'Cargo.toml'), 'utf8');
+  const repo = /^repository = "([^"]+)"/m.exec(cargo)?.[1];
+  assert(repo, 'Cargo.toml has a repository field');
+  assert.equal(pkg.repository?.url, `git+${repo}.git`, 'field "repository.url" must be "git+" + Cargo.toml repository + ".git"');
+  assert.equal(pkg.repository?.directory, 'wasm/js', 'field "repository.directory" must be "wasm/js"');
+  assert(String(pkg.homepage ?? '').startsWith(repo), 'field "homepage" must start with the Cargo.toml repository');
+  assert(String(pkg.bugs?.url ?? '').startsWith(repo), 'field "bugs.url" must start with the Cargo.toml repository');
+  assert.equal(pkg.version, /^version = "([^"]+)"/m.exec(cargo)?.[1], 'field "version" must equal the Cargo.toml version');
+});
+
+test('no packed file names the old repository', async () => {
+  const tmp = await mkdtemp(join(tmpdir(), 'graphinv-npm-old-'));
+  try {
+    const packed = JSON.parse(execFileSync('npm', ['pack', '--json', '--dry-run', '--pack-destination', tmp], { cwd: js, encoding: 'utf8' }));
+    for (const f of packed[0].files.map((/** @type {{path: string}} */ f) => f.path)) {
+      const text = await readFile(join(js, f), 'latin1').catch(() => '');
+      assert(!text.includes('ricemath-graph-invariants-rust'), `file "${f}" names ricemath-graph-invariants-rust`);
+    }
+  } finally {
+    await rm(tmp, { recursive: true, force: true });
+  }
+});
+
 test('npm pack tarball installs offline; load() and load(bytes) give the recorded result', async () => {
   for (const f of [wasmFile, 'LICENSE-MIT', 'LICENSE-APACHE', 'NOTICE']) {
     assert(existsSync(join(js, f)), `wasm/js/${f} missing: run wasm/build-npm.sh first`);
