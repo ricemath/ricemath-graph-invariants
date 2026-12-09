@@ -1,9 +1,9 @@
 //! Kills the pruning mutant of `nu_on` in `src/matching.rs`
 //! (see `docs/mutants/12-families-eigen.md`).
 
+use core::time::Duration;
 use std::sync::mpsc;
 use std::thread;
-use std::time::Duration;
 
 use ricemath_graph_invariants::Graph;
 use ricemath_graph_invariants::matching::matching_number;
