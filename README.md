@@ -144,8 +144,10 @@ It uses `unsafe` only at the C boundary and has spectra in f64 and f32, bit for 
 
 ### WebAssembly and JavaScript
 
-The repository of this crate also contains a binding over the C library for WebAssembly and JavaScript. Status: complete. Install it with `npm install @ricemath/graph-invariants`.
+The repository of this crate also contains a binding over the C library for WebAssembly and JavaScript. Status: complete, not yet published.
 Exact integers are BigInt, and spectra are in f64 and f32. See [docs/wasm.md](docs/wasm.md).
+
+For JavaScript, install the npm package: `npm install @ricemath/graph-invariants`. See [docs/wasm.md](docs/wasm.md).
 
 The PyPI package `pyrmathgraphinvariants` (`pip install pyrmathgraphinvariants`) is in `python/`.
 It binds every function of the C library with ctypes (standard library only), with
