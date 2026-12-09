@@ -15,7 +15,6 @@ import sys
 from pathlib import Path
 
 JOB_RE = re.compile(r"^  ([A-Za-z_][\w-]*):\s*$")
-TAG_RE = re.compile(r"^\s*tags:")
 USES_RE = re.compile(r"^\s*(-\s+)?uses:")
 SHA_RE = re.compile(r"@[0-9a-f]{40}(\s|$)")
 TAG_GATE = "github.ref_type == 'tag'"
@@ -68,73 +67,53 @@ jobs:
 def check_text(text: str) -> list[tuple[int, str]]:
     """Return a list of (line number, message) for each failed rule."""
     lines = text.splitlines()
-    errors: list[tuple[int, str]] = []
-    jobs: dict[str, dict] = {}
-    current = ""
-    for number, line in enumerate(lines, 1):
-        match = JOB_RE.match(line)
-        if match:
-            current = match.group(1)
-            jobs[current] = {"if": "", "environment": "", "publish": []}
-            continue
-        if not current:
-            continue
-        job = jobs[current]
-        if line.startswith("    if:"):
-            job["if"] = line.split(":", 1)[1].strip()
-        elif line.startswith("    environment:"):
-            job["environment"] = line.split(":", 1)[1].strip()
-        if "npm publish" in line and "--dry-run" not in line:
-            job["publish"].append(number)
-        if USES_RE.match(line) and not SHA_RE.search(line):
-            errors.append((number, MSG_SHA))
-    for job in jobs.values():
-        for number in job["publish"]:
-            if job["environment"] != "npm":
-                errors.append((number, MSG_ENV))
-            if TAG_GATE not in job["if"] or TAG_PREFIX_GATE not in job["if"]:
-                errors.append((number, MSG_DISPATCH))
-    tag_lines = [n for n, line in enumerate(lines, 1) if TAG_RE.match(line)]
+    errors = [(n, MSG_SHA) for n, line in enumerate(lines, 1)
+              if USES_RE.match(line) and not SHA_RE.search(line)]
+    starts = [i for i, line in enumerate(lines) if JOB_RE.match(line)]
+    starts.append(len(lines))
+    for first, last in zip(starts, starts[1:]):
+        block = lines[first:last]
+        cond = next((x.split(":", 1)[1].strip() for x in block
+                     if x.startswith("    if:")), "")
+        env = next((x.split(":", 1)[1].strip() for x in block
+                    if x.startswith("    environment:")), "")
+        for offset, line in enumerate(block):
+            if "npm publish" not in line or "--dry-run" in line:
+                continue
+            if env != "npm":
+                errors.append((first + offset + 1, MSG_ENV))
+            if TAG_GATE not in cond or TAG_PREFIX_GATE not in cond:
+                errors.append((first + offset + 1, MSG_DISPATCH))
+    tag_lines = [n for n, line in enumerate(lines, 1) if "tags:" in line]
     if not any("npm-v*" in lines[n - 1] for n in tag_lines):
-        errors.append((tag_lines[0] if tag_lines else 1, MSG_TAG))
-    has_check = any("package.json" in line for line in lines) and any(
-        "npm-v$version" in line for line in lines
-    )
-    if not has_check:
+        errors.append(((tag_lines or [1])[0], MSG_TAG))
+    if "npm-v$version" not in text or "package.json" not in text:
         errors.append((1, MSG_VERSION))
     return errors
 
 
 def self_test() -> int:
     """Run each case and return 0 when every case gives its expected result."""
-
-    def mutant(old: str, new: str) -> str:
-        return GOOD.replace(old, new, 1)
-
     cases = [
-        ("good file", GOOD, None),
+        ("good file", "", "", None),
         ("publish without dry run on dispatch",
-         mutant("    if: github.ref_type == 'tag' && startsWith(github.ref_name, 'npm-v')\n", ""),
-         MSG_DISPATCH),
-        ("publish without environment npm",
-         mutant("    environment: npm\n", ""), MSG_ENV),
-        ("tag pattern not npm-v*",
-         mutant("tags: ['npm-v*']", "tags: ['v*']"), MSG_TAG),
+         "    if: github.ref_type == 'tag' && startsWith(github.ref_name, 'npm-v')\n",
+         "", MSG_DISPATCH),
+        ("publish without environment npm", "    environment: npm\n", "", MSG_ENV),
+        ("tag pattern not npm-v*", "tags: ['npm-v*']", "tags: ['v*']", MSG_TAG),
         ("tag/version check missing",
-         mutant("node -p \"require('./wasm/js/package.json').version\"", "echo skip"),
+         "node -p \"require('./wasm/js/package.json').version\"", "echo skip",
          MSG_VERSION),
         ("action not pinned by sha",
-         mutant("actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2",
-                "actions/checkout@v4 # v4.2.2"),
-         MSG_SHA),
+         "actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2",
+         "actions/checkout@v4 # v4.2.2", MSG_SHA),
     ]
     failures: list[str] = []
-    for label, text, expect in cases:
-        errors = check_text(text)
-        if expect is None:
-            if errors:
-                failures.append(f"{label}: unexpected errors {errors}")
-        elif not any(expect in message for _, message in errors):
+    for label, old, new, expect in cases:
+        errors = check_text(GOOD.replace(old, new, 1))
+        if expect is None and errors:
+            failures.append(f"{label}: unexpected errors {errors}")
+        if expect and not any(expect in message for _, message in errors):
             failures.append(f"{label}: expected {expect!r}, got {errors}")
     for failure in failures:
         print(f"npm workflow self-test: FAIL {failure}", file=sys.stderr)
