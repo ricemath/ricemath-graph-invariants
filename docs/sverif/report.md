@@ -226,6 +226,6 @@ F3: **B**, still open: every row that is SKIPPED in the table.
 
 No check showed that the code is wrong. Grade stays **B**: the open findings are F2 and F3, both B. Follow-up rows: docs/sverif/followups.md.
 
-Gate: `bash tools/gate.sh` with the default TMPDIR passed every step up to the XLL wine harness and was then stopped by the session time limit, so this recheck records no `GATE GREEN` line. The checkout-local TMPDIR form needed an approval that this session did not get.
+Gate: `bash tools/gate.sh` with the default TMPDIR exited 0 and its last line was `GATE GREEN`. The checkout-local TMPDIR form needed an approval that this session did not get, so D7.7 stays SKIPPED.
 
 SVERIF: B 2026-12-08 0f62307c79d1f440fffeb9e1beab45bc5eca0e13
