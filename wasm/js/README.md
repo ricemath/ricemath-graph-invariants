@@ -21,7 +21,7 @@ console.log(m.spanningTreeCount(g));
 ```
 
 The full interface, the status kinds and the error texts are in
-[docs/wasm.md](https://github.com/ricemath/ricemath-graph-invariants-rust/blob/HEAD/docs/wasm.md).
+[docs/wasm.md](https://github.com/ricemath/ricemath-graph-invariants/blob/HEAD/docs/wasm.md).
 
 ## Licence
 
