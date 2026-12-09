@@ -259,6 +259,7 @@ node wasm/tests/kinds.mjs target/wasm/ricemath_graph_invariants_wasm.wasm
 step "WebAssembly: npm package, npm pack tarball installs offline; load() with no argument and load(bytes)"
 bash wasm/build-npm.sh --offline --locked $J
 node --test-reporter=spec wasm/tests/package.mjs target/wasm/fixture_results.tsv
+node --test-reporter=spec wasm/tests/readme.mjs
 
 step "WebAssembly: example of docs/wasm.md, output as in the document"
 node wasm/js/example.mjs target/wasm/ricemath_graph_invariants_wasm.wasm > target/wasm/example.actual

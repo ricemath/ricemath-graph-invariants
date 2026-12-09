@@ -11,6 +11,15 @@
 | 3 | Gate step: build, types check, fixture replay under Node with equal words | done |
 | 4 | Document, Node example, README | done |
 
+## Install from npm
+
+```sh
+npm install @ricemath/graph-invariants
+```
+
+Use Node 22 or later. The npm page is https://www.npmjs.com/package/@ricemath/graph-invariants.
+The package holds the .wasm file. The sections below tell how to build from source.
+
 ## Build
 
 Run these commands from the repository root. Installing the target is an owner
@@ -168,8 +177,8 @@ console.log(m.adjacencySpectrum(g));
   their f32 values.
 - A Rust panic is a `WebAssembly.RuntimeError`. Returned error statuses become
   `GraphError` with the module's code, kind, kind name, field and reason.
-- `@ricemath/graph-invariants` in `wasm/js/package.json` is private and not
-  published. Use the wrapper from this checkout.
+- The wrapper is the npm package `@ricemath/graph-invariants`
+  (see "Install from npm"). You can also use the wrapper from this checkout.
 - A browser example page is not made yet.
 
 ## Tests and proof of equal words
