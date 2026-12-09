@@ -434,3 +434,13 @@ check_specs: 18 specs, 61 functions, 61 implemented, all consistent
 public function rustdoc sections: ok
 
 == cargo fmt --check
+
+== cargo clippy -D warnings
+   Compiling libm v0.2.16
+    Checking ricemath-graph-invariants v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-116494-77b764df65dc4377bdae5fc517232359/demand-2ce50a0d6671465a834c9c9f938b5833-20261208-195114/work)
+    Checking ricemath-graph-invariants-capi v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-116494-77b764df65dc4377bdae5fc517232359/demand-2ce50a0d6671465a834c9c9f938b5833-20261208-195114/work/capi)
+    Checking ricemath-graph-invariants-wasm v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-116494-77b764df65dc4377bdae5fc517232359/demand-2ce50a0d6671465a834c9c9f938b5833-20261208-195114/work/wasm)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 12.67s
+
+== lint standard v1
+check_lints: tools/check_wheels_workflow.py: ruff E501 is not in tools/lint/ruff-baseline.toml
