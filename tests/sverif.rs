@@ -2185,7 +2185,6 @@ fn has_ext(file: &str, ext: &str) -> bool {
         .is_some_and(|e| e.eq_ignore_ascii_case(ext))
 }
 
-<<<<<<< HEAD
 /// The reference spectra (A, L, Q, normalized L) of a `d`-regular graph from its adjacency
 /// spectrum: L = d - lambda, Q = d + lambda, normalized L = 1 - lambda / d (zero when d = 0).
 fn regular_refs(d: usize, adj: &[f64]) -> [Vec<f64>; 4] {
@@ -2427,7 +2426,8 @@ fn error_contract() {
             .to_string(),
         "no value: the result or an intermediate value does not fit the integer type"
     );
-=======
+}
+
 /// An outside type with every supertrait of `Float` except the private seal, and a complete
 /// `impl Float`. `{IMPL}` is replaced by that impl (negative case) or by a use of `f64`
 /// (control case).
@@ -2577,5 +2577,4 @@ fn float_is_sealed() {
     assert!(!ok, "an outside type implements Float");
     assert!(msg.contains("E0277") && msg.contains("Sealed"), "{msg}");
     assert_eq!(msg.matches("error[").count(), 1, "{msg}");
->>>>>>> origin/dev-003
 }
