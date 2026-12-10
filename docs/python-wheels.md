@@ -17,6 +17,7 @@ The Python tag is `cp311` and the ABI tag is `abi3`.
 
 The workflow sets `manylinux: auto` for the Linux wheels.
 It builds the C library inside the manylinux container.
+The before script runs in a subshell, so maturin runs from the folder `python/`.
 So the glibc version of the library matches the wheel tag.
 The workflow sets no minimum macOS version.
 A musllinux wheel is not built.
