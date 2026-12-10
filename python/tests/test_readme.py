@@ -21,11 +21,13 @@ def example_and_output(document: str) -> tuple[str, str]:
     _, opened, rest = document.partition("```python\n")
     assert opened
     code, closed, rest = rest.partition("```")
-    assert closed and code.strip()
+    assert closed
+    assert code.strip()
     _, opened, rest = rest.partition("```text\n")
     assert opened
     output, closed, _ = rest.partition("```")
-    assert closed and output.strip()
+    assert closed
+    assert output.strip()
     return code, output
 
 

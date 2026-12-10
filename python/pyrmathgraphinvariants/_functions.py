@@ -4,7 +4,6 @@ import ctypes as ct
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from inspect import Parameter, Signature
-from typing import Any
 
 from . import _native as native
 from ._errors import check
@@ -25,7 +24,7 @@ def _size(value: int) -> int:
     return value
 
 
-def _graph(value: Graph) -> Any:
+def _graph(value: Graph) -> ct.Structure:
     if len(value.adjacency) != 32 or any(not 0 <= v < 2**32 for v in (value.n, *value.adjacency)):
         message = "graph requires a uint32 order and 32 uint32 adjacency words"
         raise ValueError(message)

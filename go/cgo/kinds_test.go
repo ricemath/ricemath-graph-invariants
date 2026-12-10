@@ -22,7 +22,10 @@ func injectedCall(code int32, reason string) (int, error) {
 	})
 	convert := func(v *int) (int, error) { return *v, nil }
 	out := run.Call([]reflect.Value{stand, reflect.ValueOf(convert), reflect.ValueOf("g")})
-	err, _ := out[1].Interface().(error)
+	err, ok := out[1].Interface().(error)
+	if !ok {
+		err = nil
+	}
 	return int(out[0].Int()), err
 }
 

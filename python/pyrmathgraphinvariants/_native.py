@@ -60,9 +60,7 @@ Detail = _struct(
 
 _CONSTRUCTORS = """empty:n path:n cycle:n complete:n star:n wheel:n hypercube:d
 complete_bipartite:a,b grid:r,c petersen: from_edges:n,edges"""
-CONSTRUCTORS: dict[str, str] = {
-    name: params for name, params in (item.split(":") for item in _CONSTRUCTORS.split())
-}
+CONSTRUCTORS: dict[str, str] = dict(item.split(":") for item in _CONSTRUCTORS.split())  # type: ignore[misc]
 INTEGERS = {}
 for _names, _parameter, _type in (
     ("chromatic_number independence_number clique_number component_count", "g", size),
