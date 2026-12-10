@@ -15,70 +15,51 @@ BLOCK_INDICATOR = re.compile(r"^[>|][-+0-9]*\s*$")
 SEPARATORS = ("&&", "||", ";", "|", "&", "\n")
 
 
-def scalar_value(lines: list[str], index: int) -> str:
-    """Return the value of the key at lines[index], folding a block scalar."""
-    match = KEY.match(lines[index])
-    assert match is not None
-    indent = len(match.group(1))
-    inline = match.group(2).strip()
-    if inline and not BLOCK_INDICATOR.match(inline):
-        return inline
-    parts = []
-    for line in lines[index + 1 :]:
-        if line.strip() == "":
-            continue
-        if len(line) - len(line.lstrip()) <= indent:
-            break
-        parts.append(line.strip())
-    return " ".join(parts)
-
-
-def segments_at_top_level(text: str) -> list[str]:
-    """Split a shell script into simple commands, ignoring separators inside ( ... )."""
-    out: list[str] = []
+def unsafe_cd(script: str) -> bool:
+    """Return True when a top-level simple command starts with cd; a ( ... ) group is skipped."""
+    segments: list[str] = []
     current: list[str] = []
     depth = 0
     i = 0
-    while i < len(text):
-        ch = text[i]
+    while i < len(script):
+        ch = script[i]
         if ch == "(":
             depth += 1
         elif ch == ")":
             depth = max(0, depth - 1)
-        if depth == 0:
-            for sep in SEPARATORS:
-                if text.startswith(sep, i):
-                    out.append("".join(current))
-                    current = []
-                    i += len(sep)
-                    break
-            else:
-                current.append(ch)
-                i += 1
+        sep = next((s for s in SEPARATORS if depth == 0 and script.startswith(s, i)), "")
+        if sep:
+            segments.append("".join(current))
+            current = []
+            i += len(sep)
             continue
         current.append(ch)
         i += 1
-    out.append("".join(current))
-    return [s.strip() for s in out if s.strip()]
-
-
-def unsafe_cd(script: str) -> bool:
-    """Return True when a simple command at the top level of the script starts with cd."""
-    for segment in segments_at_top_level(script):
-        if segment.startswith("("):
-            continue  # a subshell group: any cd inside it stays inside it
-        words = segment.split()
-        if words and words[0] == "cd":
-            return True
-    return False
+    segments.append("".join(current))
+    return any(segment.split()[:1] == ["cd"] for segment in segments)
 
 
 def check_file(path: pathlib.Path) -> list[str]:
     """Return one error per before-script-linux value that changes the directory unsafely."""
     lines = path.read_text(encoding="utf-8").splitlines()
-    errors = []
+    errors: list[str] = []
     for index, line in enumerate(lines):
-        if KEY.match(line) and unsafe_cd(scalar_value(lines, index)):
+        match = KEY.match(line)
+        if not match:
+            continue
+        indent = len(match.group(1))
+        inline = match.group(2).strip()
+        if inline and not BLOCK_INDICATOR.match(inline):
+            value = inline
+        else:
+            # A block scalar runs while lines are blank or indented past the key.
+            block: list[str] = []
+            for text in lines[index + 1 :]:
+                if text.strip() and len(text) - len(text.lstrip()) <= indent:
+                    break
+                block.append(text)
+            value = " ".join(text.strip() for text in block if text.strip())
+        if unsafe_cd(value):
             errors.append(
                 f"{path}:{index + 1}: before-script-linux changes the directory "
                 "with cd outside a subshell"
@@ -86,34 +67,29 @@ def check_file(path: pathlib.Path) -> list[str]:
     return errors
 
 
-def self_test() -> None:
-    """Check that the rule accepts a subshell cd and rejects a top-level cd."""
-    assert not unsafe_cd("( cd .. && cargo build && cp a b )"), "subshell cd must pass"
-    assert unsafe_cd("cd .. && cargo build"), "top-level cd must fail"
-    assert unsafe_cd("make && cd .. && make"), "cd after && must fail"
-    with tempfile.TemporaryDirectory() as tmp:
-        root = pathlib.Path(tmp)
-        bad_wf = root / "bad.yml"
-        bad_wf.write_text(
-            "jobs:\n  b:\n    steps:\n      - with:\n          before-script-linux: >-\n"
-            "            cd .. && make\n",
-            encoding="utf-8",
-        )
-        good_wf = root / "good.yml"
-        good_wf.write_text(
-            "jobs:\n  b:\n    steps:\n      - with:\n          before-script-linux: >-\n"
-            "            ( cd .. && make )\n",
-            encoding="utf-8",
-        )
-        assert check_file(bad_wf), "workflow with top-level cd must fail"
-        assert not check_file(good_wf), "workflow with subshell cd must pass"
-    print("check_before_script_cd: self-test passed")
-
-
 def main(argv: list[str]) -> int:
-    """Run the check on the given workflow files, or on all of .github/workflows/."""
+    """Run the self-test, or check the given workflow files (default: all of .github/workflows/)."""
     if argv[:1] == ["--self-test"]:
-        self_test()
+        assert not unsafe_cd("( cd .. && cargo build && cp a b )"), "subshell cd must pass"
+        assert unsafe_cd("cd .. && cargo build"), "top-level cd must fail"
+        assert unsafe_cd("make && cd .. && make"), "cd after && must fail"
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            bad_wf = root / "bad.yml"
+            bad_wf.write_text(
+                "jobs:\n  b:\n    steps:\n      - with:\n          before-script-linux: >-\n"
+                "            cd .. && make\n",
+                encoding="utf-8",
+            )
+            good_wf = root / "good.yml"
+            good_wf.write_text(
+                "jobs:\n  b:\n    steps:\n      - with:\n          before-script-linux: >-\n"
+                "            ( cd .. && make )\n",
+                encoding="utf-8",
+            )
+            assert check_file(bad_wf), "workflow with top-level cd must fail"
+            assert not check_file(good_wf), "workflow with subshell cd must pass"
+        print("check_before_script_cd: self-test passed")
         return 0
     paths = [pathlib.Path(p) for p in argv] or sorted(
         pathlib.Path(".github/workflows").glob("*.yml")
