@@ -79,7 +79,7 @@ async function packagedBytes() {
   if (url.protocol !== 'file:') return (await fetch(url)).arrayBuffer();
   // Non-literal specifiers: the wrapper has no Node type declarations.
   const fsName = 'node:fs/promises', urlName = 'node:url';
-  const fs = /** @type {{ readFile: (path: string) => Promise<Uint8Array> }} */ (await import(fsName));
+  const fs = /** @type {{ readFile: (path: string) => Promise<BufferSource> }} */ (await import(fsName));
   const nodeUrl = /** @type {{ fileURLToPath: (url: URL) => string }} */ (await import(urlName));
   return fs.readFile(nodeUrl.fileURLToPath(url));
 }
