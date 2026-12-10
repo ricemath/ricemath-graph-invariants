@@ -230,7 +230,7 @@ func Eccentricity(g *pure.Graph, v int) (int, error) {
 	}, integer)
 }
 
-// ProperColouringCount counts proper colourings with k colours through Rust.
+// ProperColouringCount counts proper colorings with k colors through Rust.
 func ProperColouringCount(g *pure.Graph, k int) (*big.Int, error) {
 	return onGraphInt(g, "k", func(c *cGraphT, o *C.rm_graphinv_u128, d *cDetail) C.int32_t {
 		return C.rm_graphinv_proper_colouring_count(c, C.uint32_t(k), o, d)

@@ -487,7 +487,7 @@ func extErrorOK(want string, err error) bool {
 
 // extRow replays one data row; it returns the function name, whether the row expects an
 // error, and a difference text or "".
-func extRow(calls map[string]func(*pure.Graph, []int) (any, error), file, line string) (string, bool, string) {
+func extRow(calls map[string]func(*pure.Graph, []int) (any, error), file, line string) (fn string, wantErr bool, diff string) {
 	col := strings.Split(line, "\t")
 	if len(col) < 6 {
 		return "", false, fmt.Sprintf("%s: short row %q", file, line)
