@@ -2,10 +2,13 @@
   "name": "@ricemath/graph-invariants",
   "version": "0.1.1",
   "description": "JavaScript wrapper of the ricemath-graph-invariants WebAssembly module.",
+  "keywords": ["graph", "chromatic", "tutte", "spectrum", "no-std", "webassembly", "wasm"],
   "license": "MIT OR Apache-2.0",
+  "homepage": "https://github.com/ricemath/ricemath-graph-invariants/blob/HEAD/docs/wasm.md",
+  "bugs": { "url": "https://github.com/ricemath/ricemath-graph-invariants/issues" },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/ricemath/ricemath-graph-invariants-rust.git",
+    "url": "git+https://github.com/ricemath/ricemath-graph-invariants.git",
     "directory": "wasm/js"
   },
   "type": "module",

@@ -64,6 +64,10 @@ step "wheels workflow: py-v* trigger, publish needs wheels, id-token only on pub
 python3 -I tools/check_wheels_workflow.py
 python3 -I tools/check_wheels_workflow.py --self-test
 
+step "npm workflow: dry run on manual run, publish only for tag npm-v* from environment npm, tag/version check, sha pins (standard-library check)"
+python3 -I tools/check_npm_workflow.py --self-test
+python3 -I tools/check_npm_workflow.py .github/workflows/npm.yml
+
 step "release files: CITATION.cff and .zenodo.json"
 python3 -I - <<'PY'
 import json
@@ -194,7 +198,7 @@ for f in $(find wasm js tools \( -name '*.js' -o -name '*.mjs' \) 2>/dev/null | 
 if [ -n "$(find wasm/js -name '*.js' 2>/dev/null)" ]; then tsc -p tools/lint/tsconfig.lint.json; fi
 step "Python: package name prefix is pyrmath"
 a='py''rm'; b='PY''RM'
-if git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg'; then fail "old Python name prefix: rename to pyrmath"; fi
+if git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg' ':!docs/planning/'; then fail "old Python name prefix: rename to pyrmath"; fi
 step "Python lint v1"
 ruff check --config tools/lint/ruff-baseline.toml $(find tools tests -name '*.py' | sort)
 step "shell lint v1"
@@ -255,6 +259,7 @@ node wasm/tests/kinds.mjs target/wasm/ricemath_graph_invariants_wasm.wasm
 step "WebAssembly: npm package, npm pack tarball installs offline; load() with no argument and load(bytes)"
 bash wasm/build-npm.sh --offline --locked $J
 node --test-reporter=spec wasm/tests/package.mjs target/wasm/fixture_results.tsv
+node --test-reporter=spec wasm/tests/readme.mjs
 
 step "WebAssembly: example of docs/wasm.md, output as in the document"
 node wasm/js/example.mjs target/wasm/ricemath_graph_invariants_wasm.wasm > target/wasm/example.actual
