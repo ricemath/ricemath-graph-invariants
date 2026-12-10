@@ -44,9 +44,9 @@ jobs:
           manylinux: auto
           args: --release --locked --out ../wheelhouse
           before-script-linux: >-
-            cd .. && cargo build --release --locked -p ricemath-graph-invariants-capi &&
+            ( cd .. && cargo build --release --locked -p ricemath-graph-invariants-capi &&
             mkdir -p python/pyrmathgraphinvariants/_lib &&
-            cp target/release/${{ matrix.lib }} python/pyrmathgraphinvariants/_lib/
+            cp target/release/${{ matrix.lib }} python/pyrmathgraphinvariants/_lib/ )
       # The replay runs from a folder outside python/, against the installed wheel.
       - name: Replay against the installed wheel
         shell: bash
