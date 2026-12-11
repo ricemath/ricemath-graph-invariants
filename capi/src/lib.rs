@@ -702,10 +702,10 @@ mod tests {
     use super::*;
     #[test]
     fn copy_text_cuts_at_a_character_boundary() {
-        let mut dst = [1 as c_char; 2];
+        let mut dst = [1; 2];
         copy_text(&mut dst, "\u{e9}");
         assert_eq!(dst, [0, 0]);
-        let mut dst = [1 as c_char; 3];
+        let mut dst = [1; 3];
         copy_text(&mut dst, "a\u{e9}");
         assert_eq!(dst, [97, 0, 0]);
     }
