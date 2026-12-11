@@ -19,7 +19,10 @@ fn spanning_trees_of_complete_graphs_above_the_first_prime() -> Result<(), Error
         checked += 1;
     }
     assert_eq!(checked, 12);
-    assert_eq!(labeled_tree_count(20)?, spanning_tree_count(&Graph::complete(20)?)?);
+    assert_eq!(
+        labeled_tree_count(20)?,
+        spanning_tree_count(&Graph::complete(20)?)?
+    );
     Ok(())
 }
 
