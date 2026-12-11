@@ -10,7 +10,7 @@ fn spanning_trees_of_complete_graphs_above_the_first_prime() -> Result<(), Error
     // Cayley: K_n has n^(n-2) spanning trees. From n = 17 the count is above the first prime,
     // so the Garner step must combine residues that differ; the results need no wrap.
     let mut checked = 0;
-    for n in 17..=26 {
+    for n in 17..=28 {
         let g = Graph::complete(n)?;
         let expected = u128::try_from(n)
             .ok()
@@ -18,7 +18,7 @@ fn spanning_trees_of_complete_graphs_above_the_first_prime() -> Result<(), Error
         assert_eq!(spanning_tree_count(&g)?, expected.unwrap_or(0));
         checked += 1;
     }
-    assert_eq!(checked, 10);
+    assert_eq!(checked, 12);
     assert_eq!(labeled_tree_count(20)?, spanning_tree_count(&Graph::complete(20)?)?);
     Ok(())
 }
