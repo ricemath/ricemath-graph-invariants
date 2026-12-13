@@ -26,7 +26,7 @@ Package `@ricemath/graph-invariants` on npm.
 
 Crate `ricemath-graph-invariants` on crates.io.
 
-- Fixes to the package files and the package information. The functions are the same as in 0.1.0.
+- Package update. The functions are the same as in 0.1.0.
 
 ## Rust 0.1.0 (2026-12-08)
 
