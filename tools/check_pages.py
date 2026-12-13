@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Checks the user pages (standard library only). Run `--self-test` to test the checker."""
 import re
 import sys
@@ -16,10 +15,10 @@ MARKER = "<!-- user-page -->"
 BANNED = ("factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard", "fixture",
           "route O", "route X", "not yet published", "names no overlap")
 SPECIAL = ("functions.md", "under-construction.md")
-PLAIN = re.compile(r"\*\*In plain words:\*\*[ \t]*(.*?)(?:\n[ \t]*\n|\Z)", re.S)
-HEAD = re.compile(r"^###[ \t]+(.+?)[ \t]*$", re.M)
-NOT_IN = re.compile(r"^Not in this language:[ \t]*(.+)$", re.M)
-USE = re.compile(r"^pub use (\w+)::(\{[^}]*\}|\w+);", re.M | re.S)
+PLAIN = re.compile(r"\*\*In plain words:\*\*[ \t]*(.*?)(?:\n[ \t]*\n|\Z)", re.DOTALL)
+HEAD = re.compile(r"^###[ \t]+(.+?)[ \t]*$", re.MULTILINE)
+NOT_IN = re.compile(r"^Not in this language:[ \t]*(.+)$", re.MULTILINE)
+USE = re.compile(r"^pub use (\w+)::(\{[^}]*\}|\w+);", re.MULTILINE | re.DOTALL)
 
 
 def norm(name):
@@ -48,7 +47,7 @@ def sections(text):
     parts = HEAD.split(text)
     out = {}
     for title, body in zip(parts[1::2], parts[2::2]):
-        body = re.split(r"^##[ \t]", body, flags=re.M)[0]
+        body = re.split(r"^##[ \t]", body, flags=re.MULTILINEULTILINE)[0]
         m = PLAIN.search(body)
         out[title] = " ".join(m.group(1).split()) if m else None
     return out
@@ -66,39 +65,41 @@ def check_functions(text, fns):
     return errors
 
 
-def check_page(name, text, ref, fns):
-    """Checks one page. Gives a list of faults; no marker gives no fault."""
-    if MARKER not in text:
-        return []
+def check_common(name, text):
+    """Checks the Languages line, the footer, the release notes and banned text."""
     errors = []
     if LANGS not in text:
         errors.append(f"{name}: the Languages line is missing or changed")
     if FOOTER not in text:
         errors.append(f"{name}: the footer is missing or changed")
-    base = Path(name).name
-    if base not in SPECIAL and "\n## Release notes" not in "\n" + text:
+    if Path(name).name not in SPECIAL and "\n## Release notes" not in "\n" + text:
         errors.append(f"{name}: ## Release notes is missing")
-    body = text.rsplit("\n## Technical notes", 1)[0] if "\n## Technical notes" in text else text
+    body = text.rsplit("\n## Technical notes", 1)[0]
     errors += [f"{name}: banned text '{b}'" for b in BANNED if b in body]
-    if base in SPECIAL:
+    return errors
+
+
+def check_page(name, text, ref, fns):
+    """Checks one page. Gives a list of faults; no marker gives no fault."""
+    if MARKER not in text:
+        return []
+    errors = check_common(name, text)
+    if Path(name).name in SPECIAL:
         return errors
-    mine = sections(text)
     refs = {k: v for t, v in ref.items() for k in keys(t)}
     documented = set()
-    for title, para in mine.items():
+    for title, para in sections(text).items():
         hit = [k for k in keys(title) if k in refs]
-        if not hit:
-            continue
-        documented.add(hit[0])
-        if para != refs[hit[0]]:
-            errors.append(f"{name}: the In plain words paragraph of {title} differs from functions.md")
+        if hit:
+            documented.add(hit[0])
+            if para != refs[hit[0]]:
+                errors.append(f"{name}: the In plain words paragraph of {title} differs from functions.md")
     skipped = set()
     for line in NOT_IN.findall(text):
         for item in re.split(r"[,\s]+", line.strip()):
             skipped |= keys(item)
-    for fn in fns:
-        if norm(fn) not in documented and norm(fn) not in skipped:
-            errors.append(f"{name}: no section for {fn}")
+    errors += [f"{name}: no section for {fn}" for fn in fns
+               if norm(fn) not in documented and norm(fn) not in skipped]
     return errors
 
 
