@@ -1,3 +1,4 @@
+//! Boundary tests for tree counts (mutation row 16).
 use ricemath_graph_invariants::{labeled_tree_count, unlabeled_tree_count};
 
 #[test]
