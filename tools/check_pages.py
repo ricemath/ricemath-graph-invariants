@@ -47,7 +47,7 @@ def sections(text):
     parts = HEAD.split(text)
     out = {}
     for title, body in zip(parts[1::2], parts[2::2]):
-        body = re.split(r"^##[ \t]", body, flags=re.MULTILINEULTILINE)[0]
+        body = re.split(r"^##[ \t]", body, flags=re.MULTILINE)[0]
         m = PLAIN.search(body)
         out[title] = " ".join(m.group(1).split()) if m else None
     return out
