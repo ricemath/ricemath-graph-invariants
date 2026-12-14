@@ -184,12 +184,12 @@ func sameExact(a, b []*big.Int) bool {
 func readReplayTable(t replayTesting, file string) *fixture.Table {
 	t.Helper()
 	var table *fixture.Table
- var err error
- if strings.HasPrefix(file, "tests/data/") {
-  table, err = fixture.ReadFS(repoDir(t.(*testing.T), "tests/data"), strings.TrimPrefix(file, "tests/data/"))
- } else {
-  table, err = fixture.Read(file)
- }
+	var err error
+	if strings.HasPrefix(file, "tests/data/") {
+		table, err = fixture.ReadFS(repoDir(t.(*testing.T), "tests/data"), strings.TrimPrefix(file, "tests/data/"))
+	} else {
+		table, err = fixture.Read(file)
+	}
 	if err != nil {
 		t.Fatalf("%s: %v", file, err)
 		return nil

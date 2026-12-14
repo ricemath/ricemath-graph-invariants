@@ -5,9 +5,9 @@ package graphinvariantscgo
 import (
 	"errors"
 	"fmt"
+	"io/fs"
 	"math"
 	"math/big"
-	"io/fs"
 	"reflect"
 	"strconv"
 	"strings"

@@ -27,10 +27,10 @@ func TestVersionAndModule(t *testing.T) {
 }
 
 func TestVersionMatchesRepository(t *testing.T) {
- cargo := repoFile(t, "Cargo.toml")
- if !strings.Contains(string(cargo), "\nversion = \""+Version+"\"\n") {
-  t.Fatal("version differs from Cargo.toml")
- }
+	cargo := repoFile(t, "Cargo.toml")
+	if !strings.Contains(string(cargo), "\nversion = \""+Version+"\"\n") {
+		t.Fatal("version differs from Cargo.toml")
+	}
 }
 
 func TestErrors(t *testing.T) {
@@ -160,7 +160,11 @@ func TestFixtureNumbers(t *testing.T) {
 
 // Given the module, when its declaration is read, then it uses the owner module path.
 func TestStandaloneModulePath(t *testing.T) {
- data, err := os.ReadFile("go.mod")
- if err != nil { t.Fatal(err) }
- if string(data) != "module ricemath.com/graph-invariants\n\ngo 1.24\n" { t.Fatalf("unexpected module: %s", data) }
+	data, err := os.ReadFile("go.mod")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if string(data) != "module ricemath.com/graph-invariants\n\ngo 1.24\n" {
+		t.Fatalf("unexpected module: %s", data)
+	}
 }

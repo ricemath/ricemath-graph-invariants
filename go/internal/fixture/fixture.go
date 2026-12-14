@@ -4,8 +4,8 @@ package fixture
 import (
 	"bufio"
 	"fmt"
+	"io/fs"
 	"os"
- "io/fs"
 	"path/filepath"
 	"strconv"
 	"strings"
@@ -24,7 +24,7 @@ func Read(path string) (table *Table, err error) {
 
 // ReadFS loads a table from a filesystem.
 func ReadFS(files fs.FS, path string) (table *Table, err error) {
- file, err := files.Open(path)
+	file, err := files.Open(path)
 	if err != nil {
 		return nil, fmt.Errorf("open fixture: %w", err)
 	}

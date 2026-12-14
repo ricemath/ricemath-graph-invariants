@@ -324,7 +324,7 @@ func checkRustFunctionPorts(t *testing.T, ports map[string]any) {
 	found := map[string]bool{}
 	pattern := regexp.MustCompile(`(?m)^pub fn ([a-z_]+)`)
 	for _, module := range strings.Fields("charpoly chromatic families independence matching metric spectrum trees tutte") {
-		data := repoFile(t, "src/" + module + ".rs")
+		data := repoFile(t, "src/"+module+".rs")
 		source := strings.SplitN(string(data), "#[cfg(test)]", 2)[0]
 		for _, m := range pattern.FindAllStringSubmatch(source, -1) {
 			found[m[1]] = true
