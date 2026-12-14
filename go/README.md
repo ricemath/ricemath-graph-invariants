@@ -36,15 +36,15 @@ The package is not on a registry. `go get` does not work yet. Build it from a ch
 - **Steps:** clone the repository. In your own `go.mod`, add a `require` line and a `replace` line that points to the `go/` folder of the clone.
 
 ```gomod
-require github.com/ricemath/ricemath-graph-invariants-rust/go v0.0.0
+require ricemath.com/graph-invariants v0.0.0
 
-replace github.com/ricemath/ricemath-graph-invariants-rust/go => ../ricemath-graph-invariants/go
+replace ricemath.com/graph-invariants => ../ricemath-graph-invariants/go
 ```
 
 Change the path after `=>` to the `go/` folder of your clone. The import line is:
 
 ```go
-import graphinvariants "github.com/ricemath/ricemath-graph-invariants-rust/go"
+import graphinvariants "ricemath.com/graph-invariants"
 ```
 
 ## Quick start
@@ -57,7 +57,7 @@ package main
 import (
 	"fmt"
 
-	graphinvariants "github.com/ricemath/ricemath-graph-invariants-rust/go"
+	graphinvariants "ricemath.com/graph-invariants"
 )
 
 func main() {
@@ -95,7 +95,7 @@ import (
 	"errors"
 	"fmt"
 
-	graphinvariants "github.com/ricemath/ricemath-graph-invariants-rust/go"
+	graphinvariants "ricemath.com/graph-invariants"
 )
 
 func main() {
@@ -1208,7 +1208,7 @@ This part is for people who work on the package. Users do not need it.
 - Products that feed a sum are written `T(x*y) + z`. The explicit conversion rounds the product before the addition, so no processor fuses the two steps into one. Go `math` functions are not the Rust `libm` functions, so spectrum bits can differ.
 - Tests: the Go tests replay the generated reference tables that the Rust tests also use. Property tests check graph families, identities, limits and error cases. `TestEveryRustFunctionHasAGoFunction` checks the function map. `TestDocsGoNamesEveryFunction` and `TestDocsGoHoldsTheExample` check docs/go.md. `TestReadmeExamplesRun` runs every example of this page and compares the output with the page.
 - Gate steps for Go (from `go/`): `go build ./...`, `go vet ./...`, `gofumpt -l go` and `goimports -l go` (no output), `staticcheck ./...`, `golangci-lint run ./...`, `CGO_ENABLED=1 go test -race -count=1 ./...`, and cross builds for linux/arm64, darwin/arm64, windows/amd64, js/wasm and linux/s390x.
-- The cgo package `go/cgo` (import path `github.com/ricemath/ricemath-graph-invariants-rust/go/cgo`, package `graphinvariantscgo`) calls the C library. Build the C library first: `cargo build --release -p ricemath-graph-invariants-capi`. It needs a C compiler. With `CGO_ENABLED=0` only the package comment is built. Choose pure Go by default. Choose cgo when you need the same spectrum bits as the Rust code.
+- The cgo package `go/cgo` (import path `ricemath.com/graph-invariants/cgo`, package `graphinvariantscgo`) calls the C library. Build the C library first: `cargo build --release -p ricemath-graph-invariants-capi`. It needs a C compiler. With `CGO_ENABLED=0` only the package comment is built. Choose pure Go by default. Choose cgo when you need the same spectrum bits as the Rust code.
 - Ownership and concurrency: constants and sentinel errors are read-only. `Graph`, `IntPoly` and `TuttePoly` are value types, safe to share between goroutines. Use one `Edges` iterator from one goroutine. Errors are new values owned by the caller. Functions read their input, keep nothing and share no state, so concurrent calls are safe.
 
 ---

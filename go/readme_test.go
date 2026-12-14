@@ -10,7 +10,7 @@ import (
 	"testing"
 )
 
-const readmeModule = "github.com/ricemath/ricemath-graph-invariants-rust/go"
+const readmeModule = "ricemath.com/graph-invariants"
 
 // readmeBlocks matches one fenced block: its language, its text and its end.
 var readmeBlocks = regexp.MustCompile("(?m)^```(\\w*)\n((?:[^`\n][^\n]*\n|\n)*)```\n")

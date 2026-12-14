@@ -20,7 +20,7 @@ func readDocFile(t *testing.T, path string) string {
 }
 
 func TestDocsGoHoldsTheExample(t *testing.T) {
-	doc := readDocFile(t, "../docs/go.md")
+	doc := string(repoFile(t, "docs/go.md"))
 	source := readDocFile(t, "example_test.go")
 	parts := strings.Split(source, "// docs:start\n")
 	if len(parts) != 3 {
@@ -74,7 +74,7 @@ func TestDocsGoHoldsTheExample(t *testing.T) {
 }
 
 func TestDocsGoNamesEveryFunction(t *testing.T) {
-	doc := readDocFile(t, "../docs/go.md")
+	doc := string(repoFile(t, "docs/go.md"))
 	file, err := parser.ParseFile(token.NewFileSet(), "tutte_test.go", nil, 0)
 	if err != nil {
 		t.Fatal(err)

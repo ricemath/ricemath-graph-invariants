@@ -10,26 +10,27 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ricemath/ricemath-graph-invariants-rust/go/internal/fixture"
+	"ricemath.com/graph-invariants/internal/fixture"
 )
 
-func TestVersionAndModule(t *testing.T) {
-	cargo, err := os.ReadFile("../Cargo.toml")
-	if err != nil {
-		t.Fatal(err)
-	}
-	if !strings.Contains(string(cargo), "\nversion = \""+Version+"\"\n") {
-		t.Fatal("version differs from Cargo.toml")
-	}
+// Given the module, when its declaration is read, then it uses the owner module path.
+func TestStandaloneModulePath(t *testing.T) {
 	mod, err := os.ReadFile("go.mod")
 	if err != nil {
 		t.Fatal(err)
 	}
-	if string(mod) != "module github.com/ricemath/ricemath-graph-invariants-rust/go\n\ngo 1.24\n" {
+	if string(mod) != "module ricemath.com/graph-invariants\n\ngo 1.24\n" {
 		t.Fatalf("unexpected go.mod: %s", mod)
 	}
 	if _, err := os.Stat("go.sum"); !errors.Is(err, os.ErrNotExist) {
 		t.Fatalf("go.sum: %v", err)
+	}
+}
+
+func TestVersionMatchesRepository(t *testing.T) {
+	cargo := repoFile(t, "Cargo.toml")
+	if !strings.Contains(string(cargo), "\nversion = \""+Version+"\"\n") {
+		t.Fatal("version differs from Cargo.toml")
 	}
 }
 
@@ -74,7 +75,7 @@ func TestFixtureTables(t *testing.T) {
 		{"values_f32.tsv", 212, "function case graph ints error o scale k x"},
 	} {
 		t.Run(tc.file, func(t *testing.T) {
-			table, err := fixture.Read("../tests/fixtures/" + tc.file)
+			table, err := fixture.Read("testdata/fixtures/" + tc.file)
 			if err != nil {
 				t.Fatal(err)
 			}

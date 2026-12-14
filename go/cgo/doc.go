@@ -12,4 +12,10 @@
 // WalkCount, ClosedWalkCount, MatchingNumber, MaximumMatching, HosoyaIndex, EdgeCoverNumber,
 // LabeledRootedTreeCount, LabeledForestCount, UnlabeledRootedTreeCount, UnlabeledConnectedGraphCount,
 // UnlabeledForestCount, LabeledEvenGraphCount, LabeledBicolouredGraphCount.
+//
+// This package is for tests in a clone of this repository. First build the C
+// library with cargo build --release -p ricemath-graph-invariants-capi, as
+// tools/gate.sh does. Then run go test -tags ricemath_capi ./cgo/... in go/.
+// The package requires cgo and the ricemath_capi build tag. It does not work
+// from the module cache.
 package graphinvariantscgo

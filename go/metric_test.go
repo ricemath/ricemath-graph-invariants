@@ -4,8 +4,6 @@ import (
 	"errors"
 	"math/big"
 	"testing"
-
-	"github.com/ricemath/ricemath-graph-invariants-rust/go/internal/fixture"
 )
 
 // Given exact fixtures, when metrics run, then every O/X value and error kind/name matches.
@@ -64,7 +62,7 @@ func moreMetric(name string, g *Graph, i []int) (uint64, error) {
 
 // Given the headerless additional fixture, when replayed, then all 461 rows match both routes.
 func TestEccentricityCenterPeripheryBipartiteOddGirthDegreeDistanceGutmanReplay(t *testing.T) {
-	table, e := fixture.Read("../tests/data/metric_more.tsv")
+	table, e := readRepoTable(t, "tests/data/metric_more.tsv")
 	if e != nil {
 		t.Fatal(e)
 	}

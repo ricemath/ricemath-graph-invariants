@@ -13,14 +13,14 @@ func TestIndependencePolynomialCliquePolynomialDominationPolynomialReplay(t *tes
 		name, file string
 		rows       int
 	}{
-		{"independence_polynomial", "../tests/fixtures/exact.tsv", 41},
-		{"clique_polynomial", "../tests/fixtures/exact.tsv", 41},
-		{"independence_number", "../tests/fixtures/exact.tsv", 41},
-		{"clique_number", "../tests/fixtures/exact.tsv", 41},
-		{"domination_polynomial", "../tests/data/domination.tsv", 29},
-		{"domination_number", "../tests/data/domination.tsv", 2},
-		{"independent_domination_number", "../tests/data/domination.tsv", 1},
-		{"vertex_cover_number", "../tests/data/domination.tsv", 1},
+		{"independence_polynomial", "testdata/fixtures/exact.tsv", 41},
+		{"clique_polynomial", "testdata/fixtures/exact.tsv", 41},
+		{"independence_number", "testdata/fixtures/exact.tsv", 41},
+		{"clique_number", "testdata/fixtures/exact.tsv", 41},
+		{"domination_polynomial", "tests/data/domination.tsv", 29},
+		{"domination_number", "tests/data/domination.tsv", 2},
+		{"independent_domination_number", "tests/data/domination.tsv", 1},
+		{"vertex_cover_number", "tests/data/domination.tsv", 1},
 	} {
 		r := replayExactFile(t, tc.file, tc.name, func(g *Graph, _ []int) ([]*big.Int, error) {
 			switch tc.name {
