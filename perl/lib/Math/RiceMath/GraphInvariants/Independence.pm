@@ -114,6 +114,13 @@ __END__
 
 Math::RiceMath::GraphInvariants::Independence - Graph invariants
 
+=head1 SYNOPSIS
+
+    use Math::RiceMath::GraphInvariants::Independence qw(independence_number);
+    use Math::RiceMath::GraphInvariants::Graph ();
+
+    print independence_number( Math::RiceMath::GraphInvariants::Graph->cycle(4) ), "\n";
+
 =head1 DESCRIPTION
 
 All functions take a Graph; exponential vertex recursion has depth at most 32.
@@ -126,5 +133,15 @@ C<vertex_cover_number(g)> gives order minus independence number.
 For no vertices, polynomials are C<1> and numbers are zero.
 
 Copyright Kevin J. Rice. Available under MIT OR Apache-2.0.
+
+=head1 AUTHOR
+
+Kevin J. Rice E<lt>info@ricemath.comE<gt>
+
+=head1 LICENSE
+
+Copyright Kevin J. Rice.
+
+This software is available under MIT OR Apache-2.0.
 
 =cut

@@ -144,9 +144,17 @@ sub evaluate {
 }
 1;
 __END__
+
 =head1 NAME
 
 Math::RiceMath::GraphInvariants::Poly - Exact polynomial result classes
+
+=head1 SYNOPSIS
+
+    use Math::RiceMath::GraphInvariants::Poly ();
+
+    my $poly = Math::RiceMath::GraphInvariants::IntPoly->from_coefficients( [ 1, 2, 1 ] );
+    print $poly->evaluate(2), "\n";
 
 =head1 DESCRIPTION
 
@@ -160,5 +168,15 @@ C<from_coefficients(dx,dy,ARRAY)> accept row-major values, y fastest.
 Read with C<coefficient(i,j)>, C<x_degree>, C<y_degree>, C<evaluate(x,y)>;
 C<add(i,j,v)> checks u64 sums; evaluation checks i128 Horner steps; empty is zero.
 Bad shapes throw InvalidInput named C<c>; overflow throws NoValue (core Math::BigInt).
+
+=head1 AUTHOR
+
+Kevin J. Rice E<lt>info@ricemath.comE<gt>
+
+=head1 LICENSE
+
+Copyright Kevin J. Rice.
+
+This software is available under MIT OR Apache-2.0.
 
 =cut

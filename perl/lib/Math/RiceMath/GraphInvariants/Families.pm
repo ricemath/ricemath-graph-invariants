@@ -250,6 +250,12 @@ __END__
 
 Math::RiceMath::GraphInvariants::Families - Exact counts of graph families
 
+=head1 SYNOPSIS
+
+    use Math::RiceMath::GraphInvariants::Families qw(labeled_tree_count);
+
+    print labeled_tree_count(10), "\n";
+
 =head1 DESCRIPTION
 
 Twelve functions, each taking C<n> and giving a Math::BigInt holding the Rust
@@ -262,5 +268,15 @@ C<labeled_bicoloured_graph_count>. An C<n> above the largest value of the
 function throws InvalidInput named C<n>; a result or an intermediate value
 outside the C<u128> range throws NoValue. The operation order follows the
 Rust code.
+
+=head1 AUTHOR
+
+Kevin J. Rice E<lt>info@ricemath.comE<gt>
+
+=head1 LICENSE
+
+Copyright Kevin J. Rice.
+
+This software is available under MIT OR Apache-2.0.
 
 =cut

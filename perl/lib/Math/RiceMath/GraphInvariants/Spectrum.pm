@@ -82,9 +82,20 @@ sub signless_laplacian_spectrum   { my ( $g, $out ) = @_; return _spectrum( $g, 
 sub normalized_laplacian_spectrum { my ( $g, $out ) = @_; return _spectrum( $g, $out, 3 ); }
 1;
 __END__
+
 =head1 NAME
 
 Math::RiceMath::GraphInvariants::Spectrum - Graph spectra by cyclic Jacobi rotations
+
+=head1 SYNOPSIS
+
+    use Math::RiceMath::GraphInvariants::Spectrum qw(adjacency_spectrum);
+    use Math::RiceMath::GraphInvariants::Graph ();
+
+    my $g   = Math::RiceMath::GraphInvariants::Graph->complete(3);
+    my @out = (0) x $g->order;
+    adjacency_spectrum( $g, \@out );
+    print join( q{ }, map { sprintf '%.4f', $_ } @out ), "\n";
 
 =head1 DESCRIPTION
 
@@ -98,5 +109,15 @@ Cyclic Jacobi uses doubles in Rust operation order, stopping at C<epsilon**2 * n
 failure to converge in 64 sweeps throws NoValue. Compare with a scaled double-epsilon bound.
 
 Copyright Kevin J. Rice. Available under MIT OR Apache-2.0.
+
+=head1 AUTHOR
+
+Kevin J. Rice E<lt>info@ricemath.comE<gt>
+
+=head1 LICENSE
+
+Copyright Kevin J. Rice.
+
+This software is available under MIT OR Apache-2.0.
 
 =cut

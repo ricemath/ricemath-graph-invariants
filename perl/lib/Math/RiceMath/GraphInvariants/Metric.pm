@@ -138,9 +138,17 @@ sub degree_distance    { my ($g) = @_; return _weighted( $g, 2 ); }
 sub gutman_index       { my ($g) = @_; return _weighted( $g, 3 ); }
 1;
 __END__
+
 =head1 NAME
 
 Math::RiceMath::GraphInvariants::Metric - Exact distance and cycle invariants
+
+=head1 SYNOPSIS
+
+    use Math::RiceMath::GraphInvariants::Metric qw(diameter);
+    use Math::RiceMath::GraphInvariants::Graph ();
+
+    print diameter( Math::RiceMath::GraphInvariants::Graph->cycle(4) ), "\n";
 
 =head1 DESCRIPTION
 
@@ -156,5 +164,15 @@ C<girth(g)> and C<odd_girth(g)> give shortest cycle lengths; absent cycles throw
 C<is_bipartite(g)> tests for no odd cycle. BFS uses exact integers; sums fit at order 32.
 
 Copyright Kevin J. Rice. Available under MIT OR Apache-2.0.
+
+=head1 AUTHOR
+
+Kevin J. Rice E<lt>info@ricemath.comE<gt>
+
+=head1 LICENSE
+
+Copyright Kevin J. Rice.
+
+This software is available under MIT OR Apache-2.0.
 
 =cut

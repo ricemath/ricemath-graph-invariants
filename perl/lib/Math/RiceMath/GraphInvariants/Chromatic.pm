@@ -147,6 +147,13 @@ __END__
 
 Math::RiceMath::GraphInvariants::Chromatic - Chromatic polynomial, number and index
 
+=head1 SYNOPSIS
+
+    use Math::RiceMath::GraphInvariants::Chromatic qw(chromatic_number);
+    use Math::RiceMath::GraphInvariants::Graph ();
+
+    print chromatic_number( Math::RiceMath::GraphInvariants::Graph->cycle(5) ), "\n";
+
 =head1 DESCRIPTION
 
 C<chromatic_polynomial(g)> gives an IntPoly by deletion and contraction on the
@@ -157,5 +164,15 @@ named C<g> above 32 edges. C<chromatic_index(g)> is the chromatic number of the
 line graph. C<acyclic_orientation_count(g)> is C<|P(G, -1)|> and
 C<proper_colouring_count(g, k)> is C<P(G, k)>; a value outside the C<i128>
 range throws NoValue, and so does a negative colouring count.
+
+=head1 AUTHOR
+
+Kevin J. Rice E<lt>info@ricemath.comE<gt>
+
+=head1 LICENSE
+
+Copyright Kevin J. Rice.
+
+This software is available under MIT OR Apache-2.0.
 
 =cut
