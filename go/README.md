@@ -181,6 +181,66 @@ A graph has at most 32 vertices. This table is the index. Each name links to its
 
 Build a graph first with a constructor, for example `graphinvariants.GraphCycle(4)`. A constructor returns `(Graph, error)`. Pass the graph to a function as `&g`.
 
+The package also exports these types, constructors and invariant functions.
+The [Go reference](https://pkg.go.dev/ricemath.com/graph-invariants) gives their full signatures.
+
+| Name | What it gives |
+|---|---|
+| `SignlessLaplacianCharacteristicPolynomial` | Returns det(xI-(D+A)), unitless ascending i128 coefficients. |
+| `DistanceCharacteristicPolynomial` | Returns det(xI-M), M shortest distances in edges, ascending i128 coefficients. |
+| `SeidelCharacteristicPolynomial` | Returns det(xI-(J-I-2A)), unitless ascending i128 coefficients. |
+| `WalkCount` | Returns sum of entries of A^k, a dimensionless u128 count of ordered walks; k=0 gives order. |
+| `ClosedWalkCount` | Returns trace(A^k), a dimensionless u128 count of walks returning to their origin. |
+| `LineGraph` | Returns L(G): one vertex per edge, adjacent iff the edges share an end. |
+| `ChromaticIndex` | Returns chi(L(G)), in edge colors; no edges gives zero. |
+| `AcyclicOrientationCount` | Returns \|P(G,-1)\|, a unitless u128 count. |
+| `ProperColouringCount` | Returns P(G,k), a unitless count using k labeled colors. |
+| `InvalidInputError` | Gives the argument name and the reason it is invalid. |
+| `NoValueError` | Gives the reason a valid input has no result. |
+| `LabeledRootedTreeCount` | Returns n^(n-1), a unitless rooted-tree count (0 at n=0). |
+| `LabeledForestCount` | Returns f_n=sum C(n-1,k-1)k^(k-2)f_(n-k), a unitless count (f_0=1). |
+| `UnlabeledRootedTreeCount` | Returns r_n with (n-1)r_n=sum_{k=1}^{n-1}(sum_{d\|k}d*r_d)r_(n-k). |
+| `UnlabeledConnectedGraphCount` | Returns the inverse Euler transform of unlabeled graph counts, unitless. |
+| `UnlabeledForestCount` | Returns the Euler transform f_n=sum_{k=1}^n(sum_{d\|k}d*t_d)f_(n-k)/n. |
+| `LabeledEvenGraphCount` | Returns 2^((n-1)(n-2)/2), a unitless count, with 1 at n=0,1. |
+| `LabeledBicolouredGraphCount` | Returns sum C(n,k)2^(k(n-k)), counting graphs with chosen labeled colors. |
+| `Graph` | Is a simple undirected graph on vertices 0..n; its zero value has no vertices. |
+| `GraphEmpty` | Constructs n isolated vertices; InvalidInputError names n outside 0..32. |
+| `GraphFromEdges` | Checks n then endpoint range, loops, repeats; InvalidInputError names n or edges. |
+| `GraphPath` | Constructs 0-1-...-(n-1), n vertices; invalid n gives InvalidInputError. |
+| `GraphCycle` | Closes the n-vertex path; InvalidInputError names n unless 3<=n<=32. |
+| `GraphComplete` | Constructs K_n, n(n-1)/2 edges; invalid n gives InvalidInputError. |
+| `GraphCompleteBipartite` | Builds K_a,b, a*b edges; InvalidInputError names a for invalid counts. |
+| `GraphStar` | Constructs K_1,n-1 with center 0; InvalidInputError names n outside 1..32. |
+| `GraphWheel` | Builds hub 0 and rim 1..n-1, 2(n-1) edges; InvalidInputError names n outside 4..32. |
+| `GraphHypercube` | Builds Q_d with 2^d vertices; InvalidInputError names d outside 0..5 dimensions. |
+| `GraphGrid` | Builds r*c vertices labeled i*c+j; InvalidInputError names r for invalid counts. |
+| `GraphPetersen` | Builds outer cycle 0..4, spokes i-(i+5), inner star (5+i)-(5+(i+2)%5); no errors. |
+| `Edges` | Iterates integer endpoint pairs independently of T; the zero value is exhausted. |
+| `Float` | Is the supported floating-point precision, including user-defined types. |
+| `DominationPolynomial` | Returns D(G,x)=sum_{N[S]=V} x^\|S\|, in unitless i128 counts. |
+| `DominationNumber` | Returns min{k:D(G,x)[k]>0}, in vertices; no vertices gives zero. |
+| `IndependentDominationNumber` | Returns min{\|S\|:S independent and N[S]=V}, in vertices. |
+| `VertexCoverNumber` | Returns n-alpha(G), the least vertex count meeting every edge. |
+| `MatchingNumber` | Returns max{k:m[k]>0}, the maximum matching size in edges. |
+| `MaximumMatching` | Writes a maximum matching as [u,v] pairs with u<v and returns its edge count. |
+| `HosoyaIndex` | Returns sum m[k]=sum \|mu(G,x)[k]\|, a unitless u128 count including the empty matching. |
+| `EdgeCoverNumber` | Returns n-MatchingNumber(G), the least edge count covering all vertices. |
+| `Eccentricity` | Is max distance from v, in edges; InvalidInputError names v first, then NoValueError means disconnected. |
+| `Center` | Selects eccentricity=radius, as vertex bits; NoValueError means empty or disconnected. |
+| `Periphery` | Selects eccentricity=diameter, as vertex bits; NoValueError means empty or disconnected. |
+| `IsBipartite` | Reports absence of odd cycles, as a boolean; all graphs are accepted without errors. |
+| `OddGirth` | Is min(2d+1) over same-layer BFS edges, in edges; NoValueError means no odd cycle. |
+| `HyperWienerIndex` | Sums (d²+d)/2 over unordered pairs, in edge-distance units; NoValueError means empty or disconnected. |
+| `DegreeDistance` | Sums (deg(u)+deg(v))*d, in degree-distance units; NoValueError means empty or disconnected. |
+| `GutmanIndex` | Sums deg(u)*deg(v)*d, in degree-product-distance units; NoValueError means empty or disconnected. |
+| `IntPoly` | Represents sum c[k] x^k with dimensionless signed 128-bit integer coefficients. |
+| `IntPolyFromCoefficients` | Constructs sum c[k] x^k in ascending powers (unitless). |
+| `TuttePoly` | Represents T(x,y)=sum c[i][j] x^i y^j, with dimensionless u64 counts. |
+| `TuttePolyFromCoefficients` | Constructs T from row-major counts, y varying fastest (unitless). |
+| `FlowPolynomial` | Returns F(x)=(-1)^(m-n+c) T(0,1-x), in nowhere-zero flows. |
+| `ReliabilityPolynomial` | Returns sum_j (sum_i t[i,j]) p^(n-1)(1-p)^(m-n+1-j), the unitless all-terminal connection probability. |
+
 ### `AdjacencySpectrum`
 
 - **In plain words:** Gives the eigenvalues of the adjacency matrix. Use it to study how the edges of a graph are laid out.
@@ -1234,7 +1294,7 @@ To report a fault or ask a question, use the [issues page](https://github.com/ri
 This part is for people who work on the package. Users do not need it.
 
 - The package `go/` ports every public invariant of the Rust crate. It uses the Go standard library only and does not call the C library. Name map from Rust to Go, for every function and method: [docs/go.md](https://github.com/ricemath/ricemath-graph-invariants/blob/main/docs/go.md).
-- Other Go names that this page does not show: the graph builders (`GraphEmpty`, `GraphFromEdges`, `GraphPath`, `GraphCycle`, `GraphComplete`, `GraphCompleteBipartite`, `GraphStar`, `GraphWheel`, `GraphHypercube`, `GraphGrid`, `GraphPetersen`), the graph methods (`Order`, `Size`, `HasEdge`, `Neighbors`, `Degree`, `VertexSet`, `Complement`, `Edges`, `WithoutEdge`, `WithEdge`, `WithoutVertex`, `Contract`), and the constants `MaxVertices` (32), `MaxTutteEdges` (24) and `MaxDominationVertices` (24). The package has 61 invariant functions. This page shows the 27 functions of the core set.
+- Other Go names: the graph builders (`GraphEmpty`, `GraphFromEdges`, `GraphPath`, `GraphCycle`, `GraphComplete`, `GraphCompleteBipartite`, `GraphStar`, `GraphWheel`, `GraphHypercube`, `GraphGrid`, `GraphPetersen`), the graph methods (`Order`, `Size`, `HasEdge`, `Neighbors`, `Degree`, `VertexSet`, `Complement`, `Edges`, `WithoutEdge`, `WithEdge`, `WithoutVertex`, `Contract`), and the constants `MaxVertices` (32), `MaxTutteEdges` (24) and `MaxDominationVertices` (24). The package has 61 invariant functions. This page shows the 27 functions of the core set.
 - Limits: expensive recursions (chromatic, Tutte, matching, independence and domination) can take exponential time. The size limits are not promises of running time.
 - Products that feed a sum are written `T(x*y) + z`. The explicit conversion rounds the product before the addition, so no processor fuses the two steps into one. Go `math` functions are not the Rust `libm` functions, so spectrum bits can differ.
 - Tests: the Go tests replay the generated reference tables that the Rust tests also use. Property tests check graph families, identities, limits and error cases. `TestEveryRustFunctionHasAGoFunction` checks the function map. `TestDocsGoNamesEveryFunction` and `TestDocsGoHoldsTheExample` check docs/go.md. `TestReadmeExamplesRun` runs every example of this page and compares the output with the page.
