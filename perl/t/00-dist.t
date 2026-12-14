@@ -88,7 +88,7 @@ if ( -f File::Spec->catfile( $dist, '..', 'Cargo.toml' ) ) {
     ok( -f $workflow, 'CPAN workflow exists in a repository checkout' );
     my $workflow_text = read_text($workflow);
     like( $workflow_text, qr/tags:\s*\[[^\]]*perl-v\*/xms, 'workflow triggers on perl-v tags' );
-    like( $workflow_text, qr/^\s*workflow_dispatch\s*$/xms, 'workflow supports manual runs' );
+    like( $workflow_text, qr/^\s*workflow_dispatch:/xms, 'workflow supports manual runs' );
     like( $workflow_text, qr/^\s*environment:\s*cpan\s*$/xms, 'publish uses cpan environment' );
     like(
         $workflow_text,

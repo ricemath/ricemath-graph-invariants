@@ -1,0 +1,56 @@
+name: CPAN
+on:
+  push:
+    tags: ['perl-v*']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Install Test2::V0
+        run: cpanm --notest Test2::V0
+      - name: Build standalone distribution
+        working-directory: perl
+        run: |
+          perl Makefile.PL
+          make distcheck
+          make dist
+      - name: Test unpacked distribution
+        run: |
+          archive="$(find "$(pwd)/perl" -maxdepth 1 -name 'Math-RiceMath-GraphInvariants-*.tar.gz' -print -quit)"
+          temp="$(mktemp -d)"
+          tar -xzf $archive -C "$temp"
+          cd "$temp"/Math-RiceMath-GraphInvariants-*
+          perl Makefile.PL
+          make test
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: cpan-dist
+          path: perl/Math-RiceMath-GraphInvariants-*.tar.gz
+          if-no-files-found: error
+  publish:
+    needs: test
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/perl-v')
+    environment: cpan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Install CPAN::Uploader
+        run: cpanm --notest CPAN::Uploader
+      - name: Check tag version and upload
+        working-directory: perl
+        env:
+          PAUSE_USER: ${{ secrets.PAUSE_USER }}
+          PAUSE_PASSWORD: ${{ secrets.PAUSE_PASSWORD }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          version="$(perl -ne 'if (/our \$VERSION\s*=\s*[\x27\x22]([^\x27\x22]+)/) { print $1; exit }' lib/Math/RiceMath/GraphInvariants.pm)"
+          if [ "$TAG" != "perl-$version" ]; then
+            echo "tag $TAG does not match distribution version $version" >&2
+            exit 1
+          fi
+          make dist
+          cpan-upload -u "$PAUSE_USER" -p "$PAUSE_PASSWORD" Math-RiceMath-GraphInvariants-"$version".tar.gz
