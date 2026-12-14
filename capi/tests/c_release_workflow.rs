@@ -1,0 +1,101 @@
+//! Given the C release files, when checked offline, then archive and release guards hold.
+#[cfg(test)]
+#[path = "../../tests/common/mod.rs"]
+mod common;
+
+const GUARD: &str = "    if: github.event_name == 'push' && (startsWith(github.ref, 'refs/tags/v') || startsWith(github.ref, 'refs/tags/c-v'))";
+const TARGETS: [&str; 5] = [
+    "x86_64-unknown-linux-gnu",
+    "aarch64-unknown-linux-gnu",
+    "x86_64-apple-darwin",
+    "aarch64-apple-darwin",
+    "x86_64-pc-windows-msvc",
+];
+
+fn workflow() -> String {
+    std::fs::read_to_string(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../.github/workflows/c-release.yml"
+    ))
+    .unwrap_or_default()
+}
+
+// Check the deliberately fixed YAML layout without an extra parser dependency.
+fn valid(text: &str) -> bool {
+    let Some((build, release)) = text.split_once("\n  release:\n") else {
+        return false;
+    };
+    let pins: Vec<_> = text
+        .lines()
+        .filter_map(|line| line.trim().strip_prefix("- uses: "))
+        .collect();
+    let header = release.split("    steps:\n").next().unwrap_or_default();
+    build.contains("    tags: ['v*', 'c-v*']\n")
+        && build.contains("  workflow_dispatch:\n")
+        && build.contains("permissions:\n  contents: read\n")
+        && build.contains("      fail-fast: false\n")
+        && TARGETS.iter().all(|target| build.contains(target))
+        && pins.len() == 4
+        && pins.iter().all(|action| {
+            let sha = action
+                .split_once('@')
+                .and_then(|(_, tail)| tail.split_whitespace().next())
+                .unwrap_or_default();
+            sha.len() == 40 && sha.bytes().all(|byte| byte.is_ascii_hexdigit())
+        })
+        && header.lines().any(|line| line == GUARD)
+        && header.lines().filter(|line| line.trim().starts_with("if:")).count() == 1
+        && header.contains("    needs: build\n")
+        && header.contains("      contents: write\n")
+        && !build.contains("gh release")
+        && release.contains("sha256sum *.tar.gz *.zip > SHA256SUMS.txt")
+        && release.contains("sha256sum -c SHA256SUMS.txt")
+        && release.contains("gh release view")
+        && release.contains("gh release create")
+        && release.contains("gh release upload")
+}
+
+#[test]
+fn given_workflow_when_checked_then_all_platforms_and_tag_guards_hold() {
+    assert!(valid(&workflow()), "C release workflow contract failed");
+}
+
+#[test]
+fn given_unsafe_mutations_when_checked_then_they_are_rejected() {
+    let original = workflow();
+    assert!(valid(&original));
+    for replacement in [
+        "    if: startsWith(github.ref, 'refs/tags/v')",
+        "    if: github.event_name == 'workflow_dispatch'",
+        "    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'",
+        "    if: true",
+        "",
+    ] {
+        assert!(!valid(&original.replace(GUARD, replacement)));
+    }
+    for action in original.lines().filter_map(|line| line.trim().strip_prefix("- uses: ")) {
+        let Some((name, _)) = action.split_once('@') else {
+            assert!(valid(""));
+            return;
+        };
+        assert!(!valid(&original.replace(action, &format!("{name}@v1"))));
+    }
+    for target in TARGETS {
+        assert!(!valid(&original.replace(target, "missing-target"))));
+    }
+}
+
+#[test]
+fn given_document_when_read_then_archive_names_and_verification_are_present() {
+    let page = include_str!("../../docs/c-api.md");
+    for required in [
+        "## Prebuilt archives",
+        "https://github.com/ricemath/ricemath-graph-invariants/releases",
+        "ricemath-graph-invariants-capi-<version>-<target>",
+        "sha256sum -c SHA256SUMS.txt",
+        ".tar.gz",
+        ".zip",
+    ].into_iter().chain(TARGETS) {
+        assert!(page.contains(required), "missing {required}");
+    }
+}
