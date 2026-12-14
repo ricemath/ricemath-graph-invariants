@@ -105,6 +105,7 @@ The `f32` object holds the four spectrum functions with single precision. Each o
 ### `graphs.empty`
 
 - **In plain words:** Makes a graph with `n` vertices and no edge. Use it as a start, then add edges.
+
 - **Call:** `m.graphs.empty(n)`
 - **Inputs:**
 
@@ -127,6 +128,7 @@ console.log(e.n, e.adjacency.slice(0, e.n).join(' ')); // 3 0 0 0
 ### `graphs.fromEdges`
 
 - **In plain words:** Makes a graph from a list of pairs of vertices. Use it to enter your own network.
+
 - **Call:** `m.graphs.fromEdges(n, edges)`
 - **Inputs:**
 
@@ -150,6 +152,7 @@ console.log(p.n, p.adjacency.slice(0, p.n).join(' ')); // 4 2 5 10 4
 ### `adjacencySpectrum`
 
 - **In plain words:** Gives the eigenvalues of the adjacency matrix. Use it to study how the edges of a graph are laid out.
+
 - **Call:** `m.adjacencySpectrum(g)` and `m.f32.adjacencySpectrum(g)` for single precision (f32)
 - **Inputs:**
 
@@ -157,7 +160,7 @@ console.log(p.n, p.adjacency.slice(0, p.n).join(' ')); // 4 2 5 10 4
   |---|---|---|---|---|
   | `g` | `Graph` | vertices | The graph. | a graph, 1 to 32 vertices |
 
-- **Result:** `Float64Array`, no unit. It holds the eigenvalues from low to high, one for each vertex. `f32` gives the same type, with values that single precision holds. The number of values written, which is the number of vertices. The values are in `out`, from low to high.
+- **Result:** `Float64Array`, no unit. It holds the eigenvalues from low to high, one for each vertex. `f32` gives the same type, with values that single precision holds. In words: The number of values written, which is the number of vertices. The values are in `out`, from low to high.
 - **Errors:** Throws `GraphError` of kind `invalid_input` when `out` is too short, or the method does not settle after 64 sweeps. Give a larger `out` array.
 - **Example:**
 
@@ -172,6 +175,7 @@ console.log(Array.from(m.f32.adjacencySpectrum(g), (v) => v.toFixed(6)).join(' '
 ### `laplacianSpectrum`
 
 - **In plain words:** Gives the eigenvalues of the Laplacian matrix. The number of zero values is the number of separate pieces of the graph. Use it for questions about connection and flow.
+
 - **Call:** `m.laplacianSpectrum(g)` and `m.f32.laplacianSpectrum(g)` for single precision (f32)
 - **Inputs:**
 
@@ -179,7 +183,7 @@ console.log(Array.from(m.f32.adjacencySpectrum(g), (v) => v.toFixed(6)).join(' '
   |---|---|---|---|---|
   | `g` | `Graph` | vertices | The graph. | a graph, 1 to 32 vertices |
 
-- **Result:** `Float64Array`, no unit. It holds the eigenvalues from low to high, one for each vertex. `f32` gives the same type, with values that single precision holds. The number of values written. The values are in `out`, from low to high.
+- **Result:** `Float64Array`, no unit. It holds the eigenvalues from low to high, one for each vertex. `f32` gives the same type, with values that single precision holds. In words: The number of values written. The values are in `out`, from low to high.
 - **Errors:** Throws `GraphError` of kind `invalid_input` when `out` is too short, or the method does not settle after 64 sweeps. Give a larger `out` array.
 - **Example:**
 
@@ -194,6 +198,7 @@ console.log(Array.from(m.f32.laplacianSpectrum(g), (v) => v.toFixed(6)).join(' '
 ### `signlessLaplacianSpectrum`
 
 - **In plain words:** Gives the eigenvalues of the signless Laplacian matrix (degrees plus adjacency). Use it to study the bipartite pieces of a graph.
+
 - **Call:** `m.signlessLaplacianSpectrum(g)` and `m.f32.signlessLaplacianSpectrum(g)` for single precision (f32)
 - **Inputs:**
 
@@ -201,7 +206,7 @@ console.log(Array.from(m.f32.laplacianSpectrum(g), (v) => v.toFixed(6)).join(' '
   |---|---|---|---|---|
   | `g` | `Graph` | vertices | The graph. | a graph, 1 to 32 vertices |
 
-- **Result:** `Float64Array`, no unit. It holds the eigenvalues from low to high, one for each vertex. `f32` gives the same type, with values that single precision holds. The number of values written. The values are in `out`, from low to high.
+- **Result:** `Float64Array`, no unit. It holds the eigenvalues from low to high, one for each vertex. `f32` gives the same type, with values that single precision holds. In words: The number of values written. The values are in `out`, from low to high.
 - **Errors:** Throws `GraphError` of kind `invalid_input` when `out` is too short, or the method does not settle after 64 sweeps. Give a larger `out` array.
 - **Example:**
 
@@ -216,6 +221,7 @@ console.log(Array.from(m.f32.signlessLaplacianSpectrum(g), (v) => v.toFixed(6)).
 ### `normalizedLaplacianSpectrum`
 
 - **In plain words:** Gives the eigenvalues of the normalized Laplacian matrix. All values are between 0 and 2. Use it to compare graphs of different sizes.
+
 - **Call:** `m.normalizedLaplacianSpectrum(g)` and `m.f32.normalizedLaplacianSpectrum(g)` for single precision (f32)
 - **Inputs:**
 
@@ -223,7 +229,7 @@ console.log(Array.from(m.f32.signlessLaplacianSpectrum(g), (v) => v.toFixed(6)).
   |---|---|---|---|---|
   | `g` | `Graph` | vertices | The graph. | a graph, 1 to 32 vertices |
 
-- **Result:** `Float64Array`, no unit. It holds the eigenvalues from low to high, one for each vertex. `f32` gives the same type, with values that single precision holds. The number of values written. The values are in `out`, from low to high.
+- **Result:** `Float64Array`, no unit. It holds the eigenvalues from low to high, one for each vertex. `f32` gives the same type, with values that single precision holds. In words: The number of values written. The values are in `out`, from low to high.
 - **Errors:** Throws `GraphError` of kind `invalid_input` when `out` is too short, or the method does not settle after 64 sweeps. Give a larger `out` array.
 - **Example:**
 
@@ -238,6 +244,7 @@ console.log(Array.from(m.f32.normalizedLaplacianSpectrum(g), (v) => v.toFixed(6)
 ### `spanningTreeCount`
 
 - **In plain words:** Tells you how many different spanning trees a graph has. Use it to count the ways a network can keep every point joined with the fewest links.
+
 - **Call:** `m.spanningTreeCount(g)`
 - **Inputs:**
 
@@ -245,7 +252,7 @@ console.log(Array.from(m.f32.normalizedLaplacianSpectrum(g), (v) => v.toFixed(6)
   |---|---|---|---|---|
   | `g` | `Graph` | vertices | The graph. | a graph, 0 to 32 vertices |
 
-- **Result:** `bigint`, a count with no unit. A whole number. A graph with no vertices gives 0.
+- **Result:** `bigint`, a count with no unit. In words: A whole number. A graph with no vertices gives 0.
 - **Errors:** Throws `GraphError` of kind `no_value` when the count is above the largest 128-bit whole number (for example, the complete graph on 32 vertices). Use a graph with smaller numbers.
 - **Example:**
 
@@ -259,6 +266,7 @@ console.log(m.spanningTreeCount(g)); // 2000n
 ### `characteristicPolynomial`
 
 - **In plain words:** Gives the exact polynomial whose roots are the adjacency eigenvalues. Use it when you need exact whole-number coefficients, not rounded decimals.
+
 - **Call:** `m.characteristicPolynomial(g)`
 - **Inputs:**
 
@@ -266,7 +274,7 @@ console.log(m.spanningTreeCount(g)); // 2000n
   |---|---|---|---|---|
   | `g` | `Graph` | vertices | The graph. | a graph, 0 to 32 vertices |
 
-- **Result:** `bigint[]`, no unit. Index `k` holds the coefficient of `x^k`. A polynomial with whole-number coefficients.
+- **Result:** `bigint[]`, no unit. Index `k` holds the coefficient of `x^k`. In words: A polynomial with whole-number coefficients.
 - **Errors:** Throws `GraphError` of kind `no_value` when a middle number is too big for a 128-bit whole number. Use a graph with smaller numbers.
 - **Example:**
 
@@ -280,6 +288,7 @@ console.log(m.characteristicPolynomial(g).join(' ')); // 48 -160 120 120 -165 -2
 ### `laplacianCharacteristicPolynomial`
 
 - **In plain words:** Gives the exact polynomial whose roots are the Laplacian eigenvalues. Use it for exact work on the Laplacian spectrum.
+
 - **Call:** `m.laplacianCharacteristicPolynomial(g)`
 - **Inputs:**
 
@@ -287,7 +296,7 @@ console.log(m.characteristicPolynomial(g).join(' ')); // 48 -160 120 120 -165 -2
   |---|---|---|---|---|
   | `g` | `Graph` | vertices | The graph. | a graph, 0 to 32 vertices |
 
-- **Result:** `bigint[]`, no unit. Index `k` holds the coefficient of `x^k`. A polynomial with whole-number coefficients.
+- **Result:** `bigint[]`, no unit. Index `k` holds the coefficient of `x^k`. In words: A polynomial with whole-number coefficients.
 - **Errors:** Throws `GraphError` of kind `no_value` when a middle number is too big for a 128-bit whole number. Use a graph with smaller numbers.
 - **Example:**
 
@@ -301,6 +310,7 @@ console.log(m.laplacianCharacteristicPolynomial(g).join(' ')); // 0 -20000 66000
 ### `chromaticPolynomial`
 
 - **In plain words:** Tells you, for each number of colours, how many proper colourings the graph has. Use it for timetable and map-colour questions.
+
 - **Call:** `m.chromaticPolynomial(g)`
 - **Inputs:**
 
@@ -308,7 +318,7 @@ console.log(m.laplacianCharacteristicPolynomial(g).join(' ')); // 0 -20000 66000
   |---|---|---|---|---|
   | `g` | `Graph` | vertices | The graph. | a graph, 0 to 32 vertices |
 
-- **Result:** `bigint[]`, no unit. Index `k` holds the coefficient of `x^k`. A polynomial in the number of colours, with whole-number coefficients.
+- **Result:** `bigint[]`, no unit. Index `k` holds the coefficient of `x^k`. In words: A polynomial in the number of colours, with whole-number coefficients.
 - **Errors:** None for a valid graph.
 - **Example:**
 
@@ -322,6 +332,7 @@ console.log(m.chromaticPolynomial(g).join(' ')); // 0 -704 2606 -4305 4275 -2861
 ### `chromaticNumber`
 
 - **In plain words:** Tells you the fewest colours that colour the graph properly. Use it to find how many time slots or radio channels you need.
+
 - **Call:** `m.chromaticNumber(g)`
 - **Inputs:**
 
@@ -329,7 +340,7 @@ console.log(m.chromaticPolynomial(g).join(' ')); // 0 -704 2606 -4305 4275 -2861
   |---|---|---|---|---|
   | `g` | `Graph` | vertices | The graph. | a graph, 0 to 32 vertices |
 
-- **Result:** `number`, a whole number. A whole number of colours.
+- **Result:** `number`, a whole number. In words: A whole number of colours.
 - **Errors:** None for a valid graph.
 - **Example:**
 
@@ -343,6 +354,7 @@ console.log(m.chromaticNumber(g)); // 3
 ### `tuttePolynomial`
 
 - **In plain words:** Gives the Tutte polynomial of a graph. You can read counts from it, such as the number of spanning trees. Use it when you want many facts from one result.
+
 - **Call:** `m.tuttePolynomial(g)`
 - **Inputs:**
 
@@ -350,7 +362,7 @@ console.log(m.chromaticNumber(g)); // 3
   |---|---|---|---|---|
   | `g` | `Graph` | vertices | The graph. | a graph with 0 to 24 edges and at most 32 vertices |
 
-- **Result:** `Tutte` object. `xDegree` and `yDegree` are `number`. `coefficients` is `bigint[][]`: `coefficients[i][j]` is the coefficient of `x^i y^j`. A polynomial in two variables, with whole-number coefficients.
+- **Result:** `Tutte` object. `xDegree` and `yDegree` are `number`. `coefficients` is `bigint[][]`: `coefficients[i][j]` is the coefficient of `x^i y^j`. In words: A polynomial in two variables, with whole-number coefficients.
 - **Errors:** Throws `GraphError` of kind `invalid_input` when the graph has more than 24 edges. Give a graph with at most 24 edges.
 - **Example:**
 
@@ -365,6 +377,7 @@ console.log(t.xDegree, t.yDegree, t.coefficients.flat().reduce((a, b) => a + b, 
 ### `matchingPolynomial`
 
 - **In plain words:** Counts the matchings of each size and gives them as one polynomial. Use it for pairing problems, such as pairing workers with tasks.
+
 - **Call:** `m.matchingPolynomial(g)`
 - **Inputs:**
 
@@ -372,7 +385,7 @@ console.log(t.xDegree, t.yDegree, t.coefficients.flat().reduce((a, b) => a + b, 
   |---|---|---|---|---|
   | `g` | `Graph` | vertices | The graph. | a graph, 0 to 32 vertices |
 
-- **Result:** `bigint[]`, no unit. Index `k` holds the coefficient of `x^k`. A polynomial with whole-number coefficients.
+- **Result:** `bigint[]`, no unit. Index `k` holds the coefficient of `x^k`. In words: A polynomial with whole-number coefficients.
 - **Errors:** None for a valid graph.
 - **Example:**
 
@@ -386,6 +399,7 @@ console.log(m.matchingPolynomial(g).join(' ')); // -6 0 90 0 -145 0 75 0 -15 0 1
 ### `perfectMatchingCount`
 
 - **In plain words:** Tells you how many ways you can pair all vertices so that each vertex is in one pair. It gives 0 when no such pairing exists.
+
 - **Call:** `m.perfectMatchingCount(g)`
 - **Inputs:**
 
@@ -393,7 +407,7 @@ console.log(m.matchingPolynomial(g).join(' ')); // -6 0 90 0 -145 0 75 0 -15 0 1
   |---|---|---|---|---|
   | `g` | `Graph` | vertices | The graph. | a graph, 0 to 32 vertices |
 
-- **Result:** `bigint`, a count with no unit. A whole number.
+- **Result:** `bigint`, a count with no unit. In words: A whole number.
 - **Errors:** None for a valid graph.
 - **Example:**
 
@@ -407,6 +421,7 @@ console.log(m.perfectMatchingCount(g)); // 6n
 ### `independencePolynomial`
 
 - **In plain words:** Counts the independent sets of each size and gives them as one polynomial. Use it when you pick items that must not touch.
+
 - **Call:** `m.independencePolynomial(g)`
 - **Inputs:**
 
@@ -414,7 +429,7 @@ console.log(m.perfectMatchingCount(g)); // 6n
   |---|---|---|---|---|
   | `g` | `Graph` | vertices | The graph. | a graph, 0 to 32 vertices |
 
-- **Result:** `bigint[]`, no unit. Index `k` holds the coefficient of `x^k`. A polynomial with whole-number coefficients.
+- **Result:** `bigint[]`, no unit. Index `k` holds the coefficient of `x^k`. In words: A polynomial with whole-number coefficients.
 - **Errors:** None for a valid graph.
 - **Example:**
 
@@ -428,6 +443,7 @@ console.log(m.independencePolynomial(g).join(' ')); // 1 10 30 30 5
 ### `cliquePolynomial`
 
 - **In plain words:** Counts the cliques of each size and gives them as one polynomial. Use it to study tight groups in a network.
+
 - **Call:** `m.cliquePolynomial(g)`
 - **Inputs:**
 
@@ -435,7 +451,7 @@ console.log(m.independencePolynomial(g).join(' ')); // 1 10 30 30 5
   |---|---|---|---|---|
   | `g` | `Graph` | vertices | The graph. | a graph, 0 to 32 vertices |
 
-- **Result:** `bigint[]`, no unit. Index `k` holds the coefficient of `x^k`. A polynomial with whole-number coefficients.
+- **Result:** `bigint[]`, no unit. Index `k` holds the coefficient of `x^k`. In words: A polynomial with whole-number coefficients.
 - **Errors:** None for a valid graph.
 - **Example:**
 
@@ -449,6 +465,7 @@ console.log(m.cliquePolynomial(g).join(' ')); // 1 10 15
 ### `independenceNumber`
 
 - **In plain words:** Tells you the size of the largest independent set. Use it to find the most items you can pick when no two may touch.
+
 - **Call:** `m.independenceNumber(g)`
 - **Inputs:**
 
@@ -456,7 +473,7 @@ console.log(m.cliquePolynomial(g).join(' ')); // 1 10 15
   |---|---|---|---|---|
   | `g` | `Graph` | vertices | The graph. | a graph, 0 to 32 vertices |
 
-- **Result:** `number`, a whole number. A whole number of vertices.
+- **Result:** `number`, a whole number. In words: A whole number of vertices.
 - **Errors:** None for a valid graph.
 - **Example:**
 
@@ -470,6 +487,7 @@ console.log(m.independenceNumber(g)); // 4
 ### `cliqueNumber`
 
 - **In plain words:** Tells you the size of the largest clique. Use it to find the biggest group in which everyone knows everyone.
+
 - **Call:** `m.cliqueNumber(g)`
 - **Inputs:**
 
@@ -477,7 +495,7 @@ console.log(m.independenceNumber(g)); // 4
   |---|---|---|---|---|
   | `g` | `Graph` | vertices | The graph. | a graph, 0 to 32 vertices |
 
-- **Result:** `number`, a whole number. A whole number of vertices.
+- **Result:** `number`, a whole number. In words: A whole number of vertices.
 - **Errors:** None for a valid graph.
 - **Example:**
 
@@ -491,6 +509,7 @@ console.log(m.cliqueNumber(g)); // 2
 ### `labeledGraphCount`
 
 - **In plain words:** Tells you how many different graphs you can draw on `n` named vertices.
+
 - **Call:** `m.labeledGraphCount(n)`
 - **Inputs:**
 
@@ -498,7 +517,7 @@ console.log(m.cliqueNumber(g)); // 2
   |---|---|---|---|---|
   | `n` | `number` | vertices | The number of vertices. | a count of vertices, from 0 to 16 |
 
-- **Result:** `bigint`, a count with no unit. A whole number.
+- **Result:** `bigint`, a count with no unit. In words: A whole number.
 - **Errors:** Throws `GraphError` of kind `invalid_input` when `n` is above 16. Give `n` in the range above.
 - **Example:**
 
@@ -512,6 +531,7 @@ console.log(m.labeledGraphCount(10)); // 35184372088832n
 ### `connectedLabeledGraphCount`
 
 - **In plain words:** Tells you how many of the graphs on `n` named vertices are in one piece.
+
 - **Call:** `m.connectedLabeledGraphCount(n)`
 - **Inputs:**
 
@@ -519,7 +539,7 @@ console.log(m.labeledGraphCount(10)); // 35184372088832n
   |---|---|---|---|---|
   | `n` | `number` | vertices | The number of vertices. | a count of vertices, from 0 to 16 |
 
-- **Result:** `bigint`, a count with no unit. A whole number.
+- **Result:** `bigint`, a count with no unit. In words: A whole number.
 - **Errors:** Throws `GraphError` of kind `invalid_input` when `n` is above 16. Give `n` in the range above.
 - **Example:**
 
@@ -533,6 +553,7 @@ console.log(m.connectedLabeledGraphCount(10)); // 34496488594816n
 ### `labeledTreeCount`
 
 - **In plain words:** Tells you how many trees you can build on `n` named vertices.
+
 - **Call:** `m.labeledTreeCount(n)`
 - **Inputs:**
 
@@ -540,7 +561,7 @@ console.log(m.connectedLabeledGraphCount(10)); // 34496488594816n
   |---|---|---|---|---|
   | `n` | `number` | vertices | The number of vertices. | a count of vertices, from 0 to 28 |
 
-- **Result:** `bigint`, a count with no unit. A whole number.
+- **Result:** `bigint`, a count with no unit. In words: A whole number.
 - **Errors:** Throws `GraphError` of kind `invalid_input` when `n` is above 28. Give `n` in the range above.
 - **Example:**
 
@@ -554,6 +575,7 @@ console.log(m.labeledTreeCount(10)); // 100000000n
 ### `unlabeledGraphCount`
 
 - **In plain words:** Tells you how many graphs on `n` vertices are different when you ignore the names of the vertices.
+
 - **Call:** `m.unlabeledGraphCount(n)`
 - **Inputs:**
 
@@ -561,7 +583,7 @@ console.log(m.labeledTreeCount(10)); // 100000000n
   |---|---|---|---|---|
   | `n` | `number` | vertices | The number of vertices. | a count of vertices, from 0 to 16 |
 
-- **Result:** `bigint`, a count with no unit. A whole number.
+- **Result:** `bigint`, a count with no unit. In words: A whole number.
 - **Errors:** Throws `GraphError` of kind `invalid_input` when `n` is above 16. Give `n` in the range above.
 - **Example:**
 
@@ -575,6 +597,7 @@ console.log(m.unlabeledGraphCount(10)); // 12005168n
 ### `unlabeledTreeCount`
 
 - **In plain words:** Tells you how many trees on `n` vertices are different when you ignore the names of the vertices.
+
 - **Call:** `m.unlabeledTreeCount(n)`
 - **Inputs:**
 
@@ -582,7 +605,7 @@ console.log(m.unlabeledGraphCount(10)); // 12005168n
   |---|---|---|---|---|
   | `n` | `number` | vertices | The number of vertices. | a count of vertices, from 0 to 84 |
 
-- **Result:** `bigint`, a count with no unit. A whole number.
+- **Result:** `bigint`, a count with no unit. In words: A whole number.
 - **Errors:** Throws `GraphError` of kind `invalid_input` when `n` is above 84. Give `n` in the range above.
 - **Example:**
 
@@ -596,6 +619,7 @@ console.log(m.unlabeledTreeCount(10)); // 106n
 ### `componentCount`
 
 - **In plain words:** Tells you how many separate pieces the graph has. Use it to check that a network is in one piece.
+
 - **Call:** `m.componentCount(g)`
 - **Inputs:**
 
@@ -603,7 +627,7 @@ console.log(m.unlabeledTreeCount(10)); // 106n
   |---|---|---|---|---|
   | `g` | `Graph` | vertices | The graph. | a graph, 0 to 32 vertices |
 
-- **Result:** `number`, a whole number. A whole number. A graph with no vertices gives 0.
+- **Result:** `number`, a whole number. In words: A whole number. A graph with no vertices gives 0.
 - **Errors:** None for a valid graph.
 - **Example:**
 
@@ -617,6 +641,7 @@ console.log(m.componentCount(g)); // 1
 ### `diameter`
 
 - **In plain words:** Tells you the longest of all the shortest trips between two vertices. Use it to find the worst case for a message that crosses a network.
+
 - **Call:** `m.diameter(g)`
 - **Inputs:**
 
@@ -624,7 +649,7 @@ console.log(m.componentCount(g)); // 1
   |---|---|---|---|---|
   | `g` | `Graph` | vertices | The graph. | a connected graph, 1 to 32 vertices |
 
-- **Result:** `number`, a whole number. A whole number of edges.
+- **Result:** `number`, a whole number. In words: A whole number of edges.
 - **Errors:** Throws `GraphError` of kind `no_value` when the graph has no vertices, or the graph is not connected. Give a connected graph with at least one vertex.
 - **Example:**
 
@@ -638,6 +663,7 @@ console.log(m.diameter(g)); // 2
 ### `radius`
 
 - **In plain words:** Tells you how far the best-placed vertex is from the vertex that is farthest from it. Use it to find how well one hub can reach all points.
+
 - **Call:** `m.radius(g)`
 - **Inputs:**
 
@@ -645,7 +671,7 @@ console.log(m.diameter(g)); // 2
   |---|---|---|---|---|
   | `g` | `Graph` | vertices | The graph. | a connected graph, 1 to 32 vertices |
 
-- **Result:** `number`, a whole number. A whole number of edges.
+- **Result:** `number`, a whole number. In words: A whole number of edges.
 - **Errors:** Throws `GraphError` of kind `no_value` when the graph has no vertices, or the graph is not connected. Give a connected graph with at least one vertex.
 - **Example:**
 
@@ -659,6 +685,7 @@ console.log(m.radius(g)); // 2
 ### `wienerIndex`
 
 - **In plain words:** Adds up the shortest distances of all pairs of vertices. Use it as one number for how spread out a network is.
+
 - **Call:** `m.wienerIndex(g)`
 - **Inputs:**
 
@@ -666,7 +693,7 @@ console.log(m.radius(g)); // 2
   |---|---|---|---|---|
   | `g` | `Graph` | vertices | The graph. | a connected graph, 1 to 32 vertices |
 
-- **Result:** `bigint`, a count with no unit. A whole number.
+- **Result:** `bigint`, a count with no unit. In words: A whole number.
 - **Errors:** Throws `GraphError` of kind `no_value` when the graph has no vertices, or the graph is not connected. Give a connected graph with at least one vertex.
 - **Example:**
 
@@ -680,6 +707,7 @@ console.log(m.wienerIndex(g)); // 75n
 ### `girth`
 
 - **In plain words:** Tells you the length of the shortest cycle. Use it to find the tightest loop in a network.
+
 - **Call:** `m.girth(g)`
 - **Inputs:**
 
@@ -687,7 +715,7 @@ console.log(m.wienerIndex(g)); // 75n
   |---|---|---|---|---|
   | `g` | `Graph` | vertices | The graph. | a graph, 0 to 32 vertices |
 
-- **Result:** `number`, a whole number. A whole number of edges.
+- **Result:** `number`, a whole number. In words: A whole number of edges.
 - **Errors:** Throws `GraphError` of kind `no_value` when the graph has no cycle. Give a graph that has a cycle.
 - **Example:**
 
@@ -701,6 +729,7 @@ console.log(m.girth(g)); // 5
 ### `triangleCount`
 
 - **In plain words:** Tells you how many triangles the graph has. A triangle is three vertices that are all joined. Use it to measure how tightly a network groups.
+
 - **Call:** `m.triangleCount(g)`
 - **Inputs:**
 
@@ -708,7 +737,7 @@ console.log(m.girth(g)); // 5
   |---|---|---|---|---|
   | `g` | `Graph` | vertices | The graph. | a graph, 0 to 32 vertices |
 
-- **Result:** `bigint`, a count with no unit. A whole number.
+- **Result:** `bigint`, a count with no unit. In words: A whole number.
 - **Errors:** None for a valid graph.
 - **Example:**
 
