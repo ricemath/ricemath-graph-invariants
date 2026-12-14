@@ -43,3 +43,5 @@ The repository Perl suite passed. Its standalone tarball is now running the same
 About five minutes remain in the session. All requested work and Go checks are complete; the gate is finishing standalone Perl tests before MATLAB, Excel and XLL verification.
 Standalone Perl passed. MATLAB generation and lint checks passed, and Octave tests are running as the gate approaches Excel and XLL checks.
 MATLAB/Octave and all 48 Excel tests passed. The gate is running its final XLL build, lint and Wine harness checks.
+XLL cross-build and lint checks passed. Waiting on the final Wine harness before recording the gate result.
+The full gate passed every stage before Wine, then Wine failed because /run/user/1000/wine is read-only. Running the identical final harness with XDG_RUNTIME_DIR in a writable /tmp directory; no GATE GREEN result is claimed yet.
