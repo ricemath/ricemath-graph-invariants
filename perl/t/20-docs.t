@@ -10,7 +10,7 @@ BEGIN {
 }
 use Carp qw(croak);
 use File::Spec;
-use File::Temp ();
+use File::Temp                      ();
 use FindBin                         qw($RealBin);
 use Math::RiceMath::GraphInvariants ();
 
@@ -50,6 +50,7 @@ is( scalar @actual, scalar @expected, 'example output line count' );
 for my $index ( 0 .. $#expected ) {
     is( $actual[$index], $expected[$index], 'example output line ' . ( $index + 1 ) );
 }
+
 # Given each function example on the page, when it runs, then its output equals the text block after it.
 my $body  = qr/((?:(?!^```)[^\n]*\n)*)/xms;
 my $perl  = qr/^```perl\n${body}^```\n\n/xms;
@@ -62,7 +63,7 @@ while ( my ( $snippet, $want ) = splice @pairs, 0, 2 ) {
     my $file = File::Spec->catfile( $tmp->dirname, 'example.pl' );
     open my $out, '>', $file or croak "Cannot write $file: $!";
     print {$out} $snippet or croak "Cannot print: $!";
-    close $out or croak "Cannot close $file: $!";
+    close $out            or croak "Cannot close $file: $!";
     open my $run, '-|', $^X, "-I$dist/lib", $file or croak "Cannot run example: $!";
     my $got = do { local $/ = undef; <$run> };
     close $run or croak "Example failed: $snippet";

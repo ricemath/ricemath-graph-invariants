@@ -30,7 +30,7 @@ def examples(document: str) -> list[tuple[str, str]]:
 
 
 def test_readme_example_output() -> None:
-    """Given every python block of the page, when run, then stdout equals the text block after it."""
+    """Given each python block of the page, when run, then stdout equals the next text block."""
     found = examples(readme_text())
     assert len(found) >= 40
     assert sum(1 for _, expected in found if expected) >= 40
