@@ -20,3 +20,4 @@ The gate reached the npm package checks, where npm reported that its default cac
 Confirmed npm failed with EROFS in its default cache. Restarted the unmodified gate with npm_config_cache and GOLANGCI_LINT_CACHE under /tmp; completed builds can be reused.
 The cache-adjusted gate is active. All task edits remain complete and the independent Go checks remain green.
 The rerun reused prior builds and continues through the standard gate. Temporary caches avoid writes to protected home directories; repository gate code is unchanged.
+The npm package checks now pass, including offline installation, with the temporary cache. Gate verification has advanced to Python packaging before the Go checks.
