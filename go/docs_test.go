@@ -255,11 +255,12 @@ func TestPackageChangelogVersion(t *testing.T) {
 
 // Given module files, when old install advice is sought, then none remains.
 func TestPackageInstallAdvice(t *testing.T) {
-	err := filepath.WalkDir(".", func(path string, entry fs.DirEntry, err error) error {
+	files := os.DirFS(".")
+	err := fs.WalkDir(files, ".", func(path string, entry fs.DirEntry, err error) error {
 		if err != nil || entry.IsDir() {
 			return err
 		}
-		data, err := os.ReadFile(filepath.Clean(path))
+		data, err := fs.ReadFile(files, path)
 		if err != nil {
 			return err
 		}
