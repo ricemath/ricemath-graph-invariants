@@ -103,33 +103,33 @@ A graph has at most 32 vertices. This table is the index. Each name links to its
 
 | Function | What it gives |
 |---|---|
-| [`adjacency_spectrum`](#adjacency_spectrum) | The number of values written, which is the number of vertices. |
-| [`laplacian_spectrum`](#laplacian_spectrum) | The number of values written. |
-| [`signless_laplacian_spectrum`](#signless_laplacian_spectrum) | The number of values written. |
-| [`normalized_laplacian_spectrum`](#normalized_laplacian_spectrum) | The number of values written. |
-| [`spanning_tree_count`](#spanning_tree_count) | A whole number. |
-| [`characteristic_polynomial`](#characteristic_polynomial) | A polynomial with whole-number coefficients. |
-| [`laplacian_characteristic_polynomial`](#laplacian_characteristic_polynomial) | A polynomial with whole-number coefficients. |
-| [`chromatic_polynomial`](#chromatic_polynomial) | A polynomial in the number of colours, with whole-number coefficients. |
-| [`chromatic_number`](#chromatic_number) | A whole number of colours. |
-| [`tutte_polynomial`](#tutte_polynomial) | A polynomial in two variables, with whole-number coefficients. |
-| [`matching_polynomial`](#matching_polynomial) | A polynomial with whole-number coefficients. |
-| [`perfect_matching_count`](#perfect_matching_count) | A whole number. |
-| [`independence_polynomial`](#independence_polynomial) | A polynomial with whole-number coefficients. |
-| [`clique_polynomial`](#clique_polynomial) | A polynomial with whole-number coefficients. |
-| [`independence_number`](#independence_number) | A whole number of vertices. |
-| [`clique_number`](#clique_number) | A whole number of vertices. |
-| [`labeled_graph_count`](#labeled_graph_count) | A whole number. |
-| [`connected_labeled_graph_count`](#connected_labeled_graph_count) | A whole number. |
-| [`labeled_tree_count`](#labeled_tree_count) | A whole number. |
-| [`unlabeled_graph_count`](#unlabeled_graph_count) | A whole number. |
-| [`unlabeled_tree_count`](#unlabeled_tree_count) | A whole number. |
-| [`component_count`](#component_count) | A whole number. |
-| [`diameter`](#diameter) | A whole number of edges. |
-| [`radius`](#radius) | A whole number of edges. |
-| [`wiener_index`](#wiener_index) | A whole number. |
-| [`girth`](#girth) | A whole number of edges. |
-| [`triangle_count`](#triangle_count) | A whole number. |
+| [`adjacency_spectrum`](#adjacency_spectrum) | Gives the eigenvalues of the adjacency matrix. |
+| [`laplacian_spectrum`](#laplacian_spectrum) | Gives the eigenvalues of the Laplacian matrix. |
+| [`signless_laplacian_spectrum`](#signless_laplacian_spectrum) | Gives the eigenvalues of the signless Laplacian matrix (degrees plus adjacency). |
+| [`normalized_laplacian_spectrum`](#normalized_laplacian_spectrum) | Gives the eigenvalues of the normalized Laplacian matrix. |
+| [`spanning_tree_count`](#spanning_tree_count) | Tells you how many different spanning trees a graph has. |
+| [`characteristic_polynomial`](#characteristic_polynomial) | Gives the exact polynomial whose roots are the adjacency eigenvalues. |
+| [`laplacian_characteristic_polynomial`](#laplacian_characteristic_polynomial) | Gives the exact polynomial whose roots are the Laplacian eigenvalues. |
+| [`chromatic_polynomial`](#chromatic_polynomial) | Tells you, for each number of colours, how many proper colourings the graph has. |
+| [`chromatic_number`](#chromatic_number) | Tells you the fewest colours that colour the graph properly. |
+| [`tutte_polynomial`](#tutte_polynomial) | Gives the Tutte polynomial of a graph. |
+| [`matching_polynomial`](#matching_polynomial) | Counts the matchings of each size and gives them as one polynomial. |
+| [`perfect_matching_count`](#perfect_matching_count) | Tells you how many ways you can pair all vertices so that each vertex is in one pair. |
+| [`independence_polynomial`](#independence_polynomial) | Counts the independent sets of each size and gives them as one polynomial. |
+| [`clique_polynomial`](#clique_polynomial) | Counts the cliques of each size and gives them as one polynomial. |
+| [`independence_number`](#independence_number) | Tells you the size of the largest independent set. |
+| [`clique_number`](#clique_number) | Tells you the size of the largest clique. |
+| [`labeled_graph_count`](#labeled_graph_count) | Tells you how many different graphs you can draw on `n` named vertices. |
+| [`connected_labeled_graph_count`](#connected_labeled_graph_count) | Tells you how many of the graphs on `n` named vertices are in one piece. |
+| [`labeled_tree_count`](#labeled_tree_count) | Tells you how many trees you can build on `n` named vertices. |
+| [`unlabeled_graph_count`](#unlabeled_graph_count) | Tells you how many graphs on `n` vertices are different when you ignore the names of the vertices. |
+| [`unlabeled_tree_count`](#unlabeled_tree_count) | Tells you how many trees on `n` vertices are different when you ignore the names of the vertices. |
+| [`component_count`](#component_count) | Tells you how many separate pieces the graph has. |
+| [`diameter`](#diameter) | Tells you the longest of all the shortest trips between two vertices. |
+| [`radius`](#radius) | Tells you how far the best-placed vertex is from the vertex that is farthest from it. |
+| [`wiener_index`](#wiener_index) | Adds up the shortest distances of all pairs of vertices. |
+| [`girth`](#girth) | Tells you the length of the shortest cycle. |
+| [`triangle_count`](#triangle_count) | Tells you how many triangles the graph has. |
 
 Build a graph first with a constructor of the class `Math::RiceMath::GraphInvariants::Graph`, for example `Math::RiceMath::GraphInvariants::Graph->cycle(4)`. Pass the graph object to a function.
 

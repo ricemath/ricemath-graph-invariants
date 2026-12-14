@@ -247,7 +247,7 @@ use Math::RiceMath::GraphInvariants::Graph ();
     idx = ["| Function | What it gives |", "|---|---|"]
     for s in S:
         nm = s[1] if L else s[0]
-        idx.append(f"| [`{nm}`](#{nm.lower()}) | {sec(s[0])['res'].split('.')[0]}. |")
+        idx.append(f"| [`{nm}`](#{nm.lower()}) | {sec(s[0])['plain'].split('. ')[0].rstrip('.')}. |")
     A("## Functions\n\nA graph has at most 32 vertices. This table is the index. Each name links to its section.\n\n" + "\n".join(idx) + "\n")
     if L:
         A("Build a graph first with a constructor, for example `graphinvariants.GraphCycle(4)`. A constructor returns `(Graph, error)`. Pass the graph to a function as `&g`.\n")
