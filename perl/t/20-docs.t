@@ -28,7 +28,7 @@ my $doc    = read_text( File::Spec->catfile( $dist, '..', 'docs', 'perl.md' ) );
 my $script = File::Spec->catfile( $dist, 'examples', 'example.pl' );
 
 # Given the document, when its Perl block is read, then it equals the runnable script.
-my ($code) = $doc =~ /^```perl\n(.*?)^```/xms;
+my ($code) = $doc =~ /^\#\#[ ]Quick[ ]start\n.*?^```perl\n(.*?)^```/xms;
 is( $code, read_text($script), 'document Perl block equals example.pl' );
 
 # Given every optional export, when the API table is read, then it names that function.
