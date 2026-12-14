@@ -290,12 +290,6 @@ fn printed() -> String {
 /// Compares the printed text with the README block.
 fn check_example(heading: &str, nth: usize) {
     let got = printed();
-    if let Some(path) = Some("target/rec1.tsv") {
-        use std::io::Write;
-        let line = format!("{heading}\t{nth}\t{}\n", got.replace('\n', "\\n"));
-        std::fs::OpenOptions::new().create(true).append(true).open(path).expect("open").write_all(line.as_bytes()).expect("write");
-        return;
-    }
     assert_eq!(got, readme_output(heading, nth), "{heading}");
 }
 
@@ -303,10 +297,13 @@ fn check_example(heading: &str, nth: usize) {
 fn readme_quick_start_result() -> Result<(), ricemath_graph_invariants::Error> {
     macro_rules! println {
         ($($arg:tt)*) => {
-            OUT.with(|out| {
-                out.borrow_mut().push_str(&format!($($arg)*));
-                out.borrow_mut().push('\n');
-            })
+            {
+                let text = format!($($arg)*);
+                OUT.with(|out| {
+                    out.borrow_mut().push_str(&text);
+                    out.borrow_mut().push('\n');
+                });
+            }
         };
     }
     use ricemath_graph_invariants::{Graph, diameter, spanning_tree_count};
@@ -327,10 +324,13 @@ fn readme_quick_start_result() -> Result<(), ricemath_graph_invariants::Error> {
 fn readme_quick_start_error() -> Result<(), ricemath_graph_invariants::Error> {
     macro_rules! println {
         ($($arg:tt)*) => {
-            OUT.with(|out| {
-                out.borrow_mut().push_str(&format!($($arg)*));
-                out.borrow_mut().push('\n');
-            })
+            {
+                let text = format!($($arg)*);
+                OUT.with(|out| {
+                    out.borrow_mut().push_str(&text);
+                    out.borrow_mut().push('\n');
+                });
+            }
         };
     }
     use ricemath_graph_invariants::{Graph, diameter};
@@ -351,10 +351,13 @@ fn readme_quick_start_error() -> Result<(), ricemath_graph_invariants::Error> {
 fn readme_example_graph_empty() -> Result<(), ricemath_graph_invariants::Error> {
     macro_rules! println {
         ($($arg:tt)*) => {
-            OUT.with(|out| {
-                out.borrow_mut().push_str(&format!($($arg)*));
-                out.borrow_mut().push('\n');
-            })
+            {
+                let text = format!($($arg)*);
+                OUT.with(|out| {
+                    out.borrow_mut().push_str(&text);
+                    out.borrow_mut().push('\n');
+                });
+            }
         };
     }
     (|| -> Result<(), ricemath_graph_invariants::Error> {
@@ -371,10 +374,13 @@ fn readme_example_graph_empty() -> Result<(), ricemath_graph_invariants::Error> 
 fn readme_example_graph_from_edges() -> Result<(), ricemath_graph_invariants::Error> {
     macro_rules! println {
         ($($arg:tt)*) => {
-            OUT.with(|out| {
-                out.borrow_mut().push_str(&format!($($arg)*));
-                out.borrow_mut().push('\n');
-            })
+            {
+                let text = format!($($arg)*);
+                OUT.with(|out| {
+                    out.borrow_mut().push_str(&text);
+                    out.borrow_mut().push('\n');
+                });
+            }
         };
     }
     (|| -> Result<(), ricemath_graph_invariants::Error> {
@@ -392,10 +398,13 @@ fn readme_example_graph_from_edges() -> Result<(), ricemath_graph_invariants::Er
 fn readme_example_adjacency_spectrum() -> Result<(), ricemath_graph_invariants::Error> {
     macro_rules! println {
         ($($arg:tt)*) => {
-            OUT.with(|out| {
-                out.borrow_mut().push_str(&format!($($arg)*));
-                out.borrow_mut().push('\n');
-            })
+            {
+                let text = format!($($arg)*);
+                OUT.with(|out| {
+                    out.borrow_mut().push_str(&text);
+                    out.borrow_mut().push('\n');
+                });
+            }
         };
     }
     (|| -> Result<(), ricemath_graph_invariants::Error> {
@@ -414,10 +423,13 @@ fn readme_example_adjacency_spectrum() -> Result<(), ricemath_graph_invariants::
 fn readme_example_laplacian_spectrum() -> Result<(), ricemath_graph_invariants::Error> {
     macro_rules! println {
         ($($arg:tt)*) => {
-            OUT.with(|out| {
-                out.borrow_mut().push_str(&format!($($arg)*));
-                out.borrow_mut().push('\n');
-            })
+            {
+                let text = format!($($arg)*);
+                OUT.with(|out| {
+                    out.borrow_mut().push_str(&text);
+                    out.borrow_mut().push('\n');
+                });
+            }
         };
     }
     (|| -> Result<(), ricemath_graph_invariants::Error> {
@@ -436,10 +448,13 @@ fn readme_example_laplacian_spectrum() -> Result<(), ricemath_graph_invariants::
 fn readme_example_signless_laplacian_spectrum() -> Result<(), ricemath_graph_invariants::Error> {
     macro_rules! println {
         ($($arg:tt)*) => {
-            OUT.with(|out| {
-                out.borrow_mut().push_str(&format!($($arg)*));
-                out.borrow_mut().push('\n');
-            })
+            {
+                let text = format!($($arg)*);
+                OUT.with(|out| {
+                    out.borrow_mut().push_str(&text);
+                    out.borrow_mut().push('\n');
+                });
+            }
         };
     }
     (|| -> Result<(), ricemath_graph_invariants::Error> {
@@ -458,10 +473,13 @@ fn readme_example_signless_laplacian_spectrum() -> Result<(), ricemath_graph_inv
 fn readme_example_normalized_laplacian_spectrum() -> Result<(), ricemath_graph_invariants::Error> {
     macro_rules! println {
         ($($arg:tt)*) => {
-            OUT.with(|out| {
-                out.borrow_mut().push_str(&format!($($arg)*));
-                out.borrow_mut().push('\n');
-            })
+            {
+                let text = format!($($arg)*);
+                OUT.with(|out| {
+                    out.borrow_mut().push_str(&text);
+                    out.borrow_mut().push('\n');
+                });
+            }
         };
     }
     (|| -> Result<(), ricemath_graph_invariants::Error> {
@@ -480,10 +498,13 @@ fn readme_example_normalized_laplacian_spectrum() -> Result<(), ricemath_graph_i
 fn readme_example_spanning_tree_count() -> Result<(), ricemath_graph_invariants::Error> {
     macro_rules! println {
         ($($arg:tt)*) => {
-            OUT.with(|out| {
-                out.borrow_mut().push_str(&format!($($arg)*));
-                out.borrow_mut().push('\n');
-            })
+            {
+                let text = format!($($arg)*);
+                OUT.with(|out| {
+                    out.borrow_mut().push_str(&text);
+                    out.borrow_mut().push('\n');
+                });
+            }
         };
     }
     (|| -> Result<(), ricemath_graph_invariants::Error> {
@@ -501,10 +522,13 @@ fn readme_example_spanning_tree_count() -> Result<(), ricemath_graph_invariants:
 fn readme_example_characteristic_polynomial() -> Result<(), ricemath_graph_invariants::Error> {
     macro_rules! println {
         ($($arg:tt)*) => {
-            OUT.with(|out| {
-                out.borrow_mut().push_str(&format!($($arg)*));
-                out.borrow_mut().push('\n');
-            })
+            {
+                let text = format!($($arg)*);
+                OUT.with(|out| {
+                    out.borrow_mut().push_str(&text);
+                    out.borrow_mut().push('\n');
+                });
+            }
         };
     }
     (|| -> Result<(), ricemath_graph_invariants::Error> {
@@ -522,10 +546,13 @@ fn readme_example_characteristic_polynomial() -> Result<(), ricemath_graph_invar
 fn readme_example_laplacian_characteristic_polynomial() -> Result<(), ricemath_graph_invariants::Error> {
     macro_rules! println {
         ($($arg:tt)*) => {
-            OUT.with(|out| {
-                out.borrow_mut().push_str(&format!($($arg)*));
-                out.borrow_mut().push('\n');
-            })
+            {
+                let text = format!($($arg)*);
+                OUT.with(|out| {
+                    out.borrow_mut().push_str(&text);
+                    out.borrow_mut().push('\n');
+                });
+            }
         };
     }
     (|| -> Result<(), ricemath_graph_invariants::Error> {
@@ -543,10 +570,13 @@ fn readme_example_laplacian_characteristic_polynomial() -> Result<(), ricemath_g
 fn readme_example_chromatic_polynomial() -> Result<(), ricemath_graph_invariants::Error> {
     macro_rules! println {
         ($($arg:tt)*) => {
-            OUT.with(|out| {
-                out.borrow_mut().push_str(&format!($($arg)*));
-                out.borrow_mut().push('\n');
-            })
+            {
+                let text = format!($($arg)*);
+                OUT.with(|out| {
+                    out.borrow_mut().push_str(&text);
+                    out.borrow_mut().push('\n');
+                });
+            }
         };
     }
     (|| -> Result<(), ricemath_graph_invariants::Error> {
@@ -565,10 +595,13 @@ fn readme_example_chromatic_polynomial() -> Result<(), ricemath_graph_invariants
 fn readme_example_chromatic_number() -> Result<(), ricemath_graph_invariants::Error> {
     macro_rules! println {
         ($($arg:tt)*) => {
-            OUT.with(|out| {
-                out.borrow_mut().push_str(&format!($($arg)*));
-                out.borrow_mut().push('\n');
-            })
+            {
+                let text = format!($($arg)*);
+                OUT.with(|out| {
+                    out.borrow_mut().push_str(&text);
+                    out.borrow_mut().push('\n');
+                });
+            }
         };
     }
     (|| -> Result<(), ricemath_graph_invariants::Error> {
@@ -586,10 +619,13 @@ fn readme_example_chromatic_number() -> Result<(), ricemath_graph_invariants::Er
 fn readme_example_tutte_polynomial() -> Result<(), ricemath_graph_invariants::Error> {
     macro_rules! println {
         ($($arg:tt)*) => {
-            OUT.with(|out| {
-                out.borrow_mut().push_str(&format!($($arg)*));
-                out.borrow_mut().push('\n');
-            })
+            {
+                let text = format!($($arg)*);
+                OUT.with(|out| {
+                    out.borrow_mut().push_str(&text);
+                    out.borrow_mut().push('\n');
+                });
+            }
         };
     }
     (|| -> Result<(), ricemath_graph_invariants::Error> {
@@ -608,10 +644,13 @@ fn readme_example_tutte_polynomial() -> Result<(), ricemath_graph_invariants::Er
 fn readme_example_matching_polynomial() -> Result<(), ricemath_graph_invariants::Error> {
     macro_rules! println {
         ($($arg:tt)*) => {
-            OUT.with(|out| {
-                out.borrow_mut().push_str(&format!($($arg)*));
-                out.borrow_mut().push('\n');
-            })
+            {
+                let text = format!($($arg)*);
+                OUT.with(|out| {
+                    out.borrow_mut().push_str(&text);
+                    out.borrow_mut().push('\n');
+                });
+            }
         };
     }
     (|| -> Result<(), ricemath_graph_invariants::Error> {
@@ -629,10 +668,13 @@ fn readme_example_matching_polynomial() -> Result<(), ricemath_graph_invariants:
 fn readme_example_perfect_matching_count() -> Result<(), ricemath_graph_invariants::Error> {
     macro_rules! println {
         ($($arg:tt)*) => {
-            OUT.with(|out| {
-                out.borrow_mut().push_str(&format!($($arg)*));
-                out.borrow_mut().push('\n');
-            })
+            {
+                let text = format!($($arg)*);
+                OUT.with(|out| {
+                    out.borrow_mut().push_str(&text);
+                    out.borrow_mut().push('\n');
+                });
+            }
         };
     }
     (|| -> Result<(), ricemath_graph_invariants::Error> {
@@ -650,10 +692,13 @@ fn readme_example_perfect_matching_count() -> Result<(), ricemath_graph_invarian
 fn readme_example_independence_polynomial() -> Result<(), ricemath_graph_invariants::Error> {
     macro_rules! println {
         ($($arg:tt)*) => {
-            OUT.with(|out| {
-                out.borrow_mut().push_str(&format!($($arg)*));
-                out.borrow_mut().push('\n');
-            })
+            {
+                let text = format!($($arg)*);
+                OUT.with(|out| {
+                    out.borrow_mut().push_str(&text);
+                    out.borrow_mut().push('\n');
+                });
+            }
         };
     }
     (|| -> Result<(), ricemath_graph_invariants::Error> {
@@ -671,10 +716,13 @@ fn readme_example_independence_polynomial() -> Result<(), ricemath_graph_invaria
 fn readme_example_clique_polynomial() -> Result<(), ricemath_graph_invariants::Error> {
     macro_rules! println {
         ($($arg:tt)*) => {
-            OUT.with(|out| {
-                out.borrow_mut().push_str(&format!($($arg)*));
-                out.borrow_mut().push('\n');
-            })
+            {
+                let text = format!($($arg)*);
+                OUT.with(|out| {
+                    out.borrow_mut().push_str(&text);
+                    out.borrow_mut().push('\n');
+                });
+            }
         };
     }
     (|| -> Result<(), ricemath_graph_invariants::Error> {
@@ -692,10 +740,13 @@ fn readme_example_clique_polynomial() -> Result<(), ricemath_graph_invariants::E
 fn readme_example_independence_number() -> Result<(), ricemath_graph_invariants::Error> {
     macro_rules! println {
         ($($arg:tt)*) => {
-            OUT.with(|out| {
-                out.borrow_mut().push_str(&format!($($arg)*));
-                out.borrow_mut().push('\n');
-            })
+            {
+                let text = format!($($arg)*);
+                OUT.with(|out| {
+                    out.borrow_mut().push_str(&text);
+                    out.borrow_mut().push('\n');
+                });
+            }
         };
     }
     (|| -> Result<(), ricemath_graph_invariants::Error> {
@@ -713,10 +764,13 @@ fn readme_example_independence_number() -> Result<(), ricemath_graph_invariants:
 fn readme_example_clique_number() -> Result<(), ricemath_graph_invariants::Error> {
     macro_rules! println {
         ($($arg:tt)*) => {
-            OUT.with(|out| {
-                out.borrow_mut().push_str(&format!($($arg)*));
-                out.borrow_mut().push('\n');
-            })
+            {
+                let text = format!($($arg)*);
+                OUT.with(|out| {
+                    out.borrow_mut().push_str(&text);
+                    out.borrow_mut().push('\n');
+                });
+            }
         };
     }
     (|| -> Result<(), ricemath_graph_invariants::Error> {
@@ -734,10 +788,13 @@ fn readme_example_clique_number() -> Result<(), ricemath_graph_invariants::Error
 fn readme_example_labeled_graph_count() -> Result<(), ricemath_graph_invariants::Error> {
     macro_rules! println {
         ($($arg:tt)*) => {
-            OUT.with(|out| {
-                out.borrow_mut().push_str(&format!($($arg)*));
-                out.borrow_mut().push('\n');
-            })
+            {
+                let text = format!($($arg)*);
+                OUT.with(|out| {
+                    out.borrow_mut().push_str(&text);
+                    out.borrow_mut().push('\n');
+                });
+            }
         };
     }
     (|| -> Result<(), ricemath_graph_invariants::Error> {
@@ -754,10 +811,13 @@ fn readme_example_labeled_graph_count() -> Result<(), ricemath_graph_invariants:
 fn readme_example_connected_labeled_graph_count() -> Result<(), ricemath_graph_invariants::Error> {
     macro_rules! println {
         ($($arg:tt)*) => {
-            OUT.with(|out| {
-                out.borrow_mut().push_str(&format!($($arg)*));
-                out.borrow_mut().push('\n');
-            })
+            {
+                let text = format!($($arg)*);
+                OUT.with(|out| {
+                    out.borrow_mut().push_str(&text);
+                    out.borrow_mut().push('\n');
+                });
+            }
         };
     }
     (|| -> Result<(), ricemath_graph_invariants::Error> {
@@ -774,10 +834,13 @@ fn readme_example_connected_labeled_graph_count() -> Result<(), ricemath_graph_i
 fn readme_example_labeled_tree_count() -> Result<(), ricemath_graph_invariants::Error> {
     macro_rules! println {
         ($($arg:tt)*) => {
-            OUT.with(|out| {
-                out.borrow_mut().push_str(&format!($($arg)*));
-                out.borrow_mut().push('\n');
-            })
+            {
+                let text = format!($($arg)*);
+                OUT.with(|out| {
+                    out.borrow_mut().push_str(&text);
+                    out.borrow_mut().push('\n');
+                });
+            }
         };
     }
     (|| -> Result<(), ricemath_graph_invariants::Error> {
@@ -794,10 +857,13 @@ fn readme_example_labeled_tree_count() -> Result<(), ricemath_graph_invariants::
 fn readme_example_unlabeled_graph_count() -> Result<(), ricemath_graph_invariants::Error> {
     macro_rules! println {
         ($($arg:tt)*) => {
-            OUT.with(|out| {
-                out.borrow_mut().push_str(&format!($($arg)*));
-                out.borrow_mut().push('\n');
-            })
+            {
+                let text = format!($($arg)*);
+                OUT.with(|out| {
+                    out.borrow_mut().push_str(&text);
+                    out.borrow_mut().push('\n');
+                });
+            }
         };
     }
     (|| -> Result<(), ricemath_graph_invariants::Error> {
@@ -814,10 +880,13 @@ fn readme_example_unlabeled_graph_count() -> Result<(), ricemath_graph_invariant
 fn readme_example_unlabeled_tree_count() -> Result<(), ricemath_graph_invariants::Error> {
     macro_rules! println {
         ($($arg:tt)*) => {
-            OUT.with(|out| {
-                out.borrow_mut().push_str(&format!($($arg)*));
-                out.borrow_mut().push('\n');
-            })
+            {
+                let text = format!($($arg)*);
+                OUT.with(|out| {
+                    out.borrow_mut().push_str(&text);
+                    out.borrow_mut().push('\n');
+                });
+            }
         };
     }
     (|| -> Result<(), ricemath_graph_invariants::Error> {
@@ -834,10 +903,13 @@ fn readme_example_unlabeled_tree_count() -> Result<(), ricemath_graph_invariants
 fn readme_example_component_count() -> Result<(), ricemath_graph_invariants::Error> {
     macro_rules! println {
         ($($arg:tt)*) => {
-            OUT.with(|out| {
-                out.borrow_mut().push_str(&format!($($arg)*));
-                out.borrow_mut().push('\n');
-            })
+            {
+                let text = format!($($arg)*);
+                OUT.with(|out| {
+                    out.borrow_mut().push_str(&text);
+                    out.borrow_mut().push('\n');
+                });
+            }
         };
     }
     (|| -> Result<(), ricemath_graph_invariants::Error> {
@@ -855,10 +927,13 @@ fn readme_example_component_count() -> Result<(), ricemath_graph_invariants::Err
 fn readme_example_diameter() -> Result<(), ricemath_graph_invariants::Error> {
     macro_rules! println {
         ($($arg:tt)*) => {
-            OUT.with(|out| {
-                out.borrow_mut().push_str(&format!($($arg)*));
-                out.borrow_mut().push('\n');
-            })
+            {
+                let text = format!($($arg)*);
+                OUT.with(|out| {
+                    out.borrow_mut().push_str(&text);
+                    out.borrow_mut().push('\n');
+                });
+            }
         };
     }
     (|| -> Result<(), ricemath_graph_invariants::Error> {
@@ -876,10 +951,13 @@ fn readme_example_diameter() -> Result<(), ricemath_graph_invariants::Error> {
 fn readme_example_radius() -> Result<(), ricemath_graph_invariants::Error> {
     macro_rules! println {
         ($($arg:tt)*) => {
-            OUT.with(|out| {
-                out.borrow_mut().push_str(&format!($($arg)*));
-                out.borrow_mut().push('\n');
-            })
+            {
+                let text = format!($($arg)*);
+                OUT.with(|out| {
+                    out.borrow_mut().push_str(&text);
+                    out.borrow_mut().push('\n');
+                });
+            }
         };
     }
     (|| -> Result<(), ricemath_graph_invariants::Error> {
@@ -897,10 +975,13 @@ fn readme_example_radius() -> Result<(), ricemath_graph_invariants::Error> {
 fn readme_example_wiener_index() -> Result<(), ricemath_graph_invariants::Error> {
     macro_rules! println {
         ($($arg:tt)*) => {
-            OUT.with(|out| {
-                out.borrow_mut().push_str(&format!($($arg)*));
-                out.borrow_mut().push('\n');
-            })
+            {
+                let text = format!($($arg)*);
+                OUT.with(|out| {
+                    out.borrow_mut().push_str(&text);
+                    out.borrow_mut().push('\n');
+                });
+            }
         };
     }
     (|| -> Result<(), ricemath_graph_invariants::Error> {
@@ -918,10 +999,13 @@ fn readme_example_wiener_index() -> Result<(), ricemath_graph_invariants::Error>
 fn readme_example_girth() -> Result<(), ricemath_graph_invariants::Error> {
     macro_rules! println {
         ($($arg:tt)*) => {
-            OUT.with(|out| {
-                out.borrow_mut().push_str(&format!($($arg)*));
-                out.borrow_mut().push('\n');
-            })
+            {
+                let text = format!($($arg)*);
+                OUT.with(|out| {
+                    out.borrow_mut().push_str(&text);
+                    out.borrow_mut().push('\n');
+                });
+            }
         };
     }
     (|| -> Result<(), ricemath_graph_invariants::Error> {
@@ -939,10 +1023,13 @@ fn readme_example_girth() -> Result<(), ricemath_graph_invariants::Error> {
 fn readme_example_triangle_count() -> Result<(), ricemath_graph_invariants::Error> {
     macro_rules! println {
         ($($arg:tt)*) => {
-            OUT.with(|out| {
-                out.borrow_mut().push_str(&format!($($arg)*));
-                out.borrow_mut().push('\n');
-            })
+            {
+                let text = format!($($arg)*);
+                OUT.with(|out| {
+                    out.borrow_mut().push_str(&text);
+                    out.borrow_mut().push('\n');
+                });
+            }
         };
     }
     (|| -> Result<(), ricemath_graph_invariants::Error> {

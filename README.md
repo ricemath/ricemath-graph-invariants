@@ -52,7 +52,7 @@ fn main() -> Result<(), ricemath_graph_invariants::Error> {
 ```
 
 ```text
-
+1 spanning tree, diameter 3
 ```
 
 This program shows an error. A graph with no edge is not connected, so it has no diameter.
@@ -70,7 +70,7 @@ fn main() -> Result<(), ricemath_graph_invariants::Error> {
 ```
 
 ```text
-
+error: no value: the graph is not connected
 ```
 
 ## Functions
@@ -83,33 +83,6 @@ Distances count edges. Each name in the index links to its section.
 
 | Function | Returns (units) | Main inputs (units) | Note |
 |---|---|---|---|
-| [`adjacency_spectrum`](#adjacency_spectrum) | `Result<usize>` eigenvalue count; writes dimensionless eigenvalues | `g`; `out: &mut [f32 or f64]`, at least n entries | Eigenvalues of A in ascending order; cyclic Jacobi. |
-| [`laplacian_spectrum`](#laplacian_spectrum) | `Result<usize>` eigenvalue count; writes dimensionless eigenvalues | `g`; `out`, at least n float entries | Eigenvalues of L = D − A, ascending. |
-| [`signless_laplacian_spectrum`](#signless_laplacian_spectrum) | `Result<usize>` eigenvalue count; writes dimensionless eigenvalues | `g`; `out`, at least n float entries | Eigenvalues of Q = D + A, ascending. |
-| [`normalized_laplacian_spectrum`](#normalized_laplacian_spectrum) | `Result<usize>` eigenvalue count; writes dimensionless eigenvalues | `g`; `out`, at least n float entries | I − D^(−1/2) A D^(−1/2); isolated vertices have zero diagonal. |
-| [`spanning_tree_count`](#spanning_tree_count) | `Result<u128>` spanning trees | `g` | Kirchhoff determinant; empty or disconnected gives zero. |
-| [`characteristic_polynomial`](#characteristic_polynomial) | `Result<IntPoly>` dimensionless coefficients | `g` | det(xI − A), Faddeev-LeVerrier recursion. |
-| [`laplacian_characteristic_polynomial`](#laplacian_characteristic_polynomial) | `Result<IntPoly>` dimensionless coefficients | `g` | det(xI − L); intermediate overflow can prevent a result. |
-| [`chromatic_polynomial`](#chromatic_polynomial) | `IntPoly` dimensionless coefficients | `g`; polynomial argument counts colours | Evaluation counts proper colourings; exponential cost in m. |
-| [`chromatic_number`](#chromatic_number) | `usize` colours | `g` | Minimum colours for a proper colouring; exponential cost. |
-| [`tutte_polynomial`](#tutte_polynomial) | `Result<TuttePoly>` dimensionless coefficients | `g`, m ≤ `MAX_TUTTE_EDGES = 24` | Bivariate Tutte polynomial; exponential cost. |
-| [`matching_polynomial`](#matching_polynomial) | `IntPoly` dimensionless signed coefficients | `g` | Sum of (−1)^k m_k x^(n−2k), m_k counts k-edge matchings; exponential cost. |
-| [`perfect_matching_count`](#perfect_matching_count) | `u128` perfect matchings | `g` | Matchings covering every vertex; exponential cost. |
-| [`independence_polynomial`](#independence_polynomial) | `IntPoly` independent-set counts by size | `g`; exponent counts vertices | Includes the empty set; exponential vertex recursion. |
-| [`clique_polynomial`](#clique_polynomial) | `IntPoly` clique counts by size | `g`; exponent counts vertices | Independence polynomial of the complement; exponential cost. |
-| [`independence_number`](#independence_number) | `usize` vertices | `g` | Largest independent-set size; exponential cost. |
-| [`clique_number`](#clique_number) | `usize` vertices | `g` | Largest clique size; exponential cost. |
-| [`labeled_graph_count`](#labeled_graph_count) | `Result<u128>` labeled simple graphs | `n` vertices, 0..=16 | 2^(n(n−1)/2); n = 0 gives one. |
-| [`connected_labeled_graph_count`](#connected_labeled_graph_count) | `Result<u128>` connected labeled graphs | `n` vertices, 0..=16 | Connected-component recurrence; n = 0 gives one by convention. |
-| [`labeled_tree_count`](#labeled_tree_count) | `Result<u128>` labeled trees | `n` vertices, 0..=28 | n^(n−2); n = 0 or 1 gives one. |
-| [`unlabeled_graph_count`](#unlabeled_graph_count) | `Result<u128>` unlabeled simple graphs | `n` vertices, 0..=16 | Polya counting over permutation cycle types; n = 0 gives one. |
-| [`unlabeled_tree_count`](#unlabeled_tree_count) | `Result<u128>` unlabeled trees | `n` vertices, 0..=84 | Otter's formula from rooted trees; n = 0 gives one. |
-| [`component_count`](#component_count) | `usize` connected components | `g` | Bitset breadth-first search; empty graph gives zero. |
-| [`diameter`](#diameter) | `Result<usize>` edges | `g`, nonempty and connected | Largest vertex eccentricity. |
-| [`radius`](#radius) | `Result<usize>` edges | `g`, nonempty and connected | Smallest vertex eccentricity. |
-| [`wiener_index`](#wiener_index) | `Result<u64>` summed edge distances | `g`, nonempty and connected | Sum of shortest-path distances over unordered vertex pairs. |
-| [`girth`](#girth) | `Result<usize>` edges | `g` containing a cycle | Length of a shortest cycle. |
-| [`triangle_count`](#triangle_count) | `u64` triangles | `g` | Each triangle counted once. |
 | [`Graph::empty`](#graphempty) | `Result<Graph>` a graph with no edge | `n` vertices | Makes a start graph. |
 | [`Graph::from_edges`](#graphfrom_edges) | `Result<Graph>` a graph | `n` vertices; `edges` pairs of vertex numbers | Makes a graph from a list of pairs. |
 
@@ -153,7 +126,7 @@ Ok(())
 ```
 
 ```text
-
+5 vertices, 0 edges
 ```
 
 - **Method:** It checks `n`, then fills a fixed table with no edge.
@@ -189,7 +162,8 @@ Ok(())
 ```
 
 ```text
-
+4 vertices, 3 edges
+degree of vertex 1: 2
 ```
 
 - **Method:** It checks each pair, then sets the edge in a fixed table.
@@ -224,7 +198,7 @@ Ok(())
 ```
 
 ```text
-
+3 values: [-1.414, 0.000, 1.414]
 ```
 
 - **Method:** Cyclic Jacobi iteration on the adjacency matrix A.
@@ -259,7 +233,7 @@ Ok(())
 ```
 
 ```text
-
+3 values: [0.000, 1.000, 3.000]
 ```
 
 - **Method:** Cyclic Jacobi iteration on L = D − A.
@@ -294,7 +268,7 @@ Ok(())
 ```
 
 ```text
-
+3 values: [0.000, 1.000, 3.000]
 ```
 
 - **Method:** Cyclic Jacobi iteration on Q = D + A.
@@ -329,7 +303,7 @@ Ok(())
 ```
 
 ```text
-
+3 values: [0.000, 1.000, 2.000]
 ```
 
 - **Method:** Cyclic Jacobi iteration on I − D^(−1/2) A D^(−1/2).
@@ -362,7 +336,7 @@ Ok(())
 ```
 
 ```text
-
+4
 ```
 
 - **Method:** Kirchhoff's matrix-tree theorem: the determinant of a reduced Laplacian matrix, with three prime moduli.
@@ -395,7 +369,7 @@ Ok(())
 ```
 
 ```text
-
+[-2, -3, 0, 1]
 ```
 
 - **Method:** Faddeev-LeVerrier recursion for det(xI − A).
@@ -430,7 +404,7 @@ Ok(())
 ```
 
 ```text
-
+[0, 9, -6, 1]
 ```
 
 - **Method:** Faddeev-LeVerrier recursion for det(xI − L).
@@ -464,7 +438,8 @@ Ok(())
 ```
 
 ```text
-
+[0, -3, 6, -4, 1]
+18
 ```
 
 - **Method:** Deletion and contraction of edges.
@@ -497,7 +472,7 @@ Ok(())
 ```
 
 ```text
-
+3
 ```
 
 - **Method:** A search for the smallest number of colours that works.
@@ -531,7 +506,8 @@ Ok(())
 ```
 
 ```text
-
+1
+4
 ```
 
 - **Method:** Deletion and contraction of edges.
@@ -566,7 +542,7 @@ Ok(())
 ```
 
 ```text
-
+[1, 0, -3, 0, 1]
 ```
 
 - **Method:** Recursion on edges and vertices: the sum of (−1)^k m_k x^(n−2k).
@@ -599,7 +575,7 @@ Ok(())
 ```
 
 ```text
-
+2
 ```
 
 - **Method:** Recursion on sets of vertices.
@@ -632,7 +608,7 @@ Ok(())
 ```
 
 ```text
-
+[1, 4, 2]
 ```
 
 - **Method:** Recursion on vertices.
@@ -665,7 +641,7 @@ Ok(())
 ```
 
 ```text
-
+[1, 3, 3, 1]
 ```
 
 - **Method:** The independence polynomial of the complement graph.
@@ -698,7 +674,7 @@ Ok(())
 ```
 
 ```text
-
+2
 ```
 
 - **Method:** A search over sets of vertices.
@@ -731,7 +707,7 @@ Ok(())
 ```
 
 ```text
-
+3
 ```
 
 - **Method:** A search over sets of vertices.
@@ -763,7 +739,7 @@ Ok(())
 ```
 
 ```text
-
+64
 ```
 
 - **Method:** The formula 2^(n(n−1)/2).
@@ -795,7 +771,7 @@ Ok(())
 ```
 
 ```text
-
+38
 ```
 
 - **Method:** A recurrence over the size of the component that holds vertex 0.
@@ -827,7 +803,7 @@ Ok(())
 ```
 
 ```text
-
+125
 ```
 
 - **Method:** Cayley's formula n^(n−2).
@@ -859,7 +835,7 @@ Ok(())
 ```
 
 ```text
-
+34
 ```
 
 - **Method:** Polya counting over the cycle types of the vertex permutations.
@@ -891,7 +867,7 @@ Ok(())
 ```
 
 ```text
-
+11
 ```
 
 - **Method:** Otter's formula: count rooted trees, then correct for the root.
@@ -924,7 +900,7 @@ Ok(())
 ```
 
 ```text
-
+3
 ```
 
 - **Method:** Breadth-first search from each vertex that is not yet reached.
@@ -957,7 +933,7 @@ Ok(())
 ```
 
 ```text
-
+3
 ```
 
 - **Method:** The largest eccentricity, by breadth-first search from each vertex.
@@ -990,7 +966,7 @@ Ok(())
 ```
 
 ```text
-
+2
 ```
 
 - **Method:** The smallest eccentricity, by breadth-first search from each vertex.
@@ -1023,7 +999,7 @@ Ok(())
 ```
 
 ```text
-
+10
 ```
 
 - **Method:** The sum of shortest-path distances over unordered pairs, by breadth-first search.
@@ -1056,7 +1032,7 @@ Ok(())
 ```
 
 ```text
-
+4
 ```
 
 - **Method:** Breadth-first search from each vertex.
@@ -1089,7 +1065,7 @@ Ok(())
 ```
 
 ```text
-
+4
 ```
 
 - **Method:** A count of shared neighbours on each edge.
