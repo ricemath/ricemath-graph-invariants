@@ -10,3 +10,4 @@ Focused Perl tests, perlcritic, and perltidy checks pass. The full gate has pass
 Cargo tests are taking longer than the earlier gate stages, with no failure output so far. I will let the required gate finish and inspect its final result.
 - 2026-12-14T19:15:51Z launcher: no commit for 60 s; 431 s elapsed. Files changed so far: .github/workflows/cpan.yml, README.md, docs/perl.md, docs/worker-notes/demand-5305aa1e17fa4ce7aa1f5322bd2e51b0.md, perl/t/00-dist.t.
 - 2026-12-14T19:16:52Z launcher: no commit for 60 s; 492 s elapsed. Files changed so far: .github/workflows/cpan.yml, README.md, docs/perl.md, docs/worker-notes/demand-5305aa1e17fa4ce7aa1f5322bd2e51b0.md, perl/t/00-dist.t.
+- 2026-12-14T19:17:52Z launcher: no commit for 60 s; 552 s elapsed. Files changed so far: .github/workflows/cpan.yml, README.md, docs/perl.md, docs/worker-notes/demand-5305aa1e17fa4ce7aa1f5322bd2e51b0.md, perl/t/00-dist.t.
