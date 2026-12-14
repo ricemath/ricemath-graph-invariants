@@ -30,13 +30,13 @@ var familyFunctions = []struct {
 func TestConnectedLabeledGraphCountLabeledForestCountReplay(t *testing.T) {
 	totals := [3]int{}
 	for j, tc := range familyFunctions {
-		file := "../tests/fixtures/exact.tsv"
+		file := "testdata/fixtures/exact.tsv"
 		group := 0
 		if j >= 8 {
-			file = "../tests/data/families_euler.tsv"
+			file = "tests/data/families_euler.tsv"
 			group = 1
 		} else if j >= 5 {
-			file = "../tests/data/families_more.tsv"
+			file = "tests/data/families_more.tsv"
 			group = 2
 		}
 		r := replayExactFile(t, file, tc.name, func(_ *Graph, i []int) ([]*big.Int, error) { v, e := tc.f(i[0]); return one(v), e })

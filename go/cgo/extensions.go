@@ -1,4 +1,4 @@
-//go:build cgo
+//go:build cgo && ricemath_capi
 
 package graphinvariantscgo
 
@@ -10,7 +10,7 @@ import "C"
 import (
 	"math/big"
 
-	pure "github.com/ricemath/ricemath-graph-invariants-rust/go"
+	pure "ricemath.com/graph-invariants"
 )
 
 // This file wraps the 34 C extension exports (the f64 ABI names) so that the

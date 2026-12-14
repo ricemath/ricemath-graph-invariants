@@ -5,6 +5,7 @@ import (
 	"bufio"
 	"fmt"
 	"os"
+ "io/fs"
 	"path/filepath"
 	"strconv"
 	"strings"
@@ -18,7 +19,12 @@ type Table struct {
 
 // Read loads a table and rejects rows whose field count differs from the header.
 func Read(path string) (table *Table, err error) {
-	file, err := os.Open(filepath.Clean(path))
+	return ReadFS(os.DirFS(filepath.Dir(filepath.Clean(path))), filepath.Base(path))
+}
+
+// ReadFS loads a table from a filesystem.
+func ReadFS(files fs.FS, path string) (table *Table, err error) {
+ file, err := files.Open(path)
 	if err != nil {
 		return nil, fmt.Errorf("open fixture: %w", err)
 	}

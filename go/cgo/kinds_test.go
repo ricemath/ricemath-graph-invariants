@@ -1,4 +1,4 @@
-//go:build cgo
+//go:build cgo && ricemath_capi
 
 package graphinvariantscgo
 
@@ -7,7 +7,7 @@ import (
 	"reflect"
 	"testing"
 
-	pure "github.com/ricemath/ricemath-graph-invariants-rust/go"
+	pure "ricemath.com/graph-invariants"
 )
 
 // injectedCall runs call with a test-only C stand-in that writes reason into the

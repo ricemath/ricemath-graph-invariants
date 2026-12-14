@@ -33,7 +33,7 @@ func TestReplayCharacteristicPolynomial(t *testing.T) {
 			names = []string{"seidel_characteristic_polynomial", "walk_count", "closed_walk_count"}
 		}
 		for _, name := range names {
-			r := replayExactFile(t, "../tests/data/"+file, name, func(g *Graph, i []int) ([]*big.Int, error) {
+			r := replayExactFile(t, "tests/data/"+file, name, func(g *Graph, i []int) ([]*big.Int, error) {
 				if f, ok := polynomialFunctions[name]; ok {
 					p, err := f(g)
 					if err == nil && g.n > 0 {

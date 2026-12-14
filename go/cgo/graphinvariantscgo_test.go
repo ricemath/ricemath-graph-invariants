@@ -1,4 +1,4 @@
-//go:build cgo
+//go:build cgo && ricemath_capi
 
 package graphinvariantscgo
 
@@ -7,16 +7,15 @@ import (
 	"fmt"
 	"math"
 	"math/big"
-	"os"
-	"path/filepath"
+	"io/fs"
 	"reflect"
 	"strconv"
 	"strings"
 	"sync"
 	"testing"
 
-	pure "github.com/ricemath/ricemath-graph-invariants-rust/go"
-	"github.com/ricemath/ricemath-graph-invariants-rust/go/internal/fixture"
+	pure "ricemath.com/graph-invariants"
+	"ricemath.com/graph-invariants/internal/fixture"
 )
 
 // Given all generated rows, both implementations must satisfy O and X independently.
@@ -92,7 +91,7 @@ func TestAgreement(t *testing.T) {
 
 func readTable(t testing.TB, name string) *fixture.Table {
 	t.Helper()
-	return must(fixture.Read("../../tests/fixtures/" + name))
+	return must(fixture.Read("../testdata/fixtures/" + name))
 }
 
 func parseGraph(t testing.TB, text string) pure.Graph {
@@ -542,17 +541,14 @@ func TestExtensionReplay(t *testing.T) {
 	if len(calls) != 34 {
 		t.Fatalf("extension call table has %d entries, expected 34", len(calls))
 	}
-	files, err := filepath.Glob(filepath.Join("..", "..", "tests", "data", "*.tsv"))
+	files, err := fs.Glob(repoDir(t, "tests/data"), "*.tsv")
 	if err != nil || len(files) == 0 {
 		t.Fatalf("no extension data files: %v", err)
 	}
 	seen := map[string]bool{}
 	rows, errorRows := 0, 0
 	for _, file := range files {
-		body, err := os.ReadFile(filepath.Clean(file))
-		if err != nil {
-			t.Fatal(err)
-		}
+		body := repoFile(t, "tests/data/"+file)
 		for _, line := range strings.Split(string(body), "\n") {
 			if line == "" || strings.HasPrefix(line, "#") {
 				continue

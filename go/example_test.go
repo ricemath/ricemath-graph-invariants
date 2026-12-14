@@ -4,7 +4,7 @@ import (
 	"errors"
 	"fmt"
 
-	graphinvariants "github.com/ricemath/ricemath-graph-invariants-rust/go"
+	graphinvariants "ricemath.com/graph-invariants"
 )
 
 func ExampleCharacteristicPolynomial() {
