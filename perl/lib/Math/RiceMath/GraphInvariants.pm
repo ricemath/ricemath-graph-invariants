@@ -144,8 +144,6 @@ Returns: An IntPoly: det(xI-A).
 Errors: C<NoValue> if a coefficient does not fit the signed 128-bit type.
 Example:
 
-    use Math::RiceMath::GraphInvariants qw(characteristic_polynomial);
-    use Math::RiceMath::GraphInvariants::Graph ();
     my $g = Math::RiceMath::GraphInvariants::Graph->cycle(4);
     print join( q{ }, @{ characteristic_polynomial($g)->coefficients } ), "\n";
 
@@ -157,8 +155,6 @@ Returns: An IntPoly: det(xI-(D-A)).
 Errors: C<NoValue> if a coefficient does not fit the signed 128-bit type.
 Example:
 
-    use Math::RiceMath::GraphInvariants qw(laplacian_characteristic_polynomial);
-    use Math::RiceMath::GraphInvariants::Graph ();
     my $g = Math::RiceMath::GraphInvariants::Graph->cycle(4);
     print join( q{ }, @{ laplacian_characteristic_polynomial($g)->coefficients } ), "\n";
 
@@ -170,8 +166,6 @@ Returns: An IntPoly: det(xI-(D+A)).
 Errors: C<NoValue> if a coefficient does not fit the signed 128-bit type.
 Example:
 
-    use Math::RiceMath::GraphInvariants qw(signless_laplacian_characteristic_polynomial);
-    use Math::RiceMath::GraphInvariants::Graph ();
     my $g = Math::RiceMath::GraphInvariants::Graph->cycle(4);
     print join( q{ }, @{ signless_laplacian_characteristic_polynomial($g)->coefficients } ), "\n";
 
@@ -183,8 +177,6 @@ Returns: An IntPoly: the polynomial of the Seidel matrix J-I-2A.
 Errors: C<NoValue> if a coefficient does not fit the signed 128-bit type.
 Example:
 
-    use Math::RiceMath::GraphInvariants qw(seidel_characteristic_polynomial);
-    use Math::RiceMath::GraphInvariants::Graph ();
     my $g = Math::RiceMath::GraphInvariants::Graph->cycle(4);
     print join( q{ }, @{ seidel_characteristic_polynomial($g)->coefficients } ), "\n";
 
@@ -196,8 +188,6 @@ Returns: An IntPoly of the distance matrix.
 Errors: C<NoValue> if the graph is not connected. C<NoValue> if a coefficient does not fit the signed 128-bit type.
 Example:
 
-    use Math::RiceMath::GraphInvariants qw(distance_characteristic_polynomial);
-    use Math::RiceMath::GraphInvariants::Graph ();
     my $g = Math::RiceMath::GraphInvariants::Graph->cycle(4);
     print join( q{ }, @{ distance_characteristic_polynomial($g)->coefficients } ), "\n";
 
@@ -209,8 +199,6 @@ Returns: The sum of the entries of A^k, as an exact count (a Math::BigInt object
 Errors: C<InvalidInput> (name C<k>) if C<k> is above 128. C<NoValue> on overflow.
 Example:
 
-    use Math::RiceMath::GraphInvariants qw(walk_count);
-    use Math::RiceMath::GraphInvariants::Graph ();
     my $g = Math::RiceMath::GraphInvariants::Graph->cycle(4);
     print walk_count($g, 2), "\n";
 
@@ -222,8 +210,6 @@ Returns: The trace of A^k, as an exact count. Length 0 gives the vertex count.
 Errors: C<InvalidInput> (name C<k>) if C<k> is above 128. C<NoValue> on overflow.
 Example:
 
-    use Math::RiceMath::GraphInvariants qw(closed_walk_count);
-    use Math::RiceMath::GraphInvariants::Graph ();
     my $g = Math::RiceMath::GraphInvariants::Graph->cycle(4);
     print closed_walk_count($g, 2), "\n";
 
@@ -235,8 +221,6 @@ Returns: An IntPoly: the number of proper colourings as a function of the number
 Errors: C<NoValue> if a coefficient does not fit the signed 128-bit type.
 Example:
 
-    use Math::RiceMath::GraphInvariants qw(chromatic_polynomial);
-    use Math::RiceMath::GraphInvariants::Graph ();
     my $g = Math::RiceMath::GraphInvariants::Graph->cycle(4);
     print join( q{ }, @{ chromatic_polynomial($g)->coefficients } ), "\n";
 
@@ -248,8 +232,6 @@ Returns: An integer: the fewest vertex colours.
 Errors: C<NoValue> if the result or an intermediate value does not fit its integer type.
 Example:
 
-    use Math::RiceMath::GraphInvariants qw(chromatic_number);
-    use Math::RiceMath::GraphInvariants::Graph ();
     my $g = Math::RiceMath::GraphInvariants::Graph->cycle(4);
     print chromatic_number($g), "\n";
 
@@ -261,8 +243,6 @@ Returns: A Graph object. Its vertices are the edges of C<g>.
 Errors: C<InvalidInput> (name C<g>) if C<g> has more than 32 edges.
 Example:
 
-    use Math::RiceMath::GraphInvariants qw(line_graph);
-    use Math::RiceMath::GraphInvariants::Graph ();
     my $g = Math::RiceMath::GraphInvariants::Graph->cycle(4);
     print line_graph($g)->order, "\n";
 
@@ -274,8 +254,6 @@ Returns: An integer: the fewest edge colours.
 Errors: C<InvalidInput> if C<g> has more than 32 edges.
 Example:
 
-    use Math::RiceMath::GraphInvariants qw(chromatic_index);
-    use Math::RiceMath::GraphInvariants::Graph ();
     my $g = Math::RiceMath::GraphInvariants::Graph->cycle(4);
     print chromatic_index($g), "\n";
 
@@ -287,8 +265,6 @@ Returns: An exact count: the absolute value of the chromatic polynomial at -1.
 Errors: C<NoValue> if the result or an intermediate value does not fit its integer type.
 Example:
 
-    use Math::RiceMath::GraphInvariants qw(acyclic_orientation_count);
-    use Math::RiceMath::GraphInvariants::Graph ();
     my $g = Math::RiceMath::GraphInvariants::Graph->cycle(4);
     print acyclic_orientation_count($g), "\n";
 
@@ -300,8 +276,6 @@ Returns: An exact count: the chromatic polynomial at C<k>.
 Errors: C<NoValue> if the result or an intermediate value does not fit its integer type. A negative count also gives C<NoValue>.
 Example:
 
-    use Math::RiceMath::GraphInvariants qw(proper_colouring_count);
-    use Math::RiceMath::GraphInvariants::Graph ();
     my $g = Math::RiceMath::GraphInvariants::Graph->cycle(4);
     print proper_colouring_count($g, 2), "\n";
 
@@ -313,8 +287,6 @@ Returns: A Math::BigInt object, at most the largest C<u128> value: Labeled simpl
 Errors: C<InvalidInput> (name C<n>) if C<n> is outside the range. C<NoValue> if a result or an intermediate value is outside the range of C<u128>.
 Example:
 
-    use Math::RiceMath::GraphInvariants qw(labeled_graph_count);
-
     print labeled_graph_count(10), "\n";
 
 =head2 connected_labeled_graph_count
@@ -324,8 +296,6 @@ Inputs: C<n>: an integer from 0 to 16.
 Returns: A Math::BigInt object, at most the largest C<u128> value: Connected labeled graph count.
 Errors: C<InvalidInput> (name C<n>) if C<n> is outside the range. C<NoValue> if a result or an intermediate value is outside the range of C<u128>.
 Example:
-
-    use Math::RiceMath::GraphInvariants qw(connected_labeled_graph_count);
 
     print connected_labeled_graph_count(10), "\n";
 
@@ -337,8 +307,6 @@ Returns: A Math::BigInt object, at most the largest C<u128> value: Labeled tree 
 Errors: C<InvalidInput> (name C<n>) if C<n> is outside the range. C<NoValue> if a result or an intermediate value is outside the range of C<u128>.
 Example:
 
-    use Math::RiceMath::GraphInvariants qw(labeled_tree_count);
-
     print labeled_tree_count(10), "\n";
 
 =head2 unlabeled_graph_count
@@ -348,8 +316,6 @@ Inputs: C<n>: an integer from 0 to 16.
 Returns: A Math::BigInt object, at most the largest C<u128> value: Unlabeled simple graph count.
 Errors: C<InvalidInput> (name C<n>) if C<n> is outside the range. C<NoValue> if a result or an intermediate value is outside the range of C<u128>.
 Example:
-
-    use Math::RiceMath::GraphInvariants qw(unlabeled_graph_count);
 
     print unlabeled_graph_count(10), "\n";
 
@@ -361,8 +327,6 @@ Returns: A Math::BigInt object, at most the largest C<u128> value: Unlabeled unr
 Errors: C<InvalidInput> (name C<n>) if C<n> is outside the range. C<NoValue> if a result or an intermediate value is outside the range of C<u128>.
 Example:
 
-    use Math::RiceMath::GraphInvariants qw(unlabeled_tree_count);
-
     print unlabeled_tree_count(10), "\n";
 
 =head2 labeled_rooted_tree_count
@@ -372,8 +336,6 @@ Inputs: C<n>: an integer from 0 to 27.
 Returns: A Math::BigInt object, at most the largest C<u128> value: Labeled rooted tree count.
 Errors: C<InvalidInput> (name C<n>) if C<n> is outside the range. C<NoValue> if a result or an intermediate value is outside the range of C<u128>.
 Example:
-
-    use Math::RiceMath::GraphInvariants qw(labeled_rooted_tree_count);
 
     print labeled_rooted_tree_count(10), "\n";
 
@@ -385,8 +347,6 @@ Returns: A Math::BigInt object, at most the largest C<u128> value: Labeled fores
 Errors: C<InvalidInput> (name C<n>) if C<n> is outside the range. C<NoValue> if a result or an intermediate value is outside the range of C<u128>.
 Example:
 
-    use Math::RiceMath::GraphInvariants qw(labeled_forest_count);
-
     print labeled_forest_count(10), "\n";
 
 =head2 unlabeled_rooted_tree_count
@@ -396,8 +356,6 @@ Inputs: C<n>: an integer from 0 to 84.
 Returns: A Math::BigInt object, at most the largest C<u128> value: Unlabeled rooted tree count.
 Errors: C<InvalidInput> (name C<n>) if C<n> is outside the range. C<NoValue> if a result or an intermediate value is outside the range of C<u128>.
 Example:
-
-    use Math::RiceMath::GraphInvariants qw(unlabeled_rooted_tree_count);
 
     print unlabeled_rooted_tree_count(10), "\n";
 
@@ -409,8 +367,6 @@ Returns: A Math::BigInt object, at most the largest C<u128> value: Connected unl
 Errors: C<InvalidInput> (name C<n>) if C<n> is outside the range. C<NoValue> if a result or an intermediate value is outside the range of C<u128>.
 Example:
 
-    use Math::RiceMath::GraphInvariants qw(unlabeled_connected_graph_count);
-
     print unlabeled_connected_graph_count(10), "\n";
 
 =head2 unlabeled_forest_count
@@ -420,8 +376,6 @@ Inputs: C<n>: an integer from 0 to 84.
 Returns: A Math::BigInt object, at most the largest C<u128> value: Unlabeled forest count.
 Errors: C<InvalidInput> (name C<n>) if C<n> is outside the range. C<NoValue> if a result or an intermediate value is outside the range of C<u128>.
 Example:
-
-    use Math::RiceMath::GraphInvariants qw(unlabeled_forest_count);
 
     print unlabeled_forest_count(10), "\n";
 
@@ -433,8 +387,6 @@ Returns: A Math::BigInt object, at most the largest C<u128> value: Labeled graph
 Errors: C<InvalidInput> (name C<n>) if C<n> is outside the range. C<NoValue> if a result or an intermediate value is outside the range of C<u128>.
 Example:
 
-    use Math::RiceMath::GraphInvariants qw(labeled_even_graph_count);
-
     print labeled_even_graph_count(10), "\n";
 
 =head2 labeled_bicoloured_graph_count
@@ -444,8 +396,6 @@ Inputs: C<n>: an integer from 0 to 20.
 Returns: A Math::BigInt object, at most the largest C<u128> value: Labeled graph count with a designated proper two-colouring.
 Errors: C<InvalidInput> (name C<n>) if C<n> is outside the range. C<NoValue> if a result or an intermediate value is outside the range of C<u128>.
 Example:
-
-    use Math::RiceMath::GraphInvariants qw(labeled_bicoloured_graph_count);
 
     print labeled_bicoloured_graph_count(10), "\n";
 
@@ -457,8 +407,6 @@ Returns: An IntPoly that counts the independent sets by size.
 Errors: C<NoValue> if a coefficient does not fit the signed 128-bit type.
 Example:
 
-    use Math::RiceMath::GraphInvariants qw(independence_polynomial);
-    use Math::RiceMath::GraphInvariants::Graph ();
     my $g = Math::RiceMath::GraphInvariants::Graph->cycle(4);
     print join( q{ }, @{ independence_polynomial($g)->coefficients } ), "\n";
 
@@ -470,8 +418,6 @@ Returns: An IntPoly that counts the cliques by size.
 Errors: C<NoValue> if a coefficient does not fit the signed 128-bit type.
 Example:
 
-    use Math::RiceMath::GraphInvariants qw(clique_polynomial);
-    use Math::RiceMath::GraphInvariants::Graph ();
     my $g = Math::RiceMath::GraphInvariants::Graph->cycle(4);
     print join( q{ }, @{ clique_polynomial($g)->coefficients } ), "\n";
 
@@ -483,8 +429,6 @@ Returns: An integer: the size of the largest independent set.
 Errors: C<NoValue> if the result or an intermediate value does not fit its integer type.
 Example:
 
-    use Math::RiceMath::GraphInvariants qw(independence_number);
-    use Math::RiceMath::GraphInvariants::Graph ();
     my $g = Math::RiceMath::GraphInvariants::Graph->cycle(4);
     print independence_number($g), "\n";
 
@@ -496,8 +440,6 @@ Returns: An integer: the size of the largest clique.
 Errors: C<NoValue> if the result or an intermediate value does not fit its integer type.
 Example:
 
-    use Math::RiceMath::GraphInvariants qw(clique_number);
-    use Math::RiceMath::GraphInvariants::Graph ();
     my $g = Math::RiceMath::GraphInvariants::Graph->cycle(4);
     print clique_number($g), "\n";
 
@@ -509,8 +451,6 @@ Returns: An IntPoly that counts the dominating sets by size.
 Errors: C<InvalidInput> (name C<g>) if the graph has more than 24 vertices.
 Example:
 
-    use Math::RiceMath::GraphInvariants qw(domination_polynomial);
-    use Math::RiceMath::GraphInvariants::Graph ();
     my $g = Math::RiceMath::GraphInvariants::Graph->cycle(4);
     print join( q{ }, @{ domination_polynomial($g)->coefficients } ), "\n";
 
@@ -522,8 +462,6 @@ Returns: An integer: the least size of a dominating set.
 Errors: C<InvalidInput> (name C<g>) if the graph has more than 24 vertices.
 Example:
 
-    use Math::RiceMath::GraphInvariants qw(domination_number);
-    use Math::RiceMath::GraphInvariants::Graph ();
     my $g = Math::RiceMath::GraphInvariants::Graph->cycle(4);
     print domination_number($g), "\n";
 
@@ -535,8 +473,6 @@ Returns: An integer: the least size of a maximal independent set.
 Errors: C<NoValue> if the result or an intermediate value does not fit its integer type.
 Example:
 
-    use Math::RiceMath::GraphInvariants qw(independent_domination_number);
-    use Math::RiceMath::GraphInvariants::Graph ();
     my $g = Math::RiceMath::GraphInvariants::Graph->cycle(4);
     print independent_domination_number($g), "\n";
 
@@ -548,8 +484,6 @@ Returns: An integer: the least size of a vertex cover.
 Errors: C<NoValue> if the result or an intermediate value does not fit its integer type.
 Example:
 
-    use Math::RiceMath::GraphInvariants qw(vertex_cover_number);
-    use Math::RiceMath::GraphInvariants::Graph ();
     my $g = Math::RiceMath::GraphInvariants::Graph->cycle(4);
     print vertex_cover_number($g), "\n";
 
@@ -561,8 +495,6 @@ Returns: An IntPoly: the coefficient of x^(n-2k) is (-1)^k times the number of m
 Errors: C<NoValue> if a coefficient does not fit the signed 128-bit type.
 Example:
 
-    use Math::RiceMath::GraphInvariants qw(matching_polynomial);
-    use Math::RiceMath::GraphInvariants::Graph ();
     my $g = Math::RiceMath::GraphInvariants::Graph->cycle(4);
     print join( q{ }, @{ matching_polynomial($g)->coefficients } ), "\n";
 
@@ -574,8 +506,6 @@ Returns: An exact count of the perfect matchings.
 Errors: C<NoValue> if the result or an intermediate value does not fit its integer type.
 Example:
 
-    use Math::RiceMath::GraphInvariants qw(perfect_matching_count);
-    use Math::RiceMath::GraphInvariants::Graph ();
     my $g = Math::RiceMath::GraphInvariants::Graph->cycle(4);
     print perfect_matching_count($g), "\n";
 
@@ -587,8 +517,6 @@ Returns: An integer: the size of a maximum matching.
 Errors: C<NoValue> if the result or an intermediate value does not fit its integer type.
 Example:
 
-    use Math::RiceMath::GraphInvariants qw(matching_number);
-    use Math::RiceMath::GraphInvariants::Graph ();
     my $g = Math::RiceMath::GraphInvariants::Graph->cycle(4);
     print matching_number($g), "\n";
 
@@ -600,8 +528,6 @@ Returns: An integer: the number of pairs. The function writes the pairs as C<[u,
 Errors: C<InvalidInput> (name C<out>) if C<out> is too short. The check comes before any write.
 Example:
 
-    use Math::RiceMath::GraphInvariants qw(maximum_matching);
-    use Math::RiceMath::GraphInvariants::Graph ();
     my $g = Math::RiceMath::GraphInvariants::Graph->cycle(4);
     my @out = (0) x 2;
     my $pairs = maximum_matching($g, \@out);
@@ -615,8 +541,6 @@ Returns: An exact count of all matchings, with the empty matching.
 Errors: C<NoValue> if the result or an intermediate value does not fit its integer type.
 Example:
 
-    use Math::RiceMath::GraphInvariants qw(hosoya_index);
-    use Math::RiceMath::GraphInvariants::Graph ();
     my $g = Math::RiceMath::GraphInvariants::Graph->cycle(4);
     print hosoya_index($g), "\n";
 
@@ -628,8 +552,6 @@ Returns: An integer: the least size of an edge cover (n minus the matching numbe
 Errors: C<NoValue> if the graph has an isolated vertex.
 Example:
 
-    use Math::RiceMath::GraphInvariants qw(edge_cover_number);
-    use Math::RiceMath::GraphInvariants::Graph ();
     my $g = Math::RiceMath::GraphInvariants::Graph->cycle(4);
     print edge_cover_number($g), "\n";
 
@@ -641,8 +563,6 @@ Returns: An integer: the number of connected components.
 Errors: None for a valid graph.
 Example:
 
-    use Math::RiceMath::GraphInvariants qw(component_count);
-    use Math::RiceMath::GraphInvariants::Graph ();
     my $g = Math::RiceMath::GraphInvariants::Graph->cycle(4);
     print component_count($g), "\n";
 
@@ -654,8 +574,6 @@ Returns: An integer. The largest eccentricity. Distances count edges.
 Errors: C<NoValue> if the graph has no vertices or is not connected.
 Example:
 
-    use Math::RiceMath::GraphInvariants qw(diameter);
-    use Math::RiceMath::GraphInvariants::Graph ();
     my $g = Math::RiceMath::GraphInvariants::Graph->cycle(4);
     print diameter($g), "\n";
 
@@ -667,8 +585,6 @@ Returns: An integer. The smallest eccentricity. Distances count edges.
 Errors: C<NoValue> if the graph has no vertices or is not connected.
 Example:
 
-    use Math::RiceMath::GraphInvariants qw(radius);
-    use Math::RiceMath::GraphInvariants::Graph ();
     my $g = Math::RiceMath::GraphInvariants::Graph->cycle(4);
     print radius($g), "\n";
 
@@ -680,8 +596,6 @@ Returns: An integer. The sum of the distances of all unordered pairs. Distances 
 Errors: C<NoValue> if the graph has no vertices or is not connected.
 Example:
 
-    use Math::RiceMath::GraphInvariants qw(wiener_index);
-    use Math::RiceMath::GraphInvariants::Graph ();
     my $g = Math::RiceMath::GraphInvariants::Graph->cycle(4);
     print wiener_index($g), "\n";
 
@@ -693,8 +607,6 @@ Returns: An integer. The sum of (d*d+d)/2 over the unordered pairs. Distances co
 Errors: C<NoValue> if the graph has no vertices or is not connected.
 Example:
 
-    use Math::RiceMath::GraphInvariants qw(hyper_wiener_index);
-    use Math::RiceMath::GraphInvariants::Graph ();
     my $g = Math::RiceMath::GraphInvariants::Graph->cycle(4);
     print hyper_wiener_index($g), "\n";
 
@@ -706,8 +618,6 @@ Returns: An integer. The sum of (deg(u)+deg(v))*d over the unordered pairs. Dist
 Errors: C<NoValue> if the graph has no vertices or is not connected.
 Example:
 
-    use Math::RiceMath::GraphInvariants qw(degree_distance);
-    use Math::RiceMath::GraphInvariants::Graph ();
     my $g = Math::RiceMath::GraphInvariants::Graph->cycle(4);
     print degree_distance($g), "\n";
 
@@ -719,8 +629,6 @@ Returns: An integer. The sum of deg(u)*deg(v)*d over the unordered pairs. Distan
 Errors: C<NoValue> if the graph has no vertices or is not connected.
 Example:
 
-    use Math::RiceMath::GraphInvariants qw(gutman_index);
-    use Math::RiceMath::GraphInvariants::Graph ();
     my $g = Math::RiceMath::GraphInvariants::Graph->cycle(4);
     print gutman_index($g), "\n";
 
@@ -732,8 +640,6 @@ Returns: An integer: the length of the shortest cycle.
 Errors: C<NoValue> if the graph has no cycle.
 Example:
 
-    use Math::RiceMath::GraphInvariants qw(girth);
-    use Math::RiceMath::GraphInvariants::Graph ();
     my $g = Math::RiceMath::GraphInvariants::Graph->cycle(4);
     print girth($g), "\n";
 
@@ -745,8 +651,6 @@ Returns: An integer: the length of the shortest odd cycle.
 Errors: C<NoValue> if the graph has no odd cycle.
 Example:
 
-    use Math::RiceMath::GraphInvariants qw(odd_girth);
-    use Math::RiceMath::GraphInvariants::Graph ();
     my $g = Math::RiceMath::GraphInvariants::Graph->cycle(4);
     print odd_girth($g), "\n";
 
@@ -758,8 +662,6 @@ Returns: An integer: the number of unordered triangles.
 Errors: None for a valid graph.
 Example:
 
-    use Math::RiceMath::GraphInvariants qw(triangle_count);
-    use Math::RiceMath::GraphInvariants::Graph ();
     my $g = Math::RiceMath::GraphInvariants::Graph->cycle(4);
     print triangle_count($g), "\n";
 
@@ -771,8 +673,6 @@ Returns: An integer: the greatest distance from C<v>.
 Errors: C<InvalidInput> (name C<v>) if C<v> is not a vertex. C<NoValue> if the graph is not connected.
 Example:
 
-    use Math::RiceMath::GraphInvariants qw(eccentricity);
-    use Math::RiceMath::GraphInvariants::Graph ();
     my $g = Math::RiceMath::GraphInvariants::Graph->cycle(4);
     print eccentricity($g, 0), "\n";
 
@@ -784,8 +684,6 @@ Returns: A bitset (bit v is vertex v) of the vertices with the least eccentricit
 Errors: C<NoValue> if the graph has no vertices or is not connected.
 Example:
 
-    use Math::RiceMath::GraphInvariants qw(center);
-    use Math::RiceMath::GraphInvariants::Graph ();
     my $g = Math::RiceMath::GraphInvariants::Graph->cycle(4);
     print center($g), "\n";
 
@@ -797,8 +695,6 @@ Returns: A bitset of the vertices with the greatest eccentricity.
 Errors: C<NoValue> if the graph has no vertices or is not connected.
 Example:
 
-    use Math::RiceMath::GraphInvariants qw(periphery);
-    use Math::RiceMath::GraphInvariants::Graph ();
     my $g = Math::RiceMath::GraphInvariants::Graph->cycle(4);
     print periphery($g), "\n";
 
@@ -810,8 +706,6 @@ Returns: A boolean: true when the graph has no odd cycle.
 Errors: None for a valid graph.
 Example:
 
-    use Math::RiceMath::GraphInvariants qw(is_bipartite);
-    use Math::RiceMath::GraphInvariants::Graph ();
     my $g = Math::RiceMath::GraphInvariants::Graph->cycle(4);
     print is_bipartite($g), "\n";
 
@@ -823,8 +717,6 @@ Returns: An integer: the number of values written, which equals the vertex count
 Errors: C<InvalidInput> if C<out> has fewer slots than the graph has vertices. C<NoValue> if the method does not settle in 64 sweeps.
 Example:
 
-    use Math::RiceMath::GraphInvariants qw(adjacency_spectrum);
-    use Math::RiceMath::GraphInvariants::Graph ();
     my $g = Math::RiceMath::GraphInvariants::Graph->cycle(4);
     my @out = (0) x $g->order;
     my $count = adjacency_spectrum($g, \@out);
@@ -838,8 +730,6 @@ Returns: An integer: the number of values written, which equals the vertex count
 Errors: C<InvalidInput> if C<out> has fewer slots than the graph has vertices. C<NoValue> if the method does not settle in 64 sweeps.
 Example:
 
-    use Math::RiceMath::GraphInvariants qw(laplacian_spectrum);
-    use Math::RiceMath::GraphInvariants::Graph ();
     my $g = Math::RiceMath::GraphInvariants::Graph->cycle(4);
     my @out = (0) x $g->order;
     my $count = laplacian_spectrum($g, \@out);
@@ -853,8 +743,6 @@ Returns: An integer: the number of values written, which equals the vertex count
 Errors: C<InvalidInput> if C<out> has fewer slots than the graph has vertices. C<NoValue> if the method does not settle in 64 sweeps.
 Example:
 
-    use Math::RiceMath::GraphInvariants qw(signless_laplacian_spectrum);
-    use Math::RiceMath::GraphInvariants::Graph ();
     my $g = Math::RiceMath::GraphInvariants::Graph->cycle(4);
     my @out = (0) x $g->order;
     my $count = signless_laplacian_spectrum($g, \@out);
@@ -868,8 +756,6 @@ Returns: An integer: the number of values written, which equals the vertex count
 Errors: C<InvalidInput> if C<out> has fewer slots than the graph has vertices. C<NoValue> if the method does not settle in 64 sweeps.
 Example:
 
-    use Math::RiceMath::GraphInvariants qw(normalized_laplacian_spectrum);
-    use Math::RiceMath::GraphInvariants::Graph ();
     my $g = Math::RiceMath::GraphInvariants::Graph->cycle(4);
     my @out = (0) x $g->order;
     my $count = normalized_laplacian_spectrum($g, \@out);
@@ -883,8 +769,6 @@ Returns: An exact count (a Math::BigInt object when large). It is 0 for the empt
 Errors: C<NoValue> if the count is above the C<u128> range.
 Example:
 
-    use Math::RiceMath::GraphInvariants qw(spanning_tree_count);
-    use Math::RiceMath::GraphInvariants::Graph ();
     my $g = Math::RiceMath::GraphInvariants::Graph->cycle(4);
     print spanning_tree_count($g), "\n";
 
@@ -896,8 +780,6 @@ Returns: A TuttePoly object.
 Errors: C<InvalidInput> (name C<g>) if the graph has more than 24 edges. C<NoValue> on overflow.
 Example:
 
-    use Math::RiceMath::GraphInvariants qw(tutte_polynomial);
-    use Math::RiceMath::GraphInvariants::Graph ();
     my $g = Math::RiceMath::GraphInvariants::Graph->cycle(4);
     my $t = tutte_polynomial($g);
     print $t->x_degree, q{ }, $t->y_degree, "\n";
@@ -910,8 +792,6 @@ Returns: An IntPoly: the nowhere-zero flow polynomial.
 Errors: C<InvalidInput> (name C<g>) if the graph has more than 24 edges. C<NoValue> on overflow.
 Example:
 
-    use Math::RiceMath::GraphInvariants qw(flow_polynomial);
-    use Math::RiceMath::GraphInvariants::Graph ();
     my $g = Math::RiceMath::GraphInvariants::Graph->cycle(4);
     print join( q{ }, @{ flow_polynomial($g)->coefficients } ), "\n";
 
@@ -923,8 +803,6 @@ Returns: An IntPoly: the all-terminal reliability in the edge survival probabili
 Errors: C<InvalidInput> (name C<g>) if the graph has more than 24 edges. C<NoValue> on overflow.
 Example:
 
-    use Math::RiceMath::GraphInvariants qw(reliability_polynomial);
-    use Math::RiceMath::GraphInvariants::Graph ();
     my $g = Math::RiceMath::GraphInvariants::Graph->cycle(4);
     print join( q{ }, @{ reliability_polynomial($g)->coefficients } ), "\n";
 
