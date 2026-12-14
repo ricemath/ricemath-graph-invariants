@@ -5,7 +5,9 @@ import (
 	"errors"
 	"io/fs"
 	"os"
+	"os/exec"
 	"path/filepath"
+	"strings"
 	"testing"
 )
 
@@ -62,4 +64,37 @@ func repoDir(t *testing.T, rel string) fs.FS {
 		t.Fatalf("%s: %v", rel, err)
 	}
 	return sub
+}
+
+// Given missing clone data, when each helper runs, then optional checks skip and required checks fail.
+func TestRepositoryMissingPaths(t *testing.T) {
+	exe, err := os.Executable()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, kind := range []string{"file", "dir"} {
+		for _, required := range []string{"0", "1"} {
+			t.Run(kind+required, func(t *testing.T) {
+				cmd := exec.Command(exe, "-test.run=^TestRepositoryMissingPathChild$", "-test.v")
+				cmd.Env = append(os.Environ(), "RICEMATH_REPO_TESTS="+required, "RICEMATH_REPO_HELPER_CASE="+kind)
+				out, err := cmd.CombinedOutput()
+				text := string(out)
+				if (err != nil) != (required == "1") || !strings.Contains(text, "tests/__missing_repository_path__") {
+					t.Fatalf("required=%s: %v\n%s", required, err, text)
+				}
+				if required == "0" && (!strings.Contains(text, "--- SKIP:") || !strings.Contains(text, ": not in a clone of the repository")) {
+					t.Fatalf("expected clone-only skip: %s", text)
+				}
+			})
+		}
+	}
+}
+
+func TestRepositoryMissingPathChild(t *testing.T) {
+	switch os.Getenv("RICEMATH_REPO_HELPER_CASE") {
+	case "file":
+		repoFile(t, "tests/__missing_repository_path__")
+	case "dir":
+		repoDir(t, "tests/__missing_repository_path__")
+	}
 }
