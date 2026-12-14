@@ -4,20 +4,6 @@
 mod common;
 
 #[test]
-fn readme_block_1_count_spanning_trees() -> Result<(), ricemath_graph_invariants::Error> {
-    use ricemath_graph_invariants::{Graph, diameter, spanning_tree_count};
-    // Construct an unweighted path from vertex pairs.
-    let graph = Graph::from_edges(4, &[[0, 1], [1, 2], [2, 3]])?;
-    let trees = spanning_tree_count(&graph)?;
-    assert_eq!(trees, 1);
-    let longest_distance = diameter(&graph)?;
-    assert_eq!(longest_distance, 3); // Distances count edges.
-    assert_eq!(graph.order(), 4);
-    assert_eq!(graph.size(), 3);
-    Ok(())
-}
-
-#[test]
 fn readme_covers_root_functions_and_runs_each_rust_block() {
     // Given the crate root, when reading the README, then every free function has an index row.
     let readme = include_str!("../README.md");
@@ -28,7 +14,10 @@ fn readme_covers_root_functions_and_runs_each_rust_block() {
         let (_, names) = statement.split_once("::").unwrap_or_default();
         for name in names.split(|c: char| !c.is_ascii_alphanumeric() && c != '_') {
             if name.chars().next().is_some_and(|c| c.is_ascii_lowercase()) {
-                assert!(readme.contains(&format!("| `{name}` |")), "missing {name}");
+                assert!(
+                    readme.contains(&format!("| [`{name}`](#{name}) |")),
+                    "missing {name}"
+                );
                 functions += 1;
             }
         }
@@ -37,13 +26,14 @@ fn readme_covers_root_functions_and_runs_each_rust_block() {
     // Given the landing page, when scanning headings, then the requested sections stay in order.
     let headings = [
         "## Install",
-        "## Example",
-        "## What you can calculate",
-        "## Find a function",
-        "## Errors and number types",
-        "## Accuracy and validation",
-        "## Other languages",
-        "## Citations and licence",
+        "## Quick start",
+        "## Functions",
+        "## Errors",
+        "## Number types",
+        "## Accuracy",
+        "## Sources",
+        "## Release notes",
+        "## Help",
     ];
     let mut rest = readme;
     for heading in headings {
@@ -55,8 +45,15 @@ fn readme_covers_root_functions_and_runs_each_rust_block() {
     let test_source = include_str!("doc_examples.rs");
     let normalize = |text: &str| text.lines().map(str::trim).collect::<Vec<_>>().join("\n");
     let tests = normalize(test_source);
+    // Given the README, then each Rust block is a tested copy: 2 quick starts and 29 examples.
+    let mut readme_blocks = 0;
+    for block in readme.split("```rust\n").skip(1) {
+        let body = block.split("```").next().unwrap_or_default();
+        assert!(tests.contains(&normalize(body.trim())));
+        readme_blocks += 1;
+    }
+    assert_eq!(readme_blocks, 31);
     for page in [
-        readme,
         include_str!("../docs/guide/compute-characteristic-polynomials.md"),
         include_str!("../docs/guide/compute-chromatic-and-tutte-polynomials.md"),
         include_str!("../docs/guide/compute-graph-distances-and-cycles.md"),
@@ -268,4 +265,786 @@ fn guide_and_readme_links_resolve() {
         }
     }
     assert!(checked > 20);
+}
+
+// ---- README examples: each block is run here and its printed text is compared with the block after it. ----
+
+thread_local! {
+    static OUT: core::cell::RefCell<String> = const { core::cell::RefCell::new(String::new()) };
+}
+
+/// Gives the `nth` `text` block that follows the line `heading` in README.md.
+fn readme_output(heading: &str, nth: usize) -> String {
+    let readme = include_str!("../README.md");
+    let at = readme.find(heading).expect("heading in README");
+    let rest = readme.get(at..).unwrap_or_default();
+    let block = rest.split("```text\n").nth(nth + 1).expect("text block");
+    block
+        .split("```")
+        .next()
+        .unwrap_or_default()
+        .trim()
+        .to_owned()
+}
+
+/// Takes the text that an example printed.
+fn printed() -> String {
+    OUT.with(core::cell::RefCell::take).trim().to_owned()
+}
+
+/// Compares the printed text with the README block.
+fn check_example(heading: &str, nth: usize) {
+    let got = printed();
+    assert_eq!(got, readme_output(heading, nth), "{heading}");
+}
+
+#[test]
+fn readme_quick_start_result() -> Result<(), ricemath_graph_invariants::Error> {
+    macro_rules! println {
+        ($($arg:tt)*) => {
+            {
+                let text = format!($($arg)*);
+                OUT.with(|out| {
+                    out.borrow_mut().push_str(&text);
+                    out.borrow_mut().push('\n');
+                });
+            }
+        };
+    }
+    use ricemath_graph_invariants::{Graph, diameter, spanning_tree_count};
+    fn main() -> Result<(), ricemath_graph_invariants::Error> {
+        // Construct an unweighted path from vertex pairs.
+        let graph = Graph::from_edges(4, &[[0, 1], [1, 2], [2, 3]])?;
+        let trees = spanning_tree_count(&graph)?;
+        let longest_distance = diameter(&graph)?; // Distances count edges.
+        println!("{trees} spanning tree, diameter {longest_distance}");
+        Ok(())
+    }
+    main()?;
+    check_example("## Quick start", 0);
+    Ok(())
+}
+
+#[test]
+fn readme_quick_start_error() -> Result<(), ricemath_graph_invariants::Error> {
+    macro_rules! println {
+        ($($arg:tt)*) => {
+            {
+                let text = format!($($arg)*);
+                OUT.with(|out| {
+                    out.borrow_mut().push_str(&text);
+                    out.borrow_mut().push('\n');
+                });
+            }
+        };
+    }
+    use ricemath_graph_invariants::{Graph, diameter};
+    fn main() -> Result<(), ricemath_graph_invariants::Error> {
+        let graph = Graph::empty(3)?;
+        match diameter(&graph) {
+            Ok(value) => println!("diameter {value}"),
+            Err(error) => println!("error: {error}"),
+        }
+        Ok(())
+    }
+    main()?;
+    check_example("## Quick start", 1);
+    Ok(())
+}
+
+#[test]
+fn readme_example_graph_empty() -> Result<(), ricemath_graph_invariants::Error> {
+    macro_rules! println {
+        ($($arg:tt)*) => {
+            {
+                let text = format!($($arg)*);
+                OUT.with(|out| {
+                    out.borrow_mut().push_str(&text);
+                    out.borrow_mut().push('\n');
+                });
+            }
+        };
+    }
+    (|| -> Result<(), ricemath_graph_invariants::Error> {
+        use ricemath_graph_invariants::Graph;
+        let graph = Graph::empty(5)?;
+        println!("{} vertices, {} edges", graph.order(), graph.size());
+        Ok(())
+    })()?;
+    check_example("### `Graph::empty`", 0);
+    Ok(())
+}
+
+#[test]
+fn readme_example_graph_from_edges() -> Result<(), ricemath_graph_invariants::Error> {
+    macro_rules! println {
+        ($($arg:tt)*) => {
+            {
+                let text = format!($($arg)*);
+                OUT.with(|out| {
+                    out.borrow_mut().push_str(&text);
+                    out.borrow_mut().push('\n');
+                });
+            }
+        };
+    }
+    (|| -> Result<(), ricemath_graph_invariants::Error> {
+        use ricemath_graph_invariants::Graph;
+        let graph = Graph::from_edges(4, &[[0, 1], [1, 2], [2, 3]])?;
+        println!("{} vertices, {} edges", graph.order(), graph.size());
+        println!("degree of vertex 1: {}", graph.degree(1));
+        Ok(())
+    })()?;
+    check_example("### `Graph::from_edges`", 0);
+    Ok(())
+}
+
+#[test]
+fn readme_example_adjacency_spectrum() -> Result<(), ricemath_graph_invariants::Error> {
+    macro_rules! println {
+        ($($arg:tt)*) => {
+            {
+                let text = format!($($arg)*);
+                OUT.with(|out| {
+                    out.borrow_mut().push_str(&text);
+                    out.borrow_mut().push('\n');
+                });
+            }
+        };
+    }
+    (|| -> Result<(), ricemath_graph_invariants::Error> {
+        use ricemath_graph_invariants::{Graph, adjacency_spectrum};
+        let graph = Graph::from_edges(3, &[[0, 1], [1, 2]])?;
+        let mut values = [0.0_f64; 3];
+        let count = adjacency_spectrum(&graph, &mut values)?;
+        println!("{count} values: {values:.3?}");
+        Ok(())
+    })()?;
+    check_example("### `adjacency_spectrum`", 0);
+    Ok(())
+}
+
+#[test]
+fn readme_example_laplacian_spectrum() -> Result<(), ricemath_graph_invariants::Error> {
+    macro_rules! println {
+        ($($arg:tt)*) => {
+            {
+                let text = format!($($arg)*);
+                OUT.with(|out| {
+                    out.borrow_mut().push_str(&text);
+                    out.borrow_mut().push('\n');
+                });
+            }
+        };
+    }
+    (|| -> Result<(), ricemath_graph_invariants::Error> {
+        use ricemath_graph_invariants::{Graph, laplacian_spectrum};
+        let graph = Graph::from_edges(3, &[[0, 1], [1, 2]])?;
+        let mut values = [0.0_f64; 3];
+        let count = laplacian_spectrum(&graph, &mut values)?;
+        println!("{count} values: {values:.3?}");
+        Ok(())
+    })()?;
+    check_example("### `laplacian_spectrum`", 0);
+    Ok(())
+}
+
+#[test]
+fn readme_example_signless_laplacian_spectrum() -> Result<(), ricemath_graph_invariants::Error> {
+    macro_rules! println {
+        ($($arg:tt)*) => {
+            {
+                let text = format!($($arg)*);
+                OUT.with(|out| {
+                    out.borrow_mut().push_str(&text);
+                    out.borrow_mut().push('\n');
+                });
+            }
+        };
+    }
+    (|| -> Result<(), ricemath_graph_invariants::Error> {
+        use ricemath_graph_invariants::{Graph, signless_laplacian_spectrum};
+        let graph = Graph::from_edges(3, &[[0, 1], [1, 2]])?;
+        let mut values = [0.0_f64; 3];
+        let count = signless_laplacian_spectrum(&graph, &mut values)?;
+        println!("{count} values: {values:.3?}");
+        Ok(())
+    })()?;
+    check_example("### `signless_laplacian_spectrum`", 0);
+    Ok(())
+}
+
+#[test]
+fn readme_example_normalized_laplacian_spectrum() -> Result<(), ricemath_graph_invariants::Error> {
+    macro_rules! println {
+        ($($arg:tt)*) => {
+            {
+                let text = format!($($arg)*);
+                OUT.with(|out| {
+                    out.borrow_mut().push_str(&text);
+                    out.borrow_mut().push('\n');
+                });
+            }
+        };
+    }
+    (|| -> Result<(), ricemath_graph_invariants::Error> {
+        use ricemath_graph_invariants::{Graph, normalized_laplacian_spectrum};
+        let graph = Graph::from_edges(3, &[[0, 1], [1, 2]])?;
+        let mut values = [0.0_f64; 3];
+        let count = normalized_laplacian_spectrum(&graph, &mut values)?;
+        println!("{count} values: {values:.3?}");
+        Ok(())
+    })()?;
+    check_example("### `normalized_laplacian_spectrum`", 0);
+    Ok(())
+}
+
+#[test]
+fn readme_example_spanning_tree_count() -> Result<(), ricemath_graph_invariants::Error> {
+    macro_rules! println {
+        ($($arg:tt)*) => {
+            {
+                let text = format!($($arg)*);
+                OUT.with(|out| {
+                    out.borrow_mut().push_str(&text);
+                    out.borrow_mut().push('\n');
+                });
+            }
+        };
+    }
+    (|| -> Result<(), ricemath_graph_invariants::Error> {
+        use ricemath_graph_invariants::{Graph, spanning_tree_count};
+        let graph = Graph::from_edges(4, &[[0, 1], [1, 2], [2, 3], [3, 0]])?;
+        let trees = spanning_tree_count(&graph)?;
+        println!("{trees}");
+        Ok(())
+    })()?;
+    check_example("### `spanning_tree_count`", 0);
+    Ok(())
+}
+
+#[test]
+fn readme_example_characteristic_polynomial() -> Result<(), ricemath_graph_invariants::Error> {
+    macro_rules! println {
+        ($($arg:tt)*) => {
+            {
+                let text = format!($($arg)*);
+                OUT.with(|out| {
+                    out.borrow_mut().push_str(&text);
+                    out.borrow_mut().push('\n');
+                });
+            }
+        };
+    }
+    (|| -> Result<(), ricemath_graph_invariants::Error> {
+        use ricemath_graph_invariants::{Graph, characteristic_polynomial};
+        let graph = Graph::from_edges(3, &[[0, 1], [1, 2], [2, 0]])?;
+        let poly = characteristic_polynomial(&graph)?;
+        println!("{:?}", poly.coefficients());
+        Ok(())
+    })()?;
+    check_example("### `characteristic_polynomial`", 0);
+    Ok(())
+}
+
+#[test]
+fn readme_example_laplacian_characteristic_polynomial()
+-> Result<(), ricemath_graph_invariants::Error> {
+    macro_rules! println {
+        ($($arg:tt)*) => {
+            {
+                let text = format!($($arg)*);
+                OUT.with(|out| {
+                    out.borrow_mut().push_str(&text);
+                    out.borrow_mut().push('\n');
+                });
+            }
+        };
+    }
+    (|| -> Result<(), ricemath_graph_invariants::Error> {
+        use ricemath_graph_invariants::{Graph, laplacian_characteristic_polynomial};
+        let graph = Graph::from_edges(3, &[[0, 1], [1, 2], [2, 0]])?;
+        let poly = laplacian_characteristic_polynomial(&graph)?;
+        println!("{:?}", poly.coefficients());
+        Ok(())
+    })()?;
+    check_example("### `laplacian_characteristic_polynomial`", 0);
+    Ok(())
+}
+
+#[test]
+fn readme_example_chromatic_polynomial() -> Result<(), ricemath_graph_invariants::Error> {
+    macro_rules! println {
+        ($($arg:tt)*) => {
+            {
+                let text = format!($($arg)*);
+                OUT.with(|out| {
+                    out.borrow_mut().push_str(&text);
+                    out.borrow_mut().push('\n');
+                });
+            }
+        };
+    }
+    (|| -> Result<(), ricemath_graph_invariants::Error> {
+        use ricemath_graph_invariants::{Graph, chromatic_polynomial};
+        let graph = Graph::from_edges(4, &[[0, 1], [1, 2], [2, 3], [3, 0]])?;
+        let poly = chromatic_polynomial(&graph);
+        println!("{:?}", poly.coefficients());
+        println!("{}", poly.evaluate(3)?);
+        Ok(())
+    })()?;
+    check_example("### `chromatic_polynomial`", 0);
+    Ok(())
+}
+
+#[test]
+fn readme_example_chromatic_number() -> Result<(), ricemath_graph_invariants::Error> {
+    macro_rules! println {
+        ($($arg:tt)*) => {
+            {
+                let text = format!($($arg)*);
+                OUT.with(|out| {
+                    out.borrow_mut().push_str(&text);
+                    out.borrow_mut().push('\n');
+                });
+            }
+        };
+    }
+    (|| -> Result<(), ricemath_graph_invariants::Error> {
+        use ricemath_graph_invariants::{Graph, chromatic_number};
+        let graph = Graph::from_edges(3, &[[0, 1], [1, 2], [2, 0]])?;
+        let colours = chromatic_number(&graph);
+        println!("{colours}");
+        Ok(())
+    })()?;
+    check_example("### `chromatic_number`", 0);
+    Ok(())
+}
+
+#[test]
+fn readme_example_tutte_polynomial() -> Result<(), ricemath_graph_invariants::Error> {
+    macro_rules! println {
+        ($($arg:tt)*) => {
+            {
+                let text = format!($($arg)*);
+                OUT.with(|out| {
+                    out.borrow_mut().push_str(&text);
+                    out.borrow_mut().push('\n');
+                });
+            }
+        };
+    }
+    (|| -> Result<(), ricemath_graph_invariants::Error> {
+        use ricemath_graph_invariants::{Graph, tutte_polynomial};
+        let graph = Graph::from_edges(4, &[[0, 1], [1, 2], [2, 3], [3, 0]])?;
+        let poly = tutte_polynomial(&graph)?;
+        println!("{}", poly.coefficient(3, 0));
+        println!("{}", poly.evaluate(1, 1)?);
+        Ok(())
+    })()?;
+    check_example("### `tutte_polynomial`", 0);
+    Ok(())
+}
+
+#[test]
+fn readme_example_matching_polynomial() -> Result<(), ricemath_graph_invariants::Error> {
+    macro_rules! println {
+        ($($arg:tt)*) => {
+            {
+                let text = format!($($arg)*);
+                OUT.with(|out| {
+                    out.borrow_mut().push_str(&text);
+                    out.borrow_mut().push('\n');
+                });
+            }
+        };
+    }
+    (|| -> Result<(), ricemath_graph_invariants::Error> {
+        use ricemath_graph_invariants::{Graph, matching_polynomial};
+        let graph = Graph::from_edges(4, &[[0, 1], [1, 2], [2, 3]])?;
+        let poly = matching_polynomial(&graph);
+        println!("{:?}", poly.coefficients());
+        Ok(())
+    })()?;
+    check_example("### `matching_polynomial`", 0);
+    Ok(())
+}
+
+#[test]
+fn readme_example_perfect_matching_count() -> Result<(), ricemath_graph_invariants::Error> {
+    macro_rules! println {
+        ($($arg:tt)*) => {
+            {
+                let text = format!($($arg)*);
+                OUT.with(|out| {
+                    out.borrow_mut().push_str(&text);
+                    out.borrow_mut().push('\n');
+                });
+            }
+        };
+    }
+    (|| -> Result<(), ricemath_graph_invariants::Error> {
+        use ricemath_graph_invariants::{Graph, perfect_matching_count};
+        let graph = Graph::from_edges(4, &[[0, 1], [1, 2], [2, 3], [3, 0]])?;
+        let count = perfect_matching_count(&graph);
+        println!("{count}");
+        Ok(())
+    })()?;
+    check_example("### `perfect_matching_count`", 0);
+    Ok(())
+}
+
+#[test]
+fn readme_example_independence_polynomial() -> Result<(), ricemath_graph_invariants::Error> {
+    macro_rules! println {
+        ($($arg:tt)*) => {
+            {
+                let text = format!($($arg)*);
+                OUT.with(|out| {
+                    out.borrow_mut().push_str(&text);
+                    out.borrow_mut().push('\n');
+                });
+            }
+        };
+    }
+    (|| -> Result<(), ricemath_graph_invariants::Error> {
+        use ricemath_graph_invariants::{Graph, independence_polynomial};
+        let graph = Graph::from_edges(4, &[[0, 1], [1, 2], [2, 3], [3, 0]])?;
+        let poly = independence_polynomial(&graph);
+        println!("{:?}", poly.coefficients());
+        Ok(())
+    })()?;
+    check_example("### `independence_polynomial`", 0);
+    Ok(())
+}
+
+#[test]
+fn readme_example_clique_polynomial() -> Result<(), ricemath_graph_invariants::Error> {
+    macro_rules! println {
+        ($($arg:tt)*) => {
+            {
+                let text = format!($($arg)*);
+                OUT.with(|out| {
+                    out.borrow_mut().push_str(&text);
+                    out.borrow_mut().push('\n');
+                });
+            }
+        };
+    }
+    (|| -> Result<(), ricemath_graph_invariants::Error> {
+        use ricemath_graph_invariants::{Graph, clique_polynomial};
+        let graph = Graph::from_edges(3, &[[0, 1], [1, 2], [2, 0]])?;
+        let poly = clique_polynomial(&graph);
+        println!("{:?}", poly.coefficients());
+        Ok(())
+    })()?;
+    check_example("### `clique_polynomial`", 0);
+    Ok(())
+}
+
+#[test]
+fn readme_example_independence_number() -> Result<(), ricemath_graph_invariants::Error> {
+    macro_rules! println {
+        ($($arg:tt)*) => {
+            {
+                let text = format!($($arg)*);
+                OUT.with(|out| {
+                    out.borrow_mut().push_str(&text);
+                    out.borrow_mut().push('\n');
+                });
+            }
+        };
+    }
+    (|| -> Result<(), ricemath_graph_invariants::Error> {
+        use ricemath_graph_invariants::{Graph, independence_number};
+        let graph = Graph::from_edges(4, &[[0, 1], [1, 2], [2, 3], [3, 0]])?;
+        let size = independence_number(&graph);
+        println!("{size}");
+        Ok(())
+    })()?;
+    check_example("### `independence_number`", 0);
+    Ok(())
+}
+
+#[test]
+fn readme_example_clique_number() -> Result<(), ricemath_graph_invariants::Error> {
+    macro_rules! println {
+        ($($arg:tt)*) => {
+            {
+                let text = format!($($arg)*);
+                OUT.with(|out| {
+                    out.borrow_mut().push_str(&text);
+                    out.borrow_mut().push('\n');
+                });
+            }
+        };
+    }
+    (|| -> Result<(), ricemath_graph_invariants::Error> {
+        use ricemath_graph_invariants::{Graph, clique_number};
+        let graph = Graph::from_edges(3, &[[0, 1], [1, 2], [2, 0]])?;
+        let size = clique_number(&graph);
+        println!("{size}");
+        Ok(())
+    })()?;
+    check_example("### `clique_number`", 0);
+    Ok(())
+}
+
+#[test]
+fn readme_example_labeled_graph_count() -> Result<(), ricemath_graph_invariants::Error> {
+    macro_rules! println {
+        ($($arg:tt)*) => {
+            {
+                let text = format!($($arg)*);
+                OUT.with(|out| {
+                    out.borrow_mut().push_str(&text);
+                    out.borrow_mut().push('\n');
+                });
+            }
+        };
+    }
+    (|| -> Result<(), ricemath_graph_invariants::Error> {
+        use ricemath_graph_invariants::labeled_graph_count;
+        let count = labeled_graph_count(4)?;
+        println!("{count}");
+        Ok(())
+    })()?;
+    check_example("### `labeled_graph_count`", 0);
+    Ok(())
+}
+
+#[test]
+fn readme_example_connected_labeled_graph_count() -> Result<(), ricemath_graph_invariants::Error> {
+    macro_rules! println {
+        ($($arg:tt)*) => {
+            {
+                let text = format!($($arg)*);
+                OUT.with(|out| {
+                    out.borrow_mut().push_str(&text);
+                    out.borrow_mut().push('\n');
+                });
+            }
+        };
+    }
+    (|| -> Result<(), ricemath_graph_invariants::Error> {
+        use ricemath_graph_invariants::connected_labeled_graph_count;
+        let count = connected_labeled_graph_count(4)?;
+        println!("{count}");
+        Ok(())
+    })()?;
+    check_example("### `connected_labeled_graph_count`", 0);
+    Ok(())
+}
+
+#[test]
+fn readme_example_labeled_tree_count() -> Result<(), ricemath_graph_invariants::Error> {
+    macro_rules! println {
+        ($($arg:tt)*) => {
+            {
+                let text = format!($($arg)*);
+                OUT.with(|out| {
+                    out.borrow_mut().push_str(&text);
+                    out.borrow_mut().push('\n');
+                });
+            }
+        };
+    }
+    (|| -> Result<(), ricemath_graph_invariants::Error> {
+        use ricemath_graph_invariants::labeled_tree_count;
+        let count = labeled_tree_count(5)?;
+        println!("{count}");
+        Ok(())
+    })()?;
+    check_example("### `labeled_tree_count`", 0);
+    Ok(())
+}
+
+#[test]
+fn readme_example_unlabeled_graph_count() -> Result<(), ricemath_graph_invariants::Error> {
+    macro_rules! println {
+        ($($arg:tt)*) => {
+            {
+                let text = format!($($arg)*);
+                OUT.with(|out| {
+                    out.borrow_mut().push_str(&text);
+                    out.borrow_mut().push('\n');
+                });
+            }
+        };
+    }
+    (|| -> Result<(), ricemath_graph_invariants::Error> {
+        use ricemath_graph_invariants::unlabeled_graph_count;
+        let count = unlabeled_graph_count(5)?;
+        println!("{count}");
+        Ok(())
+    })()?;
+    check_example("### `unlabeled_graph_count`", 0);
+    Ok(())
+}
+
+#[test]
+fn readme_example_unlabeled_tree_count() -> Result<(), ricemath_graph_invariants::Error> {
+    macro_rules! println {
+        ($($arg:tt)*) => {
+            {
+                let text = format!($($arg)*);
+                OUT.with(|out| {
+                    out.borrow_mut().push_str(&text);
+                    out.borrow_mut().push('\n');
+                });
+            }
+        };
+    }
+    (|| -> Result<(), ricemath_graph_invariants::Error> {
+        use ricemath_graph_invariants::unlabeled_tree_count;
+        let count = unlabeled_tree_count(7)?;
+        println!("{count}");
+        Ok(())
+    })()?;
+    check_example("### `unlabeled_tree_count`", 0);
+    Ok(())
+}
+
+#[test]
+fn readme_example_component_count() -> Result<(), ricemath_graph_invariants::Error> {
+    macro_rules! println {
+        ($($arg:tt)*) => {
+            {
+                let text = format!($($arg)*);
+                OUT.with(|out| {
+                    out.borrow_mut().push_str(&text);
+                    out.borrow_mut().push('\n');
+                });
+            }
+        };
+    }
+    (|| -> Result<(), ricemath_graph_invariants::Error> {
+        use ricemath_graph_invariants::{Graph, component_count};
+        let graph = Graph::from_edges(5, &[[0, 1], [2, 3]])?;
+        let pieces = component_count(&graph);
+        println!("{pieces}");
+        Ok(())
+    })()?;
+    check_example("### `component_count`", 0);
+    Ok(())
+}
+
+#[test]
+fn readme_example_diameter() -> Result<(), ricemath_graph_invariants::Error> {
+    macro_rules! println {
+        ($($arg:tt)*) => {
+            {
+                let text = format!($($arg)*);
+                OUT.with(|out| {
+                    out.borrow_mut().push_str(&text);
+                    out.borrow_mut().push('\n');
+                });
+            }
+        };
+    }
+    (|| -> Result<(), ricemath_graph_invariants::Error> {
+        use ricemath_graph_invariants::{Graph, diameter};
+        let graph = Graph::from_edges(4, &[[0, 1], [1, 2], [2, 3]])?;
+        let value = diameter(&graph)?;
+        println!("{value}");
+        Ok(())
+    })()?;
+    check_example("### `diameter`", 0);
+    Ok(())
+}
+
+#[test]
+fn readme_example_radius() -> Result<(), ricemath_graph_invariants::Error> {
+    macro_rules! println {
+        ($($arg:tt)*) => {
+            {
+                let text = format!($($arg)*);
+                OUT.with(|out| {
+                    out.borrow_mut().push_str(&text);
+                    out.borrow_mut().push('\n');
+                });
+            }
+        };
+    }
+    (|| -> Result<(), ricemath_graph_invariants::Error> {
+        use ricemath_graph_invariants::{Graph, radius};
+        let graph = Graph::from_edges(4, &[[0, 1], [1, 2], [2, 3]])?;
+        let value = radius(&graph)?;
+        println!("{value}");
+        Ok(())
+    })()?;
+    check_example("### `radius`", 0);
+    Ok(())
+}
+
+#[test]
+fn readme_example_wiener_index() -> Result<(), ricemath_graph_invariants::Error> {
+    macro_rules! println {
+        ($($arg:tt)*) => {
+            {
+                let text = format!($($arg)*);
+                OUT.with(|out| {
+                    out.borrow_mut().push_str(&text);
+                    out.borrow_mut().push('\n');
+                });
+            }
+        };
+    }
+    (|| -> Result<(), ricemath_graph_invariants::Error> {
+        use ricemath_graph_invariants::{Graph, wiener_index};
+        let graph = Graph::from_edges(4, &[[0, 1], [1, 2], [2, 3]])?;
+        let value = wiener_index(&graph)?;
+        println!("{value}");
+        Ok(())
+    })()?;
+    check_example("### `wiener_index`", 0);
+    Ok(())
+}
+
+#[test]
+fn readme_example_girth() -> Result<(), ricemath_graph_invariants::Error> {
+    macro_rules! println {
+        ($($arg:tt)*) => {
+            {
+                let text = format!($($arg)*);
+                OUT.with(|out| {
+                    out.borrow_mut().push_str(&text);
+                    out.borrow_mut().push('\n');
+                });
+            }
+        };
+    }
+    (|| -> Result<(), ricemath_graph_invariants::Error> {
+        use ricemath_graph_invariants::{Graph, girth};
+        let graph = Graph::from_edges(4, &[[0, 1], [1, 2], [2, 3], [3, 0]])?;
+        let value = girth(&graph)?;
+        println!("{value}");
+        Ok(())
+    })()?;
+    check_example("### `girth`", 0);
+    Ok(())
+}
+
+#[test]
+fn readme_example_triangle_count() -> Result<(), ricemath_graph_invariants::Error> {
+    macro_rules! println {
+        ($($arg:tt)*) => {
+            {
+                let text = format!($($arg)*);
+                OUT.with(|out| {
+                    out.borrow_mut().push_str(&text);
+                    out.borrow_mut().push('\n');
+                });
+            }
+        };
+    }
+    (|| -> Result<(), ricemath_graph_invariants::Error> {
+        use ricemath_graph_invariants::{Graph, triangle_count};
+        let graph = Graph::from_edges(4, &[[0, 1], [0, 2], [0, 3], [1, 2], [1, 3], [2, 3]])?;
+        let count = triangle_count(&graph);
+        println!("{count}");
+        Ok(())
+    })()?;
+    check_example("### `triangle_count`", 0);
+    Ok(())
 }

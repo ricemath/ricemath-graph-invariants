@@ -15,45 +15,57 @@ fn heading_position(heading: &str) -> Option<usize> {
 }
 
 #[test]
-fn readme_starts_with_the_crate_name_and_a_description() {
+fn readme_starts_with_the_crate_name_languages_and_a_description() {
     // Given the README, when the first lines are read, then the crate name comes first.
     let mut lines = README.lines();
     assert_eq!(lines.next(), Some("# ricemath-graph-invariants"));
-    // Then a paragraph of plain text, not a heading or a marker, comes next.
-    let first_text = lines
-        .find(|line| !line.trim().is_empty())
-        .unwrap_or_default();
+    // Then the Languages line comes next, and a plain description follows before Install.
+    let mut text = lines.filter(|line| !line.trim().is_empty());
+    let languages = text.next().unwrap_or_default();
+    assert!(languages.starts_with("**Languages:**"), "{languages}");
+    let description = text.next().unwrap_or_default();
+    assert!(!description.starts_with('#'), "description missing");
     assert!(
-        !first_text.starts_with('#'),
-        "description missing: {first_text}"
+        !description.starts_with("<!--"),
+        "marker before description"
     );
-    assert!(!first_text.starts_with("<!--"), "marker before description");
+    let install = heading_position("## Install").unwrap_or_default();
+    assert!(README.find(description).unwrap_or(usize::MAX) < install);
     assert!(
-        first_text.contains("calculates"),
-        "description: {first_text}"
+        README
+            .get(..install)
+            .unwrap_or_default()
+            .contains("calculates")
     );
 }
 
 #[test]
 fn readme_headings_come_in_order() {
-    // Given the README, when the headings are found, then Install, Example and Citations are in order.
-    let install = heading_position("## Install");
-    let example = heading_position("## Example");
-    let citations = heading_position("## Citations and licence");
-    assert!(install.is_some() && example.is_some() && citations.is_some());
-    let (install, example, citations) = (
-        install.unwrap_or_default(),
-        example.unwrap_or_default(),
-        citations.unwrap_or_default(),
-    );
-    assert!(install < example, "Install must come before Example");
-    assert!(example < citations, "Example must come before Citations");
-    // When Other languages exists, then it comes after Example.
-    if let Some(other) = heading_position("## Other languages") {
-        assert!(example < other, "Other languages must come after Example");
+    // Given the README, when the headings are found, then the sections are in the planned order.
+    let headings = [
+        "## Install",
+        "## Quick start",
+        "## Functions",
+        "## Errors",
+        "## Number types",
+        "## Accuracy",
+        "## Sources",
+        "## Release notes",
+        "## Help",
+    ];
+    let mut last = 0;
+    for heading in headings {
+        let at = heading_position(heading);
+        assert!(at.is_some(), "missing {heading}");
+        let at = at.unwrap_or_default();
+        assert!(at >= last, "{heading} out of order");
+        last = at;
     }
+    assert!(heading_position("## Other languages").is_none());
     // Then the install command is in the Install section.
-    let install_text = README.get(install..example).unwrap_or_default();
+    let install = heading_position("## Install").unwrap_or_default();
+    let quick = heading_position("## Quick start").unwrap_or_default();
+    let install_text = README.get(install..quick).unwrap_or_default();
     assert!(install_text.contains("cargo add ricemath-graph-invariants"));
     assert!(install_text.contains("ricemath-graph-invariants = \"0.1\""));
 }
@@ -73,56 +85,5 @@ fn readme_has_no_repository_work_text() {
         "ready for the",
     ] {
         assert!(!README.contains(text), "README contains {text:?}");
-    }
-}
-
-#[test]
-fn readme_lists_each_language_with_status_and_document() {
-    // Given the README, when Other languages is read, then each language has a header, a status and a link.
-    let other = heading_position("## Other languages");
-    assert!(other.is_some(), "missing ## Other languages");
-    let other = other.unwrap_or_default();
-    let section = README.get(other..).unwrap_or_default();
-    let section = section
-        .get(..section.find("\n## Citations").unwrap_or(section.len()))
-        .unwrap_or_default();
-    let languages = [
-        ("### Python", "docs/python.md"),
-        ("### C", "docs/c-api.md"),
-        ("### WebAssembly and JavaScript", "docs/wasm.md"),
-        ("### Go", "docs/go.md"),
-        ("### Perl", "docs/perl.md"),
-        ("### Excel (Office add-in)", "docs/excel.md"),
-        ("### Excel (XLL add-in)", "docs/excel-xll.md"),
-        ("### MATLAB and Octave", "docs/matlab.md"),
-    ];
-    let mut last = 0;
-    for (header, document) in languages {
-        let start = section
-            .lines()
-            .scan(0, |offset, line| {
-                let here = *offset;
-                *offset += line.len() + 1;
-                Some((here, line))
-            })
-            .find(|(_, line)| *line == header)
-            .map(|(here, _)| here);
-        assert!(start.is_some(), "missing {header}");
-        let start = start.unwrap_or_default();
-        assert!(start >= last, "{header} out of order");
-        last = start;
-        let body = section.get(start + header.len()..).unwrap_or_default();
-        let body = body
-            .get(..body.find("\n### ").unwrap_or(body.len()))
-            .unwrap_or_default();
-        assert!(
-            body.contains("Status: complete, not yet published.")
-                || body.contains("Status: partial."),
-            "{header} has no status"
-        );
-        assert!(
-            body.contains(&format!("]({document})")),
-            "{header} has no link to {document}"
-        );
     }
 }
