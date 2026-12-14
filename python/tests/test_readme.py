@@ -16,52 +16,80 @@ def readme_text() -> str:
     return README.read_text(encoding="utf-8")
 
 
-def example_and_output(document: str) -> tuple[str, str]:
-    """Return the first python block and the first text block after it."""
-    _, opened, rest = document.partition("```python\n")
-    assert opened
-    code, closed, rest = rest.partition("```")
-    assert closed
-    assert code.strip()
-    _, opened, rest = rest.partition("```text\n")
-    assert opened
-    output, closed, _ = rest.partition("```")
-    assert closed
-    assert output.strip()
-    return code, output
+def examples(document: str) -> list[tuple[str, str]]:
+    """Return each python block with the text block right after it ("" when none follows)."""
+    blocks = re.findall(r"```(\w+)\n(.*?)```", document, flags=re.DOTALL)
+    found = []
+    for index, (language, body) in enumerate(blocks):
+        if language != "python":
+            continue
+        following = blocks[index + 1] if index + 1 < len(blocks) else None
+        expected = following[1] if following and following[0] == "text" else ""
+        found.append((body, expected))
+    return found
 
 
 def test_readme_example_output() -> None:
-    """Given the readme example, when run, then stdout equals the output block after it."""
-    code, expected = example_and_output(readme_text())
-    completed = subprocess.run(
-        [sys.executable, "-"],
-        input=code,
-        check=True,
-        capture_output=True,
-        text=True,
-        timeout=20,
-    )
-    assert completed.stdout == expected, completed.stdout
-    assert not completed.stderr, completed.stderr
+    """Given every python block of the page, when run, then stdout equals the text block after it."""
+    found = examples(readme_text())
+    assert len(found) >= 40
+    assert sum(1 for _, expected in found if expected) >= 40
+    for code, expected in found:
+        completed = subprocess.run(
+            [sys.executable, "-"],
+            input=code,
+            check=True,
+            capture_output=True,
+            text=True,
+            timeout=20,
+        )
+        assert completed.stdout == expected, (code, completed.stdout)
+        assert not completed.stderr, completed.stderr
 
 
 def test_readme_sections() -> None:
-    """Given the readme, when read, then the title and the required sections are present."""
+    """Given the readme, when read, then the title and the sections are present in order."""
     document = readme_text()
     assert document.startswith("# pyrmathgraphinvariants\n")
-    for section in ("Install", "Example", "Rust core", "Licence"):
-        assert f"\n## {section}\n" in document, section
+    headings = re.findall(r"^## (.+)$", document, flags=re.MULTILINE)
+    assert headings == [
+        "Install",
+        "Quick start",
+        "Functions",
+        "Errors",
+        "Number types",
+        "Accuracy",
+        "Release notes",
+        "Help",
+    ]
     install = document.split("\n## Install\n", 1)[1].split("\n## ", 1)[0]
     assert "pip install pyrmathgraphinvariants" in install
+    assert document.rstrip().endswith("<!-- user-page -->")
+
+
+def test_readme_function_sections() -> None:
+    """Given the public functions, when the page is read, then each has a full section."""
+    document = readme_text()
+    stub = (PYTHON / "pyrmathgraphinvariants" / "__init__.pyi").read_text(encoding="utf-8")
+    names = [
+        name
+        for name in re.findall(r"^def ([a-z]\w*)\(", stub, flags=re.MULTILINE)
+        if not name.endswith("_f32")
+    ]
+    assert names
+    for name in names:
+        assert f"\n### `{name}`\n" in document, name
+        section = document.split(f"\n### `{name}`\n", 1)[1].split("\n### ", 1)[0]
+        for label in ("In plain words", "Call", "Inputs", "Result", "Errors", "Example", "Method"):
+            assert f"**{label}:**" in section, (name, label)
 
 
 def test_readme_links_are_absolute() -> None:
-    """Given the readme, when its links are listed, then every link starts with https://."""
+    """Given the readme, when its links are listed, then each is https:// or a # link."""
     links = re.findall(r"\]\(([^)]*)\)", readme_text())
     assert links
     for link in links:
-        assert link.startswith("https://"), link
+        assert link.startswith(("https://", "#")), link
 
 
 def test_readme_has_no_repository_work_text() -> None:
