@@ -51,19 +51,22 @@ for my $index ( 0 .. $#expected ) {
     is( $actual[$index], $expected[$index], 'example output line ' . ( $index + 1 ) );
 }
 # Given each function example on the page, when it runs, then its output equals the text block after it.
-my @pairs = $doc =~ /^```perl\n((?:(?!^```)[^\n]*\n)*)^```\n\n```text\n((?:(?!^```)[^\n]*\n)*)^```/xmsg;
+my $body  = qr/((?:(?!^```)[^\n]*\n)*)/xms;
+my $perl  = qr/^```perl\n${body}^```\n\n/xms;
+my $text  = qr/```text\n${body}^```/xms;
+my @pairs = $doc =~ /$perl$text/xmsg;
 cmp_ok( scalar @pairs, '>=', 54, 'the page has an example for each of 27 functions' );
 my $tmp = File::Temp->newdir();
 
-while ( my ( $code, $want ) = splice @pairs, 0, 2 ) {
+while ( my ( $snippet, $want ) = splice @pairs, 0, 2 ) {
     my $file = File::Spec->catfile( $tmp->dirname, 'example.pl' );
     open my $out, '>', $file or croak "Cannot write $file: $!";
-    print {$out} $code or croak "Cannot print: $!";
+    print {$out} $snippet or croak "Cannot print: $!";
     close $out or croak "Cannot close $file: $!";
     open my $run, '-|', $^X, "-I$dist/lib", $file or croak "Cannot run example: $!";
     my $got = do { local $/ = undef; <$run> };
-    close $run or croak "Example failed: $code";
-    is( $got, $want, 'page example output: ' . ( split /\n/xms, $code )[3] );
+    close $run or croak "Example failed: $snippet";
+    is( $got, $want, 'page example output: ' . ( split /\n/xms, $snippet )[3] );
 }
 done_testing();
 1;
