@@ -13,7 +13,8 @@ import (
 	"ricemath.com/graph-invariants/internal/fixture"
 )
 
-func TestVersionAndModule(t *testing.T) {
+// Given the module, when its declaration is read, then it uses the owner module path.
+func TestStandaloneModulePath(t *testing.T) {
 	mod, err := os.ReadFile("go.mod")
 	if err != nil {
 		t.Fatal(err)
@@ -155,16 +156,5 @@ func TestFixtureNumbers(t *testing.T) {
 		if _, err := fixture.Floats(field, ";"); err == nil {
 			t.Fatalf("invalid list accepted: %s", field)
 		}
-	}
-}
-
-// Given the module, when its declaration is read, then it uses the owner module path.
-func TestStandaloneModulePath(t *testing.T) {
-	data, err := os.ReadFile("go.mod")
-	if err != nil {
-		t.Fatal(err)
-	}
-	if string(data) != "module ricemath.com/graph-invariants\n\ngo 1.24\n" {
-		t.Fatalf("unexpected module: %s", data)
 	}
 }
