@@ -1,4 +1,4 @@
-//go:build cgo
+//go:build cgo && ricemath_capi
 
 package graphinvariantscgo
 
@@ -13,7 +13,7 @@ import (
 	"fmt"
 	"math/big"
 
-	pure "github.com/ricemath/ricemath-graph-invariants-rust/go"
+	pure "ricemath.com/graph-invariants"
 )
 
 func statusError(code C.int32_t, d *C.rm_graphinv_error_detail, inputs ...string) error {

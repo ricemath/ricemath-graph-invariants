@@ -1,3 +1,3 @@
-module github.com/ricemath/ricemath-graph-invariants-rust/go
+module ricemath.com/graph-invariants
 
 go 1.24

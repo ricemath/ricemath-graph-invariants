@@ -2,8 +2,6 @@ package graphinvariants
 
 import (
 	"math/big"
-	"os"
-	"path/filepath"
 	"reflect"
 	"regexp"
 	"strings"
@@ -26,7 +24,7 @@ func TestFlowPolynomialReliabilityPolynomialReplay(t *testing.T) {
 		name string
 		f    func(*Graph) (IntPoly, error)
 	}{{"flow_polynomial", FlowPolynomial}, {"reliability_polynomial", ReliabilityPolynomial}} {
-		r := replayExactFile(t, "../tests/data/tutte_more.tsv", tc.name, func(g *Graph, _ []int) ([]*big.Int, error) { p, e := tc.f(g); return poly(p), e })
+		r := replayExactFile(t, "tests/data/tutte_more.tsv", tc.name, func(g *Graph, _ []int) ([]*big.Int, error) { p, e := tc.f(g); return poly(p), e })
 		t.Logf("%s: %+v", tc.name, r)
 		rows += r.Rows
 		errs += r.ErrorRows
@@ -326,10 +324,7 @@ func checkRustFunctionPorts(t *testing.T, ports map[string]any) {
 	found := map[string]bool{}
 	pattern := regexp.MustCompile(`(?m)^pub fn ([a-z_]+)`)
 	for _, module := range strings.Fields("charpoly chromatic families independence matching metric spectrum trees tutte") {
-		data, e := os.ReadFile(filepath.Clean("../src/" + module + ".rs"))
-		if e != nil {
-			t.Fatal(e)
-		}
+		data := repoFile(t, "src/"+module+".rs")
 		source := strings.SplitN(string(data), "#[cfg(test)]", 2)[0]
 		for _, m := range pattern.FindAllStringSubmatch(source, -1) {
 			found[m[1]] = true

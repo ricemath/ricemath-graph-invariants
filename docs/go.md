@@ -19,21 +19,21 @@ It uses the Go standard library only and does not call the C library.
 
 ## Use
 
-The module path is `github.com/ricemath/ricemath-graph-invariants-rust/go`,
+The module path is `ricemath.com/graph-invariants`,
 and the package name is `graphinvariants`. Use Go 1.24 or newer.
 The package is not published. Use a clone and a `replace` line in your own
 `go.mod`, replacing the local path below with the clone's `go/` directory:
 
 ```gomod
-require github.com/ricemath/ricemath-graph-invariants-rust/go v0.0.0
+require ricemath.com/graph-invariants v0.0.0
 
-replace github.com/ricemath/ricemath-graph-invariants-rust/go => ../ricemath-graph-invariants-rust/go
+replace ricemath.com/graph-invariants => ../ricemath-graph-invariants-rust/go
 ```
 
 Import it with:
 
 ```go
-import graphinvariants "github.com/ricemath/ricemath-graph-invariants-rust/go"
+import graphinvariants "ricemath.com/graph-invariants"
 ```
 
 There are no third-party Go modules, no `go.sum`, and no native library to link.
@@ -328,7 +328,7 @@ errors.As(*NoValueError): integer arithmetic overflow
 
 ## cgo package
 
-Import `github.com/ricemath/ricemath-graph-invariants-rust/go/cgo`
+Import `ricemath.com/graph-invariants/cgo`
 (package `graphinvariantscgo`) for Rust results through the C library. Build
 its static library from the repository root before building the Go package:
 
