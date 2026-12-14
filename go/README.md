@@ -1,8 +1,12 @@
 # graphinvariants, for Go
 
+[![Go Reference](https://pkg.go.dev/badge/ricemath.com/graph-invariants.svg)](https://pkg.go.dev/ricemath.com/graph-invariants)
+
 **Languages:** [Rust](https://github.com/ricemath/ricemath-graph-invariants/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-graph-invariants/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-graph-invariants/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-graph-invariants/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-graph-invariants/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-graph-invariants/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-graph-invariants/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-graph-invariants/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-graph-invariants/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-graph-invariants/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-graph-invariants/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-graph-invariants/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-graph-invariants/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-graph-invariants/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-graph-invariants/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-graph-invariants/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-graph-invariants/blob/main/docs/pages/under-construction.md#vb)
 
 This library answers questions about networks. A network is a set of points with links between some of them. Mathematicians call it a graph. Roads and towns, computers and cables, or people and friendships are all graphs. The library counts and measures things in a graph. Engineers, scientists and students use it. Most answers are exact whole numbers, with no rounding. Here is one example. Take 4 towns in a ring, joined by 4 roads. The library tells you that there are 4 ways to keep all towns joined with only 3 roads. It also tells you that the two farthest towns are 2 roads apart.
+
+This package is a pure Go port of the Rust crate in this repository. It uses the Go standard library only.
 
 ## Words to know
 
@@ -29,23 +33,17 @@ Each function In this page, a polynomial is a list of whole-number coefficients 
 
 ## Install
 
-The package is not on a registry. `go get` does not work yet. Build it from a checkout of the repository.
+In your Go module, run:
+
+```sh
+go get ricemath.com/graph-invariants@latest
+```
 
 - **Go version:** Go 1.24 or newer.
-- **Platforms:** the pure Go package builds for linux/amd64, linux/arm64, darwin/arm64, windows/amd64, js/wasm and linux/s390x. It needs no C compiler and no other Go module.
-- **Steps:** clone the repository. In your own `go.mod`, add a `require` line and a `replace` line that points to the `go/` folder of the clone.
+- **Platforms:** the pure Go package builds for linux/amd64, linux/arm64, darwin/arm64, windows/amd64, js/wasm and linux/s390x. It needs no cgo, no C compiler and no other Go module.
+- **Import:** `import "ricemath.com/graph-invariants"`. The package name is `graphinvariants`.
 
-```gomod
-require ricemath.com/graph-invariants v0.0.0
-
-replace ricemath.com/graph-invariants => ../ricemath-graph-invariants/go
-```
-
-Change the path after `=>` to the `go/` folder of your clone. The import line is:
-
-```go
-import graphinvariants "ricemath.com/graph-invariants"
-```
+See [INSTALL.md](INSTALL.md) for fixed versions, offline builds and work from a clone.
 
 ## Quick start
 
@@ -154,7 +152,67 @@ A graph has at most 32 vertices. This table is the index. Each name links to its
 | [`Girth`](#girth) | Tells you the length of the shortest cycle. |
 | [`TriangleCount`](#trianglecount) | Tells you how many triangles the graph has. |
 
-Build a graph first with a constructor, for example `graphinvariants.GraphCycle(4)`. A constructor returns `(Graph, error)`. Pass the graph to a function as `&g`.
+Build a graph first with a constructor, for example `graphinvariants.GraphCycle(4)`. Most constructors return `(Graph, error)`. `GraphPetersen` returns `Graph`. Pass the graph to a function as `&g`.
+
+The package also exports these types, constructors and invariant functions.
+The [Go reference](https://pkg.go.dev/ricemath.com/graph-invariants) gives their full signatures.
+
+| Name | What it gives |
+|---|---|
+| `SignlessLaplacianCharacteristicPolynomial` | Gives the exact polynomial whose roots are the signless Laplacian eigenvalues. |
+| `DistanceCharacteristicPolynomial` | Gives the exact polynomial whose roots are the distance matrix eigenvalues. |
+| `SeidelCharacteristicPolynomial` | Gives the exact polynomial whose roots are the Seidel matrix eigenvalues. |
+| `WalkCount` | Counts walks with a given length. |
+| `ClosedWalkCount` | Counts walks that return to their start. |
+| `LineGraph` | Makes a graph with one vertex for each edge of the input graph. |
+| `ChromaticIndex` | Gives the fewest colours for edges that share no colour at a vertex. |
+| `AcyclicOrientationCount` | Counts ways to direct the edges with no directed cycle. |
+| `ProperColouringCount` | Counts proper colourings with a given number of colours. |
+| `InvalidInputError` | Gives the argument name and the reason it is invalid. |
+| `NoValueError` | Gives the reason a valid input has no result. |
+| `LabeledRootedTreeCount` | Counts labeled trees with a chosen root. |
+| `LabeledForestCount` | Counts labeled forests. |
+| `UnlabeledRootedTreeCount` | Counts unlabeled trees with a chosen root. |
+| `UnlabeledConnectedGraphCount` | Counts connected unlabeled graphs. |
+| `UnlabeledForestCount` | Counts unlabeled forests. |
+| `LabeledEvenGraphCount` | Counts labeled graphs where each vertex has even degree. |
+| `LabeledBicolouredGraphCount` | Counts labeled graphs with two chosen vertex colours and edges only between different colours. |
+| `Graph` | Holds a simple undirected graph. Its zero value has no vertices. |
+| `GraphEmpty` | Makes isolated vertices. |
+| `GraphFromEdges` | Makes a graph from checked endpoint pairs. |
+| `GraphPath` | Makes a path. |
+| `GraphCycle` | Makes a cycle. |
+| `GraphComplete` | Joins each pair of distinct vertices. |
+| `GraphCompleteBipartite` | Joins each vertex in one set to each vertex in the other set. |
+| `GraphStar` | Makes a graph with one center joined to all other vertices. |
+| `GraphWheel` | Makes a cycle with a center joined to each vertex. |
+| `GraphHypercube` | Makes a hypercube. |
+| `GraphGrid` | Makes a rectangular grid. |
+| `GraphPetersen` | Makes the Petersen graph. |
+| `Edges` | Visits endpoint pairs in order. |
+| `Float` | Accepts float32, float64 and types defined from them. |
+| `DominationPolynomial` | Counts sets of each size that meet or neighbour every vertex. |
+| `DominationNumber` | Gives the smallest set that meets or neighbours every vertex. |
+| `IndependentDominationNumber` | Gives the smallest independent set that meets or neighbours every vertex. |
+| `VertexCoverNumber` | Gives the fewest vertices that meet every edge. |
+| `MatchingNumber` | Gives the largest number of edges that share no vertex. |
+| `MaximumMatching` | Writes a largest matching into a caller slice. |
+| `HosoyaIndex` | Counts all matchings, including the empty matching. |
+| `EdgeCoverNumber` | Gives the fewest edges that meet every vertex. |
+| `Eccentricity` | Gives the longest shortest distance from a vertex. |
+| `Center` | Gives the vertex set with the smallest eccentricity. |
+| `Periphery` | Gives the vertex set with the largest eccentricity. |
+| `IsBipartite` | Tests whether vertices can have two colours with no same-colour edge. |
+| `OddGirth` | Gives the length of the shortest odd cycle. |
+| `HyperWienerIndex` | Sums half the distance plus its square for each unordered vertex pair. |
+| `DegreeDistance` | Sums each distance times the sum of its endpoint degrees. |
+| `GutmanIndex` | Sums each distance times the product of its endpoint degrees. |
+| `IntPoly` | Holds a polynomial with signed 128-bit coefficients. |
+| `IntPolyFromCoefficients` | Copies coefficients in order from the constant term upward. |
+| `TuttePoly` | Holds a polynomial in two variables with unsigned 64-bit coefficients. |
+| `TuttePolyFromCoefficients` | Copies a coefficient table with the y power varying fastest. |
+| `FlowPolynomial` | Gives the polynomial that counts flows with no zero edge value. |
+| `ReliabilityPolynomial` | Gives the polynomial for the probability that retained edges connect all vertices. |
 
 ### `AdjacencySpectrum`
 
@@ -1190,11 +1248,17 @@ The Quick start has a complete program for an error. A graph with no vertices ha
 
 ## Release notes
 
-Newest first. This list shows what a Go user can see. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-graph-invariants/blob/main/CHANGELOG.md).
+Newest first. This list shows what a Go user can see. The Go list is in [CHANGELOG.md](CHANGELOG.md).
 
-- **Unreleased:** the Go package `graphinvariants` is in the repository. It has all the functions, the graph builders, `IntPoly` and `TuttePoly`, the two error kinds, and spectra in `float32` and `float64`. Build it from a checkout. No registry has it.
+- **0.1.1:** first Go release. It has all the functions, the graph builders, `IntPoly` and `TuttePoly`, the two error kinds, and spectra in `float32` and `float64`.
+
+Release tags have the form `go/vX.Y.Z`, for example `go/v0.1.1`. The version is the version of the Rust crate that this module ports. Version v0 makes no stability promise.
 
 ## Help
+
+Read the [package documentation](https://pkg.go.dev/ricemath.com/graph-invariants) and the [Go guide](https://github.com/ricemath/ricemath-graph-invariants/blob/HEAD/docs/go.md). See [CONTRIBUTING.md](CONTRIBUTING.md) to work on the port.
+
+The licence is MIT OR Apache-2.0. Choose [LICENSE-MIT](LICENSE-MIT) or [LICENSE-APACHE](LICENSE-APACHE) in this folder.
 
 To report a fault or ask a question, use the [issues page](https://github.com/ricemath/ricemath-graph-invariants/issues).
 
@@ -1202,8 +1266,35 @@ To report a fault or ask a question, use the [issues page](https://github.com/ri
 
 This part is for people who work on the package. Users do not need it.
 
+This complete program is the first marked example in [example_test.go](example_test.go).
+
+```go
+package main
+
+import (
+	"fmt"
+
+	graphinvariants "ricemath.com/graph-invariants"
+)
+
+func main() {
+	// The first characteristic_polynomial fixture is the graph with no vertices.
+	g := graphinvariants.Graph{}
+	p, err := graphinvariants.CharacteristicPolynomial(&g)
+	if err != nil {
+		fmt.Printf("characteristic_polynomial: %v\n", err)
+		return
+	}
+	fmt.Printf("characteristic_polynomial: %.10g\n", float64(p.Coefficient(0).Int64()))
+}
+```
+
+```text
+characteristic_polynomial: 1
+```
+
 - The package `go/` ports every public invariant of the Rust crate. It uses the Go standard library only and does not call the C library. Name map from Rust to Go, for every function and method: [docs/go.md](https://github.com/ricemath/ricemath-graph-invariants/blob/main/docs/go.md).
-- Other Go names that this page does not show: the graph builders (`GraphEmpty`, `GraphFromEdges`, `GraphPath`, `GraphCycle`, `GraphComplete`, `GraphCompleteBipartite`, `GraphStar`, `GraphWheel`, `GraphHypercube`, `GraphGrid`, `GraphPetersen`), the graph methods (`Order`, `Size`, `HasEdge`, `Neighbors`, `Degree`, `VertexSet`, `Complement`, `Edges`, `WithoutEdge`, `WithEdge`, `WithoutVertex`, `Contract`), and the constants `MaxVertices` (32), `MaxTutteEdges` (24) and `MaxDominationVertices` (24). The package has 61 invariant functions. This page shows the 27 functions of the core set.
+- Other Go names: the graph builders (`GraphEmpty`, `GraphFromEdges`, `GraphPath`, `GraphCycle`, `GraphComplete`, `GraphCompleteBipartite`, `GraphStar`, `GraphWheel`, `GraphHypercube`, `GraphGrid`, `GraphPetersen`), the graph methods (`Order`, `Size`, `HasEdge`, `Neighbors`, `Degree`, `VertexSet`, `Complement`, `Edges`, `WithoutEdge`, `WithEdge`, `WithoutVertex`, `Contract`), and the constants `MaxVertices` (32), `MaxTutteEdges` (24) and `MaxDominationVertices` (24). The package has 61 invariant functions. This page shows the 27 functions of the core set.
 - Limits: expensive recursions (chromatic, Tutte, matching, independence and domination) can take exponential time. The size limits are not promises of running time.
 - Products that feed a sum are written `T(x*y) + z`. The explicit conversion rounds the product before the addition, so no processor fuses the two steps into one. Go `math` functions are not the Rust `libm` functions, so spectrum bits can differ.
 - Tests: the Go tests replay the generated reference tables that the Rust tests also use. Property tests check graph families, identities, limits and error cases. `TestEveryRustFunctionHasAGoFunction` checks the function map. `TestDocsGoNamesEveryFunction` and `TestDocsGoHoldsTheExample` check docs/go.md. `TestReadmeExamplesRun` runs every example of this page and compares the output with the page.

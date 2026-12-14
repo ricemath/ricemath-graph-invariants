@@ -21,14 +21,13 @@ It uses the Go standard library only and does not call the C library.
 
 The module path is `ricemath.com/graph-invariants`,
 and the package name is `graphinvariants`. Use Go 1.24 or newer.
-The package is not published. Use a clone and a `replace` line in your own
-`go.mod`, replacing the local path below with the clone's `go/` directory:
+Install from the module proxy in your Go module:
 
-```gomod
-require ricemath.com/graph-invariants v0.0.0
-
-replace ricemath.com/graph-invariants => ../ricemath-graph-invariants-rust/go
+```sh
+go get ricemath.com/graph-invariants@latest
 ```
+
+See the [module README](../go/README.md) for examples and installation details.
 
 Import it with:
 
