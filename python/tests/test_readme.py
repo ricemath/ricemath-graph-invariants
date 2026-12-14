@@ -70,9 +70,7 @@ def test_readme_sections() -> None:
 def test_readme_function_sections() -> None:
     """Given the public functions, when the page is read, then each has a full section."""
     document = readme_text()
-    stub = (PYTHON / "pyrmathgraphinvariants" / "__init__.pyi").read_text(
-        encoding="utf-8"
-    )
+    stub = (PYTHON / "pyrmathgraphinvariants" / "__init__.pyi").read_text(encoding="utf-8")
     names = [
         name
         for name in re.findall(r"^def ([a-z]\w*)\(", stub, flags=re.MULTILINE)
