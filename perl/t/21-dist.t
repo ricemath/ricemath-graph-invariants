@@ -84,7 +84,8 @@ if (@archives) {
     is( $meta->{'meta-spec'}{version}, 2,        'metadata uses spec 2' );
     is( $meta->{version},              'v0.1.1', 'metadata uses strict version' );
     is( $meta->{author},               ['Kevin J. Rice <info@ricemath.com>'], 'metadata author' );
-    is( $meta->{license},              [qw(mit apache_2_0)],                  'metadata licences' );
+    my %licenses = map { $_ => 1 } @{ $meta->{license} };
+    is( [ sort keys %licenses ], [qw(apache_2_0 mit)], 'metadata licences' );
     my $repo = 'https://github.com/ricemath/ricemath-graph-invariants';
     is( $meta->{resources},
         {   homepage   => "$repo/blob/HEAD/docs/perl.md",
