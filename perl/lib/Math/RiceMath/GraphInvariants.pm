@@ -62,8 +62,7 @@ __END__
 
 =head1 NAME
 
-Math::RiceMath::GraphInvariants - Counts, polynomials, spectra and measures of small
-graphs
+Math::RiceMath::GraphInvariants - Counts, polynomials, spectra and measures of small graphs
 
 =head1 VERSION
 
@@ -90,21 +89,21 @@ This program prints:
 
 =head1 DESCRIPTION
 
-This library answers questions about graphs. A graph is a set of vertices with edges
-between some of them. The library counts and measures things in a graph. Most answers
-are exact whole numbers with no rounding.
+This library answers questions about graphs. A graph is a set of vertices with edges between
+some of them. The library counts and measures things in a graph. Most answers are exact
+whole numbers with no rounding.
 
 The library calculates spanning tree counts, characteristic and related polynomials,
 chromatic, independence, clique, domination and matching numbers and polynomials, Tutte,
-flow and reliability polynomials, distance and cycle measures, spectra, and counts of
-graph families.
+flow and reliability polynomials, distance and cycle measures, spectra, and counts of graph
+families.
 
 A graph is simple, undirected and unweighted. A graph has at most 32 vertices. Some
 functions have a lower limit. Some functions can take exponential time.
 
-The module is pure Perl. It has no runtime dependency outside the Perl core. Build a
-graph with a constructor of L<Math::RiceMath::GraphInvariants::Graph>. Pass the graph
-object to a function.
+The module is pure Perl. It has no runtime dependency outside the Perl core. Build a graph
+with a constructor of L<Math::RiceMath::GraphInvariants::Graph>. Pass the graph object to a
+function.
 
 =head1 INSTALLATION
 
@@ -123,37 +122,36 @@ To install from an unpacked copy of the distribution, run these commands:
 
 =head1 EXPORTS
 
-The module exports nothing by default. Each function in C<@EXPORT_OK> is an optional
-export. Name each function that you need:
+The module exports nothing by default. Each function in C<@EXPORT_OK> is an optional export.
+Name each function that you need:
 
     use Math::RiceMath::GraphInvariants qw(spanning_tree_count diameter);
 
 =head1 FUNCTIONS
 
-In this section, C<$g> is a Graph object, C<$n> is a nonnegative vertex count, C<$v> is
-a zero-based vertex, and C<$k> is an integer. C<\@out> is an array reference. A
-one-variable polynomial is an IntPoly object. The Tutte polynomial is a TuttePoly
-object. The IntPoly C<coefficients> method returns the whole-number coefficients from the
-constant term upward, as decimal strings.
+In this section, C<$g> is a Graph object, C<$n> is a nonnegative vertex count, C<$v> is a
+zero-based vertex, and C<$k> is an integer. C<\@out> is an array reference. A one-variable
+polynomial is an IntPoly object. The Tutte polynomial is a TuttePoly object. The IntPoly
+C<coefficients> method returns the whole-number coefficients from the constant term upward,
+as decimal strings.
 
-Each example shows the call form. Start with these lines. Replace C<NAME> with the
-function name. Unless an example sets C<$g>, it uses this cycle of four vertices.
+Each example shows the call form. Start with these lines. Replace C<NAME> with the function
+name. Unless an example sets C<$g>, it uses this cycle of four vertices.
 
     use Math::RiceMath::GraphInvariants qw(NAME);
     use Math::RiceMath::GraphInvariants::Graph ();
     my $g = Math::RiceMath::GraphInvariants::Graph->cycle(4);
 
-Use checked graph constructors. The functions expect Graph objects and the stated
-argument types. They do not check all Perl types.
+Use checked graph constructors. The functions expect Graph objects and the stated argument
+types. They do not check all Perl types.
 
-Here, C<A> is the adjacency matrix. C<D> is the diagonal degree matrix. C<I> is the
-identity matrix. C<J> has every entry equal to one. An eccentricity is the greatest
-distance from a vertex to another vertex. A vertex cover meets every edge. An edge cover
-meets every vertex. Every vertex is in a dominating set or has a neighbor in that set.
+Here, C<A> is the adjacency matrix. C<D> is the diagonal degree matrix. C<I> is the identity
+matrix. C<J> has every entry equal to one. An eccentricity is the greatest distance from a
+vertex to another vertex. A vertex cover meets every edge. An edge cover meets every vertex.
+Every vertex is in a dominating set or has a neighbor in that set.
 
-Colouring, Tutte, matching, independence and domination functions can take exponential
-time. The limits below describe supported inputs. They do not give a practical time
-limit.
+Colouring, Tutte, matching, independence and domination functions can take exponential time.
+The limits below describe supported inputs. They do not give a practical time limit.
 
 =head2 characteristic_polynomial
 
@@ -162,8 +160,8 @@ det(xI-A).
 
 Inputs: C<g>: a Graph object (at most 32 vertices).
 
-Errors: C<NoValue> if a coefficient or intermediate value does not fit the signed
-128-bit type.
+Errors: C<NoValue> if a coefficient or intermediate value does not fit the signed 128-bit
+type.
 
     print join( q{ }, @{ characteristic_polynomial($g)->coefficients } ), "\n";
 
@@ -174,8 +172,8 @@ det(xI-(D-A)).
 
 Inputs: C<g>: a Graph object (at most 32 vertices).
 
-Errors: C<NoValue> if a coefficient or intermediate value does not fit the signed
-128-bit type.
+Errors: C<NoValue> if a coefficient or intermediate value does not fit the signed 128-bit
+type.
 
     print join( q{ }, @{ laplacian_characteristic_polynomial($g)->coefficients } ), "\n";
 
@@ -186,8 +184,8 @@ IntPoly: det(xI-(D+A)).
 
 Inputs: C<g>: a Graph object (at most 32 vertices).
 
-Errors: C<NoValue> if a coefficient or intermediate value does not fit the signed
-128-bit type.
+Errors: C<NoValue> if a coefficient or intermediate value does not fit the signed 128-bit
+type.
 
     print join( q{ }, @{ signless_laplacian_characteristic_polynomial($g)->coefficients } ), "\n";
 
@@ -198,8 +196,8 @@ Seidel matrix J-I-2A.
 
 Inputs: C<g>: a Graph object (at most 32 vertices).
 
-Errors: C<NoValue> if a coefficient or intermediate value does not fit the signed
-128-bit type.
+Errors: C<NoValue> if a coefficient or intermediate value does not fit the signed 128-bit
+type.
 
     print join( q{ }, @{ seidel_characteristic_polynomial($g)->coefficients } ), "\n";
 
@@ -246,8 +244,8 @@ IntPoly: the number of proper colourings as a function of the number of colours.
 
 Inputs: C<g>: a Graph object.
 
-Errors: C<NoValue> if a coefficient or intermediate value does not fit the signed
-128-bit type.
+Errors: C<NoValue> if a coefficient or intermediate value does not fit the signed 128-bit
+type.
 
     print join( q{ }, @{ chromatic_polynomial($g)->coefficients } ), "\n";
 
@@ -302,8 +300,8 @@ chromatic polynomial at C<k>.
 
 Inputs: C<g>: a Graph object. C<k>: an integer, the number of colours.
 
-Errors: C<NoValue> if the result or an intermediate value does not fit its integer type.
-A negative count also gives C<NoValue>.
+Errors: C<NoValue> if the result or an intermediate value does not fit its integer type. A
+negative count also gives C<NoValue>.
 
     print proper_colouring_count($g, 2), "\n";
 
@@ -346,8 +344,7 @@ result or an intermediate value is outside the range of C<u128>.
 =head2 unlabeled_graph_count
 
 Tells you how many graphs on `n` vertices are different when you ignore the names of the
-vertices. Returns: A Math::BigInt object, at most the largest C<u128> value: Unlabeled
-simple graph count.
+vertices. Returns: A Math::BigInt object in the C<u128> range.
 
 Inputs: C<n>: an integer from 0 to 16.
 
@@ -359,8 +356,7 @@ result or an intermediate value is outside the range of C<u128>.
 =head2 unlabeled_tree_count
 
 Tells you how many trees on `n` vertices are different when you ignore the names of the
-vertices. Returns: A Math::BigInt object, at most the largest C<u128> value: Unlabeled
-unrooted tree count.
+vertices. Returns: A Math::BigInt object in the C<u128> range.
 
 Inputs: C<n>: an integer from 0 to 84.
 
@@ -550,8 +546,8 @@ coefficient of x^(n-2k) is (-1)^k times the number of matchings of size k.
 
 Inputs: C<g>: a Graph object.
 
-Errors: C<NoValue> if a coefficient or intermediate value does not fit the signed
-128-bit type.
+Errors: C<NoValue> if a coefficient or intermediate value does not fit the signed 128-bit
+type.
 
     print join( q{ }, @{ matching_polynomial($g)->coefficients } ), "\n";
 
@@ -731,8 +727,8 @@ distance from C<v>.
 
 Inputs: C<g>: a Graph object. C<v>: a zero-based vertex.
 
-Errors: C<InvalidInput> (name C<v>) if C<v> is not a vertex. C<NoValue> if the graph is
-not connected.
+Errors: C<InvalidInput> (name C<v>) if C<v> is not a vertex. C<NoValue> if the graph is not
+connected.
 
     print eccentricity($g, 0), "\n";
 
@@ -775,11 +771,11 @@ Gives the eigenvalues of the adjacency matrix. Returns: An integer: the number o
 written, which equals the vertex count. The function writes the eigenvalues of A in
 ascending order as double-precision numbers. It keeps later slots.
 
-Inputs: C<g>: a Graph object (0 to 32 vertices). C<out>: an array reference with at
-least as many slots as vertices.
+Inputs: C<g>: a Graph object (0 to 32 vertices). C<out>: an array reference with at least as
+many slots as vertices.
 
-Errors: C<InvalidInput> (name C<out>) if C<out> has fewer slots than the graph has
-vertices. C<NoValue> if the method does not settle in 64 sweeps.
+Errors: C<InvalidInput> (name C<out>) if C<out> has fewer slots than the graph has vertices.
+C<NoValue> if the method does not settle in 64 sweeps.
 
     my @out = (0) x $g->order;
     my $count = adjacency_spectrum($g, \@out);
@@ -791,11 +787,11 @@ Gives the eigenvalues of the Laplacian matrix. Returns: An integer: the number o
 written, which equals the vertex count. The function writes the eigenvalues of D-A in
 ascending order as double-precision numbers. It keeps later slots.
 
-Inputs: C<g>: a Graph object (0 to 32 vertices). C<out>: an array reference with at
-least as many slots as vertices.
+Inputs: C<g>: a Graph object (0 to 32 vertices). C<out>: an array reference with at least as
+many slots as vertices.
 
-Errors: C<InvalidInput> (name C<out>) if C<out> has fewer slots than the graph has
-vertices. C<NoValue> if the method does not settle in 64 sweeps.
+Errors: C<InvalidInput> (name C<out>) if C<out> has fewer slots than the graph has vertices.
+C<NoValue> if the method does not settle in 64 sweeps.
 
     my @out = (0) x $g->order;
     my $count = laplacian_spectrum($g, \@out);
@@ -807,11 +803,11 @@ Gives the eigenvalues of the signless Laplacian matrix (degrees plus adjacency).
 integer: the number of values written, which equals the vertex count. The function writes
 the eigenvalues of D+A in ascending order as double-precision numbers. It keeps later slots.
 
-Inputs: C<g>: a Graph object (0 to 32 vertices). C<out>: an array reference with at
-least as many slots as vertices.
+Inputs: C<g>: a Graph object (0 to 32 vertices). C<out>: an array reference with at least as
+many slots as vertices.
 
-Errors: C<InvalidInput> (name C<out>) if C<out> has fewer slots than the graph has
-vertices. C<NoValue> if the method does not settle in 64 sweeps.
+Errors: C<InvalidInput> (name C<out>) if C<out> has fewer slots than the graph has vertices.
+C<NoValue> if the method does not settle in 64 sweeps.
 
     my @out = (0) x $g->order;
     my $count = signless_laplacian_spectrum($g, \@out);
@@ -824,11 +820,11 @@ values written, which equals the vertex count. The function writes the eigenvalu
 I-D^(-1/2) A D^(-1/2) (a zero diagonal entry for an isolated vertex) in ascending order as
 double-precision numbers. It keeps later slots.
 
-Inputs: C<g>: a Graph object (0 to 32 vertices). C<out>: an array reference with at
-least as many slots as vertices.
+Inputs: C<g>: a Graph object (0 to 32 vertices). C<out>: an array reference with at least as
+many slots as vertices.
 
-Errors: C<InvalidInput> (name C<out>) if C<out> has fewer slots than the graph has
-vertices. C<NoValue> if the method does not settle in 64 sweeps.
+Errors: C<InvalidInput> (name C<out>) if C<out> has fewer slots than the graph has vertices.
+C<NoValue> if the method does not settle in 64 sweeps.
 
     my @out = (0) x $g->order;
     my $count = normalized_laplacian_spectrum($g, \@out);
@@ -884,26 +880,25 @@ overflow.
 =head1 ERRORS
 
 A failed call throws an object. Catch it with C<eval>, and read C<$@> at once. Test the
-class with C<ref> and C<isa>. The object turns into its message text when you print it.
-The base class is L<Math::RiceMath::GraphInvariants::Error>. It has the methods C<kind>,
-C<message>, C<to_string>, C<new> and C<throw>.
-Each listed field has an accessor with the same name.
-C<new> constructs an error object. C<throw> constructs and throws it.
+class with C<ref> and C<isa>. The object turns into its message text when you print it. The
+base class is L<Math::RiceMath::GraphInvariants::Error>. It has the methods C<kind>,
+C<message>, C<to_string>, C<new> and C<throw>. Each listed field has an accessor with the
+same name. C<new> constructs an error object. C<throw> constructs and throws it.
 
 =over 4
 
 =item C<Math::RiceMath::GraphInvariants::Error::InvalidInput>
 
-Fields: C<kind> (C<InvalidInput>), C<message>, C<name> and C<reason>. The module throws
-it when an argument is wrong: a bad size, a loop, a repeated edge, a vertex out of
-range, or an output array that is too short.
+Fields: C<kind> (C<InvalidInput>), C<message>, C<name> and C<reason>. The module throws it
+when an argument is wrong: a bad size, a loop, a repeated edge, a vertex out of range, or an
+output array that is too short.
 
 =item C<Math::RiceMath::GraphInvariants::Error::NoValue>
 
-Fields: C<kind> (C<NoValue>), C<message> and C<reason>. The module throws it when the
-answer does not exist or does not fit: a missing distance or cycle, an integer overflow,
-or a spectrum run that does not settle in 64 sweeps. The class method C<overflow> throws
-it for an integer that does not fit.
+Fields: C<kind> (C<NoValue>), C<message> and C<reason>. The module throws it when the answer
+does not exist or does not fit: a missing distance or cycle, an integer overflow, or a
+spectrum run that does not settle in 64 sweeps. The class method C<overflow> throws it for
+an integer that does not fit.
 
 =back
 
@@ -921,17 +916,17 @@ Example:
 
 =head1 NUMBER TYPES AND ACCURACY
 
-Exact counts are Perl scalars, or Math::BigInt objects when the number is large. Print
-them with C<"$value"> or C<%s> to keep all digits. Do not turn them into floats.
+Exact counts are Perl scalars, or Math::BigInt objects when the number is large. Print them
+with C<"$value"> or C<%s> to keep all digits. Do not turn them into floats.
 
-An IntPoly has signed 128-bit coefficients. A TuttePoly has coefficients up to 64 bits.
-The IntPoly C<coefficients> method returns decimal strings. The module keeps the integer limits
+An IntPoly has signed 128-bit coefficients. A TuttePoly has coefficients up to 64 bits. The
+IntPoly C<coefficients> method returns decimal strings. The module keeps the integer limits
 of the reference code and throws C<NoValue> on overflow. It does not wrap.
 
 Spectra are Perl floating-point numbers (double precision). Perl has no single-precision
 mode. Spectra use Perl floating-point arithmetic. Compare spectra with a bound, not with
-C<==>. In the tests, the largest error was 5.201 in units of machine epsilon times the
-size of the matrix values. The test limit is 64 of these units.
+C<==>. In the tests, the largest error was 5.201 in units of machine epsilon times the size
+of the matrix values. The test limit is 64 of these units.
 
 Exact results are equal to the reference values from other tools.
 
@@ -939,12 +934,10 @@ Exact results are equal to the reference values from other tools.
 
 L<Math::RiceMath>, L<Math::RiceMath::GraphInvariants::Graph>,
 L<Math::RiceMath::GraphInvariants::Error>, L<Math::RiceMath::GraphInvariants::Poly>,
-L<Math::RiceMath::GraphInvariants::Charpoly>,
-L<Math::RiceMath::GraphInvariants::Chromatic>,
+L<Math::RiceMath::GraphInvariants::Charpoly>, L<Math::RiceMath::GraphInvariants::Chromatic>,
 L<Math::RiceMath::GraphInvariants::Families>,
 L<Math::RiceMath::GraphInvariants::Independence>,
-L<Math::RiceMath::GraphInvariants::Matching>,
-L<Math::RiceMath::GraphInvariants::Metric>,
+L<Math::RiceMath::GraphInvariants::Matching>, L<Math::RiceMath::GraphInvariants::Metric>,
 L<Math::RiceMath::GraphInvariants::Spectrum>, L<Math::RiceMath::GraphInvariants::Trees>,
 L<Math::RiceMath::GraphInvariants::Tutte>.
 
@@ -958,8 +951,7 @@ Project home: L<https://ricemath.com/>.
 To report a fault or ask a question, use the issues page:
 L<https://github.com/ricemath/ricemath-graph-invariants/issues>.
 
-The documentation is also at
-L<https://metacpan.org/pod/Math::RiceMath::GraphInvariants>.
+The documentation is also at L<https://metacpan.org/pod/Math::RiceMath::GraphInvariants>.
 
 =head1 AUTHOR
 

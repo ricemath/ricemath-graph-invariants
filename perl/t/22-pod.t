@@ -74,7 +74,7 @@ for my $name (@exports) {
     for my $field (qw(Inputs Errors)) {
         like( $body{$name} // q{}, qr/^\Q$field\E:[ ]*\S/mx, "$name documents $field" );
     }
-    like( $body{$name} // q{}, qr/Returns:[ ]*\S/x, "$name documents its return value" );
+    like( $body{$name} // q{}, qr/Returns:\s*\S/x,           "$name documents its return value" );
     like( $body{$name} // q{}, qr/^[ ]{4}.*\b\Q$name\E\(/mx, "$name has a call example" );
 }
 
@@ -117,7 +117,8 @@ for my $name (@exports) {
     my ($example) = ( $body{$name} // q{} ) =~ /(^[ ]{4}\S.*)\z/msx;
     $example //= q{};
     print {$example_out} "{ # $name\n";
-    print {$example_out} "my \$g = Math::RiceMath::GraphInvariants::Graph->cycle(4);\n";
+    print {$example_out} "my \$g = Math::RiceMath::GraphInvariants::Graph->cycle(4);\n"
+        if $example !~ /my[ ]\$g\b/x;
     print {$example_out} $example, "}\n";
 }
 close $example_out or die "Cannot close $examples: $!\n";
