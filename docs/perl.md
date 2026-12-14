@@ -29,7 +29,9 @@ Each function In this page, a polynomial is a list of whole-number coefficients 
 
 ## Install
 
-The module is not on CPAN. Build and use it from a checkout of the repository. It is pure Perl, so it needs no compiler and no other module.
+Install the module from CPAN with `cpanm Math::RiceMath::GraphInvariants`. See [the module page on MetaCPAN](https://metacpan.org/pod/Math::RiceMath::GraphInvariants).
+
+The module is pure Perl, so it needs no compiler and no other module.
 
 - **Perl version:** Perl 5.20 or newer, on any platform that runs Perl.
 - **Version of the module:** 0.1.1.

@@ -82,6 +82,22 @@ if ( -f $cargo_path ) {
     is( $perl_version, 'v' . $cargo_version, 'Version matches Cargo.toml' );
 }
 
+# Given a repository checkout, when the CPAN workflow is inspected, then manual runs test only.
+my $workflow = File::Spec->catfile( $dist, '..', '.github', 'workflows', 'cpan.yml' );
+if ( -f File::Spec->catfile( $dist, '..', 'Cargo.toml' ) ) {
+    ok( -f $workflow, 'CPAN workflow exists in a repository checkout' );
+    my $workflow_text = read_text($workflow);
+    like( $workflow_text, qr/tags:\s*\[[^\]]*perl-v\*/xms, 'workflow triggers on perl-v tags' );
+    like( $workflow_text, qr/^\s*workflow_dispatch\s*$/xms, 'workflow supports manual runs' );
+    like( $workflow_text, qr/^\s*environment:\s*cpan\s*$/xms, 'publish uses cpan environment' );
+    like(
+        $workflow_text,
+        qr/^\s*if:\s*github\.event_name\s*==\s*'push'\s*&&\s*startsWith\(github\.ref,\s*'refs\/tags\/perl-v'\)/xms,
+        'publish is restricted to perl-v tag pushes'
+    );
+    like( $workflow_text, qr/^\s*run:.*cpan-upload/xms, 'workflow invokes cpan-upload' );
+}
+
 # Given bundled tables in a checkout, when compared, then all bytes match their sources.
 my $source = File::Spec->catdir( $dist, '..', 'tests' );
 if ( -d File::Spec->catdir( $source, 'fixtures' ) ) {
