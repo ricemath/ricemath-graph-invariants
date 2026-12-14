@@ -12,6 +12,4 @@ is
 
    Max_Vertices_Real : constant Real := Real (Max_Vertices);
 
-   Digits_Of_Real : constant Positive := Real'Digits;
-
 end Ricemath_Graph_Invariants.Generic_Library;

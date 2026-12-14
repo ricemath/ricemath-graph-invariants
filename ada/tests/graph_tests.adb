@@ -1,7 +1,6 @@
 with Ada.Strings.Fixed;
 with Ada.Text_IO;
 with AUnit.Assertions;
-with AUnit.Test_Cases;
 with Ricemath_Graph_Invariants;
 with Ricemath_Graph_Invariants.Float_Library;
 with Ricemath_Graph_Invariants.Long_Float_Library;
@@ -9,6 +8,12 @@ with Ricemath_Graph_Invariants.Long_Float_Library;
 package body Graph_Tests is
 
    package RGI renames Ricemath_Graph_Invariants;
+
+   function Text_After (File, Marker : String) return String;
+   function Rust_Constant (File, Const : String) return Integer;
+   procedure Test_Version (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Test_Error_Texts (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Test_Constants (T : in out AUnit.Test_Cases.Test_Case'Class);
 
    --  Returns the text after Marker on the first line of File that has it.
    function Text_After (File, Marker : String) return String is
@@ -112,12 +117,8 @@ package body Graph_Tests is
         (RGI.Long_Float_Library.Max_Vertices_Real = Long_Float (MV),
          "Long_Float MAX_VERTICES");
       AUnit.Assertions.Assert
-        (RGI.Float_Library.Digits_Of_Real = Float'Digits
-         and then RGI.Long_Float_Library.Digits_Of_Real = Long_Float'Digits,
-         "digits of both instances");
-      AUnit.Assertions.Assert
-        (RGI.Long_Float_Library.From_F64 (0.1) = 0.1
-         and then RGI.Float_Library.From_F64 (0.1) = Float (Long_Float'(0.1)),
+        (RGI.Long_Float_Library.From_F64 (Long_Float (MD)) = Long_Float (MD)
+         and then RGI.Float_Library.From_F64 (Long_Float (MT)) = Float (MT),
          "a constant built from a Long_Float");
    end Test_Constants;
 

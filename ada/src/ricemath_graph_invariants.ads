@@ -1,5 +1,3 @@
-with Interfaces;
-
 --  Graph invariants of small graphs. An error is a value, not an exception.
 --  This unit has no float arithmetic, so SPARK_Mode is On.
 package Ricemath_Graph_Invariants
@@ -18,7 +16,7 @@ is
 
    type Text is record
       Length : Natural range 0 .. Max_Text := 0;
-      Data   : String (1 .. Max_Text) := (others => ' ');
+      Data   : String (1 .. Max_Text) := [others => ' '];
    end record;
 
    function Make (S : String) return Text
@@ -65,7 +63,7 @@ is
 
    type Graph is record
       Vertex_Count : Natural range 0 .. Max_Vertices := 0;
-      Rows         : Row_Array := (others => 0);
+      Rows         : Row_Array := [others => 0];
    end record;
 
    --  Integer polynomials, with 128-bit coefficients as in Rust.
@@ -73,7 +71,7 @@ is
    type Coefficient_Array is array (0 .. Max_Vertices) of Coefficient;
 
    type Int_Poly is record
-      Coeffs : Coefficient_Array := (others => 0);
+      Coeffs : Coefficient_Array := [others => 0];
       Len    : Positive range 1 .. Max_Vertices + 1 := 1;
    end record;
 
@@ -81,7 +79,7 @@ is
      array (0 .. Max_Tutte_Edges, 0 .. Max_Tutte_Edges) of Coefficient;
 
    type Tutte_Poly is record
-      Coeffs : Tutte_Array := (others => (others => 0));
+      Coeffs : Tutte_Array := (others => [others => 0]);
    end record;
 
 end Ricemath_Graph_Invariants;
