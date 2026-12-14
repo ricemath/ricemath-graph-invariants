@@ -169,9 +169,9 @@ Build a graph first with a constructor, for example `graphinvariants.GraphCycle(
   | `g` | `*Graph` | none | a graph, 1 to 32 vertices | 1 to 32 vertices |
   | `out` | `[]float32` or `[]float64` | none | the array that gets the eigenvalues | at least as many slots as vertices |
 
-- **Result:** `(int, error)`, unit: none. The number of values written, which is the number of vertices. The values are in `out`, from low to high. The values are in `out`, from low to high. For single precision, pass `make([]float32, g.Order())`. All the steps then use `float32`.
+- **Result:** `(int, error)`, unit: none. The number of values written, which is the number of vertices. The values are in `out`, from low to high. For single precision, pass `make([]float32, g.Order())`. All the steps then use `float32`.
 
-- **Errors:** 
+- **Errors:**
   - `ErrInvalidInput`: `out` is too short. Pass an array with at least as many slots as vertices.
   - `ErrNoValue`: the method does not settle after 64 sweeps. The graph gives no result. Try a different graph.
 
@@ -211,9 +211,9 @@ fmt.Printf("%d values: %.4f\n", count, out)
   | `g` | `*Graph` | none | a graph, 1 to 32 vertices | 1 to 32 vertices |
   | `out` | `[]float32` or `[]float64` | none | the array that gets the eigenvalues | at least as many slots as vertices |
 
-- **Result:** `(int, error)`, unit: none. The number of values written. The values are in `out`, from low to high. The values are in `out`, from low to high. For single precision, pass `make([]float32, g.Order())`. All the steps then use `float32`.
+- **Result:** `(int, error)`, unit: none. The number of values written. The values are in `out`, from low to high. For single precision, pass `make([]float32, g.Order())`. All the steps then use `float32`.
 
-- **Errors:** 
+- **Errors:**
   - `ErrInvalidInput`: `out` is too short. Pass an array with at least as many slots as vertices.
   - `ErrNoValue`: the method does not settle after 64 sweeps. The graph gives no result. Try a different graph.
 
@@ -231,11 +231,11 @@ if err != nil {
 	fmt.Println(err)
 	return
 }
-fmt.Printf("%d values: %.4f\n", count, out)
+fmt.Printf("%d values, the largest is %.4f\n", count, out[count-1])
 ```
 
 ```text
-4 values: [-0.0000 4.0000 4.0000 4.0000]
+4 values, the largest is 4.0000
 ```
 
 - **Method:** Cyclic Jacobi iteration.
@@ -253,9 +253,9 @@ fmt.Printf("%d values: %.4f\n", count, out)
   | `g` | `*Graph` | none | a graph, 1 to 32 vertices | 1 to 32 vertices |
   | `out` | `[]float32` or `[]float64` | none | the array that gets the eigenvalues | at least as many slots as vertices |
 
-- **Result:** `(int, error)`, unit: none. The number of values written. The values are in `out`, from low to high. The values are in `out`, from low to high. For single precision, pass `make([]float32, g.Order())`. All the steps then use `float32`.
+- **Result:** `(int, error)`, unit: none. The number of values written. The values are in `out`, from low to high. For single precision, pass `make([]float32, g.Order())`. All the steps then use `float32`.
 
-- **Errors:** 
+- **Errors:**
   - `ErrInvalidInput`: `out` is too short. Pass an array with at least as many slots as vertices.
   - `ErrNoValue`: the method does not settle after 64 sweeps. The graph gives no result. Try a different graph.
 
@@ -295,9 +295,9 @@ fmt.Printf("%d values: %.4f\n", count, out)
   | `g` | `*Graph` | none | a graph, 1 to 32 vertices | 1 to 32 vertices |
   | `out` | `[]float32` or `[]float64` | none | the array that gets the eigenvalues | at least as many slots as vertices |
 
-- **Result:** `(int, error)`, unit: none. The number of values written. The values are in `out`, from low to high. The values are in `out`, from low to high. For single precision, pass `make([]float32, g.Order())`. All the steps then use `float32`.
+- **Result:** `(int, error)`, unit: none. The number of values written. The values are in `out`, from low to high. For single precision, pass `make([]float32, g.Order())`. All the steps then use `float32`.
 
-- **Errors:** 
+- **Errors:**
   - `ErrInvalidInput`: `out` is too short. Pass an array with at least as many slots as vertices.
   - `ErrNoValue`: the method does not settle after 64 sweeps. The graph gives no result. Try a different graph.
 
@@ -315,11 +315,11 @@ if err != nil {
 	fmt.Println(err)
 	return
 }
-fmt.Printf("%d values: %.4f\n", count, out)
+fmt.Printf("%d values, the largest is %.4f\n", count, out[count-1])
 ```
 
 ```text
-3 values: [0.0000 1.5000 1.5000]
+3 values, the largest is 1.5000
 ```
 
 - **Method:** Cyclic Jacobi iteration.
@@ -338,7 +338,7 @@ fmt.Printf("%d values: %.4f\n", count, out)
 
 - **Result:** `(*big.Int, error)`, unit: spanning trees. A whole number. A graph with no vertices gives 0.
 
-- **Errors:** 
+- **Errors:**
   - `ErrNoValue`: the result does not fit in a 128-bit whole number. Use a smaller graph.
 
 - **Example:**
@@ -377,7 +377,7 @@ fmt.Println(n)
 
 - **Result:** `(IntPoly, error)`, unit: none. A polynomial with whole-number coefficients. The coefficients run from the constant term upward. `IntPoly` has the methods `Coefficients`, `Coefficient(k)`, `Degree` and `Evaluate`.
 
-- **Errors:** 
+- **Errors:**
   - `ErrNoValue`: the result does not fit in a 128-bit whole number. Use a smaller graph.
 
 - **Example:**
@@ -416,7 +416,7 @@ fmt.Println(p.Coefficients())
 
 - **Result:** `(IntPoly, error)`, unit: none. A polynomial with whole-number coefficients. The coefficients run from the constant term upward. `IntPoly` has the methods `Coefficients`, `Coefficient(k)`, `Degree` and `Evaluate`.
 
-- **Errors:** 
+- **Errors:**
   - `ErrNoValue`: the result does not fit in a 128-bit whole number. Use a smaller graph.
 
 - **Example:**
@@ -522,7 +522,7 @@ fmt.Println(graphinvariants.ChromaticNumber(&g))
 
 - **Result:** `(TuttePoly, error)`, unit: none. A polynomial in two variables, with whole-number coefficients. `TuttePoly` has the methods `Coefficient(i, j)` (a `uint64`, the coefficient of x^i y^j), `XDegree` and `YDegree`.
 
-- **Errors:** 
+- **Errors:**
   - `ErrInvalidInput`: the graph has more than 24 edges. Use a graph with at most 24 edges.
 
 - **Example:**
@@ -770,7 +770,7 @@ fmt.Println(graphinvariants.CliqueNumber(&g))
 
 - **Result:** `(*big.Int, error)`, unit: graphs. A whole number.
 
-- **Errors:** 
+- **Errors:**
   - `ErrInvalidInput`: `n` is above 16. Use `n` from 0 to 16.
 
 - **Example:**
@@ -804,7 +804,7 @@ fmt.Println(n)
 
 - **Result:** `(*big.Int, error)`, unit: graphs. A whole number.
 
-- **Errors:** 
+- **Errors:**
   - `ErrInvalidInput`: `n` is above 16. Use `n` from 0 to 16.
 
 - **Example:**
@@ -838,7 +838,7 @@ fmt.Println(n)
 
 - **Result:** `(*big.Int, error)`, unit: trees. A whole number.
 
-- **Errors:** 
+- **Errors:**
   - `ErrInvalidInput`: `n` is above 28. Use `n` from 0 to 28.
 
 - **Example:**
@@ -872,7 +872,7 @@ fmt.Println(n)
 
 - **Result:** `(*big.Int, error)`, unit: graphs. A whole number.
 
-- **Errors:** 
+- **Errors:**
   - `ErrInvalidInput`: `n` is above 16. Use `n` from 0 to 16.
 
 - **Example:**
@@ -906,7 +906,7 @@ fmt.Println(n)
 
 - **Result:** `(*big.Int, error)`, unit: trees. A whole number.
 
-- **Errors:** 
+- **Errors:**
   - `ErrInvalidInput`: `n` is above 84. Use `n` from 0 to 84.
 
 - **Example:**
@@ -973,7 +973,7 @@ fmt.Println(graphinvariants.ComponentCount(&g))
 
 - **Result:** `(int, error)`, unit: edges. A whole number of edges.
 
-- **Errors:** 
+- **Errors:**
   - `ErrNoValue`: the graph has no vertices, or the graph is not connected. Use a graph that is not empty and is connected.
 
 - **Example:**
@@ -1012,7 +1012,7 @@ fmt.Println(n)
 
 - **Result:** `(int, error)`, unit: edges. A whole number of edges.
 
-- **Errors:** 
+- **Errors:**
   - `ErrNoValue`: the graph has no vertices, or the graph is not connected. Use a graph that is not empty and is connected.
 
 - **Example:**
@@ -1051,7 +1051,7 @@ fmt.Println(n)
 
 - **Result:** `(uint64, error)`, unit: edges, summed over pairs. A whole number.
 
-- **Errors:** 
+- **Errors:**
   - `ErrNoValue`: the graph has no vertices, or the graph is not connected. Use a graph that is not empty and is connected.
 
 - **Example:**
@@ -1090,7 +1090,7 @@ fmt.Println(n)
 
 - **Result:** `(int, error)`, unit: edges. A whole number of edges.
 
-- **Errors:** 
+- **Errors:**
   - `ErrNoValue`: the graph has no cycle. Use a graph that has a cycle.
 
 - **Example:**

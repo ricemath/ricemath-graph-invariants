@@ -146,9 +146,9 @@ Build a graph first with a constructor of the class `Math::RiceMath::GraphInvari
   | `g` | `Graph` object | none | a graph, 1 to 32 vertices | 1 to 32 vertices |
   | `out` | array reference of numbers | none | the array that gets the eigenvalues | at least as many slots as vertices |
 
-- **Result:** integer, unit: none. The number of values written, which is the number of vertices. The values are in `out`, from low to high. The values are in `out`, from low to high. Perl has no single-precision mode: all values are double-precision numbers.
+- **Result:** integer, unit: none. The number of values written, which is the number of vertices. The values are in `out`, from low to high. Perl has no single-precision mode: all values are double-precision numbers.
 
-- **Errors:** 
+- **Errors:**
   - `InvalidInput`: `out` is too short. Pass an array with at least as many slots as vertices.
   - `NoValue`: the method does not settle after 64 sweeps. The graph gives no result. Try a different graph.
 
@@ -186,9 +186,9 @@ print "$count values: ", join( q{ }, map { sprintf '%.4f', $_ } @out ), "\n";
   | `g` | `Graph` object | none | a graph, 1 to 32 vertices | 1 to 32 vertices |
   | `out` | array reference of numbers | none | the array that gets the eigenvalues | at least as many slots as vertices |
 
-- **Result:** integer, unit: none. The number of values written. The values are in `out`, from low to high. The values are in `out`, from low to high. Perl has no single-precision mode: all values are double-precision numbers.
+- **Result:** integer, unit: none. The number of values written. The values are in `out`, from low to high. Perl has no single-precision mode: all values are double-precision numbers.
 
-- **Errors:** 
+- **Errors:**
   - `InvalidInput`: `out` is too short. Pass an array with at least as many slots as vertices.
   - `NoValue`: the method does not settle after 64 sweeps. The graph gives no result. Try a different graph.
 
@@ -204,11 +204,11 @@ use Math::RiceMath::GraphInvariants::Graph ();
 my $g = Math::RiceMath::GraphInvariants::Graph->complete(4);
 my @out = (0) x $g->order;
 my $count = laplacian_spectrum( $g, \@out );
-print "$count values: ", join( q{ }, map { sprintf '%.4f', $_ } @out ), "\n";
+printf "%d values, the largest is %.4f\n", $count, $out[-1];
 ```
 
 ```text
-4 values: -0.0000 4.0000 4.0000 4.0000
+4 values, the largest is 4.0000
 ```
 
 - **Method:** Cyclic Jacobi iteration.
@@ -226,9 +226,9 @@ print "$count values: ", join( q{ }, map { sprintf '%.4f', $_ } @out ), "\n";
   | `g` | `Graph` object | none | a graph, 1 to 32 vertices | 1 to 32 vertices |
   | `out` | array reference of numbers | none | the array that gets the eigenvalues | at least as many slots as vertices |
 
-- **Result:** integer, unit: none. The number of values written. The values are in `out`, from low to high. The values are in `out`, from low to high. Perl has no single-precision mode: all values are double-precision numbers.
+- **Result:** integer, unit: none. The number of values written. The values are in `out`, from low to high. Perl has no single-precision mode: all values are double-precision numbers.
 
-- **Errors:** 
+- **Errors:**
   - `InvalidInput`: `out` is too short. Pass an array with at least as many slots as vertices.
   - `NoValue`: the method does not settle after 64 sweeps. The graph gives no result. Try a different graph.
 
@@ -266,9 +266,9 @@ print "$count values: ", join( q{ }, map { sprintf '%.4f', $_ } @out ), "\n";
   | `g` | `Graph` object | none | a graph, 1 to 32 vertices | 1 to 32 vertices |
   | `out` | array reference of numbers | none | the array that gets the eigenvalues | at least as many slots as vertices |
 
-- **Result:** integer, unit: none. The number of values written. The values are in `out`, from low to high. The values are in `out`, from low to high. Perl has no single-precision mode: all values are double-precision numbers.
+- **Result:** integer, unit: none. The number of values written. The values are in `out`, from low to high. Perl has no single-precision mode: all values are double-precision numbers.
 
-- **Errors:** 
+- **Errors:**
   - `InvalidInput`: `out` is too short. Pass an array with at least as many slots as vertices.
   - `NoValue`: the method does not settle after 64 sweeps. The graph gives no result. Try a different graph.
 
@@ -284,11 +284,11 @@ use Math::RiceMath::GraphInvariants::Graph ();
 my $g = Math::RiceMath::GraphInvariants::Graph->complete(3);
 my @out = (0) x $g->order;
 my $count = normalized_laplacian_spectrum( $g, \@out );
-print "$count values: ", join( q{ }, map { sprintf '%.4f', $_ } @out ), "\n";
+printf "%d values, the largest is %.4f\n", $count, $out[-1];
 ```
 
 ```text
-3 values: 0.0000 1.5000 1.5000
+3 values, the largest is 1.5000
 ```
 
 - **Method:** Cyclic Jacobi iteration.
@@ -307,7 +307,7 @@ print "$count values: ", join( q{ }, map { sprintf '%.4f', $_ } @out ), "\n";
 
 - **Result:** exact integer, unit: spanning trees. A whole number. A graph with no vertices gives 0.
 
-- **Errors:** 
+- **Errors:**
   - `NoValue`: the result does not fit in a 128-bit whole number. Use a smaller graph.
 
 - **Example:**
@@ -343,7 +343,7 @@ print spanning_tree_count($g), "\n";
 
 - **Result:** `IntPoly` object, unit: none. A polynomial with whole-number coefficients. The coefficients run from the constant term upward. `IntPoly` has the methods `coefficients` (an array reference of decimal strings), `coefficient($k)`, `degree` and `evaluate($x)`.
 
-- **Errors:** 
+- **Errors:**
   - `NoValue`: the result does not fit in a 128-bit whole number. Use a smaller graph.
 
 - **Example:**
@@ -379,7 +379,7 @@ print join( q{ }, @{ characteristic_polynomial($g)->coefficients } ), "\n";
 
 - **Result:** `IntPoly` object, unit: none. A polynomial with whole-number coefficients. The coefficients run from the constant term upward. `IntPoly` has the methods `coefficients` (an array reference of decimal strings), `coefficient($k)`, `degree` and `evaluate($x)`.
 
-- **Errors:** 
+- **Errors:**
   - `NoValue`: the result does not fit in a 128-bit whole number. Use a smaller graph.
 
 - **Example:**
@@ -485,7 +485,7 @@ print chromatic_number($g), "\n";
 
 - **Result:** `TuttePoly` object, unit: none. A polynomial in two variables, with whole-number coefficients. `TuttePoly` has the methods `coefficient($i, $j)` (the coefficient of x^i y^j), `x_degree` and `y_degree`.
 
-- **Errors:** 
+- **Errors:**
   - `InvalidInput`: the graph has more than 24 edges. Use a graph with at most 24 edges.
 
 - **Example:**
@@ -739,7 +739,7 @@ print clique_number($g), "\n";
 
 - **Result:** exact integer (`Math::BigInt` when large), unit: graphs. A whole number.
 
-- **Errors:** 
+- **Errors:**
   - `InvalidInput`: `n` is above 16. Use `n` from 0 to 16.
 
 - **Example:**
@@ -773,7 +773,7 @@ print labeled_graph_count(4), "\n";
 
 - **Result:** exact integer (`Math::BigInt` when large), unit: graphs. A whole number.
 
-- **Errors:** 
+- **Errors:**
   - `InvalidInput`: `n` is above 16. Use `n` from 0 to 16.
 
 - **Example:**
@@ -807,7 +807,7 @@ print connected_labeled_graph_count(4), "\n";
 
 - **Result:** exact integer (`Math::BigInt` when large), unit: trees. A whole number.
 
-- **Errors:** 
+- **Errors:**
   - `InvalidInput`: `n` is above 28. Use `n` from 0 to 28.
 
 - **Example:**
@@ -841,7 +841,7 @@ print labeled_tree_count(5), "\n";
 
 - **Result:** exact integer (`Math::BigInt` when large), unit: graphs. A whole number.
 
-- **Errors:** 
+- **Errors:**
   - `InvalidInput`: `n` is above 16. Use `n` from 0 to 16.
 
 - **Example:**
@@ -875,7 +875,7 @@ print unlabeled_graph_count(5), "\n";
 
 - **Result:** exact integer (`Math::BigInt` when large), unit: trees. A whole number.
 
-- **Errors:** 
+- **Errors:**
   - `InvalidInput`: `n` is above 84. Use `n` from 0 to 84.
 
 - **Example:**
@@ -944,7 +944,7 @@ print component_count($g), "\n";
 
 - **Result:** integer, unit: edges. A whole number of edges.
 
-- **Errors:** 
+- **Errors:**
   - `NoValue`: the graph has no vertices, or the graph is not connected. Use a graph that is not empty and is connected.
 
 - **Example:**
@@ -980,7 +980,7 @@ print diameter($g), "\n";
 
 - **Result:** integer, unit: edges. A whole number of edges.
 
-- **Errors:** 
+- **Errors:**
   - `NoValue`: the graph has no vertices, or the graph is not connected. Use a graph that is not empty and is connected.
 
 - **Example:**
@@ -1016,7 +1016,7 @@ print radius($g), "\n";
 
 - **Result:** integer, unit: edges, summed over pairs. A whole number.
 
-- **Errors:** 
+- **Errors:**
   - `NoValue`: the graph has no vertices, or the graph is not connected. Use a graph that is not empty and is connected.
 
 - **Example:**
@@ -1052,7 +1052,7 @@ print wiener_index($g), "\n";
 
 - **Result:** integer, unit: edges. A whole number of edges.
 
-- **Errors:** 
+- **Errors:**
   - `NoValue`: the graph has no cycle. Use a graph that has a cycle.
 
 - **Example:**

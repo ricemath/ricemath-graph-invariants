@@ -37,9 +37,9 @@ GR = {
 }
 S = [
     ("adjacency_spectrum", "AdjacencySpectrum", "spec", "K3", "none"),
-    ("laplacian_spectrum", "LaplacianSpectrum", "spec", "K4", "none"),
+    ("laplacian_spectrum", "LaplacianSpectrum", "specmax", "K4", "none"),
     ("signless_laplacian_spectrum", "SignlessLaplacianSpectrum", "spec", "K3", "none"),
-    ("normalized_laplacian_spectrum", "NormalizedLaplacianSpectrum", "spec", "K3", "none"),
+    ("normalized_laplacian_spectrum", "NormalizedLaplacianSpectrum", "specmax", "K3", "none"),
     ("spanning_tree_count", "SpanningTreeCount", "bigerr", "C4", "spanning trees"),
     ("characteristic_polynomial", "CharacteristicPolynomial", "polyerr", "C4", "none"),
     ("laplacian_characteristic_polynomial", "LaplacianCharacteristicPolynomial", "polyerr", "K3", "none"),
@@ -71,6 +71,8 @@ def go_example(rust, go, kind, arg):
     if isinstance(arg, int):
         return f"n, err := graphinvariants.{go}({arg})\n" + CHK + "fmt.Println(n)\n"
     head = f"g, err := graphinvariants.{GR[arg][0]}\n" + CHK
+    if kind == "specmax":
+        return head + f"out := make([]float64, g.Order())\ncount, err := graphinvariants.{go}(&g, out)\n" + CHK + 'fmt.Printf("%d values, the largest is %.4f\\n", count, out[count-1])\n'
     if kind == "spec":
         return head + f"out := make([]float64, g.Order())\ncount, err := graphinvariants.{go}(&g, out)\n" + CHK + 'fmt.Printf("%d values: %.4f\\n", count, out)\n'
     if kind in ("bigerr", "interr"):
@@ -96,6 +98,8 @@ def perl_example(rust, go, kind, arg):
         return use + f'\nprint {rust}({arg}), "\\n";\n'
     use += "use Math::RiceMath::GraphInvariants::Graph ();\n\n"
     use += f"my $g = Math::RiceMath::GraphInvariants::Graph->{GR[arg][1]};\n"
+    if kind == "specmax":
+        return use + f"my @out = (0) x $g->order;\nmy $count = {rust}( $g, \\@out );\n" + 'printf "%d values, the largest is %.4f\\n", $count, $out[-1];\n'
     if kind == "spec":
         return use + f"my @out = (0) x $g->order;\nmy $count = {rust}( $g, \\@out );\n" + 'print "$count values: ", join( q{ }, map { sprintf \'%.4f\', $_ } @out ), "\\n";\n'
     if kind in ("polyerr", "poly"):
@@ -260,26 +264,26 @@ use Math::RiceMath::GraphInvariants::Graph ();
         else:
             meaning = re.sub(r"^`g`: ", "", d["inp"]).split(".")[0]
             rows.append(("g", "`*Graph`" if L else "`Graph` object", "none", meaning, limits(d["inp"])))
-        if kind == "spec":
+        if kind in ("spec", "specmax"):
             rows.append(("out", "`[]float32` or `[]float64`" if L else "array reference of numbers", "none", "the array that gets the eigenvalues", "at least as many slots as vertices"))
         if L:
-            rt = {"spec": "(int, error)", "bigerr": "(*big.Int, error)", "polyerr": "(IntPoly, error)", "poly": "IntPoly", "int": "int", "big": "*big.Int", "count": "(*big.Int, error)", "interr": "(int, error)", "tutte": "(TuttePoly, error)"}[kind]
+            rt = {"spec": "(int, error)", "specmax": "(int, error)", "bigerr": "(*big.Int, error)", "polyerr": "(IntPoly, error)", "poly": "IntPoly", "int": "int", "big": "*big.Int", "count": "(*big.Int, error)", "interr": "(int, error)", "tutte": "(TuttePoly, error)"}[kind]
             if go == "WienerIndex":
                 rt = "(uint64, error)"
             if go == "TriangleCount":
                 rt = "uint64"
-            ca = "n int" if isinstance(arg, int) else ("g *Graph, out []T" if kind == "spec" else "g *Graph")
-            call = f"`func {go}{'[T Float]' if kind == 'spec' else ''}({ca}) {rt}`"
+            ca = "n int" if isinstance(arg, int) else ("g *Graph, out []T" if kind in ("spec", "specmax") else "g *Graph")
+            call = f"`func {go}{'[T Float]' if kind in ('spec', 'specmax') else ''}({ca}) {rt}`"
             rtype = f"`{rt}`"
         else:
-            rtype = {"spec": "integer", "bigerr": "exact integer", "polyerr": "`IntPoly` object", "poly": "`IntPoly` object", "int": "integer", "big": "exact integer", "count": "exact integer (`Math::BigInt` when large)", "interr": "integer", "tutte": "`TuttePoly` object"}[kind]
-            a = "$n" if isinstance(arg, int) else ("$g, \\@out" if kind == "spec" else "$g")
+            rtype = {"spec": "integer", "specmax": "integer", "bigerr": "exact integer", "polyerr": "`IntPoly` object", "poly": "`IntPoly` object", "int": "integer", "big": "exact integer", "count": "exact integer (`Math::BigInt` when large)", "interr": "integer", "tutte": "`TuttePoly` object"}[kind]
+            a = "$n" if isinstance(arg, int) else ("$g, \\@out" if kind in ("spec", "specmax") else "$g")
             call = f"`{rust}({a})`, after `use Math::RiceMath::GraphInvariants qw({rust});`"
             rt = ""
         if "never fails" in d["fail"]:
             errs = "This function gives no error for a valid graph."
         else:
-            if kind == "spec":
+            if kind in ("spec", "specmax"):
                 ks = [(IP, "`out` is too short", "Pass an array with at least as many slots as vertices."), (NV, "the method does not settle after 64 sweeps", "The graph gives no result. Try a different graph.")]
             elif kind == "count":
                 ks = [(IP, f"`n` is above {limits(d['inp']).split()[-1]}", f"Use `n` from {limits(d['inp']).replace('from ', '')}.")]
@@ -295,14 +299,14 @@ use Math::RiceMath::GraphInvariants::Graph ();
             extra = " The coefficients run from the constant term upward. `IntPoly` has " + ("the methods `Coefficients`, `Coefficient(k)`, `Degree` and `Evaluate`." if L else "the methods `coefficients` (an array reference of decimal strings), `coefficient($k)`, `degree` and `evaluate($x)`.")
         if kind == "tutte":
             extra = " `TuttePoly` has " + ("the methods `Coefficient(i, j)` (a `uint64`, the coefficient of x^i y^j), `XDegree` and `YDegree`." if L else "the methods `coefficient($i, $j)` (the coefficient of x^i y^j), `x_degree` and `y_degree`.")
-        if kind == "spec":
-            extra = " The values are in `out`, from low to high." + (" For single precision, pass `make([]float32, g.Order())`. All the steps then use `float32`." if L else " Perl has no single-precision mode: all values are double-precision numbers.")
+        if kind in ("spec", "specmax"):
+            extra = ("" if "`out`" in d["res"] else " The values are in `out`, from low to high.") + (" For single precision, pass `make([]float32, g.Order())`. All the steps then use `float32`." if L else " Perl has no single-precision mode: all values are double-precision numbers.")
         A(f"### `{nm}`\n")
         A(f"- **In plain words:** {d['plain']}\n")
         A(f"- **Call:** {call}\n")
         A("- **Inputs:**\n\n  | Name | Type | Unit | Meaning | Limits |\n  |---|---|---|---|---|\n" + "\n".join(f"  | `{a}` | {b} | {c} | {m} | {lm} |" for a, b, c, m, lm in rows) + "\n")
         A(f"- **Result:** {rtype}, unit: {unit}. {d['res']}{extra}\n")
-        A(f"- **Errors:** {errs}\n")
+        A(f"- **Errors:**{errs}\n" if errs.startswith("\n") else f"- **Errors:** {errs}\n")
         A("- **Example:**\n\n" + ("```go\n" if L else "```perl\n") + ex[rust] + "```\n\n```text\n" + outs[rust] + "```\n")
         A(f"- **Method:** {d['method']}\n")
     sp = json.load(open(R + "/docs/validation-report.json"))
