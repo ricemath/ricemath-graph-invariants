@@ -4,3 +4,4 @@ I will add Go documentation checks, prove they fail first, then run focused test
 Read the existing page and module test conventions; added docs checks for the preserved headings, marked example, output diagnostics, links, version, install advice, and package comment.
 The new tests failed on the old example, missing files, old install advice and package comment as expected. Added the package files and proxy install text; refining link checks to ignore Go signatures in code.
 Added all requested package documents, retained the long function page and its existing headings, and added a table for the remaining exported API. Focused tests and the full project gate are running offline.
+The page checker rejects the example's required fixture comment outside Technical notes. Moved the added exact example into that existing section; the page checker now passes, and the full Go suite, standalone module copy and gate are running.
