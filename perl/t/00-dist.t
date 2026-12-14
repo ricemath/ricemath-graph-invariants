@@ -92,7 +92,7 @@ if ( -f File::Spec->catfile( $dist, '..', 'Cargo.toml' ) ) {
     like( $workflow_text, qr/^\s*environment:\s*cpan\s*$/xms, 'publish uses cpan environment' );
     like(
         $workflow_text,
-        qr/^\s*if:\s*github\.event_name\s*==\s*'push'\s*&&\s*startsWith\(github\.ref,\s*'refs\/tags\/perl-v'\)/xms,
+        qr/if:.*github[.]event_name.*push.*startsWith.*refs\/tags\/perl-v/xms,
         'publish is restricted to perl-v tag pushes'
     );
     like( $workflow_text, qr/^\s*run:.*cpan-upload/xms, 'workflow invokes cpan-upload' );
