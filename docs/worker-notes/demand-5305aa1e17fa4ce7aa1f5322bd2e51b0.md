@@ -4,3 +4,4 @@ I will preserve existing project and task guardrails and avoid network, publishi
 I will run focused Perl checks and the project gate, then record the result.
 Workflow now tests the standalone tarball and scopes upload to perl-v tag pushes; docs and Perl workflow assertions are updated.
 Next I will run the focused Perl syntax/test/lint checks and correct any workflow or formatting issues.
+Focused Perl tests, perlcritic, and perltidy checks pass. The full gate has passed its workflow, package, fixture, spec, page, Rust format, and clippy stages; it is still running.
