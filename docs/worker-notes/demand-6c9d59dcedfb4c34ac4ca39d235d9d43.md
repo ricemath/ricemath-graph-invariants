@@ -26,3 +26,4 @@ The pyo3 checks passed and its wheel built successfully. Waiting for the install
 Installed-wheel checks passed. The gate's Go build, vet and formatting checks passed, and static analysis is running.
 Staticcheck stopped on its default read-only cache. Restarted the unmodified gate with temporary STATICCHECK_CACHE and XDG_CACHE_HOME as well, preserving the existing Go build cache.
 The third gate run is active with writable caches for npm, staticcheck and golangci-lint. No repository configuration or gate code was changed.
+The cache-adjusted gate has passed repository checks and Rust tests again. Waiting for Go and the remaining language-package checks.
