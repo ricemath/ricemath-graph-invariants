@@ -12,3 +12,4 @@ Verified the ten-line INSTALL program prints 0.1.1 and the page checker remains 
 The gate has passed page checks, formatting, lint-standard checks, C lint and script checks. It remains active in cargo test; no further source changes are being made.
 The gate is still active in the Rust test build and has returned no new failures. All requested edits and focused Go checks are complete.
 Rust test compilation finished in about four minutes and the reported suites pass. The gate continues; no task edits remain.
+Rust workspace tests and the validation report passed. The full gate is building the no_std test variant; all focused Go documentation checks already pass.
