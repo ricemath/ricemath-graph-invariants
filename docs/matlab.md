@@ -1485,7 +1485,7 @@ fprintf('%d: %s\n', h.n, mat2str(double(h.adjacency(1:h.n))));
 ```
 
 ```text
-3: [2 5 2 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0]
+3: [2 5 2]
 ```
 
 **Method:** Numbers the edges, then joins the edges that share a vertex.
