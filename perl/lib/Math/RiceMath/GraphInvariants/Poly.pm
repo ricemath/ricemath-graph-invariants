@@ -175,8 +175,6 @@ Kevin J. Rice E<lt>info@ricemath.comE<gt>
 
 =head1 LICENSE
 
-Copyright Kevin J. Rice.
-
-This software is available under MIT OR Apache-2.0.
+Copyright Kevin J. Rice. This software is available under MIT OR Apache-2.0.
 
 =cut
