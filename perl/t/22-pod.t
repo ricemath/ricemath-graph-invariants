@@ -72,9 +72,9 @@ while ( $functions =~ /^=head2[ ](\w+)\s*\n(.*?)(?=^=head2[ ]|\z)/msgx ) { $body
 
 for my $name (@exports) {
     ok( defined $body{$name} && $body{$name} =~ /\S{3}/x, "$name has a head2 entry with text" );
-    for my $field (qw(Call Inputs Returns Errors Example)) {
+    for my $field (qw(Call Inputs Returns Errors)) {
         like( $body{$name} // q{}, qr/^\Q$field\E:[ ]*\S/mx,
-            "$name documents $field" ) if $field ne 'Example';
+            "$name documents $field" );
     }
     like( $body{$name} // q{}, qr/^Example:\s*\n[ ]{4}\S/mx,
         "$name has a code example" );
@@ -108,6 +108,23 @@ ok( length $output, 'the SYNOPSIS code prints output' );
 is( $output, $expected, 'the SYNOPSIS output matches its documented results' );
 isnt( $output, "$Math::RiceMath::GraphInvariants::VERSION\n",
     'the output is not only the version' );
+
+# Given each function example, when run together, then all examples exit successfully.
+my $examples = File::Spec->catfile( $dir, 'examples.pl' );
+open my $example_out, '>', $examples or die "Cannot write $examples: $!\n";
+print {$example_out} "use strict;\nuse warnings;\n";
+print {$example_out} 'use Math::RiceMath::GraphInvariants qw(',
+    join( q{ }, @exports ), ");\nuse Math::RiceMath::GraphInvariants::Graph ();\n";
+for my $name (@exports) {
+    my ($example) = ( $body{$name} // q{} ) =~ /^Example:\s*\n(.*)\z/msx;
+    $example //= q{};
+    print {$example_out} "{ # $name\n", $example, "}\n";
+}
+close $example_out or die "Cannot close $examples: $!\n";
+open my $examples_pipe, '-|', $^X, "-I$lib", $examples or die "Cannot run $examples: $!\n";
+my $examples_output = do { local $/ = undef; <$examples_pipe> };
+ok( close($examples_pipe), 'all function examples exit successfully' );
+ok( length $examples_output, 'function examples print output' );
 
 # 5. Changes mentions the current version.
 ( my $version = $Math::RiceMath::GraphInvariants::VERSION ) =~ s/\Av//x;
