@@ -61,10 +61,10 @@ func TestReadmeExamplesRun(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	blocks := readmeBlocks.FindAllStringSubmatch(string(data), -1)
+	blocks := readmePairs(string(data))
 	var bodies, wants []string
 	for _, block := range blocks {
-		code, want := block[1], block[2]
+		code, want := block[0], block[1]
 		if strings.HasPrefix(code, "package main\n") {
 			if got := runReadmeProgram(t, code); got != want {
 				t.Errorf("program output differs:\ngot:\n%swant:\n%s", got, want)
