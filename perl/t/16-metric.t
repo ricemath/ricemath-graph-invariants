@@ -9,6 +9,7 @@ BEGIN {
     else { require Test::More; Test::More::plan( skip_all => 'Test2::V0 is not installed' ); }
 }
 use Carp    qw(croak);
+use File::Spec;
 use FindBin qw($RealBin);
 use lib "$RealBin/lib";
 use Fixture;
@@ -22,7 +23,7 @@ my $G      = 'Math::RiceMath::GraphInvariants::Graph';
 
 sub replay_exact {
     my @rows = grep { $wanted{ $_->{function} } } @{ Fixture::read_table('exact.tsv') };
-    open my $fh, '<', "$RealBin/../../tests/data/metric_more.tsv" or croak "open: $!";
+    open my $fh, '<', File::Spec->catfile( $RealBin, 'fixtures', 'metric_more.tsv' ) or croak "open: $!";
     while ( my $line = <$fh> ) {
         next if $line =~ /\A\#/xms;
         chomp $line;

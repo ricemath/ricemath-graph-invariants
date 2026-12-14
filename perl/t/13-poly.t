@@ -9,6 +9,7 @@ BEGIN {
     else { require Test::More; Test::More::plan( skip_all => 'Test2::V0 is not installed' ); }
 }
 use Carp    qw(croak);
+use File::Spec;
 use FindBin qw($RealBin);
 use lib "$RealBin/lib";
 use Fixture;
@@ -23,7 +24,7 @@ my @rows   = grep { $wanted{ $_->{function} } } @{ Fixture::read_table('exact.ts
 sub additional_rows {
     my ($file) = @_;
     my @extra;
-    open my $fh, '<', "$RealBin/../../tests/data/$file" or croak "open: $!";
+    open my $fh, '<', File::Spec->catfile( $RealBin, 'fixtures', $file ) or croak "open: $!";
     my @lines = <$fh>;
     close $fh or croak "close: $!";
     for my $line (@lines) {
