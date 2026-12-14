@@ -41,3 +41,4 @@ The Perl suite remains active with no new reported failures. All requested Go do
 Perl polynomial, chromatic, independence and metric tests passed. The remaining Perl tests are still running; no task files need changes.
 The repository Perl suite passed. Its standalone tarball is now running the same tests outside the repository as required by the gate.
 About five minutes remain in the session. All requested work and Go checks are complete; the gate is finishing standalone Perl tests before MATLAB, Excel and XLL verification.
+Standalone Perl passed. MATLAB generation and lint checks passed, and Octave tests are running as the gate approaches Excel and XLL checks.
