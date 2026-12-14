@@ -10,3 +10,4 @@ A changed output in a temporary README correctly fails with “README output lin
 The updated scanner passes focused tests and golangci-lint reports zero issues. The full gate is still compiling/testing Rust and bindings; the Go installation check program and page checks are being verified separately.
 Verified the ten-line INSTALL program prints 0.1.1 and the page checker remains green. No further document edits are needed; waiting for the required full gate to finish.
 The gate has passed page checks, formatting, lint-standard checks, C lint and script checks. It remains active in cargo test; no further source changes are being made.
+The gate is still active in the Rust test build and has returned no new failures. All requested edits and focused Go checks are complete.
