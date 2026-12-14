@@ -10,6 +10,7 @@ BEGIN {
 }
 use Carp qw(croak);
 use File::Spec;
+use File::Temp                      ();
 use FindBin                         qw($RealBin);
 use Math::RiceMath::GraphInvariants ();
 
@@ -27,7 +28,7 @@ my $doc    = read_text( File::Spec->catfile( $dist, '..', 'docs', 'perl.md' ) );
 my $script = File::Spec->catfile( $dist, 'examples', 'example.pl' );
 
 # Given the document, when its Perl block is read, then it equals the runnable script.
-my ($code) = $doc =~ /^```perl\n(.*?)^```/xms;
+my ($code) = $doc =~ /^\#\#[ ]Quick[ ]start\n.*?^```perl\n(.*?)^```/xms;
 is( $code, read_text($script), 'document Perl block equals example.pl' );
 
 # Given every optional export, when the API table is read, then it names that function.
@@ -48,6 +49,25 @@ is( scalar @actual, scalar @expected, 'example output line count' );
 
 for my $index ( 0 .. $#expected ) {
     is( $actual[$index], $expected[$index], 'example output line ' . ( $index + 1 ) );
+}
+
+# Given each function example on the page, when it runs, then its output equals the text block after it.
+my $body  = qr/((?:(?!^```)[^\n]*\n)*)/xms;
+my $perl  = qr/^```perl\n${body}^```\n\n/xms;
+my $text  = qr/```text\n${body}^```/xms;
+my @pairs = $doc =~ /$perl$text/xmsg;
+cmp_ok( scalar @pairs, '>=', 54, 'the page has an example for each of 27 functions' );
+my $tmp = File::Temp->newdir();
+
+while ( my ( $snippet, $want ) = splice @pairs, 0, 2 ) {
+    my $file = File::Spec->catfile( $tmp->dirname, 'example.pl' );
+    open my $out, '>', $file or croak "Cannot write $file: $!";
+    print {$out} $snippet or croak "Cannot print: $!";
+    close $out            or croak "Cannot close $file: $!";
+    open my $run, '-|', $^X, "-I$dist/lib", $file or croak "Cannot run example: $!";
+    my $got = do { local $/ = undef; <$run> };
+    close $run or croak "Example failed: $snippet";
+    is( $got, $want, 'page example output: ' . ( split /\n/xms, $snippet )[3] );
 }
 done_testing();
 1;

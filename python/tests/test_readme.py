@@ -30,7 +30,7 @@ def examples(document: str) -> list[tuple[str, str]]:
 
 
 def test_readme_example_output() -> None:
-    """Given every python block of the page, when run, then stdout equals the text block after it."""
+    """Given each python block of the page, when run, then stdout equals the next text block."""
     found = examples(readme_text())
     assert len(found) >= 40
     assert sum(1 for _, expected in found if expected) >= 40
@@ -70,9 +70,7 @@ def test_readme_sections() -> None:
 def test_readme_function_sections() -> None:
     """Given the public functions, when the page is read, then each has a full section."""
     document = readme_text()
-    stub = (PYTHON / "pyrmathgraphinvariants" / "__init__.pyi").read_text(
-        encoding="utf-8"
-    )
+    stub = (PYTHON / "pyrmathgraphinvariants" / "__init__.pyi").read_text(encoding="utf-8")
     names = [
         name
         for name in re.findall(r"^def ([a-z]\w*)\(", stub, flags=re.MULTILINE)
