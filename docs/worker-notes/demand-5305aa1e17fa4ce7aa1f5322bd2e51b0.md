@@ -24,3 +24,4 @@ The gate passed Go checks and reached Perl tests. The new assertion exposed that
 - 2026-12-14T19:29:28Z launcher: no commit for 60 s; 1248 s elapsed. Files changed so far: .github/workflows/cpan.yml, README.md, docs/perl.md, docs/worker-notes/demand-5305aa1e17fa4ce7aa1f5322bd2e51b0.md, perl/t/00-dist.t.
 - 2026-12-14T19:30:28Z launcher: no commit for 60 s; 1308 s elapsed. Files changed so far: .github/workflows/cpan.yml, README.md, docs/perl.md, docs/worker-notes/demand-5305aa1e17fa4ce7aa1f5322bd2e51b0.md, perl/t/00-dist.t.
 The third gate run has cleared staticcheck and all earlier stages. Perl syntax, critic, tidy, and the new workflow test pass; the full Perl prove suite and tarball checks are finishing.
+- 2026-12-14T19:32:00Z launcher: no commit for 60 s; 1400 s elapsed. Files changed so far: .github/workflows/cpan.yml, README.md, docs/perl.md, docs/worker-notes/demand-5305aa1e17fa4ce7aa1f5322bd2e51b0.md, perl/t/00-dist.t.
