@@ -109,18 +109,21 @@ isnt( $output, "$Math::RiceMath::GraphInvariants::VERSION\n",
 
 # Given each function example, when run together, then all examples exit successfully.
 my $examples = File::Spec->catfile( $dir, 'examples.pl' );
-open my $example_out, '>', $examples or die "Cannot write $examples: $!\n";
-print {$example_out} "use strict;\nuse warnings;\n";
-print {$example_out} 'use Math::RiceMath::GraphInvariants qw(',
-    join( q{ }, @exports ), ");\nuse Math::RiceMath::GraphInvariants::Graph ();\n";
+my $examples_code
+    = "use strict;\nuse warnings;\n"
+    . 'use Math::RiceMath::GraphInvariants qw('
+    . join( q{ }, @exports )
+    . ");\nuse Math::RiceMath::GraphInvariants::Graph ();\n";
 for my $name (@exports) {
     my ($example) = ( $body{$name} // q{} ) =~ /(^[ ]{4}\S.*)\z/msx;
     $example //= q{};
-    print {$example_out} "{ # $name\n";
-    print {$example_out} "my \$g = Math::RiceMath::GraphInvariants::Graph->cycle(4);\n"
+    $examples_code .= "{ # $name\n";
+    $examples_code .= "my \$g = Math::RiceMath::GraphInvariants::Graph->cycle(4);\n"
         if $example !~ /my[ ]\$g\b/x;
-    print {$example_out} $example, "}\n";
+    $examples_code .= $example . "}\n";
 }
+open my $example_out, '>', $examples or die "Cannot write $examples: $!\n";
+print {$example_out} $examples_code;
 close $example_out or die "Cannot close $examples: $!\n";
 open my $examples_pipe, '-|', $^X, "-I$lib", $examples or die "Cannot run $examples: $!\n";
 my $examples_output = do { local $/ = undef; <$examples_pipe> };

@@ -160,8 +160,7 @@ det(xI-A).
 
 Inputs: C<g>: a Graph object (at most 32 vertices).
 
-Errors: C<NoValue> if a coefficient or intermediate value does not fit the signed 128-bit
-type.
+Errors: C<NoValue> on signed 128-bit integer overflow.
 
     print join( q{ }, @{ characteristic_polynomial($g)->coefficients } ), "\n";
 
@@ -172,8 +171,7 @@ det(xI-(D-A)).
 
 Inputs: C<g>: a Graph object (at most 32 vertices).
 
-Errors: C<NoValue> if a coefficient or intermediate value does not fit the signed 128-bit
-type.
+Errors: C<NoValue> on signed 128-bit integer overflow.
 
     print join( q{ }, @{ laplacian_characteristic_polynomial($g)->coefficients } ), "\n";
 
@@ -184,8 +182,7 @@ IntPoly: det(xI-(D+A)).
 
 Inputs: C<g>: a Graph object (at most 32 vertices).
 
-Errors: C<NoValue> if a coefficient or intermediate value does not fit the signed 128-bit
-type.
+Errors: C<NoValue> on signed 128-bit integer overflow.
 
     print join( q{ }, @{ signless_laplacian_characteristic_polynomial($g)->coefficients } ), "\n";
 
@@ -196,8 +193,7 @@ Seidel matrix J-I-2A.
 
 Inputs: C<g>: a Graph object (at most 32 vertices).
 
-Errors: C<NoValue> if a coefficient or intermediate value does not fit the signed 128-bit
-type.
+Errors: C<NoValue> on signed 128-bit integer overflow.
 
     print join( q{ }, @{ seidel_characteristic_polynomial($g)->coefficients } ), "\n";
 
@@ -244,8 +240,7 @@ IntPoly: the number of proper colourings as a function of the number of colours.
 
 Inputs: C<g>: a Graph object.
 
-Errors: C<NoValue> if a coefficient or intermediate value does not fit the signed 128-bit
-type.
+Errors: C<NoValue> on signed 128-bit integer overflow.
 
     print join( q{ }, @{ chromatic_polynomial($g)->coefficients } ), "\n";
 
@@ -256,7 +251,7 @@ vertex colours.
 
 Inputs: C<g>: a Graph object.
 
-Errors: C<NoValue> if the result or an intermediate value does not fit its integer type.
+Errors: C<NoValue> on integer overflow.
 
     print chromatic_number($g), "\n";
 
@@ -289,7 +284,7 @@ absolute value of the chromatic polynomial at -1.
 
 Inputs: C<g>: a Graph object.
 
-Errors: C<NoValue> if the result or an intermediate value does not fit its integer type.
+Errors: C<NoValue> on integer overflow.
 
     print acyclic_orientation_count($g), "\n";
 
@@ -300,32 +295,28 @@ chromatic polynomial at C<k>.
 
 Inputs: C<g>: a Graph object. C<k>: an integer, the number of colours.
 
-Errors: C<NoValue> if the result or an intermediate value does not fit its integer type. A
+Errors: C<NoValue> on integer overflow. A
 negative count also gives C<NoValue>.
 
     print proper_colouring_count($g, 2), "\n";
 
 =head2 labeled_graph_count
 
-Tells you how many different graphs you can draw on `n` named vertices. Returns: A
-Math::BigInt object, at most the largest C<u128> value: Labeled simple graph count.
+Tells you how many different graphs you can draw on `n` named vertices. Returns: A Math::BigInt object in the C<u128> range.
 
 Inputs: C<n>: an integer from 0 to 16.
 
-Errors: C<InvalidInput> (name C<n>) if C<n> is above the stated limit. C<NoValue> if a
-result or an intermediate value is outside the range of C<u128>.
+Errors: C<InvalidInput> (name C<n>) above the limit. C<NoValue> on C<u128> overflow.
 
     print labeled_graph_count(10), "\n";
 
 =head2 connected_labeled_graph_count
 
-Tells you how many of the graphs on `n` named vertices are in one piece. Returns: A
-Math::BigInt object, at most the largest C<u128> value: Connected labeled graph count.
+Tells you how many of the graphs on `n` named vertices are in one piece. Returns: A Math::BigInt object in the C<u128> range.
 
 Inputs: C<n>: an integer from 0 to 16.
 
-Errors: C<InvalidInput> (name C<n>) if C<n> is above the stated limit. C<NoValue> if a
-result or an intermediate value is outside the range of C<u128>.
+Errors: C<InvalidInput> (name C<n>) above the limit. C<NoValue> on C<u128> overflow.
 
     print connected_labeled_graph_count(10), "\n";
 
@@ -336,8 +327,7 @@ object, at most the largest C<u128> value: Labeled tree count.
 
 Inputs: C<n>: an integer from 0 to 28.
 
-Errors: C<InvalidInput> (name C<n>) if C<n> is above the stated limit. C<NoValue> if a
-result or an intermediate value is outside the range of C<u128>.
+Errors: C<InvalidInput> (name C<n>) above the limit. C<NoValue> on C<u128> overflow.
 
     print labeled_tree_count(10), "\n";
 
@@ -348,8 +338,7 @@ vertices. Returns: A Math::BigInt object in the C<u128> range.
 
 Inputs: C<n>: an integer from 0 to 16.
 
-Errors: C<InvalidInput> (name C<n>) if C<n> is above the stated limit. C<NoValue> if a
-result or an intermediate value is outside the range of C<u128>.
+Errors: C<InvalidInput> (name C<n>) above the limit. C<NoValue> on C<u128> overflow.
 
     print unlabeled_graph_count(10), "\n";
 
@@ -360,20 +349,17 @@ vertices. Returns: A Math::BigInt object in the C<u128> range.
 
 Inputs: C<n>: an integer from 0 to 84.
 
-Errors: C<InvalidInput> (name C<n>) if C<n> is above the stated limit. C<NoValue> if a
-result or an intermediate value is outside the range of C<u128>.
+Errors: C<InvalidInput> (name C<n>) above the limit. C<NoValue> on C<u128> overflow.
 
     print unlabeled_tree_count(10), "\n";
 
 =head2 labeled_rooted_tree_count
 
-Counts trees with named vertices and a chosen root. Returns: A Math::BigInt object, at most
-the largest C<u128> value: Labeled rooted tree count.
+Counts trees with named vertices and a chosen root. Returns: A Math::BigInt object in the C<u128> range.
 
 Inputs: C<n>: an integer from 0 to 27.
 
-Errors: C<InvalidInput> (name C<n>) if C<n> is above the stated limit. C<NoValue> if a
-result or an intermediate value is outside the range of C<u128>.
+Errors: C<InvalidInput> (name C<n>) above the limit. C<NoValue> on C<u128> overflow.
 
     print labeled_rooted_tree_count(10), "\n";
 
@@ -384,8 +370,7 @@ largest C<u128> value: Labeled forest count.
 
 Inputs: C<n>: an integer from 0 to 28.
 
-Errors: C<InvalidInput> (name C<n>) if C<n> is above the stated limit. C<NoValue> if a
-result or an intermediate value is outside the range of C<u128>.
+Errors: C<InvalidInput> (name C<n>) above the limit. C<NoValue> on C<u128> overflow.
 
     print labeled_forest_count(10), "\n";
 
@@ -396,8 +381,7 @@ object, at most the largest C<u128> value: Unlabeled rooted tree count.
 
 Inputs: C<n>: an integer from 0 to 84.
 
-Errors: C<InvalidInput> (name C<n>) if C<n> is above the stated limit. C<NoValue> if a
-result or an intermediate value is outside the range of C<u128>.
+Errors: C<InvalidInput> (name C<n>) above the limit. C<NoValue> on C<u128> overflow.
 
     print unlabeled_rooted_tree_count(10), "\n";
 
@@ -408,8 +392,7 @@ object, at most the largest C<u128> value: Connected unlabeled graph count.
 
 Inputs: C<n>: an integer from 0 to 16.
 
-Errors: C<InvalidInput> (name C<n>) if C<n> is above the stated limit. C<NoValue> if a
-result or an intermediate value is outside the range of C<u128>.
+Errors: C<InvalidInput> (name C<n>) above the limit. C<NoValue> on C<u128> overflow.
 
     print unlabeled_connected_graph_count(10), "\n";
 
@@ -420,34 +403,27 @@ at most the largest C<u128> value: Unlabeled forest count.
 
 Inputs: C<n>: an integer from 0 to 84.
 
-Errors: C<InvalidInput> (name C<n>) if C<n> is above the stated limit. C<NoValue> if a
-result or an intermediate value is outside the range of C<u128>.
+Errors: C<InvalidInput> (name C<n>) above the limit. C<NoValue> on C<u128> overflow.
 
     print unlabeled_forest_count(10), "\n";
 
 =head2 labeled_even_graph_count
 
-Counts graphs with named vertices and an even degree at every vertex. Returns: A
-Math::BigInt object, at most the largest C<u128> value: Labeled graph count with all degrees
-even.
+Counts graphs with named vertices and an even degree at every vertex. Returns: A Math::BigInt object in the C<u128> range.
 
 Inputs: C<n>: an integer from 0 to 17.
 
-Errors: C<InvalidInput> (name C<n>) if C<n> is above the stated limit. C<NoValue> if a
-result or an intermediate value is outside the range of C<u128>.
+Errors: C<InvalidInput> (name C<n>) above the limit. C<NoValue> on C<u128> overflow.
 
     print labeled_even_graph_count(10), "\n";
 
 =head2 labeled_bicoloured_graph_count
 
-Counts graphs with named vertices and a designated proper two-colouring. Returns: A
-Math::BigInt object, at most the largest C<u128> value: Labeled graph count with a
-designated proper two-colouring.
+Counts graphs with named vertices and a designated proper two-colouring. Returns: A Math::BigInt object in the C<u128> range.
 
 Inputs: C<n>: an integer from 0 to 20.
 
-Errors: C<InvalidInput> (name C<n>) if C<n> is above the stated limit. C<NoValue> if a
-result or an intermediate value is outside the range of C<u128>.
+Errors: C<InvalidInput> (name C<n>) above the limit. C<NoValue> on C<u128> overflow.
 
     print labeled_bicoloured_graph_count(10), "\n";
 
@@ -546,8 +522,7 @@ coefficient of x^(n-2k) is (-1)^k times the number of matchings of size k.
 
 Inputs: C<g>: a Graph object.
 
-Errors: C<NoValue> if a coefficient or intermediate value does not fit the signed 128-bit
-type.
+Errors: C<NoValue> on signed 128-bit integer overflow.
 
     print join( q{ }, @{ matching_polynomial($g)->coefficients } ), "\n";
 
@@ -558,7 +533,7 @@ Returns: An exact count of the perfect matchings.
 
 Inputs: C<g>: a Graph object.
 
-Errors: C<NoValue> if the result or an intermediate value does not fit its integer type.
+Errors: C<NoValue> on integer overflow.
 
     print perfect_matching_count($g), "\n";
 
@@ -594,7 +569,7 @@ matchings, with the empty matching.
 
 Inputs: C<g>: a Graph object.
 
-Errors: C<NoValue> if the result or an intermediate value does not fit its integer type.
+Errors: C<NoValue> on integer overflow.
 
     print hosoya_index($g), "\n";
 
