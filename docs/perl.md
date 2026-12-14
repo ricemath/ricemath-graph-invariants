@@ -1343,9 +1343,10 @@ tools are installed; prove runs when Test2::V0 is installed. No new runtime
 dependency is needed. Lint exceptions must name the policy and a reason:
 `## no critic (Policy::Name) -- reason`.
 
-The repository tests require Test2::V0 and the surrounding checkout, including
-the generated fixtures. Run them before creating MakeMaker build files. For just
-the documentation and distribution checks:
+The tests require Test2::V0. The CPAN distribution includes the generated
+fixtures. Run `perl Makefile.PL` and `make test` in an unpacked distribution.
+The documentation and distribution checks need a repository checkout.
+To run these checks from the repository root:
 
 ```sh
 prove -I perl/lib perl/t/20-docs.t perl/t/21-dist.t
@@ -1354,9 +1355,12 @@ prove -I perl/lib perl/t/20-docs.t perl/t/21-dist.t
 `20-docs.t` checks the script, each output line and every optional export name.
 `21-dist.t` copies the distribution to a temporary directory, runs
 `perl Makefile.PL`, `make distcheck` and `make dist`, then checks that the tarball
-contains every MANIFEST entry. It skips with a reason if make is missing and
+contains every MANIFEST entry. It validates the package metadata.
+It skips with a reason if make is missing and
 removes its temporary copy automatically. It leaves no build files in the tree.
-This is a local packaging check; nothing is uploaded to CPAN.
+The gate also unpacks the tarball in a second temporary directory.
+It runs `perl Makefile.PL` and `make test` there.
+These checks use no network access. Nothing is uploaded to CPAN.
 
 ### Where the pieces are
 

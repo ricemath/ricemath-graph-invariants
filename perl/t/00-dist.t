@@ -32,7 +32,7 @@ sub read_text {
 
 # Given the dist, every shipped file is listed and every listed file exists.
 my $manifest = read_text( File::Spec->catfile( $dist, 'MANIFEST' ) );
-my @listed   = split /\n/xms, $manifest;
+my @listed   = split /\r?\n/xms, $manifest;
 my @found;
 find(
     {   no_chdir => 1,
@@ -46,8 +46,9 @@ find(
                 return;
             }
             return if !-f $File::Find::name;
-            return if $relative =~ /\A(?:META[.](?:yml|json)|MYMETA[.](?:yml|json)
-                |Makefile(?:[.]old)?|pm_to_blib|Math-RiceMath-GraphInvariants-[^\/]+[.]tar[.]gz)\z/xms;
+            return if $relative =~ /\A(?:MY)?META[.](?:yml|json)\z/xms;
+            return if $relative =~ /\A(?:Makefile(?:[.]old)?|pm_to_blib)\z/xms;
+            return if $relative =~ /\AMath-RiceMath-GraphInvariants-[^\/]+[.]tar[.]gz\z/xms;
             push @found, join q{/}, @parts;
             return;
         },
