@@ -47,6 +47,7 @@ jobs:
           PAUSE_PASSWORD: ${{ secrets.PAUSE_PASSWORD }}
           TAG: ${{ github.ref_name }}
         run: |
+          perl Makefile.PL
           version="$(perl -ne 'if (/our \$VERSION\s*=\s*[\x27\x22]([^\x27\x22]+)/) { print $1; exit }' lib/Math/RiceMath/GraphInvariants.pm)"
           if [ "$TAG" != "perl-$version" ]; then
             echo "tag $TAG does not match distribution version $version" >&2
