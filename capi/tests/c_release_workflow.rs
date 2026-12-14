@@ -1,7 +1,5 @@
 //! Given the C release files, when checked offline, then archive and release guards hold.
-#[cfg(test)]
-#[path = "../../tests/common/mod.rs"]
-mod common;
+// The root fixture helpers resolve fixtures relative to their crate, not capi.
 
 const GUARD: &str = "    if: github.event_name == 'push' && (startsWith(github.ref, 'refs/tags/v') || startsWith(github.ref, 'refs/tags/c-v'))";
 const TARGETS: [&str; 5] = [
@@ -74,14 +72,11 @@ fn given_unsafe_mutations_when_checked_then_they_are_rejected() {
         assert!(!valid(&original.replace(GUARD, replacement)));
     }
     for action in original.lines().filter_map(|line| line.trim().strip_prefix("- uses: ")) {
-        let Some((name, _)) = action.split_once('@') else {
-            assert!(valid(""));
-            return;
-        };
+        let name = action.split('@').next().unwrap_or_default();
         assert!(!valid(&original.replace(action, &format!("{name}@v1"))));
     }
     for target in TARGETS {
-        assert!(!valid(&original.replace(target, "missing-target"))));
+        assert!(!valid(&original.replace(target, "missing-target")));
     }
 }
 
