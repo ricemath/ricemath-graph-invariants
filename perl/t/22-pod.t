@@ -7,7 +7,7 @@ use File::Spec;
 use File::Temp   qw(tempdir);
 use FindBin      qw($RealBin);
 use Pod::Checker ();
-use Test::More;
+use Test2::V0;
 
 # The distribution root is the parent of t/, in the repository and in an unpacked tarball.
 my $root = File::Spec->catdir( $RealBin, File::Spec->updir );
@@ -31,6 +31,14 @@ sub slurp {
 # 1. Pod::Checker reports no error and no warning in each module.
 cmp_ok( scalar @pm, '>=', 13, 'the module files are found' );
 for my $file (@pm) {
+    my $pod = slurp($file);
+    for my $section (qw(NAME SYNOPSIS DESCRIPTION AUTHOR)) {
+        like( $pod, qr/^=head1[ ]\Q$section\E\s*\n\s*\S/mx,
+            "$file has nonempty $section POD" );
+    }
+    if ( $file ne $main ) {
+        like( $pod, qr/^=head1[ ]LICENSE\s*\n\s*\S/mx, "$file has LICENSE POD" );
+    }
     my $checker = Pod::Checker->new( -warnings => 2 );
     open my $null, '>', File::Spec->devnull or die "Cannot open null device: $!\n";
     $checker->parse_from_file( $file, $null );
@@ -48,7 +56,7 @@ my @required = (
     'COPYRIGHT AND LICENSE',
 );
 my @found = $text =~ /^=head1[ ](.+?)\s*$/mgx;
-is_deeply( \@found, \@required, 'the 13 required head1 sections are in order' );
+is( \@found, \@required, 'the 13 required head1 sections are in order' );
 like( $text, qr{https://justanyone[.]com}x, 'the copyright section names the author site' );
 
 # 3. POD coverage: every export has a head2 entry with text.
@@ -64,6 +72,12 @@ while ( $functions =~ /^=head2[ ](\w+)\s*\n(.*?)(?=^=head2[ ]|\z)/msgx ) { $body
 
 for my $name (@exports) {
     ok( defined $body{$name} && $body{$name} =~ /\S{3}/x, "$name has a head2 entry with text" );
+    for my $field (qw(Call Inputs Returns Errors Example)) {
+        like( $body{$name} // q{}, qr/^\Q$field\E:[ ]*\S/mx,
+            "$name documents $field" ) if $field ne 'Example';
+    }
+    like( $body{$name} // q{}, qr/^Example:\s*\n[ ]{4}\S/mx,
+        "$name has a code example" );
 }
 
 # 4. The SYNOPSIS code runs, exits 0 and prints something other than the version.
@@ -74,6 +88,12 @@ my ($code) = $synopsis =~ /\A(.*?)^This[ ]program[ ]prints:/msx;
 $code //= $synopsis;
 $code =~ s/^[ ]{4}//mgx;
 like( $code, qr/^use[ ]strict;/mx, 'the SYNOPSIS code is self-contained' );
+like( $code, qr/^use[ ]warnings;/mx, 'the SYNOPSIS enables warnings' );
+my ($expected) = $synopsis =~ /^This[ ]program[ ]prints:\s*\n(.*)\z/msx;
+ok( defined $expected, 'the SYNOPSIS gives expected output' );
+$expected //= q{};
+$expected =~ s/^[ ]{4}//mgx;
+$expected =~ s/\s+\z/\n/x;
 my $dir    = tempdir( CLEANUP => 1 );
 my $script = File::Spec->catfile( $dir, 'synopsis.pl' );
 open my $out, '>', $script or die "Cannot write $script: $!\n";
@@ -85,6 +105,7 @@ my $closed = close $pipe;
 ok( $closed, 'the SYNOPSIS code exits 0' );
 is( $?, 0, 'the exit status is 0' );
 ok( length $output, 'the SYNOPSIS code prints output' );
+is( $output, $expected, 'the SYNOPSIS output matches its documented results' );
 isnt( $output, "$Math::RiceMath::GraphInvariants::VERSION\n",
     'the output is not only the version' );
 
