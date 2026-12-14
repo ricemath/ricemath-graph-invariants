@@ -22,3 +22,5 @@ The cache-adjusted gate is active. All task edits remain complete and the indepe
 The rerun reused prior builds and continues through the standard gate. Temporary caches avoid writes to protected home directories; repository gate code is unchanged.
 The npm package checks now pass, including offline installation, with the temporary cache. Gate verification has advanced to Python packaging before the Go checks.
 All 103 Python ctypes tests passed. The gate is building and checking the pyo3 package; the task files need no further edits.
+The pyo3 checks passed and its wheel built successfully. Waiting for the installed-wheel checks and subsequent Go steps of the gate.
+Installed-wheel checks passed. The gate's Go build, vet and formatting checks passed, and static analysis is running.
