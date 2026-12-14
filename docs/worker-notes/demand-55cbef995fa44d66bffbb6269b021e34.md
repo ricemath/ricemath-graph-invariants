@@ -27,3 +27,4 @@ The gate rerun uses writable temporary caches and continues. I am checking its d
 The gate rerun uses writable temporary caches and continues. I am checking its direct output and will record the final result.
 The gate rerun uses writable temporary caches and continues. I am checking its direct output and will record the final result.
 The full gate's standalone CPAN smoke test passed all 6,474 non-skipped assertions, with the required two repository-only skips. The final unrelated Wine harness failed because /run/user is read-only. I am rerunning with XDG_RUNTIME_DIR in a private temporary directory.
+Wine still selects /run/user despite XDG_RUNTIME_DIR. The CPAN requirements are validated; I am checking whether the installed Wine command offers a permitted runtime-location override while the gate rerun proceeds.
