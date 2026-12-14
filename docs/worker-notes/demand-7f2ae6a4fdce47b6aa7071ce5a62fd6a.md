@@ -11,3 +11,4 @@ Plan: restructure README.md per task (sections, per-function docs), update tests
 - 2026-12-14T09:45:22Z launcher: no commit for 60 s; 760 s elapsed. Files changed so far: README.md, docs/worker-notes/demand-7f2ae6a4fdce47b6aa7071ce5a62fd6a.md, tests/doc_examples.rs, tests/readme_for_users.rs.
 - 2026-12-14T09:46:22Z launcher: no commit for 60 s; 821 s elapsed. Files changed so far: README.md, docs/worker-notes/demand-7f2ae6a4fdce47b6aa7071ce5a62fd6a.md, tests/doc_examples.rs, tests/readme_for_users.rs.
 - 2026-12-14T09:47:23Z launcher: no commit for 60 s; 881 s elapsed. Files changed so far: README.md, docs/worker-notes/demand-7f2ae6a4fdce47b6aa7071ce5a62fd6a.md, tests/doc_examples.rs, tests/readme_for_users.rs.
+Fixed plain-words blank lines, index rows, clippy, readme tests; waiting on final gate.
