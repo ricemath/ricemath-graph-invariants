@@ -133,7 +133,7 @@ export. Name each function that you need:
 In this section, C<$g> is a Graph object, C<$n> is a nonnegative vertex count, C<$v> is
 a zero-based vertex, and C<$k> is an integer. C<\@out> is an array reference. A
 one-variable polynomial is an IntPoly object. The Tutte polynomial is a TuttePoly
-object. Its C<coefficients> method returns the whole-number coefficients from the
+object. The IntPoly C<coefficients> method returns the whole-number coefficients from the
 constant term upward, as decimal strings.
 
 Each example below needs C<use Math::RiceMath::GraphInvariants qw(NAME);> and C<use
@@ -144,7 +144,7 @@ types. They do not check all Perl types.
 Here, C<A> is the adjacency matrix. C<D> is the diagonal degree matrix. C<I> is the
 identity matrix. C<J> has every entry equal to one. An eccentricity is the greatest
 distance from a vertex to another vertex. A vertex cover meets every edge. An edge cover
-meets every vertex. A dominating set contains or has a neighbor of every vertex.
+meets every vertex. Every vertex is in a dominating set or has a neighbor in that set.
 
 Colouring, Tutte, matching, independence and domination functions can take exponential
 time. The limits below describe supported inputs. They do not give a practical time
@@ -152,7 +152,7 @@ limit.
 
 =head2 characteristic_polynomial
 
-An IntPoly: det(xI-A).
+Gives the exact polynomial whose roots are the adjacency eigenvalues.
 
 Call: C<characteristic_polynomial($g)>
 
@@ -170,7 +170,7 @@ Example:
 
 =head2 laplacian_characteristic_polynomial
 
-An IntPoly: det(xI-(D-A)).
+Gives the exact polynomial whose roots are the Laplacian eigenvalues.
 
 Call: C<laplacian_characteristic_polynomial($g)>
 
@@ -188,7 +188,7 @@ Example:
 
 =head2 signless_laplacian_characteristic_polynomial
 
-An IntPoly: det(xI-(D+A)).
+Gives the exact polynomial whose roots are the signless Laplacian eigenvalues.
 
 Call: C<signless_laplacian_characteristic_polynomial($g)>
 
@@ -206,7 +206,7 @@ Example:
 
 =head2 seidel_characteristic_polynomial
 
-An IntPoly: the polynomial of the Seidel matrix J-I-2A.
+Gives the exact polynomial of the Seidel matrix.
 
 Call: C<seidel_characteristic_polynomial($g)>
 
@@ -224,7 +224,7 @@ Example:
 
 =head2 distance_characteristic_polynomial
 
-An IntPoly of the distance matrix.
+Gives the exact polynomial of the distance matrix.
 
 Call: C<distance_characteristic_polynomial($g)>
 
@@ -242,7 +242,7 @@ Example:
 
 =head2 walk_count
 
-The sum of the entries of A^k, as an exact count (a Math::BigInt object when large).
+Counts walks of a given length between all pairs of vertices.
 
 Call: C<walk_count($g, $k)>
 
@@ -261,7 +261,7 @@ Example:
 
 =head2 closed_walk_count
 
-The trace of A^k, as an exact count. Length 0 gives the vertex count.
+Counts walks of a given length that return to their starting vertex.
 
 Call: C<closed_walk_count($g, $k)>
 
@@ -279,7 +279,7 @@ Example:
 
 =head2 chromatic_polynomial
 
-An IntPoly: the number of proper colourings as a function of the number of colours.
+Tells you, for each number of colours, how many proper colourings the graph has.
 
 Call: C<chromatic_polynomial($g)>
 
@@ -298,7 +298,7 @@ Example:
 
 =head2 chromatic_number
 
-An integer: the fewest vertex colours.
+Tells you the fewest colours that colour the graph properly.
 
 Call: C<chromatic_number($g)>
 
@@ -315,7 +315,7 @@ Example:
 
 =head2 line_graph
 
-A Graph object. Its vertices are the edges of C<g>.
+Builds a graph whose vertices represent the edges of the input graph.
 
 Call: C<line_graph($g)>
 
@@ -332,7 +332,7 @@ Example:
 
 =head2 chromatic_index
 
-An integer: the fewest edge colours.
+Gives the fewest colours for edges that share a vertex to have different colours.
 
 Call: C<chromatic_index($g)>
 
@@ -349,7 +349,7 @@ Example:
 
 =head2 acyclic_orientation_count
 
-An exact count: the absolute value of the chromatic polynomial at -1.
+Counts ways to direct the edges without a directed cycle.
 
 Call: C<acyclic_orientation_count($g)>
 
@@ -366,7 +366,7 @@ Example:
 
 =head2 proper_colouring_count
 
-An exact count: the chromatic polynomial at C<k>.
+Counts proper vertex colourings with a given number of colours.
 
 Call: C<proper_colouring_count($g, $k)>
 
@@ -384,7 +384,7 @@ Example:
 
 =head2 labeled_graph_count
 
-Counts labeled simple graph.
+Tells you how many different graphs you can draw on `n` named vertices.
 
 Call: C<labeled_graph_count($n)>
 
@@ -402,7 +402,7 @@ Example:
 
 =head2 connected_labeled_graph_count
 
-Counts connected labeled graph.
+Tells you how many of the graphs on `n` named vertices are in one piece.
 
 Call: C<connected_labeled_graph_count($n)>
 
@@ -420,7 +420,7 @@ Example:
 
 =head2 labeled_tree_count
 
-Counts labeled tree.
+Tells you how many trees you can build on `n` named vertices.
 
 Call: C<labeled_tree_count($n)>
 
@@ -437,7 +437,8 @@ Example:
 
 =head2 unlabeled_graph_count
 
-Counts unlabeled simple graph.
+Tells you how many graphs on `n` vertices are different when you ignore the names of the
+vertices.
 
 Call: C<unlabeled_graph_count($n)>
 
@@ -455,7 +456,8 @@ Example:
 
 =head2 unlabeled_tree_count
 
-Counts unlabeled unrooted tree.
+Tells you how many trees on `n` vertices are different when you ignore the names of the
+vertices.
 
 Call: C<unlabeled_tree_count($n)>
 
@@ -473,7 +475,7 @@ Example:
 
 =head2 labeled_rooted_tree_count
 
-Counts labeled rooted tree.
+Counts trees with named vertices and a chosen root.
 
 Call: C<labeled_rooted_tree_count($n)>
 
@@ -491,7 +493,7 @@ Example:
 
 =head2 labeled_forest_count
 
-Counts labeled forest.
+Counts graphs with named vertices and no cycle.
 
 Call: C<labeled_forest_count($n)>
 
@@ -508,7 +510,7 @@ Example:
 
 =head2 unlabeled_rooted_tree_count
 
-Counts unlabeled rooted tree.
+Counts rooted trees when vertex names do not distinguish trees.
 
 Call: C<unlabeled_rooted_tree_count($n)>
 
@@ -526,7 +528,7 @@ Example:
 
 =head2 unlabeled_connected_graph_count
 
-Counts connected unlabeled graph.
+Counts connected graphs when vertex names do not distinguish graphs.
 
 Call: C<unlabeled_connected_graph_count($n)>
 
@@ -544,7 +546,7 @@ Example:
 
 =head2 unlabeled_forest_count
 
-Counts unlabeled forest.
+Counts forests when vertex names do not distinguish forests.
 
 Call: C<unlabeled_forest_count($n)>
 
@@ -562,7 +564,7 @@ Example:
 
 =head2 labeled_even_graph_count
 
-Counts labeled graph count with all degrees even.
+Counts graphs with named vertices and an even degree at every vertex.
 
 Call: C<labeled_even_graph_count($n)>
 
@@ -580,7 +582,7 @@ Example:
 
 =head2 labeled_bicoloured_graph_count
 
-Counts labeled graph count with a designated proper two-colouring.
+Counts graphs with named vertices and a designated proper two-colouring.
 
 Call: C<labeled_bicoloured_graph_count($n)>
 
@@ -598,7 +600,7 @@ Example:
 
 =head2 independence_polynomial
 
-An IntPoly that counts the independent sets by size.
+Counts the independent sets of each size and gives them as one polynomial.
 
 Call: C<independence_polynomial($g)>
 
@@ -615,7 +617,7 @@ Example:
 
 =head2 clique_polynomial
 
-An IntPoly that counts the cliques by size.
+Counts the cliques of each size and gives them as one polynomial.
 
 Call: C<clique_polynomial($g)>
 
@@ -632,7 +634,7 @@ Example:
 
 =head2 independence_number
 
-An integer: the size of the largest independent set.
+Tells you the size of the largest independent set.
 
 Call: C<independence_number($g)>
 
@@ -649,7 +651,7 @@ Example:
 
 =head2 clique_number
 
-An integer: the size of the largest clique.
+Tells you the size of the largest clique.
 
 Call: C<clique_number($g)>
 
@@ -666,7 +668,7 @@ Example:
 
 =head2 domination_polynomial
 
-An IntPoly that counts the dominating sets by size.
+Counts dominating sets of each size.
 
 Call: C<domination_polynomial($g)>
 
@@ -683,7 +685,7 @@ Example:
 
 =head2 domination_number
 
-An integer: the least size of a dominating set.
+Gives the least size of a dominating set.
 
 Call: C<domination_number($g)>
 
@@ -700,7 +702,7 @@ Example:
 
 =head2 independent_domination_number
 
-An integer: the least size of a maximal independent set.
+Gives the least size of an independent set that also dominates the graph.
 
 Call: C<independent_domination_number($g)>
 
@@ -717,7 +719,7 @@ Example:
 
 =head2 vertex_cover_number
 
-An integer: the least size of a vertex cover.
+Gives the fewest vertices needed to meet every edge.
 
 Call: C<vertex_cover_number($g)>
 
@@ -734,8 +736,7 @@ Example:
 
 =head2 matching_polynomial
 
-An IntPoly: the coefficient of x^(n-2k) is (-1)^k times the number of matchings of size
-k.
+Counts the matchings of each size and gives them as one polynomial.
 
 Call: C<matching_polynomial($g)>
 
@@ -754,7 +755,7 @@ Example:
 
 =head2 perfect_matching_count
 
-An exact count of the perfect matchings.
+Tells you how many ways you can pair all vertices so that each vertex is in one pair.
 
 Call: C<perfect_matching_count($g)>
 
@@ -771,7 +772,7 @@ Example:
 
 =head2 matching_number
 
-An integer: the size of a maximum matching.
+Gives the largest number of edges that share no vertex.
 
 Call: C<matching_number($g)>
 
@@ -788,8 +789,7 @@ Example:
 
 =head2 maximum_matching
 
-An integer: the number of pairs. The function writes the pairs as C<[u, v]> and keeps
-later slots.
+Finds a largest set of edges that share no vertex.
 
 Call: C<maximum_matching($g, \@out)>
 
@@ -810,7 +810,7 @@ Example:
 
 =head2 hosoya_index
 
-An exact count of all matchings, with the empty matching.
+Counts all matchings, including the empty matching.
 
 Call: C<hosoya_index($g)>
 
@@ -827,7 +827,7 @@ Example:
 
 =head2 edge_cover_number
 
-An integer: the least size of an edge cover (n minus the matching number).
+Gives the fewest edges needed to meet every vertex.
 
 Call: C<edge_cover_number($g)>
 
@@ -844,7 +844,7 @@ Example:
 
 =head2 component_count
 
-An integer: the number of connected components.
+Tells you how many separate pieces the graph has.
 
 Call: C<component_count($g)>
 
@@ -861,7 +861,7 @@ Example:
 
 =head2 diameter
 
-An integer. The largest eccentricity. Distances count edges.
+Tells you the longest of all the shortest trips between two vertices.
 
 Call: C<diameter($g)>
 
@@ -878,7 +878,7 @@ Example:
 
 =head2 radius
 
-An integer. The smallest eccentricity. Distances count edges.
+Tells you how far the best-placed vertex is from the vertex that is farthest from it.
 
 Call: C<radius($g)>
 
@@ -895,7 +895,7 @@ Example:
 
 =head2 wiener_index
 
-An integer. The sum of the distances of all unordered pairs. Distances count edges.
+Adds up the shortest distances of all pairs of vertices.
 
 Call: C<wiener_index($g)>
 
@@ -913,7 +913,7 @@ Example:
 
 =head2 hyper_wiener_index
 
-An integer. The sum of (d*d+d)/2 over the unordered pairs. Distances count edges.
+Adds half of the distance plus its square for each unordered vertex pair.
 
 Call: C<hyper_wiener_index($g)>
 
@@ -931,8 +931,7 @@ Example:
 
 =head2 degree_distance
 
-An integer. The sum of (deg(u)+deg(v))*d over the unordered pairs. Distances count
-edges.
+Adds each unordered pair distance times the sum of its endpoint degrees.
 
 Call: C<degree_distance($g)>
 
@@ -950,7 +949,7 @@ Example:
 
 =head2 gutman_index
 
-An integer. The sum of deg(u)*deg(v)*d over the unordered pairs. Distances count edges.
+Adds each unordered pair distance times the product of its endpoint degrees.
 
 Call: C<gutman_index($g)>
 
@@ -968,7 +967,7 @@ Example:
 
 =head2 girth
 
-An integer: the length of the shortest cycle.
+Tells you the length of the shortest cycle.
 
 Call: C<girth($g)>
 
@@ -985,7 +984,7 @@ Example:
 
 =head2 odd_girth
 
-An integer: the length of the shortest odd cycle.
+Gives the length of the shortest odd cycle.
 
 Call: C<odd_girth($g)>
 
@@ -1002,7 +1001,7 @@ Example:
 
 =head2 triangle_count
 
-An integer: the number of unordered triangles.
+Tells you how many triangles the graph has.
 
 Call: C<triangle_count($g)>
 
@@ -1019,7 +1018,7 @@ Example:
 
 =head2 eccentricity
 
-An integer: the greatest distance from C<v>.
+Gives the greatest distance from a specified vertex.
 
 Call: C<eccentricity($g, $v)>
 
@@ -1037,7 +1036,7 @@ Example:
 
 =head2 center
 
-A bitset (bit v is vertex v) of the vertices with the least eccentricity.
+Selects the vertices with the smallest eccentricity.
 
 Call: C<center($g)>
 
@@ -1054,7 +1053,7 @@ Example:
 
 =head2 periphery
 
-A bitset of the vertices with the greatest eccentricity.
+Selects the vertices with the largest eccentricity.
 
 Call: C<periphery($g)>
 
@@ -1071,7 +1070,7 @@ Example:
 
 =head2 is_bipartite
 
-A boolean: true when the graph has no odd cycle.
+Tests whether two colours can properly colour the vertices.
 
 Call: C<is_bipartite($g)>
 
@@ -1088,7 +1087,7 @@ Example:
 
 =head2 adjacency_spectrum
 
-Gives the adjacency spectrum.
+Gives the eigenvalues of the adjacency matrix.
 
 Call: C<adjacency_spectrum($g, \@out)>
 
@@ -1111,7 +1110,7 @@ Example:
 
 =head2 laplacian_spectrum
 
-Gives the laplacian spectrum.
+Gives the eigenvalues of the Laplacian matrix.
 
 Call: C<laplacian_spectrum($g, \@out)>
 
@@ -1134,7 +1133,7 @@ Example:
 
 =head2 signless_laplacian_spectrum
 
-Gives the signless laplacian spectrum.
+Gives the eigenvalues of the signless Laplacian matrix (degrees plus adjacency).
 
 Call: C<signless_laplacian_spectrum($g, \@out)>
 
@@ -1157,7 +1156,7 @@ Example:
 
 =head2 normalized_laplacian_spectrum
 
-Gives the normalized laplacian spectrum.
+Gives the eigenvalues of the normalized Laplacian matrix.
 
 Call: C<normalized_laplacian_spectrum($g, \@out)>
 
@@ -1180,8 +1179,7 @@ Example:
 
 =head2 spanning_tree_count
 
-An exact count (a Math::BigInt object when large). It is 0 for the empty graph and for a
-disconnected graph.
+Tells you how many different spanning trees a graph has.
 
 Call: C<spanning_tree_count($g)>
 
@@ -1199,7 +1197,7 @@ Example:
 
 =head2 tutte_polynomial
 
-Gives the two-variable Tutte polynomial.
+Gives the Tutte polynomial of a graph.
 
 Call: C<tutte_polynomial($g)>
 
@@ -1218,7 +1216,7 @@ Example:
 
 =head2 flow_polynomial
 
-An IntPoly: the nowhere-zero flow polynomial.
+Gives the polynomial that counts nowhere-zero flows.
 
 Call: C<flow_polynomial($g)>
 
@@ -1236,7 +1234,7 @@ Example:
 
 =head2 reliability_polynomial
 
-An IntPoly: the all-terminal reliability in the edge survival probability.
+Gives the probability that surviving edges connect all vertices.
 
 Call: C<reliability_polynomial($g)>
 
@@ -1257,7 +1255,9 @@ Example:
 A failed call throws an object. Catch it with C<eval>, and read C<$@> at once. Test the
 class with C<ref> and C<isa>. The object turns into its message text when you print it.
 The base class is L<Math::RiceMath::GraphInvariants::Error>. It has the methods C<kind>,
-C<message> and C<throw>.
+C<message>, C<to_string>, C<new> and C<throw>.
+Each listed field has an accessor with the same name.
+C<new> constructs an error object. C<throw> constructs and throws it.
 
 =over 4
 
@@ -1275,7 +1275,6 @@ or a spectrum run that does not settle in 64 sweeps. The class method C<overflow
 it for an integer that does not fit.
 
 =back
-
 
 Example:
 
@@ -1295,7 +1294,7 @@ Exact counts are Perl scalars, or Math::BigInt objects when the number is large.
 them with C<"$value"> or C<%s> to keep all digits. Do not turn them into floats.
 
 An IntPoly has signed 128-bit coefficients. A TuttePoly has coefficients up to 64 bits.
-The C<coefficients> method returns decimal strings. The module keeps the integer limits
+The IntPoly C<coefficients> method returns decimal strings. The module keeps the integer limits
 of the reference code and throws C<NoValue> on overflow. It does not wrap.
 
 Spectra are Perl floating-point numbers (double precision). Perl has no single-precision
