@@ -75,7 +75,7 @@ func TestRepositoryMissingPaths(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, kind := range []string{"file", "dir"} {
+	for _, kind := range []string{"file", "dir", "table"} {
 		for _, required := range []string{"0", "1"} {
 			t.Run(kind+required, func(t *testing.T) {
 				cmd := exec.Command(exe, "-test.run=^TestRepositoryMissingPathChild$", "-test.v")
@@ -99,6 +99,10 @@ func TestRepositoryMissingPathChild(t *testing.T) {
 		repoFile(t, "tests/__missing_repository_path__")
 	case "dir":
 		repoDir(t, "tests/__missing_repository_path__")
+	case "table":
+		if _, err := readRepoTable(t, "tests/__missing_repository_path__"); err != nil {
+			t.Fatal(err)
+		}
 	}
 }
 
