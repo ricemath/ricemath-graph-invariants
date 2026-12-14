@@ -6,27 +6,20 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 BASE = "https://github.com/ricemath/ricemath-graph-invariants/blob/main/"
+U = "docs/pages/under-construction.md#"
 LINKS = (
-    ("Rust", "README.md"),
-    ("Go", "go/README.md"),
-    ("Python", "python/README.md"),
-    ("JavaScript and TypeScript", "wasm/js/README.md"),
-    ("C", "docs/c-api.md"),
-    ("R (under construction)", "docs/pages/under-construction.md#r"),
-    ("Perl", "docs/perl.md"),
-    ("Java (under construction)", "docs/pages/under-construction.md#java"),
-    ("Ada (under construction)", "docs/pages/under-construction.md#ada"),
-    ("Kotlin (under construction)", "docs/pages/under-construction.md#kotlin"),
-    ("Fortran (under construction)", "docs/pages/under-construction.md#fortran"),
-    ("MATLAB and Octave", "docs/matlab.md"),
-    ("C# and .NET (under construction)", "docs/pages/under-construction.md#csharp"),
-    ("Excel", "docs/excel.md"),
-    ("PHP (under construction)", "docs/pages/under-construction.md#php"),
-    ("Swift (under construction)", "docs/pages/under-construction.md#swift"),
-    ("Visual Basic (under construction)", "docs/pages/under-construction.md#vb"),
+    "Rust=README.md;Go=go/README.md;Python=python/README.md;"
+    "JavaScript and TypeScript=wasm/js/README.md;C=docs/c-api.md;"
+    f"R (under construction)={U}r;Perl=docs/perl.md;Java (under construction)={U}java;"
+    f"Ada (under construction)={U}ada;Kotlin (under construction)={U}kotlin;"
+    f"Fortran (under construction)={U}fortran;MATLAB and Octave=docs/matlab.md;"
+    f"C# and .NET (under construction)={U}csharp;Excel=docs/excel.md;"
+    f"PHP (under construction)={U}php;Swift (under construction)={U}swift;"
+    f"Visual Basic (under construction)={U}vb"
+).split(";")
+LANGS = "**Languages:** " + " | ".join(
+    f"[{k}]({BASE}{v})" for k, v in (x.split("=") for x in LINKS)
 )
-LANGS = "**Languages:** " + " | ".join(f"[{a}]({BASE}{b})" for a, b in LINKS)
-
 FOOTER = (
     "---\n"
     "**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, "
