@@ -40,3 +40,4 @@ All Go gate checks passed, including races, cgo, cross builds and the standalone
 The Perl suite remains active with no new reported failures. All requested Go documentation checks have passed both independently and within the gate.
 Perl polynomial, chromatic, independence and metric tests passed. The remaining Perl tests are still running; no task files need changes.
 The repository Perl suite passed. Its standalone tarball is now running the same tests outside the repository as required by the gate.
+About five minutes remain in the session. All requested work and Go checks are complete; the gate is finishing standalone Perl tests before MATLAB, Excel and XLL verification.
