@@ -2359,7 +2359,7 @@ p = ricemath.graphinvariants.flow_polynomial(g);
 disp(mat2str(double(typecast([p.coefficients(1:p.degree + 1).lo], 'int64'))));
 ```
 
-```text
+0
 [0]
 ```
 
