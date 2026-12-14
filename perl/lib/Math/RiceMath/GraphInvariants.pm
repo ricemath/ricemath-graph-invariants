@@ -155,8 +155,7 @@ The limits below describe supported inputs. They do not give a practical time li
 
 =head2 characteristic_polynomial
 
-Gives the exact polynomial whose roots are the adjacency eigenvalues. Returns: An IntPoly:
-det(xI-A).
+Returns: An IntPoly whose roots are the adjacency eigenvalues: det(xI-A).
 
 Inputs: C<g>: a Graph object (at most 32 vertices).
 
@@ -166,8 +165,7 @@ Errors: C<NoValue> on signed 128-bit integer overflow.
 
 =head2 laplacian_characteristic_polynomial
 
-Gives the exact polynomial whose roots are the Laplacian eigenvalues. Returns: An IntPoly:
-det(xI-(D-A)).
+Returns: An IntPoly whose roots are the Laplacian eigenvalues: det(xI-(D-A)).
 
 Inputs: C<g>: a Graph object (at most 32 vertices).
 
@@ -177,8 +175,7 @@ Errors: C<NoValue> on signed 128-bit integer overflow.
 
 =head2 signless_laplacian_characteristic_polynomial
 
-Gives the exact polynomial whose roots are the signless Laplacian eigenvalues. Returns: An
-IntPoly: det(xI-(D+A)).
+Returns: An IntPoly whose roots are the signless Laplacian eigenvalues: det(xI-(D+A)).
 
 Inputs: C<g>: a Graph object (at most 32 vertices).
 
@@ -188,8 +185,7 @@ Errors: C<NoValue> on signed 128-bit integer overflow.
 
 =head2 seidel_characteristic_polynomial
 
-Gives the exact polynomial of the Seidel matrix. Returns: An IntPoly: the polynomial of the
-Seidel matrix J-I-2A.
+Returns: An IntPoly: the polynomial of the Seidel matrix J-I-2A.
 
 Inputs: C<g>: a Graph object (at most 32 vertices).
 
@@ -199,8 +195,7 @@ Errors: C<NoValue> on signed 128-bit integer overflow.
 
 =head2 distance_characteristic_polynomial
 
-Gives the exact polynomial of the distance matrix. Returns: An IntPoly of the distance
-matrix.
+Returns: An IntPoly of the distance matrix.
 
 Inputs: C<g>: a connected Graph object.
 
@@ -211,8 +206,8 @@ intermediate value does not fit the signed 128-bit type.
 
 =head2 walk_count
 
-Counts walks of a given length between all pairs of vertices. Returns: The sum of the
-entries of A^k, as an exact count (a Math::BigInt object when large).
+Returns: The sum of the entries of A^k, as an exact count (a Math::BigInt object when
+large).
 
 Inputs: C<g>: a Graph object. C<k>: an integer from 0 to 128.
 
@@ -223,8 +218,7 @@ C<NoValue> on overflow.
 
 =head2 closed_walk_count
 
-Counts walks of a given length that return to their starting vertex. Returns: The trace of
-A^k, as an exact count. Length 0 gives the vertex count.
+Returns: The trace of A^k, as an exact count. Length 0 gives the vertex count.
 
 Inputs: C<g>: a Graph object. C<k>: an integer from 0 to 128.
 
@@ -235,8 +229,7 @@ C<NoValue> on overflow.
 
 =head2 chromatic_polynomial
 
-Tells you, for each number of colours, how many proper colourings the graph has. Returns: An
-IntPoly: the number of proper colourings as a function of the number of colours.
+Returns: An IntPoly: the number of proper colourings as a function of the number of colours.
 
 Inputs: C<g>: a Graph object.
 
@@ -246,8 +239,7 @@ Errors: C<NoValue> on signed 128-bit integer overflow.
 
 =head2 chromatic_number
 
-Tells you the fewest colours that colour the graph properly. Returns: An integer: the fewest
-vertex colours.
+Returns: An integer: the fewest vertex colours.
 
 Inputs: C<g>: a Graph object.
 
@@ -257,8 +249,7 @@ Errors: C<NoValue> on integer overflow.
 
 =head2 line_graph
 
-Builds a graph whose vertices represent the edges of the input graph. Returns: A Graph
-object. Its vertices are the edges of C<g>.
+Returns: A Graph object. Its vertices are the edges of C<g>.
 
 Inputs: C<g>: a Graph object with at most 32 edges.
 
@@ -268,8 +259,7 @@ Errors: C<InvalidInput> (name C<g>) if C<g> has more than 32 edges.
 
 =head2 chromatic_index
 
-Gives the fewest colours for edges that share a vertex to have different colours. Returns:
-An integer: the fewest edge colours.
+Returns: An integer: the fewest edge colours.
 
 Inputs: C<g>: a Graph object with at most 32 edges.
 
@@ -279,8 +269,7 @@ Errors: C<InvalidInput> if C<g> has more than 32 edges.
 
 =head2 acyclic_orientation_count
 
-Counts ways to direct the edges without a directed cycle. Returns: An exact count: the
-absolute value of the chromatic polynomial at -1.
+Returns: An exact count: the absolute value of the chromatic polynomial at -1.
 
 Inputs: C<g>: a Graph object.
 
@@ -290,8 +279,7 @@ Errors: C<NoValue> on integer overflow.
 
 =head2 proper_colouring_count
 
-Counts proper vertex colourings with a given number of colours. Returns: An exact count: the
-chromatic polynomial at C<k>.
+Returns: An exact count: the chromatic polynomial at C<k>.
 
 Inputs: C<g>: a Graph object. C<k>: an integer, the number of colours.
 
@@ -429,8 +417,7 @@ Errors: C<InvalidInput> (name C<n>) above the limit. C<NoValue> on C<u128> overf
 
 =head2 independence_polynomial
 
-Counts the independent sets of each size and gives them as one polynomial. Returns: An
-IntPoly that counts the independent sets by size.
+Returns: An IntPoly that counts the independent sets by size.
 
 Inputs: C<g>: a Graph object.
 
@@ -440,8 +427,7 @@ Errors: None for a valid graph.
 
 =head2 clique_polynomial
 
-Counts the cliques of each size and gives them as one polynomial. Returns: An IntPoly that
-counts the cliques by size.
+Returns: An IntPoly that counts the cliques by size.
 
 Inputs: C<g>: a Graph object.
 
@@ -451,8 +437,7 @@ Errors: None for a valid graph.
 
 =head2 independence_number
 
-Tells you the size of the largest independent set. Returns: An integer: the size of the
-largest independent set.
+Returns: An integer: the size of the largest independent set.
 
 Inputs: C<g>: a Graph object.
 
@@ -462,8 +447,7 @@ Errors: None for a valid graph.
 
 =head2 clique_number
 
-Tells you the size of the largest clique. Returns: An integer: the size of the largest
-clique.
+Returns: An integer: the size of the largest clique.
 
 Inputs: C<g>: a Graph object.
 
@@ -473,8 +457,7 @@ Errors: None for a valid graph.
 
 =head2 domination_polynomial
 
-Counts dominating sets of each size. Returns: An IntPoly that counts the dominating sets by
-size.
+Returns: An IntPoly that counts the dominating sets by size.
 
 Inputs: C<g>: a Graph object with at most 24 vertices.
 
@@ -484,8 +467,7 @@ Errors: C<InvalidInput> (name C<g>) if the graph has more than 24 vertices.
 
 =head2 domination_number
 
-Gives the least size of a dominating set. Returns: An integer: the least size of a
-dominating set.
+Returns: An integer: the least size of a dominating set.
 
 Inputs: C<g>: a Graph object with at most 24 vertices.
 
@@ -495,8 +477,7 @@ Errors: C<InvalidInput> (name C<g>) if the graph has more than 24 vertices.
 
 =head2 independent_domination_number
 
-Gives the least size of an independent set that also dominates the graph. Returns: An
-integer: the least size of a maximal independent set.
+Returns: An integer: the least size of a maximal independent set.
 
 Inputs: C<g>: a Graph object.
 
@@ -506,8 +487,7 @@ Errors: None for a valid graph.
 
 =head2 vertex_cover_number
 
-Gives the fewest vertices needed to meet every edge. Returns: An integer: the least size of
-a vertex cover.
+Returns: An integer: the least size of a vertex cover.
 
 Inputs: C<g>: a Graph object.
 
@@ -517,8 +497,8 @@ Errors: None for a valid graph.
 
 =head2 matching_polynomial
 
-Counts the matchings of each size and gives them as one polynomial. Returns: An IntPoly: the
-coefficient of x^(n-2k) is (-1)^k times the number of matchings of size k.
+Returns: An IntPoly: the coefficient of x^(n-2k) is (-1)^k times the number of matchings of
+size k.
 
 Inputs: C<g>: a Graph object.
 
@@ -528,7 +508,6 @@ Errors: C<NoValue> on signed 128-bit integer overflow.
 
 =head2 perfect_matching_count
 
-Tells you how many ways you can pair all vertices so that each vertex is in one pair.
 Returns: An exact count of the perfect matchings.
 
 Inputs: C<g>: a Graph object.
@@ -539,8 +518,7 @@ Errors: C<NoValue> on integer overflow.
 
 =head2 matching_number
 
-Gives the largest number of edges that share no vertex. Returns: An integer: the size of a
-maximum matching.
+Returns: An integer: the size of a maximum matching.
 
 Inputs: C<g>: a Graph object.
 
@@ -564,8 +542,7 @@ write.
 
 =head2 hosoya_index
 
-Counts all matchings, including the empty matching. Returns: An exact count of all
-matchings, with the empty matching.
+Returns: An exact count of all matchings, with the empty matching.
 
 Inputs: C<g>: a Graph object.
 
@@ -575,8 +552,7 @@ Errors: C<NoValue> on integer overflow.
 
 =head2 edge_cover_number
 
-Gives the fewest edges needed to meet every vertex. Returns: An integer: the least size of
-an edge cover (n minus the matching number).
+Returns: An integer: the least size of an edge cover (n minus the matching number).
 
 Inputs: C<g>: a Graph object with no isolated vertex.
 
@@ -586,8 +562,7 @@ Errors: C<NoValue> if the graph has an isolated vertex.
 
 =head2 component_count
 
-Tells you how many separate pieces the graph has. Returns: An integer: the number of
-connected components.
+Returns: An integer: the number of connected components.
 
 Inputs: C<g>: a Graph object.
 
@@ -597,8 +572,7 @@ Errors: None for a valid graph.
 
 =head2 diameter
 
-Tells you the longest of all the shortest trips between two vertices. Returns: An integer.
-The largest eccentricity. Distances count edges.
+Returns: An integer. The largest eccentricity. Distances count edges.
 
 Inputs: C<g>: a nonempty, connected Graph object.
 
@@ -608,7 +582,6 @@ Errors: C<NoValue> if the graph has no vertices or is not connected.
 
 =head2 radius
 
-Tells you how far the best-placed vertex is from the vertex that is farthest from it.
 Returns: An integer. The smallest eccentricity. Distances count edges.
 
 Inputs: C<g>: a nonempty, connected Graph object.
@@ -619,8 +592,7 @@ Errors: C<NoValue> if the graph has no vertices or is not connected.
 
 =head2 wiener_index
 
-Adds up the shortest distances of all pairs of vertices. Returns: An integer. The sum of the
-distances of all unordered pairs. Distances count edges.
+Returns: An integer. The sum of the distances of all unordered pairs. Distances count edges.
 
 Inputs: C<g>: a nonempty, connected Graph object.
 
@@ -630,8 +602,7 @@ Errors: C<NoValue> if the graph has no vertices or is not connected.
 
 =head2 hyper_wiener_index
 
-Adds half of the distance plus its square for each unordered vertex pair. Returns: An
-integer. The sum of (d*d+d)/2 over the unordered pairs. Distances count edges.
+Returns: An integer. The sum of (d*d+d)/2 over the unordered pairs. Distances count edges.
 
 Inputs: C<g>: a nonempty, connected Graph object.
 
@@ -641,8 +612,8 @@ Errors: C<NoValue> if the graph has no vertices or is not connected.
 
 =head2 degree_distance
 
-Adds each unordered pair distance times the sum of its endpoint degrees. Returns: An
-integer. The sum of (deg(u)+deg(v))*d over the unordered pairs. Distances count edges.
+Returns: An integer. The sum of (deg(u)+deg(v))*d over the unordered pairs. Distances count
+edges.
 
 Inputs: C<g>: a nonempty, connected Graph object.
 
@@ -652,8 +623,8 @@ Errors: C<NoValue> if the graph has no vertices or is not connected.
 
 =head2 gutman_index
 
-Adds each unordered pair distance times the product of its endpoint degrees. Returns: An
-integer. The sum of deg(u)*deg(v)*d over the unordered pairs. Distances count edges.
+Returns: An integer. The sum of deg(u)*deg(v)*d over the unordered pairs. Distances count
+edges.
 
 Inputs: C<g>: a nonempty, connected Graph object.
 
@@ -663,8 +634,7 @@ Errors: C<NoValue> if the graph has no vertices or is not connected.
 
 =head2 girth
 
-Tells you the length of the shortest cycle. Returns: An integer: the length of the shortest
-cycle.
+Returns: An integer: the length of the shortest cycle.
 
 Inputs: C<g>: a Graph object that has a cycle.
 
@@ -674,8 +644,7 @@ Errors: C<NoValue> if the graph has no cycle.
 
 =head2 odd_girth
 
-Gives the length of the shortest odd cycle. Returns: An integer: the length of the shortest
-odd cycle.
+Returns: An integer: the length of the shortest odd cycle.
 
 Inputs: C<g>: a Graph object that has an odd cycle.
 
@@ -686,8 +655,7 @@ Errors: C<NoValue> if the graph has no odd cycle.
 
 =head2 triangle_count
 
-Tells you how many triangles the graph has. Returns: An integer: the number of unordered
-triangles.
+Returns: An integer: the number of unordered triangles.
 
 Inputs: C<g>: a Graph object.
 
@@ -697,8 +665,7 @@ Errors: None for a valid graph.
 
 =head2 eccentricity
 
-Gives the greatest distance from a specified vertex. Returns: An integer: the greatest
-distance from C<v>.
+Returns: An integer: the greatest distance from C<v>.
 
 Inputs: C<g>: a Graph object. C<v>: a zero-based vertex.
 
@@ -709,8 +676,7 @@ connected.
 
 =head2 center
 
-Selects the vertices with the smallest eccentricity. Returns: A bitset (bit v is vertex v)
-of the vertices with the least eccentricity.
+Returns: A bitset (bit v is vertex v) of the vertices with the least eccentricity.
 
 Inputs: C<g>: a nonempty, connected Graph object.
 
@@ -720,8 +686,7 @@ Errors: C<NoValue> if the graph has no vertices or is not connected.
 
 =head2 periphery
 
-Selects the vertices with the largest eccentricity. Returns: A bitset of the vertices with
-the greatest eccentricity.
+Returns: A bitset of the vertices with the greatest eccentricity.
 
 Inputs: C<g>: a nonempty, connected Graph object.
 
@@ -731,8 +696,7 @@ Errors: C<NoValue> if the graph has no vertices or is not connected.
 
 =head2 is_bipartite
 
-Tests whether two colours can properly colour the vertices. Returns: A boolean: true when
-the graph has no odd cycle.
+Returns: A boolean: true when the graph has no odd cycle.
 
 Inputs: C<g>: a Graph object.
 
@@ -742,9 +706,9 @@ Errors: None for a valid graph.
 
 =head2 adjacency_spectrum
 
-Gives the eigenvalues of the adjacency matrix. Returns: An integer: the number of values
-written, which equals the vertex count. The function writes the eigenvalues of A in
-ascending order as double-precision numbers. It keeps later slots.
+Returns: An integer: the number of values written, which equals the vertex count. The
+function writes the eigenvalues of A in ascending order as double-precision numbers. It
+keeps later slots.
 
 Inputs: C<g>: a Graph object (0 to 32 vertices). C<out>: an array reference with at least as
 many slots as vertices.
@@ -758,9 +722,9 @@ C<NoValue> if the method does not settle in 64 sweeps.
 
 =head2 laplacian_spectrum
 
-Gives the eigenvalues of the Laplacian matrix. Returns: An integer: the number of values
-written, which equals the vertex count. The function writes the eigenvalues of D-A in
-ascending order as double-precision numbers. It keeps later slots.
+Returns: An integer: the number of values written, which equals the vertex count. The
+function writes the eigenvalues of D-A in ascending order as double-precision numbers. It
+keeps later slots.
 
 Inputs: C<g>: a Graph object (0 to 32 vertices). C<out>: an array reference with at least as
 many slots as vertices.
@@ -774,9 +738,9 @@ C<NoValue> if the method does not settle in 64 sweeps.
 
 =head2 signless_laplacian_spectrum
 
-Gives the eigenvalues of the signless Laplacian matrix (degrees plus adjacency). Returns: An
-integer: the number of values written, which equals the vertex count. The function writes
-the eigenvalues of D+A in ascending order as double-precision numbers. It keeps later slots.
+Returns: An integer: the number of values written, which equals the vertex count. The
+function writes the eigenvalues of D+A in ascending order as double-precision numbers. It
+keeps later slots.
 
 Inputs: C<g>: a Graph object (0 to 32 vertices). C<out>: an array reference with at least as
 many slots as vertices.
@@ -790,10 +754,9 @@ C<NoValue> if the method does not settle in 64 sweeps.
 
 =head2 normalized_laplacian_spectrum
 
-Gives the eigenvalues of the normalized Laplacian matrix. Returns: An integer: the number of
-values written, which equals the vertex count. The function writes the eigenvalues of
-I-D^(-1/2) A D^(-1/2) (a zero diagonal entry for an isolated vertex) in ascending order as
-double-precision numbers. It keeps later slots.
+Returns: An integer: the number of values written, which equals the vertex count. The
+function writes the eigenvalues of I-D^(-1/2) A D^(-1/2) (a zero diagonal entry for an
+isolated vertex) in ascending order as double-precision numbers. It keeps later slots.
 
 Inputs: C<g>: a Graph object (0 to 32 vertices). C<out>: an array reference with at least as
 many slots as vertices.
@@ -807,8 +770,8 @@ C<NoValue> if the method does not settle in 64 sweeps.
 
 =head2 spanning_tree_count
 
-Tells you how many different spanning trees a graph has. Returns: An exact count (a
-Math::BigInt object when large). It is 0 for the empty graph and for a disconnected graph.
+Returns: An exact count (a Math::BigInt object when large). It is 0 for the empty graph and
+for a disconnected graph.
 
 Inputs: C<g>: a Graph object.
 
@@ -830,8 +793,7 @@ overflow.
 
 =head2 flow_polynomial
 
-Gives the polynomial that counts nowhere-zero flows. Returns: An IntPoly: the nowhere-zero
-flow polynomial.
+Returns: An IntPoly: the nowhere-zero flow polynomial.
 
 Inputs: C<g>: a Graph object with at most 24 edges.
 
@@ -842,8 +804,7 @@ overflow.
 
 =head2 reliability_polynomial
 
-Gives the probability that surviving edges connect all vertices. Returns: An IntPoly: the
-all-terminal reliability in the edge survival probability.
+Returns: An IntPoly: the all-terminal reliability in the edge survival probability.
 
 Inputs: C<g>: a Graph object with at most 24 edges.
 
