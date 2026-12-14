@@ -170,7 +170,11 @@ func docOutputDifference(got, want string) error {
 
 // Given the page, when its first program is checked, then it matches the marked example.
 func TestPackageReadmeExample(t *testing.T) {
-	pairs := readmePairs(readDocFile(t, "README.md"))
+	_, section, ok := strings.Cut(readDocFile(t, "README.md"), "## Technical notes\n")
+	if !ok {
+		t.Fatal("missing Technical notes")
+	}
+	pairs := readmePairs(section)
 	if len(pairs) == 0 {
 		t.Fatal("missing Go program and output")
 	}
@@ -182,7 +186,7 @@ func TestPackageReadmeExample(t *testing.T) {
 	_, body, _ := strings.Cut(program, "func main() {\n")
 	body = strings.TrimSuffix(body, "}\n")
 	if strings.TrimSpace(body) != code {
-		t.Errorf("README program body differs from the first marked example:\n%s", body)
+		t.Errorf("README technical program body differs from the first marked example:\n%s", body)
 	}
 	if err := docOutputDifference(pairs[0][1], output); err != nil {
 		t.Fatal(err)

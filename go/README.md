@@ -47,33 +47,6 @@ See [INSTALL.md](INSTALL.md) for fixed versions, offline builds and work from a 
 
 ## Quick start
 
-This complete program is the first marked example in [example_test.go](example_test.go).
-
-```go
-package main
-
-import (
-	"fmt"
-
-	graphinvariants "ricemath.com/graph-invariants"
-)
-
-func main() {
-	// The first characteristic_polynomial fixture is the graph with no vertices.
-	g := graphinvariants.Graph{}
-	p, err := graphinvariants.CharacteristicPolynomial(&g)
-	if err != nil {
-		fmt.Printf("characteristic_polynomial: %v\n", err)
-		return
-	}
-	fmt.Printf("characteristic_polynomial: %.10g\n", float64(p.Coefficient(0).Int64()))
-}
-```
-
-```text
-characteristic_polynomial: 1
-```
-
 This program gets two results for a ring of 4 towns.
 
 ```go
@@ -186,60 +159,60 @@ The [Go reference](https://pkg.go.dev/ricemath.com/graph-invariants) gives their
 
 | Name | What it gives |
 |---|---|
-| `SignlessLaplacianCharacteristicPolynomial` | Returns det(xI-(D+A)), unitless ascending i128 coefficients. |
-| `DistanceCharacteristicPolynomial` | Returns det(xI-M), M shortest distances in edges, ascending i128 coefficients. |
-| `SeidelCharacteristicPolynomial` | Returns det(xI-(J-I-2A)), unitless ascending i128 coefficients. |
-| `WalkCount` | Returns sum of entries of A^k, a dimensionless u128 count of ordered walks; k=0 gives order. |
-| `ClosedWalkCount` | Returns trace(A^k), a dimensionless u128 count of walks returning to their origin. |
-| `LineGraph` | Returns L(G): one vertex per edge, adjacent iff the edges share an end. |
-| `ChromaticIndex` | Returns chi(L(G)), in edge colors; no edges gives zero. |
-| `AcyclicOrientationCount` | Returns \|P(G,-1)\|, a unitless u128 count. |
-| `ProperColouringCount` | Returns P(G,k), a unitless count using k labeled colors. |
+| `SignlessLaplacianCharacteristicPolynomial` | Gives the exact polynomial whose roots are the signless Laplacian eigenvalues. |
+| `DistanceCharacteristicPolynomial` | Gives the exact polynomial whose roots are the distance matrix eigenvalues. |
+| `SeidelCharacteristicPolynomial` | Gives the exact polynomial whose roots are the Seidel matrix eigenvalues. |
+| `WalkCount` | Counts walks with a given length. |
+| `ClosedWalkCount` | Counts walks that return to their start. |
+| `LineGraph` | Makes a graph with one vertex for each edge of the input graph. |
+| `ChromaticIndex` | Gives the fewest colours for edges that share no colour at a vertex. |
+| `AcyclicOrientationCount` | Counts ways to direct the edges with no directed cycle. |
+| `ProperColouringCount` | Counts proper colourings with a given number of colours. |
 | `InvalidInputError` | Gives the argument name and the reason it is invalid. |
 | `NoValueError` | Gives the reason a valid input has no result. |
-| `LabeledRootedTreeCount` | Returns n^(n-1), a unitless rooted-tree count (0 at n=0). |
-| `LabeledForestCount` | Returns f_n=sum C(n-1,k-1)k^(k-2)f_(n-k), a unitless count (f_0=1). |
-| `UnlabeledRootedTreeCount` | Returns r_n with (n-1)r_n=sum_{k=1}^{n-1}(sum_{d\|k}d*r_d)r_(n-k). |
-| `UnlabeledConnectedGraphCount` | Returns the inverse Euler transform of unlabeled graph counts, unitless. |
-| `UnlabeledForestCount` | Returns the Euler transform f_n=sum_{k=1}^n(sum_{d\|k}d*t_d)f_(n-k)/n. |
-| `LabeledEvenGraphCount` | Returns 2^((n-1)(n-2)/2), a unitless count, with 1 at n=0,1. |
-| `LabeledBicolouredGraphCount` | Returns sum C(n,k)2^(k(n-k)), counting graphs with chosen labeled colors. |
-| `Graph` | Is a simple undirected graph on vertices 0..n; its zero value has no vertices. |
-| `GraphEmpty` | Constructs n isolated vertices; InvalidInputError names n outside 0..32. |
-| `GraphFromEdges` | Checks n then endpoint range, loops, repeats; InvalidInputError names n or edges. |
-| `GraphPath` | Constructs 0-1-...-(n-1), n vertices; invalid n gives InvalidInputError. |
-| `GraphCycle` | Closes the n-vertex path; InvalidInputError names n unless 3<=n<=32. |
-| `GraphComplete` | Constructs K_n, n(n-1)/2 edges; invalid n gives InvalidInputError. |
-| `GraphCompleteBipartite` | Builds K_a,b, a*b edges; InvalidInputError names a for invalid counts. |
-| `GraphStar` | Constructs K_1,n-1 with center 0; InvalidInputError names n outside 1..32. |
-| `GraphWheel` | Builds hub 0 and rim 1..n-1, 2(n-1) edges; InvalidInputError names n outside 4..32. |
-| `GraphHypercube` | Builds Q_d with 2^d vertices; InvalidInputError names d outside 0..5 dimensions. |
-| `GraphGrid` | Builds r*c vertices labeled i*c+j; InvalidInputError names r for invalid counts. |
-| `GraphPetersen` | Builds outer cycle 0..4, spokes i-(i+5), inner star (5+i)-(5+(i+2)%5); no errors. |
-| `Edges` | Iterates integer endpoint pairs independently of T; the zero value is exhausted. |
-| `Float` | Is the supported floating-point precision, including user-defined types. |
-| `DominationPolynomial` | Returns D(G,x)=sum_{N[S]=V} x^\|S\|, in unitless i128 counts. |
-| `DominationNumber` | Returns min{k:D(G,x)[k]>0}, in vertices; no vertices gives zero. |
-| `IndependentDominationNumber` | Returns min{\|S\|:S independent and N[S]=V}, in vertices. |
-| `VertexCoverNumber` | Returns n-alpha(G), the least vertex count meeting every edge. |
-| `MatchingNumber` | Returns max{k:m[k]>0}, the maximum matching size in edges. |
-| `MaximumMatching` | Writes a maximum matching as [u,v] pairs with u<v and returns its edge count. |
-| `HosoyaIndex` | Returns sum m[k]=sum \|mu(G,x)[k]\|, a unitless u128 count including the empty matching. |
-| `EdgeCoverNumber` | Returns n-MatchingNumber(G), the least edge count covering all vertices. |
-| `Eccentricity` | Is max distance from v, in edges; InvalidInputError names v first, then NoValueError means disconnected. |
-| `Center` | Selects eccentricity=radius, as vertex bits; NoValueError means empty or disconnected. |
-| `Periphery` | Selects eccentricity=diameter, as vertex bits; NoValueError means empty or disconnected. |
-| `IsBipartite` | Reports absence of odd cycles, as a boolean; all graphs are accepted without errors. |
-| `OddGirth` | Is min(2d+1) over same-layer BFS edges, in edges; NoValueError means no odd cycle. |
-| `HyperWienerIndex` | Sums (d²+d)/2 over unordered pairs, in edge-distance units; NoValueError means empty or disconnected. |
-| `DegreeDistance` | Sums (deg(u)+deg(v))*d, in degree-distance units; NoValueError means empty or disconnected. |
-| `GutmanIndex` | Sums deg(u)*deg(v)*d, in degree-product-distance units; NoValueError means empty or disconnected. |
-| `IntPoly` | Represents sum c[k] x^k with dimensionless signed 128-bit integer coefficients. |
-| `IntPolyFromCoefficients` | Constructs sum c[k] x^k in ascending powers (unitless). |
-| `TuttePoly` | Represents T(x,y)=sum c[i][j] x^i y^j, with dimensionless u64 counts. |
-| `TuttePolyFromCoefficients` | Constructs T from row-major counts, y varying fastest (unitless). |
-| `FlowPolynomial` | Returns F(x)=(-1)^(m-n+c) T(0,1-x), in nowhere-zero flows. |
-| `ReliabilityPolynomial` | Returns sum_j (sum_i t[i,j]) p^(n-1)(1-p)^(m-n+1-j), the unitless all-terminal connection probability. |
+| `LabeledRootedTreeCount` | Counts labeled trees with a chosen root. |
+| `LabeledForestCount` | Counts labeled forests. |
+| `UnlabeledRootedTreeCount` | Counts unlabeled trees with a chosen root. |
+| `UnlabeledConnectedGraphCount` | Counts connected unlabeled graphs. |
+| `UnlabeledForestCount` | Counts unlabeled forests. |
+| `LabeledEvenGraphCount` | Counts labeled graphs where each vertex has even degree. |
+| `LabeledBicolouredGraphCount` | Counts labeled graphs with two chosen vertex colours and edges only between different colours. |
+| `Graph` | Holds a simple undirected graph. Its zero value has no vertices. |
+| `GraphEmpty` | Makes isolated vertices. |
+| `GraphFromEdges` | Makes a graph from checked endpoint pairs. |
+| `GraphPath` | Makes a path. |
+| `GraphCycle` | Makes a cycle. |
+| `GraphComplete` | Joins each pair of distinct vertices. |
+| `GraphCompleteBipartite` | Joins each vertex in one set to each vertex in the other set. |
+| `GraphStar` | Makes a graph with one center joined to all other vertices. |
+| `GraphWheel` | Makes a cycle with a center joined to each vertex. |
+| `GraphHypercube` | Makes a hypercube. |
+| `GraphGrid` | Makes a rectangular grid. |
+| `GraphPetersen` | Makes the Petersen graph. |
+| `Edges` | Visits endpoint pairs in order. |
+| `Float` | Accepts float32, float64 and types defined from them. |
+| `DominationPolynomial` | Counts sets of each size that meet or neighbour every vertex. |
+| `DominationNumber` | Gives the smallest set that meets or neighbours every vertex. |
+| `IndependentDominationNumber` | Gives the smallest independent set that meets or neighbours every vertex. |
+| `VertexCoverNumber` | Gives the fewest vertices that meet every edge. |
+| `MatchingNumber` | Gives the largest number of edges that share no vertex. |
+| `MaximumMatching` | Writes a largest matching into a caller slice. |
+| `HosoyaIndex` | Counts all matchings, including the empty matching. |
+| `EdgeCoverNumber` | Gives the fewest edges that meet every vertex. |
+| `Eccentricity` | Gives the longest shortest distance from a vertex. |
+| `Center` | Gives the vertex set with the smallest eccentricity. |
+| `Periphery` | Gives the vertex set with the largest eccentricity. |
+| `IsBipartite` | Tests whether vertices can have two colours with no same-colour edge. |
+| `OddGirth` | Gives the length of the shortest odd cycle. |
+| `HyperWienerIndex` | Sums half the distance plus its square for each unordered vertex pair. |
+| `DegreeDistance` | Sums each distance times the sum of its endpoint degrees. |
+| `GutmanIndex` | Sums each distance times the product of its endpoint degrees. |
+| `IntPoly` | Holds a polynomial with signed 128-bit coefficients. |
+| `IntPolyFromCoefficients` | Copies coefficients in order from the constant term upward. |
+| `TuttePoly` | Holds a polynomial in two variables with unsigned 64-bit coefficients. |
+| `TuttePolyFromCoefficients` | Copies a coefficient table with the y power varying fastest. |
+| `FlowPolynomial` | Gives the polynomial that counts flows with no zero edge value. |
+| `ReliabilityPolynomial` | Gives the polynomial for the probability that retained edges connect all vertices. |
 
 ### `AdjacencySpectrum`
 
@@ -1292,6 +1265,34 @@ To report a fault or ask a question, use the [issues page](https://github.com/ri
 ## Technical notes
 
 This part is for people who work on the package. Users do not need it.
+
+This complete program is the first marked example in [example_test.go](example_test.go).
+
+```go
+package main
+
+import (
+	"fmt"
+
+	graphinvariants "ricemath.com/graph-invariants"
+)
+
+func main() {
+	// The first characteristic_polynomial fixture is the graph with no vertices.
+	g := graphinvariants.Graph{}
+	p, err := graphinvariants.CharacteristicPolynomial(&g)
+	if err != nil {
+		fmt.Printf("characteristic_polynomial: %v\n", err)
+		return
+	}
+	fmt.Printf("characteristic_polynomial: %.10g\n", float64(p.Coefficient(0).Int64()))
+}
+```
+
+```text
+characteristic_polynomial: 1
+```
+
 
 - The package `go/` ports every public invariant of the Rust crate. It uses the Go standard library only and does not call the C library. Name map from Rust to Go, for every function and method: [docs/go.md](https://github.com/ricemath/ricemath-graph-invariants/blob/main/docs/go.md).
 - Other Go names: the graph builders (`GraphEmpty`, `GraphFromEdges`, `GraphPath`, `GraphCycle`, `GraphComplete`, `GraphCompleteBipartite`, `GraphStar`, `GraphWheel`, `GraphHypercube`, `GraphGrid`, `GraphPetersen`), the graph methods (`Order`, `Size`, `HasEdge`, `Neighbors`, `Degree`, `VertexSet`, `Complement`, `Edges`, `WithoutEdge`, `WithEdge`, `WithoutVertex`, `Contract`), and the constants `MaxVertices` (32), `MaxTutteEdges` (24) and `MaxDominationVertices` (24). The package has 61 invariant functions. This page shows the 27 functions of the core set.
