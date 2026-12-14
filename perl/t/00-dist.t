@@ -17,6 +17,7 @@ BEGIN {
 use File::Find qw(find);
 use File::Spec;
 use FindBin qw($RealBin);
+use version ();
 
 my $dist = File::Spec->catdir( $RealBin, '..' );
 
@@ -51,6 +52,13 @@ for my $file (@listed) {
 # Given Cargo metadata, the loadable Perl module has the same version.
 require Math::RiceMath::GraphInvariants;
 pass('Module loads');
+# Given the module version, when checked, then it is strict CPAN v0.1.1.
+ok( version::is_strict($Math::RiceMath::GraphInvariants::VERSION), 'strict CPAN version' );
+is( $Math::RiceMath::GraphInvariants::VERSION, 'v0.1.1', 'CPAN version is v0.1.1' );
+# Given the standalone distribution, when inspected, then its oracle tables exist.
+for my $name (qw(exact.tsv values.tsv values_f32.tsv)) {
+    ok( -f File::Spec->catfile( $RealBin, 'fixtures', $name ), "bundled $name exists" );
+}
 my $cargo = read_text( File::Spec->catfile( $dist, '..', 'Cargo.toml' ) );
 my ($version) = $cargo =~ /^version\s*=\s*"([^"]+)"/xms;
 ok( defined $version, 'Cargo version exists' );
