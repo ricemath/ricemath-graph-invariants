@@ -3,7 +3,7 @@ package Fixture;
 use strict;
 use warnings;
 
-use Carp           qw(croak);
+use Carp    qw(croak);
 use FindBin qw($RealBin);
 use File::Spec;
 use Math::RiceMath::GraphInvariants::Graph ();

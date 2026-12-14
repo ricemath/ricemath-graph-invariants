@@ -23,10 +23,10 @@ sub read_text {
     return $text;
 }
 
-my $dist   = File::Spec->catdir( $RealBin, '..' );
+my $dist     = File::Spec->catdir( $RealBin, '..' );
 my $doc_path = File::Spec->catfile( $dist, '..', 'docs', 'perl.md' );
 plan skip_all => 'repository checkout required' if !-f $doc_path;
-my $doc = read_text($doc_path);
+my $doc    = read_text($doc_path);
 my $script = File::Spec->catfile( $dist, 'examples', 'example.pl' );
 
 # Given the document, when its Perl block is read, then it equals the runnable script.

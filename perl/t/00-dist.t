@@ -38,9 +38,10 @@ find(
     {   no_chdir => 1,
         wanted   => sub {
             my $relative = File::Spec->abs2rel( $File::Find::name, $dist );
-            my @parts = File::Spec->splitdir($relative);
+            my @parts    = File::Spec->splitdir($relative);
             if ( -d $File::Find::name
-                && ( $parts[0] eq 'blib' || $parts[0] =~ /\AMath-RiceMath-GraphInvariants-/xms ) ) {
+                && ( $parts[0] eq 'blib' || $parts[0] =~ /\AMath-RiceMath-GraphInvariants-/xms ) )
+            {
                 $File::Find::prune = 1;
                 return;
             }
@@ -61,9 +62,11 @@ for my $file (@listed) {
 # Given Cargo metadata, the loadable Perl module has the same version.
 require Math::RiceMath::GraphInvariants;
 pass('Module loads');
+
 # Given the module version, when checked, then it is strict CPAN v0.1.1.
 ok( version::is_strict($Math::RiceMath::GraphInvariants::VERSION), 'strict CPAN version' );
 is( $Math::RiceMath::GraphInvariants::VERSION, 'v0.1.1', 'CPAN version is v0.1.1' );
+
 # Given the standalone distribution, when inspected, then its oracle tables exist.
 for my $name (qw(exact.tsv values.tsv values_f32.tsv)) {
     ok( -f File::Spec->catfile( $RealBin, 'fixtures', $name ), "bundled $name exists" );
@@ -84,11 +87,11 @@ if ( -d File::Spec->catdir( $source, 'fixtures' ) ) {
         my ( undef, undef, $name ) = File::Spec->splitpath($file);
         my $original = File::Spec->catfile( $source, 'fixtures', $name );
         $original = File::Spec->catfile( $source, 'data', $name ) if !-f $original;
-        is( read_text( File::Spec->catfile( $dist, $file ) ), read_text($original),
-            "$name matches repository bytes" );
+        is( read_text( File::Spec->catfile( $dist, $file ) ),
+            read_text($original), "$name matches repository bytes" );
     }
 }
-is( scalar @Math::RiceMath::GraphInvariants::EXPORT_OK, 61,       '61 optional functions' );
+is( scalar @Math::RiceMath::GraphInvariants::EXPORT_OK, 61, '61 optional functions' );
 
 done_testing();
 

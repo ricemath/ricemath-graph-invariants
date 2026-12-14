@@ -8,7 +8,7 @@ BEGIN {
     }
     else { require Test::More; Test::More::plan( skip_all => 'Test2::V0 is not installed' ); }
 }
-use Carp    qw(croak);
+use Carp qw(croak);
 use File::Spec;
 use FindBin qw($RealBin);
 use lib "$RealBin/lib";
