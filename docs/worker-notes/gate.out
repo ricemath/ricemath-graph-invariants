@@ -2115,3 +2115,25 @@ perl/t/13-poly.t .......... ok
 perl/t/14-chromatic.t ..... ok
 perl/t/15-independence.t .. ok
 perl/t/16-metric.t ........ ok
+perl/t/17-trees.t ......... ok
+perl/t/20-docs.t .......... ok
+perl/t/21-dist.t .......... ok
+All tests successful.
+Files=9, Tests=6566, 181 wallclock secs ( 0.95 usr  0.09 sys + 172.89 cusr  0.72 csys = 174.65 CPU)
+Result: PASS
+
+== MATLAB: generated files match the C header
+MATLAB generation: 0 s
+
+== MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)
+MISS_HIT Style Summary: 10 file(s) analysed, everything seems fine; 106 file(s) excluded from analysis
+MISS_HIT Lint Summary: 10 file(s) analysed, everything seems fine; 106 file(s) excluded from analysis
+MISS_HIT Metric Summary: 10 file(s) analysed, everything seems fine; 106 file(s) excluded from analysis
+MATLAB miss_hit: 2 s
+
+== MATLAB: MEX gateway C lint
+4463 warnings generated.
+MATLAB C lint: 12 s
+
+== MATLAB: mkoctfile --mex build and Octave tests
+    Finished `release` profile [optimized] target(s) in 0.06s
