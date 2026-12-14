@@ -1,9 +1,11 @@
 with AUnit.Reporter.Text;
 with AUnit.Run;
 with AUnit.Test_Suites;
+with GNAT.OS_Lib;
 with Graph_Tests;
 
 procedure Test_Runner is
+   use type AUnit.Status;
    function Suite return AUnit.Test_Suites.Access_Test_Suite;
 
    function Suite return AUnit.Test_Suites.Access_Test_Suite is
@@ -17,9 +19,15 @@ procedure Test_Runner is
       return Result;
    end Suite;
 
-   procedure Run is new AUnit.Run.Test_Runner (Suite);
+   function Run is new AUnit.Run.Test_Runner_With_Status (Suite);
 
    Reporter : AUnit.Reporter.Text.Text_Reporter;
+   Status   : constant AUnit.Status := Run (Reporter);
 begin
-   Run (Reporter);
+   --  The gate needs a non-zero exit code when a test fails.
+   if Status = AUnit.Success then
+      GNAT.OS_Lib.OS_Exit (0);
+   else
+      GNAT.OS_Lib.OS_Exit (1);
+   end if;
 end Test_Runner;
