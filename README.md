@@ -85,6 +85,33 @@ Distances count edges. Each name in the index links to its section.
 |---|---|---|---|
 | [`Graph::empty`](#graphempty) | `Result<Graph>` a graph with no edge | `n` vertices | Makes a start graph. |
 | [`Graph::from_edges`](#graphfrom_edges) | `Result<Graph>` a graph | `n` vertices; `edges` pairs of vertex numbers | Makes a graph from a list of pairs. |
+| [`adjacency_spectrum`](#adjacency_spectrum) | `Result<usize, Error>` | `g, out` | Gives the eigenvalues of the adjacency matrix. |
+| [`laplacian_spectrum`](#laplacian_spectrum) | `Result<usize, Error>` | `g, out` | Gives the eigenvalues of the Laplacian matrix. |
+| [`signless_laplacian_spectrum`](#signless_laplacian_spectrum) | `Result<usize, Error>` | `g, out` | Gives the eigenvalues of the signless Laplacian matrix (degrees plus adjacency). |
+| [`normalized_laplacian_spectrum`](#normalized_laplacian_spectrum) | `Result<usize, Error>` | `g, out` | Gives the eigenvalues of the normalized Laplacian matrix. |
+| [`spanning_tree_count`](#spanning_tree_count) | `Result<u128, Error>` | `g` | Tells you how many different spanning trees a graph has. |
+| [`characteristic_polynomial`](#characteristic_polynomial) | `Result<IntPoly, Error>` | `g` | Gives the exact polynomial whose roots are the adjacency eigenvalues. |
+| [`laplacian_characteristic_polynomial`](#laplacian_characteristic_polynomial) | `Result<IntPoly, Error>` | `g` | Gives the exact polynomial whose roots are the Laplacian eigenvalues. |
+| [`chromatic_polynomial`](#chromatic_polynomial) | `IntPoly` | `g` | Tells you, for each number of colours, how many proper colourings the graph has. |
+| [`chromatic_number`](#chromatic_number) | `usize` | `g` | Tells you the fewest colours that colour the graph properly. |
+| [`tutte_polynomial`](#tutte_polynomial) | `Result<TuttePoly, Error>` | `g` | Gives the Tutte polynomial of a graph. |
+| [`matching_polynomial`](#matching_polynomial) | `IntPoly` | `g` | Counts the matchings of each size and gives them as one polynomial. |
+| [`perfect_matching_count`](#perfect_matching_count) | `u128` | `g` | Tells you how many ways you can pair all vertices so that each vertex is in one pair. |
+| [`independence_polynomial`](#independence_polynomial) | `IntPoly` | `g` | Counts the independent sets of each size and gives them as one polynomial. |
+| [`clique_polynomial`](#clique_polynomial) | `IntPoly` | `g` | Counts the cliques of each size and gives them as one polynomial. |
+| [`independence_number`](#independence_number) | `usize` | `g` | Tells you the size of the largest independent set. |
+| [`clique_number`](#clique_number) | `usize` | `g` | Tells you the size of the largest clique. |
+| [`labeled_graph_count`](#labeled_graph_count) | `Result<u128, Error>` | `n` | Tells you how many different graphs you can draw on `n` named vertices. |
+| [`connected_labeled_graph_count`](#connected_labeled_graph_count) | `Result<u128, Error>` | `n` | Tells you how many of the graphs on `n` named vertices are in one piece. |
+| [`labeled_tree_count`](#labeled_tree_count) | `Result<u128, Error>` | `n` | Tells you how many trees you can build on `n` named vertices. |
+| [`unlabeled_graph_count`](#unlabeled_graph_count) | `Result<u128, Error>` | `n` | Tells you how many graphs on `n` vertices are different when you ignore the names of the vertices. |
+| [`unlabeled_tree_count`](#unlabeled_tree_count) | `Result<u128, Error>` | `n` | Tells you how many trees on `n` vertices are different when you ignore the names of the vertices. |
+| [`component_count`](#component_count) | `usize` | `g` | Tells you how many separate pieces the graph has. |
+| [`diameter`](#diameter) | `Result<usize, Error>` | `g` | Tells you the longest of all the shortest trips between two vertices. |
+| [`radius`](#radius) | `Result<usize, Error>` | `g` | Tells you how far the best-placed vertex is from the vertex that is farthest from it. |
+| [`wiener_index`](#wiener_index) | `Result<u64, Error>` | `g` | Adds up the shortest distances of all pairs of vertices. |
+| [`girth`](#girth) | `Result<usize, Error>` | `g` | Tells you the length of the shortest cycle. |
+| [`triangle_count`](#triangle_count) | `u64` | `g` | Tells you how many triangles the graph has. |
 
 Guides by task:
 
