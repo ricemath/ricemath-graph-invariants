@@ -84,7 +84,9 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'C smoke test failed' }
       - name: Pack deterministic archives and verify their contents
         run: |
-          python - <<'PY'
+          python_cmd=python3
+          if [ "$RUNNER_OS" = Windows ]; then python_cmd=python; fi
+          "$python_cmd" - <<'PY'
           import gzip
           import os
           from pathlib import Path
