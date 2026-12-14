@@ -2087,3 +2087,23 @@ perl/lib/Math/RiceMath/GraphInvariants/Independence.pm source OK
 perl/lib/Math/RiceMath/GraphInvariants/Poly.pm source OK
 perl/lib/Math/RiceMath/GraphInvariants/Matching.pm source OK
 perl/lib/Math/RiceMath/GraphInvariants/Metric.pm source OK
+perl/lib/Math/RiceMath/GraphInvariants/Tutte.pm source OK
+perl/lib/Math/RiceMath/GraphInvariants/Families.pm source OK
+perl/lib/Math/RiceMath/GraphInvariants/Error.pm source OK
+perl/lib/Math/RiceMath/GraphInvariants/Spectrum.pm source OK
+perl/lib/Math/RiceMath/GraphInvariants/Charpoly.pm source OK
+perl/lib/Math/RiceMath/GraphInvariants/Chromatic.pm source OK
+perl/lib/Math/RiceMath/GraphInvariants/Graph.pm source OK
+perl/lib/Math/RiceMath/GraphInvariants/Trees.pm source OK
+perl/t/14-chromatic.t source OK
+perl/t/21-dist.t source OK
+perl/t/12-graph.t source OK
+perl/t/17-trees.t source OK
+perl/t/lib/Fixture.pm source OK
+perl/t/20-docs.t source OK
+perl/t/16-metric.t source OK
+perl/t/13-poly.t source OK
+perl/t/00-dist.t source OK
+perl/t/15-independence.t source OK
+
+== Perl: perltidy -st shows no change
