@@ -270,7 +270,7 @@ fn guide_and_readme_links_resolve() {
 // ---- README examples: each block is run here and its printed text is compared with the block after it. ----
 
 thread_local! {
-    static OUT: std::cell::RefCell<String> = const { std::cell::RefCell::new(String::new()) };
+    static OUT: core::cell::RefCell<String> = const { core::cell::RefCell::new(String::new()) };
 }
 
 /// Gives the `nth` `text` block that follows the line `heading` in README.md.
@@ -289,7 +289,7 @@ fn readme_output(heading: &str, nth: usize) -> String {
 
 /// Takes the text that an example printed.
 fn printed() -> String {
-    OUT.with(|out| out.take()).trim().to_owned()
+    OUT.with(core::cell::RefCell::take).trim().to_owned()
 }
 
 /// Compares the printed text with the README block.
