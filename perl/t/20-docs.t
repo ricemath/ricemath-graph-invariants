@@ -51,7 +51,7 @@ for my $index ( 0 .. $#expected ) {
     is( $actual[$index], $expected[$index], 'example output line ' . ( $index + 1 ) );
 }
 # Given each function example on the page, when it runs, then its output equals the text block after it.
-my @pairs = $doc =~ /^```perl\n(.*?)^```\n\n```text\n(.*?)^```/xmsg;
+my @pairs = $doc =~ /^```perl\n((?:(?!^```)[^\n]*\n)*)^```\n\n```text\n((?:(?!^```)[^\n]*\n)*)^```/xmsg;
 cmp_ok( scalar @pairs, '>=', 54, 'the page has an example for each of 27 functions' );
 my $tmp = File::Temp->newdir();
 
