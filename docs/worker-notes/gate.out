@@ -2112,3 +2112,5 @@ perl/t/15-independence.t source OK
 perl/t/00-dist.t .......... ok
 perl/t/12-graph.t ......... ok
 perl/t/13-poly.t .......... ok
+perl/t/14-chromatic.t ..... ok
+perl/t/15-independence.t .. ok
