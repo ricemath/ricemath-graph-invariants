@@ -409,6 +409,33 @@ done < <(perl_sources)
 step "Perl: tests under prove"
 prove -I perl/lib -r perl/t
 
+step "Perl: standalone CPAN tarball builds and tests outside the repository"
+python3 -I - <<'PY_CPAN'
+import shutil
+import subprocess
+import tarfile
+import tempfile
+from pathlib import Path
+
+source = Path("perl").resolve()
+with tempfile.TemporaryDirectory(prefix="graphinv-cpan-build-") as build_tmp:
+    build = Path(build_tmp) / "dist"
+    shutil.copytree(source, build)
+    for command in (
+        ["perl", "Makefile.PL"],
+        ["make", "-j", "2", "distcheck"],
+        ["make", "-j", "2", "dist"],
+    ):
+        subprocess.run(command, cwd=build, check=True)
+    archive = build / "Math-RiceMath-GraphInvariants-v0.1.1.tar.gz"
+    with tempfile.TemporaryDirectory(prefix="graphinv-cpan-test-") as test_tmp:
+        with tarfile.open(archive) as package:
+            package.extractall(test_tmp, filter="data")
+        unpacked = Path(test_tmp) / "Math-RiceMath-GraphInvariants-v0.1.1"
+        subprocess.run(["perl", "Makefile.PL"], cwd=unpacked, check=True)
+        subprocess.run(["make", "-j", "2", "test"], cwd=unpacked, check=True)
+PY_CPAN
+
 step "MATLAB: generated files match the C header"
 MATLAB_START=$SECONDS
 python3 -I tools/matlab/gen_mex.py --check

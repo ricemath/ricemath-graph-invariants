@@ -8,7 +8,8 @@ BEGIN {
     }
     else { require Test::More; Test::More::plan( skip_all => 'Test2::V0 is not installed' ); }
 }
-use Carp    qw(croak);
+use Carp qw(croak);
+use File::Spec;
 use FindBin qw($RealBin);
 use lib "$RealBin/lib";
 use Fixture;
@@ -24,7 +25,7 @@ my @rows;
 for my $file (qw(exact.tsv values.tsv values_f32.tsv)) {
     push @rows, grep { $wanted{ $_->{function} } } @{ Fixture::read_table($file) };
 }
-open my $fh, '<', "$RealBin/../../tests/data/tutte_more.tsv" or croak "open: $!";
+open my $fh, '<', File::Spec->catfile( $RealBin, 'fixtures', 'tutte_more.tsv' ) or croak "open: $!";
 while ( my $line = <$fh> ) {
     next if $line =~ /\A\#/xms;
     chomp $line;
