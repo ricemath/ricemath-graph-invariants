@@ -4,8 +4,8 @@ use warnings;
 
 use File::Find ();
 use File::Spec;
-use File::Temp qw(tempdir);
-use FindBin    qw($RealBin);
+use File::Temp   qw(tempdir);
+use FindBin      qw($RealBin);
 use Pod::Checker ();
 use Test::More;
 
@@ -42,9 +42,9 @@ for my $file (@pm) {
 # 2. The 13 required head1 sections exist in order.
 my $text     = slurp($main);
 my @required = (
-    'NAME',         'VERSION',      'SYNOPSIS',                  'DESCRIPTION',
-    'INSTALLATION', 'EXPORTS',      'FUNCTIONS',                 'ERRORS',
-    'NUMBER TYPES AND ACCURACY',    'SEE ALSO', 'SUPPORT', 'AUTHOR',
+    'NAME',                      'VERSION',  'SYNOPSIS',  'DESCRIPTION',
+    'INSTALLATION',              'EXPORTS',  'FUNCTIONS', 'ERRORS',
+    'NUMBER TYPES AND ACCURACY', 'SEE ALSO', 'SUPPORT',   'AUTHOR',
     'COPYRIGHT AND LICENSE',
 );
 my @found = $text =~ /^=head1[ ](.+?)\s*$/mgx;
@@ -61,6 +61,7 @@ ok( defined $functions, 'the FUNCTIONS section is found' );
 $functions //= q{};
 my %body;
 while ( $functions =~ /^=head2[ ](\w+)\s*\n(.*?)(?=^=head2[ ]|\z)/msgx ) { $body{$1} = $2; }
+
 for my $name (@exports) {
     ok( defined $body{$name} && $body{$name} =~ /\S{3}/x, "$name has a head2 entry with text" );
 }
@@ -84,7 +85,8 @@ my $closed = close $pipe;
 ok( $closed, 'the SYNOPSIS code exits 0' );
 is( $?, 0, 'the exit status is 0' );
 ok( length $output, 'the SYNOPSIS code prints output' );
-isnt( $output, "$Math::RiceMath::GraphInvariants::VERSION\n", 'the output is not only the version' );
+isnt( $output, "$Math::RiceMath::GraphInvariants::VERSION\n",
+    'the output is not only the version' );
 
 # 5. Changes mentions the current version.
 ( my $version = $Math::RiceMath::GraphInvariants::VERSION ) =~ s/\Av//x;
