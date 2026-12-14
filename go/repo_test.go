@@ -9,6 +9,9 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"testing/fstest"
+
+	"ricemath.com/graph-invariants/internal/fixture"
 )
 
 // repoRoot finds the module directory without depending on compiler source paths.
@@ -97,4 +100,11 @@ func TestRepositoryMissingPathChild(t *testing.T) {
 	case "dir":
 		repoDir(t, "tests/__missing_repository_path__")
 	}
+}
+
+// readRepoTable checks each file, so an absent file can skip even if its directory exists.
+func readRepoTable(t *testing.T, rel string) (*fixture.Table, error) {
+	t.Helper()
+	files := fstest.MapFS{"table.tsv": &fstest.MapFile{Data: repoFile(t, rel)}}
+	return fixture.ReadFS(files, "table.tsv")
 }

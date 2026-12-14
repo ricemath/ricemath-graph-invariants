@@ -186,7 +186,7 @@ func readReplayTable(t replayTesting, file string) *fixture.Table {
 	var table *fixture.Table
 	var err error
 	if strings.HasPrefix(file, "tests/data/") {
-		table, err = fixture.ReadFS(repoDir(t.(*testing.T), "tests/data"), strings.TrimPrefix(file, "tests/data/"))
+		table, err = readRepoTable(t.(*testing.T), file)
 	} else {
 		table, err = fixture.Read(file)
 	}
