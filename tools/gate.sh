@@ -387,6 +387,35 @@ step "Go: the module alone (a copy of go/ outside the repository)"
   go mod tidy -diff
 )
 
+# Ada steps. Every build goes to target/ada, so the tree stays clean.
+ADA_OBJ="$PWD/target/ada"
+ADA_LIB=ada/ricemath_graph_invariants.gpr
+ADA_TESTS=ada/tests/tests.gpr
+ada_have() { command -v "$1" >/dev/null 2>&1; }
+step "Ada: build with warnings as errors"
+if ada_have gprbuild; then
+  mkdir -p "$ADA_OBJ"
+  gprbuild -P "$ADA_LIB" -XRICEMATH_ADA_OBJ="$ADA_OBJ" -q
+else echo "SKIPPED: gprbuild"; fi
+step "Ada: gnatformat --check"
+if ada_have gnatformat; then
+  gnatformat --check -P "$ADA_LIB" -XRICEMATH_ADA_OBJ="$ADA_OBJ"
+else echo "SKIPPED: gnatformat"; fi
+step "Ada: gnatcheck"
+if ada_have gnatcheck; then
+  mkdir -p "$ADA_OBJ"
+  gnatcheck -P "$ADA_LIB" -XRICEMATH_ADA_OBJ="$ADA_OBJ" -o "$ADA_OBJ/gnatcheck.out" -rules -from=ada/gnatcheck.rules
+else echo "SKIPPED: gnatcheck"; fi
+step "Ada: gnatprove level 2, silver, on the SPARK units"
+if ada_have gnatprove; then
+  gnatprove -P "$ADA_LIB" -XRICEMATH_ADA_OBJ="$ADA_OBJ" --level=2 --mode=silver --warnings=error -j2
+else echo "SKIPPED: gnatprove"; fi
+step "Ada: AUnit tests for Float and Long_Float"
+if ada_have gprbuild && gprls -P "$ADA_TESTS" -XRICEMATH_ADA_OBJ="$ADA_OBJ" >/dev/null 2>&1; then
+  gprbuild -P "$ADA_TESTS" -XRICEMATH_ADA_OBJ="$ADA_OBJ" -q
+  "$ADA_OBJ/tests/test_runner"
+else echo "SKIPPED: AUnit"; fi
+
 perl_sources() {
   find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) -print0
 }

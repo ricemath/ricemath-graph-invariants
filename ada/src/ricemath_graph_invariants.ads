@@ -79,7 +79,7 @@ is
      array (0 .. Max_Tutte_Edges, 0 .. Max_Tutte_Edges) of Coefficient;
 
    type Tutte_Poly is record
-      Coeffs : Tutte_Array := (others => [others => 0]);
+      Coeffs : Tutte_Array := [others => [others => 0]];
    end record;
 
 end Ricemath_Graph_Invariants;
