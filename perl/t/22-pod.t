@@ -15,7 +15,7 @@ my $lib  = File::Spec->catdir( $root,    'lib' );
 my $main = File::Spec->catfile( $lib, 'Math', 'RiceMath', 'GraphInvariants.pm' );
 
 my @pm;
-File::Find::find( { wanted => sub { push @pm, $File::Find::name if /\.pm\z/ }, no_chdir => 1 },
+File::Find::find( { wanted => sub { push @pm, $File::Find::name if /[.]pm\z/x }, no_chdir => 1 },
     $lib );
 @pm = sort @pm;
 
@@ -42,49 +42,56 @@ for my $file (@pm) {
 # 2. The 13 required head1 sections exist in order.
 my $text     = slurp($main);
 my @required = (
-    'NAME',          'VERSION',                    'SYNOPSIS', 'DESCRIPTION',
-    'INSTALLATION',  'EXPORTS',                    'FUNCTIONS', 'ERRORS',
-    'NUMBER TYPES AND ACCURACY', 'SEE ALSO', 'SUPPORT', 'AUTHOR', 'COPYRIGHT AND LICENSE',
+    'NAME',         'VERSION',      'SYNOPSIS',                  'DESCRIPTION',
+    'INSTALLATION', 'EXPORTS',      'FUNCTIONS',                 'ERRORS',
+    'NUMBER TYPES AND ACCURACY',    'SEE ALSO', 'SUPPORT', 'AUTHOR',
+    'COPYRIGHT AND LICENSE',
 );
-my @found = $text =~ /^=head1 (.+?)\s*$/mg;
+my @found = $text =~ /^=head1[ ](.+?)\s*$/mgx;
 is_deeply( \@found, \@required, 'the 13 required head1 sections are in order' );
-like( $text, qr{https://justanyone\.com}, 'the copyright section names the author site' );
+like( $text, qr{https://justanyone[.]com}x, 'the copyright section names the author site' );
 
 # 3. POD coverage: every export has a head2 entry with text.
 unshift @INC, $lib;
 require Math::RiceMath::GraphInvariants;
 my @exports = @Math::RiceMath::GraphInvariants::EXPORT_OK;
 cmp_ok( scalar @exports, '>', 0, 'the module has exports' );
-my ($functions) = $text =~ /^=head1 FUNCTIONS\s*\n(.*?)^=head1 /ms;
+my ($functions) = $text =~ /^=head1[ ]FUNCTIONS\s*\n(.*?)^=head1[ ]/msx;
 ok( defined $functions, 'the FUNCTIONS section is found' );
 $functions //= q{};
 my %body;
-while ( $functions =~ /^=head2 (\w+)\s*\n(.*?)(?=^=head2 |\z)/msg ) { $body{$1} = $2; }
+while ( $functions =~ /^=head2[ ](\w+)\s*\n(.*?)(?=^=head2[ ]|\z)/msgx ) { $body{$1} = $2; }
 for my $name (@exports) {
-    ok( defined $body{$name} && $body{$name} =~ /\S{3}/, "$name has a head2 entry with text" );
+    ok( defined $body{$name} && $body{$name} =~ /\S{3}/x, "$name has a head2 entry with text" );
 }
 
 # 4. The SYNOPSIS code runs, exits 0 and prints something other than the version.
-my ($synopsis) = $text =~ /^=head1 SYNOPSIS\s*\n(.*?)^=head1 /ms;
+my ($synopsis) = $text =~ /^=head1[ ]SYNOPSIS\s*\n(.*?)^=head1[ ]/msx;
 ok( defined $synopsis, 'the SYNOPSIS is found' );
-my ($code) = ( $synopsis // q{} ) =~ /\A(.*?)^This program prints:/ms;
-$code = $synopsis if !defined $code;
-$code =~ s/^    //mg;
-like( $code, qr/^use strict;/m, 'the SYNOPSIS code is self-contained' );
+$synopsis //= q{};
+my ($code) = $synopsis =~ /\A(.*?)^This[ ]program[ ]prints:/msx;
+$code //= $synopsis;
+$code =~ s/^[ ]{4}//mgx;
+like( $code, qr/^use[ ]strict;/mx, 'the SYNOPSIS code is self-contained' );
 my $dir    = tempdir( CLEANUP => 1 );
 my $script = File::Spec->catfile( $dir, 'synopsis.pl' );
 open my $out, '>', $script or die "Cannot write $script: $!\n";
 print {$out} $code;
 close $out or die "Cannot close $script: $!\n";
-my $output = qx{"$^X" "-I$lib" "$script" 2>&1};
-is( $?, 0, 'the SYNOPSIS code exits 0' );
+open my $pipe, '-|', $^X, "-I$lib", $script or die "Cannot run $script: $!\n";
+my $output = do { local $/ = undef; <$pipe> };
+my $closed = close $pipe;
+ok( $closed, 'the SYNOPSIS code exits 0' );
+is( $?, 0, 'the exit status is 0' );
 ok( length $output, 'the SYNOPSIS code prints output' );
 isnt( $output, "$Math::RiceMath::GraphInvariants::VERSION\n", 'the output is not only the version' );
 
 # 5. Changes mentions the current version.
-( my $version = $Math::RiceMath::GraphInvariants::VERSION ) =~ s/\Av//;
+( my $version = $Math::RiceMath::GraphInvariants::VERSION ) =~ s/\Av//x;
 my $changes = File::Spec->catfile( $root, 'Changes' );
 ok( -f $changes, 'Changes exists' );
-like( slurp($changes), qr/\Q$version\E/, "Changes mentions $version" );
+like( slurp($changes), qr/\Q$version\E/x, "Changes mentions $version" );
 
 done_testing;
+
+1;
