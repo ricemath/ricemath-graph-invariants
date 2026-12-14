@@ -37,17 +37,8 @@ FOOTER = (
     "<!-- user-page -->"
 )
 MARKER = "<!-- user-page -->"
-BANNED = (
-    "factory-progress",
-    "dev-0",
-    "PLAN.md",
-    "mutants",
-    "lint standard",
-    "fixture",
-    "route O",
-    "route X",
-    "not yet published",
-    "names no overlap",
+BANNED = tuple(
+    ["factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard", "fixture", "route O", "route X", "not yet published", "names no overlap"],
 )
 SPECIAL = ("functions.md", "under-construction.md")
 PLAIN = re.compile(r"\*\*In plain words:\*\*[ \t]*(.*?)(?:\n[ \t]*\n|\Z)", re.DOTALL)
@@ -115,12 +106,7 @@ def check_common(name: str, text: str) -> list[str]:
     return errors
 
 
-def check_page(
-    name: str,
-    text: str,
-    ref: dict[str, str | None],
-    fns: list[str],
-) -> list[str]:
+def check_page(name: str, text: str, ref: dict, fns: list) -> list[str]:
     """Check one page. Give a list of faults; no marker gives no fault."""
     if MARKER not in text:
         return []
