@@ -102,6 +102,7 @@ Each example below shows the real printed result under the code.
 ### `Graph::empty`
 
 - **In plain words:** Makes a graph with `n` vertices and no edge. Use it as a start, then add edges.
+
 - **Call:**
 
 ```rust,ignore
@@ -136,6 +137,7 @@ Ok(())
 ### `Graph::from_edges`
 
 - **In plain words:** Makes a graph from a list of pairs of vertices. Use it to enter your own network.
+
 - **Call:**
 
 ```rust,ignore
@@ -171,6 +173,7 @@ degree of vertex 1: 2
 ### `adjacency_spectrum`
 
 - **In plain words:** Gives the eigenvalues of the adjacency matrix. Use it to study how the edges of a graph are laid out.
+
 - **Call:**
 
 ```rust,ignore
@@ -206,6 +209,7 @@ Ok(())
 ### `laplacian_spectrum`
 
 - **In plain words:** Gives the eigenvalues of the Laplacian matrix. The number of zero values is the number of separate pieces of the graph. Use it for questions about connection and flow.
+
 - **Call:**
 
 ```rust,ignore
@@ -241,6 +245,7 @@ Ok(())
 ### `signless_laplacian_spectrum`
 
 - **In plain words:** Gives the eigenvalues of the signless Laplacian matrix (degrees plus adjacency). Use it to study the bipartite pieces of a graph.
+
 - **Call:**
 
 ```rust,ignore
@@ -276,6 +281,7 @@ Ok(())
 ### `normalized_laplacian_spectrum`
 
 - **In plain words:** Gives the eigenvalues of the normalized Laplacian matrix. All values are between 0 and 2. Use it to compare graphs of different sizes.
+
 - **Call:**
 
 ```rust,ignore
@@ -311,6 +317,7 @@ Ok(())
 ### `spanning_tree_count`
 
 - **In plain words:** Tells you how many different spanning trees a graph has. Use it to count the ways a network can keep every point joined with the fewest links.
+
 - **Call:**
 
 ```rust,ignore
@@ -344,6 +351,7 @@ Ok(())
 ### `characteristic_polynomial`
 
 - **In plain words:** Gives the exact polynomial whose roots are the adjacency eigenvalues. Use it when you need exact whole-number coefficients, not rounded decimals.
+
 - **Call:**
 
 ```rust,ignore
@@ -379,6 +387,7 @@ Ok(())
 ### `laplacian_characteristic_polynomial`
 
 - **In plain words:** Gives the exact polynomial whose roots are the Laplacian eigenvalues. Use it for exact work on the Laplacian spectrum.
+
 - **Call:**
 
 ```rust,ignore
@@ -412,6 +421,7 @@ Ok(())
 ### `chromatic_polynomial`
 
 - **In plain words:** Tells you, for each number of colours, how many proper colourings the graph has. Use it for timetable and map-colour questions.
+
 - **Call:**
 
 ```rust,ignore
@@ -447,6 +457,7 @@ Ok(())
 ### `chromatic_number`
 
 - **In plain words:** Tells you the fewest colours that colour the graph properly. Use it to find how many time slots or radio channels you need.
+
 - **Call:**
 
 ```rust,ignore
@@ -480,6 +491,7 @@ Ok(())
 ### `tutte_polynomial`
 
 - **In plain words:** Gives the Tutte polynomial of a graph. You can read counts from it, such as the number of spanning trees. Use it when you want many facts from one result.
+
 - **Call:**
 
 ```rust,ignore
@@ -517,6 +529,7 @@ Ok(())
 ### `matching_polynomial`
 
 - **In plain words:** Counts the matchings of each size and gives them as one polynomial. Use it for pairing problems, such as pairing workers with tasks.
+
 - **Call:**
 
 ```rust,ignore
@@ -550,6 +563,7 @@ Ok(())
 ### `perfect_matching_count`
 
 - **In plain words:** Tells you how many ways you can pair all vertices so that each vertex is in one pair. It gives 0 when no such pairing exists.
+
 - **Call:**
 
 ```rust,ignore
@@ -583,6 +597,7 @@ Ok(())
 ### `independence_polynomial`
 
 - **In plain words:** Counts the independent sets of each size and gives them as one polynomial. Use it when you pick items that must not touch.
+
 - **Call:**
 
 ```rust,ignore
@@ -616,6 +631,7 @@ Ok(())
 ### `clique_polynomial`
 
 - **In plain words:** Counts the cliques of each size and gives them as one polynomial. Use it to study tight groups in a network.
+
 - **Call:**
 
 ```rust,ignore
@@ -649,6 +665,7 @@ Ok(())
 ### `independence_number`
 
 - **In plain words:** Tells you the size of the largest independent set. Use it to find the most items you can pick when no two may touch.
+
 - **Call:**
 
 ```rust,ignore
@@ -682,6 +699,7 @@ Ok(())
 ### `clique_number`
 
 - **In plain words:** Tells you the size of the largest clique. Use it to find the biggest group in which everyone knows everyone.
+
 - **Call:**
 
 ```rust,ignore
@@ -715,6 +733,7 @@ Ok(())
 ### `labeled_graph_count`
 
 - **In plain words:** Tells you how many different graphs you can draw on `n` named vertices.
+
 - **Call:**
 
 ```rust,ignore
@@ -747,6 +766,7 @@ Ok(())
 ### `connected_labeled_graph_count`
 
 - **In plain words:** Tells you how many of the graphs on `n` named vertices are in one piece.
+
 - **Call:**
 
 ```rust,ignore
@@ -779,6 +799,7 @@ Ok(())
 ### `labeled_tree_count`
 
 - **In plain words:** Tells you how many trees you can build on `n` named vertices.
+
 - **Call:**
 
 ```rust,ignore
@@ -811,6 +832,7 @@ Ok(())
 ### `unlabeled_graph_count`
 
 - **In plain words:** Tells you how many graphs on `n` vertices are different when you ignore the names of the vertices.
+
 - **Call:**
 
 ```rust,ignore
@@ -843,6 +865,7 @@ Ok(())
 ### `unlabeled_tree_count`
 
 - **In plain words:** Tells you how many trees on `n` vertices are different when you ignore the names of the vertices.
+
 - **Call:**
 
 ```rust,ignore
@@ -875,6 +898,7 @@ Ok(())
 ### `component_count`
 
 - **In plain words:** Tells you how many separate pieces the graph has. Use it to check that a network is in one piece.
+
 - **Call:**
 
 ```rust,ignore
@@ -908,6 +932,7 @@ Ok(())
 ### `diameter`
 
 - **In plain words:** Tells you the longest of all the shortest trips between two vertices. Use it to find the worst case for a message that crosses a network.
+
 - **Call:**
 
 ```rust,ignore
@@ -941,6 +966,7 @@ Ok(())
 ### `radius`
 
 - **In plain words:** Tells you how far the best-placed vertex is from the vertex that is farthest from it. Use it to find how well one hub can reach all points.
+
 - **Call:**
 
 ```rust,ignore
@@ -974,6 +1000,7 @@ Ok(())
 ### `wiener_index`
 
 - **In plain words:** Adds up the shortest distances of all pairs of vertices. Use it as one number for how spread out a network is.
+
 - **Call:**
 
 ```rust,ignore
@@ -1007,6 +1034,7 @@ Ok(())
 ### `girth`
 
 - **In plain words:** Tells you the length of the shortest cycle. Use it to find the tightest loop in a network.
+
 - **Call:**
 
 ```rust,ignore
@@ -1040,6 +1068,7 @@ Ok(())
 ### `triangle_count`
 
 - **In plain words:** Tells you how many triangles the graph has. A triangle is three vertices that are all joined. Use it to measure how tightly a network groups.
+
 - **Call:**
 
 ```rust,ignore
