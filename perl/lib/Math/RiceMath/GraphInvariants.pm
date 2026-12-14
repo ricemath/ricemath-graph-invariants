@@ -136,6 +136,9 @@ array reference. Each polynomial is an IntPoly object. Its
 C<coefficients> method returns the whole-number coefficients from the
 constant term upward, as decimal strings.
 
+Each example below needs C<use Math::RiceMath::GraphInvariants qw(NAME);>
+and C<use Math::RiceMath::GraphInvariants::Graph ();>.
+
 =head2 characteristic_polynomial
 
 Call: C<characteristic_polynomial($g)>
