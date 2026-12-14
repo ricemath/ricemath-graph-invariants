@@ -168,7 +168,7 @@ func docOutputDifference(got, want string) error {
 	return nil
 }
 
-// Given the page, when its first program is checked, then it matches the marked example.
+// Given the page, when its technical example is checked, then it matches the marked example.
 func TestPackageReadmeExample(t *testing.T) {
 	_, section, ok := strings.Cut(readDocFile(t, "README.md"), "## Technical notes\n")
 	if !ok {

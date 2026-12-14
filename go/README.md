@@ -1293,7 +1293,6 @@ func main() {
 characteristic_polynomial: 1
 ```
 
-
 - The package `go/` ports every public invariant of the Rust crate. It uses the Go standard library only and does not call the C library. Name map from Rust to Go, for every function and method: [docs/go.md](https://github.com/ricemath/ricemath-graph-invariants/blob/main/docs/go.md).
 - Other Go names: the graph builders (`GraphEmpty`, `GraphFromEdges`, `GraphPath`, `GraphCycle`, `GraphComplete`, `GraphCompleteBipartite`, `GraphStar`, `GraphWheel`, `GraphHypercube`, `GraphGrid`, `GraphPetersen`), the graph methods (`Order`, `Size`, `HasEdge`, `Neighbors`, `Degree`, `VertexSet`, `Complement`, `Edges`, `WithoutEdge`, `WithEdge`, `WithoutVertex`, `Contract`), and the constants `MaxVertices` (32), `MaxTutteEdges` (24) and `MaxDominationVertices` (24). The package has 61 invariant functions. This page shows the 27 functions of the core set.
 - Limits: expensive recursions (chromatic, Tutte, matching, independence and domination) can take exponential time. The size limits are not promises of running time.
