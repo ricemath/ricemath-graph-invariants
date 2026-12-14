@@ -4,13 +4,37 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-LANGS = "**Languages:** [Rust](https://github.com/ricemath/ricemath-graph-invariants/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-graph-invariants/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-graph-invariants/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-graph-invariants/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-graph-invariants/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-graph-invariants/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-graph-invariants/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-graph-invariants/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-graph-invariants/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-graph-invariants/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-graph-invariants/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-graph-invariants/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-graph-invariants/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-graph-invariants/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-graph-invariants/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-graph-invariants/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-graph-invariants/blob/main/docs/pages/under-construction.md#vb)"
-FOOTER = """---
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+BASE = "https://github.com/ricemath/ricemath-graph-invariants/blob/main/"
+LINKS = (
+    ("Rust", "README.md"),
+    ("Go", "go/README.md"),
+    ("Python", "python/README.md"),
+    ("JavaScript and TypeScript", "wasm/js/README.md"),
+    ("C", "docs/c-api.md"),
+    ("R (under construction)", "docs/pages/under-construction.md#r"),
+    ("Perl", "docs/perl.md"),
+    ("Java (under construction)", "docs/pages/under-construction.md#java"),
+    ("Ada (under construction)", "docs/pages/under-construction.md#ada"),
+    ("Kotlin (under construction)", "docs/pages/under-construction.md#kotlin"),
+    ("Fortran (under construction)", "docs/pages/under-construction.md#fortran"),
+    ("MATLAB and Octave", "docs/matlab.md"),
+    ("C# and .NET (under construction)", "docs/pages/under-construction.md#csharp"),
+    ("Excel", "docs/excel.md"),
+    ("PHP (under construction)", "docs/pages/under-construction.md#php"),
+    ("Swift (under construction)", "docs/pages/under-construction.md#swift"),
+    ("Visual Basic (under construction)", "docs/pages/under-construction.md#vb"),
+)
+LANGS = "**Languages:** " + " | ".join(f"[{a}]({BASE}{b})" for a, b in LINKS)
 
-Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-graph-invariants/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-graph-invariants/blob/main/LICENSE-APACHE), at your option.
-
-<!-- user-page -->"""
+FOOTER = (
+    "---\n"
+    "**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, "
+    "who makes this library.\n\n"
+    "Copyright (c) 2026 Kevin J. Rice. Licensed under the "
+    f"[MIT licence]({BASE}LICENSE-MIT) or the "
+    f"[Apache Licence 2.0]({BASE}LICENSE-APACHE), at your option.\n\n"
+    "<!-- user-page -->"
+)
 MARKER = "<!-- user-page -->"
 BANNED = ("factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard", "fixture",
           "route O", "route X", "not yet published", "names no overlap")
@@ -22,32 +46,33 @@ USE = re.compile(r"^pub use (\w+)::(\{[^}]*\}|\w+);", re.MULTILINE | re.DOTALL)
 
 
 def norm(name):
-    """Compares names without case, without `_`, without backticks and `()`."""
+    """Compare names without case, without `_`, without backticks and `()`."""
     return re.sub(r"[_`()\s]|^.*::", "", name).lower()
 
 
 def keys(name):
+    """Give the name keys, with and without a `New` prefix."""
     n = norm(name)
     return {n, n[3:]} if n.startswith("new") else {n}
 
 
 def root_functions(lib_text):
-    """Gives the names of the public functions that the crate root re-exports."""
+    """Give the names of the public functions that the crate root re-exports."""
     found = []
     for m in USE.finditer(lib_text):
-        for item in m.group(2).strip("{}").split(","):
-            item = item.strip()
+        for raw in m.group(2).strip("{}").split(","):
+            item = raw.strip()
             if item and item[0].islower():
                 found.append(item)
     return found
 
 
 def sections(text):
-    """Maps each `###` header to its In plain words paragraph (or None)."""
+    """Map each `###` header to its In plain words paragraph (or None)."""
     parts = HEAD.split(text)
     out = {}
-    for title, body in zip(parts[1::2], parts[2::2]):
-        body = re.split(r"^##[ \t]", body, flags=re.MULTILINE)[0]
+    for title, raw in zip(parts[1::2], parts[2::2], strict=False):
+        body = re.split(r"^##[ \t]", raw, flags=re.MULTILINE)[0]
         m = PLAIN.search(body)
         out[title] = " ".join(m.group(1).split()) if m else None
     return out
@@ -66,7 +91,7 @@ def check_functions(text, fns):
 
 
 def check_common(name, text):
-    """Checks the Languages line, the footer, the release notes and banned text."""
+    """Check the Languages line, the footer, the release notes and banned text."""
     errors = []
     if LANGS not in text:
         errors.append(f"{name}: the Languages line is missing or changed")
@@ -80,7 +105,7 @@ def check_common(name, text):
 
 
 def check_page(name, text, ref, fns):
-    """Checks one page. Gives a list of faults; no marker gives no fault."""
+    """Check one page. Give a list of faults; no marker gives no fault."""
     if MARKER not in text:
         return []
     errors = check_common(name, text)
@@ -93,7 +118,9 @@ def check_page(name, text, ref, fns):
         if hit:
             documented.add(hit[0])
             if para != refs[hit[0]]:
-                errors.append(f"{name}: the In plain words paragraph of {title} differs from functions.md")
+                errors.append(
+                    f"{name}: the In plain words paragraph of {title} differs from functions.md",
+                )
     skipped = set()
     for line in NOT_IN.findall(text):
         for item in re.split(r"[,\s]+", line.strip()):
@@ -104,11 +131,13 @@ def check_page(name, text, ref, fns):
 
 
 def run():
+    """Check all pages and print the faults."""
     fns = root_functions((ROOT / "src/lib.rs").read_text())
     ftext = (ROOT / "docs/pages/functions.md").read_text()
     errors = check_functions(ftext, fns)
     ref = sections(ftext)
-    paths = [ROOT / p for p in ("README.md", "python/README.md", "wasm/js/README.md", "go/README.md")]
+    names = ("README.md", "python/README.md", "wasm/js/README.md", "go/README.md")
+    paths = [ROOT / p for p in names]
     paths += sorted((ROOT / "docs").glob("*.md")) + sorted((ROOT / "docs/pages").glob("*.md"))
     for p in paths:
         if p.is_file():
@@ -120,13 +149,19 @@ def run():
 
 
 def self_test():
+    """Test the checker on small pages."""
     fns = ["rafter_length", "roof_area"]
-    ref_text = "### rafter_length\n\n**In plain words:** Cuts a rafter.\n\n**Inputs:** x\n\n### roof_area\n\n**In plain words:** Gives the area.\n"
+    ref_text = (
+        "### rafter_length\n\n**In plain words:** Cuts a rafter.\n\n**Inputs:** x\n\n"
+        "### roof_area\n\n**In plain words:** Gives the area.\n"
+    )
     ref = sections(ref_text)
     assert check_functions(ref_text, fns) == []
     assert check_functions("### rafter_length\n\n**In plain words:** A.\n", fns)
-    assert check_functions("### rafter_length\n\nx\n\n### roof_area\n\n**In plain words:** B.\n", fns)
-    good = (f"{MARKER}\n{LANGS}\n## Release notes\n### RafterLength\n\n**In plain words:** Cuts a   rafter.\n\n"
+    no_plain = "### rafter_length\n\nx\n\n### roof_area\n\n**In plain words:** B.\n"
+    assert check_functions(no_plain, fns)
+    good = (f"{MARKER}\n{LANGS}\n## Release notes\n### RafterLength\n\n"
+            "**In plain words:** Cuts a   rafter.\n\n"
             f"### rafterLength2\n\n### roof_area\n\n**In plain words:** Gives the area.\n\n{FOOTER}\n")
     assert check_page("p.md", good, ref, fns) == [], check_page("p.md", good, ref, fns)
     assert check_page("p.md", good.replace(MARKER, ""), ref, fns) == []
@@ -145,7 +180,8 @@ def self_test():
     assert not check_page("p.md", good + "\n## Technical notes\nPLAN.md\n", ref, fns)
     skip = good.replace("### roof_area", "### other") + "\nNot in this language: RoofArea\n"
     assert check_page("p.md", skip, ref, fns) == []
-    assert root_functions("pub use error::Error;\npub use a::{f_one, Type, f_two};\n") == ["f_one", "f_two"]
+    lib = "pub use error::Error;\npub use a::{f_one, Type, f_two};\n"
+    assert root_functions(lib) == ["f_one", "f_two"]
     print("check_pages: self-test passed")
     return 0
 
