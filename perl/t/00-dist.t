@@ -90,7 +90,7 @@ if ( -f File::Spec->catfile( $dist, '..', 'Cargo.toml' ) ) {
     like( $workflow_text, qr/tags:\s*\[[^\]]*perl-v\*/xms,    'workflow triggers on perl-v tags' );
     like( $workflow_text, qr/^\s*workflow_dispatch:/xms,      'workflow supports manual runs' );
     like( $workflow_text, qr/^\s*environment:\s*cpan\s*$/xms, 'publish uses cpan environment' );
-    my ($publish_gate) = $workflow_text =~ /^\s*if:\s*(.*)$/xms;
+    my ($publish_gate) = $workflow_text =~ /^[ \t]*if:[ \t]*(.*)$/xm;
     is( $publish_gate,
         q{github.event_name == 'push' && startsWith(github.ref, 'refs/tags/perl-v')},
         'publish is restricted to perl-v tag pushes'
