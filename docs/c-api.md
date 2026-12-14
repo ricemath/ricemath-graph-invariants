@@ -46,6 +46,45 @@ In your program, include the header:
 #include "ricemath_graphinv.h"
 ```
 
+## Prebuilt archives
+
+Tag pushes for `v*` and `c-v*` build C release archives.
+The workflow attaches the archives to [GitHub Releases](https://github.com/ricemath/ricemath-graph-invariants/releases).
+A manual workflow run builds archives as workflow artifacts only.
+
+The archive name is `ricemath-graph-invariants-capi-<version>-<target>.tar.gz`.
+Windows uses `ricemath-graph-invariants-capi-<version>-<target>.zip`.
+Each archive has one folder with the same name, without the archive suffix.
+
+| Target | System | Archive |
+|---|---|---|
+| `x86_64-unknown-linux-gnu` | Linux, x86-64 | `.tar.gz` |
+| `aarch64-unknown-linux-gnu` | Linux, ARM64 | `.tar.gz` |
+| `x86_64-apple-darwin` | macOS, x86-64 | `.tar.gz` |
+| `aarch64-apple-darwin` | macOS, ARM64 | `.tar.gz` |
+| `x86_64-pc-windows-msvc` | Windows, x86-64, MSVC | `.zip` |
+
+Each folder contains `include/ricemath_graphinv.h` and `lib/`.
+The `lib/` folder contains the shared library and static library on Linux and macOS.
+On Windows, it contains the DLL and its `.dll.lib` import library.
+It also contains the static `.lib` library if the build produces it.
+Each archive includes `LICENSE-MIT`, `LICENSE-APACHE`, and `NOTICE`.
+
+Download the archives and `SHA256SUMS.txt` from the same release.
+Put all five archives and the checksum file in one folder.
+Run this command from that folder with GNU `sha256sum`:
+
+```sh
+sha256sum -c SHA256SUMS.txt
+```
+
+Each archive must show `OK`.
+To check one archive, keep its line from `SHA256SUMS.txt` in a separate checksum file.
+Run `sha256sum -c` with that file.
+Extract the archive for your target after the check succeeds.
+Use its `include/` and `lib/` folders to compile and link your program.
+Linux archives use the glibc version of Ubuntu 24.04 or a compatible newer system.
+
 ## Quick start
 
 [`capi/examples/example.c`](https://github.com/ricemath/ricemath-graph-invariants/blob/main/capi/examples/example.c) builds the Petersen graph

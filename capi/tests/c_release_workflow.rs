@@ -42,7 +42,11 @@ fn valid(text: &str) -> bool {
             sha.len() == 40 && sha.bytes().all(|byte| byte.is_ascii_hexdigit())
         })
         && header.lines().any(|line| line == GUARD)
-        && header.lines().filter(|line| line.trim().starts_with("if:")).count() == 1
+        && header
+            .lines()
+            .filter(|line| line.trim().starts_with("if:"))
+            .count()
+            == 1
         && header.contains("    needs: build\n")
         && header.contains("      contents: write\n")
         && !build.contains("gh release")
@@ -71,7 +75,10 @@ fn given_unsafe_mutations_when_checked_then_they_are_rejected() {
     ] {
         assert!(!valid(&original.replace(GUARD, replacement)));
     }
-    for action in original.lines().filter_map(|line| line.trim().strip_prefix("- uses: ")) {
+    for action in original
+        .lines()
+        .filter_map(|line| line.trim().strip_prefix("- uses: "))
+    {
         let name = action.split('@').next().unwrap_or_default();
         assert!(!valid(&original.replace(action, &format!("{name}@v1"))));
     }
@@ -90,7 +97,10 @@ fn given_document_when_read_then_archive_names_and_verification_are_present() {
         "sha256sum -c SHA256SUMS.txt",
         ".tar.gz",
         ".zip",
-    ].into_iter().chain(TARGETS) {
+    ]
+    .into_iter()
+    .chain(TARGETS)
+    {
         assert!(page.contains(required), "missing {required}");
     }
 }
