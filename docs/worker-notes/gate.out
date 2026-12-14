@@ -2001,3 +2001,30 @@ All checks passed!
 20 files already formatted
 
 == Python: package tests under pytest (ctypes over the C library)
+........................................................................ [ 70%]
+..............................                                           [100%]
+102 passed in 4.11s
+
+== Python: pyo3 package build, clippy -D warnings, no unsafe, tests (python/pyo3)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.60s
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.35s
+    Finished `release` profile [optimized] target(s) in 0.03s
+....................                                                     [100%]
+20 passed in 5.54s
+
+== Python: maturin wheel build (pyo3 + ctypes), install, pyo3 module check and replay
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+🍹 Building a mixed python/rust project
+🐍 Found CPython 3.14 at /usr/bin/python3
+🔗 Found pyo3 bindings with abi3-py3.11 support
+📡 Using build options features, bindings from pyproject.toml
+📦 Including files matching "pyrmathgraphinvariants/_lib/*"
+📦 Built wheel for abi3 Python ≥ 3.11 to ../target/wheels/pyrmathgraphinvariants-0.1.1-cp311-abi3-manylinux_2_34_x86_64.whl
+pyo3 module in use: /home/kevin/.cache/skybuild-keeper-runs/run-124900-4976d2b249044aefa1a9e3e74b2256f7/demand-13329077bc214c71a91d29b9dcabab0b-20261214-035137/work/target/wheel-venv/lib/python3.14/site-packages/pyrmathgraphinvariants/_native_pyo3.abi3.so
+............                                                             [100%]
+12 passed in 0.68s
+
+== Go: build, vet, standard library only (go/)
+
+== Go: gofumpt -l and goimports -l print nothing
