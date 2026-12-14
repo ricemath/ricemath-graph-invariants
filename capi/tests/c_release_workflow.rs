@@ -25,7 +25,7 @@ fn valid(text: &str) -> bool {
     };
     let pins: Vec<_> = text
         .lines()
-        .filter_map(|line| line.trim().strip_prefix("- uses: "))
+        .filter_map(|line| line.trim().trim_start_matches("- ").strip_prefix("uses: "))
         .collect();
     let header = release.split("    steps:\n").next().unwrap_or_default();
     build.contains("    tags: ['v*', 'c-v*']\n")
@@ -77,7 +77,7 @@ fn given_unsafe_mutations_when_checked_then_they_are_rejected() {
     }
     for action in original
         .lines()
-        .filter_map(|line| line.trim().strip_prefix("- uses: "))
+        .filter_map(|line| line.trim().trim_start_matches("- ").strip_prefix("uses: "))
     {
         let name = action.split('@').next().unwrap_or_default();
         assert!(!valid(&original.replace(action, &format!("{name}@v1"))));
