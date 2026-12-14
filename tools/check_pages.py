@@ -1,4 +1,5 @@
 """Checks the user pages (standard library only). Run `--self-test` to test the checker."""
+
 import re
 import sys
 from pathlib import Path
@@ -36,8 +37,18 @@ FOOTER = (
     "<!-- user-page -->"
 )
 MARKER = "<!-- user-page -->"
-BANNED = ("factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard", "fixture",
-          "route O", "route X", "not yet published", "names no overlap")
+BANNED = (
+    "factory-progress",
+    "dev-0",
+    "PLAN.md",
+    "mutants",
+    "lint standard",
+    "fixture",
+    "route O",
+    "route X",
+    "not yet published",
+    "names no overlap",
+)
 SPECIAL = ("functions.md", "under-construction.md")
 PLAIN = re.compile(r"\*\*In plain words:\*\*[ \t]*(.*?)(?:\n[ \t]*\n|\Z)", re.DOTALL)
 HEAD = re.compile(r"^###[ \t]+(.+?)[ \t]*$", re.MULTILINE)
@@ -45,18 +56,18 @@ NOT_IN = re.compile(r"^Not in this language:[ \t]*(.+)$", re.MULTILINE)
 USE = re.compile(r"^pub use (\w+)::(\{[^}]*\}|\w+);", re.MULTILINE | re.DOTALL)
 
 
-def norm(name):
+def norm(name: str) -> str:
     """Compare names without case, without `_`, without backticks and `()`."""
     return re.sub(r"[_`()\s]|^.*::", "", name).lower()
 
 
-def keys(name):
+def keys(name: str) -> set[str]:
     """Give the name keys, with and without a `New` prefix."""
     n = norm(name)
     return {n, n[3:]} if n.startswith("new") else {n}
 
 
-def root_functions(lib_text):
+def root_functions(lib_text: str) -> list[str]:
     """Give the names of the public functions that the crate root re-exports."""
     found = []
     for m in USE.finditer(lib_text):
@@ -67,7 +78,7 @@ def root_functions(lib_text):
     return found
 
 
-def sections(text):
+def sections(text: str) -> dict[str, str | None]:
     """Map each `###` header to its In plain words paragraph (or None)."""
     parts = HEAD.split(text)
     out = {}
@@ -78,7 +89,7 @@ def sections(text):
     return out
 
 
-def check_functions(text, fns):
+def check_functions(text: str, fns: list[str]) -> list[str]:
     """Each root function has a header and a plain-words paragraph."""
     found = {k: v for t, v in sections(text).items() for k in keys(t)}
     errors = []
@@ -90,7 +101,7 @@ def check_functions(text, fns):
     return errors
 
 
-def check_common(name, text):
+def check_common(name: str, text: str) -> list[str]:
     """Check the Languages line, the footer, the release notes and banned text."""
     errors = []
     if LANGS not in text:
@@ -104,7 +115,12 @@ def check_common(name, text):
     return errors
 
 
-def check_page(name, text, ref, fns):
+def check_page(
+    name: str,
+    text: str,
+    ref: dict[str, str | None],
+    fns: list[str],
+) -> list[str]:
     """Check one page. Give a list of faults; no marker gives no fault."""
     if MARKER not in text:
         return []
@@ -125,12 +141,15 @@ def check_page(name, text, ref, fns):
     for line in NOT_IN.findall(text):
         for item in re.split(r"[,\s]+", line.strip()):
             skipped |= keys(item)
-    errors += [f"{name}: no section for {fn}" for fn in fns
-               if norm(fn) not in documented and norm(fn) not in skipped]
+    errors += [
+        f"{name}: no section for {fn}"
+        for fn in fns
+        if norm(fn) not in documented and norm(fn) not in skipped
+    ]
     return errors
 
 
-def run():
+def run() -> int:
     """Check all pages and print the faults."""
     fns = root_functions((ROOT / "src/lib.rs").read_text())
     ftext = (ROOT / "docs/pages/functions.md").read_text()
@@ -148,7 +167,7 @@ def run():
     return 1 if errors else 0
 
 
-def self_test():
+def self_test() -> int:
     """Test the checker on small pages."""
     fns = ["rafter_length", "roof_area"]
     ref_text = (
@@ -160,9 +179,12 @@ def self_test():
     assert check_functions("### rafter_length\n\n**In plain words:** A.\n", fns)
     no_plain = "### rafter_length\n\nx\n\n### roof_area\n\n**In plain words:** B.\n"
     assert check_functions(no_plain, fns)
-    good = (f"{MARKER}\n{LANGS}\n## Release notes\n### RafterLength\n\n"
-            "**In plain words:** Cuts a   rafter.\n\n"
-            f"### rafterLength2\n\n### roof_area\n\n**In plain words:** Gives the area.\n\n{FOOTER}\n")
+    good = (
+        f"{MARKER}\n{LANGS}\n## Release notes\n### RafterLength\n\n"
+        "**In plain words:** Cuts a   rafter.\n\n"
+        "### rafterLength2\n\n### roof_area\n\n**In plain words:** Gives the area.\n\n"
+        f"{FOOTER}\n"
+    )
     assert check_page("p.md", good, ref, fns) == [], check_page("p.md", good, ref, fns)
     assert check_page("p.md", good.replace(MARKER, ""), ref, fns) == []
     go = good.replace("### RafterLength", "### NewRafterLength")
