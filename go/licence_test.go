@@ -4,6 +4,7 @@ package graphinvariants
 import (
 	"bytes"
 	"os"
+	"path/filepath"
 	"testing"
 )
 
@@ -11,7 +12,7 @@ var licenceNames = []string{"LICENSE-MIT", "LICENSE-APACHE", "NOTICE"}
 
 func TestLicenceFilesPresent(t *testing.T) {
 	for _, name := range licenceNames {
-		data, err := os.ReadFile(name)
+		data, err := os.ReadFile(filepath.Clean(name))
 		if err != nil {
 			t.Fatalf("%s: %v", name, err)
 		}
@@ -24,7 +25,7 @@ func TestLicenceFilesPresent(t *testing.T) {
 func TestLicenceFilesEqualRoot(t *testing.T) {
 	for _, name := range licenceNames {
 		root := repoFile(t, name)
-		local, err := os.ReadFile(name)
+		local, err := os.ReadFile(filepath.Clean(name))
 		if err != nil {
 			t.Fatalf("%s: %v", name, err)
 		}
