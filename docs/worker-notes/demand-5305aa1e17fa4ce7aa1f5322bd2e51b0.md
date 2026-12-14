@@ -28,3 +28,4 @@ The third gate run has cleared staticcheck and all earlier stages. Perl syntax, 
 - 2026-12-14T19:33:00Z launcher: no commit for 60 s; 1460 s elapsed. Files changed so far: .github/workflows/cpan.yml, README.md, docs/perl.md, docs/worker-notes/demand-5305aa1e17fa4ce7aa1f5322bd2e51b0.md, perl/t/00-dist.t.
 - 2026-12-14T19:34:02Z launcher: no commit for 60 s; 1522 s elapsed. Files changed so far: .github/workflows/cpan.yml, README.md, docs/perl.md, docs/worker-notes/demand-5305aa1e17fa4ce7aa1f5322bd2e51b0.md, perl/t/00-dist.t.
 - 2026-12-14T19:35:03Z launcher: no commit for 60 s; 1583 s elapsed. Files changed so far: .github/workflows/cpan.yml, README.md, docs/perl.md, docs/worker-notes/demand-5305aa1e17fa4ce7aa1f5322bd2e51b0.md, perl/t/00-dist.t.
+The corrected full gate passed the Perl repository suite and is testing the freshly built tarball outside the checkout. The remaining command is the tarball's full make test run.
