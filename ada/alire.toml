@@ -1,0 +1,7 @@
+name = "ricemath_graph_invariants"
+version = "0.1.1"
+description = "Exact and floating-point graph invariants for small graphs"
+licenses = "MIT OR Apache-2.0"
+project-files = ["ricemath_graph_invariants.gpr"]
+maintainers = ["Kevin J. Rice"]
+maintainers-logins = []
