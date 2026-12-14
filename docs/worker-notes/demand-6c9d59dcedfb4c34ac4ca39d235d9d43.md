@@ -28,3 +28,4 @@ Staticcheck stopped on its default read-only cache. Restarted the unmodified gat
 The third gate run is active with writable caches for npm, staticcheck and golangci-lint. No repository configuration or gate code was changed.
 The cache-adjusted gate has passed repository checks and Rust tests again. Waiting for Go and the remaining language-package checks.
 The gate reached Go static analysis again after passing the binding checks. Writable tool caches are configured for this run.
+Gate Go static analysis passed with zero issues. Race-detector tests and benchmarks are now running before cross-build and standalone-module checks.
