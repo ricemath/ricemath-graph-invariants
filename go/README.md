@@ -152,7 +152,7 @@ A graph has at most 32 vertices. This table is the index. Each name links to its
 | [`Girth`](#girth) | Tells you the length of the shortest cycle. |
 | [`TriangleCount`](#trianglecount) | Tells you how many triangles the graph has. |
 
-Build a graph first with a constructor, for example `graphinvariants.GraphCycle(4)`. A constructor returns `(Graph, error)`. Pass the graph to a function as `&g`.
+Build a graph first with a constructor, for example `graphinvariants.GraphCycle(4)`. Most constructors return `(Graph, error)`. `GraphPetersen` returns `Graph`. Pass the graph to a function as `&g`.
 
 The package also exports these types, constructors and invariant functions.
 The [Go reference](https://pkg.go.dev/ricemath.com/graph-invariants) gives their full signatures.
