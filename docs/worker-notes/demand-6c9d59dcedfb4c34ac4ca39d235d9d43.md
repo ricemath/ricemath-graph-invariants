@@ -36,3 +36,4 @@ The final gate retry is active with writable caches and a complete read-only Git
 The current gate run continues through cached repository and binding checks. No new failures or requested edits have appeared.
 C, WebAssembly, npm and Python checks passed again. The gate is moving back through Go toward the archive check with the corrected read-only command.
 Go build, vet, formatting and static analysis passed again. Race tests, cross builds and the complete module archive are the next checks.
+All Go gate checks passed, including races, cgo, cross builds and the standalone module archive. The gate has advanced to Perl and the remaining integration checks.
