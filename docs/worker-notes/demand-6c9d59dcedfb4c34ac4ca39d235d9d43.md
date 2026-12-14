@@ -38,3 +38,4 @@ C, WebAssembly, npm and Python checks passed again. The gate is moving back thro
 Go build, vet, formatting and static analysis passed again. Race tests, cross builds and the complete module archive are the next checks.
 All Go gate checks passed, including races, cgo, cross builds and the standalone module archive. The gate has advanced to Perl and the remaining integration checks.
 The Perl suite remains active with no new reported failures. All requested Go documentation checks have passed both independently and within the gate.
+Perl polynomial, chromatic, independence and metric tests passed. The remaining Perl tests are still running; no task files need changes.
