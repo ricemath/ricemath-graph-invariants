@@ -1,2 +1,3 @@
 Plan: restructure README.md per task (sections, per-function docs), update tests/readme_for_users.rs and doc_examples.rs, keep gate green.
 - 2026-12-14T09:34:42Z launcher: no commit for 60 s; 120 s elapsed. Files changed so far: README.md, docs/worker-notes/demand-7f2ae6a4fdce47b6aa7071ce5a62fd6a.md, tests/doc_examples.rs.
+- 2026-12-14T09:35:43Z launcher: no commit for 60 s; 181 s elapsed. Files changed so far: README.md, docs/worker-notes/demand-7f2ae6a4fdce47b6aa7071ce5a62fd6a.md, tests/doc_examples.rs.
