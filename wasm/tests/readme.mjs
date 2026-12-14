@@ -25,8 +25,8 @@ function oldNameLines(text) {
 
 /** The first js code block after the "## Example (Node)" heading. */
 function nodeExample(text) {
-  const at = text.indexOf('\n## Example (Node)\n');
-  assert(at >= 0, 'README has "## Example (Node)"');
+  const at = text.indexOf('\n## Quick start\n');
+  assert(at >= 0, 'README has "## Quick start"');
   const m = /```js\n([\s\S]*?)```/.exec(text.slice(at));
   assert(m, 'the Node example has a js block');
   return m[1];
@@ -62,8 +62,58 @@ test('sections are in the order of the row', () => {
 test('every link starts with https://', () => {
   const links = [...readme.matchAll(/\]\(([^)\s]+)\)/g)].map(x => x[1]);
   links.push(...[...readme.matchAll(/(?:href|src)="([^"]+)"/g)].map(x => x[1]));
-  for (const l of links) assert(l.startsWith('https://'), `link "${l}" does not start with https://`);
-  assert(readme.includes('https://github.com/ricemath/ricemath-graph-invariants/blob/HEAD/docs/wasm.md'));
+  for (const l of links) assert(l.startsWith('https://') || l.startsWith('#'), `link "${l}" is not absolute or a # link`);
+  assert(readme.includes('https://github.com/ricemath/ricemath-graph-invariants/blob/main/docs/wasm.md'));
+});
+
+/** The example blocks that carry the marker, in page order, as { marker, code }. */
+function marked() {
+  return [...readme.matchAll(/<!-- (page-setup|page-example|page-error) -->\n```js\n([\s\S]*?)```/g)]
+    .map(x => ({ marker: x[1], code: x[2] }));
+}
+
+/** Runs a script on the built package and returns its output lines. */
+async function runScript(code) {
+  const entry = pathToFileURL(join(js, 'graph-invariants.js')).href;
+  const tmp = await mkdtemp(join(tmpdir(), 'graphinv-readme-'));
+  try {
+    const file = join(tmp, 'page.mjs');
+    await writeFile(file, code.replace("'@ricemath/graph-invariants'", JSON.stringify(entry)));
+    return execFileSync(process.execPath, [file], { encoding: 'utf8' }).trim().split('\n');
+  } finally {
+    await rm(tmp, { recursive: true, force: true });
+  }
+}
+
+/** The expected output lines: the text after `// ` on each console.log line. */
+const expected = code => [...code.matchAll(/console\.log\(.*\);\s*\/\/ (.*)$/gm)].map(x => x[1].trim());
+
+test('every function section has an example, and each example prints the output shown', async () => {
+  assert(existsSync(join(js, 'ricemath_graph_invariants_wasm.wasm')), 'run wasm/build-npm.sh first');
+  const all = marked();
+  const setup = all.find(b => b.marker === 'page-setup');
+  const examples = all.filter(b => b.marker === 'page-example');
+  assert(setup, 'the page has a setup block');
+  const heads = [...readme.matchAll(/^### `(.+)`$/gm)].map(x => x[1]);
+  const sectionsWithExample = readme.split(/^### /m).slice(1).filter(s => s.includes('- **Example:**'));
+  assert.equal(sectionsWithExample.length, examples.length);
+  assert(heads.length >= 28, 'a section for each function');
+  for (const s of sectionsWithExample) {
+    for (const label of ['In plain words', 'Call', 'Inputs', 'Result', 'Errors', 'Example', 'Method']) {
+      assert(s.includes(`- **${label}:**`), `${s.split('\n')[0]} lacks ${label}`);
+    }
+  }
+  const body = examples.map(b => `{\n${b.code}}\n`).join('');
+  const script = `import { load } from '@ricemath/graph-invariants';\nconst m = await load();\n${setup.code}${body}`;
+  const want = examples.flatMap(b => expected(b.code));
+  assert.deepEqual(await runScript(script), want);
+});
+
+test('the error example prints the output shown', async () => {
+  assert(existsSync(join(js, 'ricemath_graph_invariants_wasm.wasm')), 'run wasm/build-npm.sh first');
+  const block = marked().find(b => b.marker === 'page-error');
+  assert(block, 'the page has an error example');
+  assert.deepEqual(await runScript(block.code), expected(block.code));
 });
 
 test('no line names the old repository', () => {
