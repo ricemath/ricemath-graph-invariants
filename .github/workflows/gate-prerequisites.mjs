@@ -297,8 +297,29 @@ test("crates.io package: a list without LICENSE-MIT fails", () => {
 test("crates.io package: a failing cargo fails", () => {
   const result = packageGate(realList, 1);
   assert.equal(result.status, 1, result.stdout + result.stderr);
-  assert.match(resul
-KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 1500 bytes)
+  assert.match(result.stderr, /crates\.io package: cargo package --list failed/);
+});
+
+test("release workflow: tag trigger, OIDC in publish-crate only, pinned actions, no secrets", () => {
+  const workflow = readFileSync(new URL("release.yml", import.meta.url), "utf8");
+  assert.match(workflow, /^name: release$/m);
+  assert.match(workflow, /^on:\n  push:\n    tags: \["v\*"\]\npermissions:\n  contents: read\njobs:$/m);
+  assert.doesNotMatch(workflow, /pull_request|workflow_dispatch|schedule|branches:/);
+  assert.equal(workflow.match(/id-token: write/g).length, 1);
+  const publish = workflow.slice(workflow.indexOf("\n  publish-crate:\n"));
+  assert.match(publish, /^    needs: check$/m);
+  assert.match(publish, /^    environment: crates-io$/m);
+  assert.match(publish, /^    permissions:\n      contents: read\n      id-token: write$/m);
+  assert.ok(workflow.indexOf("id-token: write") > workflow.indexOf("\n  publish-crate:\n"));
+  assert.match(publish, /run: cargo publish --locked\n\s+if: steps\.exists\.outputs\.found == 'false'/);
+  assert.match(publish, /CARGO_REGISTRY_TOKEN: \$\{\{ steps\.auth\.outputs\.token \}\}/);
+  assert.match(workflow, /cargo publish --dry-run --locked/);
+  assert.match(workflow, /test "\$\{GITHUB_REF_NAME\}" = "v\$\{v\}"/);
+  const actions = workflow.split("\n").filter((line) => line.includes("uses:"));
+  assert.ok(actions.length >= 5);
+  for (const action of actions) assert.match(action, /@[a-f0-9]{40} # v\d+\.\d+\.\d+$/);
+  assert.doesNotMatch(workflow, /secrets\./);
+});
 
 const setup = readFileSync(new URL("gate-setup.sh", import.meta.url), "utf8");
 const lockfiles = spawnSync("git", ["ls-files", "-z", "--", "*Cargo.lock"], {
