@@ -18,3 +18,4 @@ Still waiting on the full gate's no_std test build, with no reported errors. No 
 The no_std tests, Rust documentation, microcontroller build and C smoke test passed. The gate has advanced into binding and language-package verification.
 The gate reached the npm package checks, where npm reported that its default cache/log directory is not writable in this sandbox. Checking the failure output before retrying with temporary writable tool caches.
 Confirmed npm failed with EROFS in its default cache. Restarted the unmodified gate with npm_config_cache and GOLANGCI_LINT_CACHE under /tmp; completed builds can be reused.
+The cache-adjusted gate is active. All task edits remain complete and the independent Go checks remain green.
