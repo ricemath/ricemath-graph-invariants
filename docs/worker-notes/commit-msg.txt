@@ -1,0 +1,6 @@
+GRAPHINV-PAGES-4-JS-AND-C: user pages for JavaScript and C
+
+Rewrite wasm/js/README.md and docs/c-api.md with a section for each function,
+tests that run each example, and the page check passing.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>

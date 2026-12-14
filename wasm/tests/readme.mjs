@@ -1,5 +1,6 @@
-// README test: run wasm/build-npm.sh first. Runs the first "Example (Node)" block of wasm/js/README.md on the
-// built package and compares its output with the comments; checks section order, links and the old name.
+// README test: run wasm/build-npm.sh first. Runs the Node block of "Quick start", the error block and each
+// function example of wasm/js/README.md on the built package and compares the output with the comments;
+// checks section order, the parts of each function section, links and the old name.
 // Usage: node --test wasm/tests/readme.mjs
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
@@ -23,7 +24,7 @@ function oldNameLines(text) {
   return text.split('\n').flatMap((l, i) => (l.includes(oldName) ? [`line ${i + 1}: ${l}`] : []));
 }
 
-/** The first js code block after the "## Example (Node)" heading. */
+/** The first js code block after the "## Quick start" heading. */
 function nodeExample(text) {
   const at = text.indexOf('\n## Quick start\n');
   assert(at >= 0, 'README has "## Quick start"');
