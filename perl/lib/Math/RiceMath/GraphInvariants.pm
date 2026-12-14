@@ -136,10 +136,15 @@ one-variable polynomial is an IntPoly object. The Tutte polynomial is a TuttePol
 object. The IntPoly C<coefficients> method returns the whole-number coefficients from the
 constant term upward, as decimal strings.
 
-Each example below needs C<use Math::RiceMath::GraphInvariants qw(NAME);> and C<use
-Math::RiceMath::GraphInvariants::Graph ();>. Replace C<NAME> with the function name. Use
-checked graph constructors. The functions expect Graph objects and the stated argument
-types. They do not check all Perl types.
+Each example shows the call form. Start with these lines. Replace C<NAME> with the
+function name. Unless an example sets C<$g>, it uses this cycle of four vertices.
+
+    use Math::RiceMath::GraphInvariants qw(NAME);
+    use Math::RiceMath::GraphInvariants::Graph ();
+    my $g = Math::RiceMath::GraphInvariants::Graph->cycle(4);
+
+Use checked graph constructors. The functions expect Graph objects and the stated
+argument types. They do not check all Perl types.
 
 Here, C<A> is the adjacency matrix. C<D> is the diagonal degree matrix. C<I> is the
 identity matrix. C<J> has every entry equal to one. An eccentricity is the greatest
@@ -152,1102 +157,728 @@ limit.
 
 =head2 characteristic_polynomial
 
-Gives the exact polynomial whose roots are the adjacency eigenvalues.
-
-Call: C<characteristic_polynomial($g)>
+Gives the exact polynomial whose roots are the adjacency eigenvalues. Returns: An IntPoly:
+det(xI-A).
 
 Inputs: C<g>: a Graph object (at most 32 vertices).
-
-Returns: An IntPoly: det(xI-A).
 
 Errors: C<NoValue> if a coefficient or intermediate value does not fit the signed
 128-bit type.
 
-Example:
-
-    my $g = Math::RiceMath::GraphInvariants::Graph->cycle(4);
     print join( q{ }, @{ characteristic_polynomial($g)->coefficients } ), "\n";
 
 =head2 laplacian_characteristic_polynomial
 
-Gives the exact polynomial whose roots are the Laplacian eigenvalues.
-
-Call: C<laplacian_characteristic_polynomial($g)>
+Gives the exact polynomial whose roots are the Laplacian eigenvalues. Returns: An IntPoly:
+det(xI-(D-A)).
 
 Inputs: C<g>: a Graph object (at most 32 vertices).
-
-Returns: An IntPoly: det(xI-(D-A)).
 
 Errors: C<NoValue> if a coefficient or intermediate value does not fit the signed
 128-bit type.
 
-Example:
-
-    my $g = Math::RiceMath::GraphInvariants::Graph->cycle(4);
     print join( q{ }, @{ laplacian_characteristic_polynomial($g)->coefficients } ), "\n";
 
 =head2 signless_laplacian_characteristic_polynomial
 
-Gives the exact polynomial whose roots are the signless Laplacian eigenvalues.
-
-Call: C<signless_laplacian_characteristic_polynomial($g)>
+Gives the exact polynomial whose roots are the signless Laplacian eigenvalues. Returns: An
+IntPoly: det(xI-(D+A)).
 
 Inputs: C<g>: a Graph object (at most 32 vertices).
-
-Returns: An IntPoly: det(xI-(D+A)).
 
 Errors: C<NoValue> if a coefficient or intermediate value does not fit the signed
 128-bit type.
 
-Example:
-
-    my $g = Math::RiceMath::GraphInvariants::Graph->cycle(4);
     print join( q{ }, @{ signless_laplacian_characteristic_polynomial($g)->coefficients } ), "\n";
 
 =head2 seidel_characteristic_polynomial
 
-Gives the exact polynomial of the Seidel matrix.
-
-Call: C<seidel_characteristic_polynomial($g)>
+Gives the exact polynomial of the Seidel matrix. Returns: An IntPoly: the polynomial of the
+Seidel matrix J-I-2A.
 
 Inputs: C<g>: a Graph object (at most 32 vertices).
-
-Returns: An IntPoly: the polynomial of the Seidel matrix J-I-2A.
 
 Errors: C<NoValue> if a coefficient or intermediate value does not fit the signed
 128-bit type.
 
-Example:
-
-    my $g = Math::RiceMath::GraphInvariants::Graph->cycle(4);
     print join( q{ }, @{ seidel_characteristic_polynomial($g)->coefficients } ), "\n";
 
 =head2 distance_characteristic_polynomial
 
-Gives the exact polynomial of the distance matrix.
-
-Call: C<distance_characteristic_polynomial($g)>
+Gives the exact polynomial of the distance matrix. Returns: An IntPoly of the distance
+matrix.
 
 Inputs: C<g>: a connected Graph object.
-
-Returns: An IntPoly of the distance matrix.
 
 Errors: C<NoValue> if the graph is not connected. C<NoValue> if a coefficient or
 intermediate value does not fit the signed 128-bit type.
 
-Example:
-
-    my $g = Math::RiceMath::GraphInvariants::Graph->cycle(4);
     print join( q{ }, @{ distance_characteristic_polynomial($g)->coefficients } ), "\n";
 
 =head2 walk_count
 
-Counts walks of a given length between all pairs of vertices.
-
-Call: C<walk_count($g, $k)>
+Counts walks of a given length between all pairs of vertices. Returns: The sum of the
+entries of A^k, as an exact count (a Math::BigInt object when large).
 
 Inputs: C<g>: a Graph object. C<k>: an integer from 0 to 128.
-
-Returns: The sum of the entries of A^k, as an exact count (a Math::BigInt object when
-large).
 
 Errors: C<InvalidInput> (name C<k>) if C<k> is outside 0 to 128 or is not an integer.
 C<NoValue> on overflow.
 
-Example:
-
-    my $g = Math::RiceMath::GraphInvariants::Graph->cycle(4);
     print walk_count($g, 2), "\n";
 
 =head2 closed_walk_count
 
-Counts walks of a given length that return to their starting vertex.
-
-Call: C<closed_walk_count($g, $k)>
+Counts walks of a given length that return to their starting vertex. Returns: The trace of
+A^k, as an exact count. Length 0 gives the vertex count.
 
 Inputs: C<g>: a Graph object. C<k>: an integer from 0 to 128.
-
-Returns: The trace of A^k, as an exact count. Length 0 gives the vertex count.
 
 Errors: C<InvalidInput> (name C<k>) if C<k> is outside 0 to 128 or is not an integer.
 C<NoValue> on overflow.
 
-Example:
-
-    my $g = Math::RiceMath::GraphInvariants::Graph->cycle(4);
     print closed_walk_count($g, 2), "\n";
 
 =head2 chromatic_polynomial
 
-Tells you, for each number of colours, how many proper colourings the graph has.
-
-Call: C<chromatic_polynomial($g)>
+Tells you, for each number of colours, how many proper colourings the graph has. Returns: An
+IntPoly: the number of proper colourings as a function of the number of colours.
 
 Inputs: C<g>: a Graph object.
-
-Returns: An IntPoly: the number of proper colourings as a function of the number of
-colours.
 
 Errors: C<NoValue> if a coefficient or intermediate value does not fit the signed
 128-bit type.
 
-Example:
-
-    my $g = Math::RiceMath::GraphInvariants::Graph->cycle(4);
     print join( q{ }, @{ chromatic_polynomial($g)->coefficients } ), "\n";
 
 =head2 chromatic_number
 
-Tells you the fewest colours that colour the graph properly.
-
-Call: C<chromatic_number($g)>
+Tells you the fewest colours that colour the graph properly. Returns: An integer: the fewest
+vertex colours.
 
 Inputs: C<g>: a Graph object.
 
-Returns: An integer: the fewest vertex colours.
-
 Errors: C<NoValue> if the result or an intermediate value does not fit its integer type.
 
-Example:
-
-    my $g = Math::RiceMath::GraphInvariants::Graph->cycle(4);
     print chromatic_number($g), "\n";
 
 =head2 line_graph
 
-Builds a graph whose vertices represent the edges of the input graph.
-
-Call: C<line_graph($g)>
+Builds a graph whose vertices represent the edges of the input graph. Returns: A Graph
+object. Its vertices are the edges of C<g>.
 
 Inputs: C<g>: a Graph object with at most 32 edges.
 
-Returns: A Graph object. Its vertices are the edges of C<g>.
-
 Errors: C<InvalidInput> (name C<g>) if C<g> has more than 32 edges.
 
-Example:
-
-    my $g = Math::RiceMath::GraphInvariants::Graph->cycle(4);
     print line_graph($g)->order, "\n";
 
 =head2 chromatic_index
 
-Gives the fewest colours for edges that share a vertex to have different colours.
-
-Call: C<chromatic_index($g)>
+Gives the fewest colours for edges that share a vertex to have different colours. Returns:
+An integer: the fewest edge colours.
 
 Inputs: C<g>: a Graph object with at most 32 edges.
 
-Returns: An integer: the fewest edge colours.
-
 Errors: C<InvalidInput> if C<g> has more than 32 edges.
 
-Example:
-
-    my $g = Math::RiceMath::GraphInvariants::Graph->cycle(4);
     print chromatic_index($g), "\n";
 
 =head2 acyclic_orientation_count
 
-Counts ways to direct the edges without a directed cycle.
-
-Call: C<acyclic_orientation_count($g)>
+Counts ways to direct the edges without a directed cycle. Returns: An exact count: the
+absolute value of the chromatic polynomial at -1.
 
 Inputs: C<g>: a Graph object.
 
-Returns: An exact count: the absolute value of the chromatic polynomial at -1.
-
 Errors: C<NoValue> if the result or an intermediate value does not fit its integer type.
 
-Example:
-
-    my $g = Math::RiceMath::GraphInvariants::Graph->cycle(4);
     print acyclic_orientation_count($g), "\n";
 
 =head2 proper_colouring_count
 
-Counts proper vertex colourings with a given number of colours.
-
-Call: C<proper_colouring_count($g, $k)>
+Counts proper vertex colourings with a given number of colours. Returns: An exact count: the
+chromatic polynomial at C<k>.
 
 Inputs: C<g>: a Graph object. C<k>: an integer, the number of colours.
-
-Returns: An exact count: the chromatic polynomial at C<k>.
 
 Errors: C<NoValue> if the result or an intermediate value does not fit its integer type.
 A negative count also gives C<NoValue>.
 
-Example:
-
-    my $g = Math::RiceMath::GraphInvariants::Graph->cycle(4);
     print proper_colouring_count($g, 2), "\n";
 
 =head2 labeled_graph_count
 
-Tells you how many different graphs you can draw on `n` named vertices.
-
-Call: C<labeled_graph_count($n)>
+Tells you how many different graphs you can draw on `n` named vertices. Returns: A
+Math::BigInt object, at most the largest C<u128> value: Labeled simple graph count.
 
 Inputs: C<n>: an integer from 0 to 16.
 
-Returns: A Math::BigInt object, at most the largest C<u128> value: Labeled simple graph
-count.
-
 Errors: C<InvalidInput> (name C<n>) if C<n> is above the stated limit. C<NoValue> if a
 result or an intermediate value is outside the range of C<u128>.
-
-Example:
 
     print labeled_graph_count(10), "\n";
 
 =head2 connected_labeled_graph_count
 
-Tells you how many of the graphs on `n` named vertices are in one piece.
-
-Call: C<connected_labeled_graph_count($n)>
+Tells you how many of the graphs on `n` named vertices are in one piece. Returns: A
+Math::BigInt object, at most the largest C<u128> value: Connected labeled graph count.
 
 Inputs: C<n>: an integer from 0 to 16.
 
-Returns: A Math::BigInt object, at most the largest C<u128> value: Connected labeled
-graph count.
-
 Errors: C<InvalidInput> (name C<n>) if C<n> is above the stated limit. C<NoValue> if a
 result or an intermediate value is outside the range of C<u128>.
-
-Example:
 
     print connected_labeled_graph_count(10), "\n";
 
 =head2 labeled_tree_count
 
-Tells you how many trees you can build on `n` named vertices.
-
-Call: C<labeled_tree_count($n)>
+Tells you how many trees you can build on `n` named vertices. Returns: A Math::BigInt
+object, at most the largest C<u128> value: Labeled tree count.
 
 Inputs: C<n>: an integer from 0 to 28.
 
-Returns: A Math::BigInt object, at most the largest C<u128> value: Labeled tree count.
-
 Errors: C<InvalidInput> (name C<n>) if C<n> is above the stated limit. C<NoValue> if a
 result or an intermediate value is outside the range of C<u128>.
-
-Example:
 
     print labeled_tree_count(10), "\n";
 
 =head2 unlabeled_graph_count
 
 Tells you how many graphs on `n` vertices are different when you ignore the names of the
-vertices.
-
-Call: C<unlabeled_graph_count($n)>
+vertices. Returns: A Math::BigInt object, at most the largest C<u128> value: Unlabeled
+simple graph count.
 
 Inputs: C<n>: an integer from 0 to 16.
 
-Returns: A Math::BigInt object, at most the largest C<u128> value: Unlabeled simple
-graph count.
-
 Errors: C<InvalidInput> (name C<n>) if C<n> is above the stated limit. C<NoValue> if a
 result or an intermediate value is outside the range of C<u128>.
-
-Example:
 
     print unlabeled_graph_count(10), "\n";
 
 =head2 unlabeled_tree_count
 
 Tells you how many trees on `n` vertices are different when you ignore the names of the
-vertices.
-
-Call: C<unlabeled_tree_count($n)>
+vertices. Returns: A Math::BigInt object, at most the largest C<u128> value: Unlabeled
+unrooted tree count.
 
 Inputs: C<n>: an integer from 0 to 84.
 
-Returns: A Math::BigInt object, at most the largest C<u128> value: Unlabeled unrooted
-tree count.
-
 Errors: C<InvalidInput> (name C<n>) if C<n> is above the stated limit. C<NoValue> if a
 result or an intermediate value is outside the range of C<u128>.
-
-Example:
 
     print unlabeled_tree_count(10), "\n";
 
 =head2 labeled_rooted_tree_count
 
-Counts trees with named vertices and a chosen root.
-
-Call: C<labeled_rooted_tree_count($n)>
+Counts trees with named vertices and a chosen root. Returns: A Math::BigInt object, at most
+the largest C<u128> value: Labeled rooted tree count.
 
 Inputs: C<n>: an integer from 0 to 27.
 
-Returns: A Math::BigInt object, at most the largest C<u128> value: Labeled rooted tree
-count.
-
 Errors: C<InvalidInput> (name C<n>) if C<n> is above the stated limit. C<NoValue> if a
 result or an intermediate value is outside the range of C<u128>.
-
-Example:
 
     print labeled_rooted_tree_count(10), "\n";
 
 =head2 labeled_forest_count
 
-Counts graphs with named vertices and no cycle.
-
-Call: C<labeled_forest_count($n)>
+Counts graphs with named vertices and no cycle. Returns: A Math::BigInt object, at most the
+largest C<u128> value: Labeled forest count.
 
 Inputs: C<n>: an integer from 0 to 28.
 
-Returns: A Math::BigInt object, at most the largest C<u128> value: Labeled forest count.
-
 Errors: C<InvalidInput> (name C<n>) if C<n> is above the stated limit. C<NoValue> if a
 result or an intermediate value is outside the range of C<u128>.
-
-Example:
 
     print labeled_forest_count(10), "\n";
 
 =head2 unlabeled_rooted_tree_count
 
-Counts rooted trees when vertex names do not distinguish trees.
-
-Call: C<unlabeled_rooted_tree_count($n)>
+Counts rooted trees when vertex names do not distinguish trees. Returns: A Math::BigInt
+object, at most the largest C<u128> value: Unlabeled rooted tree count.
 
 Inputs: C<n>: an integer from 0 to 84.
 
-Returns: A Math::BigInt object, at most the largest C<u128> value: Unlabeled rooted tree
-count.
-
 Errors: C<InvalidInput> (name C<n>) if C<n> is above the stated limit. C<NoValue> if a
 result or an intermediate value is outside the range of C<u128>.
-
-Example:
 
     print unlabeled_rooted_tree_count(10), "\n";
 
 =head2 unlabeled_connected_graph_count
 
-Counts connected graphs when vertex names do not distinguish graphs.
-
-Call: C<unlabeled_connected_graph_count($n)>
+Counts connected graphs when vertex names do not distinguish graphs. Returns: A Math::BigInt
+object, at most the largest C<u128> value: Connected unlabeled graph count.
 
 Inputs: C<n>: an integer from 0 to 16.
 
-Returns: A Math::BigInt object, at most the largest C<u128> value: Connected unlabeled
-graph count.
-
 Errors: C<InvalidInput> (name C<n>) if C<n> is above the stated limit. C<NoValue> if a
 result or an intermediate value is outside the range of C<u128>.
-
-Example:
 
     print unlabeled_connected_graph_count(10), "\n";
 
 =head2 unlabeled_forest_count
 
-Counts forests when vertex names do not distinguish forests.
-
-Call: C<unlabeled_forest_count($n)>
+Counts forests when vertex names do not distinguish forests. Returns: A Math::BigInt object,
+at most the largest C<u128> value: Unlabeled forest count.
 
 Inputs: C<n>: an integer from 0 to 84.
 
-Returns: A Math::BigInt object, at most the largest C<u128> value: Unlabeled forest
-count.
-
 Errors: C<InvalidInput> (name C<n>) if C<n> is above the stated limit. C<NoValue> if a
 result or an intermediate value is outside the range of C<u128>.
-
-Example:
 
     print unlabeled_forest_count(10), "\n";
 
 =head2 labeled_even_graph_count
 
-Counts graphs with named vertices and an even degree at every vertex.
-
-Call: C<labeled_even_graph_count($n)>
+Counts graphs with named vertices and an even degree at every vertex. Returns: A
+Math::BigInt object, at most the largest C<u128> value: Labeled graph count with all degrees
+even.
 
 Inputs: C<n>: an integer from 0 to 17.
 
-Returns: A Math::BigInt object, at most the largest C<u128> value: Labeled graph count
-with all degrees even.
-
 Errors: C<InvalidInput> (name C<n>) if C<n> is above the stated limit. C<NoValue> if a
 result or an intermediate value is outside the range of C<u128>.
-
-Example:
 
     print labeled_even_graph_count(10), "\n";
 
 =head2 labeled_bicoloured_graph_count
 
-Counts graphs with named vertices and a designated proper two-colouring.
-
-Call: C<labeled_bicoloured_graph_count($n)>
+Counts graphs with named vertices and a designated proper two-colouring. Returns: A
+Math::BigInt object, at most the largest C<u128> value: Labeled graph count with a
+designated proper two-colouring.
 
 Inputs: C<n>: an integer from 0 to 20.
 
-Returns: A Math::BigInt object, at most the largest C<u128> value: Labeled graph count
-with a designated proper two-colouring.
-
 Errors: C<InvalidInput> (name C<n>) if C<n> is above the stated limit. C<NoValue> if a
 result or an intermediate value is outside the range of C<u128>.
-
-Example:
 
     print labeled_bicoloured_graph_count(10), "\n";
 
 =head2 independence_polynomial
 
-Counts the independent sets of each size and gives them as one polynomial.
-
-Call: C<independence_polynomial($g)>
+Counts the independent sets of each size and gives them as one polynomial. Returns: An
+IntPoly that counts the independent sets by size.
 
 Inputs: C<g>: a Graph object.
 
-Returns: An IntPoly that counts the independent sets by size.
-
 Errors: None for a valid graph.
 
-Example:
-
-    my $g = Math::RiceMath::GraphInvariants::Graph->cycle(4);
     print join( q{ }, @{ independence_polynomial($g)->coefficients } ), "\n";
 
 =head2 clique_polynomial
 
-Counts the cliques of each size and gives them as one polynomial.
-
-Call: C<clique_polynomial($g)>
+Counts the cliques of each size and gives them as one polynomial. Returns: An IntPoly that
+counts the cliques by size.
 
 Inputs: C<g>: a Graph object.
 
-Returns: An IntPoly that counts the cliques by size.
-
 Errors: None for a valid graph.
 
-Example:
-
-    my $g = Math::RiceMath::GraphInvariants::Graph->cycle(4);
     print join( q{ }, @{ clique_polynomial($g)->coefficients } ), "\n";
 
 =head2 independence_number
 
-Tells you the size of the largest independent set.
-
-Call: C<independence_number($g)>
+Tells you the size of the largest independent set. Returns: An integer: the size of the
+largest independent set.
 
 Inputs: C<g>: a Graph object.
 
-Returns: An integer: the size of the largest independent set.
-
 Errors: None for a valid graph.
 
-Example:
-
-    my $g = Math::RiceMath::GraphInvariants::Graph->cycle(4);
     print independence_number($g), "\n";
 
 =head2 clique_number
 
-Tells you the size of the largest clique.
-
-Call: C<clique_number($g)>
+Tells you the size of the largest clique. Returns: An integer: the size of the largest
+clique.
 
 Inputs: C<g>: a Graph object.
 
-Returns: An integer: the size of the largest clique.
-
 Errors: None for a valid graph.
 
-Example:
-
-    my $g = Math::RiceMath::GraphInvariants::Graph->cycle(4);
     print clique_number($g), "\n";
 
 =head2 domination_polynomial
 
-Counts dominating sets of each size.
-
-Call: C<domination_polynomial($g)>
+Counts dominating sets of each size. Returns: An IntPoly that counts the dominating sets by
+size.
 
 Inputs: C<g>: a Graph object with at most 24 vertices.
 
-Returns: An IntPoly that counts the dominating sets by size.
-
 Errors: C<InvalidInput> (name C<g>) if the graph has more than 24 vertices.
 
-Example:
-
-    my $g = Math::RiceMath::GraphInvariants::Graph->cycle(4);
     print join( q{ }, @{ domination_polynomial($g)->coefficients } ), "\n";
 
 =head2 domination_number
 
-Gives the least size of a dominating set.
-
-Call: C<domination_number($g)>
+Gives the least size of a dominating set. Returns: An integer: the least size of a
+dominating set.
 
 Inputs: C<g>: a Graph object with at most 24 vertices.
 
-Returns: An integer: the least size of a dominating set.
-
 Errors: C<InvalidInput> (name C<g>) if the graph has more than 24 vertices.
 
-Example:
-
-    my $g = Math::RiceMath::GraphInvariants::Graph->cycle(4);
     print domination_number($g), "\n";
 
 =head2 independent_domination_number
 
-Gives the least size of an independent set that also dominates the graph.
-
-Call: C<independent_domination_number($g)>
+Gives the least size of an independent set that also dominates the graph. Returns: An
+integer: the least size of a maximal independent set.
 
 Inputs: C<g>: a Graph object.
 
-Returns: An integer: the least size of a maximal independent set.
-
 Errors: None for a valid graph.
 
-Example:
-
-    my $g = Math::RiceMath::GraphInvariants::Graph->cycle(4);
     print independent_domination_number($g), "\n";
 
 =head2 vertex_cover_number
 
-Gives the fewest vertices needed to meet every edge.
-
-Call: C<vertex_cover_number($g)>
+Gives the fewest vertices needed to meet every edge. Returns: An integer: the least size of
+a vertex cover.
 
 Inputs: C<g>: a Graph object.
 
-Returns: An integer: the least size of a vertex cover.
-
 Errors: None for a valid graph.
 
-Example:
-
-    my $g = Math::RiceMath::GraphInvariants::Graph->cycle(4);
     print vertex_cover_number($g), "\n";
 
 =head2 matching_polynomial
 
-Counts the matchings of each size and gives them as one polynomial.
-
-Call: C<matching_polynomial($g)>
+Counts the matchings of each size and gives them as one polynomial. Returns: An IntPoly: the
+coefficient of x^(n-2k) is (-1)^k times the number of matchings of size k.
 
 Inputs: C<g>: a Graph object.
-
-Returns: An IntPoly: the coefficient of x^(n-2k) is (-1)^k times the number of matchings
-of size k.
 
 Errors: C<NoValue> if a coefficient or intermediate value does not fit the signed
 128-bit type.
 
-Example:
-
-    my $g = Math::RiceMath::GraphInvariants::Graph->cycle(4);
     print join( q{ }, @{ matching_polynomial($g)->coefficients } ), "\n";
 
 =head2 perfect_matching_count
 
 Tells you how many ways you can pair all vertices so that each vertex is in one pair.
-
-Call: C<perfect_matching_count($g)>
+Returns: An exact count of the perfect matchings.
 
 Inputs: C<g>: a Graph object.
 
-Returns: An exact count of the perfect matchings.
-
 Errors: C<NoValue> if the result or an intermediate value does not fit its integer type.
 
-Example:
-
-    my $g = Math::RiceMath::GraphInvariants::Graph->cycle(4);
     print perfect_matching_count($g), "\n";
 
 =head2 matching_number
 
-Gives the largest number of edges that share no vertex.
-
-Call: C<matching_number($g)>
+Gives the largest number of edges that share no vertex. Returns: An integer: the size of a
+maximum matching.
 
 Inputs: C<g>: a Graph object.
 
-Returns: An integer: the size of a maximum matching.
-
 Errors: None for a valid graph.
 
-Example:
-
-    my $g = Math::RiceMath::GraphInvariants::Graph->cycle(4);
     print matching_number($g), "\n";
 
 =head2 maximum_matching
 
-Finds a largest set of edges that share no vertex.
-
-Call: C<maximum_matching($g, \@out)>
+Finds a largest set of edges that share no vertex. Returns: An integer: the number of pairs.
+The function writes the pairs as C<[u, v]> and keeps later slots.
 
 Inputs: C<g>: a Graph object. C<out>: an array reference with at least floor(n/2) slots.
-
-Returns: An integer: the number of pairs. The function writes the pairs as C<[u, v]> and
-keeps later slots.
 
 Errors: C<InvalidInput> (name C<out>) if C<out> is too short. The check comes before any
 write.
 
-Example:
-
-    my $g = Math::RiceMath::GraphInvariants::Graph->cycle(4);
     my @out = (0) x 2;
     my $pairs = maximum_matching($g, \@out);
     print "$pairs pairs\n";
 
 =head2 hosoya_index
 
-Counts all matchings, including the empty matching.
-
-Call: C<hosoya_index($g)>
+Counts all matchings, including the empty matching. Returns: An exact count of all
+matchings, with the empty matching.
 
 Inputs: C<g>: a Graph object.
 
-Returns: An exact count of all matchings, with the empty matching.
-
 Errors: C<NoValue> if the result or an intermediate value does not fit its integer type.
 
-Example:
-
-    my $g = Math::RiceMath::GraphInvariants::Graph->cycle(4);
     print hosoya_index($g), "\n";
 
 =head2 edge_cover_number
 
-Gives the fewest edges needed to meet every vertex.
-
-Call: C<edge_cover_number($g)>
+Gives the fewest edges needed to meet every vertex. Returns: An integer: the least size of
+an edge cover (n minus the matching number).
 
 Inputs: C<g>: a Graph object with no isolated vertex.
 
-Returns: An integer: the least size of an edge cover (n minus the matching number).
-
 Errors: C<NoValue> if the graph has an isolated vertex.
 
-Example:
-
-    my $g = Math::RiceMath::GraphInvariants::Graph->cycle(4);
     print edge_cover_number($g), "\n";
 
 =head2 component_count
 
-Tells you how many separate pieces the graph has.
-
-Call: C<component_count($g)>
+Tells you how many separate pieces the graph has. Returns: An integer: the number of
+connected components.
 
 Inputs: C<g>: a Graph object.
 
-Returns: An integer: the number of connected components.
-
 Errors: None for a valid graph.
 
-Example:
-
-    my $g = Math::RiceMath::GraphInvariants::Graph->cycle(4);
     print component_count($g), "\n";
 
 =head2 diameter
 
-Tells you the longest of all the shortest trips between two vertices.
-
-Call: C<diameter($g)>
+Tells you the longest of all the shortest trips between two vertices. Returns: An integer.
+The largest eccentricity. Distances count edges.
 
 Inputs: C<g>: a nonempty, connected Graph object.
 
-Returns: An integer. The largest eccentricity. Distances count edges.
-
 Errors: C<NoValue> if the graph has no vertices or is not connected.
 
-Example:
-
-    my $g = Math::RiceMath::GraphInvariants::Graph->cycle(4);
     print diameter($g), "\n";
 
 =head2 radius
 
 Tells you how far the best-placed vertex is from the vertex that is farthest from it.
-
-Call: C<radius($g)>
+Returns: An integer. The smallest eccentricity. Distances count edges.
 
 Inputs: C<g>: a nonempty, connected Graph object.
 
-Returns: An integer. The smallest eccentricity. Distances count edges.
-
 Errors: C<NoValue> if the graph has no vertices or is not connected.
 
-Example:
-
-    my $g = Math::RiceMath::GraphInvariants::Graph->cycle(4);
     print radius($g), "\n";
 
 =head2 wiener_index
 
-Adds up the shortest distances of all pairs of vertices.
-
-Call: C<wiener_index($g)>
+Adds up the shortest distances of all pairs of vertices. Returns: An integer. The sum of the
+distances of all unordered pairs. Distances count edges.
 
 Inputs: C<g>: a nonempty, connected Graph object.
 
-Returns: An integer. The sum of the distances of all unordered pairs. Distances count
-edges.
-
 Errors: C<NoValue> if the graph has no vertices or is not connected.
 
-Example:
-
-    my $g = Math::RiceMath::GraphInvariants::Graph->cycle(4);
     print wiener_index($g), "\n";
 
 =head2 hyper_wiener_index
 
-Adds half of the distance plus its square for each unordered vertex pair.
-
-Call: C<hyper_wiener_index($g)>
+Adds half of the distance plus its square for each unordered vertex pair. Returns: An
+integer. The sum of (d*d+d)/2 over the unordered pairs. Distances count edges.
 
 Inputs: C<g>: a nonempty, connected Graph object.
 
-Returns: An integer. The sum of (d*d+d)/2 over the unordered pairs. Distances count
-edges.
-
 Errors: C<NoValue> if the graph has no vertices or is not connected.
 
-Example:
-
-    my $g = Math::RiceMath::GraphInvariants::Graph->cycle(4);
     print hyper_wiener_index($g), "\n";
 
 =head2 degree_distance
 
-Adds each unordered pair distance times the sum of its endpoint degrees.
-
-Call: C<degree_distance($g)>
+Adds each unordered pair distance times the sum of its endpoint degrees. Returns: An
+integer. The sum of (deg(u)+deg(v))*d over the unordered pairs. Distances count edges.
 
 Inputs: C<g>: a nonempty, connected Graph object.
 
-Returns: An integer. The sum of (deg(u)+deg(v))*d over the unordered pairs. Distances
-count edges.
-
 Errors: C<NoValue> if the graph has no vertices or is not connected.
 
-Example:
-
-    my $g = Math::RiceMath::GraphInvariants::Graph->cycle(4);
     print degree_distance($g), "\n";
 
 =head2 gutman_index
 
-Adds each unordered pair distance times the product of its endpoint degrees.
-
-Call: C<gutman_index($g)>
+Adds each unordered pair distance times the product of its endpoint degrees. Returns: An
+integer. The sum of deg(u)*deg(v)*d over the unordered pairs. Distances count edges.
 
 Inputs: C<g>: a nonempty, connected Graph object.
 
-Returns: An integer. The sum of deg(u)*deg(v)*d over the unordered pairs. Distances
-count edges.
-
 Errors: C<NoValue> if the graph has no vertices or is not connected.
 
-Example:
-
-    my $g = Math::RiceMath::GraphInvariants::Graph->cycle(4);
     print gutman_index($g), "\n";
 
 =head2 girth
 
-Tells you the length of the shortest cycle.
-
-Call: C<girth($g)>
+Tells you the length of the shortest cycle. Returns: An integer: the length of the shortest
+cycle.
 
 Inputs: C<g>: a Graph object that has a cycle.
 
-Returns: An integer: the length of the shortest cycle.
-
 Errors: C<NoValue> if the graph has no cycle.
 
-Example:
-
-    my $g = Math::RiceMath::GraphInvariants::Graph->cycle(4);
     print girth($g), "\n";
 
 =head2 odd_girth
 
-Gives the length of the shortest odd cycle.
-
-Call: C<odd_girth($g)>
+Gives the length of the shortest odd cycle. Returns: An integer: the length of the shortest
+odd cycle.
 
 Inputs: C<g>: a Graph object that has an odd cycle.
 
-Returns: An integer: the length of the shortest odd cycle.
-
 Errors: C<NoValue> if the graph has no odd cycle.
-
-Example:
 
     my $g = Math::RiceMath::GraphInvariants::Graph->cycle(5);
     print odd_girth($g), "\n";
 
 =head2 triangle_count
 
-Tells you how many triangles the graph has.
-
-Call: C<triangle_count($g)>
+Tells you how many triangles the graph has. Returns: An integer: the number of unordered
+triangles.
 
 Inputs: C<g>: a Graph object.
 
-Returns: An integer: the number of unordered triangles.
-
 Errors: None for a valid graph.
 
-Example:
-
-    my $g = Math::RiceMath::GraphInvariants::Graph->cycle(4);
     print triangle_count($g), "\n";
 
 =head2 eccentricity
 
-Gives the greatest distance from a specified vertex.
-
-Call: C<eccentricity($g, $v)>
+Gives the greatest distance from a specified vertex. Returns: An integer: the greatest
+distance from C<v>.
 
 Inputs: C<g>: a Graph object. C<v>: a zero-based vertex.
-
-Returns: An integer: the greatest distance from C<v>.
 
 Errors: C<InvalidInput> (name C<v>) if C<v> is not a vertex. C<NoValue> if the graph is
 not connected.
 
-Example:
-
-    my $g = Math::RiceMath::GraphInvariants::Graph->cycle(4);
     print eccentricity($g, 0), "\n";
 
 =head2 center
 
-Selects the vertices with the smallest eccentricity.
-
-Call: C<center($g)>
+Selects the vertices with the smallest eccentricity. Returns: A bitset (bit v is vertex v)
+of the vertices with the least eccentricity.
 
 Inputs: C<g>: a nonempty, connected Graph object.
 
-Returns: A bitset (bit v is vertex v) of the vertices with the least eccentricity.
-
 Errors: C<NoValue> if the graph has no vertices or is not connected.
 
-Example:
-
-    my $g = Math::RiceMath::GraphInvariants::Graph->cycle(4);
     print center($g), "\n";
 
 =head2 periphery
 
-Selects the vertices with the largest eccentricity.
-
-Call: C<periphery($g)>
+Selects the vertices with the largest eccentricity. Returns: A bitset of the vertices with
+the greatest eccentricity.
 
 Inputs: C<g>: a nonempty, connected Graph object.
 
-Returns: A bitset of the vertices with the greatest eccentricity.
-
 Errors: C<NoValue> if the graph has no vertices or is not connected.
 
-Example:
-
-    my $g = Math::RiceMath::GraphInvariants::Graph->cycle(4);
     print periphery($g), "\n";
 
 =head2 is_bipartite
 
-Tests whether two colours can properly colour the vertices.
-
-Call: C<is_bipartite($g)>
+Tests whether two colours can properly colour the vertices. Returns: A boolean: true when
+the graph has no odd cycle.
 
 Inputs: C<g>: a Graph object.
 
-Returns: A boolean: true when the graph has no odd cycle.
-
 Errors: None for a valid graph.
 
-Example:
-
-    my $g = Math::RiceMath::GraphInvariants::Graph->cycle(4);
     print is_bipartite($g), "\n";
 
 =head2 adjacency_spectrum
 
-Gives the eigenvalues of the adjacency matrix.
-
-Call: C<adjacency_spectrum($g, \@out)>
+Gives the eigenvalues of the adjacency matrix. Returns: An integer: the number of values
+written, which equals the vertex count. The function writes the eigenvalues of A in
+ascending order as double-precision numbers. It keeps later slots.
 
 Inputs: C<g>: a Graph object (0 to 32 vertices). C<out>: an array reference with at
 least as many slots as vertices.
 
-Returns: An integer: the number of values written, which equals the vertex count. The
-function writes the eigenvalues of A in ascending order as double-precision numbers. It
-keeps later slots.
-
 Errors: C<InvalidInput> (name C<out>) if C<out> has fewer slots than the graph has
 vertices. C<NoValue> if the method does not settle in 64 sweeps.
 
-Example:
-
-    my $g = Math::RiceMath::GraphInvariants::Graph->cycle(4);
     my @out = (0) x $g->order;
     my $count = adjacency_spectrum($g, \@out);
     print "$count values: ", join( q{ }, map { sprintf '%.4f', $_ } @out ), "\n";
 
 =head2 laplacian_spectrum
 
-Gives the eigenvalues of the Laplacian matrix.
-
-Call: C<laplacian_spectrum($g, \@out)>
+Gives the eigenvalues of the Laplacian matrix. Returns: An integer: the number of values
+written, which equals the vertex count. The function writes the eigenvalues of D-A in
+ascending order as double-precision numbers. It keeps later slots.
 
 Inputs: C<g>: a Graph object (0 to 32 vertices). C<out>: an array reference with at
 least as many slots as vertices.
 
-Returns: An integer: the number of values written, which equals the vertex count. The
-function writes the eigenvalues of D-A in ascending order as double-precision numbers.
-It keeps later slots.
-
 Errors: C<InvalidInput> (name C<out>) if C<out> has fewer slots than the graph has
 vertices. C<NoValue> if the method does not settle in 64 sweeps.
 
-Example:
-
-    my $g = Math::RiceMath::GraphInvariants::Graph->cycle(4);
     my @out = (0) x $g->order;
     my $count = laplacian_spectrum($g, \@out);
     print "$count values: ", join( q{ }, map { sprintf '%.4f', $_ } @out ), "\n";
 
 =head2 signless_laplacian_spectrum
 
-Gives the eigenvalues of the signless Laplacian matrix (degrees plus adjacency).
-
-Call: C<signless_laplacian_spectrum($g, \@out)>
+Gives the eigenvalues of the signless Laplacian matrix (degrees plus adjacency). Returns: An
+integer: the number of values written, which equals the vertex count. The function writes
+the eigenvalues of D+A in ascending order as double-precision numbers. It keeps later slots.
 
 Inputs: C<g>: a Graph object (0 to 32 vertices). C<out>: an array reference with at
 least as many slots as vertices.
 
-Returns: An integer: the number of values written, which equals the vertex count. The
-function writes the eigenvalues of D+A in ascending order as double-precision numbers.
-It keeps later slots.
-
 Errors: C<InvalidInput> (name C<out>) if C<out> has fewer slots than the graph has
 vertices. C<NoValue> if the method does not settle in 64 sweeps.
 
-Example:
-
-    my $g = Math::RiceMath::GraphInvariants::Graph->cycle(4);
     my @out = (0) x $g->order;
     my $count = signless_laplacian_spectrum($g, \@out);
     print "$count values: ", join( q{ }, map { sprintf '%.4f', $_ } @out ), "\n";
 
 =head2 normalized_laplacian_spectrum
 
-Gives the eigenvalues of the normalized Laplacian matrix.
-
-Call: C<normalized_laplacian_spectrum($g, \@out)>
+Gives the eigenvalues of the normalized Laplacian matrix. Returns: An integer: the number of
+values written, which equals the vertex count. The function writes the eigenvalues of
+I-D^(-1/2) A D^(-1/2) (a zero diagonal entry for an isolated vertex) in ascending order as
+double-precision numbers. It keeps later slots.
 
 Inputs: C<g>: a Graph object (0 to 32 vertices). C<out>: an array reference with at
 least as many slots as vertices.
 
-Returns: An integer: the number of values written, which equals the vertex count. The
-function writes the eigenvalues of I-D^(-1/2) A D^(-1/2) (a zero diagonal entry for an
-isolated vertex) in ascending order as double-precision numbers. It keeps later slots.
-
 Errors: C<InvalidInput> (name C<out>) if C<out> has fewer slots than the graph has
 vertices. C<NoValue> if the method does not settle in 64 sweeps.
 
-Example:
-
-    my $g = Math::RiceMath::GraphInvariants::Graph->cycle(4);
     my @out = (0) x $g->order;
     my $count = normalized_laplacian_spectrum($g, \@out);
     print "$count values: ", join( q{ }, map { sprintf '%.4f', $_ } @out ), "\n";
 
 =head2 spanning_tree_count
 
-Tells you how many different spanning trees a graph has.
-
-Call: C<spanning_tree_count($g)>
+Tells you how many different spanning trees a graph has. Returns: An exact count (a
+Math::BigInt object when large). It is 0 for the empty graph and for a disconnected graph.
 
 Inputs: C<g>: a Graph object.
 
-Returns: An exact count (a Math::BigInt object when large). It is 0 for the empty graph
-and for a disconnected graph.
-
 Errors: C<NoValue> if the count is above the C<u128> range.
 
-Example:
-
-    my $g = Math::RiceMath::GraphInvariants::Graph->cycle(4);
     print spanning_tree_count($g), "\n";
 
 =head2 tutte_polynomial
 
-Gives the Tutte polynomial of a graph.
-
-Call: C<tutte_polynomial($g)>
+Gives the Tutte polynomial of a graph. Returns: A TuttePoly object.
 
 Inputs: C<g>: a Graph object with at most 24 edges.
-
-Returns: A TuttePoly object.
 
 Errors: C<InvalidInput> (name C<g>) if the graph has more than 24 edges. C<NoValue> on
 overflow.
 
-Example:
-
-    my $g = Math::RiceMath::GraphInvariants::Graph->cycle(4);
     my $t = tutte_polynomial($g);
     print $t->x_degree, q{ }, $t->y_degree, "\n";
 
 =head2 flow_polynomial
 
-Gives the polynomial that counts nowhere-zero flows.
-
-Call: C<flow_polynomial($g)>
+Gives the polynomial that counts nowhere-zero flows. Returns: An IntPoly: the nowhere-zero
+flow polynomial.
 
 Inputs: C<g>: a Graph object with at most 24 edges.
-
-Returns: An IntPoly: the nowhere-zero flow polynomial.
 
 Errors: C<InvalidInput> (name C<g>) if the graph has more than 24 edges. C<NoValue> on
 overflow.
 
-Example:
-
-    my $g = Math::RiceMath::GraphInvariants::Graph->cycle(4);
     print join( q{ }, @{ flow_polynomial($g)->coefficients } ), "\n";
 
 =head2 reliability_polynomial
 
-Gives the probability that surviving edges connect all vertices.
-
-Call: C<reliability_polynomial($g)>
+Gives the probability that surviving edges connect all vertices. Returns: An IntPoly: the
+all-terminal reliability in the edge survival probability.
 
 Inputs: C<g>: a Graph object with at most 24 edges.
-
-Returns: An IntPoly: the all-terminal reliability in the edge survival probability.
 
 Errors: C<InvalidInput> (name C<g>) if the graph has more than 24 edges. C<NoValue> on
 overflow.
 
-Example:
-
-    my $g = Math::RiceMath::GraphInvariants::Graph->cycle(4);
     print join( q{ }, @{ reliability_polynomial($g)->coefficients } ), "\n";
 
 =head1 ERRORS

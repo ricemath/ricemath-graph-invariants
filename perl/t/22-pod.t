@@ -71,10 +71,11 @@ while ( $functions =~ /^=head2[ ](\w+)\s*\n(.*?)(?=^=head2[ ]|\z)/msgx ) { $body
 
 for my $name (@exports) {
     ok( defined $body{$name} && $body{$name} =~ /\S{3}/x, "$name has a head2 entry with text" );
-    for my $field (qw(Call Inputs Returns Errors)) {
+    for my $field (qw(Inputs Errors)) {
         like( $body{$name} // q{}, qr/^\Q$field\E:[ ]*\S/mx, "$name documents $field" );
     }
-    like( $body{$name} // q{}, qr/^Example:\s*\n[ ]{4}\S/mx, "$name has a code example" );
+    like( $body{$name} // q{}, qr/Returns:[ ]*\S/x, "$name documents its return value" );
+    like( $body{$name} // q{}, qr/^[ ]{4}.*\b\Q$name\E\(/mx, "$name has a call example" );
 }
 
 # 4. The SYNOPSIS code runs, exits 0 and prints something other than the version.
@@ -113,9 +114,11 @@ print {$example_out} "use strict;\nuse warnings;\n";
 print {$example_out} 'use Math::RiceMath::GraphInvariants qw(',
     join( q{ }, @exports ), ");\nuse Math::RiceMath::GraphInvariants::Graph ();\n";
 for my $name (@exports) {
-    my ($example) = ( $body{$name} // q{} ) =~ /^Example:\s*\n(.*)\z/msx;
+    my ($example) = ( $body{$name} // q{} ) =~ /(^[ ]{4}\S.*)\z/msx;
     $example //= q{};
-    print {$example_out} "{ # $name\n", $example, "}\n";
+    print {$example_out} "{ # $name\n";
+    print {$example_out} "my \$g = Math::RiceMath::GraphInvariants::Graph->cycle(4);\n";
+    print {$example_out} $example, "}\n";
 }
 close $example_out or die "Cannot close $examples: $!\n";
 open my $examples_pipe, '-|', $^X, "-I$lib", $examples or die "Cannot run $examples: $!\n";
