@@ -34,3 +34,4 @@ Go cross builds passed. The gate stopped at its git-archive standalone copy beca
 The launcher Git wrapper returns only 12 KB of a 737 KB archive. Restarted the unchanged gate with a shell function that uses /usr/bin/git only for the read-only archive command; all other Git commands still use the wrapper.
 The final gate retry is active with writable caches and a complete read-only Git archive stream. Source and documentation changes remain unchanged.
 The current gate run continues through cached repository and binding checks. No new failures or requested edits have appeared.
+C, WebAssembly, npm and Python checks passed again. The gate is moving back through Go toward the archive check with the corrected read-only command.
