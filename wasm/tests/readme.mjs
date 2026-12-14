@@ -15,8 +15,8 @@ const js = join(root, 'wasm', 'js');
 const readme = await readFile(join(js, 'README.md'), 'utf8');
 const oldName = 'ricemath-graph-invariants-rust';
 
-const sections = ['# @ricemath/graph-invariants', '## Install', '## Example (Node)', '## Example (browser)',
-  '## Functions', '## Errors', '## Numbers and accuracy', '## Documentation', '## Licence'];
+const sections = ['# @ricemath/graph-invariants, for JavaScript and TypeScript', '## Install', '## Quick start',
+  '## Functions', '## Errors', '## Number types', '## Accuracy', '## Release notes', '## Help', '## Technical notes'];
 
 /** The lines of a text that name the old repository, as "line N: text". */
 function oldNameLines(text) {
