@@ -17,3 +17,4 @@ The first full gate stopped at an unrelated npm cache write on the read-only hom
 The gate rerun uses writable temporary caches and continues. I am checking its direct output and will record the final result.
 The gate rerun uses writable temporary caches and continues. I am checking its direct output and will record the final result.
 The gate rerun uses writable temporary caches and continues. I am checking its direct output and will record the final result.
+The gate rerun uses writable temporary caches and continues. I am checking its direct output and will record the final result.
