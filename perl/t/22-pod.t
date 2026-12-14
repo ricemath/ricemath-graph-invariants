@@ -51,7 +51,8 @@ is_deeply( \@found, \@required, 'the 13 required head1 sections are in order' );
 like( $text, qr{https://justanyone\.com}, 'the copyright section names the author site' );
 
 # 3. POD coverage: every export has a head2 entry with text.
-require "$main";    ## no critic (Modules::RequireBarewordIncludes)
+unshift @INC, $lib;
+require Math::RiceMath::GraphInvariants;
 my @exports = @Math::RiceMath::GraphInvariants::EXPORT_OK;
 cmp_ok( scalar @exports, '>', 0, 'the module has exports' );
 my ($functions) = $text =~ /^=head1 FUNCTIONS\s*\n(.*?)^=head1 /ms;
