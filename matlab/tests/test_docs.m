@@ -19,7 +19,9 @@ function test_docs()
                'Document misses MATLAB call %s', name{1});
     end
     % Run every example block of the page and compare it with the block after it.
-    pairs = regexp(document, '```matlab\n([^`]*)```\s*(?:<!--[^>]*-->\s*)?```text\n([^`]*)```', 'tokens');
+    pattern = ['```matlab\n([^`]*)```\s*(?:<!--[^>]*-->\s*)?', ...
+               '```text\n([^`]*)```'];
+    pairs = regexp(document, pattern, 'tokens');
     assert(numel(pairs) > 50, 'Document has too few example pairs');
     for k = 1:numel(pairs)
         actual = run_block(pairs{k}{1});
