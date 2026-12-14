@@ -5,3 +5,4 @@ I will run focused Perl checks and the project gate, then record the result.
 Workflow now tests the standalone tarball and scopes upload to perl-v tag pushes; docs and Perl workflow assertions are updated.
 Next I will run the focused Perl syntax/test/lint checks and correct any workflow or formatting issues.
 Focused Perl tests, perlcritic, and perltidy checks pass. The full gate has passed its workflow, package, fixture, spec, page, Rust format, and clippy stages; it is still running.
+- 2026-12-14T19:12:43Z launcher: no commit for 60 s; 243 s elapsed. Files changed so far: .github/workflows/cpan.yml, README.md, docs/perl.md, docs/worker-notes/demand-5305aa1e17fa4ce7aa1f5322bd2e51b0.md, perl/t/00-dist.t.
