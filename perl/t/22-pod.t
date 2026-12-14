@@ -33,8 +33,7 @@ cmp_ok( scalar @pm, '>=', 13, 'the module files are found' );
 for my $file (@pm) {
     my $pod = slurp($file);
     for my $section (qw(NAME SYNOPSIS DESCRIPTION AUTHOR)) {
-        like( $pod, qr/^=head1[ ]\Q$section\E\s*\n\s*\S/mx,
-            "$file has nonempty $section POD" );
+        like( $pod, qr/^=head1[ ]\Q$section\E\s*\n\s*\S/mx, "$file has nonempty $section POD" );
     }
     if ( $file ne $main ) {
         like( $pod, qr/^=head1[ ]LICENSE\s*\n\s*\S/mx, "$file has LICENSE POD" );
@@ -73,11 +72,9 @@ while ( $functions =~ /^=head2[ ](\w+)\s*\n(.*?)(?=^=head2[ ]|\z)/msgx ) { $body
 for my $name (@exports) {
     ok( defined $body{$name} && $body{$name} =~ /\S{3}/x, "$name has a head2 entry with text" );
     for my $field (qw(Call Inputs Returns Errors)) {
-        like( $body{$name} // q{}, qr/^\Q$field\E:[ ]*\S/mx,
-            "$name documents $field" );
+        like( $body{$name} // q{}, qr/^\Q$field\E:[ ]*\S/mx, "$name documents $field" );
     }
-    like( $body{$name} // q{}, qr/^Example:\s*\n[ ]{4}\S/mx,
-        "$name has a code example" );
+    like( $body{$name} // q{}, qr/^Example:\s*\n[ ]{4}\S/mx, "$name has a code example" );
 }
 
 # 4. The SYNOPSIS code runs, exits 0 and prints something other than the version.
@@ -87,7 +84,7 @@ $synopsis //= q{};
 my ($code) = $synopsis =~ /\A(.*?)^This[ ]program[ ]prints:/msx;
 $code //= $synopsis;
 $code =~ s/^[ ]{4}//mgx;
-like( $code, qr/^use[ ]strict;/mx, 'the SYNOPSIS code is self-contained' );
+like( $code, qr/^use[ ]strict;/mx,   'the SYNOPSIS code is self-contained' );
 like( $code, qr/^use[ ]warnings;/mx, 'the SYNOPSIS enables warnings' );
 my ($expected) = $synopsis =~ /^This[ ]program[ ]prints:\s*\n(.*)\z/msx;
 ok( defined $expected, 'the SYNOPSIS gives expected output' );
@@ -123,7 +120,7 @@ for my $name (@exports) {
 close $example_out or die "Cannot close $examples: $!\n";
 open my $examples_pipe, '-|', $^X, "-I$lib", $examples or die "Cannot run $examples: $!\n";
 my $examples_output = do { local $/ = undef; <$examples_pipe> };
-ok( close($examples_pipe), 'all function examples exit successfully' );
+ok( close($examples_pipe),   'all function examples exit successfully' );
 ok( length $examples_output, 'function examples print output' );
 
 # 5. Changes mentions the current version.
