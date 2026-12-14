@@ -1,8 +1,12 @@
 # graphinvariants, for Go
 
+[![Go Reference](https://pkg.go.dev/badge/ricemath.com/graph-invariants.svg)](https://pkg.go.dev/ricemath.com/graph-invariants)
+
 **Languages:** [Rust](https://github.com/ricemath/ricemath-graph-invariants/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-graph-invariants/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-graph-invariants/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-graph-invariants/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-graph-invariants/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-graph-invariants/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-graph-invariants/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-graph-invariants/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-graph-invariants/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-graph-invariants/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-graph-invariants/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-graph-invariants/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-graph-invariants/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-graph-invariants/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-graph-invariants/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-graph-invariants/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-graph-invariants/blob/main/docs/pages/under-construction.md#vb)
 
 This library answers questions about networks. A network is a set of points with links between some of them. Mathematicians call it a graph. Roads and towns, computers and cables, or people and friendships are all graphs. The library counts and measures things in a graph. Engineers, scientists and students use it. Most answers are exact whole numbers, with no rounding. Here is one example. Take 4 towns in a ring, joined by 4 roads. The library tells you that there are 4 ways to keep all towns joined with only 3 roads. It also tells you that the two farthest towns are 2 roads apart.
+
+This package is a pure Go port of the Rust crate in this repository. It uses the Go standard library only.
 
 ## Words to know
 
@@ -29,25 +33,46 @@ Each function In this page, a polynomial is a list of whole-number coefficients 
 
 ## Install
 
-The package is not on a registry. `go get` does not work yet. Build it from a checkout of the repository.
+In your Go module, run:
+
+```sh
+go get ricemath.com/graph-invariants@latest
+```
 
 - **Go version:** Go 1.24 or newer.
-- **Platforms:** the pure Go package builds for linux/amd64, linux/arm64, darwin/arm64, windows/amd64, js/wasm and linux/s390x. It needs no C compiler and no other Go module.
-- **Steps:** clone the repository. In your own `go.mod`, add a `require` line and a `replace` line that points to the `go/` folder of the clone.
+- **Platforms:** the pure Go package builds for linux/amd64, linux/arm64, darwin/arm64, windows/amd64, js/wasm and linux/s390x. It needs no cgo, no C compiler and no other Go module.
+- **Import:** `import "ricemath.com/graph-invariants"`. The package name is `graphinvariants`.
 
-```gomod
-require ricemath.com/graph-invariants v0.0.0
-
-replace ricemath.com/graph-invariants => ../ricemath-graph-invariants/go
-```
-
-Change the path after `=>` to the `go/` folder of your clone. The import line is:
-
-```go
-import graphinvariants "ricemath.com/graph-invariants"
-```
+See [INSTALL.md](INSTALL.md) for fixed versions, offline builds and work from a clone.
 
 ## Quick start
+
+This complete program is the first marked example in [example_test.go](example_test.go).
+
+```go
+package main
+
+import (
+	"fmt"
+
+	graphinvariants "ricemath.com/graph-invariants"
+)
+
+func main() {
+	// The first characteristic_polynomial fixture is the graph with no vertices.
+	g := graphinvariants.Graph{}
+	p, err := graphinvariants.CharacteristicPolynomial(&g)
+	if err != nil {
+		fmt.Printf("characteristic_polynomial: %v\n", err)
+		return
+	}
+	fmt.Printf("characteristic_polynomial: %.10g\n", float64(p.Coefficient(0).Int64()))
+}
+```
+
+```text
+characteristic_polynomial: 1
+```
 
 This program gets two results for a ring of 4 towns.
 
@@ -1190,11 +1215,17 @@ The Quick start has a complete program for an error. A graph with no vertices ha
 
 ## Release notes
 
-Newest first. This list shows what a Go user can see. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-graph-invariants/blob/main/CHANGELOG.md).
+Newest first. This list shows what a Go user can see. The Go list is in [CHANGELOG.md](CHANGELOG.md).
 
-- **Unreleased:** the Go package `graphinvariants` is in the repository. It has all the functions, the graph builders, `IntPoly` and `TuttePoly`, the two error kinds, and spectra in `float32` and `float64`. Build it from a checkout. No registry has it.
+- **0.1.1:** first Go release. It has all the functions, the graph builders, `IntPoly` and `TuttePoly`, the two error kinds, and spectra in `float32` and `float64`.
+
+Release tags have the form `go/vX.Y.Z`, for example `go/v0.1.1`. The version is the version of the Rust crate that this module ports. Version v0 makes no stability promise.
 
 ## Help
+
+Read the [package documentation](https://pkg.go.dev/ricemath.com/graph-invariants) and the [Go guide](https://github.com/ricemath/ricemath-graph-invariants/blob/HEAD/docs/go.md). See [CONTRIBUTING.md](CONTRIBUTING.md) to work on the port.
+
+The licence is MIT OR Apache-2.0. Choose [LICENSE-MIT](LICENSE-MIT) or [LICENSE-APACHE](LICENSE-APACHE) in this folder.
 
 To report a fault or ask a question, use the [issues page](https://github.com/ricemath/ricemath-graph-invariants/issues).
 

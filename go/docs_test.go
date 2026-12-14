@@ -2,13 +2,13 @@ package graphinvariants
 
 import (
 	"fmt"
-	"io/fs"
-	"regexp"
 	"go/ast"
 	"go/parser"
 	"go/token"
+	"io/fs"
 	"os"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"testing"
 )
@@ -214,7 +214,9 @@ func TestPackageDocumentLinks(t *testing.T) {
 	links := regexp.MustCompile(`\]\(([^)]+)\)`)
 	for _, name := range []string{"README.md", "INSTALL.md", "CONTRIBUTING.md"} {
 		t.Run(name, func(t *testing.T) {
-			for _, match := range links.FindAllStringSubmatch(readDocFile(t, name), -1) {
+			doc := readmeBlocks.ReplaceAllString(readDocFile(t, name), "")
+			doc = regexp.MustCompile("`[^`\n]*`").ReplaceAllString(doc, "")
+			for _, match := range links.FindAllStringSubmatch(doc, -1) {
 				target := match[1]
 				if strings.HasPrefix(target, "https://") {
 					continue
