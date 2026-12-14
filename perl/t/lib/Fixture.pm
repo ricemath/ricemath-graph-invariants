@@ -3,8 +3,8 @@ package Fixture;
 use strict;
 use warnings;
 
-use Carp           qw(croak);
-use File::Basename qw(dirname);
+use Carp    qw(croak);
+use FindBin qw($RealBin);
 use File::Spec;
 use Math::RiceMath::GraphInvariants::Graph ();
 
@@ -42,12 +42,10 @@ sub graph {
     return $class->from_edges( $n, \@pair );
 }
 
-# Reads tests/fixtures/<name>: a list of hash refs, one per data row.
+# Reads t/fixtures/<name>: a list of hash refs, one per data row.
 sub read_table {
     my ($name) = @_;
-    my @up     = ( File::Spec->updir ) x 3;
-    my $dir    = File::Spec->catdir( dirname(__FILE__), @up, 'tests', 'fixtures' );
-    my $path   = File::Spec->catfile( $dir, $name );
+    my $path = File::Spec->catfile( $RealBin, 'fixtures', $name );
     open my $handle, '<', $path or croak "Cannot read $path: $!";
     my @line = grep { !/\A\#/xms } <$handle>;
     chomp @line;
@@ -114,7 +112,7 @@ Fixture - Fixture reader and tolerance checks for the Perl tests
 
 =head1 DESCRIPTION
 
-C<read_table> reads a file of F<tests/fixtures/> and gives the rows as hash
+C<read_table> reads a file of F<t/fixtures/> and gives the rows as hash
 refs (C<#> lines skipped, tab fields, C<-> is C<undef>). C<num>, C<nums>,
 C<exact> and C<graph> parse the fields. C<within>, C<eps>, C<max_diff>,
 C<close_to> and C<error_ok> are the checks of F<tests/common/mod.rs>.
