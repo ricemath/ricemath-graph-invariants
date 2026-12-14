@@ -6,3 +6,4 @@ The new strict-version and bundled-fixture checks failed as expected. I found ni
 Strict versions, CPAN metadata, package documents, fixture copies, repository-only skips, and the gate smoke check are implemented. The Perl suite and lint checks are running now.
 The version and fixture-presence checks pass. Perlcritic found one complex regexp in the build-file filter; I split it into small checks. The full gate is running, and metadata validation now checks the generated META.json in the archive.
 Generated metadata validates as spec 2. MakeMaker repeats mit when it merges LICENSE with META_MERGE, so the assertion checks the licence set. The standalone smoke check is running independently while the full gate continues.
+The detached tarball exposed MakeMaker's MANIFEST metadata entries, which include descriptions. I now parse entry names and ignore generated metadata on both sides of the completeness check. Repository packaging and documentation tests pass.

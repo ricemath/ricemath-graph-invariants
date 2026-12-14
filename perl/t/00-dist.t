@@ -32,7 +32,8 @@ sub read_text {
 
 # Given the dist, every shipped file is listed and every listed file exists.
 my $manifest = read_text( File::Spec->catfile( $dist, 'MANIFEST' ) );
-my @listed   = split /\r?\n/xms, $manifest;
+my @listed   = grep { !/\A(?:MY)?META[.](?:yml|json)\z/xms }
+    map { ( split /\s+/xms, $_ )[0] } split /\r?\n/xms, $manifest;
 my @found;
 find(
     {   no_chdir => 1,
