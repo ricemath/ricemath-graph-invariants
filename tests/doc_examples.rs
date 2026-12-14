@@ -279,7 +279,12 @@ fn readme_output(heading: &str, nth: usize) -> String {
     let at = readme.find(heading).expect("heading in README");
     let rest = readme.get(at..).unwrap_or_default();
     let block = rest.split("```text\n").nth(nth + 1).expect("text block");
-    block.split("```").next().unwrap_or_default().trim().to_owned()
+    block
+        .split("```")
+        .next()
+        .unwrap_or_default()
+        .trim()
+        .to_owned()
 }
 
 /// Takes the text that an example printed.
@@ -543,7 +548,8 @@ fn readme_example_characteristic_polynomial() -> Result<(), ricemath_graph_invar
 }
 
 #[test]
-fn readme_example_laplacian_characteristic_polynomial() -> Result<(), ricemath_graph_invariants::Error> {
+fn readme_example_laplacian_characteristic_polynomial()
+-> Result<(), ricemath_graph_invariants::Error> {
     macro_rules! println {
         ($($arg:tt)*) => {
             {
