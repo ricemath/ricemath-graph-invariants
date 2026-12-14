@@ -21,3 +21,4 @@ Confirmed npm failed with EROFS in its default cache. Restarted the unmodified g
 The cache-adjusted gate is active. All task edits remain complete and the independent Go checks remain green.
 The rerun reused prior builds and continues through the standard gate. Temporary caches avoid writes to protected home directories; repository gate code is unchanged.
 The npm package checks now pass, including offline installation, with the temporary cache. Gate verification has advanced to Python packaging before the Go checks.
+All 103 Python ctypes tests passed. The gate is building and checking the pyo3 package; the task files need no further edits.
