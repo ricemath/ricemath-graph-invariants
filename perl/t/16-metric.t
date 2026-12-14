@@ -25,7 +25,9 @@ sub replay_exact {
     my @rows = grep { $wanted{ $_->{function} } } @{ Fixture::read_table('exact.tsv') };
     open my $fh, '<', File::Spec->catfile( $RealBin, 'fixtures', 'metric_more.tsv' )
         or croak "open: $!";
-    while ( my $line = <$fh> ) {
+    my @lines = <$fh>;
+    close $fh or croak "close: $!";
+    for my $line (@lines) {
         next if $line =~ /\A\#/xms;
         chomp $line;
         my %row;
@@ -33,7 +35,6 @@ sub replay_exact {
         $row{$_} = undef for grep { $row{$_} eq q{-} } keys %row;
         push @rows, \%row;
     }
-    close $fh or croak "close: $!";
 
     # Given exact rows, when called, then values and Rust error variants agree.
     for my $row (@rows) {

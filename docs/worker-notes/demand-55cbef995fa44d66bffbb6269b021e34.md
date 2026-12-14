@@ -10,3 +10,4 @@ The detached tarball exposed MakeMaker's MANIFEST metadata entries, which includ
 I am verifying the corrected MANIFEST check directly in a newly unpacked tarball. The existing replay tests continue, and the full gate has reached the Rust workspace tests.
 All nine repository Perl test files passed: 6,656 assertions. The new packaging and documentation subset took five seconds. All module lint checks completed successfully; the remaining test-file lint checks are running.
 The corrected unpacked-tarball distribution check passes, and repository-only tests skip with the required reason. The full gate passed compilation and is completing the workspace tests before the language-binding checks.
+The metric fixture path wrapped onto extra lines and triggered the brief-open lint. I now read and close that handle before parsing, matching the other replay tests. The standalone manifest regression passes in a clean tarball.
