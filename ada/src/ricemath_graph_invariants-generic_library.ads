@@ -18,8 +18,7 @@ package Ricemath_Graph_Invariants.Generic_Library with SPARK_Mode => Off is
    Mantissa_Digits : constant Positive := Real'Machine_Mantissa;
    function From_U32 (Value : Interfaces.Unsigned_32) return Real
    is (From_F64 (Long_Float (Value)));
-   function From_Usize (Value : Long_Long_Integer) return Real
-   with Pre => Value >= 0;
+   function From_Usize (Value : Interfaces.Unsigned_64) return Real;
    function To_F64 (Value : Real) return Long_Float
    is (Long_Float (Value));
    function Absolute (Value : Real) return Real

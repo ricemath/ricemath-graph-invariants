@@ -3,13 +3,15 @@ with Ada.Exceptions;
 with Ada.Containers;
 with Ada.Strings.Unbounded;
 with Fixtures;
+with Interfaces;
 with Ada.Text_IO;
 with AUnit.Assertions;
 with Ricemath_Graph_Invariants;
 with Ricemath_Graph_Invariants.Float_Library;
 with Ricemath_Graph_Invariants.Long_Float_Library;
 
-package body Graph_Tests is
+--  Float helper tests use arithmetic outside SPARK.
+package body Graph_Tests with SPARK_Mode => Off is
 
    use type Ada.Containers.Count_Type;
 
@@ -193,7 +195,7 @@ package body Graph_Tests is
         (abs (F.Sqrt (2.0) - Float (1.4142135623730951)) <= F.Epsilon,
          "Float sqrt");
       AUnit.Assertions.Assert
-        (D.From_Usize (Long_Long_Integer'Last) = 4_294_967_295.0
+        (D.From_Usize (Interfaces.Unsigned_64'Last) = 4_294_967_295.0
          and then F.From_Usize (5) = 5.0
          and then D.From_U32 (7) = 7.0
          and then F.To_F64 (F.From_F64 (0.5)) = 0.5,
