@@ -46,3 +46,4 @@ The final gate run continues with writable caches and system Git for archive onl
 The final gate run continues with writable caches and system Git for archive only. No source or fixture changes were made during gate troubleshooting.
 The final gate run continues with writable caches and system Git for archive only. No source or fixture changes were made during gate troubleshooting.
 The final gate run continues with writable caches and system Git for archive only. No source or fixture changes were made during gate troubleshooting.
+About five minutes remain. Every gate stage through XLL lint passed; Wine failed creating its runtime server directory under read-only /run/user/1000. I will rerun the unchanged final gate segment with XDG_RUNTIME_DIR under /tmp and report the resumed validation explicitly.
