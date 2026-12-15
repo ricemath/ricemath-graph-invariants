@@ -106,4 +106,12 @@ The fields C<name> and C<reason>.
 The field C<reason>. The class method C<overflow> throws the error for an
 integer result that does not fit its type.
 
+=head1 AUTHOR
+
+Kevin J. Rice E<lt>info@ricemath.comE<gt>
+
+=head1 LICENSE
+
+Copyright Kevin J. Rice. This software is available under MIT OR Apache-2.0.
+
 =cut

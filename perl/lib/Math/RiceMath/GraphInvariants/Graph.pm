@@ -334,4 +334,12 @@ C<low_bits>, C<bit> and C<lowest> are the bit helpers.
 The iterator of C<edges>. The method C<next_edge> returns C<[u, v]> with
 C<u E<lt> v> in ascending order, then C<undef>.
 
+=head1 AUTHOR
+
+Kevin J. Rice E<lt>info@ricemath.comE<gt>
+
+=head1 LICENSE
+
+Copyright Kevin J. Rice. This software is available under MIT OR Apache-2.0.
+
 =cut
