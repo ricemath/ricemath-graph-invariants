@@ -28,6 +28,9 @@ is
       Parts : constant Fixtures.Strings.Vector := Fixtures.Split (Text, ':');
       G     : R.Graph;
    begin
+      if Text = "-" then
+         return G;
+      end if;
       G.Vertex_Count := Natural'Value (Parts.Element (1));
       if Parts.Element (2) /= "" and then Parts.Element (2) /= "-" then
          for Edge of Fixtures.Split (Parts.Element (2), ',') loop
