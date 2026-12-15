@@ -1,11 +1,14 @@
 with Ricemath_Graph_Invariants;       use Ricemath_Graph_Invariants;
 with Ricemath_Graph_Invariants.Charpoly;
 with Ricemath_Graph_Invariants.Trees;
+with Ada.Strings;                     use Ada.Strings;
+with Ada.Strings.Fixed;               use Ada.Strings.Fixed;
 
 package body Doc_Example is
 
    LF : constant Character := ASCII.LF;
 
+   function Path (N : Positive) return Graph;
    --  The path graph: vertex V is joined to vertex V + 1.
    function Path (N : Positive) return Graph is
       G : Graph;
@@ -18,6 +21,7 @@ package body Doc_Example is
       return G;
    end Path;
 
+   function Complete (N : Positive) return Graph;
    --  The complete graph: each vertex is joined to all the others.
    function Complete (N : Positive) return Graph is
       G : Graph;
@@ -36,6 +40,7 @@ package body Doc_Example is
       Text : String (1 .. 400);
       Last : Natural := 0;
 
+      procedure Put (S : String);
       procedure Put (S : String) is
       begin
          Text (Last + 1 .. Last + S'Length) := S;
@@ -47,7 +52,7 @@ package body Doc_Example is
       end if;
       Put ("characteristic_polynomial:");
       for I in 0 .. P.Value.Len - 1 loop
-         Put (Coefficient'Image (P.Value.Coeffs (I)));
+         Put (" " & Trim (Coefficient'Image (P.Value.Coeffs (I)), Both));
       end loop;
       Put ("" & LF);
       declare
