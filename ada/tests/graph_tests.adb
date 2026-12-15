@@ -255,7 +255,10 @@ package body Graph_Tests is
             Value :=
               Ada.Strings.Unbounded.To_Unbounded_String
                 ((if Bad then "999999999" else Fixtures.Field (Tab, R, "o")));
-            if Single and then not Bad then
+            if Single
+              and then not Bad
+              and then Fixtures.Field (Tab, R, "o") /= "-"
+            then
                declare
                   Parts : constant Fixtures.Strings.Vector :=
                     Fixtures.Split
@@ -291,7 +294,8 @@ package body Graph_Tests is
                   Bad := False;
                   R := Fixtures.Replay (Tab, Name, Evaluate'Access, Eps);
                   AUnit.Assertions.Assert
-                    (R.Rows > 0 and then R.Failed_Rows = 0, "oracle replay");
+                    (R.Rows > 0 and then R.Failed_Rows = 0,
+                     "oracle replay: " & File & " " & Name);
                   Bad := True;
                   R := Fixtures.Replay (Tab, Name, Evaluate'Access, Eps);
                   AUnit.Assertions.Assert (R.Failed_Rows > 0, "wrong result");

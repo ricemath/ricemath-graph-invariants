@@ -166,7 +166,7 @@ package body Fixtures is
    begin
       if Want = "NoValue" then
          return Got.Kind = Ricemath_Graph_Invariants.No_Value;
-      elsif Ada.Strings.Fixed.Index (Want, "InvalidInput:") = 1 then
+      elsif Ada.Strings.Fixed.Index (Want, "InvalidInput:") = Want'First then
          return
            Got.Kind = Ricemath_Graph_Invariants.Invalid_Input
            and then Ricemath_Graph_Invariants.Image (Got.Name)
