@@ -4,7 +4,6 @@ package body Ricemath_Graph_Invariants.Independence
   with SPARK_Mode => Off
 is
    use Bits;
-   subtype Terms is Charpoly.Polynomial_Result;
    type Term_Array is array (0 .. Max_Domination_Vertices) of Coefficient;
 
    function Add_Times_X (A, B : Int_Poly) return Int_Poly;
@@ -119,15 +118,15 @@ is
       end if;
    end Domination_Terms;
 
-   function Domination_Polynomial
-     (G : Graph) return Charpoly.Polynomial_Result
+   function Domination_Polynomial (G : Graph) return Charpoly.Polynomial_Result
    is
       T      : Term_Array := [others => 0];
       Failed : Boolean := False;
       Out_P  : Int_Poly;
    begin
       if G.Vertex_Count > Max_Domination_Vertices then
-         return (Out_P, Invalid ("g", "order exceeds MAX_DOMINATION_VERTICES"));
+         return
+           (Out_P, Invalid ("g", "order exceeds MAX_DOMINATION_VERTICES"));
       end if;
       Domination_Terms (G, Vertex_Set (G), 0, 1, T, Failed);
       for M in 0 .. G.Vertex_Count loop
@@ -138,12 +137,12 @@ is
             for K in 0 .. M loop
                Value := Checked_Mul (T (M), Choose, Failed);
                if not Failed
-                 and then
-                   ((Value > 0
-                     and then Out_P.Coeffs (K) > Coefficient'Last - Value)
-                    or else
-                      (Value < 0
-                       and then Out_P.Coeffs (K) < Coefficient'First - Value))
+                 and then ((Value > 0
+                            and then Out_P.Coeffs (K)
+                                     > Coefficient'Last - Value)
+                           or else (Value < 0
+                                    and then Out_P.Coeffs (K)
+                                             < Coefficient'First - Value))
                then
                   Failed := True;
                end if;
@@ -154,6 +153,9 @@ is
                Choose :=
                  Checked_Mul (Choose, Coefficient (M - K), Failed)
                  / Coefficient (K + 1);
+               if Failed then
+                  return (Out_P, Overflow);
+               end if;
             end loop;
          end;
       end loop;
