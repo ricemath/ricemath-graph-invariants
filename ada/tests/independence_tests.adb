@@ -76,6 +76,18 @@ is
       return G;
    end Path;
 
+   function Normalize (Text : String) return String;
+   function Normalize (Text : String) return String is
+      S : String := Text;
+   begin
+      for Ch of S loop
+         if Ch = ',' then
+            Ch := ';';
+         end if;
+      end loop;
+      return S;
+   end Normalize;
+
    procedure Coefficients (G : R.Graph);
    procedure Coefficients (G : R.Graph) is
       P     : constant R.Int_Poly := I.Independence_Polynomial (G);
@@ -132,11 +144,7 @@ is
             Got  : Unbounded_String;
             Hit  : Boolean := True;
          begin
-            for Ch of Want loop
-               if Ch = ',' then
-                  Ch := ';';
-               end if;
-            end loop;
+            Want := Normalize (Want);
             if Fn = "independence_polynomial" then
                Coefficients (G);
                Got :=
@@ -156,21 +164,12 @@ is
             end if;
             if Hit then
                if Fixtures.Field (Tab, Row, "x") /= "-" then
-                  declare
-                     X : String := Fixtures.Field (Tab, Row, "x");
-                  begin
-                     for Ch of X loop
-                        if Ch = ',' then
-                           Ch := ';';
-                        end if;
-                     end loop;
-                     Assert
-                       (Fixtures.Exact_Equal
-                          (Ada.Strings.Fixed.Trim
-                             (To_String (Got), Ada.Strings.Both),
-                           X),
-                        Fn & " X");
-                  end;
+                  Assert
+                    (Fixtures.Exact_Equal
+                       (Ada.Strings.Fixed.Trim
+                          (To_String (Got), Ada.Strings.Both),
+                        Normalize (Fixtures.Field (Tab, Row, "x"))),
+                     Fn & " X");
                end if;
                Seen := Seen + 1;
                Assert
@@ -307,16 +306,7 @@ is
          for Row of Tab.Rows loop
             for Col in Fixtures.Column (Tab, "o") .. Fixtures.Column (Tab, "x")
             loop
-               declare
-                  Value : String := Row.Element (Col);
-               begin
-                  for Ch of Value loop
-                     if Ch = ',' then
-                        Ch := ';';
-                     end if;
-                  end loop;
-                  Row.Replace_Element (Col, Value);
-               end;
+               Row.Replace_Element (Col, Normalize (Row.Element (Col)));
             end loop;
             Check_Row (Tab, Row);
             Rows := Rows + 1;

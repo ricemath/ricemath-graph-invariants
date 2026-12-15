@@ -7,8 +7,9 @@ is
    type Term_Array is array (0 .. Max_Domination_Vertices) of Coefficient;
 
    function Add_Times_X (A, B : Int_Poly) return Int_Poly;
-   pragma Annotate
-     (GNATcheck, Exempt_On, "Recursive_Subprograms", "Vertex set decreases");
+   pragma
+     Annotate
+       (GNATcheck, Exempt_On, "Recursive_Subprograms", "Vertex set decreases");
    function Independence_Of (G : Graph; S : Row) return Int_Poly;
    function Checked_Mul
      (A, B : Coefficient; Failed : in out Boolean) return Coefficient;
@@ -19,8 +20,8 @@ is
       Sign   : Coefficient;
       T      : in out Term_Array;
       Failed : in out Boolean);
-   function Dominating (G : Graph;
-   pragma Annotate (GNATcheck, Exempt_Off, "Recursive_Subprograms"); Free, Undom : Row) return Natural;
+   function Dominating (G : Graph; Free, Undom : Row) return Natural;
+   pragma Annotate (GNATcheck, Exempt_Off, "Recursive_Subprograms");
 
    --  a + x b, with the cut at 32 as in Rust.
    function Add_Times_X (A, B : Int_Poly) return Int_Poly is

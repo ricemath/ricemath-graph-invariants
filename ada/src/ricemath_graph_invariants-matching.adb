@@ -6,12 +6,13 @@ is
    use Bits;
    use type Charpoly.Count;
 
-   pragma Annotate
-     (GNATcheck, Exempt_On, "Recursive_Subprograms", "Vertex set decreases");
+   pragma
+     Annotate
+       (GNATcheck, Exempt_On, "Recursive_Subprograms", "Vertex set decreases");
    function Poly_Of (G : Graph; S : Row) return Int_Poly;
    function Perfect_Of (G : Graph; S : Row) return Charpoly.Count;
-   function Nu_On (G : Graph;
-   pragma Annotate (GNATcheck, Exempt_Off, "Recursive_Subprograms"); S : Row) return Natural;
+   function Nu_On (G : Graph; S : Row) return Natural;
+   pragma Annotate (GNATcheck, Exempt_Off, "Recursive_Subprograms");
 
    function Poly_Of (G : Graph; S : Row) return Int_Poly is
       R : Int_Poly;
