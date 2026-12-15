@@ -127,3 +127,11 @@ Use small `Fault` errors internally and `finish` to write a complete detail afte
 Order: null checks, graph build and conversions, core call, outputs on success, detail, return.
 The code gives the C argument position; `field` gives the core input name.
 No error state is stored between calls; each call in progress uses its own detail struct.
+
+## Ada library rules
+1. An Ada row edits only `ada/`. `tools/gate.sh` already holds every Ada step; later Ada rows do not edit it.
+2. Builds go to `target/ada` (external variable `RICEMATH_ADA_OBJ`), never into `ada/`.
+3. An error is a value, not an exception. Keep the `src/` checks, their order and their error texts.
+4. A lint exception is a pragma `Annotate (GNATcheck, Exempt_On, "<rule>", "<reason>")` with a matching
+   `Exempt_Off`, or `pragma Warnings (Off, "<text>", Reason => "<reason>")`. Name the rule and give a reason.
+   A unit with float arithmetic uses `SPARK_Mode => Off` with a one-line reason.
