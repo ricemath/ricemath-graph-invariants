@@ -148,12 +148,14 @@ is
             if (G.Rows (U) and Bit (V)) /= 0 then
                --  Common neighbours above V count each triangle once.
                declare
-                  Above : constant Row :=
-                    (if V = 31 then 0 else not (Bit (V + 1) - 1));
+                  Above  : Row := 0;
+                  Common : Row;
                begin
-                  Total :=
-                    Total
-                    + U64 (Count_Bits (G.Rows (U) and G.Rows (V) and Above));
+                  if V < 31 then
+                     Above := not (Bit (V + 1) - 1);
+                  end if;
+                  Common := G.Rows (U) and G.Rows (V) and Above;
+                  Total := Total + U64 (Count_Bits (Common));
                end;
             end if;
          end loop;
@@ -183,10 +185,14 @@ is
    function Extremal (G : Graph; Minimum : Boolean) return Set_Result;
 
    function Extremal (G : Graph; Minimum : Boolean) return Set_Result is
-      Base : constant Size_Result :=
-        (if Minimum then Radius (G) else Diameter (G));
+      Base : Size_Result;
       Set  : Row := 0;
    begin
+      if Minimum then
+         Base := Radius (G);
+      else
+         Base := Diameter (G);
+      end if;
       if Base.Fault.Kind /= Ok then
          return (0, Base.Fault);
       end if;
@@ -284,20 +290,17 @@ is
                      B : constant U64 := U64 (Count_Bits (G.Rows (V)));
                      X : U64;
                   begin
-                     case K is
-                        when Hyper =>
-                           X := Mul (D, D, Fine);
-                           Add (X, D, Fine);
-                           X := X / 2;
-
-                        when Degree =>
-                           X := A;
-                           Add (X, B, Fine);
-                           X := Mul (X, D, Fine);
-
-                        when Gutman =>
-                           X := Mul (Mul (A, B, Fine), D, Fine);
-                     end case;
+                     if K = Hyper then
+                        X := Mul (D, D, Fine);
+                        Add (X, D, Fine);
+                        X := X / 2;
+                     elsif K = Degree then
+                        X := A;
+                        Add (X, B, Fine);
+                        X := Mul (X, D, Fine);
+                     else
+                        X := Mul (Mul (A, B, Fine), D, Fine);
+                     end if;
                      Add (Total, X, Fine);
                   end;
                   if not Fine then
