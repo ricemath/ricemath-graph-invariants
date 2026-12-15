@@ -11,3 +11,4 @@ Full gate started. Tightened the tests with K4 factorization, path Kirchhoff coe
 The expanded AUnit suite is built. The full gate is progressing through Rust and binding checks; SPARK is checking the new body with explicit SPARK_Mode On.
 SPARK found missing bounds on BFS depth and degree accumulation; bounded BFS to the 32 possible layers and added the degree invariant. All arithmetic remains checked in Rust order.
 SPARK silver now proves all 118 checks. The 12 AUnit tests pass; remaining work is the full gate and final scope review.
+Added independent Kirchhoff checks against generated spanning-tree rows and tested Petersen, wheel and grid coefficient identities. No fixture or shared helper was changed.

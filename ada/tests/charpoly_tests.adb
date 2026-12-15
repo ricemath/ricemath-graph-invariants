@@ -16,12 +16,10 @@ package body Charpoly_Tests is
    use type R.Error;
    use type R.Coefficient;
    use type C.Count;
-
    function Parse (Text : String) return R.Graph;
    function Poly_Text (P : R.Int_Poly) return String;
    function Load (Path : String) return Fixtures.Table;
    procedure Replay (T : in out AUnit.Test_Cases.Test_Case'Class);
-
    function Parse (Text : String) return R.Graph is
       Parts : constant Fixtures.Strings.Vector := Fixtures.Split (Text, ':');
       G     : R.Graph;
@@ -42,7 +40,6 @@ package body Charpoly_Tests is
       end if;
       return G;
    end Parse;
-
    function Poly_Text (P : R.Int_Poly) return String is
       S : Unbounded_String;
    begin
@@ -57,7 +54,6 @@ package body Charpoly_Tests is
       end loop;
       return To_String (S);
    end Poly_Text;
-
    function Load (Path : String) return Fixtures.Table is
       F   : Ada.Text_IO.File_Type;
       Tab : Fixtures.Table;
@@ -96,7 +92,6 @@ package body Charpoly_Tests is
       Ada.Text_IO.Close (F);
       return Tab;
    end Load;
-
    function Field
      (Tab : Fixtures.Table; Row : Fixtures.Strings.Vector; Key : String)
       return String;
@@ -115,7 +110,6 @@ package body Charpoly_Tests is
       end if;
       return S;
    end Field;
-
    procedure Check_Row (Tab : Fixtures.Table; Row : Fixtures.Strings.Vector);
    procedure Check_Row (Tab : Fixtures.Table; Row : Fixtures.Strings.Vector) is
       Fn    : constant String := Field (Tab, Row, "function");
@@ -157,6 +151,25 @@ package body Charpoly_Tests is
             Assert (P.Value.Len = G.Vertex_Count + 1, "monic degree");
          end if;
       end if;
+      if Fn = "laplacian_characteristic_polynomial"
+        and then E.Kind = R.Ok
+        and then G.Vertex_Count > 0
+      then
+         for Other of Tab.Rows loop
+            if Field (Tab, Other, "function") = "spanning_tree_count"
+              and then Field (Tab, Other, "case") = Field (Tab, Row, "case")
+              and then Field (Tab, Other, "error") = "-"
+            then
+               Assert
+                 (P.Value.Coeffs (0) = 0
+                  and then P.Value.Coeffs (1)
+                           = R.Coefficient (G.Vertex_Count)
+                             * R.Coefficient'Value (Field (Tab, Other, "o"))
+                             * (if G.Vertex_Count mod 2 = 0 then -1 else 1),
+                  "Kirchhoff coefficient from independent tree fixture");
+            end if;
+         end loop;
+      end if;
       if Field (Tab, Row, "error") = "-" then
          Assert (E.Kind = R.Ok, Fn & " " & Field (Tab, Row, "case"));
          Assert (To_String (Value) = Field (Tab, Row, "o"), Fn & " O");
@@ -171,7 +184,6 @@ package body Charpoly_Tests is
             Fn & " input name");
       end if;
    end Check_Row;
-
    --  Given generated O/X rows, evaluation preserves exact values and errors.
    procedure Replay (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
@@ -199,7 +211,6 @@ package body Charpoly_Tests is
       Check ("tests/data/charpoly_more.tsv", 34);
       Check ("tests/data/charpoly_seidel.tsv", 103);
    end Replay;
-
    function Family (N : Natural; Kind : Natural) return R.Graph;
    function Family (N : Natural; Kind : Natural) return R.Graph is
       G : R.Graph := (Vertex_Count => N, Rows => [others => 0]);
@@ -219,7 +230,6 @@ package body Charpoly_Tests is
       end loop;
       return G;
    end Family;
-
    function Sample (Name : String) return R.Graph;
    function Sample (Name : String) return R.Graph is
       Tab : constant Fixtures.Table := Load ("tests/fixtures/exact.tsv");
@@ -232,14 +242,65 @@ package body Charpoly_Tests is
       Assert (False, "missing generated graph");
       return Family (0, 0);
    end Sample;
-
+   procedure Check_Identity (G : R.Graph);
+   procedure Check_Identity (G : R.Graph) is
+      Order            : constant Natural := G.Vertex_Count;
+      Comp             : R.Graph;
+      P, Q             : C.Polynomial_Result;
+      Edges, Triangles : Natural;
+   begin
+      Comp := G;
+      Edges := 0;
+      Triangles := 0;
+      for I in 0 .. Order - 1 loop
+         for J in 0 .. Order - 1 loop
+            if I /= J then
+               Comp.Rows (I) := Comp.Rows (I) xor 2**J;
+            end if;
+            if (G.Rows (I) and 2**J) /= 0 then
+               Edges := Edges + 1;
+               for V in J + 1 .. Order - 1 loop
+                  if I < J
+                    and then (G.Rows (I) and 2**V) /= 0
+                    and then (G.Rows (J) and 2**V) /= 0
+                  then
+                     Triangles := Triangles + 1;
+                  end if;
+               end loop;
+            end if;
+         end loop;
+      end loop;
+      P := C.Seidel_Characteristic_Polynomial (G);
+      Q := C.Seidel_Characteristic_Polynomial (Comp);
+      Assert
+        (P.Fault.Kind = R.Ok and then Q.Fault.Kind = R.Ok, "Seidel success");
+      for J in 0 .. Order loop
+         Assert
+           (Q.Value.Coeffs (J)
+            = P.Value.Coeffs (J) * (if (Order + J) mod 2 = 0 then 1 else -1),
+            "complement sign");
+      end loop;
+      Assert (C.Walk_Count (G, 1).Value = C.Count (Edges), "walk edges");
+      Assert
+        (C.Closed_Walk_Count (G, 2).Value = C.Count (Edges), "closed edges");
+      Assert
+        (C.Closed_Walk_Count (G, 3).Value = C.Count (6 * Triangles),
+         "closed triangles");
+      P := C.Characteristic_Polynomial (G);
+      if Order >= 3 then
+         Assert
+           (P.Value.Coeffs (Order - 2) = (-R.Coefficient (Edges / 2))
+            and then P.Value.Coeffs (Order - 3)
+                     = (R.Coefficient (-2) * R.Coefficient (Triangles)),
+            "adjacency coefficients");
+      end if;
+   end Check_Identity;
    procedure Identities (T : in out AUnit.Test_Cases.Test_Case'Class);
    --  Given families, complement and trace identities hold.
    procedure Identities (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
-      G, Comp          : R.Graph;
-      P, Q             : C.Polynomial_Result;
-      Edges, Triangles : Natural;
+      G    : R.Graph;
+      P, Q : C.Polynomial_Result;
    begin
       for N in 0 .. 12 loop
          P := C.Seidel_Characteristic_Polynomial (Family (N, 0));
@@ -260,64 +321,10 @@ package body Charpoly_Tests is
                     elsif Kind = 4
                     then "wheel8"
                     else "grid33"));
-            declare
-               Order : constant Natural := G.Vertex_Count;
-            begin
-               Comp := G;
-               Edges := 0;
-               Triangles := 0;
-               for I in 0 .. Order - 1 loop
-                  for J in 0 .. Order - 1 loop
-                     if I /= J then
-                        Comp.Rows (I) := Comp.Rows (I) xor 2**J;
-                     end if;
-                     if (G.Rows (I) and 2**J) /= 0 then
-                        Edges := Edges + 1;
-                        for V in J + 1 .. Order - 1 loop
-                           if I < J
-                             and then (G.Rows (I) and 2**V) /= 0
-                             and then (G.Rows (J) and 2**V) /= 0
-                           then
-                              Triangles := Triangles + 1;
-                           end if;
-                        end loop;
-                     end if;
-                  end loop;
-               end loop;
-               P := C.Seidel_Characteristic_Polynomial (G);
-               Q := C.Seidel_Characteristic_Polynomial (Comp);
-               Assert
-                 (P.Fault.Kind = R.Ok and then Q.Fault.Kind = R.Ok,
-                  "Seidel success");
-               for J in 0 .. Order loop
-                  Assert
-                    (Q.Value.Coeffs (J)
-                     = P.Value.Coeffs (J)
-                       * (if (Order + J) mod 2 = 0 then 1 else -1),
-                     "complement sign");
-               end loop;
-               Assert
-                 (C.Walk_Count (G, 1).Value = C.Count (Edges), "walk edges");
-               Assert
-                 (C.Closed_Walk_Count (G, 2).Value = C.Count (Edges),
-                  "closed edges");
-               Assert
-                 (C.Closed_Walk_Count (G, 3).Value = C.Count (6 * Triangles),
-                  "closed triangles");
-               P := C.Characteristic_Polynomial (G);
-               if Order >= 3 then
-                  Assert
-                    (P.Value.Coeffs (Order - 2) = (-R.Coefficient (Edges / 2))
-                     and then P.Value.Coeffs (Order - 3)
-                              = (R.Coefficient (-2)
-                                 * R.Coefficient (Triangles)),
-                     "adjacency coefficients");
-               end if;
-            end;
+            Check_Identity (G);
          end loop;
       end loop;
    end Identities;
-
    procedure Closed_Forms (T : in out AUnit.Test_Cases.Test_Case'Class);
    --  Given family formulas, exact coefficients and walk counts agree.
    procedure Closed_Forms (T : in out AUnit.Test_Cases.Test_Case'Class) is
@@ -393,7 +400,6 @@ package body Charpoly_Tests is
          = R.Overflow,
          "K32 overflow text");
    end Closed_Forms;
-
    overriding
    procedure Register_Tests (T : in out Test_Case) is
    begin
@@ -406,7 +412,6 @@ package body Charpoly_Tests is
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Closed_Forms'Access, "Closed forms and checked limits");
    end Register_Tests;
-
    overriding
    function Name (T : Test_Case) return AUnit.Message_String is
       pragma Unreferenced (T);

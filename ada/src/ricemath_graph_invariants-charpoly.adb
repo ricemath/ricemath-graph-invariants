@@ -6,10 +6,8 @@ is
    type Matrix is array (Vertex, Vertex) of Coefficient;
    type Matrix_Kind is (Adjacency, Laplacian, Signless, Distance, Seidel);
    type Vector is array (Vertex) of Count;
-
    function Edge (G : Graph; I, J : Vertex) return Boolean
    is ((G.Rows (I) and 2**J) /= 0);
-
    procedure Add
      (A, B : Coefficient; Value : out Coefficient; Failed : in out Boolean);
    procedure Multiply
@@ -38,7 +36,6 @@ is
    function Walks
      (G : Graph; K : Interfaces.Unsigned_32; Closed : Boolean)
       return Count_Result;
-
    procedure Add
      (A, B : Coefficient; Value : out Coefficient; Failed : in out Boolean) is
    begin
@@ -51,7 +48,6 @@ is
       end if;
       Value := A + B;
    end Add;
-
    procedure Multiply
      (A, B : Coefficient; Value : out Coefficient; Failed : in out Boolean) is
    begin
@@ -74,7 +70,6 @@ is
       end if;
       Value := A * B;
    end Multiply;
-
    procedure Dot
      (A, B   : Matrix;
       I, J   : Vertex;
@@ -99,7 +94,6 @@ is
       end loop;
       Value := Sum;
    end Dot;
-
    procedure Distances (G : Graph; M : in out Matrix; Fault : out Error) is
       Seen, Front, Next : Row;
       All_Vertices      : constant Row :=
@@ -127,7 +121,6 @@ is
          end if;
       end loop;
    end Distances;
-
    function Build (G : Graph; Kind : Matrix_Kind) return Matrix is
       M      : Matrix := [others => [others => 0]];
       Degree : Coefficient;
@@ -154,7 +147,6 @@ is
       end loop;
       return M;
    end Build;
-
    function Leverrier (M : Matrix; N : Natural) return Polynomial_Result is
       P              : Int_Poly;
       Mk, Prod       : Matrix := [others => [others => 0]];
@@ -201,7 +193,6 @@ is
       end loop;
       return (P, (Kind => Ok));
    end Leverrier;
-
    function Characteristic
      (G : Graph; Kind : Matrix_Kind) return Polynomial_Result
    is
@@ -217,7 +208,6 @@ is
       end if;
       return Leverrier (M, G.Vertex_Count);
    end Characteristic;
-
    function Characteristic_Polynomial (G : Graph) return Polynomial_Result
    is (Characteristic (G, Adjacency));
    function Laplacian_Characteristic_Polynomial
@@ -232,7 +222,6 @@ is
    function Seidel_Characteristic_Polynomial
      (G : Graph) return Polynomial_Result
    is (Characteristic (G, Seidel));
-
    procedure Walk_Vector
      (G      : Graph;
       K      : Interfaces.Unsigned_32;
@@ -261,7 +250,6 @@ is
       end loop;
       Value := V;
    end Walk_Vector;
-
    function Walks
      (G : Graph; K : Interfaces.Unsigned_32; Closed : Boolean)
       return Count_Result
@@ -297,7 +285,6 @@ is
       end if;
       return (Total, (Kind => Ok));
    end Walks;
-
    function Walk_Count
      (G : Graph; K : Interfaces.Unsigned_32) return Count_Result
    is (Walks (G, K, False));
