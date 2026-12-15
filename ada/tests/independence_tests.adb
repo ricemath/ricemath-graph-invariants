@@ -231,28 +231,24 @@ is
       Got   : Unbounded_String;
       Fault : R.Error)
    is
-      Fn : constant String := Fixtures.Field (Tab, Row, "function");
-   begin
-      declare
-         function Evaluate
-           (Unused : Fixtures.Strings.Vector) return Fixtures.Outcome;
-         function Evaluate
-           (Unused : Fixtures.Strings.Vector) return Fixtures.Outcome
-         is
-            pragma Unreferenced (Unused);
-         begin
-            return (Got, Fault);
-         end Evaluate;
-         Single : Fixtures.Table := Tab;
-         Report : Fixtures.Report;
+      Fn     : constant String := Fixtures.Field (Tab, Row, "function");
+      function Evaluate
+        (Unused : Fixtures.Strings.Vector) return Fixtures.Outcome;
+      function Evaluate
+        (Unused : Fixtures.Strings.Vector) return Fixtures.Outcome
+      is
+         pragma Unreferenced (Unused);
       begin
-         Single.Rows.Clear;
-         Single.Rows.Append (Row);
-         Report := Fixtures.Replay (Single, Fn, Evaluate'Access);
-         Assert
-           (Report.Failed_Rows = 0,
-            Fn & " " & Fixtures.Field (Tab, Row, "case"));
-      end;
+         return (Got, Fault);
+      end Evaluate;
+      Single : Fixtures.Table := Tab;
+      Report : Fixtures.Report;
+   begin
+      Single.Rows.Clear;
+      Single.Rows.Append (Row);
+      Report := Fixtures.Replay (Single, Fn, Evaluate'Access);
+      Assert
+        (Report.Failed_Rows = 0, Fn & " " & Fixtures.Field (Tab, Row, "case"));
    end Verify;
 
    procedure Check_Row (Tab : Fixtures.Table; Row : Fixtures.Strings.Vector);
