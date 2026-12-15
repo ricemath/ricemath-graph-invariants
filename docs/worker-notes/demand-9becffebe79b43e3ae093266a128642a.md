@@ -15,3 +15,4 @@ Plan: convert the Functions table and the 5-column Inputs tables (criterion: no 
 - 2026-12-15T21:57:11Z launcher: no commit for 60 s; 881 s elapsed. Files changed so far: README.md, docs/worker-notes/demand-9becffebe79b43e3ae093266a128642a.md, tests/doc_examples.rs.
 - 2026-12-15T21:58:12Z launcher: no commit for 60 s; 941 s elapsed. Files changed so far: README.md, docs/worker-notes/demand-9becffebe79b43e3ae093266a128642a.md, tests/doc_examples.rs.
 - 2026-12-15T21:59:16Z launcher: no commit for 62 s; 1005 s elapsed. Files changed so far: README.md, docs/worker-notes/demand-9becffebe79b43e3ae093266a128642a.md, tests/doc_examples.rs.
+- 2026-12-15T22:00:18Z launcher: no commit for 61 s; 1067 s elapsed. Files changed so far: README.md, docs/worker-notes/demand-9becffebe79b43e3ae093266a128642a.md, tests/doc_examples.rs.
