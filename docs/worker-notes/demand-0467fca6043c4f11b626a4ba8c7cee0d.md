@@ -12,3 +12,5 @@ The expanded AUnit suite is built. The full gate is progressing through Rust and
 SPARK found missing bounds on BFS depth and degree accumulation; bounded BFS to the 32 possible layers and added the degree invariant. All arithmetic remains checked in Rust order.
 SPARK silver now proves all 118 checks. The 12 AUnit tests pass; remaining work is the full gate and final scope review.
 Added independent Kirchhoff checks against generated spanning-tree rows and tested Petersen, wheel and grid coefficient identities. No fixture or shared helper was changed.
+Final review confirms seven documented public subprograms, fixed-size integer storage, checked overflow, and subprograms within 80 lines. Waiting for the full gate; focused tests are green.
+Measured the complete AUnit suite at 1.82 seconds. Formatting and whitespace checks pass. The full gate is still active.
