@@ -1,4 +1,7 @@
 with Ada.Strings.Fixed;
+with Ada.Exceptions;
+with Ada.Containers;
+with Fixtures;
 with Ada.Text_IO;
 with AUnit.Assertions;
 with Ricemath_Graph_Invariants;
@@ -6,6 +9,8 @@ with Ricemath_Graph_Invariants.Float_Library;
 with Ricemath_Graph_Invariants.Long_Float_Library;
 
 package body Graph_Tests is
+
+   use type Ada.Containers.Count_Type;
 
    package RGI renames Ricemath_Graph_Invariants;
 
@@ -122,9 +127,85 @@ package body Graph_Tests is
          "a constant built from a Long_Float");
    end Test_Constants;
 
+   --  Given generated tables, reading preserves Go row counts and columns.
+   procedure Test_Fixtures (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      procedure Check (Name : String; Count : Natural) is
+         Tab : constant Fixtures.Table :=
+           Fixtures.Read ("tests/fixtures/" & Name);
+         Go_Tab : constant Fixtures.Table :=
+           Fixtures.Read ("go/testdata/fixtures/" & Name);
+      begin
+         AUnit.Assertions.Assert
+           (Natural (Tab.Rows.Length) = Count
+            and then Tab.Rows.Length = Go_Tab.Rows.Length,
+            "Go row count: " & Name);
+         AUnit.Assertions.Assert
+           (Fixtures.Column (Tab, "function") = 1, "named column");
+      end Check;
+   begin
+      Check ("exact.tsv", 903);
+      Check ("values.tsv", 212);
+      Check ("values_f32.tsv", 212);
+   end Test_Fixtures;
+
+   --  Given a bad row, reading fails and names its physical line.
+   procedure Test_Bad_Row (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      F : Ada.Text_IO.File_Type;
+      Tab : Fixtures.Table;
+   begin
+      Ada.Text_IO.Create (F, Ada.Text_IO.Out_File, "target/ada/bad.tsv");
+      Ada.Text_IO.Put_Line (F, "# comment");
+      Ada.Text_IO.Put_Line (F, "a" & ASCII.HT & "b");
+      Ada.Text_IO.Put_Line (F, "x");
+      Ada.Text_IO.Close (F);
+      begin
+         Tab := Fixtures.Read ("target/ada/bad.tsv");
+         AUnit.Assertions.Assert (False, "bad row accepted");
+      exception
+         when E : Fixtures.Fixture_Error =>
+            AUnit.Assertions.Assert
+              (Ada.Strings.Fixed.Index
+                 (Ada.Exceptions.Exception_Message (E), "line 3") > 0,
+               "line number missing");
+      end;
+   end Test_Bad_Row;
+
+   --  Given Go helper inputs, both real types meet the replay bound.
+   procedure Test_Floats (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      package F renames RGI.Float_Library;
+      package D renames RGI.Long_Float_Library;
+   begin
+      AUnit.Assertions.Assert
+        (abs (D.Sqrt (2.0) - 1.4142135623730951) <= D.Epsilon,
+         "Long_Float sqrt");
+      AUnit.Assertions.Assert
+        (abs (F.Sqrt (2.0) - Float (1.4142135623730951)) <= F.Epsilon,
+         "Float sqrt");
+      AUnit.Assertions.Assert
+        (D.From_Usize (Long_Long_Integer'Last) = 4_294_967_295.0
+         and then F.From_Usize (5) = 5.0
+         and then D.From_U32 (7) = 7.0
+         and then F.To_F64 (F.From_F64 (0.5)) = 0.5,
+         "conversions and saturation");
+      AUnit.Assertions.Assert
+        (D.Absolute (-2.5) = 2.5 and then F.Absolute (-0.0) = 0.0
+         and then F.Is_Finite (1.0)
+         and then D.Mantissa_Digits = 53 and then F.Mantissa_Digits = 24,
+         "absolute, finite and constants");
+   end Test_Floats;
+
    overriding
    procedure Register_Tests (T : in out Test_Case) is
    begin
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_Fixtures'Access, "Fixture counts equal Go");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_Bad_Row'Access, "Bad row names its line");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_Floats'Access, "Float helper bounds");
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Version'Access, "Version equals Cargo.toml");
       AUnit.Test_Cases.Registration.Register_Routine
