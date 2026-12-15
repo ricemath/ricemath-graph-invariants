@@ -304,6 +304,10 @@ A function that can fail returns a record with `Value` and `Fault`. `Fault.Kind`
 
 Helper in `Ricemath_Graph_Invariants.Exact`: `Value (N)` wraps a count `N` in a result with `Fault.Kind = Ok`. It has no error case. The same package has checked 128-bit helpers: `Add (A, B)`, `Subtract (A, B)`, `Multiply (A, B)`, `Power (Base, Exponent)` and `Choose (N, K)`. They give `Fault.Kind = No_Value` on overflow or underflow. `Choose` needs K at most N.
 
+Helpers in `Ricemath_Graph_Invariants.Bits`: `Vertex_Set (G)` gives the set of all vertices of `G` as a bitset. `Bit (V)` gives the bitset of vertex V, which must be below 32. `Lowest (S)` gives the lowest vertex of a non-empty set. `Count_Bits (S)` counts the vertices in a set. `Complement (G)` gives the graph of the pairs that are not edges. These have no error case.
+
+Helpers in `Ricemath_Graph_Invariants.Generic_Library` (the real-number type is a generic parameter): `From_F64 (C64)`, `From_U32 (Value)`, `From_Usize (Value)`, `To_F64 (Value)`, `Absolute (Value)`, `Sqrt (Value)` and `Is_Finite (Value)`. They convert or test one real value. They have no error case.
+
 Not in this language: adjacency_spectrum, laplacian_spectrum, signless_laplacian_spectrum, normalized_laplacian_spectrum, chromatic_number, chromatic_polynomial, unlabeled_graph_count, unlabeled_tree_count
 
 ## More functions
