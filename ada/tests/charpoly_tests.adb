@@ -220,6 +220,19 @@ package body Charpoly_Tests is
       return G;
    end Family;
 
+   function Sample (Name : String) return R.Graph;
+   function Sample (Name : String) return R.Graph is
+      Tab : constant Fixtures.Table := Load ("tests/fixtures/exact.tsv");
+   begin
+      for Row of Tab.Rows loop
+         if Field (Tab, Row, "case") = Name then
+            return Parse (Field (Tab, Row, "graph"));
+         end if;
+      end loop;
+      Assert (False, "missing generated graph");
+      return Family (0, 0);
+   end Sample;
+
    procedure Identities (T : in out AUnit.Test_Cases.Test_Case'Class);
    --  Given families, complement and trace identities hold.
    procedure Identities (T : in out AUnit.Test_Cases.Test_Case'Class) is
@@ -236,55 +249,71 @@ package body Charpoly_Tests is
          Assert
            (P.Fault.Kind = R.Ok and then P.Value = Q.Value,
             "complete distances equal adjacency");
-         for Kind in 0 .. 2 loop
-            G := Family (N, Kind);
-            Comp := G;
-            Edges := 0;
-            Triangles := 0;
-            for I in 0 .. N - 1 loop
-               for J in 0 .. N - 1 loop
-                  if I /= J then
-                     Comp.Rows (I) := Comp.Rows (I) xor 2**J;
-                  end if;
-                  if (G.Rows (I) and 2**J) /= 0 then
-                     Edges := Edges + 1;
-                     for V in J + 1 .. N - 1 loop
-                        if I < J
-                          and then (G.Rows (I) and 2**V) /= 0
-                          and then (G.Rows (J) and 2**V) /= 0
-                        then
-                           Triangles := Triangles + 1;
-                        end if;
-                     end loop;
-                  end if;
+         for Kind in 0 .. 5 loop
+            G :=
+              (if Kind <= 2
+               then Family (N, Kind)
+               else
+                 Sample
+                   (if Kind = 3
+                    then "petersen"
+                    elsif Kind = 4
+                    then "wheel8"
+                    else "grid33"));
+            declare
+               Order : constant Natural := G.Vertex_Count;
+            begin
+               Comp := G;
+               Edges := 0;
+               Triangles := 0;
+               for I in 0 .. Order - 1 loop
+                  for J in 0 .. Order - 1 loop
+                     if I /= J then
+                        Comp.Rows (I) := Comp.Rows (I) xor 2**J;
+                     end if;
+                     if (G.Rows (I) and 2**J) /= 0 then
+                        Edges := Edges + 1;
+                        for V in J + 1 .. Order - 1 loop
+                           if I < J
+                             and then (G.Rows (I) and 2**V) /= 0
+                             and then (G.Rows (J) and 2**V) /= 0
+                           then
+                              Triangles := Triangles + 1;
+                           end if;
+                        end loop;
+                     end if;
+                  end loop;
                end loop;
-            end loop;
-            P := C.Seidel_Characteristic_Polynomial (G);
-            Q := C.Seidel_Characteristic_Polynomial (Comp);
-            Assert
-              (P.Fault.Kind = R.Ok and then Q.Fault.Kind = R.Ok,
-               "Seidel success");
-            for J in 0 .. N loop
+               P := C.Seidel_Characteristic_Polynomial (G);
+               Q := C.Seidel_Characteristic_Polynomial (Comp);
                Assert
-                 (Q.Value.Coeffs (J)
-                  = P.Value.Coeffs (J) * (if (N + J) mod 2 = 0 then 1 else -1),
-                  "complement sign");
-            end loop;
-            Assert (C.Walk_Count (G, 1).Value = C.Count (Edges), "walk edges");
-            Assert
-              (C.Closed_Walk_Count (G, 2).Value = C.Count (Edges),
-               "closed edges");
-            Assert
-              (C.Closed_Walk_Count (G, 3).Value = C.Count (6 * Triangles),
-               "closed triangles");
-            P := C.Characteristic_Polynomial (G);
-            if N >= 3 then
+                 (P.Fault.Kind = R.Ok and then Q.Fault.Kind = R.Ok,
+                  "Seidel success");
+               for J in 0 .. Order loop
+                  Assert
+                    (Q.Value.Coeffs (J)
+                     = P.Value.Coeffs (J)
+                       * (if (Order + J) mod 2 = 0 then 1 else -1),
+                     "complement sign");
+               end loop;
                Assert
-                 (P.Value.Coeffs (N - 2) = (-R.Coefficient (Edges / 2))
-                  and then P.Value.Coeffs (N - 3)
-                           = (R.Coefficient (-2) * R.Coefficient (Triangles)),
-                  "adjacency coefficients");
-            end if;
+                 (C.Walk_Count (G, 1).Value = C.Count (Edges), "walk edges");
+               Assert
+                 (C.Closed_Walk_Count (G, 2).Value = C.Count (Edges),
+                  "closed edges");
+               Assert
+                 (C.Closed_Walk_Count (G, 3).Value = C.Count (6 * Triangles),
+                  "closed triangles");
+               P := C.Characteristic_Polynomial (G);
+               if Order >= 3 then
+                  Assert
+                    (P.Value.Coeffs (Order - 2) = (-R.Coefficient (Edges / 2))
+                     and then P.Value.Coeffs (Order - 3)
+                              = (R.Coefficient (-2)
+                                 * R.Coefficient (Triangles)),
+                     "adjacency coefficients");
+               end if;
+            end;
          end loop;
       end loop;
    end Identities;

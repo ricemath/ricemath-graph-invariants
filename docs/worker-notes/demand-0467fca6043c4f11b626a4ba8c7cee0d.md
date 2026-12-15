@@ -9,3 +9,4 @@ The package now compiles; focused AUnit replay and SPARK proof are running. Next
 All 239 generated rows pass in Ada, including overflow and invalid walk lengths. Added complement, distance, edge and triangle identities; checking proofs and the full gate next.
 Full gate started. Tightened the tests with K4 factorization, path Kirchhoff coefficients, regular walk powers, parity, and overflow text.
 The expanded AUnit suite is built. The full gate is progressing through Rust and binding checks; SPARK is checking the new body with explicit SPARK_Mode On.
+SPARK found missing bounds on BFS depth and degree accumulation; bounded BFS to the 32 possible layers and added the degree invariant. All arithmetic remains checked in Rust order.
