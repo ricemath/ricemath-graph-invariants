@@ -136,9 +136,18 @@ sub reliability_polynomial {
 }
 1;
 __END__
+
 =head1 NAME
 
 Math::RiceMath::GraphInvariants::Tutte - Tutte, flow and reliability polynomials
+
+=head1 SYNOPSIS
+
+    use Math::RiceMath::GraphInvariants::Tutte qw(tutte_polynomial);
+    use Math::RiceMath::GraphInvariants::Graph ();
+
+    my $t = tutte_polynomial( Math::RiceMath::GraphInvariants::Graph->cycle(4) );
+    print $t->x_degree, "\n";
 
 =head1 DESCRIPTION
 
@@ -150,5 +159,13 @@ C<reliability_polynomial(g)> returns the all-terminal reliability IntPoly in
 edge survival probability: disconnected graphs give zero, order at most one
 gives one. All three functions reject more than 24 edges with InvalidInput
 named C<g>, before computing results. Overflow throws NoValue.
+
+=head1 AUTHOR
+
+Kevin J. Rice E<lt>info@ricemath.comE<gt>
+
+=head1 LICENSE
+
+Copyright Kevin J. Rice. This software is available under MIT OR Apache-2.0.
 
 =cut

@@ -29,6 +29,8 @@ ricemath-graph-invariants = "0.1"
 - **Platforms:** it works on each platform that Rust supports. It gives the same bits on every platform.
 - **`no_std`:** set `default-features = false` on the dependency. The default feature is `std`.
 
+For Go, run `go get ricemath.com/graph-invariants@latest`. See the [Go reference](https://pkg.go.dev/ricemath.com/graph-invariants) and the [Go guide](https://github.com/ricemath/ricemath-graph-invariants/blob/HEAD/go/README.md).
+
 For Perl, install `Math::RiceMath::GraphInvariants` with `cpanm Math::RiceMath::GraphInvariants`. See the [Perl guide](docs/perl.md).
 
 Import what you need at the top of your code:

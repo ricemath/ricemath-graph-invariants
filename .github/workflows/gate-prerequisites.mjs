@@ -300,25 +300,71 @@ test("crates.io package: a failing cargo fails", () => {
   assert.match(result.stderr, /crates\.io package: cargo package --list failed/);
 });
 
-test("release workflow: tag trigger, OIDC in publish-crate only, pinned actions, no secrets", () => {
-  const workflow = readFileSync(new URL("release.yml", import.meta.url), "utf8");
+function checkReleaseWorkflow(workflow) {
   assert.match(workflow, /^name: release$/m);
-  assert.match(workflow, /^on:\n  push:\n    tags: \["v\*"\]\npermissions:\n  contents: read\njobs:$/m);
-  assert.doesNotMatch(workflow, /pull_request|workflow_dispatch|schedule|branches:/);
-  assert.equal(workflow.match(/id-token: write/g).length, 1);
-  const publish = workflow.slice(workflow.indexOf("\n  publish-crate:\n"));
+  assert.match(
+    workflow,
+    /^on:\n  push:\n    tags: \["v\*"\]\npermissions:\n  contents: read\njobs:$/m,
+  );
+  assert.doesNotMatch(
+    workflow,
+    /pull_request|workflow_dispatch|schedule|branches:/,
+  );
+  assert.doesNotMatch(workflow, /id-token|crates-io-auth-action/);
+  const publish = workflow.match(
+    /^  publish-crate:\n(?:(?!^  \S)[\s\S])*/m,
+  )?.[0];
+  assert.ok(publish, "publish-crate job is required");
   assert.match(publish, /^    needs: check$/m);
   assert.match(publish, /^    environment: crates-io$/m);
-  assert.match(publish, /^    permissions:\n      contents: read\n      id-token: write$/m);
-  assert.ok(workflow.indexOf("id-token: write") > workflow.indexOf("\n  publish-crate:\n"));
-  assert.match(publish, /run: cargo publish --locked\n\s+if: steps\.exists\.outputs\.found == 'false'/);
-  assert.match(publish, /CARGO_REGISTRY_TOKEN: \$\{\{ steps\.auth\.outputs\.token \}\}/);
+  assert.match(publish, /^    permissions:\n      contents: read$/m);
+  const steps = publish.split(/(?=^      - )/m).slice(1);
+  const publishSteps = steps.filter((step) =>
+    /^      - run: cargo publish --locked$/m.test(step),
+  );
+  assert.equal(publishSteps.length, 1);
+  assert.match(
+    publishSteps[0],
+    /^      - run: cargo publish --locked\n        if: steps\.exists\.outputs\.found == 'false'\n        env:\n          CARGO_REGISTRY_TOKEN: \$\{\{ secrets\.CARGO_REGISTRY_TOKEN \}\}\n?$/,
+  );
+  assert.equal((workflow.match(/secrets\./g) ?? []).length, 1);
+  assert.match(publish, /^        id: exists$/m);
+  assert.match(publish, /echo "found=true" >> "\$GITHUB_OUTPUT"/);
+  assert.match(publish, /echo "found=false" >> "\$GITHUB_OUTPUT"/);
   assert.match(workflow, /cargo publish --dry-run --locked/);
   assert.match(workflow, /test "\$\{GITHUB_REF_NAME\}" = "v\$\{v\}"/);
   const actions = workflow.split("\n").filter((line) => line.includes("uses:"));
-  assert.ok(actions.length >= 5);
-  for (const action of actions) assert.match(action, /@[a-f0-9]{40} # v\d+\.\d+\.\d+$/);
-  assert.doesNotMatch(workflow, /secrets\./);
+  assert.ok(actions.length >= 4);
+  for (const action of actions)
+    assert.match(action, /@[a-f0-9]{40} # v\d+\.\d+\.\d+$/);
+}
+
+const releaseWorkflow = readFileSync(
+  new URL("release.yml", import.meta.url),
+  "utf8",
+);
+
+test("Given the release workflow, when checked, then only the publish step uses the organization token", () => {
+  checkReleaseWorkflow(releaseWorkflow);
+});
+
+test("Given a token at job level or in another step, when checked, then the release workflow fails", () => {
+  const tokenEnv =
+    "        env:\n          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}\n";
+  const withoutToken = releaseWorkflow.replace(tokenEnv, "");
+  assert.notEqual(withoutToken, releaseWorkflow);
+  const jobToken = withoutToken.replace(
+    "    environment: crates-io\n",
+    "    environment: crates-io\n" + tokenEnv.replace(/^    /gm, ""),
+  );
+  const otherStepToken = withoutToken + "      - run: echo done\n" + tokenEnv;
+  const extraStepToken =
+    releaseWorkflow + "      - run: echo done\n" + tokenEnv;
+  for (const workflow of [jobToken, otherStepToken, extraStepToken]) {
+    assert.throws(() => checkReleaseWorkflow(workflow), {
+      name: "AssertionError",
+    });
+  }
 });
 
 const setup = readFileSync(new URL("gate-setup.sh", import.meta.url), "utf8");
