@@ -104,14 +104,16 @@ is
       Output : in out Pair_Array;
       Size   : out Independence.Size_Result)
    is
-      Set    : Row := Vertex_Set (G);
-      Target : Natural := Nu_On (G, Set);
+      Set    : Row;
+      Target : Natural;
       Count  : Natural := 0;
    begin
       if Output'Length < G.Vertex_Count / 2 then
          Size := (0, Invalid ("out", "must hold at least order / 2 pairs"));
          return;
       end if;
+      Set := Vertex_Set (G);
+      Target := Nu_On (G, Set);
       while Target > 0 loop
          declare
             V    : constant Natural := Lowest (Set);

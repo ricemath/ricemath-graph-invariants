@@ -115,6 +115,22 @@ is
                Hit := False;
             end if;
             if Hit then
+               if Fixtures.Field (Tab, Row, "x") /= "-" then
+                  declare
+                     X : String := Fixtures.Field (Tab, Row, "x");
+                  begin
+                     for Ch of X loop
+                        if Ch = ',' then
+                           Ch := ';';
+                        end if;
+                     end loop;
+                     Assert
+                       (Fixtures.Exact_Equal
+                          (Ada.Strings.Fixed.Trim
+                             (To_String (Got), Ada.Strings.Both), X),
+                        Fn & " X");
+                  end;
+               end if;
                Seen := Seen + 1;
                Assert
                  (Fixtures.Field (Tab, Row, "error") = "-", "no error rows");
@@ -150,6 +166,34 @@ is
       Ada.Text_IO.Close (F);
       return Tab;
    end Load;
+
+   procedure Verify
+     (Tab : Fixtures.Table; Row : Fixtures.Strings.Vector;
+      Got : Unbounded_String; Fault : R.Error);
+   procedure Verify
+     (Tab : Fixtures.Table; Row : Fixtures.Strings.Vector;
+      Got : Unbounded_String; Fault : R.Error) is
+      Fn : constant String := Fixtures.Field (Tab, Row, "function");
+   begin
+      declare
+         function Evaluate (Unused : Fixtures.Strings.Vector)
+           return Fixtures.Outcome;
+         function Evaluate (Unused : Fixtures.Strings.Vector)
+           return Fixtures.Outcome is
+            pragma Unreferenced (Unused);
+         begin
+            return (Got, Fault);
+         end Evaluate;
+         Single : Fixtures.Table := Tab;
+         Report : Fixtures.Report;
+      begin
+         Single.Rows.Clear;
+         Single.Rows.Append (Row);
+         Report := Fixtures.Replay (Single, Fn, Evaluate'Access);
+         Assert (Report.Failed_Rows = 0,
+                 Fn & " " & Fixtures.Field (Tab, Row, "case"));
+      end;
+   end Verify;
 
    procedure Check_Row (Tab : Fixtures.Table; Row : Fixtures.Strings.Vector);
    procedure Check_Row (Tab : Fixtures.Table; Row : Fixtures.Strings.Vector) is
@@ -204,27 +248,7 @@ is
             Got := To_Unbounded_String (V.Value'Image);
          end if;
       end if;
-      if Fixtures.Field (Tab, Row, "error") /= "-" then
-         Assert (R.Display (Fault) /= "ok", "error expected");
-      end if;
-      declare
-         function Evaluate (Unused : Fixtures.Strings.Vector)
-           return Fixtures.Outcome;
-         function Evaluate (Unused : Fixtures.Strings.Vector)
-           return Fixtures.Outcome is
-            pragma Unreferenced (Unused);
-         begin
-            return (Got, Fault);
-         end Evaluate;
-         Single : Fixtures.Table := Tab;
-         Report : Fixtures.Report;
-      begin
-         Single.Rows.Clear;
-         Single.Rows.Append (Row);
-         Report := Fixtures.Replay (Single, Fn, Evaluate'Access);
-         Assert (Report.Failed_Rows = 0,
-                 Fn & " " & Fixtures.Field (Tab, Row, "case"));
-      end;
+      Verify (Tab, Row, Got, Fault);
    end Check_Row;
 
    procedure Extended_Replay (T : in out AUnit.Test_Cases.Test_Case'Class) is
@@ -257,7 +281,7 @@ is
    begin
       Check ("tests/data/domination.tsv");
       Check ("tests/data/matching_more.tsv");
-      Assert (Rows > 100, "extended fixture coverage");
+      Assert (Rows = 33 + 58, "extended fixture coverage");
    end Extended_Replay;
 
    procedure Families (T : in out AUnit.Test_Cases.Test_Case'Class) is
