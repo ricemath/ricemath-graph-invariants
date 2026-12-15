@@ -5,3 +5,4 @@ Run the focused Ada tests and the configured project gate.
 Read all seven Rust public functions and existing Ada replay APIs; writing exact replay tests first, including extension fixtures and walk error order.
 The first Ada build failed because the new package did not exist, as expected. Added the integer package and checked recurrences; next compile and replay.
 Replaced side-effecting functions with Ada procedures and added support for both fixture header formats; resolving strict compiler style checks before replay.
+The package now compiles; focused AUnit replay and SPARK proof are running. Next add independent family identities and check the complete gate.
