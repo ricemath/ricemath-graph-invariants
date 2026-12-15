@@ -1,5 +1,6 @@
 --  Graph invariants of small graphs. An error is a value, not an exception.
 --  This unit has no float arithmetic, so SPARK_Mode is On.
+
 package Ricemath_Graph_Invariants
   with SPARK_Mode => On, Pure
 is
@@ -7,9 +8,9 @@ is
    Version : constant String := "0.1.1";
 
    --  The public limits of src/.
-   Max_Vertices : constant := 32;
+   Max_Vertices            : constant := 32;
    Max_Domination_Vertices : constant := 24;
-   Max_Tutte_Edges : constant := 24;
+   Max_Tutte_Edges         : constant := 24;
 
    --  Text of an error name or reason, held in a fixed buffer.
    Max_Text : constant := 160;
@@ -32,9 +33,11 @@ is
       case Kind is
          when Ok =>
             null;
+
          when Invalid_Input =>
             Name   : Text;
             Reason : Text;
+
          when No_Value =>
             No_Value_Reason : Text;
       end case;
@@ -42,14 +45,13 @@ is
 
    function Invalid (Name, Reason : String) return Error
    with
-     Pre =>
-       Name'Length <= Max_Text
-       and then Reason'Length <= Max_Text,
+     Pre  => Name'Length <= Max_Text and then Reason'Length <= Max_Text,
      Post => Invalid'Result.Kind = Invalid_Input;
 
    function No_Value_Error (Reason : String) return Error
-   with Pre => Reason'Length <= Max_Text,
-        Post => No_Value_Error'Result.Kind = No_Value;
+   with
+     Pre  => Reason'Length <= Max_Text,
+     Post => No_Value_Error'Result.Kind = No_Value;
 
    function Overflow return Error
    with Post => Overflow'Result.Kind = No_Value;
@@ -58,7 +60,7 @@ is
    function Display (E : Error) return String;
 
    --  A bitset graph: row I holds the neighbours of vertex I.
-   type Row is mod 2 ** 32;
+   type Row is mod 2**32;
    type Row_Array is array (0 .. Max_Vertices - 1) of Row;
 
    type Graph is record
@@ -67,7 +69,7 @@ is
    end record;
 
    --  Integer polynomials, with 128-bit coefficients as in Rust.
-   type Coefficient is range -(2 ** 127) .. 2 ** 127 - 1;
+   type Coefficient is range -(2**127) .. 2**127 - 1;
    type Coefficient_Array is array (0 .. Max_Vertices) of Coefficient;
 
    type Int_Poly is record
