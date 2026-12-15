@@ -110,6 +110,33 @@ package body Charpoly_Tests is
       end if;
       return S;
    end Field;
+   procedure Check_Tree_Coefficient
+     (Tab : Fixtures.Table; Row : Fixtures.Strings.Vector;
+      G : R.Graph; P : C.Polynomial_Result);
+   procedure Check_Tree_Coefficient
+     (Tab : Fixtures.Table; Row : Fixtures.Strings.Vector;
+      G : R.Graph; P : C.Polynomial_Result) is
+   begin
+      if Field (Tab, Row, "function") = "laplacian_characteristic_polynomial"
+        and then P.Fault.Kind = R.Ok
+        and then G.Vertex_Count > 0
+      then
+         for Other of Tab.Rows loop
+            if Field (Tab, Other, "function") = "spanning_tree_count"
+              and then Field (Tab, Other, "case") = Field (Tab, Row, "case")
+              and then Field (Tab, Other, "error") = "-"
+            then
+               Assert
+                 (P.Value.Coeffs (0) = 0
+                  and then P.Value.Coeffs (1)
+                           = R.Coefficient (G.Vertex_Count)
+                             * R.Coefficient'Value (Field (Tab, Other, "o"))
+                             * (if G.Vertex_Count mod 2 = 0 then -1 else 1),
+                  "Kirchhoff coefficient from independent tree fixture");
+            end if;
+         end loop;
+      end if;
+   end Check_Tree_Coefficient;
    procedure Check_Row (Tab : Fixtures.Table; Row : Fixtures.Strings.Vector);
    procedure Check_Row (Tab : Fixtures.Table; Row : Fixtures.Strings.Vector) is
       Fn    : constant String := Field (Tab, Row, "function");
@@ -151,25 +178,7 @@ package body Charpoly_Tests is
             Assert (P.Value.Len = G.Vertex_Count + 1, "monic degree");
          end if;
       end if;
-      if Fn = "laplacian_characteristic_polynomial"
-        and then E.Kind = R.Ok
-        and then G.Vertex_Count > 0
-      then
-         for Other of Tab.Rows loop
-            if Field (Tab, Other, "function") = "spanning_tree_count"
-              and then Field (Tab, Other, "case") = Field (Tab, Row, "case")
-              and then Field (Tab, Other, "error") = "-"
-            then
-               Assert
-                 (P.Value.Coeffs (0) = 0
-                  and then P.Value.Coeffs (1)
-                           = R.Coefficient (G.Vertex_Count)
-                             * R.Coefficient'Value (Field (Tab, Other, "o"))
-                             * (if G.Vertex_Count mod 2 = 0 then -1 else 1),
-                  "Kirchhoff coefficient from independent tree fixture");
-            end if;
-         end loop;
-      end if;
+      Check_Tree_Coefficient (Tab, Row, G, P);
       if Field (Tab, Row, "error") = "-" then
          Assert (E.Kind = R.Ok, Fn & " " & Field (Tab, Row, "case"));
          Assert (To_String (Value) = Field (Tab, Row, "o"), Fn & " O");
