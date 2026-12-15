@@ -7,3 +7,4 @@ The first Ada build failed because the new package did not exist, as expected. A
 Replaced side-effecting functions with Ada procedures and added support for both fixture header formats; resolving strict compiler style checks before replay.
 The package now compiles; focused AUnit replay and SPARK proof are running. Next add independent family identities and check the complete gate.
 All 239 generated rows pass in Ada, including overflow and invalid walk lengths. Added complement, distance, edge and triangle identities; checking proofs and the full gate next.
+Full gate started. Tightened the tests with K4 factorization, path Kirchhoff coefficients, regular walk powers, parity, and overflow text.

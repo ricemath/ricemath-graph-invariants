@@ -282,7 +282,7 @@ package body Charpoly_Tests is
                Assert
                  (P.Value.Coeffs (N - 2) = (-R.Coefficient (Edges / 2))
                   and then P.Value.Coeffs (N - 3)
-                           = -2 * R.Coefficient (Triangles),
+                           = (-2 * R.Coefficient (Triangles)),
                   "adjacency coefficients");
             end if;
          end loop;
@@ -338,15 +338,17 @@ package body Charpoly_Tests is
             "path tree coefficient");
       end loop;
       for Kind in 0 .. 3 loop
-         G := Family (6, Kind);
-         for K in Interfaces.Unsigned_32 range 0 .. 7 loop
-            Assert
-              (C.Walk_Count (G, K).Value
-               = 6
-                 * C.Count (if Kind = 1 then 5 elsif Kind = 3 then 2 else 0)**K
-               or else Kind = 2,
-               "regular walks");
-         end loop;
+         if Kind /= 2 then
+            G := Family (6, Kind);
+            for K in Interfaces.Unsigned_32 range 0 .. 7 loop
+               Assert
+                 (C.Walk_Count (G, K).Value
+                  = 6
+                    * C.Count (if Kind = 1 then 5 elsif Kind = 3 then 2 else 0)
+                      **Natural (K),
+                  "regular walks");
+            end loop;
+         end if;
       end loop;
       G := Family (2, 2);
       Assert
