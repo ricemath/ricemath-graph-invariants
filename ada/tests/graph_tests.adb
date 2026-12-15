@@ -30,7 +30,7 @@ package body Graph_Tests is
       Ada.Text_IO.Open (F, Ada.Text_IO.In_File, File);
       while not Ada.Text_IO.End_Of_File (F) loop
          declare
-            Line : constant String := Ada.Text_IO.Get_Line (F);
+            Line      : constant String := Ada.Text_IO.Get_Line (F);
             At_Marker : constant Natural :=
               Ada.Strings.Fixed.Index (Line, Marker);
          begin
@@ -107,8 +107,7 @@ package body Graph_Tests is
 
    procedure Test_Constants (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
-      MV : constant Integer :=
-        Rust_Constant ("src/graph.rs", "MAX_VERTICES");
+      MV : constant Integer := Rust_Constant ("src/graph.rs", "MAX_VERTICES");
       MD : constant Integer :=
         Rust_Constant ("src/independence.rs", "MAX_DOMINATION_VERTICES");
       MT : constant Integer :=
@@ -135,7 +134,7 @@ package body Graph_Tests is
       pragma Unreferenced (T);
       procedure Check (Name : String; Count : Natural);
       procedure Check (Name : String; Count : Natural) is
-         Tab : constant Fixtures.Table :=
+         Tab    : constant Fixtures.Table :=
            Fixtures.Read ("tests/fixtures/" & Name);
          Go_Tab : constant Fixtures.Table :=
            Fixtures.Read ("go/testdata/fixtures/" & Name);
@@ -156,7 +155,7 @@ package body Graph_Tests is
    --  Given a bad row, reading fails and names its physical line.
    procedure Test_Bad_Row (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
-      F : Ada.Text_IO.File_Type;
+      F   : Ada.Text_IO.File_Type;
       Tab : Fixtures.Table;
    begin
       Ada.Text_IO.Create (F, Ada.Text_IO.Out_File, "target/ada/bad.tsv");
@@ -171,7 +170,8 @@ package body Graph_Tests is
          when E : Fixtures.Fixture_Error =>
             AUnit.Assertions.Assert
               (Ada.Strings.Fixed.Index
-                 (Ada.Exceptions.Exception_Message (E), "line 3") > 0,
+                 (Ada.Exceptions.Exception_Message (E), "line 3")
+               > 0,
                "line number missing");
       end;
    end Test_Bad_Row;
@@ -195,7 +195,8 @@ package body Graph_Tests is
          and then F.To_F64 (F.From_F64 (0.5)) = 0.5,
          "conversions and saturation");
       AUnit.Assertions.Assert
-        (D.Absolute (-2.5) = 2.5 and then F.Absolute (-0.0) = 0.0
+        (D.Absolute (-2.5) = 2.5
+         and then F.Absolute (-0.0) = 0.0
          and then F.Is_Finite (1.0)
          and then Long_Float (D.Mantissa_Digits) = Fixtures.Number ("53")
          and then Long_Float (F.Mantissa_Digits) = Fixtures.Number ("24"),
