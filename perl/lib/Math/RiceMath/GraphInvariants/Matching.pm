@@ -5,7 +5,7 @@ use Exporter                               qw(import);
 use Math::RiceMath::GraphInvariants::Error ();
 use Math::RiceMath::GraphInvariants::Graph ();
 use Math::RiceMath::GraphInvariants::Poly  qw(sum);
-our $VERSION   = '0.1.1';
+our $VERSION   = 'v0.1.2';
 our @EXPORT_OK = qw(
     matching_polynomial perfect_matching_count matching_number
     maximum_matching hosoya_index edge_cover_number
@@ -134,6 +134,13 @@ __END__
 
 Math::RiceMath::GraphInvariants::Matching - Graph invariants
 
+=head1 SYNOPSIS
+
+    use Math::RiceMath::GraphInvariants::Matching qw(matching_number);
+    use Math::RiceMath::GraphInvariants::Graph ();
+
+    print matching_number( Math::RiceMath::GraphInvariants::Graph->path(4) ), "\n";
+
 =head1 DESCRIPTION
 
 All functions take a Graph; exponential vertex recursion has depth at most 32.
@@ -147,5 +154,13 @@ For no vertices the polynomial is C<1>, both counts are one and both sizes are z
 Checked exact arithmetic uses Math::BigInt when needed; overflow throws NoValue.
 
 Copyright Kevin J. Rice. Available under MIT OR Apache-2.0.
+
+=head1 AUTHOR
+
+Kevin J. Rice E<lt>info@ricemath.comE<gt>
+
+=head1 LICENSE
+
+Copyright Kevin J. Rice. This software is available under MIT OR Apache-2.0.
 
 =cut

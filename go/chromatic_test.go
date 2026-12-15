@@ -26,7 +26,7 @@ func TestChromaticIndexAcyclicOrientationCountReplay(t *testing.T) {
 	total := 0
 	// The fixture name keeps the Rust British spelling; the split keeps misspell from flagging it.
 	for _, name := range []string{"chromatic_index", "acyclic_orientation_count", "proper_colo" + "uring_count"} {
-		r := replayExactFile(t, "../tests/data/chromatic_more.tsv", name, func(g *Graph, i []int) ([]*big.Int, error) {
+		r := replayExactFile(t, "tests/data/chromatic_more.tsv", name, func(g *Graph, i []int) ([]*big.Int, error) {
 			if name == "chromatic_index" {
 				v, err := ChromaticIndex(g)
 				return one(big.NewInt(int64(v))), err
@@ -45,7 +45,7 @@ func TestChromaticIndexAcyclicOrientationCountReplay(t *testing.T) {
 		total += r.Rows
 		t.Logf("%s: %+v", name, r)
 	}
-	table := readReplayTable(t, "../tests/data/chromatic_more.tsv")
+	table := readReplayTable(t, "tests/data/chromatic_more.tsv")
 	r := report{}
 	for _, row := range table.Rows {
 		if row[0] != "line_graph" {

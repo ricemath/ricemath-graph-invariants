@@ -1,5 +1,7 @@
 # Excel XLL
 
+This page is the install and technical guide for the native XLL route. For the plain-word description of each function, the formula to type in a cell and the meaning of each error, see the [Excel page](https://github.com/ricemath/ricemath-graph-invariants/blob/main/docs/excel.md). In plain words: the XLL is a file that you load into Excel for Windows. It adds the `GRAPHINV` formulas and needs no web server. The other route is the Office add-in, described on the Excel page.
+
 ## Status
 
 The native XLL supports **64-bit Excel for Windows only**. It is not published.

@@ -18,6 +18,16 @@ function test_docs()
         assert(~isempty(strfind(document, ['ricemath.graphinvariants.', name{1}, '('])), ...
                'Document misses MATLAB call %s', name{1});
     end
+    % Run every example block of the page and compare it with the block after it.
+    pattern = ['```matlab\n([^`]*)```\s*(?:<!--[^>]*-->\s*)?', ...
+               '```text\n([^`]*)```'];
+    pairs = regexp(document, pattern, 'tokens');
+    assert(numel(pairs) > 50, 'Document has too few example pairs');
+    for k = 1:numel(pairs)
+        actual = run_block(pairs{k}{1});
+        assert(strcmp(strtrim(actual), strtrim(pairs{k}{2})), ...
+               'Example %d: expected "%s", got "%s"', k, strtrim(pairs{k}{2}), strtrim(actual));
+    end
     marker = '<!-- expected output of matlab/examples/example.m -->';
     start = strfind(document, marker);
     changed = [document(1:start - 1), strrep(document(start:end), ...
@@ -30,6 +40,11 @@ function test_docs()
         assert(~isempty(strfind(err.message, 'output line 1')));
     end
     assert(caught, 'A changed output line must fail');
+end
+
+function output = run_block(code)
+    % Run one example block in its own workspace and return what it prints.
+    output = evalc(code);
 end
 
 function compare_output(document, output)

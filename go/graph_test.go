@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ricemath/ricemath-graph-invariants-rust/go/internal/fixture"
+	"ricemath.com/graph-invariants/internal/fixture"
 )
 
 func graphValue[T any](value T, err error) T {
@@ -88,7 +88,7 @@ func TestGraphEditsAndComplementAndAccessors(t *testing.T) {
 
 func TestGraphFixtureReplay(t *testing.T) {
 	for _, file := range []string{"exact.tsv", "values.tsv", "values_f32.tsv"} {
-		table, err := fixture.Read("../tests/fixtures/" + file)
+		table, err := fixture.Read("testdata/fixtures/" + file)
 		graphReject(t, "fixture read", err != nil)
 		count := 0
 		for _, row := range table.Rows {

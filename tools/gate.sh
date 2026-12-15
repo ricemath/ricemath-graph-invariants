@@ -173,6 +173,10 @@ python3 -I tools/check_fixtures.py
 step "each public function is in a spec, each spec names a function module (standard-library check)"
 python3 -I tools/check_specs.py
 
+step "user pages: plain words, footer, links (standard-library check)"
+python3 -I tools/check_pages.py --self-test
+python3 -I tools/check_pages.py
+
 step "public function rustdoc sections (standard-library check)"
 python3 -I tools/lint/check_fn_docs.py
 
@@ -327,7 +331,7 @@ find "$wheel_dir" -name 'pyrmathgraphinvariants-*.whl' -delete
 cp target/release/libricemath_graph_invariants_capi.so python/pyrmathgraphinvariants/_lib/
 (cd python && PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH" CARGO_NET_OFFLINE=true CARGO_TARGET_DIR="$PWD/../target/pyo3" \
   maturin build --quiet --release --offline --locked $J -o "../$wheel_dir")
-wheels=$(find "$wheel_dir" -name 'pyrmathgraphinvariants-0.1.1-cp311-abi3-*.whl')
+wheels=$(find "$wheel_dir" -name 'pyrmathgraphinvariants-0.1.2-cp311-abi3-*.whl')
 [ "$(printf '%s\n' "$wheels" | grep -c .)" -eq 1 ] || { echo "expected exactly one abi3 pyrmathgraphinvariants wheel: $wheels"; exit 1; }
 # List the wheel once: `zipfile -l | grep -q` gets a broken pipe when grep stops at the first match.
 wheel_listing=$(python3 -m zipfile -l "$wheels")
@@ -342,27 +346,46 @@ wheel_tests="$PWD/python/tests/wheel"
 results="$PWD/target/python/fixture_results.tsv"
 (cd target && env -u RICEMATH_GRAPH_INVARIANTS_LIB -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 RICEMATH_GRAPH_INVARIANTS_RESULTS="$results" RICEMATH_WHEEL="$PWD/../$wheels" "$venv_python" -m pytest -q -p no:cacheprovider --rootdir . "$replay_test" "$wheel_tests")
 
-export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=
+export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=-trimpath RICEMATH_REPO_TESTS=1
 
 step "Go: build, vet, standard library only (go/)"
 test ! -e go/go.sum
 ! grep -q '^require' go/go.mod || { echo "Go module must use only the standard library"; exit 1; }
-(cd go && go build ./... && go vet ./...)
+for copy in go/testdata/fixtures/*; do
+  source="tests/fixtures/${copy##*/}"
+  cmp -s "$source" "$copy" || fail "fixture files differ: $source and $copy"
+done
+(cd go && go build -tags ricemath_capi ./... && go vet -tags ricemath_capi ./...)
 step "Go: gofumpt -l and goimports -l print nothing"
 for tool in gofumpt goimports; do
   out=$("$tool" -l go)
   if [ -n "$out" ]; then printf '%s\n' "$out"; exit 1; fi
 done
 step "Go: staticcheck and golangci-lint"
-(cd go && staticcheck ./...)
-(cd go && golangci-lint run ./...)
+(cd go && staticcheck -tags ricemath_capi ./...)
+(cd go && golangci-lint run --build-tags ricemath_capi ./...)
 step "Go: tests with the race detector, benchmarks once"
-(cd go && CGO_ENABLED=1 go test -race -count=1 ./... && CGO_ENABLED=1 go test -run '^$' -bench . -benchtime 1x ./...)
+(cd go && CGO_ENABLED=1 go test -race -tags ricemath_capi -count=1 ./... && CGO_ENABLED=1 go test -tags ricemath_capi -run '^$' -bench . -benchtime 1x ./...)
 step "Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x"
 for pair in linux/arm64 darwin/arm64 windows/amd64 js/wasm linux/s390x; do
   (cd go && CGO_ENABLED=0 GOOS="${pair%/*}" GOARCH="${pair#*/}" go build ./...)
 done
 (cd go && CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...)
+
+step "Go: the module alone (a copy of go/ outside the repository)"
+(
+  tmp=$(mktemp -d)
+  trap 'python3 -c "import shutil, sys; shutil.rmtree(sys.argv[1])" "$tmp"' EXIT
+  git archive --format=tar HEAD go | tar -xf - -C "$tmp"
+  cd "$tmp/go"
+  unset RICEMATH_REPO_TESTS
+  export CGO_ENABLED=0
+  test "$(go list -m)" = ricemath.com/graph-invariants
+  go build ./...
+  go vet ./...
+  go test -count=1 ./...
+  go mod tidy -diff
+)
 
 perl_sources() {
   find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) -print0
@@ -404,6 +427,33 @@ done < <(perl_sources)
 
 step "Perl: tests under prove"
 prove -I perl/lib -r perl/t
+
+step "Perl: standalone CPAN tarball builds and tests outside the repository"
+python3 -I - <<'PY_CPAN'
+import shutil
+import subprocess
+import tarfile
+import tempfile
+from pathlib import Path
+
+source = Path("perl").resolve()
+with tempfile.TemporaryDirectory(prefix="graphinv-cpan-build-") as build_tmp:
+    build = Path(build_tmp) / "dist"
+    shutil.copytree(source, build)
+    for command in (
+        ["perl", "Makefile.PL"],
+        ["make", "-j", "2", "distcheck"],
+        ["make", "-j", "2", "dist"],
+    ):
+        subprocess.run(command, cwd=build, check=True)
+    archive = build / "Math-RiceMath-GraphInvariants-v0.1.2.tar.gz"
+    with tempfile.TemporaryDirectory(prefix="graphinv-cpan-test-") as test_tmp:
+        with tarfile.open(archive) as package:
+            package.extractall(test_tmp, filter="data")
+        unpacked = Path(test_tmp) / "Math-RiceMath-GraphInvariants-v0.1.2"
+        subprocess.run(["perl", "Makefile.PL"], cwd=unpacked, check=True)
+        subprocess.run(["make", "-j", "2", "test"], cwd=unpacked, check=True)
+PY_CPAN
 
 step "MATLAB: generated files match the C header"
 MATLAB_START=$SECONDS

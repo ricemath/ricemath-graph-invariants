@@ -1,9 +1,8 @@
 # pyrmathgraphinvariants
 
-This package calculates exact invariants of small graphs.
-It gives polynomials, spanning tree counts, graph counts, distances and spectra.
-It is for Python users who work with graphs of at most 32 vertices.
-Each integer result is exact. Spectra use 64-bit or 32-bit floats.
+**Languages:** [Rust](https://github.com/ricemath/ricemath-graph-invariants/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-graph-invariants/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-graph-invariants/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-graph-invariants/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-graph-invariants/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-graph-invariants/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-graph-invariants/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-graph-invariants/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-graph-invariants/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-graph-invariants/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-graph-invariants/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-graph-invariants/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-graph-invariants/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-graph-invariants/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-graph-invariants/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-graph-invariants/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-graph-invariants/blob/main/docs/pages/under-construction.md#vb)
+
+This library answers questions about networks. A network is a set of points with links between some of them. Mathematicians call it a graph. Roads and towns, computers and cables, or people and friendships are all graphs. The library counts and measures things in a graph. Engineers, scientists and students use it. Most answers are exact whole numbers, with no rounding. Here is one example. Take 4 towns in a ring, joined by 4 roads. The library tells you that there are 4 ways to keep all towns joined with only 3 roads. It also tells you that the two farthest towns are 2 roads apart.
 
 ## Install
 
@@ -14,12 +13,20 @@ pip install pyrmathgraphinvariants
 The package needs Python 3.11 or later.
 A wheel has no runtime dependency.
 The wheels cover Linux (x86_64, aarch64), macOS (x86_64, arm64) and Windows (AMD64).
+Each wheel holds all it needs. You do not need Rust.
 
-See also [Install](https://github.com/ricemath/ricemath-graph-invariants/blob/main/docs/python-install.md),
-[Wheels](https://github.com/ricemath/ricemath-graph-invariants/blob/main/docs/python-wheels.md) and
-[Python notes](https://github.com/ricemath/ricemath-graph-invariants/blob/main/docs/python-notes.md).
+Import the package like this:
 
-## Example
+```python
+import pyrmathgraphinvariants as gi
+```
+
+See also [Install](https://github.com/ricemath/ricemath-graph-invariants/blob/main/docs/python-install.md), [Wheels](https://github.com/ricemath/ricemath-graph-invariants/blob/main/docs/python-wheels.md) and [Python notes](https://github.com/ricemath/ricemath-graph-invariants/blob/main/docs/python-notes.md).
+How the package works inside is in [the Python document](https://github.com/ricemath/ricemath-graph-invariants/blob/main/docs/python.md).
+
+## Quick start
+
+This program gets a result. It uses the Petersen graph, a well known graph with 10 vertices.
 
 ```python
 import pyrmathgraphinvariants as gi
@@ -28,64 +35,1154 @@ graph = gi.petersen()
 print("spanning_tree_count:", gi.spanning_tree_count(graph))
 print("chromatic_number:", gi.chromatic_number(graph))
 print("girth:", gi.girth(graph))
+```
+
+```text
+spanning_tree_count: 2000
+chromatic_number: 3
+girth: 5
+```
+
+This program shows an error. An empty graph has no diameter, so the call fails.
+
+```python
+import pyrmathgraphinvariants as gi
+
 try:
     gi.diameter(gi.empty(0))
 except gi.NoValueError as error:
     print("diameter(empty):", error.kind_name, error.reason)
 ```
 
-The example prints this output:
-
 ```text
-spanning_tree_count: 2000
-chromatic_number: 3
-girth: 5
 diameter(empty): no_value the graph has no vertices
 ```
 
-## What you can calculate
+## Functions
 
-- Graph builders: `empty`, `path`, `cycle`, `complete`, `star`, `wheel`, `hypercube`, `complete_bipartite`, `grid`, `petersen` and `from_edges`.
-- Spectra: the adjacency, Laplacian, signless Laplacian and normalized Laplacian spectra. Each has an `_f32` version, for example `adjacency_spectrum_f32`.
-- Characteristic polynomials: `characteristic_polynomial` and `laplacian_characteristic_polynomial`.
-- Colouring: `chromatic_polynomial` and `chromatic_number`.
-- Tutte polynomial: `tutte_polynomial`. It accepts at most 24 edges.
-- Matchings: `matching_polynomial` and `perfect_matching_count`.
-- Independent sets and cliques: `independence_polynomial`, `clique_polynomial`, `independence_number` and `clique_number`.
-- Counts: `spanning_tree_count`, `labeled_graph_count`, `connected_labeled_graph_count`, `labeled_tree_count`, `unlabeled_graph_count`, `unlabeled_tree_count` and `component_count`.
-- Distances and cycles: `diameter`, `radius`, `wiener_index`, `girth` and `triangle_count`.
+The package has these functions. Click a name to read its section.
+Each function takes a `Graph` of at most 32 vertices. Make a `Graph` with a builder function.
 
-The full list of names, with their types, is in [the Python document](https://github.com/ricemath/ricemath-graph-invariants/blob/main/docs/python.md).
+- Eigenvalues (spectra): [`adjacency_spectrum`](#adjacency_spectrum), [`laplacian_spectrum`](#laplacian_spectrum), [`signless_laplacian_spectrum`](#signless_laplacian_spectrum), [`normalized_laplacian_spectrum`](#normalized_laplacian_spectrum)
+- Spanning trees: [`spanning_tree_count`](#spanning_tree_count)
+- Characteristic polynomials: [`characteristic_polynomial`](#characteristic_polynomial), [`laplacian_characteristic_polynomial`](#laplacian_characteristic_polynomial)
+- Colouring: [`chromatic_polynomial`](#chromatic_polynomial), [`chromatic_number`](#chromatic_number)
+- Tutte polynomial: [`tutte_polynomial`](#tutte_polynomial)
+- Matchings: [`matching_polynomial`](#matching_polynomial), [`perfect_matching_count`](#perfect_matching_count)
+- Independent sets and cliques: [`independence_polynomial`](#independence_polynomial), [`clique_polynomial`](#clique_polynomial), [`independence_number`](#independence_number), [`clique_number`](#clique_number)
+- Counting families of graphs: [`labeled_graph_count`](#labeled_graph_count), [`connected_labeled_graph_count`](#connected_labeled_graph_count), [`labeled_tree_count`](#labeled_tree_count), [`unlabeled_graph_count`](#unlabeled_graph_count), [`unlabeled_tree_count`](#unlabeled_tree_count)
+- Distances and cycles: [`component_count`](#component_count), [`diameter`](#diameter), [`radius`](#radius), [`wiener_index`](#wiener_index), [`girth`](#girth), [`triangle_count`](#triangle_count)
+- Building graphs: [`empty`](#empty), [`path`](#path), [`cycle`](#cycle), [`complete`](#complete), [`star`](#star), [`wheel`](#wheel), [`hypercube`](#hypercube), [`complete_bipartite`](#complete_bipartite), [`grid`](#grid), [`petersen`](#petersen), [`from_edges`](#from_edges)
 
-## Errors and number types
+A `Graph` is a frozen value with two fields. `n` is the number of vertices, an `int`. `adjacency` is a tuple of 32 `int` values. Bit j of item i is 1 when vertices i and j are joined.
+
+### `adjacency_spectrum`
+
+- **In plain words:** Gives the eigenvalues of the adjacency matrix. Use it to study how the edges of a graph are laid out.
+
+- **Call:** `adjacency_spectrum(g: Graph) -> tuple[float, ...]`. The form `adjacency_spectrum_f32(g: Graph) -> tuple[float, ...]` uses 32-bit floats.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning and limits |
+  | --- | --- | --- | --- |
+  | `g` | `Graph` | none | The graph to measure. Limit: 1 to 32 vertices. |
+- **Result:** `tuple[float, ...]`. The eigenvalues, from low to high. One `float` for each vertex.
+- **Errors:**
+  - `GraphInvariantsError`: the method does not settle after 64 sweeps. This does not happen for a valid graph that has at most 32 vertices.
+- **Example:**
+
+```python
+import pyrmathgraphinvariants as gi
+
+print([round(x, 6) for x in gi.adjacency_spectrum(gi.cycle(4))])
+```
+
+```text
+[-2.0, 0.0, 0.0, 2.0]
+```
+
+- **Method:** Cyclic Jacobi iteration.
+
+### `laplacian_spectrum`
+
+- **In plain words:** Gives the eigenvalues of the Laplacian matrix. The number of zero values is the number of separate pieces of the graph. Use it for questions about connection and flow.
+
+- **Call:** `laplacian_spectrum(g: Graph) -> tuple[float, ...]`. The form `laplacian_spectrum_f32(g: Graph) -> tuple[float, ...]` uses 32-bit floats.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning and limits |
+  | --- | --- | --- | --- |
+  | `g` | `Graph` | none | The graph to measure. Limit: 1 to 32 vertices. |
+- **Result:** `tuple[float, ...]`. The eigenvalues, from low to high. One `float` for each vertex.
+- **Errors:**
+  - `GraphInvariantsError`: the method does not settle after 64 sweeps. This does not happen for a valid graph that has at most 32 vertices.
+- **Example:**
+
+```python
+import pyrmathgraphinvariants as gi
+
+print([round(x, 6) for x in gi.laplacian_spectrum(gi.path(3))])
+```
+
+```text
+[0.0, 1.0, 3.0]
+```
+
+- **Method:** Cyclic Jacobi iteration.
+
+### `signless_laplacian_spectrum`
+
+- **In plain words:** Gives the eigenvalues of the signless Laplacian matrix (degrees plus adjacency). Use it to study the bipartite pieces of a graph.
+
+- **Call:** `signless_laplacian_spectrum(g: Graph) -> tuple[float, ...]`. The form `signless_laplacian_spectrum_f32(g: Graph) -> tuple[float, ...]` uses 32-bit floats.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning and limits |
+  | --- | --- | --- | --- |
+  | `g` | `Graph` | none | The graph to measure. Limit: 1 to 32 vertices. |
+- **Result:** `tuple[float, ...]`. The eigenvalues, from low to high. One `float` for each vertex.
+- **Errors:**
+  - `GraphInvariantsError`: the method does not settle after 64 sweeps. This does not happen for a valid graph that has at most 32 vertices.
+- **Example:**
+
+```python
+import pyrmathgraphinvariants as gi
+
+print([round(x, 6) for x in gi.signless_laplacian_spectrum(gi.cycle(4))])
+```
+
+```text
+[-0.0, 2.0, 2.0, 4.0]
+```
+
+- **Method:** Cyclic Jacobi iteration.
+
+### `normalized_laplacian_spectrum`
+
+- **In plain words:** Gives the eigenvalues of the normalized Laplacian matrix. All values are between 0 and 2. Use it to compare graphs of different sizes.
+
+- **Call:** `normalized_laplacian_spectrum(g: Graph) -> tuple[float, ...]`. The form `normalized_laplacian_spectrum_f32(g: Graph) -> tuple[float, ...]` uses 32-bit floats.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning and limits |
+  | --- | --- | --- | --- |
+  | `g` | `Graph` | none | The graph to measure. Limit: 1 to 32 vertices. |
+- **Result:** `tuple[float, ...]`. The eigenvalues, from low to high. One `float` for each vertex.
+- **Errors:**
+  - `GraphInvariantsError`: the method does not settle after 64 sweeps. This does not happen for a valid graph that has at most 32 vertices.
+- **Example:**
+
+```python
+import pyrmathgraphinvariants as gi
+
+print([round(x, 6) for x in gi.normalized_laplacian_spectrum(gi.complete(3))])
+```
+
+```text
+[0.0, 1.5, 1.5]
+```
+
+- **Method:** Cyclic Jacobi iteration.
+
+### `spanning_tree_count`
+
+- **In plain words:** Tells you how many different spanning trees a graph has. Use it to count the ways a network can keep every point joined with the fewest links.
+
+- **Call:** `spanning_tree_count(g: Graph) -> int`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning and limits |
+  | --- | --- | --- | --- |
+  | `g` | `Graph` | none | The graph to measure. Limit: 0 to 32 vertices. |
+- **Result:** `int`. The number of spanning trees. A graph with no vertices gives 0.
+- **Errors:**
+  - `NoValueError` (also an `ArithmeticError`): the count is above the largest 128-bit whole number, for example for `complete(32)`. Use a smaller graph.
+- **Example:**
+
+```python
+import pyrmathgraphinvariants as gi
+
+print(gi.spanning_tree_count(gi.complete(5)))
+```
+
+```text
+125
+```
+
+- **Method:** Determinant of a reduced Laplacian matrix, with three prime moduli (the matrix-tree theorem).
+
+### `characteristic_polynomial`
+
+- **In plain words:** Gives the exact polynomial whose roots are the adjacency eigenvalues. Use it when you need exact whole-number coefficients, not rounded decimals.
+
+- **Call:** `characteristic_polynomial(g: Graph) -> tuple[int, ...]`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning and limits |
+  | --- | --- | --- | --- |
+  | `g` | `Graph` | none | The graph to measure. Limit: 0 to 32 vertices. |
+- **Result:** `tuple[int, ...]`. A polynomial. The tuple holds the coefficients. The first item is the constant term. Each item is a Python `int`.
+- **Errors:**
+  - `NoValueError` (also an `ArithmeticError`): a coefficient is too big for a 128-bit whole number. The cause is the size of the graph. Use a smaller graph.
+- **Example:**
+
+```python
+import pyrmathgraphinvariants as gi
+
+print(gi.characteristic_polynomial(gi.cycle(4)))
+```
+
+```text
+(0, 0, -4, 0, 1)
+```
+
+- **Method:** Faddeev-LeVerrier recursion.
+
+### `laplacian_characteristic_polynomial`
+
+- **In plain words:** Gives the exact polynomial whose roots are the Laplacian eigenvalues. Use it for exact work on the Laplacian spectrum.
+
+- **Call:** `laplacian_characteristic_polynomial(g: Graph) -> tuple[int, ...]`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning and limits |
+  | --- | --- | --- | --- |
+  | `g` | `Graph` | none | The graph to measure. Limit: 0 to 32 vertices. |
+- **Result:** `tuple[int, ...]`. A polynomial. The tuple holds the coefficients. The first item is the constant term. Each item is a Python `int`.
+- **Errors:**
+  - `NoValueError` (also an `ArithmeticError`): a coefficient is too big for a 128-bit whole number. The cause is the size of the graph. Use a smaller graph.
+- **Example:**
+
+```python
+import pyrmathgraphinvariants as gi
+
+print(gi.laplacian_characteristic_polynomial(gi.path(3)))
+```
+
+```text
+(0, 3, -4, 1)
+```
+
+- **Method:** Faddeev-LeVerrier recursion.
+
+### `chromatic_polynomial`
+
+- **In plain words:** Tells you, for each number of colours, how many proper colourings the graph has. Use it for timetable and map-colour questions.
+
+- **Call:** `chromatic_polynomial(g: Graph) -> tuple[int, ...]`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning and limits |
+  | --- | --- | --- | --- |
+  | `g` | `Graph` | none | The graph to measure. Limit: 0 to 32 vertices. |
+- **Result:** `tuple[int, ...]`. A polynomial. The tuple holds the coefficients. The first item is the constant term. Each item is a Python `int`.
+- **Errors:**
+  - None for a valid `Graph`.
+- **Example:**
+
+```python
+import pyrmathgraphinvariants as gi
+
+print(gi.chromatic_polynomial(gi.cycle(3)))
+```
+
+```text
+(0, 2, -3, 1)
+```
+
+- **Method:** Deletion and contraction of edges.
+
+### `chromatic_number`
+
+- **In plain words:** Tells you the fewest colours that colour the graph properly. Use it to find how many time slots or radio channels you need.
+
+- **Call:** `chromatic_number(g: Graph) -> int`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning and limits |
+  | --- | --- | --- | --- |
+  | `g` | `Graph` | none | The graph to measure. Limit: 0 to 32 vertices. |
+- **Result:** `int`. The smallest number of colours. An empty graph with 0 vertices gives 0.
+- **Errors:**
+  - None for a valid `Graph`.
+- **Example:**
+
+```python
+import pyrmathgraphinvariants as gi
+
+print(gi.chromatic_number(gi.petersen()))
+```
+
+```text
+3
+```
+
+- **Method:** Search for the smallest number of colours that works.
+
+### `tutte_polynomial`
+
+- **In plain words:** Gives the Tutte polynomial of a graph. You can read counts from it, such as the number of spanning trees. Use it when you want many facts from one result.
+
+- **Call:** `tutte_polynomial(g: Graph) -> Tutte`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning and limits |
+  | --- | --- | --- | --- |
+  | `g` | `Graph` | none | The graph to measure. Limit: at most 24 edges and 32 vertices. |
+- **Result:** `Tutte`. A frozen object with three fields. `x_degree` is the largest power of x, a `int`. `y_degree` is the largest power of y, a `int`. `coefficients` is a tuple of rows: the item `coefficients[i][j]` is the coefficient of x to the power i and y to the power j.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): the graph has more than 24 edges. Use a graph with at most 24 edges.
+- **Example:**
+
+```python
+import pyrmathgraphinvariants as gi
+
+t = gi.tutte_polynomial(gi.cycle(3))
+print(t.x_degree, t.y_degree)
+print(t.coefficients)
+```
+
+```text
+2 1
+((0, 1), (1, 0), (1, 0))
+```
+
+- **Method:** Deletion and contraction of edges.
+
+### `matching_polynomial`
+
+- **In plain words:** Counts the matchings of each size and gives them as one polynomial. Use it for pairing problems, such as pairing workers with tasks.
+
+- **Call:** `matching_polynomial(g: Graph) -> tuple[int, ...]`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning and limits |
+  | --- | --- | --- | --- |
+  | `g` | `Graph` | none | The graph to measure. Limit: 0 to 32 vertices. |
+- **Result:** `tuple[int, ...]`. A polynomial. The tuple holds the coefficients. The first item is the constant term. Each item is a Python `int`.
+- **Errors:**
+  - None for a valid `Graph`.
+- **Example:**
+
+```python
+import pyrmathgraphinvariants as gi
+
+print(gi.matching_polynomial(gi.path(4)))
+```
+
+```text
+(1, 0, -3, 0, 1)
+```
+
+- **Method:** Recursion on edges and vertices.
+
+### `perfect_matching_count`
+
+- **In plain words:** Tells you how many ways you can pair all vertices so that each vertex is in one pair. It gives 0 when no such pairing exists.
+
+- **Call:** `perfect_matching_count(g: Graph) -> int`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning and limits |
+  | --- | --- | --- | --- |
+  | `g` | `Graph` | none | The graph to measure. Limit: 0 to 32 vertices. |
+- **Result:** `int`. The number of perfect matchings. A perfect matching uses every vertex once.
+- **Errors:**
+  - None for a valid `Graph`.
+- **Example:**
+
+```python
+import pyrmathgraphinvariants as gi
+
+print(gi.perfect_matching_count(gi.cycle(4)))
+```
+
+```text
+2
+```
+
+- **Method:** Recursion on sets of vertices.
+
+### `independence_polynomial`
+
+- **In plain words:** Counts the independent sets of each size and gives them as one polynomial. Use it when you pick items that must not touch.
+
+- **Call:** `independence_polynomial(g: Graph) -> tuple[int, ...]`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning and limits |
+  | --- | --- | --- | --- |
+  | `g` | `Graph` | none | The graph to measure. Limit: 0 to 32 vertices. |
+- **Result:** `tuple[int, ...]`. A polynomial. The tuple holds the coefficients. The first item is the constant term. Each item is a Python `int`.
+- **Errors:**
+  - None for a valid `Graph`.
+- **Example:**
+
+```python
+import pyrmathgraphinvariants as gi
+
+print(gi.independence_polynomial(gi.cycle(4)))
+```
+
+```text
+(1, 4, 2)
+```
+
+- **Method:** Recursion on vertices.
+
+### `clique_polynomial`
+
+- **In plain words:** Counts the cliques of each size and gives them as one polynomial. Use it to study tight groups in a network.
+
+- **Call:** `clique_polynomial(g: Graph) -> tuple[int, ...]`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning and limits |
+  | --- | --- | --- | --- |
+  | `g` | `Graph` | none | The graph to measure. Limit: 0 to 32 vertices. |
+- **Result:** `tuple[int, ...]`. A polynomial. The tuple holds the coefficients. The first item is the constant term. Each item is a Python `int`.
+- **Errors:**
+  - None for a valid `Graph`.
+- **Example:**
+
+```python
+import pyrmathgraphinvariants as gi
+
+print(gi.clique_polynomial(gi.complete(3)))
+```
+
+```text
+(1, 3, 3, 1)
+```
+
+- **Method:** Recursion on vertices.
+
+### `independence_number`
+
+- **In plain words:** Tells you the size of the largest independent set. Use it to find the most items you can pick when no two may touch.
+
+- **Call:** `independence_number(g: Graph) -> int`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning and limits |
+  | --- | --- | --- | --- |
+  | `g` | `Graph` | none | The graph to measure. Limit: 0 to 32 vertices. |
+- **Result:** `int`. The size of the largest independent set.
+- **Errors:**
+  - None for a valid `Graph`.
+- **Example:**
+
+```python
+import pyrmathgraphinvariants as gi
+
+print(gi.independence_number(gi.petersen()))
+```
+
+```text
+4
+```
+
+- **Method:** Search over sets of vertices.
+
+### `clique_number`
+
+- **In plain words:** Tells you the size of the largest clique. Use it to find the biggest group in which everyone knows everyone.
+
+- **Call:** `clique_number(g: Graph) -> int`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning and limits |
+  | --- | --- | --- | --- |
+  | `g` | `Graph` | none | The graph to measure. Limit: 0 to 32 vertices. |
+- **Result:** `int`. The size of the largest clique.
+- **Errors:**
+  - None for a valid `Graph`.
+- **Example:**
+
+```python
+import pyrmathgraphinvariants as gi
+
+print(gi.clique_number(gi.complete(4)))
+```
+
+```text
+4
+```
+
+- **Method:** Search over sets of vertices.
+
+### `labeled_graph_count`
+
+- **In plain words:** Tells you how many different graphs you can draw on `n` named vertices.
+
+- **Call:** `labeled_graph_count(n: int) -> int`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning and limits |
+  | --- | --- | --- | --- |
+  | `n` | `int` | vertices | The number of vertices. Limit: 0 to 16. |
+- **Result:** `int`. A whole number of graphs or trees. Python `int`, exact.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): `n` is above 16. Use `n` from 0 to 16.
+- **Example:**
+
+```python
+import pyrmathgraphinvariants as gi
+
+print(gi.labeled_graph_count(4))
+```
+
+```text
+64
+```
+
+- **Method:** The formula 2 to the power of n(n-1)/2.
+
+### `connected_labeled_graph_count`
+
+- **In plain words:** Tells you how many of the graphs on `n` named vertices are in one piece.
+
+- **Call:** `connected_labeled_graph_count(n: int) -> int`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning and limits |
+  | --- | --- | --- | --- |
+  | `n` | `int` | vertices | The number of vertices. Limit: 0 to 16. |
+- **Result:** `int`. A whole number of graphs or trees. Python `int`, exact.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): `n` is above 16. Use `n` from 0 to 16.
+- **Example:**
+
+```python
+import pyrmathgraphinvariants as gi
+
+print(gi.connected_labeled_graph_count(4))
+```
+
+```text
+38
+```
+
+- **Method:** A recurrence over the sizes of the pieces.
+
+### `labeled_tree_count`
+
+- **In plain words:** Tells you how many trees you can build on `n` named vertices.
+
+- **Call:** `labeled_tree_count(n: int) -> int`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning and limits |
+  | --- | --- | --- | --- |
+  | `n` | `int` | vertices | The number of vertices. Limit: 0 to 28. |
+- **Result:** `int`. A whole number of graphs or trees. Python `int`, exact.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): `n` is above 28. Use `n` from 0 to 28.
+- **Example:**
+
+```python
+import pyrmathgraphinvariants as gi
+
+print(gi.labeled_tree_count(5))
+```
+
+```text
+125
+```
+
+- **Method:** Cayley's formula: n to the power of n-2.
+
+### `unlabeled_graph_count`
+
+- **In plain words:** Tells you how many graphs on `n` vertices are different when you ignore the names of the vertices.
+
+- **Call:** `unlabeled_graph_count(n: int) -> int`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning and limits |
+  | --- | --- | --- | --- |
+  | `n` | `int` | vertices | The number of vertices. Limit: 0 to 16. |
+- **Result:** `int`. A whole number of graphs or trees. Python `int`, exact.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): `n` is above 16. Use `n` from 0 to 16.
+- **Example:**
+
+```python
+import pyrmathgraphinvariants as gi
+
+print(gi.unlabeled_graph_count(4))
+```
+
+```text
+11
+```
+
+- **Method:** Counting by the cycle types of the renamings of vertices.
+
+### `unlabeled_tree_count`
+
+- **In plain words:** Tells you how many trees on `n` vertices are different when you ignore the names of the vertices.
+
+- **Call:** `unlabeled_tree_count(n: int) -> int`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning and limits |
+  | --- | --- | --- | --- |
+  | `n` | `int` | vertices | The number of vertices. Limit: 0 to 84. |
+- **Result:** `int`. A whole number of graphs or trees. Python `int`, exact.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): `n` is above 84. Use `n` from 0 to 84.
+- **Example:**
+
+```python
+import pyrmathgraphinvariants as gi
+
+print(gi.unlabeled_tree_count(6))
+```
+
+```text
+6
+```
+
+- **Method:** Counting of rooted trees, then a correction for the root.
+
+### `component_count`
+
+- **In plain words:** Tells you how many separate pieces the graph has. Use it to check that a network is in one piece.
+
+- **Call:** `component_count(g: Graph) -> int`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning and limits |
+  | --- | --- | --- | --- |
+  | `g` | `Graph` | none | The graph to measure. Limit: 0 to 32 vertices. |
+- **Result:** `int`. The number of separate pieces of the graph.
+- **Errors:**
+  - None for a valid `Graph`.
+- **Example:**
+
+```python
+import pyrmathgraphinvariants as gi
+
+print(gi.component_count(gi.empty(3)))
+```
+
+```text
+3
+```
+
+- **Method:** Search from each vertex that is not yet reached.
+
+### `diameter`
+
+- **In plain words:** Tells you the longest of all the shortest trips between two vertices. Use it to find the worst case for a message that crosses a network.
+
+- **Call:** `diameter(g: Graph) -> int`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning and limits |
+  | --- | --- | --- | --- |
+  | `g` | `Graph` | none | The graph to measure. Limit: 1 to 32 vertices, connected. |
+- **Result:** `int`. The longest shortest trip, as a number of edges.
+- **Errors:**
+  - `NoValueError` (also an `ArithmeticError`): the graph has no vertices, or it is not connected. Join the vertices, or use `component_count` first.
+- **Example:**
+
+```python
+import pyrmathgraphinvariants as gi
+
+print(gi.diameter(gi.petersen()))
+```
+
+```text
+2
+```
+
+- **Method:** Breadth-first search from each vertex.
+
+### `radius`
+
+- **In plain words:** Tells you how far the best-placed vertex is from the vertex that is farthest from it. Use it to find how well one hub can reach all points.
+
+- **Call:** `radius(g: Graph) -> int`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning and limits |
+  | --- | --- | --- | --- |
+  | `g` | `Graph` | none | The graph to measure. Limit: 1 to 32 vertices, connected. |
+- **Result:** `int`. The smallest, over all vertices, of the longest trip from that vertex. A number of edges.
+- **Errors:**
+  - `NoValueError` (also an `ArithmeticError`): the graph has no vertices, or it is not connected. Join the vertices, or use `component_count` first.
+- **Example:**
+
+```python
+import pyrmathgraphinvariants as gi
+
+print(gi.radius(gi.path(5)))
+```
+
+```text
+2
+```
+
+- **Method:** Breadth-first search from each vertex.
+
+### `wiener_index`
+
+- **In plain words:** Adds up the shortest distances of all pairs of vertices. Use it as one number for how spread out a network is.
+
+- **Call:** `wiener_index(g: Graph) -> int`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning and limits |
+  | --- | --- | --- | --- |
+  | `g` | `Graph` | none | The graph to measure. Limit: 1 to 32 vertices, connected. |
+- **Result:** `int`. The sum of the shortest trips over all pairs of vertices. A number of edges.
+- **Errors:**
+  - `NoValueError` (also an `ArithmeticError`): the graph has no vertices, or it is not connected. Join the vertices, or use `component_count` first.
+- **Example:**
+
+```python
+import pyrmathgraphinvariants as gi
+
+print(gi.wiener_index(gi.path(4)))
+```
+
+```text
+10
+```
+
+- **Method:** Breadth-first search from each vertex.
+
+### `girth`
+
+- **In plain words:** Tells you the length of the shortest cycle. Use it to find the tightest loop in a network.
+
+- **Call:** `girth(g: Graph) -> int`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning and limits |
+  | --- | --- | --- | --- |
+  | `g` | `Graph` | none | The graph to measure. Limit: 0 to 32 vertices. |
+- **Result:** `int`. The length of the shortest cycle, as a number of edges.
+- **Errors:**
+  - `NoValueError` (also an `ArithmeticError`): the graph has no cycle (for example a tree). Test with `component_count` and the edge count, or catch the error.
+- **Example:**
+
+```python
+import pyrmathgraphinvariants as gi
+
+print(gi.girth(gi.petersen()))
+```
+
+```text
+5
+```
+
+- **Method:** Breadth-first search from each vertex.
+
+### `triangle_count`
+
+- **In plain words:** Tells you how many triangles the graph has. A triangle is three vertices that are all joined. Use it to measure how tightly a network groups.
+
+- **Call:** `triangle_count(g: Graph) -> int`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning and limits |
+  | --- | --- | --- | --- |
+  | `g` | `Graph` | none | The graph to measure. Limit: 0 to 32 vertices. |
+- **Result:** `int`. The number of triangles. A triangle is 3 vertices that are all joined.
+- **Errors:**
+  - None for a valid `Graph`.
+- **Example:**
+
+```python
+import pyrmathgraphinvariants as gi
+
+print(gi.triangle_count(gi.complete(4)))
+```
+
+```text
+4
+```
+
+- **Method:** Count of shared neighbours on each edge.
+
+### `empty`
+
+- **In plain words:** Makes a graph with `n` vertices and no edge. Use it as a start, then add edges.
+
+- **Call:** `empty(n: int) -> Graph`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning and limits |
+  | --- | --- | --- | --- |
+  | `n` | `int` | vertices | The number of vertices. Limit: 0 to 32. |
+- **Result:** `Graph`. A `Graph`.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): `n` is above 32. Use `n` from 0 to 32.
+- **Example:**
+
+```python
+import pyrmathgraphinvariants as gi
+
+print(gi.empty(3))
+```
+
+```text
+Graph(n=3, adjacency=(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0))
+```
+
+- **Method:** Checks `n`, then fills a fixed table with no edge.
+
+### `path`
+
+- **In plain words:** Makes a path: the vertices 0 to n-1 in a line. Each vertex joins the next one.
+
+- **Call:** `path(n: int) -> Graph`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning and limits |
+  | --- | --- | --- | --- |
+  | `n` | `int` | vertices | The number of vertices. Limit: 0 to 32. |
+- **Result:** `Graph`. A `Graph`.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): `n` is above 32. Use a smaller `n`.
+- **Example:**
+
+```python
+import pyrmathgraphinvariants as gi
+
+print(gi.path(3).adjacency[:3])
+```
+
+```text
+(2, 5, 2)
+```
+
+- **Method:** Sets the edge (i, i+1) for each i.
+
+### `cycle`
+
+- **In plain words:** Makes a cycle: a path whose last vertex joins the first one.
+
+- **Call:** `cycle(n: int) -> Graph`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning and limits |
+  | --- | --- | --- | --- |
+  | `n` | `int` | vertices | The number of vertices. Limit: 3 to 32. |
+- **Result:** `Graph`. A `Graph`.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): `n` is below 3 or above 32. Use `n` from 3 to 32.
+- **Example:**
+
+```python
+import pyrmathgraphinvariants as gi
+
+print(gi.cycle(4).adjacency[:4])
+```
+
+```text
+(10, 5, 10, 5)
+```
+
+- **Method:** A path plus the edge from the last vertex to the first.
+
+### `complete`
+
+- **In plain words:** Makes a graph in which each vertex joins each other vertex.
+
+- **Call:** `complete(n: int) -> Graph`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning and limits |
+  | --- | --- | --- | --- |
+  | `n` | `int` | vertices | The number of vertices. Limit: 0 to 32. |
+- **Result:** `Graph`. A `Graph`.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): `n` is above 32. Use a smaller `n`.
+- **Example:**
+
+```python
+import pyrmathgraphinvariants as gi
+
+print(gi.complete(3).adjacency[:3])
+```
+
+```text
+(6, 5, 3)
+```
+
+- **Method:** Sets every edge.
+
+### `star`
+
+- **In plain words:** Makes a star: vertex 0 joins each other vertex, and no other edge exists.
+
+- **Call:** `star(n: int) -> Graph`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning and limits |
+  | --- | --- | --- | --- |
+  | `n` | `int` | vertices | The number of vertices, with one centre. Limit: 1 to 32. |
+- **Result:** `Graph`. A `Graph`.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): `n` is 0 or above 32. Use `n` from 1 to 32.
+- **Example:**
+
+```python
+import pyrmathgraphinvariants as gi
+
+print(gi.star(4).adjacency[:4])
+```
+
+```text
+(14, 1, 1, 1)
+```
+
+- **Method:** Joins vertex 0 to each other vertex.
+
+### `wheel`
+
+- **In plain words:** Makes a wheel: a cycle of n-1 vertices and one centre that joins all of them.
+
+- **Call:** `wheel(n: int) -> Graph`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning and limits |
+  | --- | --- | --- | --- |
+  | `n` | `int` | vertices | The number of vertices, with one centre. Limit: 4 to 32. |
+- **Result:** `Graph`. A `Graph`.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): `n` is below 4 or above 32. Use `n` from 4 to 32.
+- **Example:**
+
+```python
+import pyrmathgraphinvariants as gi
+
+print(gi.wheel(4).adjacency[:4])
+```
+
+```text
+(14, 13, 11, 7)
+```
+
+- **Method:** A cycle on n-1 vertices plus a centre that joins all of them.
+
+### `hypercube`
+
+- **In plain words:** Makes a hypercube: the vertices are the numbers 0 to 2^d - 1, and two vertices join when their binary forms differ in one bit.
+
+- **Call:** `hypercube(d: int) -> Graph`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning and limits |
+  | --- | --- | --- | --- |
+  | `d` | `int` | dimensions | The number of dimensions. The graph has 2 to the power d vertices. Limit: 0 to 5. |
+- **Result:** `Graph`. A `Graph`.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): `d` is above 5. Use `d` from 0 to 5.
+- **Example:**
+
+```python
+import pyrmathgraphinvariants as gi
+
+print(gi.hypercube(2).n)
+```
+
+```text
+4
+```
+
+- **Method:** Joins two numbers that differ in one bit.
+
+### `complete_bipartite`
+
+- **In plain words:** Makes two groups of vertices, a and b in size. Each vertex of one group joins each vertex of the other group.
+
+- **Call:** `complete_bipartite(a: int, b: int) -> Graph`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning and limits |
+  | --- | --- | --- | --- |
+  | `a` | `int` | vertices | The size of the first group. |
+  | `b` | `int` | vertices | The size of the second group. Limit: a + b is at most 32. |
+- **Result:** `Graph`. A `Graph`.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): `a` + `b` is above 32. Use smaller groups.
+- **Example:**
+
+```python
+import pyrmathgraphinvariants as gi
+
+print(gi.complete_bipartite(2, 3).n)
+```
+
+```text
+5
+```
+
+- **Method:** Joins each vertex of group a to each vertex of group b.
+
+### `grid`
+
+- **In plain words:** Makes a grid of r rows and c columns. Each vertex joins its neighbours to the left, right, above and below.
+
+- **Call:** `grid(r: int, c: int) -> Graph`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning and limits |
+  | --- | --- | --- | --- |
+  | `r` | `int` | rows | The number of rows. |
+  | `c` | `int` | columns | The number of columns. Limit: r times c is at most 32. |
+- **Result:** `Graph`. A `Graph`.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): `r` times `c` is above 32. Use a smaller grid.
+- **Example:**
+
+```python
+import pyrmathgraphinvariants as gi
+
+print(gi.grid(2, 3).n)
+```
+
+```text
+6
+```
+
+- **Method:** Joins each cell to the cell on its right and the cell below it.
+
+### `petersen`
+
+- **In plain words:** Makes the Petersen graph, a well known graph with 10 vertices and 15 edges.
+
+- **Call:** `petersen() -> Graph`
+- **Inputs:**
+
+  None. The function takes no argument.
+- **Result:** `Graph`. The Petersen graph: 10 vertices, 15 edges.
+- **Errors:**
+  - None.
+- **Example:**
+
+```python
+import pyrmathgraphinvariants as gi
+
+print(gi.petersen().n)
+```
+
+```text
+10
+```
+
+- **Method:** A fixed table of 15 edges.
+
+### `from_edges`
+
+- **In plain words:** Makes a graph from a list of pairs of vertices. Use it to enter your own network.
+
+- **Call:** `from_edges(n: int, edges: Sequence[tuple[int, int]]) -> Graph`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning and limits |
+  | --- | --- | --- | --- |
+  | `n` | `int` | vertices | The number of vertices. Limit: 0 to 32. |
+  | `edges` | `Sequence[tuple[int, int]]` | vertex numbers | The pairs of vertices to join. Each number is from 0 to n - 1. |
+- **Result:** `Graph`. A `Graph`.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): `n` is above 32, a vertex number is `n` or more, or a pair joins a vertex to itself. Correct the pair that the `reason` names.
+- **Example:**
+
+```python
+import pyrmathgraphinvariants as gi
+
+g = gi.from_edges(4, [(0, 1), (1, 2), (2, 3)])
+print(gi.diameter(g))
+```
+
+```text
+3
+```
+
+- **Method:** Checks each pair, then sets the edge in a fixed table.
+
+## Errors
 
 All errors of the core are subclasses of `GraphInvariantsError`.
-`InvalidInputError` is also a `ValueError`.
-`NoValueError` is also an `ArithmeticError`.
-`NullPointerError` means that a required C pointer is null.
-`LibraryNotFoundError` is an `OSError` that you see when the ctypes layer cannot find its C library.
-Python can also raise `TypeError`, `ValueError` or `OverflowError` before the core runs.
 
-Every exact value is a Python `int`, also a 128-bit result or a signed polynomial coefficient.
-Polynomials are tuples of coefficients that start with the constant term.
-`Graph` and `Tutte` are frozen values.
-A spectrum is a tuple of Python floats in ascending order.
+- `InvalidInputError` is also a `ValueError`. An argument is wrong or out of range.
+- `NoValueError` is also an `ArithmeticError`. The value does not exist, or it is too big.
+- `NullPointerError` means that a required pointer is null. You do not see it in normal use.
+- Python can also raise `TypeError`, `ValueError` or `OverflowError` before the core runs, for example for a negative number or a text instead of a number.
+
+Each error has these attributes:
+
+- `kind_name`: the kind as text, for example `"invalid_input"` or `"no_value"`.
+- `field`: the name of the argument that caused the error.
+- `reason`: a sentence that says what is wrong.
+- `code`, `kind` and `position`: numbers for the core status.
+- `expected`, `found`, `index`, `expected_value` and `found_value`: extra numbers, or `None` when the core gives none.
+
+```python
+import pyrmathgraphinvariants as gi
+
+try:
+    gi.cycle(2)
+except gi.InvalidInputError as error:
+    print(error.kind_name, error.field, error.reason)
+except gi.NoValueError as error:
+    print("no value:", error.reason)
+```
+
+```text
+invalid_input n a cycle needs at least 3 vertices
+```
+
+For more detail, read [the Python document](https://github.com/ricemath/ricemath-graph-invariants/blob/main/docs/python.md).
+
+## Number types
+
+- Every exact value is a Python `int`. This is also true for a 128-bit result or a signed polynomial coefficient.
+- A polynomial is a tuple of `int` values. The first item is the constant term.
+- `Graph` and `Tutte` are frozen values: you cannot change them.
+- A spectrum is a tuple of Python `float` values in ascending order. The `_f32` forms compute with 32-bit floats and give Python floats.
 
 ## Accuracy
 
-The validation report has 903 exact rows: 856 equal results of an exact Python reference and 47 expected errors.
-Spectra have 424 rows for the two precisions.
-Each spectrum row must keep the eigenvalue error within k times epsilon times max(1, the largest absolute eigenvalue).
+The checks compare each result with a separate exact reference program.
+There are 903 exact checks: 856 equal results and 47 expected errors.
+Spectra have 424 checks for the two precisions.
+Each spectrum check must keep the eigenvalue error within k times epsilon times max(1, the largest absolute eigenvalue).
+Epsilon is the smallest step of the float type.
 The largest measured normalized error is 5.971, and the largest k is 64.
-These numbers come from fixture measurements.
-They are not error guarantees for every graph.
+These numbers come from the test set. They are not error guarantees for every graph.
 Read [the validation report](https://github.com/ricemath/ricemath-graph-invariants/blob/main/docs/validation-report.json) for the details.
 
-## Rust core
+## Release notes
 
-The package calls the Rust crate `ricemath-graph-invariants`.
-The crate is on [crates.io](https://crates.io/crates/ricemath-graph-invariants).
+Newest first. Only changes that a Python user can see are here.
 
-## Licence
+### 0.1.2 (2026-12-14)
 
-MIT OR Apache-2.0
+- New pages. Each function has a section in plain words with its inputs, its result, its errors and an example.
+- No change to the functions or their results.
+
+### 0.1.1 (2026-12-11)
+
+- All the invariant functions of the Rust crate, called from Python.
+- Exact results are Python integers. Spectra are Python floats.
+- It uses the standard library only.
+
+The full list is in [the changelog](https://github.com/ricemath/ricemath-graph-invariants/blob/main/CHANGELOG.md).
+
+## Help
+
+To ask a question or report a fault, open an issue at [the issues page](https://github.com/ricemath/ricemath-graph-invariants/issues).
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-graph-invariants/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-graph-invariants/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->

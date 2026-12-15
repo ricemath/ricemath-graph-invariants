@@ -68,9 +68,17 @@ sub spanning_tree_count {
 }
 1;
 __END__
+
 =head1 NAME
 
 Math::RiceMath::GraphInvariants::Trees - Exact spanning tree count
+
+=head1 SYNOPSIS
+
+    use Math::RiceMath::GraphInvariants::Trees qw(spanning_tree_count);
+    use Math::RiceMath::GraphInvariants::Graph ();
+
+    print spanning_tree_count( Math::RiceMath::GraphInvariants::Graph->cycle(4) ), "\n";
 
 =head1 DESCRIPTION
 
@@ -78,5 +86,13 @@ C<spanning_tree_count(g)> returns the reduced Laplacian determinant using
 three prime moduli and Chinese remainder reconstruction, in the Rust order.
 Empty and disconnected graphs give zero; one vertex gives one.
 Core Math::BigInt preserves every digit; a count above u128 throws NoValue.
+
+=head1 AUTHOR
+
+Kevin J. Rice E<lt>info@ricemath.comE<gt>
+
+=head1 LICENSE
+
+Copyright Kevin J. Rice. This software is available under MIT OR Apache-2.0.
 
 =cut

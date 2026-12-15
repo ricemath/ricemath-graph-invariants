@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ricemath/ricemath-graph-invariants-rust/go/internal/fixture"
+	"ricemath.com/graph-invariants/internal/fixture"
 )
 
 // report has the same counts and epsilon-scaled worst error as the Rust replay.
@@ -183,7 +183,13 @@ func sameExact(a, b []*big.Int) bool {
 
 func readReplayTable(t replayTesting, file string) *fixture.Table {
 	t.Helper()
-	table, err := fixture.Read(file)
+	var table *fixture.Table
+	var err error
+	if strings.HasPrefix(file, "tests/data/") {
+		table, err = readRepoTable(t.(*testing.T), file)
+	} else {
+		table, err = fixture.Read(file)
+	}
 	if err != nil {
 		t.Fatalf("%s: %v", file, err)
 		return nil
@@ -198,7 +204,7 @@ func readReplayTable(t replayTesting, file string) *fixture.Table {
 
 // replayExact compares every O and present X value exactly; errors match kind and input name.
 func replayExact(t replayTesting, name string, f func(*Graph, []int) ([]*big.Int, error)) report {
-	return replayExactFile(t, "../tests/fixtures/exact.tsv", name, f)
+	return replayExactFile(t, "testdata/fixtures/exact.tsv", name, f)
 }
 
 func replayExactFile(t replayTesting, file, name string, f func(*Graph, []int) ([]*big.Int, error)) report {
@@ -285,9 +291,9 @@ func maxDiff(a, b []float64) float64 {
 // replayFloat preserves O: error <= k*eps*scale; X adds max|X-O| to that bound.
 // Worst is max O error/(eps*scale); no fixture tolerance is widened.
 func replayFloat[T Float](t replayTesting, name string, f func(*Graph, []int) ([]T, error)) report {
-	file := "../tests/fixtures/values.tsv"
+	file := "testdata/fixtures/values.tsv"
 	if is32[T]() {
-		file = "../tests/fixtures/values_f32.tsv"
+		file = "testdata/fixtures/values_f32.tsv"
 	}
 	table := readReplayTable(t, file)
 	var r report
@@ -365,7 +371,7 @@ func TestReplayGuards(t *testing.T) {
 	if len(c.messages) != 1 || !strings.Contains(c.messages[0], "no rows") {
 		t.Fatal(c.messages)
 	}
-	table := readReplayTable(t, "../tests/fixtures/values.tsv")
+	table := readReplayTable(t, "testdata/fixtures/values.tsv")
 	next := 0
 	c = new(replayCapture)
 	r = replayFloat[float64](c, "adjacency_spectrum", func(_ *Graph, _ []int) ([]float64, error) {

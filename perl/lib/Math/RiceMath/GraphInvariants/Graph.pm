@@ -7,7 +7,7 @@ use warnings;
 
 use Math::RiceMath::GraphInvariants::Error ();
 
-our $VERSION = '0.1.1';
+our $VERSION = 'v0.1.2';
 
 use constant MAX_VERTICES => 32;
 use constant MASK         => 0xFFFF_FFFF;
@@ -333,5 +333,13 @@ C<low_bits>, C<bit> and C<lowest> are the bit helpers.
 
 The iterator of C<edges>. The method C<next_edge> returns C<[u, v]> with
 C<u E<lt> v> in ascending order, then C<undef>.
+
+=head1 AUTHOR
+
+Kevin J. Rice E<lt>info@ricemath.comE<gt>
+
+=head1 LICENSE
+
+Copyright Kevin J. Rice. This software is available under MIT OR Apache-2.0.
 
 =cut

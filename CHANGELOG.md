@@ -1,33 +1,48 @@
-# Changelog
+# Release notes
 
 ## Unreleased
 
-- C library `capi/` (static and shared library, no_std static library, generated header `capi/include/ricemath_graphinv.h`, every function, spectra in f64 and f32, not published).
-- WebAssembly module `wasm/` and JavaScript wrapper `wasm/js/` (`@ricemath/graph-invariants`, private, not published); exact integers as BigInt; every fixture row replays under Node with the words of the native build.
-- Python package `python/ricemath_graph_invariants` (ctypes over the C library, standard library only, not published); every fixture row replays with the words of the Rust core.
+These changes are in the repository. No package registry has them yet.
 
-## 0.1.0
+- C library in `capi/`: static and shared library, a header file, every function, and spectra in `f64` and `f32`. Build it from a checkout.
+- Go, Perl, MATLAB and Octave, and Excel: build each one from a checkout. See the page of each language.
 
-Prepared for the owner's first publish; publication remains disabled.
+## Rust 0.1.2 and Python 0.1.2 (2026-12-14)
 
-- Shared API: `Graph` (at most 32 vertices), builders and edits, `IntPoly`, `TuttePoly`,
-  `Error`, sealed `Float` for f32 and f64, and `VERSION`.
-- `spectrum`: `adjacency_spectrum`, `laplacian_spectrum`, `signless_laplacian_spectrum`,
-  `normalized_laplacian_spectrum`, using cyclic Jacobi iteration and libm square roots.
-- `trees`: `spanning_tree_count`, exact by modular determinants.
-- `charpoly`: `characteristic_polynomial`, `laplacian_characteristic_polynomial`.
-- `chromatic`: `chromatic_polynomial`, `chromatic_number`.
-- `tutte`: `tutte_polynomial`, for at most 24 edges.
-- `matching`: `matching_polynomial`, `perfect_matching_count`.
-- `independence`: `independence_polynomial`, `clique_polynomial`, `independence_number`,
-  `clique_number`.
-- `families`: `labeled_graph_count`, `connected_labeled_graph_count`, `labeled_tree_count`,
-  `unlabeled_graph_count`, `unlabeled_tree_count`.
-- `metric`: `component_count`, `diameter`, `radius`, `wiener_index`, `girth`, `triangle_count`.
-- All 27 invariant functions re-exported at the crate root; no allocation or unsafe code;
-  no_std support and checked integer arithmetic.
-- Independent generated fixtures, specs, property tests and a reproducible validation report
-  (`examples/validation_report.rs`, `docs/validation-report.json`). README records agreement.
-- Offline gate checks fixtures, specs, lint standard v1, formatting, tests in both feature modes,
-  report reproducibility and documentation; microcontroller build when its target is installed.
-- Dual MIT OR Apache-2.0 licence, provenance and citation metadata.
+- New pages. Each function has a section in plain words with its inputs, its result, its errors and an example.
+- No change to the functions or their results.
+
+## Python 0.1.1 (2026-12-11)
+
+Package `pyrmathgraphinvariants` on PyPI.
+
+- All the invariant functions of the Rust crate, called from Python.
+- Exact results are Python integers. Spectra are Python floats.
+- It uses the standard library only.
+
+## JavaScript 0.1.1 (2026-12-11)
+
+Package `@ricemath/graph-invariants` on npm.
+
+- All the invariant functions of the Rust crate, for Node and for the browser (WebAssembly).
+- Exact results are `BigInt` values.
+
+## Rust 0.1.1 (2026-12-08)
+
+Crate `ricemath-graph-invariants` on crates.io.
+
+- Package update. The functions are the same as in 0.1.0.
+
+## Rust 0.1.0 (2026-12-08)
+
+First release of the crate `ricemath-graph-invariants` on crates.io.
+
+- Graphs: `Graph` (at most 32 vertices), builders and edits, `IntPoly`, `TuttePoly`, `Error`, the `Float` type for `f32` and `f64`, and `VERSION`.
+- Spectra: `adjacency_spectrum`, `laplacian_spectrum`, `signless_laplacian_spectrum`, `normalized_laplacian_spectrum`.
+- Trees: `spanning_tree_count`, exact.
+- Polynomials: `characteristic_polynomial`, `laplacian_characteristic_polynomial`, `chromatic_polynomial`, `tutte_polynomial` (at most 24 edges), `matching_polynomial`, `independence_polynomial`, `clique_polynomial`.
+- Numbers: `chromatic_number`, `perfect_matching_count`, `independence_number`, `clique_number`.
+- Counts of graph families: `labeled_graph_count`, `connected_labeled_graph_count`, `labeled_tree_count`, `unlabeled_graph_count`, `unlabeled_tree_count`.
+- Distances and cycles: `component_count`, `diameter`, `radius`, `wiener_index`, `girth`, `triangle_count`.
+- All 27 functions are at the crate root. The crate does not allocate memory, has no unsafe code, works with `no_std`, and checks integer arithmetic.
+- Dual licence: MIT or Apache-2.0.

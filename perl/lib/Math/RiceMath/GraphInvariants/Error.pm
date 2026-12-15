@@ -8,7 +8,7 @@ use warnings;
 use Carp qw(croak);
 use overload '""' => \&to_string, fallback => 1;
 
-our $VERSION = '0.1.1';
+our $VERSION = 'v0.1.2';
 
 sub new {
     my ( $class, %field ) = @_;
@@ -105,5 +105,13 @@ The fields C<name> and C<reason>.
 
 The field C<reason>. The class method C<overflow> throws the error for an
 integer result that does not fit its type.
+
+=head1 AUTHOR
+
+Kevin J. Rice E<lt>info@ricemath.comE<gt>
+
+=head1 LICENSE
+
+Copyright Kevin J. Rice. This software is available under MIT OR Apache-2.0.
 
 =cut

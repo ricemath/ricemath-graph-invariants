@@ -121,9 +121,18 @@ sub walk_count        { my ( $g, $k ) = @_; return walks( $g, $k, 0 ); }
 sub closed_walk_count { my ( $g, $k ) = @_; return walks( $g, $k, 1 ); }
 1;
 __END__
+
 =head1 NAME
 
 Math::RiceMath::GraphInvariants::Charpoly - Exact characteristic polynomials and walks
+
+=head1 SYNOPSIS
+
+    use Math::RiceMath::GraphInvariants::Charpoly qw(characteristic_polynomial);
+    use Math::RiceMath::GraphInvariants::Graph ();
+
+    my $poly = characteristic_polynomial( Math::RiceMath::GraphInvariants::Graph->cycle(4) );
+    print join( q{ }, @{ $poly->coefficients } ), "\n";
 
 =head1 DESCRIPTION
 
@@ -137,5 +146,13 @@ C<walk_count(g,k)> sums A^k; C<closed_walk_count(g,k)> takes its trace, using
 checked u128 vectors in O(k(n+m)) and O(nk(n+m)) time respectively.
 Length zero gives vertex count. k above 128 throws InvalidInput named C<k>;
 intermediate overflow throws NoValue.
+
+=head1 AUTHOR
+
+Kevin J. Rice E<lt>info@ricemath.comE<gt>
+
+=head1 LICENSE
+
+Copyright Kevin J. Rice. This software is available under MIT OR Apache-2.0.
 
 =cut
