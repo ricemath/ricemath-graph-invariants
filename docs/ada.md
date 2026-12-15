@@ -302,7 +302,7 @@ A function that can fail returns a record with `Value` and `Fault`. `Fault.Kind`
 
 **Example:** `R.Tutte.Tutte_Polynomial (G)`, with `package R renames Ricemath_Graph_Invariants`.
 
-Helper in `Ricemath_Graph_Invariants.Exact`: `Value (N)` wraps a count `N` in a result with `Fault.Kind = Ok`. It has no error case.
+Helper in `Ricemath_Graph_Invariants.Exact`: `Value (N)` wraps a count `N` in a result with `Fault.Kind = Ok`. It has no error case. The same package has checked 128-bit helpers: `Add (A, B)`, `Subtract (A, B)`, `Multiply (A, B)`, `Power (Base, Exponent)` and `Choose (N, K)`. They give `Fault.Kind = No_Value` on overflow or underflow. `Choose` needs K at most N.
 
 Not in this language: adjacency_spectrum, laplacian_spectrum, signless_laplacian_spectrum, normalized_laplacian_spectrum, chromatic_number, chromatic_polynomial, unlabeled_graph_count, unlabeled_tree_count
 
