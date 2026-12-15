@@ -282,7 +282,7 @@ package body Charpoly_Tests is
                Assert
                  (P.Value.Coeffs (N - 2) = (-R.Coefficient (Edges / 2))
                   and then P.Value.Coeffs (N - 3)
-                           = (-2 * R.Coefficient (Triangles)),
+                           = (R.Coefficient (-2) * R.Coefficient (Triangles)),
                   "adjacency coefficients");
             end if;
          end loop;

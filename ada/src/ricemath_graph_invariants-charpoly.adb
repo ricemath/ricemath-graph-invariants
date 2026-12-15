@@ -21,7 +21,8 @@ is
       Value  : out Coefficient;
       Failed : in out Boolean)
    with Pre => N <= Max_Vertices;
-   procedure Distances (G : Graph; M : in out Matrix; Fault : out Error);
+   procedure Distances (G : Graph; M : in out Matrix; Fault : out Error)
+   with Pre => not Fault'Constrained;
    function Build (G : Graph; Kind : Matrix_Kind) return Matrix;
    function Leverrier (M : Matrix; N : Natural) return Polynomial_Result
    with Pre => N <= Max_Vertices;
@@ -81,7 +82,8 @@ is
       Value  : out Coefficient;
       Failed : in out Boolean)
    is
-      Sum, Term : Coefficient := 0;
+      Sum  : Coefficient := 0;
+      Term : Coefficient;
    begin
       for T in 0 .. N - 1 loop
          Multiply (A (I, T), B (T, J), Term, Failed);
@@ -100,7 +102,6 @@ is
 
    procedure Distances (G : Graph; M : in out Matrix; Fault : out Error) is
       Seen, Front, Next : Row;
-      Depth             : Coefficient;
       All_Vertices      : constant Row :=
         (if G.Vertex_Count = 32 then Row'Last else 2**G.Vertex_Count - 1);
    begin
@@ -108,9 +109,8 @@ is
       for Source in 0 .. G.Vertex_Count - 1 loop
          Front := 2**Source;
          Seen := Front;
-         Depth := 0;
-         while Front /= 0 loop
-            pragma Loop_Invariant (Depth in 0 .. 32);
+         for Depth in Coefficient range 0 .. 31 loop
+            exit when Front = 0;
             Next := 0;
             for V in Vertex loop
                if (Front and 2**V) /= 0 then
@@ -120,7 +120,6 @@ is
             end loop;
             Front := Next and not Seen and All_Vertices;
             Seen := Seen or Front;
-            Depth := Depth + 1;
          end loop;
          if Seen /= All_Vertices then
             Fault := No_Value_Error ("the graph is not connected");
@@ -136,6 +135,7 @@ is
       for I in 0 .. G.Vertex_Count - 1 loop
          Degree := 0;
          for J in 0 .. G.Vertex_Count - 1 loop
+            pragma Loop_Invariant (Degree in 0 .. Coefficient (J));
             Degree := Degree + Boolean'Pos (Edge (G, I, J));
          end loop;
          for J in 0 .. G.Vertex_Count - 1 loop
