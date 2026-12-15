@@ -16,3 +16,4 @@ The standalone Perl gate stage remains active without a reported error. Preserve
 Standalone Perl validation passed. MATLAB generated-file and lint checks passed; its MEX gateway and Octave tests are running.
 MATLAB, Octave, Office.js tests and the Excel add-in build passed. The last gate stage is the Windows XLL build and harness.
 - 2026-12-15T07:00:06Z launcher: no commit for 60 s; 1879 s elapsed. Files changed so far: ada/src/ricemath_graph_invariants-charpoly.adb, ada/src/ricemath_graph_invariants-charpoly.ads, ada/tests/charpoly_tests.adb, ada/tests/charpoly_tests.ads, ada/tests/test_runner.adb, docs/worker-notes/demand-0467fca6043c4f11b626a4ba8c7cee0d.md.
+All gate stages passed through XLL build and lint. The final Wine harness failed because its server directory is read-only; checking a writable runtime path. About eight minutes remain.
