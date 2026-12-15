@@ -17,6 +17,11 @@ is
    type Matrix_Row is array (0 .. Max_Vertices - 1) of Unsigned_64;
    type Matrix is array (0 .. Max_Vertices - 1) of Matrix_Row;
 
+   function Mul_Mod (A, B, P : Unsigned_64) return Unsigned_64;
+   function Pow_Mod (A, E, P : Unsigned_64) return Unsigned_64;
+   procedure Fill (G : Graph; P : Unsigned_64; K : Natural; M : out Matrix);
+   function Det_Mod (G : Graph; P : Unsigned_64) return Unsigned_64;
+
    --  a b mod p; the product is below 2**124.
    function Mul_Mod (A, B, P : Unsigned_64) return Unsigned_64
    is (Unsigned_64 ((Count (A) * Count (B)) mod Count (P)));
