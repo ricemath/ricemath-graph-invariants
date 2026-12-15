@@ -7,3 +7,4 @@ The first AUnit build failed on the missing packages. I added shared checked u12
 The focused Ada build now passes. The test-project formatter could not find AUnit, so I used direct formatting for the changed test units; next I am checking AUnit execution and SPARK proof.
 All 15 AUnit tests passed, including 69 generated family rows and the connected-component identity. SPARK proof and the full gate are running; direct gnatcheck needs the gate's tool PATH.
 SPARK proved all 149 checks and GNATcheck passed. I added checks for error precedence, maximum inputs, zero products and Pascal's binomial identity; the focused tests are running again.
+The formatter left one error-text literal above the compiler line limit. I split that literal and restarted the focused build with test execution conditional on build success. The row currently adds about 330 Ada lines.

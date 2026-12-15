@@ -58,7 +58,8 @@ package body Families_Tests is
                     (V.Fault.Kind = R.Invalid_Input
                      and then R.Image (V.Fault.Name) = "n"
                      and then R.Image (V.Fault.Reason)
-                              = "n is above the largest value of this function",
+                              = "n is above the largest value "
+                                & "of this function",
                      Fn & " error kind, input and text");
                end if;
             end if;
