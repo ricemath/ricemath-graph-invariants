@@ -1,6 +1,7 @@
 with Ada.Strings.Fixed;
 with Ada.Exceptions;
 with Ada.Containers;
+with Ada.Strings.Unbounded;
 with Fixtures;
 with Ada.Text_IO;
 with AUnit.Assertions;
@@ -22,6 +23,8 @@ package body Graph_Tests is
    procedure Test_Fixtures (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Bad_Row (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Floats (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Test_Replay (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Test_Parsing (T : in out AUnit.Test_Cases.Test_Case'Class);
 
    --  Returns the text after Marker on the first line of File that has it.
    function Text_After (File, Marker : String) return String is
@@ -203,9 +206,111 @@ package body Graph_Tests is
          "absolute, finite and constants");
    end Test_Floats;
 
+   --  Given fixture oracles, replay accepts them and rejects changed results.
+   procedure Test_Replay (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      Tab : Fixtures.Table;
+      Bad : Boolean := False;
+      Single : Boolean := False;
+      function Evaluate (R : Fixtures.Strings.Vector) return Fixtures.Outcome;
+      function Evaluate (R : Fixtures.Strings.Vector) return Fixtures.Outcome is
+         Want : constant String := Fixtures.Field (Tab, R, "error");
+         Value : Ada.Strings.Unbounded.Unbounded_String;
+         Fault : RGI.Error;
+      begin
+         if not Bad and then Want = "NoValue" then
+            Fault := RGI.No_Value_Error ("test");
+         elsif not Bad and then Want /= "-" then
+            Fault := RGI.Invalid (Want (14 .. Want'Last), "test");
+         else
+            Value := Ada.Strings.Unbounded.To_Unbounded_String
+              ((if Bad then "999999999"
+                else Fixtures.Field (Tab, R, "o")));
+            if Single and then not Bad then
+               declare
+                  Parts : constant Fixtures.Strings.Vector := Fixtures.Split
+                    (Ada.Strings.Unbounded.To_String (Value), ';');
+               begin
+                  Value := Ada.Strings.Unbounded.Null_Unbounded_String;
+                  for P of Parts loop
+                     if Ada.Strings.Unbounded.Length (Value) > 0 then
+                        Ada.Strings.Unbounded.Append (Value, ";");
+                     end if;
+                     Ada.Strings.Unbounded.Append (Value, Long_Float'Image
+                       (Long_Float (Float (Fixtures.Number (P)))));
+                  end loop;
+               end;
+            end if;
+         end if;
+         return (Value => Value, Fault => Fault);
+      end Evaluate;
+      procedure Check (File : String; Eps : Long_Float);
+      procedure Check (File : String; Eps : Long_Float) is
+         R : Fixtures.Report;
+      begin
+         Tab := Fixtures.Read ("tests/fixtures/" & File);
+         for Row of Tab.Rows loop
+            declare
+               Name : constant String := Fixtures.Field (Tab, Row, "function");
+            begin
+               Bad := False;
+               R := Fixtures.Replay (Tab, Name, Evaluate'Access, Eps);
+               AUnit.Assertions.Assert
+                 (R.Rows > 0 and then R.Failed_Rows = 0, "oracle replay");
+               Bad := True;
+               R := Fixtures.Replay (Tab, Name, Evaluate'Access, Eps);
+               AUnit.Assertions.Assert (R.Failed_Rows > 0, "wrong result");
+            end;
+            exit;
+         end loop;
+      end Check;
+   begin
+      Check ("exact.tsv", 0.0);
+      Check ("values.tsv", RGI.Long_Float_Library.Epsilon);
+      Single := True;
+      Check ("values_f32.tsv", Long_Float (RGI.Float_Library.Epsilon));
+   end Test_Replay;
+
+   --  Given TSV edge fields and numeric tokens, preserve or reject them.
+   procedure Test_Parsing (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      F : Ada.Text_IO.File_Type;
+      Tab : Fixtures.Table;
+      N : Long_Float;
+   begin
+      AUnit.Assertions.Assert
+        (Fixtures.Split ("a" & ASCII.HT, ASCII.HT).Last_Element = "",
+         "empty trailing field");
+      AUnit.Assertions.Assert
+        (Fixtures.Values ("-")'Length = 0
+         and then not RGI.Long_Float_Library.Is_Finite
+           (Fixtures.Number ("NaN"))
+         and then not RGI.Long_Float_Library.Is_Finite
+           (Fixtures.Number ("-inf")), "absent and nonfinite");
+      begin
+         N := Fixtures.Number ("broken");
+         AUnit.Assertions.Assert (N < 0.0, "bad number accepted");
+      exception
+         when Fixtures.Fixture_Error => null;
+      end;
+      Ada.Text_IO.Create (F, Ada.Text_IO.Out_File, "target/ada/empty.tsv");
+      Ada.Text_IO.Put_Line (F, "# no header");
+      Ada.Text_IO.Close (F);
+      begin
+         Tab := Fixtures.Read ("target/ada/empty.tsv");
+         AUnit.Assertions.Assert (Tab.Rows.Is_Empty, "missing header accepted");
+      exception
+         when Fixtures.Fixture_Error => null;
+      end;
+   end Test_Parsing;
+
    overriding
    procedure Register_Tests (T : in out Test_Case) is
    begin
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_Replay'Access, "Replay accepts oracles and rejects wrong values");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_Parsing'Access, "TSV and number edge cases");
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Fixtures'Access, "Fixture counts equal Go");
       AUnit.Test_Cases.Registration.Register_Routine
