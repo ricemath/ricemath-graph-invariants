@@ -5,6 +5,7 @@ with GNAT.OS_Lib;
 with Graph_Tests;
 with Charpoly_Tests;
 with Families_Tests;
+with Independence_Tests;
 
 procedure Test_Runner is
    use type AUnit.Status;
@@ -23,6 +24,7 @@ procedure Test_Runner is
       Result.Add_Test (new Graph_Tests.Test_Case);
       Result.Add_Test (new Charpoly_Tests.Test_Case);
       Result.Add_Test (new Families_Tests.Test_Case);
+      Result.Add_Test (new Independence_Tests.Test_Case);
       pragma Warnings (On, "-gnatw_a");
       return Result;
    end Suite;
