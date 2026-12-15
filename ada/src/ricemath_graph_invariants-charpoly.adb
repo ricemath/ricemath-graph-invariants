@@ -25,21 +25,6 @@ package body Ricemath_Graph_Invariants.Charpoly is
    with Pre => N <= Max_Vertices;
    function Characteristic
      (G : Graph; Kind : Matrix_Kind) return Polynomial_Result;
-   function Characteristic_Polynomial (G : Graph) return Polynomial_Result
-   is (Characteristic (G, Adjacency));
-   function Laplacian_Characteristic_Polynomial
-     (G : Graph) return Polynomial_Result
-   is (Characteristic (G, Laplacian));
-   function Signless_Laplacian_Characteristic_Polynomial
-     (G : Graph) return Polynomial_Result
-   is (Characteristic (G, Signless));
-   function Distance_Characteristic_Polynomial
-     (G : Graph) return Polynomial_Result
-   is (Characteristic (G, Distance));
-   function Seidel_Characteristic_Polynomial
-     (G : Graph) return Polynomial_Result
-   is (Characteristic (G, Seidel));
-
    procedure Walk_Vector
      (G      : Graph;
       K      : Interfaces.Unsigned_32;
@@ -50,9 +35,6 @@ package body Ricemath_Graph_Invariants.Charpoly is
    function Walks
      (G : Graph; K : Interfaces.Unsigned_32; Closed : Boolean)
       return Count_Result;
-
-   function Edge (G : Graph; I, J : Vertex) return Boolean
-   is ((G.Rows (I) and 2**J) /= 0);
 
    procedure Add
      (A, B : Coefficient; Value : out Coefficient; Failed : in out Boolean) is

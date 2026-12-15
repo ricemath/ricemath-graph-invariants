@@ -2,7 +2,7 @@ with Ada.Strings.Fixed;
 with Ada.Text_IO;
 with Interfaces;
 with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
-with AUnit.Assertions; use AUnit.Assertions;
+with AUnit.Assertions;      use AUnit.Assertions;
 with Fixtures;
 with Ricemath_Graph_Invariants.Charpoly;
 
@@ -19,7 +19,7 @@ package body Charpoly_Tests is
 
    function Parse (Text : String) return R.Graph is
       Parts : constant Fixtures.Strings.Vector := Fixtures.Split (Text, ':');
-      G : R.Graph;
+      G     : R.Graph;
    begin
       G.Vertex_Count := Natural'Value (Parts.Element (1));
       if Parts.Element (2) /= "" and then Parts.Element (2) /= "-" then
@@ -27,8 +27,8 @@ package body Charpoly_Tests is
             declare
                Ends : constant Fixtures.Strings.Vector :=
                  Fixtures.Split (Edge, '-');
-               U : constant Natural := Natural'Value (Ends.Element (1));
-               V : constant Natural := Natural'Value (Ends.Element (2));
+               U    : constant Natural := Natural'Value (Ends.Element (1));
+               V    : constant Natural := Natural'Value (Ends.Element (2));
             begin
                G.Rows (U) := G.Rows (U) or 2**V;
                G.Rows (V) := G.Rows (V) or 2**U;
@@ -45,28 +45,44 @@ package body Charpoly_Tests is
          if I > 0 then
             Append (S, ";");
          end if;
-         Append (S, Ada.Strings.Fixed.Trim
-           (R.Coefficient'Image (P.Coeffs (I)), Ada.Strings.Both));
+         Append
+           (S,
+            Ada.Strings.Fixed.Trim
+              (R.Coefficient'Image (P.Coeffs (I)), Ada.Strings.Both));
       end loop;
       return To_String (S);
    end Poly_Text;
 
    function Load (Path : String) return Fixtures.Table is
-      F : Ada.Text_IO.File_Type;
+      F   : Ada.Text_IO.File_Type;
       Tab : Fixtures.Table;
    begin
-      Tab.Columns := Fixtures.Split
-        ("function" & ASCII.HT & "case" & ASCII.HT & "graph" & ASCII.HT &
-         "ints" & ASCII.HT & "error" & ASCII.HT & "o" & ASCII.HT & "x",
-         ASCII.HT);
+      Tab.Columns :=
+        Fixtures.Split
+          ("function"
+           & ASCII.HT
+           & "case"
+           & ASCII.HT
+           & "graph"
+           & ASCII.HT
+           & "ints"
+           & ASCII.HT
+           & "error"
+           & ASCII.HT
+           & "o"
+           & ASCII.HT
+           & "x",
+           ASCII.HT);
       Ada.Text_IO.Open (F, Ada.Text_IO.In_File, Path);
       while not Ada.Text_IO.End_Of_File (F) loop
          declare
             Line : constant String := Ada.Text_IO.Get_Line (F);
          begin
-            if Line'Length > 0 and then Line (Line'First) /= '#' and then
-              not (Line'Length >= 8 and then
-                Line (Line'First .. Line'First + 7) = "function")
+            if Line'Length > 0
+              and then Line (Line'First) /= '#'
+              and then not (Line'Length >= 8
+                            and then Line (Line'First .. Line'First + 7)
+                                     = "function")
             then
                Tab.Rows.Append (Fixtures.Split (Line, ASCII.HT));
             end if;
@@ -81,77 +97,89 @@ package body Charpoly_Tests is
       pragma Unreferenced (T);
       procedure Check (Path : String; Expected : Natural);
       procedure Check (Path : String; Expected : Natural) is
-         Tab : constant Fixtures.Table := Load (Path);
+         Tab  : constant Fixtures.Table := Load (Path);
          Rows : Natural := 0;
       begin
          for Row of Tab.Rows loop
             if Ada.Strings.Fixed.Index
-              (Fixtures.Field (Tab, Row, "function"), "characteristic") > 0
+                 (Fixtures.Field (Tab, Row, "function"), "characteristic")
+              > 0
               or else Ada.Strings.Fixed.Index
-                (Fixtures.Field (Tab, Row, "function"), "walk_count") > 0
+                        (Fixtures.Field (Tab, Row, "function"), "walk_count")
+                      > 0
             then
-            declare
-               Fn : constant String := Fixtures.Field (Tab, Row, "function");
-               function Field (Key : String) return String;
-               function Field (Key : String) return String is
-                  S : String := Fixtures.Field (Tab, Row, Key);
+               declare
+                  Fn    : constant String :=
+                    Fixtures.Field (Tab, Row, "function");
+                  function Field (Key : String) return String;
+                  function Field (Key : String) return String is
+                     S : String := Fixtures.Field (Tab, Row, Key);
+                  begin
+                     if Key = "o" or else Key = "x" then
+                        for Ch of S loop
+                           if Ch = ',' then
+                              Ch := ';';
+                           end if;
+                        end loop;
+                     end if;
+                     return S;
+                  end Field;
+                  G     : constant R.Graph := Parse (Field ("graph"));
+                  P     : C.Polynomial_Result;
+                  W     : C.Count_Result;
+                  E     : R.Error;
+                  Value : Unbounded_String;
                begin
-                  if Key = "o" or else Key = "x" then
-                     for Ch of S loop
-                        if Ch = ',' then
-                           Ch := ';';
-                        end if;
-                     end loop;
+                  if Fn = "characteristic_polynomial" then
+                     P := C.Characteristic_Polynomial (G);
+                  elsif Fn = "laplacian_characteristic_polynomial" then
+                     P := C.Laplacian_Characteristic_Polynomial (G);
+                  elsif Fn = "signless_laplacian_characteristic_polynomial"
+                  then
+                     P := C.Signless_Laplacian_Characteristic_Polynomial (G);
+                  elsif Fn = "distance_characteristic_polynomial" then
+                     P := C.Distance_Characteristic_Polynomial (G);
+                  elsif Fn = "seidel_characteristic_polynomial" then
+                     P := C.Seidel_Characteristic_Polynomial (G);
+                  elsif Fn = "walk_count" then
+                     W :=
+                       C.Walk_Count
+                         (G, Interfaces.Unsigned_32'Value (Field ("ints")));
+                  elsif Fn = "closed_walk_count" then
+                     W :=
+                       C.Closed_Walk_Count
+                         (G, Interfaces.Unsigned_32'Value (Field ("ints")));
+                  else
+                     Assert (False, "unknown function");
                   end if;
-                  return S;
-               end Field;
-               G : constant R.Graph := Parse (Field ("graph"));
-               P : C.Polynomial_Result;
-               W : C.Count_Result;
-               E : R.Error;
-               Value : Unbounded_String;
-            begin
-               if Fn = "characteristic_polynomial" then
-                  P := C.Characteristic_Polynomial (G);
-               elsif Fn = "laplacian_characteristic_polynomial" then
-                  P := C.Laplacian_Characteristic_Polynomial (G);
-               elsif Fn = "signless_laplacian_characteristic_polynomial" then
-                  P := C.Signless_Laplacian_Characteristic_Polynomial (G);
-               elsif Fn = "distance_characteristic_polynomial" then
-                  P := C.Distance_Characteristic_Polynomial (G);
-               elsif Fn = "seidel_characteristic_polynomial" then
-                  P := C.Seidel_Characteristic_Polynomial (G);
-               elsif Fn = "walk_count" then
-                  W := C.Walk_Count (G, Interfaces.Unsigned_32'Value (Field ("ints")));
-               elsif Fn = "closed_walk_count" then
-                  W := C.Closed_Walk_Count
-                    (G, Interfaces.Unsigned_32'Value (Field ("ints")));
-               else
-                  Assert (False, "unknown function");
-               end if;
-               Rows := Rows + 1;
-               if Fn = "walk_count" or else Fn = "closed_walk_count" then
-                  E := W.Fault;
-                  Value := To_Unbounded_String (Ada.Strings.Fixed.Trim
-                    (C.Count'Image (W.Value), Ada.Strings.Both));
-               else
-                  E := P.Fault;
-                  Value := To_Unbounded_String (Poly_Text (P.Value));
-               end if;
-               if Field ("error") = "-" then
-                  Assert (E.Kind = R.Ok, Fn & " " & Field ("case"));
-                  Assert (To_String (Value) = Field ("o"),
-                    Fn & " O " & Field ("case"));
-                  if Field ("x") /= "-" then
-                     Assert (To_String (Value) = Field ("x"), Fn & " X");
+                  Rows := Rows + 1;
+                  if Fn = "walk_count" or else Fn = "closed_walk_count" then
+                     E := W.Fault;
+                     Value :=
+                       To_Unbounded_String
+                         (Ada.Strings.Fixed.Trim
+                            (C.Count'Image (W.Value), Ada.Strings.Both));
+                  else
+                     E := P.Fault;
+                     Value := To_Unbounded_String (Poly_Text (P.Value));
                   end if;
-               elsif Field ("error") = "NoValue" then
-                  Assert (E.Kind = R.No_Value, Fn & " NoValue");
-               else
-                  Assert (E.Kind = R.Invalid_Input and then
-                    R.Image (E.Name) = "k", Fn & " input name");
-               end if;
-            end;
+                  if Field ("error") = "-" then
+                     Assert (E.Kind = R.Ok, Fn & " " & Field ("case"));
+                     Assert
+                       (To_String (Value) = Field ("o"),
+                        Fn & " O " & Field ("case"));
+                     if Field ("x") /= "-" then
+                        Assert (To_String (Value) = Field ("x"), Fn & " X");
+                     end if;
+                  elsif Field ("error") = "NoValue" then
+                     Assert (E.Kind = R.No_Value, Fn & " NoValue");
+                  else
+                     Assert
+                       (E.Kind = R.Invalid_Input
+                        and then R.Image (E.Name) = "k",
+                        Fn & " input name");
+                  end if;
+               end;
             end if;
          end loop;
          Assert (Rows = Expected, Path & " row count");
@@ -162,13 +190,17 @@ package body Charpoly_Tests is
       Check ("tests/data/charpoly_seidel.tsv", 103);
    end Replay;
 
-   overriding procedure Register_Tests (T : in out Test_Case) is
+   overriding
+   procedure Register_Tests (T : in out Test_Case) is
    begin
       AUnit.Test_Cases.Registration.Register_Routine
-        (T, Replay'Access, "Given fixtures, exact values and named errors pass");
+        (T,
+         Replay'Access,
+         "Given fixtures, exact values and named errors pass");
    end Register_Tests;
 
-   overriding function Name (T : Test_Case) return AUnit.Message_String is
+   overriding
+   function Name (T : Test_Case) return AUnit.Message_String is
       pragma Unreferenced (T);
    begin
       return AUnit.Format ("Ada characteristic polynomials and walks");
