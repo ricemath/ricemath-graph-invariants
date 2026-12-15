@@ -15,7 +15,7 @@ fn readme_covers_root_functions_and_runs_each_rust_block() {
         for name in names.split(|c: char| !c.is_ascii_alphanumeric() && c != '_') {
             if name.chars().next().is_some_and(|c| c.is_ascii_lowercase()) {
                 assert!(
-                    readme.contains(&format!("| [`{name}`](#{name}) |")),
+                    readme.contains(&format!("- [`{name}`](#{name}): returns ")),
                     "missing {name}"
                 );
                 functions += 1;

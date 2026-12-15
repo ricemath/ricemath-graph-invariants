@@ -38,7 +38,9 @@ For Perl, install `Math::RiceMath::GraphInvariants` with `cpanm Math::RiceMath::
 Import what you need at the top of your code:
 
 ```rust,ignore
-use ricemath_graph_invariants::{Graph, Error, diameter, spanning_tree_count};
+use ricemath_graph_invariants::{
+    Graph, Error, diameter, spanning_tree_count,
+};
 ```
 
 ## Quick start
@@ -87,37 +89,35 @@ Vertex identifiers start at zero. `n` is a vertex count and `m` is an edge count
 Eigenvalues, polynomial variables and coefficients are dimensionless. Counts have no physical units.
 Distances count edges. Each name in the index links to its section.
 
-| Function | Returns (units) | Main inputs (units) | Note |
-|---|---|---|---|
-| [`Graph::empty`](#graphempty) | `Result<Graph>` a graph with no edge | `n` vertices | Makes a start graph. |
-| [`Graph::from_edges`](#graphfrom_edges) | `Result<Graph>` a graph | `n` vertices; `edges` pairs of vertex numbers | Makes a graph from a list of pairs. |
-| [`adjacency_spectrum`](#adjacency_spectrum) | `Result<usize, Error>` | `g, out` | Gives the eigenvalues of the adjacency matrix. |
-| [`laplacian_spectrum`](#laplacian_spectrum) | `Result<usize, Error>` | `g, out` | Gives the eigenvalues of the Laplacian matrix. |
-| [`signless_laplacian_spectrum`](#signless_laplacian_spectrum) | `Result<usize, Error>` | `g, out` | Gives the eigenvalues of the signless Laplacian matrix (degrees plus adjacency). |
-| [`normalized_laplacian_spectrum`](#normalized_laplacian_spectrum) | `Result<usize, Error>` | `g, out` | Gives the eigenvalues of the normalized Laplacian matrix. |
-| [`spanning_tree_count`](#spanning_tree_count) | `Result<u128, Error>` | `g` | Tells you how many different spanning trees a graph has. |
-| [`characteristic_polynomial`](#characteristic_polynomial) | `Result<IntPoly, Error>` | `g` | Gives the exact polynomial whose roots are the adjacency eigenvalues. |
-| [`laplacian_characteristic_polynomial`](#laplacian_characteristic_polynomial) | `Result<IntPoly, Error>` | `g` | Gives the exact polynomial whose roots are the Laplacian eigenvalues. |
-| [`chromatic_polynomial`](#chromatic_polynomial) | `IntPoly` | `g` | Tells you, for each number of colours, how many proper colourings the graph has. |
-| [`chromatic_number`](#chromatic_number) | `usize` | `g` | Tells you the fewest colours that colour the graph properly. |
-| [`tutte_polynomial`](#tutte_polynomial) | `Result<TuttePoly, Error>` | `g` | Gives the Tutte polynomial of a graph. |
-| [`matching_polynomial`](#matching_polynomial) | `IntPoly` | `g` | Counts the matchings of each size and gives them as one polynomial. |
-| [`perfect_matching_count`](#perfect_matching_count) | `u128` | `g` | Tells you how many ways you can pair all vertices so that each vertex is in one pair. |
-| [`independence_polynomial`](#independence_polynomial) | `IntPoly` | `g` | Counts the independent sets of each size and gives them as one polynomial. |
-| [`clique_polynomial`](#clique_polynomial) | `IntPoly` | `g` | Counts the cliques of each size and gives them as one polynomial. |
-| [`independence_number`](#independence_number) | `usize` | `g` | Tells you the size of the largest independent set. |
-| [`clique_number`](#clique_number) | `usize` | `g` | Tells you the size of the largest clique. |
-| [`labeled_graph_count`](#labeled_graph_count) | `Result<u128, Error>` | `n` | Tells you how many different graphs you can draw on `n` named vertices. |
-| [`connected_labeled_graph_count`](#connected_labeled_graph_count) | `Result<u128, Error>` | `n` | Tells you how many of the graphs on `n` named vertices are in one piece. |
-| [`labeled_tree_count`](#labeled_tree_count) | `Result<u128, Error>` | `n` | Tells you how many trees you can build on `n` named vertices. |
-| [`unlabeled_graph_count`](#unlabeled_graph_count) | `Result<u128, Error>` | `n` | Tells you how many graphs on `n` vertices are different when you ignore the names of the vertices. |
-| [`unlabeled_tree_count`](#unlabeled_tree_count) | `Result<u128, Error>` | `n` | Tells you how many trees on `n` vertices are different when you ignore the names of the vertices. |
-| [`component_count`](#component_count) | `usize` | `g` | Tells you how many separate pieces the graph has. |
-| [`diameter`](#diameter) | `Result<usize, Error>` | `g` | Tells you the longest of all the shortest trips between two vertices. |
-| [`radius`](#radius) | `Result<usize, Error>` | `g` | Tells you how far the best-placed vertex is from the vertex that is farthest from it. |
-| [`wiener_index`](#wiener_index) | `Result<u64, Error>` | `g` | Adds up the shortest distances of all pairs of vertices. |
-| [`girth`](#girth) | `Result<usize, Error>` | `g` | Tells you the length of the shortest cycle. |
-| [`triangle_count`](#triangle_count) | `u64` | `g` | Tells you how many triangles the graph has. |
+- [`Graph::empty`](#graphempty): returns `Result<Graph>` a graph with no edge; inputs `n` vertices. Makes a start graph.
+- [`Graph::from_edges`](#graphfrom_edges): returns `Result<Graph>` a graph; inputs `n` vertices; `edges` pairs of vertex numbers. Makes a graph from a list of pairs.
+- [`adjacency_spectrum`](#adjacency_spectrum): returns `Result<usize, Error>`; inputs `g, out`. Gives the eigenvalues of the adjacency matrix.
+- [`laplacian_spectrum`](#laplacian_spectrum): returns `Result<usize, Error>`; inputs `g, out`. Gives the eigenvalues of the Laplacian matrix.
+- [`signless_laplacian_spectrum`](#signless_laplacian_spectrum): returns `Result<usize, Error>`; inputs `g, out`. Gives the eigenvalues of the signless Laplacian matrix (degrees plus adjacency).
+- [`normalized_laplacian_spectrum`](#normalized_laplacian_spectrum): returns `Result<usize, Error>`; inputs `g, out`. Gives the eigenvalues of the normalized Laplacian matrix.
+- [`spanning_tree_count`](#spanning_tree_count): returns `Result<u128, Error>`; inputs `g`. Tells you how many different spanning trees a graph has.
+- [`characteristic_polynomial`](#characteristic_polynomial): returns `Result<IntPoly, Error>`; inputs `g`. Gives the exact polynomial whose roots are the adjacency eigenvalues.
+- [`laplacian_characteristic_polynomial`](#laplacian_characteristic_polynomial): returns `Result<IntPoly, Error>`; inputs `g`. Gives the exact polynomial whose roots are the Laplacian eigenvalues.
+- [`chromatic_polynomial`](#chromatic_polynomial): returns `IntPoly`; inputs `g`. Tells you, for each number of colours, how many proper colourings the graph has.
+- [`chromatic_number`](#chromatic_number): returns `usize`; inputs `g`. Tells you the fewest colours that colour the graph properly.
+- [`tutte_polynomial`](#tutte_polynomial): returns `Result<TuttePoly, Error>`; inputs `g`. Gives the Tutte polynomial of a graph.
+- [`matching_polynomial`](#matching_polynomial): returns `IntPoly`; inputs `g`. Counts the matchings of each size and gives them as one polynomial.
+- [`perfect_matching_count`](#perfect_matching_count): returns `u128`; inputs `g`. Tells you how many ways you can pair all vertices so that each vertex is in one pair.
+- [`independence_polynomial`](#independence_polynomial): returns `IntPoly`; inputs `g`. Counts the independent sets of each size and gives them as one polynomial.
+- [`clique_polynomial`](#clique_polynomial): returns `IntPoly`; inputs `g`. Counts the cliques of each size and gives them as one polynomial.
+- [`independence_number`](#independence_number): returns `usize`; inputs `g`. Tells you the size of the largest independent set.
+- [`clique_number`](#clique_number): returns `usize`; inputs `g`. Tells you the size of the largest clique.
+- [`labeled_graph_count`](#labeled_graph_count): returns `Result<u128, Error>`; inputs `n`. Tells you how many different graphs you can draw on `n` named vertices.
+- [`connected_labeled_graph_count`](#connected_labeled_graph_count): returns `Result<u128, Error>`; inputs `n`. Tells you how many of the graphs on `n` named vertices are in one piece.
+- [`labeled_tree_count`](#labeled_tree_count): returns `Result<u128, Error>`; inputs `n`. Tells you how many trees you can build on `n` named vertices.
+- [`unlabeled_graph_count`](#unlabeled_graph_count): returns `Result<u128, Error>`; inputs `n`. Tells you how many graphs on `n` vertices are different when you ignore the names of the vertices.
+- [`unlabeled_tree_count`](#unlabeled_tree_count): returns `Result<u128, Error>`; inputs `n`. Tells you how many trees on `n` vertices are different when you ignore the names of the vertices.
+- [`component_count`](#component_count): returns `usize`; inputs `g`. Tells you how many separate pieces the graph has.
+- [`diameter`](#diameter): returns `Result<usize, Error>`; inputs `g`. Tells you the longest of all the shortest trips between two vertices.
+- [`radius`](#radius): returns `Result<usize, Error>`; inputs `g`. Tells you how far the best-placed vertex is from the vertex that is farthest from it.
+- [`wiener_index`](#wiener_index): returns `Result<u64, Error>`; inputs `g`. Adds up the shortest distances of all pairs of vertices.
+- [`girth`](#girth): returns `Result<usize, Error>`; inputs `g`. Tells you the length of the shortest cycle.
+- [`triangle_count`](#triangle_count): returns `u64`; inputs `g`. Tells you how many triangles the graph has.
 
 Guides by task:
 
@@ -144,9 +144,7 @@ pub fn empty(n: usize) -> Result<Graph, Error>
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `n` | `usize` | vertices | the number of vertices | 0 to 32 |
+  - `n` (`usize`; unit: vertices): the number of vertices. Limits: 0 to 32.
 
 - **Result:** `Result<Graph, Error>`: a `Graph` with `n` vertices and no edge.
 - **Errors:** `InvalidInput` for `n`: `n` is above `MAX_VERTICES` (32). Give a smaller `n`.
@@ -174,15 +172,16 @@ Ok(())
 - **Call:**
 
 ```rust,ignore
-pub fn from_edges(n: usize, edges: &[[usize; 2]]) -> Result<Graph, Error>
+pub fn from_edges(
+    n: usize,
+    edges: &[[usize; 2]],
+) -> Result<Graph, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `n` | `usize` | vertices | the number of vertices | 0 to 32 |
-| `edges` | `&[[usize; 2]]` | vertex numbers | the pairs of vertices that an edge joins | each number is 0 to `n` − 1; no loop, no repeated edge |
+  - `n` (`usize`; unit: vertices): the number of vertices. Limits: 0 to 32.
+  - `edges` (`&[[usize; 2]]`; unit: vertex numbers): the pairs of vertices that an edge joins. Limits: each number is 0 to `n` − 1; no loop, no repeated edge.
 
 - **Result:** `Result<Graph, Error>`: a `Graph`.
 - **Errors:** `InvalidInput` for `n`: `n` is above 32. `InvalidInput` for `edges`: a vertex number is `n` or more, a pair joins a vertex to itself, or a pair is repeated. Correct the pair.
@@ -210,15 +209,16 @@ degree of vertex 1: 2
 - **Call:**
 
 ```rust,ignore
-pub fn adjacency_spectrum<F: Float>(g: &Graph, out: &mut [F]) -> Result<usize, Error>
+pub fn adjacency_spectrum<F: Float>(
+    g: &Graph,
+    out: &mut [F],
+) -> Result<usize, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `g` | `&Graph` | vertices, edges | the graph | 0 to 32 vertices |
-| `out` | `&mut [f32]` or `&mut [f64]` | none | the slice that receives the eigenvalues | at least `g.order()` entries |
+  - `g` (`&Graph`; unit: vertices, edges): the graph. Limits: 0 to 32 vertices.
+  - `out` (`&mut [f32]` or `&mut [f64]`; unit: none): the slice that receives the eigenvalues. Limits: at least `g.order()` entries.
 
 - **Result:** `Result<usize, Error>`: the number of values written, which is `g.order()`. The values are in `out`, in ascending order. They have no unit.
 - **Errors:** `InvalidInput` for `out`: `out` has fewer than `g.order()` entries. Give a longer slice. `NoValue`: the method did not settle in 64 sweeps. The matrix gives no result.
@@ -246,15 +246,16 @@ Ok(())
 - **Call:**
 
 ```rust,ignore
-pub fn laplacian_spectrum<F: Float>(g: &Graph, out: &mut [F]) -> Result<usize, Error>
+pub fn laplacian_spectrum<F: Float>(
+    g: &Graph,
+    out: &mut [F],
+) -> Result<usize, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `g` | `&Graph` | vertices, edges | the graph | 0 to 32 vertices |
-| `out` | `&mut [f32]` or `&mut [f64]` | none | the slice that receives the eigenvalues | at least `g.order()` entries |
+  - `g` (`&Graph`; unit: vertices, edges): the graph. Limits: 0 to 32 vertices.
+  - `out` (`&mut [f32]` or `&mut [f64]`; unit: none): the slice that receives the eigenvalues. Limits: at least `g.order()` entries.
 
 - **Result:** `Result<usize, Error>`: the number of values written, which is `g.order()`. The values are in `out`, in ascending order. They have no unit.
 - **Errors:** `InvalidInput` for `out`: `out` has fewer than `g.order()` entries. Give a longer slice. `NoValue`: the method did not settle in 64 sweeps. The matrix gives no result.
@@ -282,15 +283,16 @@ Ok(())
 - **Call:**
 
 ```rust,ignore
-pub fn signless_laplacian_spectrum<F: Float>(g: &Graph, out: &mut [F]) -> Result<usize, Error>
+pub fn signless_laplacian_spectrum<F: Float>(
+    g: &Graph,
+    out: &mut [F],
+) -> Result<usize, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `g` | `&Graph` | vertices, edges | the graph | 0 to 32 vertices |
-| `out` | `&mut [f32]` or `&mut [f64]` | none | the slice that receives the eigenvalues | at least `g.order()` entries |
+  - `g` (`&Graph`; unit: vertices, edges): the graph. Limits: 0 to 32 vertices.
+  - `out` (`&mut [f32]` or `&mut [f64]`; unit: none): the slice that receives the eigenvalues. Limits: at least `g.order()` entries.
 
 - **Result:** `Result<usize, Error>`: the number of values written, which is `g.order()`. The values are in `out`, in ascending order. They have no unit.
 - **Errors:** `InvalidInput` for `out`: `out` has fewer than `g.order()` entries. Give a longer slice. `NoValue`: the method did not settle in 64 sweeps. The matrix gives no result.
@@ -318,15 +320,16 @@ Ok(())
 - **Call:**
 
 ```rust,ignore
-pub fn normalized_laplacian_spectrum<F: Float>(g: &Graph, out: &mut [F]) -> Result<usize, Error>
+pub fn normalized_laplacian_spectrum<F: Float>(
+    g: &Graph,
+    out: &mut [F],
+) -> Result<usize, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `g` | `&Graph` | vertices, edges | the graph | 0 to 32 vertices |
-| `out` | `&mut [f32]` or `&mut [f64]` | none | the slice that receives the eigenvalues | at least `g.order()` entries |
+  - `g` (`&Graph`; unit: vertices, edges): the graph. Limits: 0 to 32 vertices.
+  - `out` (`&mut [f32]` or `&mut [f64]`; unit: none): the slice that receives the eigenvalues. Limits: at least `g.order()` entries.
 
 - **Result:** `Result<usize, Error>`: the number of values written, which is `g.order()`. The values are in `out`, in ascending order. They have no unit.
 - **Errors:** `InvalidInput` for `out`: `out` has fewer than `g.order()` entries. Give a longer slice. `NoValue`: the method did not settle in 64 sweeps. The matrix gives no result.
@@ -359,9 +362,7 @@ pub fn spanning_tree_count(g: &Graph) -> Result<u128, Error>
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `g` | `&Graph` | vertices, edges | the graph | 0 to 32 vertices |
+  - `g` (`&Graph`; unit: vertices, edges): the graph. Limits: 0 to 32 vertices.
 
 - **Result:** `Result<u128, Error>`: the number of spanning trees, a whole number with no unit. A graph with no vertices or a graph that is not connected gives 0.
 - **Errors:** `NoValue`: the count does not fit `u128`. Use a smaller graph.
@@ -393,9 +394,7 @@ pub fn characteristic_polynomial(g: &Graph) -> Result<IntPoly, Error>
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `g` | `&Graph` | vertices, edges | the graph | 0 to 32 vertices |
+  - `g` (`&Graph`; unit: vertices, edges): the graph. Limits: 0 to 32 vertices.
 
 - **Result:** `Result<IntPoly, Error>`: an `IntPoly`: exact `i128` coefficients, lowest power first. They have no unit.
 - **Errors:** `NoValue`: a middle number or the result does not fit its integer type. The graph is too rich for this function.
@@ -424,21 +423,23 @@ Ok(())
 - **Call:**
 
 ```rust,ignore
-pub fn laplacian_characteristic_polynomial(g: &Graph) -> Result<IntPoly, Error>
+pub fn laplacian_characteristic_polynomial(
+    g: &Graph,
+) -> Result<IntPoly, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `g` | `&Graph` | vertices, edges | the graph | 0 to 32 vertices |
+  - `g` (`&Graph`; unit: vertices, edges): the graph. Limits: 0 to 32 vertices.
 
 - **Result:** `Result<IntPoly, Error>`: an `IntPoly`: exact `i128` coefficients, lowest power first. They have no unit.
 - **Errors:** `NoValue`: a middle number or the result does not fit its integer type. The graph is too rich for this function.
 - **Example:**
 
 ```rust
-use ricemath_graph_invariants::{Graph, laplacian_characteristic_polynomial};
+use ricemath_graph_invariants::{
+    Graph, laplacian_characteristic_polynomial,
+};
 let graph = Graph::from_edges(3, &[[0, 1], [1, 2], [2, 0]])?;
 let poly = laplacian_characteristic_polynomial(&graph)?;
 println!("{:?}", poly.coefficients());
@@ -463,9 +464,7 @@ pub fn chromatic_polynomial(g: &Graph) -> IntPoly
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `g` | `&Graph` | vertices, edges | the graph | 0 to 32 vertices |
+  - `g` (`&Graph`; unit: vertices, edges): the graph. Limits: 0 to 32 vertices.
 
 - **Result:** `IntPoly`: the number of proper colourings as a polynomial in the number of colours. an `IntPoly`: exact `i128` coefficients, lowest power first. They have no unit.
 - **Errors:** None for a valid `Graph`. `evaluate` gives `NoValue` on overflow.
@@ -499,9 +498,7 @@ pub fn chromatic_number(g: &Graph) -> usize
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `g` | `&Graph` | vertices, edges | the graph | 0 to 32 vertices |
+  - `g` (`&Graph`; unit: vertices, edges): the graph. Limits: 0 to 32 vertices.
 
 - **Result:** `usize`: the fewest colours, with no unit.
 - **Errors:** None for a valid `Graph`.
@@ -533,9 +530,7 @@ pub fn tutte_polynomial(g: &Graph) -> Result<TuttePoly, Error>
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `g` | `&Graph` | vertices, edges | the graph | 0 to 32 vertices |
+  - `g` (`&Graph`; unit: vertices, edges): the graph. Limits: 0 to 32 vertices.
 
 - **Result:** `Result<TuttePoly, Error>`: a `TuttePoly` with exact `u64` coefficients of `x^i y^j`. The values have no unit.
 - **Errors:** `InvalidInput` for `g`: the graph has more than 24 edges (`MAX_TUTTE_EDGES`). Remove edges. `NoValue`: a coefficient does not fit `u64`.
@@ -571,9 +566,7 @@ pub fn matching_polynomial(g: &Graph) -> IntPoly
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `g` | `&Graph` | vertices, edges | the graph | 0 to 32 vertices |
+  - `g` (`&Graph`; unit: vertices, edges): the graph. Limits: 0 to 32 vertices.
 
 - **Result:** `IntPoly`: an `IntPoly`: exact `i128` coefficients, lowest power first. They have no unit. The sign of the term for k-edge matchings is (−1)^k.
 - **Errors:** None for a valid `Graph`.
@@ -605,9 +598,7 @@ pub fn perfect_matching_count(g: &Graph) -> u128
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `g` | `&Graph` | vertices, edges | the graph | 0 to 32 vertices |
+  - `g` (`&Graph`; unit: vertices, edges): the graph. Limits: 0 to 32 vertices.
 
 - **Result:** `u128`: the number of perfect matchings, with no unit.
 - **Errors:** None for a valid `Graph`.
@@ -639,9 +630,7 @@ pub fn independence_polynomial(g: &Graph) -> IntPoly
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `g` | `&Graph` | vertices, edges | the graph | 0 to 32 vertices |
+  - `g` (`&Graph`; unit: vertices, edges): the graph. Limits: 0 to 32 vertices.
 
 - **Result:** `IntPoly`: an `IntPoly`: exact `i128` coefficients, lowest power first. They have no unit. The coefficient of `x^k` counts the independent sets of size k. The empty set counts once.
 - **Errors:** None for a valid `Graph`.
@@ -673,9 +662,7 @@ pub fn clique_polynomial(g: &Graph) -> IntPoly
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `g` | `&Graph` | vertices, edges | the graph | 0 to 32 vertices |
+  - `g` (`&Graph`; unit: vertices, edges): the graph. Limits: 0 to 32 vertices.
 
 - **Result:** `IntPoly`: an `IntPoly`: exact `i128` coefficients, lowest power first. They have no unit. The coefficient of `x^k` counts the cliques of size k.
 - **Errors:** None for a valid `Graph`.
@@ -707,9 +694,7 @@ pub fn independence_number(g: &Graph) -> usize
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `g` | `&Graph` | vertices, edges | the graph | 0 to 32 vertices |
+  - `g` (`&Graph`; unit: vertices, edges): the graph. Limits: 0 to 32 vertices.
 
 - **Result:** `usize`: the size of the largest independent set, in vertices.
 - **Errors:** None for a valid `Graph`.
@@ -741,9 +726,7 @@ pub fn clique_number(g: &Graph) -> usize
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `g` | `&Graph` | vertices, edges | the graph | 0 to 32 vertices |
+  - `g` (`&Graph`; unit: vertices, edges): the graph. Limits: 0 to 32 vertices.
 
 - **Result:** `usize`: the size of the largest clique, in vertices.
 - **Errors:** None for a valid `Graph`.
@@ -775,9 +758,7 @@ pub fn labeled_graph_count(n: usize) -> Result<u128, Error>
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `n` | `usize` | vertices | the number of vertices | 0 to 16 |
+  - `n` (`usize`; unit: vertices): the number of vertices. Limits: 0 to 16.
 
 - **Result:** `Result<u128, Error>`: the number of labeled simple graphs. `n` = 0 gives 1, a whole number with no unit.
 - **Errors:** `InvalidInput` for `n`: `n` is above 16. Give a smaller `n`.
@@ -808,9 +789,7 @@ pub fn connected_labeled_graph_count(n: usize) -> Result<u128, Error>
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `n` | `usize` | vertices | the number of vertices | 0 to 16 |
+  - `n` (`usize`; unit: vertices): the number of vertices. Limits: 0 to 16.
 
 - **Result:** `Result<u128, Error>`: the number of connected labeled graphs. `n` = 0 gives 1 by convention, a whole number with no unit.
 - **Errors:** `InvalidInput` for `n`: `n` is above 16. Give a smaller `n`.
@@ -841,9 +820,7 @@ pub fn labeled_tree_count(n: usize) -> Result<u128, Error>
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `n` | `usize` | vertices | the number of vertices | 0 to 28 |
+  - `n` (`usize`; unit: vertices): the number of vertices. Limits: 0 to 28.
 
 - **Result:** `Result<u128, Error>`: the number of labeled trees. `n` = 0 or 1 gives 1, a whole number with no unit.
 - **Errors:** `InvalidInput` for `n`: `n` is above 28. Give a smaller `n`.
@@ -874,9 +851,7 @@ pub fn unlabeled_graph_count(n: usize) -> Result<u128, Error>
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `n` | `usize` | vertices | the number of vertices | 0 to 16 |
+  - `n` (`usize`; unit: vertices): the number of vertices. Limits: 0 to 16.
 
 - **Result:** `Result<u128, Error>`: the number of unlabeled simple graphs. `n` = 0 gives 1, a whole number with no unit.
 - **Errors:** `InvalidInput` for `n`: `n` is above 16. Give a smaller `n`.
@@ -907,9 +882,7 @@ pub fn unlabeled_tree_count(n: usize) -> Result<u128, Error>
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `n` | `usize` | vertices | the number of vertices | 0 to 84 |
+  - `n` (`usize`; unit: vertices): the number of vertices. Limits: 0 to 84.
 
 - **Result:** `Result<u128, Error>`: the number of unlabeled trees. `n` = 0 gives 1, a whole number with no unit.
 - **Errors:** `InvalidInput` for `n`: `n` is above 84. Give a smaller `n`.
@@ -940,9 +913,7 @@ pub fn component_count(g: &Graph) -> usize
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `g` | `&Graph` | vertices, edges | the graph | 0 to 32 vertices |
+  - `g` (`&Graph`; unit: vertices, edges): the graph. Limits: 0 to 32 vertices.
 
 - **Result:** `usize`: the number of connected components. A graph with no vertices gives 0.
 - **Errors:** None for a valid `Graph`.
@@ -974,9 +945,7 @@ pub fn diameter(g: &Graph) -> Result<usize, Error>
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `g` | `&Graph` | vertices, edges | the graph | 0 to 32 vertices |
+  - `g` (`&Graph`; unit: vertices, edges): the graph. Limits: 0 to 32 vertices.
 
 - **Result:** `Result<usize, Error>`: the diameter, in edges.
 - **Errors:** `NoValue`: the graph has no vertex or is not connected. Give a nonempty connected graph.
@@ -1008,9 +977,7 @@ pub fn radius(g: &Graph) -> Result<usize, Error>
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `g` | `&Graph` | vertices, edges | the graph | 0 to 32 vertices |
+  - `g` (`&Graph`; unit: vertices, edges): the graph. Limits: 0 to 32 vertices.
 
 - **Result:** `Result<usize, Error>`: the radius, in edges.
 - **Errors:** `NoValue`: the graph has no vertex or is not connected. Give a nonempty connected graph.
@@ -1042,9 +1009,7 @@ pub fn wiener_index(g: &Graph) -> Result<u64, Error>
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `g` | `&Graph` | vertices, edges | the graph | 0 to 32 vertices |
+  - `g` (`&Graph`; unit: vertices, edges): the graph. Limits: 0 to 32 vertices.
 
 - **Result:** `Result<u64, Error>`: the sum of the distances of all unordered vertex pairs, in edges.
 - **Errors:** `NoValue`: the graph has no vertex or is not connected. Give a nonempty connected graph. `NoValue` also when the sum does not fit `u64`.
@@ -1076,9 +1041,7 @@ pub fn girth(g: &Graph) -> Result<usize, Error>
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `g` | `&Graph` | vertices, edges | the graph | 0 to 32 vertices |
+  - `g` (`&Graph`; unit: vertices, edges): the graph. Limits: 0 to 32 vertices.
 
 - **Result:** `Result<usize, Error>`: the length of the shortest cycle, in edges.
 - **Errors:** `NoValue`: the graph has no cycle. Handle this error when the graph can be a forest.
@@ -1110,9 +1073,7 @@ pub fn triangle_count(g: &Graph) -> u64
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `g` | `&Graph` | vertices, edges | the graph | 0 to 32 vertices |
+  - `g` (`&Graph`; unit: vertices, edges): the graph. Limits: 0 to 32 vertices.
 
 - **Result:** `u64`: the number of triangles, with no unit. Each triangle counts once.
 - **Errors:** None for a valid `Graph`.
@@ -1120,7 +1081,10 @@ pub fn triangle_count(g: &Graph) -> u64
 
 ```rust
 use ricemath_graph_invariants::{Graph, triangle_count};
-let graph = Graph::from_edges(4, &[[0, 1], [0, 2], [0, 3], [1, 2], [1, 3], [2, 3]])?;
+let graph = Graph::from_edges(
+    4,
+    &[[0, 1], [0, 2], [0, 3], [1, 2], [1, 3], [2, 3]],
+)?;
 let count = triangle_count(&graph);
 println!("{count}");
 Ok(())
