@@ -5,6 +5,9 @@
 set -euo pipefail
 JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
 export PATH="$JS_TOOLS/node_modules/.bin:$HOME/.local/bin:$HOME/.cargo/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin"
+if [ -d "$HOME/.local/opt/gnatcheck/gate-bin" ]; then
+  export PATH="$HOME/.local/opt/gnatcheck/gate-bin:$PATH"
+fi
 export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
 cd "$(dirname "$0")/.."
 export CARGO_NET_OFFLINE=true
@@ -391,30 +394,22 @@ step "Go: the module alone (a copy of go/ outside the repository)"
 ADA_OBJ="$PWD/target/ada"
 ADA_LIB=ada/ricemath_graph_invariants.gpr
 ADA_TESTS=ada/tests/tests.gpr
-ada_have() { command -v "$1" >/dev/null 2>&1; }
+for tool in gnat gprbuild gprls gnatformat gnatcheck gnatprove; do
+  require_tool "$tool"
+done
+gprls -P "$ADA_TESTS" -XRICEMATH_ADA_OBJ="$ADA_OBJ" >/dev/null 2>&1 || fail "required Ada library AUnit is not installed"
 step "Ada: build with warnings as errors"
-if ada_have gprbuild; then
-  mkdir -p "$ADA_OBJ"
-  gprbuild -P "$ADA_LIB" -XRICEMATH_ADA_OBJ="$ADA_OBJ" -q
-else echo "SKIPPED: gprbuild"; fi
+mkdir -p "$ADA_OBJ"
+gprbuild -j2 -P "$ADA_LIB" -XRICEMATH_ADA_OBJ="$ADA_OBJ" -q
 step "Ada: gnatformat --check"
-if ada_have gnatformat; then
-  gnatformat --check -P "$ADA_LIB" -XRICEMATH_ADA_OBJ="$ADA_OBJ"
-else echo "SKIPPED: gnatformat"; fi
+gnatformat --check -P "$ADA_LIB" -XRICEMATH_ADA_OBJ="$ADA_OBJ"
 step "Ada: gnatcheck"
-if ada_have gnatcheck; then
-  mkdir -p "$ADA_OBJ"
-  gnatcheck -P "$ADA_LIB" -XRICEMATH_ADA_OBJ="$ADA_OBJ" -o "$ADA_OBJ/gnatcheck.out" -rules -from=ada/gnatcheck.rules
-else echo "SKIPPED: gnatcheck"; fi
+gnatcheck -P "$ADA_LIB" -XRICEMATH_ADA_OBJ="$ADA_OBJ" -o "$ADA_OBJ/gnatcheck.out" -rules -from=ada/gnatcheck.rules
 step "Ada: gnatprove level 2, silver, on the SPARK units"
-if ada_have gnatprove; then
-  gnatprove -P "$ADA_LIB" -XRICEMATH_ADA_OBJ="$ADA_OBJ" --level=2 --mode=silver --warnings=error -j2
-else echo "SKIPPED: gnatprove"; fi
+gnatprove -P "$ADA_LIB" -XRICEMATH_ADA_OBJ="$ADA_OBJ" --level=2 --mode=silver --warnings=error -j2
 step "Ada: AUnit tests for Float and Long_Float"
-if ada_have gprbuild && gprls -P "$ADA_TESTS" -XRICEMATH_ADA_OBJ="$ADA_OBJ" >/dev/null 2>&1; then
-  gprbuild -P "$ADA_TESTS" -XRICEMATH_ADA_OBJ="$ADA_OBJ" -q
-  "$ADA_OBJ/tests/test_runner"
-else echo "SKIPPED: AUnit"; fi
+gprbuild -j2 -P "$ADA_TESTS" -XRICEMATH_ADA_OBJ="$ADA_OBJ" -q
+"$ADA_OBJ/tests/test_runner"
 
 perl_sources() {
   find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) -print0
