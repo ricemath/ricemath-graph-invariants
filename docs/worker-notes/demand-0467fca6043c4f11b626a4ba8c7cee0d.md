@@ -14,3 +14,4 @@ Perl tests are still active in the full gate. All requested Ada validation has p
 Perl repository tests passed. The standalone Perl distribution is now under test; MATLAB and Excel checks follow. Standalone Perl tests are still running without a reported failure. Ada code is complete and the full gate remains active.
 The standalone Perl gate stage remains active without a reported error. Preserved all progress notes while keeping the row within its line limit.
 Standalone Perl validation passed. MATLAB generated-file and lint checks passed; its MEX gateway and Octave tests are running.
+MATLAB, Octave, Office.js tests and the Excel add-in build passed. The last gate stage is the Windows XLL build and harness.
