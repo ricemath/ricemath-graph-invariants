@@ -17,3 +17,4 @@ The launcher git shim truncates binary stdout to 12288 bytes. The system git pro
 System git is selected for the archive check. The full rerun passes Rust, C and WebAssembly again; waiting for the binding and Ada stages.
 Python wheel validation is running in the complete gate rerun. All seven Ada functions and their focused checks remain complete.
 Python validation passed. Go race tests are running again; the system git archive workaround is ready for the next stage.
+System git fixed the archive stream. All Ada gate stages passed: strict build, format, lint, SPARK silver (118 checks), and AUnit. Perl and the final integrations are running.
