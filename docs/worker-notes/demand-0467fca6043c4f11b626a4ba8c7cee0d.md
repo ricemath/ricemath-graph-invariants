@@ -17,3 +17,4 @@ Measured the complete AUnit suite at 1.82 seconds. Formatting and whitespace che
 Rust default and no_std tests passed. C smoke checks passed; the gate has reached WebAssembly and the remaining bindings.
 Gate stopped at npm pack because its default cache is read-only. Rerunning the unchanged gate with npm_config_cache under target/.
 - 2026-12-15T06:40:53Z launcher: no commit for 60 s; 727 s elapsed. Files changed so far: ada/src/ricemath_graph_invariants-charpoly.adb, ada/src/ricemath_graph_invariants-charpoly.ads, ada/tests/charpoly_tests.adb, ada/tests/charpoly_tests.ads, ada/tests/test_runner.adb, docs/worker-notes/demand-0467fca6043c4f11b626a4ba8c7cee0d.md.
+The cache override fixed npm packaging. The rerun passes Rust, C, WebAssembly and npm checks and is testing the Python binding.
