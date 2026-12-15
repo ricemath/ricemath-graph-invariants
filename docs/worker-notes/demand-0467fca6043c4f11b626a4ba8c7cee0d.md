@@ -20,3 +20,4 @@ Gate stopped at npm pack because its default cache is read-only. Rerunning the u
 The cache override fixed npm packaging. The rerun passes Rust, C, WebAssembly and npm checks and is testing the Python binding.
 The gate passed Python source checks and is building and replaying the Python wheels. No source changes are pending.
 Python wheel tests passed. Go staticcheck hit its read-only default cache; rerun with XDG_CACHE_HOME and lint caches under target/.
+The third gate run uses writable caches for npm, pip, Go and Go linters. Rust and WebAssembly checks pass again; waiting for the remaining stages.
