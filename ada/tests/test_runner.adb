@@ -13,7 +13,9 @@ procedure Test_Runner is
         new AUnit.Test_Suites.Test_Suite;
    begin
       --  The AUnit API takes an anonymous access type here.
-      pragma Warnings (Off, "-gnatw_a");
+      pragma Warnings
+        (Off, "-gnatw_a",
+         Reason => "AUnit takes an anonymous access parameter");
       Result.Add_Test (new Graph_Tests.Test_Case);
       pragma Warnings (On, "-gnatw_a");
       return Result;

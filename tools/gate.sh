@@ -404,7 +404,7 @@ gprbuild -j2 -P "$ADA_LIB" -XRICEMATH_ADA_OBJ="$ADA_OBJ" -q
 step "Ada: gnatformat --check"
 gnatformat --check -P "$ADA_LIB" -XRICEMATH_ADA_OBJ="$ADA_OBJ"
 step "Ada: gnatcheck"
-gnatcheck -P "$ADA_LIB" -XRICEMATH_ADA_OBJ="$ADA_OBJ" -o "$ADA_OBJ/gnatcheck.out" -rules -from=ada/gnatcheck.rules
+gnatcheck -P "$ADA_LIB" -XRICEMATH_ADA_OBJ="$ADA_OBJ" -o "$ADA_OBJ/gnatcheck.out" -rules -from="$PWD/ada/gnatcheck.rules"
 step "Ada: gnatprove level 2, silver, on the SPARK units"
 gnatprove -P "$ADA_LIB" -XRICEMATH_ADA_OBJ="$ADA_OBJ" --level=2 --mode=silver --warnings=error -j2
 step "Ada: AUnit tests for Float and Long_Float"
