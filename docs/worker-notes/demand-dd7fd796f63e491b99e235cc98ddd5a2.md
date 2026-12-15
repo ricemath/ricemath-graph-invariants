@@ -5,3 +5,4 @@ I will run focused Ada checks and the declared project gate.
 The current modules contain 18 public functions; the size cap permits a continuation. I am checking reusable exact arithmetic and graph support before selecting the implementation boundary.
 The first AUnit build failed on the missing packages. I added shared checked u128 arithmetic and the first three labeled-family functions; remaining family counts and all chromatic functions require continuation under the 400-line cap.
 The focused Ada build now passes. The test-project formatter could not find AUnit, so I used direct formatting for the changed test units; next I am checking AUnit execution and SPARK proof.
+All 15 AUnit tests passed, including 69 generated family rows and the connected-component identity. SPARK proof and the full gate are running; direct gnatcheck needs the gate's tool PATH.
