@@ -246,8 +246,8 @@ package body Graph_Tests is
             Ada.Strings.Unbounded.Append (Value, ";");
          end if;
          Ada.Strings.Unbounded.Append
-           (Value, Long_Float'Image
-             (Long_Float (Float (Fixtures.Number (P)))));
+           (Value,
+            Long_Float'Image (Long_Float (Float (Fixtures.Number (P)))));
       end loop;
       return Ada.Strings.Unbounded.To_String (Value);
    end Round_Single;
@@ -255,14 +255,16 @@ package body Graph_Tests is
    --  Given fixture oracles, replay accepts them and rejects changed results.
    procedure Test_Replay (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
-      Tab : Fixtures.Table;
+      Tab         : Fixtures.Table;
       Bad, Single : Boolean := False;
-      Eps : Long_Float := 0.0;
-      R : Fixtures.Report;
-      Seen : Fixtures.Strings.Vector;
-      function Evaluate (Row : Fixtures.Strings.Vector) return Fixtures.Outcome;
-      function Evaluate (Row : Fixtures.Strings.Vector) return Fixtures.Outcome is
-         Want : constant String := Fixtures.Field (Tab, Row, "error");
+      Eps         : Long_Float := 0.0;
+      R           : Fixtures.Report;
+      Seen        : Fixtures.Strings.Vector;
+      function Evaluate
+        (Row : Fixtures.Strings.Vector) return Fixtures.Outcome;
+      function Evaluate (Row : Fixtures.Strings.Vector) return Fixtures.Outcome
+      is
+         Want  : constant String := Fixtures.Field (Tab, Row, "error");
          Value : Ada.Strings.Unbounded.Unbounded_String;
          Fault : RGI.Error;
       begin
@@ -271,19 +273,26 @@ package body Graph_Tests is
          elsif not Bad and then Want /= "-" then
             Fault := RGI.Invalid (Want (Want'First + 13 .. Want'Last), "test");
          else
-            Value := Ada.Strings.Unbounded.To_Unbounded_String
-              ((if Bad then "999999999"
-                elsif Single then Round_Single (Fixtures.Field (Tab, Row, "o"))
-                else Fixtures.Field (Tab, Row, "o")));
+            Value :=
+              Ada.Strings.Unbounded.To_Unbounded_String
+                ((if Bad
+                  then "999999999"
+                  elsif Single
+                  then Round_Single (Fixtures.Field (Tab, Row, "o"))
+                  else Fixtures.Field (Tab, Row, "o")));
          end if;
          return (Value => Value, Fault => Fault);
       end Evaluate;
    begin
-      for File of Fixtures.Split ("exact.tsv;values.tsv;values_f32.tsv", ';') loop
+      for File of Fixtures.Split ("exact.tsv;values.tsv;values_f32.tsv", ';')
+      loop
          Single := File = "values_f32.tsv";
-         Eps := (if File = "exact.tsv" then 0.0
-                 elsif Single then Long_Float (RGI.Float_Library.Epsilon)
-                 else RGI.Long_Float_Library.Epsilon);
+         Eps :=
+           (if File = "exact.tsv"
+            then 0.0
+            elsif Single
+            then Long_Float (RGI.Float_Library.Epsilon)
+            else RGI.Long_Float_Library.Epsilon);
          Tab := Fixtures.Read ("tests/fixtures/" & File);
          Seen.Clear;
          for Row of Tab.Rows loop
@@ -307,7 +316,8 @@ package body Graph_Tests is
             R := Fixtures.Replay (Tab, "missing", Evaluate'Access, Eps);
             AUnit.Assertions.Assert (R.Rows > 0, "missing function accepted");
          exception
-            when Fixtures.Fixture_Error => null;
+            when Fixtures.Fixture_Error =>
+               null;
          end;
       end loop;
    end Test_Replay;

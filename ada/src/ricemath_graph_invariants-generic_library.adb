@@ -25,6 +25,10 @@ is
       if Value < 0.0 then
          return From_F64 (Bits (16#7FF8_0000_0000_0000#));
       end if;
+      --  The elementary function has a nonnegative-result postcondition.
+      if not Is_Finite (Value) then
+         return Value;
+      end if;
       return Math.Sqrt (Value);
    end Sqrt;
 end Ricemath_Graph_Invariants.Generic_Library;
