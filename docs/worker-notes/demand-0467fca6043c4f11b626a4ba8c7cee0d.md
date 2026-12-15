@@ -15,3 +15,4 @@ The third gate run uses writable caches for npm, pip, Go and Go linters. Rust an
 Go race tests are still active. The Ada suite remains green at 1.82 seconds; no code change is needed. Go race tests passed. Gate stopped in its isolated Go-module tar copy; investigating this environment failure before continuing.
 The launcher git shim truncates binary stdout to 12288 bytes. The system git produces a valid tar stream; rerunning the gate with system git for its read-only archive step.
 System git is selected for the archive check. The full rerun passes Rust, C and WebAssembly again; waiting for the binding and Ada stages.
+Python wheel validation is running in the complete gate rerun. All seven Ada functions and their focused checks remain complete.
