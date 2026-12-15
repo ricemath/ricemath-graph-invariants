@@ -2,3 +2,4 @@ I will inspect the Rust definitions and existing Ada support before writing test
 I will port chromatic and family functions within the Ada-only scope and row size limit.
 I will replay fixtures in both real precisions and check error behavior.
 I will run focused Ada checks and the declared project gate.
+The current modules contain 18 public functions; the size cap permits a continuation. I am checking reusable exact arithmetic and graph support before selecting the implementation boundary.
