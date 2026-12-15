@@ -1,6 +1,8 @@
 with Interfaces;
 
 --  Exact integer arithmetic only; no floating point operations.
+--  Like Rust, these APIs have no Real parameter: Float and Long_Float
+--  callers share the same exact i128/u128 results and error checks.
 
 package Ricemath_Graph_Invariants.Charpoly
   with SPARK_Mode => On
