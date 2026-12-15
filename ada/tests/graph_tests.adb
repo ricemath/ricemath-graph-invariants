@@ -209,12 +209,13 @@ package body Graph_Tests is
    --  Given fixture oracles, replay accepts them and rejects changed results.
    procedure Test_Replay (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
-      Tab : Fixtures.Table;
-      Bad : Boolean := False;
+      Tab    : Fixtures.Table;
+      Bad    : Boolean := False;
       Single : Boolean := False;
       function Evaluate (R : Fixtures.Strings.Vector) return Fixtures.Outcome;
-      function Evaluate (R : Fixtures.Strings.Vector) return Fixtures.Outcome is
-         Want : constant String := Fixtures.Field (Tab, R, "error");
+      function Evaluate (R : Fixtures.Strings.Vector) return Fixtures.Outcome
+      is
+         Want  : constant String := Fixtures.Field (Tab, R, "error");
          Value : Ada.Strings.Unbounded.Unbounded_String;
          Fault : RGI.Error;
       begin
@@ -223,21 +224,24 @@ package body Graph_Tests is
          elsif not Bad and then Want /= "-" then
             Fault := RGI.Invalid (Want (14 .. Want'Last), "test");
          else
-            Value := Ada.Strings.Unbounded.To_Unbounded_String
-              ((if Bad then "999999999"
-                else Fixtures.Field (Tab, R, "o")));
+            Value :=
+              Ada.Strings.Unbounded.To_Unbounded_String
+                ((if Bad then "999999999" else Fixtures.Field (Tab, R, "o")));
             if Single and then not Bad then
                declare
-                  Parts : constant Fixtures.Strings.Vector := Fixtures.Split
-                    (Ada.Strings.Unbounded.To_String (Value), ';');
+                  Parts : constant Fixtures.Strings.Vector :=
+                    Fixtures.Split
+                      (Ada.Strings.Unbounded.To_String (Value), ';');
                begin
                   Value := Ada.Strings.Unbounded.Null_Unbounded_String;
                   for P of Parts loop
                      if Ada.Strings.Unbounded.Length (Value) > 0 then
                         Ada.Strings.Unbounded.Append (Value, ";");
                      end if;
-                     Ada.Strings.Unbounded.Append (Value, Long_Float'Image
-                       (Long_Float (Float (Fixtures.Number (P)))));
+                     Ada.Strings.Unbounded.Append
+                       (Value,
+                        Long_Float'Image
+                          (Long_Float (Float (Fixtures.Number (P)))));
                   end loop;
                end;
             end if;
@@ -274,9 +278,9 @@ package body Graph_Tests is
    --  Given TSV edge fields and numeric tokens, preserve or reject them.
    procedure Test_Parsing (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
-      F : Ada.Text_IO.File_Type;
+      F   : Ada.Text_IO.File_Type;
       Tab : Fixtures.Table;
-      N : Long_Float;
+      N   : Long_Float;
    begin
       AUnit.Assertions.Assert
         (Fixtures.Split ("a" & ASCII.HT, ASCII.HT).Last_Element = "",
@@ -284,23 +288,27 @@ package body Graph_Tests is
       AUnit.Assertions.Assert
         (Fixtures.Values ("-")'Length = 0
          and then not RGI.Long_Float_Library.Is_Finite
-           (Fixtures.Number ("NaN"))
+                        (Fixtures.Number ("NaN"))
          and then not RGI.Long_Float_Library.Is_Finite
-           (Fixtures.Number ("-inf")), "absent and nonfinite");
+                        (Fixtures.Number ("-inf")),
+         "absent and nonfinite");
       begin
          N := Fixtures.Number ("broken");
          AUnit.Assertions.Assert (N < 0.0, "bad number accepted");
       exception
-         when Fixtures.Fixture_Error => null;
+         when Fixtures.Fixture_Error =>
+            null;
       end;
       Ada.Text_IO.Create (F, Ada.Text_IO.Out_File, "target/ada/empty.tsv");
       Ada.Text_IO.Put_Line (F, "# no header");
       Ada.Text_IO.Close (F);
       begin
          Tab := Fixtures.Read ("target/ada/empty.tsv");
-         AUnit.Assertions.Assert (Tab.Rows.Is_Empty, "missing header accepted");
+         AUnit.Assertions.Assert
+           (Tab.Rows.Is_Empty, "missing header accepted");
       exception
-         when Fixtures.Fixture_Error => null;
+         when Fixtures.Fixture_Error =>
+            null;
       end;
    end Test_Parsing;
 
@@ -308,7 +316,9 @@ package body Graph_Tests is
    procedure Register_Tests (T : in out Test_Case) is
    begin
       AUnit.Test_Cases.Registration.Register_Routine
-        (T, Test_Replay'Access, "Replay accepts oracles and rejects wrong values");
+        (T,
+         Test_Replay'Access,
+         "Replay accepts oracles and rejects wrong values");
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Parsing'Access, "TSV and number edge cases");
       AUnit.Test_Cases.Registration.Register_Routine
