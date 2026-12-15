@@ -11,6 +11,9 @@ package body Charpoly_Tests is
    package C renames R.Charpoly;
    use type R.Row;
    use type R.Status_Kind;
+   use type R.Int_Poly;
+   use type R.Coefficient;
+   use type C.Count;
 
    function Parse (Text : String) return R.Graph;
    function Poly_Text (P : R.Int_Poly) return String;
@@ -92,6 +95,81 @@ package body Charpoly_Tests is
       return Tab;
    end Load;
 
+   function Field
+     (Tab : Fixtures.Table; Row : Fixtures.Strings.Vector; Key : String)
+      return String;
+   function Field
+     (Tab : Fixtures.Table; Row : Fixtures.Strings.Vector; Key : String)
+      return String
+   is
+      S : String := Fixtures.Field (Tab, Row, Key);
+   begin
+      if Key = "o" or else Key = "x" then
+         for Ch of S loop
+            if Ch = ',' then
+               Ch := ';';
+            end if;
+         end loop;
+      end if;
+      return S;
+   end Field;
+
+   procedure Check_Row (Tab : Fixtures.Table; Row : Fixtures.Strings.Vector);
+   procedure Check_Row (Tab : Fixtures.Table; Row : Fixtures.Strings.Vector) is
+      Fn    : constant String := Field (Tab, Row, "function");
+      G     : constant R.Graph := Parse (Field (Tab, Row, "graph"));
+      P     : C.Polynomial_Result;
+      W     : C.Count_Result;
+      E     : R.Error;
+      Value : Unbounded_String;
+   begin
+      if Fn = "characteristic_polynomial" then
+         P := C.Characteristic_Polynomial (G);
+      elsif Fn = "laplacian_characteristic_polynomial" then
+         P := C.Laplacian_Characteristic_Polynomial (G);
+      elsif Fn = "signless_laplacian_characteristic_polynomial" then
+         P := C.Signless_Laplacian_Characteristic_Polynomial (G);
+      elsif Fn = "distance_characteristic_polynomial" then
+         P := C.Distance_Characteristic_Polynomial (G);
+      elsif Fn = "seidel_characteristic_polynomial" then
+         P := C.Seidel_Characteristic_Polynomial (G);
+      elsif Fn = "walk_count" then
+         W :=
+           C.Walk_Count
+             (G, Interfaces.Unsigned_32'Value (Field (Tab, Row, "ints")));
+      else
+         W :=
+           C.Closed_Walk_Count
+             (G, Interfaces.Unsigned_32'Value (Field (Tab, Row, "ints")));
+      end if;
+      if Fn = "walk_count" or else Fn = "closed_walk_count" then
+         E := W.Fault;
+         Value :=
+           To_Unbounded_String
+             (Ada.Strings.Fixed.Trim
+                (C.Count'Image (W.Value), Ada.Strings.Both));
+      else
+         E := P.Fault;
+         Value := To_Unbounded_String (Poly_Text (P.Value));
+         if E.Kind = R.Ok then
+            Assert (P.Value.Len = G.Vertex_Count + 1, "monic degree");
+         end if;
+      end if;
+      if Field (Tab, Row, "error") = "-" then
+         Assert (E.Kind = R.Ok, Fn & " " & Field (Tab, Row, "case"));
+         Assert (To_String (Value) = Field (Tab, Row, "o"), Fn & " O");
+         if Field (Tab, Row, "x") /= "-" then
+            Assert (To_String (Value) = Field (Tab, Row, "x"), Fn & " X");
+         end if;
+      elsif Field (Tab, Row, "error") = "NoValue" then
+         Assert (E.Kind = R.No_Value, Fn & " NoValue");
+      else
+         Assert
+           (E.Kind = R.Invalid_Input and then R.Image (E.Name) = "k",
+            Fn & " input name");
+      end if;
+   end Check_Row;
+
    --  Given generated O/X rows, evaluation preserves exact values and errors.
    procedure Replay (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
@@ -102,84 +180,14 @@ package body Charpoly_Tests is
       begin
          for Row of Tab.Rows loop
             if Ada.Strings.Fixed.Index
-                 (Fixtures.Field (Tab, Row, "function"), "characteristic")
+                 (Field (Tab, Row, "function"), "characteristic")
               > 0
               or else Ada.Strings.Fixed.Index
-                        (Fixtures.Field (Tab, Row, "function"), "walk_count")
+                        (Field (Tab, Row, "function"), "walk_count")
                       > 0
             then
-               declare
-                  Fn    : constant String :=
-                    Fixtures.Field (Tab, Row, "function");
-                  function Field (Key : String) return String;
-                  function Field (Key : String) return String is
-                     S : String := Fixtures.Field (Tab, Row, Key);
-                  begin
-                     if Key = "o" or else Key = "x" then
-                        for Ch of S loop
-                           if Ch = ',' then
-                              Ch := ';';
-                           end if;
-                        end loop;
-                     end if;
-                     return S;
-                  end Field;
-                  G     : constant R.Graph := Parse (Field ("graph"));
-                  P     : C.Polynomial_Result;
-                  W     : C.Count_Result;
-                  E     : R.Error;
-                  Value : Unbounded_String;
-               begin
-                  if Fn = "characteristic_polynomial" then
-                     P := C.Characteristic_Polynomial (G);
-                  elsif Fn = "laplacian_characteristic_polynomial" then
-                     P := C.Laplacian_Characteristic_Polynomial (G);
-                  elsif Fn = "signless_laplacian_characteristic_polynomial"
-                  then
-                     P := C.Signless_Laplacian_Characteristic_Polynomial (G);
-                  elsif Fn = "distance_characteristic_polynomial" then
-                     P := C.Distance_Characteristic_Polynomial (G);
-                  elsif Fn = "seidel_characteristic_polynomial" then
-                     P := C.Seidel_Characteristic_Polynomial (G);
-                  elsif Fn = "walk_count" then
-                     W :=
-                       C.Walk_Count
-                         (G, Interfaces.Unsigned_32'Value (Field ("ints")));
-                  elsif Fn = "closed_walk_count" then
-                     W :=
-                       C.Closed_Walk_Count
-                         (G, Interfaces.Unsigned_32'Value (Field ("ints")));
-                  else
-                     Assert (False, "unknown function");
-                  end if;
-                  Rows := Rows + 1;
-                  if Fn = "walk_count" or else Fn = "closed_walk_count" then
-                     E := W.Fault;
-                     Value :=
-                       To_Unbounded_String
-                         (Ada.Strings.Fixed.Trim
-                            (C.Count'Image (W.Value), Ada.Strings.Both));
-                  else
-                     E := P.Fault;
-                     Value := To_Unbounded_String (Poly_Text (P.Value));
-                  end if;
-                  if Field ("error") = "-" then
-                     Assert (E.Kind = R.Ok, Fn & " " & Field ("case"));
-                     Assert
-                       (To_String (Value) = Field ("o"),
-                        Fn & " O " & Field ("case"));
-                     if Field ("x") /= "-" then
-                        Assert (To_String (Value) = Field ("x"), Fn & " X");
-                     end if;
-                  elsif Field ("error") = "NoValue" then
-                     Assert (E.Kind = R.No_Value, Fn & " NoValue");
-                  else
-                     Assert
-                       (E.Kind = R.Invalid_Input
-                        and then R.Image (E.Name) = "k",
-                        Fn & " input name");
-                  end if;
-               end;
+               Check_Row (Tab, Row);
+               Rows := Rows + 1;
             end if;
          end loop;
          Assert (Rows = Expected, Path & " row count");
@@ -189,6 +197,95 @@ package body Charpoly_Tests is
       Check ("tests/data/charpoly_more.tsv", 34);
       Check ("tests/data/charpoly_seidel.tsv", 103);
    end Replay;
+
+   function Family (N : Natural; Kind : Natural) return R.Graph;
+   function Family (N : Natural; Kind : Natural) return R.Graph is
+      G : R.Graph := (Vertex_Count => N, Rows => [others => 0]);
+   begin
+      for I in 0 .. N - 1 loop
+         for J in 0 .. N - 1 loop
+            if I /= J
+              and then (Kind = 1
+                        or else (Kind = 2 and then abs (I - J) = 1)
+                        or else (Kind = 3
+                                 and then (abs (I - J) = 1
+                                           or else abs (I - J) = N - 1)))
+            then
+               G.Rows (I) := G.Rows (I) or 2**J;
+            end if;
+         end loop;
+      end loop;
+      return G;
+   end Family;
+
+   procedure Identities (T : in out AUnit.Test_Cases.Test_Case'Class);
+   --  Given families, when evaluated, then complement and trace identities hold.
+   procedure Identities (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      G, Comp          : R.Graph;
+      P, Q             : C.Polynomial_Result;
+      Edges, Triangles : Natural;
+   begin
+      for N in 0 .. 12 loop
+         P := C.Seidel_Characteristic_Polynomial (Family (N, 0));
+         Q := C.Characteristic_Polynomial (Family (N, 1));
+         Assert (P.Value = Q.Value, "empty Seidel equals complete adjacency");
+         P := C.Distance_Characteristic_Polynomial (Family (N, 1));
+         Assert
+           (P.Fault.Kind = R.Ok and then P.Value = Q.Value,
+            "complete distances equal adjacency");
+         for Kind in 0 .. 2 loop
+            G := Family (N, Kind);
+            Comp := G;
+            Edges := 0;
+            Triangles := 0;
+            for I in 0 .. N - 1 loop
+               for J in 0 .. N - 1 loop
+                  if I /= J then
+                     Comp.Rows (I) := Comp.Rows (I) xor 2**J;
+                  end if;
+                  if (G.Rows (I) and 2**J) /= 0 then
+                     Edges := Edges + 1;
+                     for V in J + 1 .. N - 1 loop
+                        if I < J
+                          and then (G.Rows (I) and 2**V) /= 0
+                          and then (G.Rows (J) and 2**V) /= 0
+                        then
+                           Triangles := Triangles + 1;
+                        end if;
+                     end loop;
+                  end if;
+               end loop;
+            end loop;
+            P := C.Seidel_Characteristic_Polynomial (G);
+            Q := C.Seidel_Characteristic_Polynomial (Comp);
+            Assert
+              (P.Fault.Kind = R.Ok and then Q.Fault.Kind = R.Ok,
+               "Seidel success");
+            for J in 0 .. N loop
+               Assert
+                 (Q.Value.Coeffs (J)
+                  = P.Value.Coeffs (J) * (if (N + J) mod 2 = 0 then 1 else -1),
+                  "complement sign");
+            end loop;
+            Assert (C.Walk_Count (G, 1).Value = C.Count (Edges), "walk edges");
+            Assert
+              (C.Closed_Walk_Count (G, 2).Value = C.Count (Edges),
+               "closed edges");
+            Assert
+              (C.Closed_Walk_Count (G, 3).Value = C.Count (6 * Triangles),
+               "closed triangles");
+            P := C.Characteristic_Polynomial (G);
+            if N >= 3 then
+               Assert
+                 (P.Value.Coeffs (N - 2) = -R.Coefficient (Edges / 2)
+                  and then P.Value.Coeffs (N - 3)
+                           = -2 * R.Coefficient (Triangles),
+                  "adjacency coefficients");
+            end if;
+         end loop;
+      end loop;
+   end Identities;
 
    overriding
    procedure Register_Tests (T : in out Test_Case) is
