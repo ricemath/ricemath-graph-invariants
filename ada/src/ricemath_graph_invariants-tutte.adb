@@ -32,8 +32,12 @@ is
    function Combine
      (A, B : Tutte_Poly; Dx, Dy : Natural; Fault : in out Error)
       return Tutte_Poly;
+   pragma
+     Annotate
+       (GNATcheck, Exempt_On, "Recursive_Subprograms", "Edge count decreases");
    function Deletion_Contraction
      (G_In : Multi; Fault : in out Error) return Tutte_Poly;
+   pragma Annotate (GNATcheck, Exempt_Off, "Recursive_Subprograms");
 
    function Without (G : Multi; Idx : Natural) return Multi is
       Result : Multi := G;
@@ -216,6 +220,7 @@ is
          return Combine (Deleted, Contracted, Bridges, Loops, Fault);
       end;
    end Deletion_Contraction;
+   pragma Annotate (GNATcheck, Exempt_Off, "Recursive_Subprograms");
 
    function Tutte_Polynomial (G : Graph) return Polynomial_Result is
       M     : Multi;
