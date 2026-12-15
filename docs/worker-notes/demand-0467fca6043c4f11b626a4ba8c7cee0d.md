@@ -21,3 +21,4 @@ System git fixed the archive stream. All Ada gate stages passed: strict build, f
 Perl tests are still active in the full gate. All requested Ada validation has passed; waiting for the final gate result.
 The Perl stage continues without a reported failure. Final scope and whitespace checks remain clean.
 Perl repository tests passed. The standalone Perl distribution is now under test; MATLAB and Excel checks follow.
+Standalone Perl tests are still running without a reported failure. Ada code is complete and the full gate remains active.
