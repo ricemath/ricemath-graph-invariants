@@ -14,3 +14,4 @@ The gate passed Python source checks and is building and replaying the Python wh
 The third gate run uses writable caches for npm, pip, Go and Go linters. Rust and WebAssembly checks pass again; waiting for the remaining stages. Go staticcheck and golangci-lint now pass with writable caches. The gate is running Go race tests before its Ada checks.
 Go race tests are still active. The Ada suite remains green at 1.82 seconds; no code change is needed. Go race tests passed. Gate stopped in its isolated Go-module tar copy; investigating this environment failure before continuing.
 The launcher git shim truncates binary stdout to 12288 bytes. The system git produces a valid tar stream; rerunning the gate with system git for its read-only archive step.
+System git is selected for the archive check. The full rerun passes Rust, C and WebAssembly again; waiting for the binding and Ada stages.
