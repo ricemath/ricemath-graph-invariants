@@ -232,6 +232,10 @@ is
    function Is_Bipartite (G : Graph) return Boolean
    is (Odd_Girth (G).Fault.Kind /= Ok);
 
+   procedure Add (A : in out U64; B : U64; Fine : in out Boolean);
+   function Mul (A, B : U64; Fine : in out Boolean) return U64;
+   function Weighted (G : Graph; K : Weight_Kind) return Count_Result;
+
    --  Checked 64-bit add; Fine is set False on overflow.
    procedure Add (A : in out U64; B : U64; Fine : in out Boolean) is
    begin
