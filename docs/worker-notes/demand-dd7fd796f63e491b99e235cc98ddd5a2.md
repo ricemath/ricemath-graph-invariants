@@ -19,3 +19,4 @@ The gate rerun uses a writable npm cache and continues. The implementation remai
 The gate rerun uses a writable npm cache and continues. The implementation remains at the shared-arithmetic and three labeled-family boundary allowed by the size limit.
 The gate rerun uses a writable npm cache and continues. The implementation remains at the shared-arithmetic and three labeled-family boundary allowed by the size limit.
 The gate rerun uses a writable npm cache and continues. The implementation remains at the shared-arithmetic and three labeled-family boundary allowed by the size limit.
+The second gate reached Go linting, then staticcheck failed on its read-only user cache. I will rerun with XDG_CACHE_HOME and npm_config_cache under /tmp; no gate file changes are needed.
