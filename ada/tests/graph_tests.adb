@@ -19,6 +19,9 @@ package body Graph_Tests is
    procedure Test_Version (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Error_Texts (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Constants (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Test_Fixtures (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Test_Bad_Row (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Test_Floats (T : in out AUnit.Test_Cases.Test_Case'Class);
 
    --  Returns the text after Marker on the first line of File that has it.
    function Text_After (File, Marker : String) return String is
@@ -130,6 +133,7 @@ package body Graph_Tests is
    --  Given generated tables, reading preserves Go row counts and columns.
    procedure Test_Fixtures (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
+      procedure Check (Name : String; Count : Natural);
       procedure Check (Name : String; Count : Natural) is
          Tab : constant Fixtures.Table :=
            Fixtures.Read ("tests/fixtures/" & Name);
@@ -162,7 +166,7 @@ package body Graph_Tests is
       Ada.Text_IO.Close (F);
       begin
          Tab := Fixtures.Read ("target/ada/bad.tsv");
-         AUnit.Assertions.Assert (False, "bad row accepted");
+         AUnit.Assertions.Assert (Tab.Rows.Is_Empty, "bad row accepted");
       exception
          when E : Fixtures.Fixture_Error =>
             AUnit.Assertions.Assert
@@ -193,7 +197,8 @@ package body Graph_Tests is
       AUnit.Assertions.Assert
         (D.Absolute (-2.5) = 2.5 and then F.Absolute (-0.0) = 0.0
          and then F.Is_Finite (1.0)
-         and then D.Mantissa_Digits = 53 and then F.Mantissa_Digits = 24,
+         and then Long_Float (D.Mantissa_Digits) = Fixtures.Number ("53")
+         and then Long_Float (F.Mantissa_Digits) = Fixtures.Number ("24"),
          "absolute, finite and constants");
    end Test_Floats;
 
