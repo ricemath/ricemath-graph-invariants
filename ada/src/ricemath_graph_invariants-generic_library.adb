@@ -16,7 +16,8 @@ is
         From_F64
           (Long_Float
              (Interfaces.Unsigned_64'Min
-                (Value, Interfaces.Unsigned_64 (Interfaces.Unsigned_32'Last))));
+                (Value,
+                 Interfaces.Unsigned_64 (Interfaces.Unsigned_32'Last))));
    end From_Usize;
 
    function Sqrt (Value : Real) return Real is

@@ -11,7 +11,10 @@ with Ricemath_Graph_Invariants.Float_Library;
 with Ricemath_Graph_Invariants.Long_Float_Library;
 
 --  Float helper tests use arithmetic outside SPARK.
-package body Graph_Tests with SPARK_Mode => Off is
+
+package body Graph_Tests
+  with SPARK_Mode => Off
+is
 
    use type Ada.Containers.Count_Type;
 
