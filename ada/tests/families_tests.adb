@@ -90,8 +90,9 @@ package body Families_Tests is
    end Replay;
    procedure Arithmetic (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
-      Last : constant E.Result := E.Value (E.Count'Last);
-      Bad  : constant E.Result := E.Add (Last, E.Value (1));
+      Last    : constant E.Result := E.Value (E.Count'Last);
+      Bad     : constant E.Result := E.Add (Last, E.Value (1));
+      Invalid : constant E.Result := (0, R.Invalid ("n", "test input"));
    begin
       --  Given u128 boundaries, checked operations return errors as values.
       Assert (Bad.Fault.Kind = R.No_Value, "addition overflow");
@@ -110,6 +111,37 @@ package body Families_Tests is
       Assert
         (E.Multiply (Last, E.Value (1)).Value = E.Count'Last,
          "largest valid product");
+      Assert (E.Power (0, 0).Value = 1, "empty product");
+      Assert (E.Multiply (Last, E.Value (0)).Value = 0, "zero product");
+      Assert (E.Subtract (Last, Last).Value = 0, "equal subtraction");
+      Assert
+        (E.Choose (256, 128).Fault.Kind = R.No_Value,
+         "binomial intermediate overflow");
+      Assert
+        (E.Add (Invalid, Bad).Fault.Kind = R.Invalid_Input
+         and then E.Subtract (Invalid, Bad).Fault.Kind = R.Invalid_Input
+         and then E.Multiply (Invalid, Bad).Fault.Kind = R.Invalid_Input,
+         "left error precedes right error");
+      Assert
+        (E.Add (E.Value (0), Bad).Fault.Kind = R.No_Value
+         and then E.Subtract (Last, Bad).Fault.Kind = R.No_Value
+         and then E.Multiply (Last, Bad).Fault.Kind = R.No_Value,
+         "right error propagates");
+      Assert
+        (F.Labeled_Graph_Count (Natural'Last).Fault.Kind = R.Invalid_Input
+         and then F.Connected_Labeled_Graph_Count (Natural'Last).Fault.Kind
+                  = R.Invalid_Input
+         and then F.Labeled_Tree_Count (Natural'Last).Fault.Kind
+                  = R.Invalid_Input,
+         "limits precede arithmetic");
+      for N in 1 .. 16 loop
+         for K in 1 .. N - 1 loop
+            Assert
+              (E.Choose (N, K).Value
+               = E.Add (E.Choose (N - 1, K - 1), E.Choose (N - 1, K)).Value,
+               "Pascal identity");
+         end loop;
+      end loop;
       Assert (R.Display (Bad.Fault) = R.Display (R.Overflow), "overflow text");
    end Arithmetic;
    overriding
