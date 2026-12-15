@@ -2,3 +2,4 @@ Port the characteristic polynomial module to Ada within ada/.
 Read the Rust definition, Go port, and existing Ada replay support.
 Write failing Ada tests first, then implement the exact recurrence and error checks.
 Run the focused Ada tests and the configured project gate.
+Read all seven Rust public functions and existing Ada replay APIs; writing exact replay tests first, including extension fixtures and walk error order.
