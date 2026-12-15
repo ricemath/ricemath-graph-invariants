@@ -393,6 +393,18 @@ is
             Assert (P.Coeffs (K) = Q.Coeffs (K), "forest characteristic");
          end loop;
       end loop;
+      --  Given K_n, all matchings obey the involution recurrence.
+      A := 1;
+      B := 1;
+      for N in 2 .. 10 loop
+         Next := B + R.Coefficient (N - 1) * A;
+         A := B;
+         B := Next;
+         G := (Vertex_Count => N, Rows => [others => 0]);
+         Assert
+           (M.Hosoya_Index (R.Bits.Complement (G)) = R.Charpoly.Count (B),
+            "involution count");
+      end loop;
    end Families;
 
    procedure Boundaries (T : in out AUnit.Test_Cases.Test_Case'Class);
