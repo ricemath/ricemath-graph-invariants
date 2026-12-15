@@ -562,7 +562,9 @@ fn readme_example_laplacian_characteristic_polynomial()
         };
     }
     (|| -> Result<(), ricemath_graph_invariants::Error> {
-        use ricemath_graph_invariants::{Graph, laplacian_characteristic_polynomial};
+        use ricemath_graph_invariants::{
+            Graph, laplacian_characteristic_polynomial,
+        };
         let graph = Graph::from_edges(3, &[[0, 1], [1, 2], [2, 0]])?;
         let poly = laplacian_characteristic_polynomial(&graph)?;
         println!("{:?}", poly.coefficients());
@@ -1040,7 +1042,10 @@ fn readme_example_triangle_count() -> Result<(), ricemath_graph_invariants::Erro
     }
     (|| -> Result<(), ricemath_graph_invariants::Error> {
         use ricemath_graph_invariants::{Graph, triangle_count};
-        let graph = Graph::from_edges(4, &[[0, 1], [0, 2], [0, 3], [1, 2], [1, 3], [2, 3]])?;
+        let graph = Graph::from_edges(
+            4,
+            &[[0, 1], [0, 2], [0, 3], [1, 2], [1, 3], [2, 3]],
+        )?;
         let count = triangle_count(&graph);
         println!("{count}");
         Ok(())
