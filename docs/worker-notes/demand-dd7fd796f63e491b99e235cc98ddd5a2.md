@@ -3,3 +3,4 @@ I will port chromatic and family functions within the Ada-only scope and row siz
 I will replay fixtures in both real precisions and check error behavior.
 I will run focused Ada checks and the declared project gate.
 The current modules contain 18 public functions; the size cap permits a continuation. I am checking reusable exact arithmetic and graph support before selecting the implementation boundary.
+The first AUnit build failed on the missing packages. I added shared checked u128 arithmetic and the first three labeled-family functions; remaining family counts and all chromatic functions require continuation under the 400-line cap.

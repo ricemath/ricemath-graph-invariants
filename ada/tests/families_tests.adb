@@ -13,7 +13,8 @@ package body Families_Tests is
    procedure Arithmetic (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Replay (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
-      Tab : constant Fixtures.Table := Fixtures.Read ("tests/fixtures/exact.tsv");
+      Tab : constant Fixtures.Table :=
+        Fixtures.Read ("tests/fixtures/exact.tsv");
       Seen : Natural := 0;
       V : E.Result;
    begin
