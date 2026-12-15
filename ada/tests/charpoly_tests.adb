@@ -1,4 +1,6 @@
 with Ada.Strings.Fixed;
+with Ada.Text_IO;
+with Interfaces;
 with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
 with AUnit.Assertions; use AUnit.Assertions;
 with Fixtures;
@@ -46,19 +48,59 @@ package body Charpoly_Tests is
       return To_String (S);
    end Poly_Text;
 
+   function Load (Path : String) return Fixtures.Table is
+      F : Ada.Text_IO.File_Type;
+      Tab : Fixtures.Table;
+   begin
+      Tab.Columns := Fixtures.Split
+        ("function" & ASCII.HT & "case" & ASCII.HT & "graph" & ASCII.HT &
+         "ints" & ASCII.HT & "error" & ASCII.HT & "o" & ASCII.HT & "x",
+         ASCII.HT);
+      Ada.Text_IO.Open (F, Ada.Text_IO.In_File, Path);
+      while not Ada.Text_IO.End_Of_File (F) loop
+         declare
+            Line : constant String := Ada.Text_IO.Get_Line (F);
+         begin
+            if Line'Length > 0 and then Line (Line'First) /= '#' and then
+              not (Line'Length >= 8 and then
+                Line (Line'First .. Line'First + 7) = "function")
+            then
+               Tab.Rows.Append (Fixtures.Split (Line, ASCII.HT));
+            end if;
+         end;
+      end loop;
+      Ada.Text_IO.Close (F);
+      return Tab;
+   end Load;
+
    --  Given generated O/X rows, evaluation preserves exact values and errors.
    procedure Replay (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
       procedure Check (Path : String; Expected : Natural);
       procedure Check (Path : String; Expected : Natural) is
-         Tab : constant Fixtures.Table := Fixtures.Read (Path);
+         Tab : constant Fixtures.Table := Load (Path);
          Rows : Natural := 0;
       begin
          for Row of Tab.Rows loop
+            if Ada.Strings.Fixed.Index
+              (Fixtures.Field (Tab, Row, "function"), "characteristic") > 0
+              or else Ada.Strings.Fixed.Index
+                (Fixtures.Field (Tab, Row, "function"), "walk_count") > 0
+            then
             declare
                Fn : constant String := Fixtures.Field (Tab, Row, "function");
                function Field (Key : String) return String is
-                 (Fixtures.Field (Tab, Row, Key));
+                  S : String := Fixtures.Field (Tab, Row, Key);
+               begin
+                  if Key = "o" or else Key = "x" then
+                     for Ch of S loop
+                        if Ch = ',' then
+                           Ch := ';';
+                        end if;
+                     end loop;
+                  end if;
+                  return S;
+               end Field;
                G : constant R.Graph := Parse (Field ("graph"));
                P : C.Polynomial_Result;
                W : C.Count_Result;
@@ -76,12 +118,12 @@ package body Charpoly_Tests is
                elsif Fn = "seidel_characteristic_polynomial" then
                   P := C.Seidel_Characteristic_Polynomial (G);
                elsif Fn = "walk_count" then
-                  W := C.Walk_Count (G, Natural'Value (Field ("ints")));
+                  W := C.Walk_Count (G, Interfaces.Unsigned_32'Value (Field ("ints")));
                elsif Fn = "closed_walk_count" then
                   W := C.Closed_Walk_Count
-                    (G, Natural'Value (Field ("ints")));
+                    (G, Interfaces.Unsigned_32'Value (Field ("ints")));
                else
-                  goto Continue_Row;
+                  Assert (False, "unknown function");
                end if;
                Rows := Rows + 1;
                if Fn = "walk_count" or else Fn = "closed_walk_count" then
@@ -106,7 +148,7 @@ package body Charpoly_Tests is
                     R.Image (E.Name) = "k", Fn & " input name");
                end if;
             end;
-            <<Continue_Row>>
+            end if;
          end loop;
          Assert (Rows = Expected, Path & " row count");
       end Check;

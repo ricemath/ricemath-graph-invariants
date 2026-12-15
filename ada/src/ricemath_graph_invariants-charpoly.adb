@@ -8,21 +8,22 @@ package body Ricemath_Graph_Invariants.Charpoly is
    function Edge (G : Graph; I, J : Vertex) return Boolean is
      ((G.Rows (I) and 2**J) /= 0);
 
-   function Add (A, B : Coefficient; Failed : in out Boolean)
-     return Coefficient
+   procedure Add (A, B : Coefficient; Value : out Coefficient;
+     Failed : in out Boolean)
    is
    begin
       if (B > 0 and then A > Coefficient'Last - B)
         or else (B < 0 and then A < Coefficient'First - B)
       then
          Failed := True;
-         return 0;
+         Value := 0;
+         return;
       end if;
-      return A + B;
+      Value := A + B;
    end Add;
 
-   function Multiply (A, B : Coefficient; Failed : in out Boolean)
-     return Coefficient
+   procedure Multiply (A, B : Coefficient; Value : out Coefficient;
+     Failed : in out Boolean)
    is
    begin
       if A > 0 then
@@ -30,36 +31,40 @@ package body Ricemath_Graph_Invariants.Charpoly is
            or else (B < 0 and then B < Coefficient'First / A)
          then
             Failed := True;
-            return 0;
+            Value := 0;
+            return;
          end if;
       elsif A < 0 then
          if (B > 0 and then A < Coefficient'First / B)
            or else (B < 0 and then A < Coefficient'Last / B)
          then
             Failed := True;
-            return 0;
+            Value := 0;
+            return;
          end if;
       end if;
-      return A * B;
+      Value := A * B;
    end Multiply;
 
-   function Dot (A, B : Matrix; I, J : Vertex; N : Natural;
-     Failed : in out Boolean) return Coefficient
+   procedure Dot (A, B : Matrix; I, J : Vertex; N : Natural;
+     Value : out Coefficient; Failed : in out Boolean)
    with Pre => N <= Max_Vertices
    is
       Sum, Term : Coefficient := 0;
    begin
       for T in 0 .. N - 1 loop
-         Term := Multiply (A (I, T), B (T, J), Failed);
+         Multiply (A (I, T), B (T, J), Term, Failed);
          if Failed then
-            return 0;
+            Value := 0;
+            return;
          end if;
-         Sum := Add (Sum, Term, Failed);
+         Add (Sum, Term, Sum, Failed);
          if Failed then
-            return 0;
+            Value := 0;
+            return;
          end if;
       end loop;
-      return Sum;
+      Value := Sum;
    end Dot;
 
    procedure Distances (G : Graph; M : in out Matrix; Fault : out Error) is
@@ -132,7 +137,7 @@ package body Ricemath_Graph_Invariants.Charpoly is
       for K in 1 .. N loop
          for I in 0 .. N - 1 loop
             for J in 0 .. N - 1 loop
-               Prod (I, J) := Dot (M, Mk, I, J, N, Failed);
+               Dot (M, Mk, I, J, N, Prod (I, J), Failed);
                if Failed then
                   return (Value => <>, Fault => Overflow);
                end if;
@@ -140,18 +145,18 @@ package body Ricemath_Graph_Invariants.Charpoly is
          end loop;
          Mk := Prod;
          for I in 0 .. N - 1 loop
-            Mk (I, I) := Add (Prod (I, I), P.Coeffs (N + 1 - K), Failed);
+            Add (Prod (I, I), P.Coeffs (N + 1 - K), Mk (I, I), Failed);
             if Failed then
                return (Value => <>, Fault => Overflow);
             end if;
          end loop;
          Trace := 0;
          for I in 0 .. N - 1 loop
-            Term := Dot (M, Mk, I, I, N, Failed);
+            Dot (M, Mk, I, I, N, Term, Failed);
             if Failed then
                return (Value => <>, Fault => Overflow);
             end if;
-            Trace := Add (Trace, Term, Failed);
+            Add (Trace, Term, Trace, Failed);
             if Failed then
                return (Value => <>, Fault => Overflow);
             end if;
@@ -195,8 +200,8 @@ package body Ricemath_Graph_Invariants.Charpoly is
    function Seidel_Characteristic_Polynomial
      (G : Graph) return Polynomial_Result is (Characteristic (G, Seidel));
 
-   function Walk_Vector (G : Graph; K : Interfaces.Unsigned_32;
-     Start : Vector; Failed : in out Boolean) return Vector
+   procedure Walk_Vector (G : Graph; K : Interfaces.Unsigned_32;
+     Start : Vector; Value : out Vector; Failed : in out Boolean)
    with Pre => K <= 128
    is
       V : Vector := Start;
@@ -209,7 +214,8 @@ package body Ricemath_Graph_Invariants.Charpoly is
                if Edge (G, I, J) then
                   if Next (I) > Count'Last - V (J) then
                      Failed := True;
-                     return Next;
+                     Value := Next;
+                     return;
                   end if;
                   Next (I) := Next (I) + V (J);
                end if;
@@ -217,7 +223,7 @@ package body Ricemath_Graph_Invariants.Charpoly is
          end loop;
          V := Next;
       end loop;
-      return V;
+      Value := V;
    end Walk_Vector;
 
    function Walks (G : Graph; K : Interfaces.Unsigned_32;
@@ -234,14 +240,14 @@ package body Ricemath_Graph_Invariants.Charpoly is
          for Source in 0 .. G.Vertex_Count - 1 loop
             Start := [others => 0];
             Start (Source) := 1;
-            V := Walk_Vector (G, K, Start, Failed);
+            Walk_Vector (G, K, Start, V, Failed);
             if Failed or else Total > Count'Last - V (Source) then
                return (0, Overflow);
             end if;
             Total := Total + V (Source);
          end loop;
       else
-         V := Walk_Vector (G, K, [others => 1], Failed);
+         Walk_Vector (G, K, [others => 1], V, Failed);
          if Failed then
             return (0, Overflow);
          end if;
