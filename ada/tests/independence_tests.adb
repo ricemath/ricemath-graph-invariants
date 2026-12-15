@@ -191,21 +191,7 @@ is
       Tab : Fixtures.Table;
    begin
       Tab.Columns :=
-        Fixtures.Split
-          ("function"
-           & ASCII.HT
-           & "case"
-           & ASCII.HT
-           & "graph"
-           & ASCII.HT
-           & "ints"
-           & ASCII.HT
-           & "error"
-           & ASCII.HT
-           & "o"
-           & ASCII.HT
-           & "x",
-           ASCII.HT);
+        Fixtures.Split ("function case graph ints error o x", ' ');
       Ada.Text_IO.Open (F, Ada.Text_IO.In_File, File_Name);
       while not Ada.Text_IO.End_Of_File (F) loop
          declare
