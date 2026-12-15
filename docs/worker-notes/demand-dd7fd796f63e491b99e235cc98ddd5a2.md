@@ -32,3 +32,4 @@ The launcher Git wrapper truncates piped binary archives to 12288 bytes; system 
 I am waiting for the current gate to stop at the known archive issue before a sequential rerun with the read-only archive workaround.
 I am waiting for the current gate to stop at the known archive issue before a sequential rerun with the read-only archive workaround.
 I am waiting for the current gate to stop at the known archive issue before a sequential rerun with the read-only archive workaround.
+- 2026-12-15T09:20:34Z launcher: no commit for 61 s; 1423 s elapsed. Files changed so far: ada/src/ricemath_graph_invariants-exact.adb, ada/src/ricemath_graph_invariants-exact.ads, ada/src/ricemath_graph_invariants-families.adb, ada/src/ricemath_graph_invariants-families.ads, ada/tests/families_tests.adb, ada/tests/families_tests.ads, ada/tests/test_runner.adb, docs/worker-notes/demand-dd7fd796f63e491b99e235cc98ddd5a2.md.
