@@ -18,6 +18,23 @@ is
 
    Zero_Poly : constant Tutte_Poly := (Coeffs => [others => [others => 0]]);
 
+   function Without (G : Multi; Idx : Natural) return Multi;
+   function Contract_At (G : Multi; Idx : Natural) return Multi;
+   function Is_Bridge (G : Multi; Idx : Natural) return Boolean;
+   function Find_Bridge (G : Multi) return Integer;
+   procedure Strip_Loops (G : in out Multi; Loops : in out Natural);
+   procedure Reduce (G : in out Multi; Bridges, Loops : out Natural);
+   procedure Add
+     (P     : in out Tutte_Poly;
+      I, J  : Natural;
+      C     : Coefficient;
+      Fault : in out Error);
+   function Combine
+     (A, B : Tutte_Poly; Dx, Dy : Natural; Fault : in out Error)
+      return Tutte_Poly;
+   function Deletion_Contraction
+     (G_In : Multi; Fault : in out Error) return Tutte_Poly;
+
    function Without (G : Multi; Idx : Natural) return Multi is
       Result : Multi := G;
       Last   : constant Natural := G.Len - 1;
@@ -215,8 +232,7 @@ is
       if Count > Max_Tutte_Edges then
          return
            (Value => Zero_Poly,
-            Fault =>
-              Invalid ("g", "must have at most MAX_TUTTE_EDGES edges"));
+            Fault => Invalid ("g", "must have at most MAX_TUTTE_EDGES edges"));
       end if;
       M.Len := Count;
       declare
