@@ -427,6 +427,17 @@ is
            (M.Perfect_Matching_Count (G) = (if N = 0 then 1 else 0),
             "empty perfect count");
       end loop;
+      --  K_31 plus an isolate makes an unnecessary precheck search costly.
+      G := C;
+      G.Rows (31) := 0;
+      for K in 0 .. 30 loop
+         G.Rows (K) := G.Rows (K) and not R.Row (2**31);
+      end loop;
+      M.Maximum_Matching (G, Short, V);
+      Assert
+        (V.Fault.Kind = R.Invalid_Input
+         and then R.Image (V.Fault.Name) = "out",
+         "check before search");
       M.Maximum_Matching (C, Out_Pairs, V);
       Assert (V.Fault.Kind = R.Ok and then V.Value = 16, "complete 32");
       M.Maximum_Matching (Path (4), Short, V);
