@@ -11,6 +11,8 @@ is
    type Dist_Array is array (0 .. Max_Vertices - 1) of Natural;
    type Weight_Kind is (Hyper, Degree, Gutman);
 
+   function Distances (G : Graph; Source : Natural) return Dist_Array;
+
    function Distances (G : Graph; Source : Natural) return Dist_Array is
       Dist     : Dist_Array := [others => Unreached];
       Frontier : Row := Bit (Source);
@@ -59,6 +61,8 @@ is
       Sum     : U64 := 0;
       Fault   : Error;
    end record;
+
+   function Distance_Stats (G : Graph) return Stats;
 
    function Distance_Stats (G : Graph) return Stats is
       S : Stats;
@@ -175,6 +179,8 @@ is
       end if;
       return (Maximum, (Kind => Ok));
    end Eccentricity;
+
+   function Extremal (G : Graph; Minimum : Boolean) return Set_Result;
 
    function Extremal (G : Graph; Minimum : Boolean) return Set_Result is
       Base : constant Size_Result :=
