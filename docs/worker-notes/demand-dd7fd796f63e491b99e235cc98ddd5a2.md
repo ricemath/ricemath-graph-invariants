@@ -25,3 +25,5 @@ The gate rerun continues with writable user caches. I am waiting for the final r
 The gate rerun continues with writable user caches. I am waiting for the final result; focused tests, formatting, GNATcheck and SPARK proof have passed.
 The gate rerun continues with writable user caches. I am waiting for the final result; focused tests, formatting, GNATcheck and SPARK proof have passed.
 The gate rerun continues with writable user caches. I am waiting for the final result; focused tests, formatting, GNATcheck and SPARK proof have passed.
+The gate rerun continues with writable user caches. I am waiting for the final result; focused tests, formatting, GNATcheck and SPARK proof have passed.
+The third gate passed Go race tests and cross builds, then failed extracting git archive for the standalone Go check. I am checking the archive command before deciding whether the gate can finish in this checkout.
