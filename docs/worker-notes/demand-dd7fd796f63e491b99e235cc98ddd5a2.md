@@ -13,3 +13,5 @@ The corrected focused build and all 15 AUnit tests passed. The gate is still com
 The full gate continues; I am waiting for its remaining checks before handoff. No implementation changes are planned after the passing focused tests.
 The full gate continues; I am waiting for its remaining checks before handoff. No implementation changes are planned after the passing focused tests.
 The full gate continues; I am waiting for its remaining checks before handoff. No implementation changes are planned after the passing focused tests.
+The full gate continues; I am waiting for its remaining checks before handoff. No implementation changes are planned after the passing focused tests.
+The gate stopped in npm packaging because its default cache is read-only in the sandbox. I will rerun the unchanged gate with npm_config_cache in /tmp; all prior Rust, C and wasm replay checks passed.
