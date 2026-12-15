@@ -3,7 +3,6 @@ with Ada.Directories;
 with Ada.Strings.Fixed;
 with Ada.Text_IO;
 with AUnit.Assertions; use AUnit.Assertions;
-with AUnit.Test_Cases.Registration;
 with Doc_Example;
 with Fixtures;
 
