@@ -194,7 +194,7 @@ is
    function Deletion_Contraction
      (G_In : Multi; Fault : in out Error) return Tutte_Poly
    is
-      G            : Multi := G_In;
+      G              : Multi := G_In;
       Bridges, Loops : Natural;
    begin
       Reduce (G, Bridges, Loops);
