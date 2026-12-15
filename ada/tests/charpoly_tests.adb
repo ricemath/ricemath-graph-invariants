@@ -112,11 +112,15 @@ package body Charpoly_Tests is
       return S;
    end Field;
    procedure Check_Tree_Coefficient
-     (Tab : Fixtures.Table; Row : Fixtures.Strings.Vector;
-      G : R.Graph; P : C.Polynomial_Result);
+     (Tab : Fixtures.Table;
+      Row : Fixtures.Strings.Vector;
+      G   : R.Graph;
+      P   : C.Polynomial_Result);
    procedure Check_Tree_Coefficient
-     (Tab : Fixtures.Table; Row : Fixtures.Strings.Vector;
-      G : R.Graph; P : C.Polynomial_Result) is
+     (Tab : Fixtures.Table;
+      Row : Fixtures.Strings.Vector;
+      G   : R.Graph;
+      P   : C.Polynomial_Result) is
    begin
       if Field (Tab, Row, "function") = "laplacian_characteristic_polynomial"
         and then P.Fault.Kind = R.Ok
@@ -417,49 +421,63 @@ package body Charpoly_Tests is
      (T : in out AUnit.Test_Cases.Test_Case'Class)
    is
       pragma Unreferenced (T);
-      Empty : constant R.Graph := Family (0, 0);
+      Empty          : constant R.Graph := Family (0, 0);
+      type Graph_Array is array (Positive range <>) of R.Graph;
+      Inputs         : constant Graph_Array := [Empty, Family (32, 1)];
       Invalid_Length : constant R.Error :=
         R.Invalid ("k", "walk length must be at most 128");
-      P : C.Polynomial_Result;
+      P              : C.Polynomial_Result;
    begin
       for Kind in 0 .. 4 loop
-         P := (case Kind is
-                 when 0 => C.Characteristic_Polynomial (Empty),
-                 when 1 => C.Laplacian_Characteristic_Polynomial (Empty),
-                 when 2 => C.Signless_Laplacian_Characteristic_Polynomial
-                             (Empty),
-                 when 3 => C.Distance_Characteristic_Polynomial (Empty),
-                 when others => C.Seidel_Characteristic_Polynomial (Empty));
+         P :=
+           (case Kind is
+              when 0      => C.Characteristic_Polynomial (Empty),
+              when 1      => C.Laplacian_Characteristic_Polynomial (Empty),
+              when 2      =>
+                C.Signless_Laplacian_Characteristic_Polynomial (Empty),
+              when 3      => C.Distance_Characteristic_Polynomial (Empty),
+              when others => C.Seidel_Characteristic_Polynomial (Empty));
          Assert
-           (P.Fault.Kind = R.Ok and then P.Value.Len = 1
-            and then P.Value.Coeffs (0) = 1, "empty determinant is one");
+           (P.Fault.Kind = R.Ok
+            and then P.Value.Len = 1
+            and then P.Value.Coeffs (0) = 1,
+            "empty determinant is one");
       end loop;
       for K in Interfaces.Unsigned_32 range 0 .. 128 loop
-         Assert (C.Walk_Count (Empty, K) = (0, (Kind => R.Ok)),
-                 "empty walk sum is zero");
-         Assert (C.Closed_Walk_Count (Empty, K) = (0, (Kind => R.Ok)),
-                 "empty closed walk sum is zero");
+         Assert
+           (C.Walk_Count (Empty, K) = (0, (Kind => R.Ok)),
+            "empty walk sum is zero");
+         Assert
+           (C.Closed_Walk_Count (Empty, K) = (0, (Kind => R.Ok)),
+            "empty closed walk sum is zero");
       end loop;
-      for G of [Empty, Family (32, 1)] loop
-         Assert (C.Walk_Count (G, Interfaces.Unsigned_32'Last).Fault
-                   = Invalid_Length, "walk length is checked first");
-         Assert (C.Closed_Walk_Count (G, 129).Fault = Invalid_Length,
-                 "closed walk length is checked first");
+      for G of Inputs loop
+         Assert
+           (C.Walk_Count (G, Interfaces.Unsigned_32'Last).Fault
+            = Invalid_Length,
+            "walk length is checked first");
+         Assert
+           (C.Closed_Walk_Count (G, 129).Fault = Invalid_Length,
+            "closed walk length is checked first");
       end loop;
       Assert
         (C.Distance_Characteristic_Polynomial (Family (2, 0)).Fault
-           = R.No_Value_Error ("the graph is not connected"),
+         = R.No_Value_Error ("the graph is not connected"),
          "disconnected distance error text");
-      Assert (C.Walk_Count (Family (32, 1), 128).Fault = R.Overflow,
-              "unsigned walk overflow text");
-      Assert (C.Closed_Walk_Count (Family (32, 1), 128).Fault = R.Overflow,
-              "unsigned closed walk overflow text");
+      Assert
+        (C.Walk_Count (Family (32, 1), 128).Fault = R.Overflow,
+         "unsigned walk overflow text");
+      Assert
+        (C.Closed_Walk_Count (Family (32, 1), 128).Fault = R.Overflow,
+         "unsigned closed walk overflow text");
    end Error_And_Empty_Edges;
    overriding
    procedure Register_Tests (T : in out Test_Case) is
    begin
       AUnit.Test_Cases.Registration.Register_Routine
-        (T, Error_And_Empty_Edges'Access, "Empty values and exact error texts");
+        (T,
+         Error_And_Empty_Edges'Access,
+         "Empty values and exact error texts");
       AUnit.Test_Cases.Registration.Register_Routine
         (T,
          Replay'Access,
