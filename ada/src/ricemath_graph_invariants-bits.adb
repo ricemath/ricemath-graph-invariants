@@ -18,6 +18,7 @@ is
       N : Natural := 0;
    begin
       for V in 0 .. Max_Vertices - 1 loop
+         pragma Loop_Invariant (N <= V);
          if (S and Bit (V)) /= 0 then
             N := N + 1;
          end if;
@@ -38,6 +39,7 @@ is
       R : Int_Poly := P;
    begin
       while R.Len > 1 and then R.Coeffs (R.Len - 1) = 0 loop
+         pragma Loop_Variant (Decreases => R.Len);
          R.Len := R.Len - 1;
       end loop;
       return R;
