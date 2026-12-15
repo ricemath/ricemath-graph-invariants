@@ -347,6 +347,8 @@ package body Graph_Tests is
    procedure Register_Tests (T : in out Test_Case) is
    begin
       AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_Float_Edges'Access, "Float boundary cases");
+      AUnit.Test_Cases.Registration.Register_Routine
         (T,
          Test_Replay'Access,
          "Replay accepts oracles and rejects wrong values");
