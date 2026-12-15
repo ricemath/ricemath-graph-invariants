@@ -1,8 +1,10 @@
+with Ada.Text_IO;
 with Ada.Strings.Fixed;
 with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
 with AUnit.Assertions; use AUnit.Assertions;
 with Fixtures;
 with Ricemath_Graph_Invariants.Charpoly;
+with Ricemath_Graph_Invariants.Bits;
 with Ricemath_Graph_Invariants.Independence;
 with Ricemath_Graph_Invariants.Matching;
 
@@ -19,6 +21,8 @@ is
    use type M.Pair;
 
    procedure Replay (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Extended_Replay (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Families (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Identities (T : in out AUnit.Test_Cases.Test_Case'Class);
    function Parse (Text : String) return R.Graph;
    function Image (P : R.Int_Poly) return String;
@@ -124,6 +128,184 @@ is
       Assert (Seen = 41 * 4 + 35 * 2, "all fixture rows of both modules");
    end Replay;
 
+   function Load (File_Name : String) return Fixtures.Table;
+   function Load (File_Name : String) return Fixtures.Table is
+      F : Ada.Text_IO.File_Type;
+      Tab : Fixtures.Table;
+   begin
+      Tab.Columns := Fixtures.Split
+        ("function" & ASCII.HT & "case" & ASCII.HT & "graph" & ASCII.HT
+         & "ints" & ASCII.HT & "error" & ASCII.HT & "o" & ASCII.HT & "x",
+         ASCII.HT);
+      Ada.Text_IO.Open (F, Ada.Text_IO.In_File, File_Name);
+      while not Ada.Text_IO.End_Of_File (F) loop
+         declare
+            Line : constant String := Ada.Text_IO.Get_Line (F);
+         begin
+            if Line'Length > 0 and then Line (Line'First) /= '#' then
+               Tab.Rows.Append (Fixtures.Split (Line, ASCII.HT));
+            end if;
+         end;
+      end loop;
+      Ada.Text_IO.Close (F);
+      return Tab;
+   end Load;
+
+   procedure Check_Row (Tab : Fixtures.Table; Row : Fixtures.Strings.Vector);
+   procedure Check_Row (Tab : Fixtures.Table; Row : Fixtures.Strings.Vector) is
+      Fn : constant String := Fixtures.Field (Tab, Row, "function");
+      G : constant R.Graph := Parse (Fixtures.Field (Tab, Row, "graph"));
+      P : R.Charpoly.Polynomial_Result;
+      V : I.Size_Result;
+      Out_Pairs : M.Pair_Array (3 .. 18) := [others => [32, 32]];
+      Used : R.Row := 0;
+      Got : Unbounded_String;
+      Fault : R.Error;
+   begin
+      if Fn = "domination_polynomial" then
+         P := I.Domination_Polynomial (G);
+         Got := To_Unbounded_String (Image (P.Value));
+         Fault := P.Fault;
+      else
+         if Fn = "domination_number" then
+            V := I.Domination_Number (G);
+         elsif Fn = "independent_domination_number" then
+            V.Value := I.Independent_Domination_Number (G);
+         elsif Fn = "vertex_cover_number" then
+            V.Value := I.Vertex_Cover_Number (G);
+         elsif Fn = "matching_number" then
+            V.Value := M.Matching_Number (G);
+         elsif Fn = "maximum_matching" then
+            M.Maximum_Matching (G, Out_Pairs, V);
+            Assert (V.Value = M.Matching_Number (G), "maximum size");
+            for K in Out_Pairs'First .. Out_Pairs'First + V.Value - 1 loop
+               declare
+                  U : constant Natural := Out_Pairs (K) (1);
+                  W : constant Natural := Out_Pairs (K) (2);
+                  B : constant R.Row := 2**U or 2**W;
+               begin
+                  Assert (U < W and then (G.Rows (U) and 2**W) /= 0,
+                          "matching edge");
+                  Assert ((Used and B) = 0, "disjoint endpoints");
+                  Used := Used or B;
+               end;
+            end loop;
+            for K in Out_Pairs'First + V.Value .. Out_Pairs'Last loop
+               Assert (Out_Pairs (K) = [32, 32], "tail unchanged");
+            end loop;
+         elsif Fn = "edge_cover_number" then
+            V := M.Edge_Cover_Number (G);
+         else
+            Assert (Fn = "hosoya_index", "known function");
+            Got := To_Unbounded_String (M.Hosoya_Index (G)'Image);
+         end if;
+         Fault := V.Fault;
+         if Fn /= "hosoya_index" then
+            Got := To_Unbounded_String (V.Value'Image);
+         end if;
+      end if;
+      if Fixtures.Field (Tab, Row, "error") /= "-" then
+         Assert (R.Display (Fault) /= "ok", "error expected");
+      end if;
+      declare
+         function Evaluate (Unused : Fixtures.Strings.Vector)
+           return Fixtures.Outcome;
+         function Evaluate (Unused : Fixtures.Strings.Vector)
+           return Fixtures.Outcome is
+            pragma Unreferenced (Unused);
+         begin
+            return (Got, Fault);
+         end Evaluate;
+         Single : Fixtures.Table := Tab;
+         Report : Fixtures.Report;
+      begin
+         Single.Rows.Clear;
+         Single.Rows.Append (Row);
+         Report := Fixtures.Replay (Single, Fn, Evaluate'Access);
+         Assert (Report.Failed_Rows = 0,
+                 Fn & " " & Fixtures.Field (Tab, Row, "case"));
+      end;
+   end Check_Row;
+
+   procedure Extended_Replay (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      Rows : Natural := 0;
+      procedure Check (File_Name : String);
+      procedure Check (File_Name : String) is
+         Tab : Fixtures.Table := Load (File_Name);
+      begin
+         --  Exact integer APIs are shared by Float and Long_Float callers.
+         --  No real input, rounding or float tolerance applies to these rows.
+         for Row of Tab.Rows loop
+            for Col in Fixtures.Column (Tab, "o")
+              .. Fixtures.Column (Tab, "x") loop
+               declare
+                  Value : String := Row.Element (Col);
+               begin
+                  for Ch of Value loop
+                     if Ch = ',' then
+                        Ch := ';';
+                     end if;
+                  end loop;
+                  Row.Replace_Element (Col, Value);
+               end;
+            end loop;
+            Check_Row (Tab, Row);
+            Rows := Rows + 1;
+         end loop;
+      end Check;
+   begin
+      Check ("tests/data/domination.tsv");
+      Check ("tests/data/matching_more.tsv");
+      Assert (Rows > 100, "extended fixture coverage");
+   end Extended_Replay;
+
+   procedure Families (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      G, C : R.Graph;
+      P, Q : R.Int_Poly;
+      Choose : R.Coefficient;
+      A : R.Coefficient := 0;
+      B : R.Coefficient := 1;
+      Next : R.Coefficient;
+   begin
+      --  Given complete and empty graphs, polynomial counts are binomial.
+      for N in 0 .. 32 loop
+         G := (Vertex_Count => N, Rows => [others => 0]);
+         C := R.Bits.Complement (G);
+         P := I.Independence_Polynomial (G);
+         Q := I.Clique_Polynomial (C);
+         Choose := 1;
+         Assert (I.Independence_Number (G) = N
+                 and then I.Clique_Number (C) = N, "empty and complete");
+         Assert (I.Independence_Number (C) = Natural'Min (1, N)
+                 and then I.Clique_Number (G) = Natural'Min (1, N), "linear");
+         for K in 0 .. N loop
+            Assert (P.Coeffs (K) = Choose and then Q.Coeffs (K) = Choose,
+                    "binomial coefficient");
+            Choose := Choose * R.Coefficient (N - K)
+                      / R.Coefficient (K + 1);
+         end loop;
+      end loop;
+      --  Given a path, I(P_n,1) = F(n+2) and mu equals its characteristic.
+      for N in 0 .. 12 loop
+         Next := A + B;
+         A := B;
+         B := Next;
+         P := I.Independence_Polynomial (Path (N));
+         Choose := 0;
+         for K in 0 .. P.Len - 1 loop
+            Choose := Choose + P.Coeffs (K);
+         end loop;
+         Assert (Choose = B, "path Fibonacci");
+         P := M.Matching_Polynomial (Path (N));
+         Q := R.Charpoly.Characteristic_Polynomial (Path (N)).Value;
+         for K in 0 .. N loop
+            Assert (P.Coeffs (K) = Q.Coeffs (K), "forest characteristic");
+         end loop;
+      end loop;
+   end Families;
+
    procedure Identities (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
       Big   : R.Graph;
@@ -180,6 +362,10 @@ is
    overriding
    procedure Register_Tests (T : in out Test_Case) is
    begin
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Extended_Replay'Access, "Given extended rows, exact O/X replay");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Families'Access, "Given families, Rust polynomial identities");
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Replay'Access, "Given exact fixtures, independence and matching");
       AUnit.Test_Cases.Registration.Register_Routine
