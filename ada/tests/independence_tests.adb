@@ -1,7 +1,7 @@
 with Ada.Text_IO;
 with Ada.Strings.Fixed;
 with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
-with AUnit.Assertions; use AUnit.Assertions;
+with AUnit.Assertions;      use AUnit.Assertions;
 with Fixtures;
 with Ricemath_Graph_Invariants.Charpoly;
 with Ricemath_Graph_Invariants.Bits;
@@ -76,6 +76,46 @@ is
       return G;
    end Path;
 
+   procedure Coefficients (G : R.Graph);
+   procedure Coefficients (G : R.Graph) is
+      P     : constant R.Int_Poly := I.Independence_Polynomial (G);
+      Q     : constant R.Int_Poly := I.Clique_Polynomial (G);
+      Mu    : constant R.Int_Poly := M.Matching_Polynomial (G);
+      N     : constant Natural := G.Vertex_Count;
+      Edges : Natural := 0;
+   begin
+      for V in 0 .. N - 1 loop
+         Edges := Edges + R.Bits.Count_Bits (G.Rows (V));
+      end loop;
+      Edges := Edges / 2;
+      Assert (P.Coeffs (0) = 1 and then Q.Coeffs (0) = 1, "empty subset");
+      Assert
+        (P.Coeffs (1) = R.Coefficient (N)
+         and then Q.Coeffs (1) = R.Coefficient (N),
+         "singletons");
+      Assert (Q.Coeffs (2) = R.Coefficient (Edges), "clique edges");
+      Assert
+        (P.Coeffs (2)
+         = R.Coefficient (N)
+           * R.Coefficient (N - 1)
+           / 2
+           - R.Coefficient (Edges),
+         "independent pairs");
+      Assert (Mu.Len = N + 1 and then Mu.Coeffs (N) = 1, "monic");
+      if N >= 2 then
+         Assert (Mu.Coeffs (N - 2) = -R.Coefficient (Edges), "edge term");
+      end if;
+      for K in 0 .. N loop
+         if K mod 2 /= N mod 2 then
+            Assert (Mu.Coeffs (K) = 0, "matching parity");
+         end if;
+         Assert
+           (Q.Coeffs (K)
+            = I.Independence_Polynomial (R.Bits.Complement (G)).Coeffs (K),
+            "complement");
+      end loop;
+   end Coefficients;
+
    procedure Replay (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
       Tab  : constant Fixtures.Table :=
@@ -98,6 +138,7 @@ is
                end if;
             end loop;
             if Fn = "independence_polynomial" then
+               Coefficients (G);
                Got :=
                  To_Unbounded_String (Image (I.Independence_Polynomial (G)));
             elsif Fn = "clique_polynomial" then
@@ -109,8 +150,7 @@ is
             elsif Fn = "matching_polynomial" then
                Got := To_Unbounded_String (Image (M.Matching_Polynomial (G)));
             elsif Fn = "perfect_matching_count" then
-               Got :=
-                 To_Unbounded_String (M.Perfect_Matching_Count (G)'Image);
+               Got := To_Unbounded_String (M.Perfect_Matching_Count (G)'Image);
             else
                Hit := False;
             end if;
@@ -127,7 +167,8 @@ is
                      Assert
                        (Fixtures.Exact_Equal
                           (Ada.Strings.Fixed.Trim
-                             (To_String (Got), Ada.Strings.Both), X),
+                             (To_String (Got), Ada.Strings.Both),
+                           X),
                         Fn & " X");
                   end;
                end if;
@@ -146,13 +187,25 @@ is
 
    function Load (File_Name : String) return Fixtures.Table;
    function Load (File_Name : String) return Fixtures.Table is
-      F : Ada.Text_IO.File_Type;
+      F   : Ada.Text_IO.File_Type;
       Tab : Fixtures.Table;
    begin
-      Tab.Columns := Fixtures.Split
-        ("function" & ASCII.HT & "case" & ASCII.HT & "graph" & ASCII.HT
-         & "ints" & ASCII.HT & "error" & ASCII.HT & "o" & ASCII.HT & "x",
-         ASCII.HT);
+      Tab.Columns :=
+        Fixtures.Split
+          ("function"
+           & ASCII.HT
+           & "case"
+           & ASCII.HT
+           & "graph"
+           & ASCII.HT
+           & "ints"
+           & ASCII.HT
+           & "error"
+           & ASCII.HT
+           & "o"
+           & ASCII.HT
+           & "x",
+           ASCII.HT);
       Ada.Text_IO.Open (F, Ada.Text_IO.In_File, File_Name);
       while not Ada.Text_IO.End_Of_File (F) loop
          declare
@@ -168,18 +221,24 @@ is
    end Load;
 
    procedure Verify
-     (Tab : Fixtures.Table; Row : Fixtures.Strings.Vector;
-      Got : Unbounded_String; Fault : R.Error);
+     (Tab   : Fixtures.Table;
+      Row   : Fixtures.Strings.Vector;
+      Got   : Unbounded_String;
+      Fault : R.Error);
    procedure Verify
-     (Tab : Fixtures.Table; Row : Fixtures.Strings.Vector;
-      Got : Unbounded_String; Fault : R.Error) is
+     (Tab   : Fixtures.Table;
+      Row   : Fixtures.Strings.Vector;
+      Got   : Unbounded_String;
+      Fault : R.Error)
+   is
       Fn : constant String := Fixtures.Field (Tab, Row, "function");
    begin
       declare
-         function Evaluate (Unused : Fixtures.Strings.Vector)
-           return Fixtures.Outcome;
-         function Evaluate (Unused : Fixtures.Strings.Vector)
-           return Fixtures.Outcome is
+         function Evaluate
+           (Unused : Fixtures.Strings.Vector) return Fixtures.Outcome;
+         function Evaluate
+           (Unused : Fixtures.Strings.Vector) return Fixtures.Outcome
+         is
             pragma Unreferenced (Unused);
          begin
             return (Got, Fault);
@@ -190,21 +249,23 @@ is
          Single.Rows.Clear;
          Single.Rows.Append (Row);
          Report := Fixtures.Replay (Single, Fn, Evaluate'Access);
-         Assert (Report.Failed_Rows = 0,
-                 Fn & " " & Fixtures.Field (Tab, Row, "case"));
+         Assert
+           (Report.Failed_Rows = 0,
+            Fn & " " & Fixtures.Field (Tab, Row, "case"));
       end;
    end Verify;
 
    procedure Check_Row (Tab : Fixtures.Table; Row : Fixtures.Strings.Vector);
    procedure Check_Row (Tab : Fixtures.Table; Row : Fixtures.Strings.Vector) is
-      Fn : constant String := Fixtures.Field (Tab, Row, "function");
-      G : constant R.Graph := Parse (Fixtures.Field (Tab, Row, "graph"));
-      P : R.Charpoly.Polynomial_Result;
-      V : I.Size_Result;
+      Fn        : constant String := Fixtures.Field (Tab, Row, "function");
+      G         : constant R.Graph :=
+        Parse (Fixtures.Field (Tab, Row, "graph"));
+      P         : R.Charpoly.Polynomial_Result;
+      V         : I.Size_Result;
       Out_Pairs : M.Pair_Array (3 .. 18) := [others => [32, 32]];
-      Used : R.Row := 0;
-      Got : Unbounded_String;
-      Fault : R.Error;
+      Used      : R.Row := 0;
+      Got       : Unbounded_String;
+      Fault     : R.Error;
    begin
       if Fn = "domination_polynomial" then
          P := I.Domination_Polynomial (G);
@@ -228,8 +289,9 @@ is
                   W : constant Natural := Out_Pairs (K) (2);
                   B : constant R.Row := 2**U or 2**W;
                begin
-                  Assert (U < W and then (G.Rows (U) and 2**W) /= 0,
-                          "matching edge");
+                  Assert
+                    (U < W and then (G.Rows (U) and 2**W) /= 0,
+                     "matching edge");
                   Assert ((Used and B) = 0, "disjoint endpoints");
                   Used := Used or B;
                end;
@@ -261,8 +323,8 @@ is
          --  Exact integer APIs are shared by Float and Long_Float callers.
          --  No real input, rounding or float tolerance applies to these rows.
          for Row of Tab.Rows loop
-            for Col in Fixtures.Column (Tab, "o")
-              .. Fixtures.Column (Tab, "x") loop
+            for Col in Fixtures.Column (Tab, "o") .. Fixtures.Column (Tab, "x")
+            loop
                declare
                   Value : String := Row.Element (Col);
                begin
@@ -286,12 +348,12 @@ is
 
    procedure Families (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
-      G, C : R.Graph;
-      P, Q : R.Int_Poly;
+      G, C   : R.Graph;
+      P, Q   : R.Int_Poly;
       Choose : R.Coefficient;
-      A : R.Coefficient := 0;
-      B : R.Coefficient := 1;
-      Next : R.Coefficient;
+      A      : R.Coefficient := 0;
+      B      : R.Coefficient := 1;
+      Next   : R.Coefficient;
    begin
       --  Given complete and empty graphs, polynomial counts are binomial.
       for N in 0 .. 32 loop
@@ -300,15 +362,18 @@ is
          P := I.Independence_Polynomial (G);
          Q := I.Clique_Polynomial (C);
          Choose := 1;
-         Assert (I.Independence_Number (G) = N
-                 and then I.Clique_Number (C) = N, "empty and complete");
-         Assert (I.Independence_Number (C) = Natural'Min (1, N)
-                 and then I.Clique_Number (G) = Natural'Min (1, N), "linear");
+         Assert
+           (I.Independence_Number (G) = N and then I.Clique_Number (C) = N,
+            "empty and complete");
+         Assert
+           (I.Independence_Number (C) = Natural'Min (1, N)
+            and then I.Clique_Number (G) = Natural'Min (1, N),
+            "linear");
          for K in 0 .. N loop
-            Assert (P.Coeffs (K) = Choose and then Q.Coeffs (K) = Choose,
-                    "binomial coefficient");
-            Choose := Choose * R.Coefficient (N - K)
-                      / R.Coefficient (K + 1);
+            Assert
+              (P.Coeffs (K) = Choose and then Q.Coeffs (K) = Choose,
+               "binomial coefficient");
+            Choose := Choose * R.Coefficient (N - K) / R.Coefficient (K + 1);
          end loop;
       end loop;
       --  Given a path, I(P_n,1) = F(n+2) and mu equals its characteristic.
@@ -329,6 +394,68 @@ is
          end loop;
       end loop;
    end Families;
+
+   procedure Boundaries (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Boundaries (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      G, C      : R.Graph;
+      P         : R.Charpoly.Polynomial_Result;
+      Out_Pairs : M.Pair_Array (7 .. 22) := [others => [32, 32]];
+      Short     : M.Pair_Array (1 .. 1) := [others => [32, 32]];
+      V         : I.Size_Result;
+      Want      : R.Charpoly.Count := 1;
+      A, B      : R.Charpoly.Count := 1;
+      Next      : R.Charpoly.Count;
+      Sum       : R.Coefficient;
+   begin
+      --  Given even complete graphs, perfect matchings are (n-1)!!.
+      for K in 1 .. 5 loop
+         G.Vertex_Count := 2 * K;
+         Want := Want * R.Charpoly.Count (2 * K - 1);
+         Assert
+           (M.Perfect_Matching_Count (R.Bits.Complement (G)) = Want,
+            "double factorial");
+      end loop;
+      for N in 0 .. 32 loop
+         G := (Vertex_Count => N, Rows => [others => 0]);
+         C := R.Bits.Complement (G);
+         Assert (M.Matching_Number (C) = N / 2, "complete bound");
+         if N mod 2 /= 0 then
+            Assert (M.Perfect_Matching_Count (C) = 0, "odd order");
+         end if;
+         Assert
+           (M.Perfect_Matching_Count (G) = (if N = 0 then 1 else 0),
+            "empty perfect count");
+      end loop;
+      M.Maximum_Matching (C, Out_Pairs, V);
+      Assert (V.Fault.Kind = R.Ok and then V.Value = 16, "complete 32");
+      M.Maximum_Matching (Path (4), Short, V);
+      Assert
+        (V.Fault.Kind = R.Invalid_Input
+         and then R.Image (V.Fault.Reason)
+                  = "must hold at least order / 2 pairs"
+         and then Short (1) = [32, 32],
+         "short output unchanged");
+      --  Given paths, Hosoya counts obey the Fibonacci recurrence.
+      for N in 1 .. 12 loop
+         Assert (M.Hosoya_Index (Path (N)) = B, "Hosoya Fibonacci");
+         Next := A + B;
+         A := B;
+         B := Next;
+         G := (Vertex_Count => N, Rows => [others => 0]);
+         P := I.Domination_Polynomial (G);
+         Assert
+           (P.Fault.Kind = R.Ok and then P.Value.Coeffs (N) = 1,
+            "isolates must be taken");
+         Sum := 0;
+         for K in 0 .. N loop
+            Sum := Sum + P.Value.Coeffs (K);
+         end loop;
+         Assert
+           (Sum = 1 and then I.Independent_Domination_Number (G) = N,
+            "only full set dominates isolates");
+      end loop;
+   end Boundaries;
 
    procedure Identities (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
@@ -351,14 +478,12 @@ is
            (I.Independent_Domination_Number (Path (N))
             >= I.Domination_Number (Path (N)).Value,
             "independent domination is at least domination");
-         Assert
-           (M.Hosoya_Index (Path (N)) <= 2**N, "Hosoya index of a path");
+         Assert (M.Hosoya_Index (Path (N)) <= 2**N, "Hosoya index of a path");
       end loop;
       --  Given 24 and 25 vertices, then 25 names g and 24 succeeds.
       Big.Vertex_Count := 24;
       Assert (I.Domination_Polynomial (Big).Fault.Kind = R.Ok, "24 ok");
-      Assert
-        (I.Domination_Polynomial (Big).Value.Coeffs (24) = 1, "full set");
+      Assert (I.Domination_Polynomial (Big).Value.Coeffs (24) = 1, "full set");
       Big.Vertex_Count := 25;
       Assert
         (I.Domination_Polynomial (Big).Fault.Kind = R.Invalid_Input
@@ -388,6 +513,8 @@ is
    begin
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Extended_Replay'Access, "Given extended rows, exact O/X replay");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Boundaries'Access, "Given boundaries, counts and output checks");
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Families'Access, "Given families, Rust polynomial identities");
       AUnit.Test_Cases.Registration.Register_Routine
