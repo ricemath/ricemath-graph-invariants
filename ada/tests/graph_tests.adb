@@ -25,6 +25,7 @@ package body Graph_Tests is
    procedure Test_Floats (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Replay (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Parsing (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Test_Float_Edges (T : in out AUnit.Test_Cases.Test_Case'Class);
 
    --  Returns the text after Marker on the first line of File that has it.
    function Text_After (File, Marker : String) return String is
@@ -206,6 +207,33 @@ package body Graph_Tests is
          "absolute, finite and constants");
    end Test_Floats;
 
+   --  Given special inputs, helpers preserve IEEE classification.
+   procedure Test_Float_Edges (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      package D renames RGI.Long_Float_Library;
+      package F renames RGI.Float_Library;
+   begin
+      AUnit.Assertions.Assert
+        (not D.Is_Finite (D.Sqrt (-1.0))
+         and then not F.Is_Finite (F.Sqrt (-1.0)),
+         "negative sqrt is NaN");
+      AUnit.Assertions.Assert
+        (not F.Is_Finite (F.From_F64 (Fixtures.Number ("inf")))
+         and then not D.Is_Finite (D.Sqrt (Fixtures.Number ("NaN"))),
+         "nonfinite conversions");
+      for I in 0 .. 100 loop
+         declare
+            X : constant Long_Float := Long_Float (I);
+         begin
+            AUnit.Assertions.Assert
+              (abs (D.Sqrt (X * X) - X) <= D.Epsilon * X
+               and then abs (F.Sqrt (Float (X * X)) - Float (X))
+                        <= F.Epsilon * Float (I),
+               "square roots of squares");
+         end;
+      end loop;
+   end Test_Float_Edges;
+
    --  Given fixture oracles, replay accepts them and rejects changed results.
    procedure Test_Replay (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
@@ -222,7 +250,7 @@ package body Graph_Tests is
          if not Bad and then Want = "NoValue" then
             Fault := RGI.No_Value_Error ("test");
          elsif not Bad and then Want /= "-" then
-            Fault := RGI.Invalid (Want (14 .. Want'Last), "test");
+            Fault := RGI.Invalid (Want (Want'First + 13 .. Want'Last), "test");
          else
             Value :=
               Ada.Strings.Unbounded.To_Unbounded_String
@@ -250,22 +278,25 @@ package body Graph_Tests is
       end Evaluate;
       procedure Check (File : String; Eps : Long_Float);
       procedure Check (File : String; Eps : Long_Float) is
-         R : Fixtures.Report;
+         R    : Fixtures.Report;
+         Seen : Fixtures.Strings.Vector;
       begin
          Tab := Fixtures.Read ("tests/fixtures/" & File);
          for Row of Tab.Rows loop
             declare
                Name : constant String := Fixtures.Field (Tab, Row, "function");
             begin
-               Bad := False;
-               R := Fixtures.Replay (Tab, Name, Evaluate'Access, Eps);
-               AUnit.Assertions.Assert
-                 (R.Rows > 0 and then R.Failed_Rows = 0, "oracle replay");
-               Bad := True;
-               R := Fixtures.Replay (Tab, Name, Evaluate'Access, Eps);
-               AUnit.Assertions.Assert (R.Failed_Rows > 0, "wrong result");
+               if not Seen.Contains (Name) then
+                  Seen.Append (Name);
+                  Bad := False;
+                  R := Fixtures.Replay (Tab, Name, Evaluate'Access, Eps);
+                  AUnit.Assertions.Assert
+                    (R.Rows > 0 and then R.Failed_Rows = 0, "oracle replay");
+                  Bad := True;
+                  R := Fixtures.Replay (Tab, Name, Evaluate'Access, Eps);
+                  AUnit.Assertions.Assert (R.Failed_Rows > 0, "wrong result");
+               end if;
             end;
-            exit;
          end loop;
       end Check;
    begin
@@ -305,7 +336,7 @@ package body Graph_Tests is
       begin
          Tab := Fixtures.Read ("target/ada/empty.tsv");
          AUnit.Assertions.Assert
-           (Tab.Rows.Is_Empty, "missing header accepted");
+           (Tab.Columns.Is_Empty, "missing header accepted");
       exception
          when Fixtures.Fixture_Error =>
             null;
