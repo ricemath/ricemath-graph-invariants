@@ -14,3 +14,5 @@ SPARK silver now proves all 118 checks. The 12 AUnit tests pass; remaining work 
 Added independent Kirchhoff checks against generated spanning-tree rows and tested Petersen, wheel and grid coefficient identities. No fixture or shared helper was changed.
 Final review confirms seven documented public subprograms, fixed-size integer storage, checked overflow, and subprograms within 80 lines. Waiting for the full gate; focused tests are green.
 Measured the complete AUnit suite at 1.82 seconds. Formatting and whitespace checks pass. The full gate is still active.
+Rust default and no_std tests passed. C smoke checks passed; the gate has reached WebAssembly and the remaining bindings.
+Gate stopped at npm pack because its default cache is read-only. Rerunning the unchanged gate with npm_config_cache under target/.
