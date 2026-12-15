@@ -12,6 +12,8 @@ package body Charpoly_Tests is
    use type R.Row;
    use type R.Status_Kind;
    use type R.Int_Poly;
+   use type R.Coefficient_Array;
+   use type R.Error;
    use type R.Coefficient;
    use type C.Count;
 
@@ -219,7 +221,7 @@ package body Charpoly_Tests is
    end Family;
 
    procedure Identities (T : in out AUnit.Test_Cases.Test_Case'Class);
-   --  Given families, when evaluated, then complement and trace identities hold.
+   --  Given families, complement and trace identities hold.
    procedure Identities (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
       G, Comp          : R.Graph;
@@ -278,7 +280,7 @@ package body Charpoly_Tests is
             P := C.Characteristic_Polynomial (G);
             if N >= 3 then
                Assert
-                 (P.Value.Coeffs (N - 2) = -R.Coefficient (Edges / 2)
+                 (P.Value.Coeffs (N - 2) = (-R.Coefficient (Edges / 2))
                   and then P.Value.Coeffs (N - 3)
                            = -2 * R.Coefficient (Triangles),
                   "adjacency coefficients");
@@ -287,6 +289,80 @@ package body Charpoly_Tests is
       end loop;
    end Identities;
 
+   procedure Closed_Forms (T : in out AUnit.Test_Cases.Test_Case'Class);
+   --  Given family formulas, exact coefficients and walk counts agree.
+   procedure Closed_Forms (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      P, Q     : C.Polynomial_Result;
+      G        : R.Graph;
+      Expected : R.Coefficient_Array := [others => 0];
+      Next     : R.Coefficient_Array;
+      Degree   : Natural := 0;
+      Factor   : R.Coefficient;
+   begin
+      for Kind in 1 .. 2 loop
+         Expected := [others => 0];
+         Expected (0) := 1;
+         Degree := 0;
+         for Step in 1 .. 4 loop
+            Factor :=
+              (if Kind = 1
+               then (if Step = 4 then -3 else 1)
+               else (if Step = 4 then 0 else -4));
+            Next := [others => 0];
+            for I in 0 .. Degree loop
+               Next (I) := Next (I) + Factor * Expected (I);
+               Next (I + 1) := Next (I + 1) + Expected (I);
+            end loop;
+            Expected := Next;
+            Degree := Degree + 1;
+         end loop;
+         G := Family (4, 1);
+         P :=
+           (if Kind = 1
+            then C.Characteristic_Polynomial (G)
+            else C.Laplacian_Characteristic_Polynomial (G));
+         Assert
+           (P.Fault.Kind = R.Ok and then P.Value.Coeffs = Expected,
+            "K4 factored formula");
+      end loop;
+      for N in 1 .. 12 loop
+         G := Family (N, 2);
+         P := C.Laplacian_Characteristic_Polynomial (G);
+         Q := C.Signless_Laplacian_Characteristic_Polynomial (G);
+         Assert (P.Value = Q.Value, "bipartite signless");
+         Assert
+           (P.Value.Coeffs (0) = 0
+            and then P.Value.Coeffs (1)
+                     = R.Coefficient (N) * (if N mod 2 = 0 then -1 else 1),
+            "path tree coefficient");
+      end loop;
+      for Kind in 0 .. 3 loop
+         G := Family (6, Kind);
+         for K in Interfaces.Unsigned_32 range 0 .. 7 loop
+            Assert
+              (C.Walk_Count (G, K).Value
+               = 6
+                 * C.Count (if Kind = 1 then 5 elsif Kind = 3 then 2 else 0)**K
+               or else Kind = 2,
+               "regular walks");
+         end loop;
+      end loop;
+      G := Family (2, 2);
+      Assert
+        (C.Walk_Count (G, 128).Value = 2
+         and then C.Closed_Walk_Count (G, 128).Value = 2,
+         "edge length 128");
+      Assert (C.Closed_Walk_Count (G, 127).Value = 0, "odd edge walks");
+      Assert
+        (C.Walk_Count (Family (0, 0), 129).Fault.Kind = R.Invalid_Input,
+         "length checked for empty graph");
+      Assert
+        (C.Laplacian_Characteristic_Polynomial (Family (32, 1)).Fault
+         = R.Overflow,
+         "K32 overflow text");
+   end Closed_Forms;
+
    overriding
    procedure Register_Tests (T : in out Test_Case) is
    begin
@@ -294,6 +370,10 @@ package body Charpoly_Tests is
         (T,
          Replay'Access,
          "Given fixtures, exact values and named errors pass");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Identities'Access, "Family complement and trace identities");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Closed_Forms'Access, "Closed forms and checked limits");
    end Register_Tests;
 
    overriding

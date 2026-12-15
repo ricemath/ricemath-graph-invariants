@@ -1,4 +1,6 @@
-package body Ricemath_Graph_Invariants.Charpoly is
+package body Ricemath_Graph_Invariants.Charpoly
+  with SPARK_Mode => On
+is
    use type Interfaces.Unsigned_32;
    subtype Vertex is Natural range 0 .. Max_Vertices - 1;
    type Matrix is array (Vertex, Vertex) of Coefficient;
