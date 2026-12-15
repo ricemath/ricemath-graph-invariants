@@ -302,6 +302,8 @@ A function that can fail returns a record with `Value` and `Fault`. `Fault.Kind`
 
 **Example:** `R.Tutte.Tutte_Polynomial (G)`, with `package R renames Ricemath_Graph_Invariants`.
 
+Helper in `Ricemath_Graph_Invariants.Exact`: `Value (N)` wraps a count `N` in a result with `Fault.Kind = Ok`. It has no error case.
+
 Not in this language: adjacency_spectrum, laplacian_spectrum, signless_laplacian_spectrum, normalized_laplacian_spectrum, chromatic_number, chromatic_polynomial, unlabeled_graph_count, unlabeled_tree_count
 
 ## More functions
@@ -469,7 +471,7 @@ end Doc_Example;
 <!-- expected output of ada/examples/doc_example.adb -->
 ```text
 characteristic_polynomial: 1 0 -3 0 1
-spanning_tree_count: no value: integer arithmetic overflow
+spanning_tree_count: no value: the result or an intermediate value does not fit the integer type
 ```
 
 ## Release notes
