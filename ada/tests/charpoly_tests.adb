@@ -11,8 +11,11 @@ package body Charpoly_Tests is
    package C renames R.Charpoly;
    use type R.Row;
    use type R.Status_Kind;
-   use type R.Coefficient;
-   use type C.Count;
+
+   function Parse (Text : String) return R.Graph;
+   function Poly_Text (P : R.Int_Poly) return String;
+   function Load (Path : String) return Fixtures.Table;
+   procedure Replay (T : in out AUnit.Test_Cases.Test_Case'Class);
 
    function Parse (Text : String) return R.Graph is
       Parts : constant Fixtures.Strings.Vector := Fixtures.Split (Text, ':');
@@ -89,6 +92,7 @@ package body Charpoly_Tests is
             then
             declare
                Fn : constant String := Fixtures.Field (Tab, Row, "function");
+               function Field (Key : String) return String;
                function Field (Key : String) return String is
                   S : String := Fixtures.Field (Tab, Row, Key);
                begin

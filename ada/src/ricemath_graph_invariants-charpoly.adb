@@ -5,12 +5,57 @@ package body Ricemath_Graph_Invariants.Charpoly is
    type Matrix_Kind is (Adjacency, Laplacian, Signless, Distance, Seidel);
    type Vector is array (Vertex) of Count;
 
-   function Edge (G : Graph; I, J : Vertex) return Boolean is
-     ((G.Rows (I) and 2**J) /= 0);
+   function Edge (G : Graph; I, J : Vertex) return Boolean
+   is ((G.Rows (I) and 2**J) /= 0);
 
-   procedure Add (A, B : Coefficient; Value : out Coefficient;
-     Failed : in out Boolean)
-   is
+   procedure Add
+     (A, B : Coefficient; Value : out Coefficient; Failed : in out Boolean);
+   procedure Multiply
+     (A, B : Coefficient; Value : out Coefficient; Failed : in out Boolean);
+   procedure Dot
+     (A, B   : Matrix;
+      I, J   : Vertex;
+      N      : Natural;
+      Value  : out Coefficient;
+      Failed : in out Boolean)
+   with Pre => N <= Max_Vertices;
+   procedure Distances (G : Graph; M : in out Matrix; Fault : out Error);
+   function Build (G : Graph; Kind : Matrix_Kind) return Matrix;
+   function Leverrier (M : Matrix; N : Natural) return Polynomial_Result
+   with Pre => N <= Max_Vertices;
+   function Characteristic
+     (G : Graph; Kind : Matrix_Kind) return Polynomial_Result;
+   function Characteristic_Polynomial (G : Graph) return Polynomial_Result
+   is (Characteristic (G, Adjacency));
+   function Laplacian_Characteristic_Polynomial
+     (G : Graph) return Polynomial_Result
+   is (Characteristic (G, Laplacian));
+   function Signless_Laplacian_Characteristic_Polynomial
+     (G : Graph) return Polynomial_Result
+   is (Characteristic (G, Signless));
+   function Distance_Characteristic_Polynomial
+     (G : Graph) return Polynomial_Result
+   is (Characteristic (G, Distance));
+   function Seidel_Characteristic_Polynomial
+     (G : Graph) return Polynomial_Result
+   is (Characteristic (G, Seidel));
+
+   procedure Walk_Vector
+     (G      : Graph;
+      K      : Interfaces.Unsigned_32;
+      Start  : Vector;
+      Value  : out Vector;
+      Failed : in out Boolean)
+   with Pre => K <= 128;
+   function Walks
+     (G : Graph; K : Interfaces.Unsigned_32; Closed : Boolean)
+      return Count_Result;
+
+   function Edge (G : Graph; I, J : Vertex) return Boolean
+   is ((G.Rows (I) and 2**J) /= 0);
+
+   procedure Add
+     (A, B : Coefficient; Value : out Coefficient; Failed : in out Boolean) is
    begin
       if (B > 0 and then A > Coefficient'Last - B)
         or else (B < 0 and then A < Coefficient'First - B)
@@ -22,9 +67,8 @@ package body Ricemath_Graph_Invariants.Charpoly is
       Value := A + B;
    end Add;
 
-   procedure Multiply (A, B : Coefficient; Value : out Coefficient;
-     Failed : in out Boolean)
-   is
+   procedure Multiply
+     (A, B : Coefficient; Value : out Coefficient; Failed : in out Boolean) is
    begin
       if A > 0 then
          if (B > 0 and then A > Coefficient'Last / B)
@@ -46,9 +90,12 @@ package body Ricemath_Graph_Invariants.Charpoly is
       Value := A * B;
    end Multiply;
 
-   procedure Dot (A, B : Matrix; I, J : Vertex; N : Natural;
-     Value : out Coefficient; Failed : in out Boolean)
-   with Pre => N <= Max_Vertices
+   procedure Dot
+     (A, B   : Matrix;
+      I, J   : Vertex;
+      N      : Natural;
+      Value  : out Coefficient;
+      Failed : in out Boolean)
    is
       Sum, Term : Coefficient := 0;
    begin
@@ -69,8 +116,8 @@ package body Ricemath_Graph_Invariants.Charpoly is
 
    procedure Distances (G : Graph; M : in out Matrix; Fault : out Error) is
       Seen, Front, Next : Row;
-      Depth : Coefficient;
-      All_Vertices : constant Row :=
+      Depth             : Coefficient;
+      All_Vertices      : constant Row :=
         (if G.Vertex_Count = 32 then Row'Last else 2**G.Vertex_Count - 1);
    begin
       Fault := (Kind => Ok);
@@ -99,7 +146,7 @@ package body Ricemath_Graph_Invariants.Charpoly is
    end Distances;
 
    function Build (G : Graph; Kind : Matrix_Kind) return Matrix is
-      M : Matrix := [others => [others => 0]];
+      M      : Matrix := [others => [others => 0]];
       Degree : Coefficient;
    begin
       for I in 0 .. G.Vertex_Count - 1 loop
@@ -124,13 +171,11 @@ package body Ricemath_Graph_Invariants.Charpoly is
       return M;
    end Build;
 
-   function Leverrier (M : Matrix; N : Natural) return Polynomial_Result
-   with Pre => N <= Max_Vertices
-   is
-      P : Int_Poly;
-      Mk, Prod : Matrix := [others => [others => 0]];
+   function Leverrier (M : Matrix; N : Natural) return Polynomial_Result is
+      P              : Int_Poly;
+      Mk, Prod       : Matrix := [others => [others => 0]];
       Trace, Term, Q : Coefficient;
-      Failed : Boolean := False;
+      Failed         : Boolean := False;
    begin
       P.Len := N + 1;
       P.Coeffs (N) := 1;
@@ -173,10 +218,10 @@ package body Ricemath_Graph_Invariants.Charpoly is
       return (P, (Kind => Ok));
    end Leverrier;
 
-   function Characteristic (G : Graph; Kind : Matrix_Kind)
-     return Polynomial_Result
+   function Characteristic
+     (G : Graph; Kind : Matrix_Kind) return Polynomial_Result
    is
-      M : Matrix := Build (G, Kind);
+      M     : Matrix := Build (G, Kind);
       Fault : Error;
    begin
       if Kind = Distance then
@@ -189,22 +234,29 @@ package body Ricemath_Graph_Invariants.Charpoly is
       return Leverrier (M, G.Vertex_Count);
    end Characteristic;
 
-   function Characteristic_Polynomial (G : Graph) return Polynomial_Result is
-     (Characteristic (G, Adjacency));
+   function Characteristic_Polynomial (G : Graph) return Polynomial_Result
+   is (Characteristic (G, Adjacency));
    function Laplacian_Characteristic_Polynomial
-     (G : Graph) return Polynomial_Result is (Characteristic (G, Laplacian));
+     (G : Graph) return Polynomial_Result
+   is (Characteristic (G, Laplacian));
    function Signless_Laplacian_Characteristic_Polynomial
-     (G : Graph) return Polynomial_Result is (Characteristic (G, Signless));
+     (G : Graph) return Polynomial_Result
+   is (Characteristic (G, Signless));
    function Distance_Characteristic_Polynomial
-     (G : Graph) return Polynomial_Result is (Characteristic (G, Distance));
+     (G : Graph) return Polynomial_Result
+   is (Characteristic (G, Distance));
    function Seidel_Characteristic_Polynomial
-     (G : Graph) return Polynomial_Result is (Characteristic (G, Seidel));
+     (G : Graph) return Polynomial_Result
+   is (Characteristic (G, Seidel));
 
-   procedure Walk_Vector (G : Graph; K : Interfaces.Unsigned_32;
-     Start : Vector; Value : out Vector; Failed : in out Boolean)
-   with Pre => K <= 128
+   procedure Walk_Vector
+     (G      : Graph;
+      K      : Interfaces.Unsigned_32;
+      Start  : Vector;
+      Value  : out Vector;
+      Failed : in out Boolean)
    is
-      V : Vector := Start;
+      V    : Vector := Start;
       Next : Vector;
    begin
       for Step in 1 .. K loop
@@ -226,12 +278,13 @@ package body Ricemath_Graph_Invariants.Charpoly is
       Value := V;
    end Walk_Vector;
 
-   function Walks (G : Graph; K : Interfaces.Unsigned_32;
-     Closed : Boolean) return Count_Result
+   function Walks
+     (G : Graph; K : Interfaces.Unsigned_32; Closed : Boolean)
+      return Count_Result
    is
       V, Start : Vector;
-      Total : Count := 0;
-      Failed : Boolean := False;
+      Total    : Count := 0;
+      Failed   : Boolean := False;
    begin
       if K > 128 then
          return (0, Invalid ("k", "walk length must be at most 128"));
@@ -261,8 +314,10 @@ package body Ricemath_Graph_Invariants.Charpoly is
       return (Total, (Kind => Ok));
    end Walks;
 
-   function Walk_Count (G : Graph; K : Interfaces.Unsigned_32)
-     return Count_Result is (Walks (G, K, False));
-   function Closed_Walk_Count (G : Graph; K : Interfaces.Unsigned_32)
-     return Count_Result is (Walks (G, K, True));
+   function Walk_Count
+     (G : Graph; K : Interfaces.Unsigned_32) return Count_Result
+   is (Walks (G, K, False));
+   function Closed_Walk_Count
+     (G : Graph; K : Interfaces.Unsigned_32) return Count_Result
+   is (Walks (G, K, True));
 end Ricemath_Graph_Invariants.Charpoly;

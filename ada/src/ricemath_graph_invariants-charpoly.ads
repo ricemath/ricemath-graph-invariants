@@ -1,7 +1,10 @@
 with Interfaces;
 
 --  Exact integer arithmetic only; no floating point operations.
-package Ricemath_Graph_Invariants.Charpoly with SPARK_Mode => On is
+
+package Ricemath_Graph_Invariants.Charpoly
+  with SPARK_Mode => On
+is
    type Polynomial_Result is record
       Value : Int_Poly;
       Fault : Error;
