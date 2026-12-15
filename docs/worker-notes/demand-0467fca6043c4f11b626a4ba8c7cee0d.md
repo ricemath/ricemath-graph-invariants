@@ -21,3 +21,4 @@ The cache override fixed npm packaging. The rerun passes Rust, C, WebAssembly an
 The gate passed Python source checks and is building and replaying the Python wheels. No source changes are pending.
 Python wheel tests passed. Go staticcheck hit its read-only default cache; rerun with XDG_CACHE_HOME and lint caches under target/.
 The third gate run uses writable caches for npm, pip, Go and Go linters. Rust and WebAssembly checks pass again; waiting for the remaining stages.
+Go staticcheck and golangci-lint now pass with writable caches. The gate is running Go race tests before its Ada checks.
