@@ -188,7 +188,7 @@ func readReplayTable(t replayTesting, file string) *fixture.Table {
 	if strings.HasPrefix(file, "tests/data/") {
 		rt, isT := t.(*testing.T)
 		if !isT {
-			t.Fatal("repo tables need a *testing.T")
+			t.Fatalf("repo tables need a *testing.T")
 		}
 		table, err = readRepoTable(rt, file)
 	} else {
