@@ -38,10 +38,10 @@ func runReadmeProgram(t *testing.T, source string) string {
 	}
 	dir := t.TempDir()
 	mod := fmt.Sprintf("module docsrun\n\ngo 1.24\n\nrequire %s v0.0.0\n\nreplace %s => %s\n", readmeModule, readmeModule, root)
-	if err := os.WriteFile(filepath.Join(dir, "go.mod"), []byte(mod), 0o600); err != nil {
+	if err = os.WriteFile(filepath.Join(dir, "go.mod"), []byte(mod), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(filepath.Join(dir, "main.go"), []byte(source), 0o600); err != nil {
+	if err = os.WriteFile(filepath.Join(dir, "main.go"), []byte(source), 0o600); err != nil {
 		t.Fatal(err)
 	}
 	cmd := exec.Command("go", "run", ".")
