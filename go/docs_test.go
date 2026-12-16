@@ -130,7 +130,7 @@ func TestPackageReadmeSections(t *testing.T) {
 	}
 }
 
-func firstDocExample(t *testing.T) (string, string) {
+func firstDocExample(t *testing.T) (code, rest string) {
 	t.Helper()
 	_, part, ok := strings.Cut(readDocFile(t, "example_test.go"), "// docs:start\n")
 	if !ok {
