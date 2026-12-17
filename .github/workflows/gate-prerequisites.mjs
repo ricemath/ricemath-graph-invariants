@@ -7,7 +7,7 @@ import test from "node:test";
 
 const gate = readFileSync(new URL("../../tools/gate.sh", import.meta.url), "utf8");
 const tools =
-  "c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy prove python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc".split(
+  "c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy prove python3 R Rscript ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc".split(
     " ",
   );
 const targets = ["thumbv7em-none-eabihf", "wasm32-unknown-unknown", "x86_64-pc-windows-gnu"];
@@ -421,6 +421,7 @@ const providers = {
   "gcc-mingw-w64-x86-64": ["x86_64-w64-mingw32-gcc"],
   "octave-dev": ["mkoctfile"],
   octave: ["octave"],
+  "r-base": ["R", "Rscript"],
   "libperl-critic-perl": ["perlcritic"],
   "libtest2-suite-perl": ["Test2::V0"],
   perltidy: ["perltidy"],
