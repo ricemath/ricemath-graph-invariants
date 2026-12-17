@@ -128,6 +128,11 @@ Order: null checks, graph build and conversions, core call, outputs on success, 
 The code gives the C argument position; `field` gives the core input name.
 No error state is stored between calls; each call in progress uses its own detail struct.
 
+## Fortran library rules
+1. The fpm package `fortran/` calls the C library of `capi/` through `iso_c_binding`. A row that changes the
+   C header runs `python3 -I fortran/tools/gen.py`; never edit its output by hand.
+2. Keep the Fortran steps of `tools/gate.sh` green.
+
 ## Ada library rules
 1. An Ada row edits only `ada/`. `tools/gate.sh` already holds every Ada step; later Ada rows do not edit it.
 2. Builds go to `target/ada` (external variable `RICEMATH_ADA_OBJ`), never into `ada/`.

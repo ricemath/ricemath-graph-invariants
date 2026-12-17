@@ -13,7 +13,7 @@ LINKS = (
     f"R=r/README.md;Perl=docs/perl.md;Java (under construction)={U}java;"
     "Ada=docs/ada.md;"
     f"Kotlin (under construction)={U}kotlin;"
-    f"Fortran (under construction)={U}fortran;MATLAB and Octave=docs/matlab.md;"
+    "Fortran=fortran/README.md;MATLAB and Octave=docs/matlab.md;"
     f"C# and .NET (under construction)={U}csharp;Excel=docs/excel.md;"
     f"PHP (under construction)={U}php;Swift (under construction)={U}swift;"
     f"Visual Basic (under construction)={U}vb"
@@ -145,6 +145,7 @@ def run() -> int:
     errors = check_functions(ftext, fns)
     ref = sections(ftext)
     names = ("README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "r/README.md")
+    names += ("fortran/README.md",)
     paths = [ROOT / p for p in names]
     paths += sorted((ROOT / "docs").glob("*.md")) + sorted((ROOT / "docs/pages").glob("*.md"))
     for p in paths:
