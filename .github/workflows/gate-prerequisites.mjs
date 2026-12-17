@@ -438,6 +438,8 @@ const providers = {
   pytest: ["pytest"],
   miss_hit: ["mh_lint", "mh_metric", "mh_style"],
   maturin: ["maturin"],
+  gfortran: ["gfortran"],
+  fpm: ["fpm"],
   setuptools: ["setuptools"],
   wheel: ["wheel"],
   "mvdan.cc/gofumpt": ["gofumpt"],
