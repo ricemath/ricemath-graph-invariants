@@ -1,0 +1,4 @@
+# The C library comes from the repository. Set RICEMATH_CAPI_INCLUDE (the folder with ricemath_graphinv.h)
+# and RICEMATH_CAPI_LIB (the file libricemath_graph_invariants_capi.a). r/run_tests.sh sets both.
+PKG_CPPFLAGS = -I$(RICEMATH_CAPI_INCLUDE)
+PKG_LIBS = $(RICEMATH_CAPI_LIB) -ldl -lpthread -lm
