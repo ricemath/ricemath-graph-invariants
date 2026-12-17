@@ -32,7 +32,7 @@ $1
   esac
 }
 
-for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy prove python3 R Rscript ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
+for tool in c++ cargo cc clang-tidy cppcheck fpm g++ gcc gfortran go gofumpt goimports golangci-lint mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy prove python3 R Rscript ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
   require_tool "$tool"
 done
 for target in thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu; do
@@ -258,6 +258,16 @@ diff -u target/capi/example.expected target/capi/example.actual
 LD_LIBRARY_PATH=target/release target/capi/example-shared > target/capi/example-shared.actual
 diff -u target/capi/example.expected target/capi/example-shared.actual
 
+step "Fortran: generated interfaces are current"
+python3 -I fortran/tools/gen.py --check
+step "Fortran: fpm build, fixture replay, comparison with C, example"
+(
+  cd fortran
+  export LD_LIBRARY_PATH="$PWD/../target/release"
+  FFLAGS_GATE="-std=f2018 -Wall -Wextra -Wimplicit-interface -Werror"
+  fpm test --flag "$FFLAGS_GATE" --link-flag "-L$LD_LIBRARY_PATH"
+  fpm run --example demo --flag "$FFLAGS_GATE" --link-flag "-L$LD_LIBRARY_PATH"
+)
 step "WebAssembly: module builds; types check and fixture replay under Node, same words as the native build"
 cargo build --offline --locked $J --release --target wasm32-unknown-unknown -p ricemath-graph-invariants-wasm
 mkdir -p target/wasm
