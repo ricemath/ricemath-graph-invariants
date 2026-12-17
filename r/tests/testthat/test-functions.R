@@ -30,7 +30,7 @@ test_that("every function of the table runs without stopping the session", {
   for (nm in graphinv_functions()) {
     res <- tryCatch(
       if (startsWith(nm, "graph_")) NULL
-      else if (grepl("count", nm) && !grepl("walk|colouring|orientation|matching|hosoya", nm)) graphinv_try(nm, NULL, 6)
+      else if (grepl("^(labeled|unlabeled|connected_labeled)_", nm)) graphinv_try(nm, NULL, 6)
       else graphinv_try(nm, g, if (grepl("spectrum|matching", nm)) 10 else 2),
       error = function(e) e)
     expect_false(inherits(res, "error"), info = nm)
