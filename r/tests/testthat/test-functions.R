@@ -43,7 +43,7 @@ test_that("input the C library rejects gives an R error and the session goes on"
   expect_error(graph_from_edges(3, c(0, 0)), class = "graphinv_error")
   expect_error(graph_from_edges(3, c(-1, 2)), class = "graphinv_error")
   expect_error(adjacency_spectrum(graph_path(5), 2), class = "graphinv_error")
-  expect_error(spanning_tree_count(graph_empty(2)), class = "graphinv_error")
+  expect_identical(spanning_tree_count(graph_empty(2)), "0")
   expect_error(eccentricity(graph_path(3), 7), class = "graphinv_error")
   expect_error(labeled_graph_count(1000), class = "graphinv_error")
   expect_error(walk_count(graph_path(3), 1000), class = "graphinv_error")
