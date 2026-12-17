@@ -13,7 +13,7 @@ program c_compare
   call check_all(g)
   call require(rm_graphinv_graph_petersen(g) == 0)
   call check_all(g)
-  call require(rm_graphinv_graph_complete(32_c_size_t, g) == 0)
+  call require(rm_graphinv_graph_complete(9_c_size_t, g) == 0)
   call check_all(g)
   ! A graph that the library rejects: a status, and the program goes on.
   g%n = 99

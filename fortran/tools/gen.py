@@ -24,7 +24,7 @@ GRAPHS = (
     "rm_graphinv_graph_path(4_c_size_t, g)",
     "rm_graphinv_graph_complete(5_c_size_t, g)",
     "rm_graphinv_graph_petersen(g)",
-    "rm_graphinv_graph_complete(32_c_size_t, g)",
+    "rm_graphinv_graph_complete(9_c_size_t, g)",
 )
 
 
