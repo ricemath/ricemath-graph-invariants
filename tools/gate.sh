@@ -4,7 +4,10 @@
 # "GATE GREEN".
 set -euo pipefail
 JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
-export PATH="$JS_TOOLS/node_modules/.bin:$HOME/.local/bin:$HOME/.cargo/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin"
+export PATH="$JS_TOOLS/node_modules/.bin:$HOME/.local/bin:$HOME/.cargo/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin:$HOME/.local/rlang/bin"
+if [ -d "$HOME/.local/opt/gnatcheck/gate-bin" ]; then
+  export PATH="$HOME/.local/opt/gnatcheck/gate-bin:$PATH"
+fi
 export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
 cd "$(dirname "$0")/.."
 export CARGO_NET_OFFLINE=true
@@ -29,7 +32,7 @@ $1
   esac
 }
 
-for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy prove python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
+for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy prove python3 R Rscript ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
   require_tool "$tool"
 done
 for target in thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu; do
@@ -37,6 +40,7 @@ for target in thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu
 done
 perl -MTest2::V0 -e1 2>/dev/null || fail "required Perl module Test2::V0 is missing"
 python3 -c 'import pytest' 2>/dev/null || fail "required Python module pytest is missing"
+Rscript -e 'library(testthat)' >/dev/null 2>&1 || fail "required R package testthat is missing"
 python3 -c 'import setuptools, wheel' 2>/dev/null || fail "required Python modules setuptools and wheel are not installed"
 cargo fmt --version >/dev/null 2>&1 || fail "required Rust component rustfmt is not installed"
 cargo clippy --version >/dev/null 2>&1 || fail "required Rust component clippy is not installed"
@@ -387,6 +391,27 @@ step "Go: the module alone (a copy of go/ outside the repository)"
   go mod tidy -diff
 )
 
+# Ada steps. Every build goes to target/ada, so the tree stays clean.
+ADA_OBJ="$PWD/target/ada"
+ADA_LIB=ada/ricemath_graph_invariants.gpr
+ADA_TESTS=ada/tests/tests.gpr
+for tool in gnat gprbuild gprls gnatformat gnatcheck gnatprove; do
+  require_tool "$tool"
+done
+gprls -P "$ADA_TESTS" -XRICEMATH_ADA_OBJ="$ADA_OBJ" >/dev/null 2>&1 || fail "required Ada library AUnit is not installed"
+step "Ada: build with warnings as errors"
+mkdir -p "$ADA_OBJ"
+gprbuild -j2 -P "$ADA_LIB" -XRICEMATH_ADA_OBJ="$ADA_OBJ" -q
+step "Ada: gnatformat --check"
+gnatformat --check -P "$ADA_LIB" -XRICEMATH_ADA_OBJ="$ADA_OBJ"
+step "Ada: gnatcheck"
+gnatcheck -P "$ADA_LIB" -XRICEMATH_ADA_OBJ="$ADA_OBJ" -o "$ADA_OBJ/gnatcheck.out" -rules -from="$PWD/ada/gnatcheck.rules"
+step "Ada: gnatprove level 2, silver, on the SPARK units"
+gnatprove -P "$ADA_LIB" -XRICEMATH_ADA_OBJ="$ADA_OBJ" --level=2 --mode=silver --warnings=error -j2
+step "Ada: AUnit tests for Float and Long_Float"
+gprbuild -j2 -P "$ADA_TESTS" -XRICEMATH_ADA_OBJ="$ADA_OBJ" -q
+"$ADA_OBJ/tests/test_runner"
+
 perl_sources() {
   find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) -print0
 }
@@ -542,4 +567,6 @@ step "XLL: UDF harness under wine"
 cargo run --offline --locked $J --quiet -p ricemath-graph-invariants-wasm --example fixture_results > target/xll/fixture_results.tsv
 WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe target/xll/ricemath_graphinvariants.xll target/xll/fixture_results.tsv tests/fixtures
 printf 'XLL wine harness (fresh or kept prefix): %s s\n' "$((SECONDS - XLL_START))"
+step "R: build the package against the C library, run the testthat tests"
+bash r/run_tests.sh
 printf '\nGATE GREEN\n'

@@ -15,7 +15,7 @@ fn readme_covers_root_functions_and_runs_each_rust_block() {
         for name in names.split(|c: char| !c.is_ascii_alphanumeric() && c != '_') {
             if name.chars().next().is_some_and(|c| c.is_ascii_lowercase()) {
                 assert!(
-                    readme.contains(&format!("| [`{name}`](#{name}) |")),
+                    readme.contains(&format!("- [`{name}`](#{name}): returns ")),
                     "missing {name}"
                 );
                 functions += 1;
@@ -561,8 +561,11 @@ fn readme_example_laplacian_characteristic_polynomial()
             }
         };
     }
+    #[rustfmt::skip]
     (|| -> Result<(), ricemath_graph_invariants::Error> {
-        use ricemath_graph_invariants::{Graph, laplacian_characteristic_polynomial};
+        use ricemath_graph_invariants::{
+            Graph, laplacian_characteristic_polynomial,
+        };
         let graph = Graph::from_edges(3, &[[0, 1], [1, 2], [2, 0]])?;
         let poly = laplacian_characteristic_polynomial(&graph)?;
         println!("{:?}", poly.coefficients());
@@ -1038,9 +1041,13 @@ fn readme_example_triangle_count() -> Result<(), ricemath_graph_invariants::Erro
             }
         };
     }
+    #[rustfmt::skip]
     (|| -> Result<(), ricemath_graph_invariants::Error> {
         use ricemath_graph_invariants::{Graph, triangle_count};
-        let graph = Graph::from_edges(4, &[[0, 1], [0, 2], [0, 3], [1, 2], [1, 3], [2, 3]])?;
+        let graph = Graph::from_edges(
+            4,
+            &[[0, 1], [0, 2], [0, 3], [1, 2], [1, 3], [2, 3]],
+        )?;
         let count = triangle_count(&graph);
         println!("{count}");
         Ok(())
