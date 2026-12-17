@@ -492,3 +492,17 @@ public function rustdoc sections: ok
 
 == cargo clippy -D warnings
     Blocking waiting for file lock on build directory
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 58.80s
+
+== lint standard v1
+lint standard v1: ok, 3 baseline exceptions
+lint standard v1: self-test ok
+
+== C lint v1
+    Finished `release` profile [optimized] target(s) in 0.12s
+[1/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-136595-ca24caa8b73448f89d1070648af9d7dd/demand-a02cc39822fe4e4b9c2cb078bf92d17b-20261216-235226/work/capi/examples/example.c.
+1753 warnings generated.
+[2/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-136595-ca24caa8b73448f89d1070648af9d7dd/demand-a02cc39822fe4e4b9c2cb078bf92d17b-20261216-235226/work/capi/tests/smoke.c.
+5871 warnings generated.
+
+== JavaScript lint v1
