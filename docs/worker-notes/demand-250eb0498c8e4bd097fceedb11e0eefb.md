@@ -6,3 +6,4 @@ cobc 3.2.0 is present. Next: read the C header, an existing language binding, ga
 
 DoD: every callable C function agrees with fixtures or the C result; rejected input returns a status and does not abort; tools/gate.sh ends GATE GREEN.
 - 2026-12-17T21:11:01Z launcher: no commit for 60 s; 123 s elapsed. Files changed so far: docs/worker-notes/demand-250eb0498c8e4bd097fceedb11e0eefb.md.
+- 2026-12-17T21:12:02Z launcher: no commit for 60 s; 184 s elapsed. Files changed so far: docs/worker-notes/demand-250eb0498c8e4bd097fceedb11e0eefb.md.
