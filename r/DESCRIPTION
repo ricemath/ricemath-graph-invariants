@@ -1,0 +1,12 @@
+Package: graphinv
+Type: Package
+Title: Small Graph Invariants
+Version: 0.1.1
+Description: Exact and floating-point invariants of small simple graphs (up to 32 vertices), such as polynomials, spectra, counts and distances. The package calls the C library of the ricemath graph invariants project.
+License: MIT + file LICENSE
+Encoding: UTF-8
+Depends: R (>= 4.0.0)
+Suggests: testthat (>= 3.0.0)
+Config/testthat/edition: 3
+NeedsCompilation: yes
+Authors@R: person("Graphinv", "Authors", role = c("aut", "cre"), email = "nobody@example.invalid")
