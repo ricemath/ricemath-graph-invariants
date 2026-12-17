@@ -16,3 +16,4 @@ Header has 108 exports and no function-pointer argument. Fixtures cover the orig
 - 2026-12-17T21:17:08Z launcher: no commit for 60 s; 490 s elapsed. Files changed so far: docs/worker-notes/demand-250eb0498c8e4bd097fceedb11e0eefb.md.
 - 2026-12-17T21:18:09Z launcher: no commit for 60 s; 551 s elapsed. Files changed so far: docs/worker-notes/demand-250eb0498c8e4bd097fceedb11e0eefb.md.
 - 2026-12-17T21:19:11Z launcher: no commit for 60 s; 612 s elapsed. Files changed so far: docs/worker-notes/demand-250eb0498c8e4bd097fceedb11e0eefb.md.
+- 2026-12-17T21:21:44Z launcher: no commit for 60 s; 765 s elapsed. Files changed so far: cobol/copy/rm-const.cpy, cobol/copy/rm-types.cpy, docs/worker-notes/demand-250eb0498c8e4bd097fceedb11e0eefb.md.
