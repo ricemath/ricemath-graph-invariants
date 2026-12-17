@@ -21,7 +21,7 @@ Then load the package in R:
 library(graphinv)
 ```
 
-The package is not yet published on CRAN.
+The package is on this site only. You build it yourself.
 
 ## Quick start
 

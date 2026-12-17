@@ -10,7 +10,7 @@ U = "docs/pages/under-construction.md#"
 LINKS = (
     "Rust=README.md;Go=go/README.md;Python=python/README.md;"
     "JavaScript and TypeScript=wasm/js/README.md;C=docs/c-api.md;"
-    "R=r/README.md;Perl=docs/perl.md;Java (under construction)={U}java;"
+    f"R=r/README.md;Perl=docs/perl.md;Java (under construction)={U}java;"
     "Ada=docs/ada.md;"
     f"Kotlin (under construction)={U}kotlin;"
     f"Fortran (under construction)={U}fortran;MATLAB and Octave=docs/matlab.md;"
