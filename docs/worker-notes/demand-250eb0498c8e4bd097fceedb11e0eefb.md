@@ -5,6 +5,8 @@ Intent: add a GnuCOBOL binding under cobol/ over capi/, with copybooks, CALL tes
 cobc 3.2.0 is present. Next: read the C header, an existing language binding, gate.sh, and the user-page checker so the COBOL layout matches them.
 
 DoD: every callable C function agrees with fixtures or the C result; rejected input returns a status and does not abort; tools/gate.sh ends GATE GREEN.
+
+Header has 108 exports and no function-pointer argument. Fixtures cover the original exact and spectrum functions; later exports will be compared with the C result. Next: copybooks, then a COBOL size probe, then the calls.
 - 2026-12-17T21:11:01Z launcher: no commit for 60 s; 123 s elapsed. Files changed so far: docs/worker-notes/demand-250eb0498c8e4bd097fceedb11e0eefb.md.
 - 2026-12-17T21:12:02Z launcher: no commit for 60 s; 184 s elapsed. Files changed so far: docs/worker-notes/demand-250eb0498c8e4bd097fceedb11e0eefb.md.
 - 2026-12-17T21:13:03Z launcher: no commit for 60 s; 245 s elapsed. Files changed so far: docs/worker-notes/demand-250eb0498c8e4bd097fceedb11e0eefb.md.
