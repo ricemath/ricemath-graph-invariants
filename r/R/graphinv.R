@@ -12,7 +12,7 @@
 
 # Low-level call: returns list(status, value) or list(status, error). The tests use it.
 graphinv_try <- function(name, graph = NULL, args = numeric(0)) {
-  gi_call(name, graph, as.numeric(args))
+  .Call(gi_call, name, graph, as.numeric(args))
 }
 
 .run <- function(name, graph = NULL, args = numeric(0)) {
@@ -21,8 +21,8 @@ graphinv_try <- function(name, graph = NULL, args = numeric(0)) {
   res$value
 }
 
-graphinv_version <- function() gi_version()
-graphinv_functions <- function() gi_names()
+graphinv_version <- function() .Call(gi_version)
+graphinv_functions <- function() .Call(gi_names)
 graph_order <- function(g) as.integer(g[[1L]])
 
 graph_petersen <- function() .run("graph_petersen")
