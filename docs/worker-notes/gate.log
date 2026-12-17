@@ -506,3 +506,896 @@ lint standard v1: self-test ok
 5871 warnings generated.
 
 == JavaScript lint v1
+
+== Python: package name prefix is pyrmath
+
+== Python lint v1
+All checks passed!
+
+== shell lint v1
+
+== cargo test
+    Finished `test` profile [optimized + debuginfo] target(s) in 0.03s
+     Running unittests src/lib.rs (target/debug/build/ricemath-graph-invariants/f34ac49a5fb451ad/out/ricemath_graph_invariants-f34ac49a5fb451ad)
+
+running 26 tests
+test eigen::tests::large_finite_theta_keeps_small_rotation ... ok
+test chromatic::tests::colouring_of_the_five_cycle_follows_the_saturation_order ... ok
+test eigen::tests::short_output_and_empty_matrix ... ok
+test eigen::tests::tiny_off_diagonal_entry ... ok
+test error::tests::checks ... ok
+test eigen::tests::reciprocal_threshold_rotation_has_exact_bits ... ok
+test float::tests::conversions_and_constants ... ok
+test graph::tests::bits ... ok
+test graph::tests::constructors_check_their_inputs ... ok
+test error::tests::errors_display ... ok
+test eigen::tests::two_by_two_and_diagonal ... ok
+test chromatic::tests::is_complete_true_for_complete_and_empty_order ... ok
+test eigen::tests::sorting_preserves_equal_signed_zero_order ... ok
+test graph::tests::complement_and_accessors ... ok
+test chromatic::tests::is_complete_false_when_an_edge_is_missing ... ok
+test float::tests::libm_sqrt_is_used ... ok
+test graph::tests::edits ... ok
+test independence::mutation_tests::impossible_partial_domination_has_a_strict_upper_sentinel ... ok
+test poly::tests::tutte_poly ... ok
+test trees::tests::modular_helpers ... ok
+test trees::tests::zero_exponent_and_small_prime_pivoting ... ok
+test tests::version_is_set ... ok
+test poly::tests::int_poly ... ok
+test graph::tests::families_have_their_sizes ... ok
+test trees::tests::small_cases ... ok
+test spectrum::tests::matrices ... ok
+
+test result: ok. 26 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+     Running tests/charpoly.rs (target/debug/build/ricemath-graph-invariants/99bb5412be61ea38/out/charpoly-99bb5412be61ea38)
+
+running 7 tests
+test empty_graph_is_one ... ok
+test adjacency_edge_and_triangle_coefficients ... ok
+test complete_4_closed_forms ... ok
+test laplacian_constant_and_tree_coefficient ... ok
+test complete_32_laplacian_has_no_value ... ok
+test common::common_helpers_are_used ... ok
+test replay ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.50s
+
+     Running tests/charpoly_more.rs (target/debug/build/ricemath-graph-invariants/e6f788953e90e91f/out/charpoly_more-e6f788953e90e91f)
+
+running 2 tests
+test complete_distance_equals_adjacency ... ok
+test replay_exact_rows ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+
+     Running tests/charpoly_seidel.rs (target/debug/build/ricemath-graph-invariants/2f533f718f99a5c3/out/charpoly_seidel-2f533f718f99a5c3)
+
+running 3 tests
+test route_p_identities ... ok
+test common::common_helpers_are_used ... ok
+test replay_exact_rows ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+     Running tests/chromatic.rs (target/debug/build/ricemath-graph-invariants/a24104e78eebc07d/out/chromatic-a24104e78eebc07d)
+
+running 8 tests
+test chromatic_numbers_of_named_graphs ... ok
+test complete_is_falling_factorial ... ok
+test cycle_closed_form ... ok
+test path_is_tree_polynomial ... ok
+test polynomial_matches_colouring_count ... ok
+test replay_chromatic_number ... ok
+test replay_chromatic_polynomial ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+     Running tests/chromatic_more.rs (target/debug/build/ricemath-graph-invariants/ee8a11aba59b34ba/out/chromatic_more-ee8a11aba59b34ba)
+
+running 5 tests
+test empty_and_limits ... ok
+test family_identities ... ok
+test common::common_helpers_are_used ... ok
+test capacity_and_zero_counts ... ok
+test replay ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+
+     Running tests/doc_examples.rs (target/debug/build/ricemath-graph-invariants/ec145e0c613deda2/out/doc_examples-ec145e0c613deda2)
+
+running 41 tests
+A and L: ([-2, -3, 0, 1], [0, 9, -6, 1])
+adjacency: [-1.4142135623730951, 8.606515501382957e-17, 1.4142135623730951]
+Laplacian: [1.62245288148074e-16, 0.9999999999999999, 3.0]
+signless Laplacian: [1.62245288148074e-16, 0.9999999999999999, 3.0]
+normalized Laplacian: [1.7688609799720933e-16, 1.0, 2.0]
+64 38 125 11 6
+([0, -3, 6, -4, 1], 18, 2, 4)
+diameter, radius, Wiener, girth: (3, 3, 27, 6)
+test compute_characteristic_polynomials_block_1 ... ok
+spanning trees: 16
+test compute_graph_spectra_block_1 ... ok
+test count_graph_and_tree_families_block_1 ... ok
+test compute_chromatic_and_tutte_polynomials_block_1 ... ok
+matchings: ([2, 0, -4, 0, 1], 2)
+independent, cliques: ([1, 4, 2], [1, 4, 4])
+largest sizes: (2, 2)
+test compute_graph_distances_and_cycles_block_1 ... ok
+test count_spanning_trees_block_1 ... ok
+test count_matchings_independent_sets_and_cliques_block_1 ... ok
+test readme_example_chromatic_number ... ok
+test readme_example_clique_number ... ok
+test readme_example_characteristic_polynomial ... ok
+test readme_example_component_count ... ok
+test readme_covers_root_functions_and_runs_each_rust_block ... ok
+test readme_example_chromatic_polynomial ... ok
+test readme_example_connected_labeled_graph_count ... ok
+test readme_example_diameter ... ok
+test readme_example_adjacency_spectrum ... ok
+test guide_and_readme_links_resolve ... ok
+test readme_example_clique_polynomial ... ok
+test readme_example_graph_empty ... ok
+test readme_example_independence_number ... ok
+test readme_example_girth ... ok
+test readme_example_graph_from_edges ... ok
+test readme_example_labeled_tree_count ... ok
+test readme_example_independence_polynomial ... ok
+test readme_example_labeled_graph_count ... ok
+test readme_example_laplacian_spectrum ... ok
+test readme_example_matching_polynomial ... ok
+test readme_example_normalized_laplacian_spectrum ... ok
+test readme_example_perfect_matching_count ... ok
+test readme_example_laplacian_characteristic_polynomial ... ok
+test readme_example_radius ... ok
+test readme_example_spanning_tree_count ... ok
+test readme_example_tutte_polynomial ... ok
+test readme_example_unlabeled_tree_count ... ok
+test readme_example_wiener_index ... ok
+test readme_quick_start_error ... ok
+test readme_example_unlabeled_graph_count ... ok
+test readme_example_triangle_count ... ok
+test readme_example_signless_laplacian_spectrum ... ok
+test readme_quick_start_result ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 41 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+
+     Running tests/domination.rs (target/debug/build/ricemath-graph-invariants/990336ae7b2f8c8c/out/domination-990336ae7b2f8c8c)
+
+running 3 tests
+test family_identities ... ok
+test replay ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/families.rs (target/debug/build/ricemath-graph-invariants/c4a13ae377d24619/out/families-c4a13ae377d24619)
+
+running 10 tests
+test labeled_bounds_unlabeled ... ok
+test replay_labeled_tree_count ... ok
+test connected_sum_identity ... ok
+test small_values ... ok
+test limits ... ok
+test replay_unlabeled_graph_count ... ok
+test replay_labeled_graph_count ... ok
+test replay_unlabeled_tree_count ... ok
+test replay_connected_labeled_graph_count ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+     Running tests/families_euler.rs (target/debug/build/ricemath-graph-invariants/db12554cef3431e6/out/families_euler-db12554cef3431e6)
+
+running 3 tests
+test replay_exact_rows ... ok
+test common::common_helpers_are_used ... ok
+test route_p_bounds ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+
+     Running tests/families_more.rs (target/debug/build/ricemath-graph-invariants/3f492f68a525244b/out/families_more-3f492f68a525244b)
+
+running 2 tests
+test replay_exact_rows ... ok
+test route_p_identities ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/fixtures.rs (target/debug/build/ricemath-graph-invariants/cb499ab462e63153/out/fixtures-cb499ab462e63153)
+
+running 5 tests
+test the_files_hold_the_plan ... ok
+test exact_rows_have_values_and_error_rows_have_none ... ok
+test float_rows_have_a_bound_and_error_rows_have_none ... ok
+test the_hard_cases_have_rows ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+     Running tests/fn_docs.rs (target/debug/build/ricemath-graph-invariants/739f61d9b74b41bd/out/fn_docs-739f61d9b74b41bd)
+
+running 12 tests
+test public_contract_fields ... ok
+test provenance_consistency ... ok
+test rustdoc_citation_status ... ok
+test rustdoc_number_type_rule ... ok
+test scope_consistency ... ok
+test ignores_nonpublic_functions_comments_and_strings ... ok
+test missing_sections_report_function_and_line ... ok
+test common::common_helpers_are_used ... ok
+test result_requires_errors_even_with_multiline_signature_and_attribute ... ok
+test crate_public_functions_have_required_docs ... ok
+test each_required_section_is_enforced ... ok
+test docs_cannot_leak_from_previous_item_or_code_fence ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.60s
+
+     Running tests/independence.rs (target/debug/build/ricemath-graph-invariants/1909056f507867b7/out/independence-1909056f507867b7)
+
+running 10 tests
+test route_p_complement ... ok
+test replay_clique_polynomial ... ok
+test route_p_complete_and_empty ... ok
+test route_p_petersen ... ok
+test replay_clique_number ... ok
+test route_p_path_fibonacci ... ok
+test route_p_clique_x2_is_size ... ok
+test replay_independence_number ... ok
+test replay_independence_polynomial ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+
+     Running tests/lint_standard.rs (target/debug/build/ricemath-graph-invariants/16f5a54fbc0b8a03/out/lint_standard-16f5a54fbc0b8a03)
+
+running 2 tests
+test common::common_helpers_are_used ... ok
+test cfg_attr_checks_every_lint_and_ignores_quoted_reasons ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
+
+     Running tests/matching.rs (target/debug/build/ricemath-graph-invariants/8b592ac15c6ccd1b/out/matching-8b592ac15c6ccd1b)
+
+running 8 tests
+test path_characteristic_recurrence ... ok
+test perfect_matching_edge_cases ... ok
+test complete_perfect_matchings ... ok
+test edge_coefficient_and_parity ... ok
+test forest_characteristic_determinants ... ok
+test replay_perfect_count ... ok
+test replay_polynomial ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/matching_more.rs (target/debug/build/ricemath-graph-invariants/da94c069e74cbe5c/out/matching_more-da94c069e74cbe5c)
+
+running 3 tests
+test replay ... ok
+test common::common_helpers_are_used ... ok
+test identities ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+
+     Running tests/metric.rs (target/debug/build/ricemath-graph-invariants/a5938b8b8eb573dc/out/metric-a5938b8b8eb573dc)
+
+running 11 tests
+test path_identities ... ok
+test cycle_and_complete_identities ... ok
+test empty_and_disconnected_graphs ... ok
+test replay_components ... ok
+test replay_wiener ... ok
+test replay_radius ... ok
+test eccentricity_bounds ... ok
+test replay_girth ... ok
+test replay_triangles ... ok
+test replay_diameter ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+     Running tests/metric_more.rs (target/debug/build/ricemath-graph-invariants/2a1e949183ab3e8c/out/metric_more-2a1e949183ab3e8c)
+
+running 3 tests
+test family_identities ... ok
+test replay ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/mutants_12_families_eigen.rs (target/debug/build/ricemath-graph-invariants/9ff7d40176cf5b0c/out/mutants_12_families_eigen-9ff7d40176cf5b0c)
+
+running 1 test
+test matching_number_stops_when_the_bound_is_reached ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_13_trees_independence.rs (target/debug/build/ricemath-graph-invariants/63f0906d0a1115cc/out/mutants_13_trees_independence-63f0906d0a1115cc)
+
+running 2 tests
+test spanning_trees_of_complete_graphs_above_the_first_prime ... ok
+test independent_domination_matches_brute_force_on_all_small_graphs ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+     Running tests/mutants_14_families_eigen.rs (target/debug/build/ricemath-graph-invariants/554bcfc0a9a0d742/out/mutants_14_families_eigen-554bcfc0a9a0d742)
+
+running 1 test
+test tree_counts_at_small_boundaries ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/mutants_15_trees_independence.rs (target/debug/build/ricemath-graph-invariants/2780f067838723cb/out/mutants_15_trees_independence-2780f067838723cb)
+
+running 2 tests
+test independent_domination_of_all_graphs_on_five_vertices ... ok
+test independent_domination_matches_brute_force_on_pseudo_random_graphs ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/mutants_16_families_eigen.rs (target/debug/build/ricemath-graph-invariants/02c030ebbe484571/out/mutants_16_families_eigen-02c030ebbe484571)
+
+running 1 test
+test tree_counts_at_small_boundaries ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_1_trees_graph.rs (target/debug/build/ricemath-graph-invariants/161abdd2d04ded68/out/mutants_1_trees_graph-161abdd2d04ded68)
+
+running 6 tests
+test contraction_preserves_equal_and_invalid_labels ... ok
+test smallest_wheel_and_finite_edge_iteration ... ok
+test coefficient_capacity_is_inclusive ... ok
+test large_complete_graph_tree_counts_fit_u128 ... ok
+test edge_insertions_preserve_invalid_inputs ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/mutants_3_trees_independence.rs (target/debug/build/ricemath-graph-invariants/50f769e726d3452e/out/mutants_3_trees_independence-50f769e726d3452e)
+
+running 7 tests
+test line_graph_edge_limit_is_inclusive ... ok
+test matching_can_leave_the_lowest_vertex_unmatched ... ok
+test dominating_sets_of_a_single_edge_and_an_isolate ... ok
+test all_five_vertex_independent_dominating_sets ... ok
+test tree_counts_cross_both_crt_boundaries ... ok
+test all_four_vertex_dominating_subsets ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/mutants_4_graph_families.rs (target/debug/build/ricemath-graph-invariants/e4d896ac6d610b35/out/mutants_4_graph_families-e4d896ac6d610b35)
+
+running 5 tests
+test deletion_preserves_edges_on_both_sides_of_removed_label ... ok
+test contraction_keeps_common_and_exclusive_neighbors ... ok
+test edge_iteration_skips_lower_neighbors_and_stays_exhausted ... ok
+test tree_count_shortcut_boundaries ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/mutants_5_trees_chromatic.rs (target/debug/build/ricemath-graph-invariants/c3adf07a7ede87a3/out/mutants_5_trees_chromatic-c3adf07a7ede87a3)
+
+running 5 tests
+test line_graph_of_star_is_complete_without_loops ... ok
+test chromatic_number_exact_small_graphs ... ok
+test spanning_tree_count_around_prime_size ... ok
+test spanning_tree_count_large_complete_graphs_exact ... ok
+test spanning_tree_count_large_complete_bipartite_exact ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/mutants_6_matching_families.rs (target/debug/build/ricemath-graph-invariants/85dda9e7329c5d51/out/mutants_6_matching_families-85dda9e7329c5d51)
+
+running 4 tests
+test small_boundary_cases_keep_their_values ... ok
+test matching_number_of_complete_graph_32_stops_at_the_bound ... ok
+test matching_number_of_complete_graph_31_stops_at_the_bound ... ok
+test maximum_matching_of_complete_graph_32_stops_at_the_bound ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_7_chromatic_graph.rs (target/debug/build/ricemath-graph-invariants/20bd65918362c373/out/mutants_7_chromatic_graph-20bd65918362c373)
+
+running 5 tests
+test chromatic_number_of_odd_and_even_cycles ... ok
+test contraction_with_a_common_neighbour_keeps_one_edge ... ok
+test domination_number_of_paths_and_cycles ... ok
+test edges_of_complete_graph_32_are_ordered_pairs_without_loops ... ok
+test line_graph_of_a_star_is_complete_and_has_no_loop ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/mutants_8_independence_chromatic.rs (target/debug/build/ricemath-graph-invariants/ac94ea8fe88aaf87/out/mutants_8_independence_chromatic-ac94ea8fe88aaf87)
+
+running 6 tests
+test independent_domination_where_the_shortcut_decides ... ok
+test chromatic_numbers_of_small_families ... ok
+test closed_neighbourhood_polynomials_of_small_paths ... ok
+test vertex_removal_and_contraction_keep_the_right_edges ... ok
+test tree_counts_at_the_shortcut_boundaries ... ok
+test matching_size_reaches_the_half_order_bound ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/mutants_9_trees_chromatic.rs (target/debug/build/ricemath-graph-invariants/8f788b57044c9bb5/out/mutants_9_trees_chromatic-8f788b57044c9bb5)
+
+running 2 tests
+test cayley_formula_for_complete_graphs_up_to_order_28 ... ok
+test complete_bipartite_counts_above_the_primes ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+     Running tests/readme_for_users.rs (target/debug/build/ricemath-graph-invariants/a6bf5fe82e88f84f/out/readme_for_users-a6bf5fe82e88f84f)
+
+running 3 tests
+test readme_has_no_repository_work_text ... ok
+test readme_starts_with_the_crate_name_languages_and_a_description ... ok
+test readme_headings_come_in_order ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/replay_guard.rs (target/debug/build/ricemath-graph-invariants/79f49c0fe5419deb/out/replay_guard-79f49c0fe5419deb)
+
+running 17 tests
+test exact_replay_rejects_a_value_for_an_error_row - should panic ... ok
+test exact_replay_rejects_a_wrong_error_name - should panic ... ok
+test float_helper_accepts_the_f32_oracle ... ok
+test float_helper_accepts_the_f64_oracle ... ok
+test exact_replay_rejects_an_off_by_one_count - should panic ... ok
+test float_replay_rejects_a_missing_input_check - should panic ... ok
+test float_replay_rejects_a_value_off_by_a_small_factor - should panic ... ok
+test float_replay_rejects_a_result_of_the_wrong_length - should panic ... ok
+test common::common_helpers_are_used ... ok
+test exact_replay_rejects_each_mutated_route_x_value ... ok
+test float_replay_rejects_an_f32_value_off_by_a_small_factor - should panic ... ok
+test exact_helper_accepts_the_oracle ... ok
+test float_replay_rejects_each_mutated_route_o_value ... ok
+test exact_replay_rejects_each_mutated_route_o_value ... ok
+test route_s_replay_rejects_each_mutated_value ... ok
+test float_replay_rejects_each_mutated_route_x_value ... ok
+test route_p_replay_rejects_each_mutated_value ... ok
+
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.57s
+
+     Running tests/spectrum.rs (target/debug/build/ricemath-graph-invariants/19dd01dcc30d78bf/out/spectrum-19dd01dcc30d78bf)
+
+running 6 tests
+test laplacian_properties ... ok
+test types_and_slices ... ok
+test adjacency_properties ... ok
+test replay_f64 ... ok
+test common::common_helpers_are_used ... ok
+test replay_f32 ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+     Running tests/sverif.rs (target/debug/build/ricemath-graph-invariants/d8f926af53b32995/out/sverif-d8f926af53b32995)
+
+running 22 tests
+test complete_function_inventory ... ok
+test build_triple_reads_the_target_folder ... ok
+test float_and_boundary_contracts ... ok
+test binding_inventory_evidence ... ok
+test binding_constants_agree ... ok
+test float_special_values ... ok
+test float_member_specials ... ok
+test error_contract ... ok
+test common::common_helpers_are_used ... ok
+test fresh_route_s_agrees ... ok
+test fresh_tuples_absent_from_fixtures ... ok
+test charpoly_limits ... ok
+test paired_invalid_order ... ok
+test sentinels_and_short_outputs ... ok
+test sentinels_both_precisions ... ok
+test fresh_f32 ... ok
+test fresh_f64 ... ok
+test spectra_c8_cases ... ok
+test float_is_sealed ... ok
+test example_census ... ok
+test fresh_property_identities ... ok
+test boundary_matrix ... ok
+
+test result: ok. 22 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.75s
+
+     Running tests/trees.rs (target/debug/build/ricemath-graph-invariants/9622c371505dcca7/out/trees-9622c371505dcca7)
+
+running 4 tests
+test deletion_contraction ... ok
+test replay ... ok
+test closed_forms ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/tutte.rs (target/debug/build/ricemath-graph-invariants/2f2242248c571a2d/out/tutte-2f2242248c571a2d)
+
+running 7 tests
+test edge_limit_and_empty ... ok
+test trees_are_powers_of_x ... ok
+test cycles ... ok
+test value_at_two_two ... ok
+test value_at_one_one ... ok
+test replay ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/tutte_more.rs (target/debug/build/ricemath-graph-invariants/99dddde1c4dc9270/out/tutte_more-99dddde1c4dc9270)
+
+running 2 tests
+test replay ... ok
+test family_identities ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running unittests src/lib.rs (target/debug/build/ricemath-graph-invariants-capi/d6110d51a96e8a74/out/ricemath_graph_invariants_capi-d6110d51a96e8a74)
+
+running 65 tests
+test tests::bipartite ... ok
+test tests::conversions_codes_and_layouts ... ok
+test tests::chromatic_index_exports ... ok
+test tests::center_exports ... ok
+test tests::degree_distance_exports ... ok
+test tests::detail_constructors ... ok
+test tests::copy_text_handles_zero_capacity_and_four_byte_utf8_boundaries ... ok
+test tests::complete ... ok
+test tests::detail_layout ... ok
+test tests::core_fault_details_and_text ... ok
+test tests::cycle ... ok
+test tests::detail_spectrum32 ... ok
+test tests::detail_spectrum64 ... ok
+test tests::eccentricity_exports ... ok
+test tests::copy_text_cuts_at_a_char_boundary_with_final_nul ... ok
+test tests::acyclic_orientation_exports ... ok
+test tests::edges_n ... ok
+test tests::copy_text_cuts_at_a_character_boundary ... ok
+test tests::detail_panic_and_threads ... ok
+test tests::domination_number_exports ... ok
+test tests::edges ... ok
+test tests::domination_polynomial_exports ... ok
+test tests::exact_details ... ok
+test tests::edge_cover_number_exports ... ok
+test tests::exact_family_counts ... ok
+test tests::hosoya_index_exports ... ok
+test tests::grid ... ok
+test tests::gutman_index_exports ... ok
+test tests::hyper_wiener_index_exports ... ok
+test tests::independent_domination_number_exports ... ok
+test tests::is_bipartite_exports ... ok
+test tests::empty ... ok
+test tests::labeled_bicoloured_graph_count_exports ... ok
+test tests::large_bipartite ... ok
+test tests::labeled_forest_count_exports ... ok
+test tests::hypercube ... ok
+test tests::labeled_even_graph_count_exports ... ok
+test tests::labeled_rooted_tree_count_exports ... ok
+test tests::large_cube ... ok
+test tests::large_grid ... ok
+test tests::exact_special_cases_and_nulls ... ok
+test tests::maximum_matching_exports ... ok
+test tests::loop_edge ... ok
+test tests::null_edges ... ok
+test tests::many_edges ... ok
+test tests::line_graph_exports ... ok
+test tests::odd_girth_exports ... ok
+test tests::matching_number_exports ... ok
+test tests::path ... ok
+test tests::proper_colouring_exports ... ok
+test tests::repeat ... ok
+test tests::periphery_exports ... ok
+test tests::reliability_polynomial_exports ... ok
+test tests::petersen ... ok
+test tests::spectrum_errors ... ok
+test tests::flow_polynomial_exports ... ok
+test tests::vertex_cover_number_exports ... ok
+test tests::unlabeled_forest_count_exports ... ok
+test tests::unlabeled_connected_graph_count_exports ... ok
+test tests::star ... ok
+test tests::unlabeled_rooted_tree_count_exports ... ok
+test tests::wheel ... ok
+test tests::zero_vertices ... ok
+test tests::short_cycle ... ok
+test tests::exact_graph_functions ... ok
+
+test result: ok. 65 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.30s
+
+     Running tests/c_release_workflow.rs (target/debug/build/ricemath-graph-invariants-capi/a8b188501cab59c6/out/c_release_workflow-a8b188501cab59c6)
+
+running 3 tests
+test given_workflow_when_checked_then_all_platforms_and_tag_guards_hold ... ok
+test given_unsafe_mutations_when_checked_then_they_are_rejected ... ok
+test given_document_when_read_then_archive_names_and_verification_are_present ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/kinds.rs (target/debug/build/ricemath-graph-invariants-capi/75e9875e3da82fc0/out/kinds-75e9875e3da82fc0)
+
+running 1 test
+test kinds::injected_kinds_decode_to_documented_names ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_10_build.rs (target/debug/build/ricemath-graph-invariants-capi/2028f31715b67150/out/mutants_10_build-2028f31715b67150)
+
+running 2 tests
+test diagonal_and_one_sided_bits_give_invalid_input_at_position_one ... ok
+test every_graph_on_four_vertices_matches_the_core_result_through_the_c_function ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/mutants_11_build.rs (target/debug/build/ricemath-graph-invariants-capi/f96898622eede65c/out/mutants_11_build-f96898622eede65c)
+
+running 2 tests
+test full_order_and_one_sided_bits_at_the_bound ... ok
+test every_graph_on_five_vertices_gives_the_core_line_graph_through_the_c_function ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/mutants_12_build.rs (target/debug/build/ricemath-graph-invariants-capi/f53303546ad1de3b/out/mutants_12_build-f53303546ad1de3b)
+
+running 2 tests
+test a_set_diagonal_bit_or_missing_reverse_bit_is_rejected ... ok
+test every_graph_on_four_vertices_has_the_core_chromatic_result_through_build ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/mutants_13_build.rs (target/debug/build/ricemath-graph-invariants-capi/d0aab05d03ef7164/out/mutants_13_build-d0aab05d03ef7164)
+
+running 1 test
+test a_set_loop_bit_is_refused_and_each_pair_is_added_once ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_1_build.rs (target/debug/build/ricemath-graph-invariants-capi/4de38bdd9640a462/out/mutants_1_build-4de38bdd9640a462)
+
+running 3 tests
+test mutants_1_build::build_accepts_empty_and_full_order ... ok
+test mutants_1_build::build_round_trips_core_graph ... ok
+test mutants_1_build::build_rejects_asymmetric_loop_and_outside_bits ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/mutants_2_build.rs (target/debug/build/ricemath-graph-invariants-capi/6a8db9c46b506ba9/out/mutants_2_build-6a8db9c46b506ba9)
+
+running 5 tests
+test mutants_2_build::diagonal_bits_are_rejected_before_edge_insertion ... ok
+test mutants_2_build::exported_kind_and_name_match_every_documented_kind ... ok
+test mutants_2_build::asymmetric_and_outside_bits_leave_c_output_untouched ... ok
+test mutants_2_build::rebuilt_topology_preserves_spectrum_bits_and_output_bounds ... ok
+test mutants_2_build::symmetric_edges_reach_c_invariants_in_either_orientation ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/mutants_3_build.rs (target/debug/build/ricemath-graph-invariants-capi/2a1932dfff5b08c7/out/mutants_3_build-2a1932dfff5b08c7)
+
+running 4 tests
+test mutants_3_build::signed_packed_codes_decode_every_low_byte_and_exact_name ... ok
+test mutants_3_build::shrinking_order_rejects_previously_valid_edge_without_writing_output ... ok
+test mutants_3_build::line_graph_output_preserves_core_topology_at_each_order ... ok
+test mutants_3_build::every_edge_orientation_and_diagonal_is_validated_through_c ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/mutants_4_build.rs (target/debug/build/ricemath-graph-invariants-capi/ffcb13fc19063df9/out/mutants_4_build-ffcb13fc19063df9)
+
+running 2 tests
+test mutants_4_build::diagonal_and_one_sided_edges_fail_before_c_outputs_change ... ok
+test mutants_4_build::rebuilt_walk_counts_match_core_at_empty_and_maximum_orders ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/mutants_5_build.rs (target/debug/build/ricemath-graph-invariants-capi/3bbf2e0dea2d251c/out/mutants_5_build-3bbf2e0dea2d251c)
+
+running 2 tests
+test mutants_5_build::each_diagonal_is_rejected_before_insertion_at_every_order ... ok
+test mutants_5_build::every_simple_graph_through_order_five_rebuilds_exactly ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+
+     Running tests/mutants_6_build.rs (target/debug/build/ricemath-graph-invariants-capi/a651f6301d8e9787/out/mutants_6_build-a651f6301d8e9787)
+
+running 2 tests
+test diagonal_and_asymmetric_bits_at_last_vertex_preserve_c_output ... ok
+test every_single_edge_at_maximum_order_matches_core_through_c ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_7_build.rs (target/debug/build/ricemath-graph-invariants-capi/a8c6e12d972fb47e/out/mutants_7_build-a8c6e12d972fb47e)
+
+running 3 tests
+test diagonal_bits_are_rejected_before_edge_insertion ... ok
+test error_kind_names_ignore_argument_position_for_every_kind ... ok
+test symmetric_graphs_preserve_core_spectrum_at_order_boundaries ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/mutants_8_build.rs (target/debug/build/ricemath-graph-invariants-capi/17c73c92292fab15/out/mutants_8_build-17c73c92292fab15)
+
+running 3 tests
+test edges_at_the_top_vertex_of_order_32_round_trip ... ok
+test one_sided_and_diagonal_bits_are_rejected_in_both_triangles ... ok
+test every_graph_on_five_vertices_round_trips_through_build ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_9_build.rs (target/debug/build/ricemath-graph-invariants-capi/e18e26893135f5db/out/mutants_9_build-e18e26893135f5db)
+
+running 3 tests
+test one_sided_and_diagonal_bits_give_invalid_input_for_g_through_c ... ok
+test every_graph_on_four_vertices_gives_core_results_through_c ... ok
+test a_path_through_vertex_31_gives_core_results_through_c ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.15s
+
+     Running tests/pages_examples.rs (target/debug/build/ricemath-graph-invariants-capi/6602069da1e6aaa6/out/pages_examples-6602069da1e6aaa6)
+
+running 3 tests
+test pages_examples::each_function_section_has_all_parts ... ok
+test pages_examples::function_examples_print_the_page_output ... ok
+test pages_examples::error_example_prints_the_page_output ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.67s
+
+     Running tests/replay.rs (target/debug/build/ricemath-graph-invariants-capi/71e1fa8dba6ec018/out/replay-71e1fa8dba6ec018)
+
+running 6 tests
+test replay::spectrum32_input_checks ... ok
+test replay::builder_input_checks ... ok
+test replay::spectrum64_input_checks ... ok
+test replay::exact_input_checks ... ok
+test replay::replay_additional_exports ... ok
+test replay::replay_exact_and_spectra ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.35s
+
+     Running tests/replay_oracle.rs (target/debug/build/ricemath-graph-invariants-capi/b40df447c2e67028/out/replay_oracle-b40df447c2e67028)
+
+running 2 tests
+test replay_oracle::characteristic_and_walk_null_pointers ... ok
+test replay_oracle::characteristic_and_walk_match_oracle ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+
+     Running tests/threads.rs (target/debug/build/ricemath-graph-invariants-capi/59521e0eafd60506/out/threads-59521e0eafd60506)
+
+running 1 test
+test threads::scoped_calls_match_serial ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.60s
+
+     Running unittests src/lib.rs (target/debug/build/ricemath-graph-invariants-wasm/66e192eeb97ecc7c/out/ricemath_graph_invariants_wasm-66e192eeb97ecc7c)
+
+running 5 tests
+test tests::c_errors_are_forwarded ... ok
+test tests::bad_calls_and_exact_high_word ... ok
+test tests::spectra_both_precisions ... ok
+test tests::state_and_metadata ... ok
+test tests::every_number_matches_direct_c ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+   Doc-tests ricemath_graph_invariants
+
+running 96 tests
+test src/charpoly.rs - charpoly::walk_count (line 449) ... ok
+test src/chromatic.rs - chromatic::chromatic_index (line 234) ... ok
+test src/charpoly.rs - charpoly::signless_laplacian_characteristic_polynomial (line 327) ... ok
+test src/chromatic.rs - chromatic::chromatic_polynomial (line 62) ... ok
+test src/chromatic.rs - chromatic::chromatic_number (line 117) ... ok
+test src/charpoly.rs - charpoly::characteristic_polynomial (line 234) ... ok
+test src/chromatic.rs - chromatic::proper_colouring_count (line 305) ... ok
+test src/chromatic.rs - chromatic::line_graph (line 188) ... ok
+test src/families.rs - families::labeled_bicoloured_graph_count (line 718) ... ok
+test src/families.rs - families::labeled_even_graph_count (line 689) ... ok
+test src/chromatic.rs - chromatic::acyclic_orientation_count (line 269) ... ok
+test src/charpoly.rs - charpoly::distance_characteristic_polynomial (line 371) ... ok
+test src/charpoly.rs - charpoly::seidel_characteristic_polynomial (line 402) ... ok
+test src/charpoly.rs - charpoly::laplacian_characteristic_polynomial (line 283) ... ok
+test src/families.rs - families::unlabeled_connected_graph_count (line 593) ... ok
+test src/families.rs - families::connected_labeled_graph_count (line 163) ... ok
+test src/families.rs - families::labeled_graph_count (line 115) ... ok
+test src/families.rs - families::labeled_forest_count (line 512) ... ok
+test src/families.rs - families::unlabeled_forest_count (line 641) ... ok
+test src/families.rs - families::labeled_tree_count (line 226) ... ok
+test src/families.rs - families::unlabeled_graph_count (line 277) ... ok
+test src/families.rs - families::unlabeled_tree_count (line 422) ... ok
+test src/graph.rs - graph::Graph::cycle (line 626) ... ok
+test src/graph.rs - graph::Graph::complement (line 338) ... ok
+test src/graph.rs - graph::Graph::contract (line 536) ... ok
+test src/graph.rs - graph::Graph::complete (line 663) ... ok
+test src/graph.rs - graph::Graph::edges (line 374) ... ok
+test src/graph.rs - graph::Graph::from_edges (line 106) ... ok
+test src/families.rs - families::unlabeled_rooted_tree_count (line 559) ... ok
+test src/charpoly.rs - charpoly::closed_walk_count (line 480) ... ok
+test src/graph.rs - graph::Graph::empty (line 66) ... ok
+test src/graph.rs - graph::Graph::complete_bipartite (line 697) ... ok
+test src/families.rs - families::labeled_rooted_tree_count (line 473) ... ok
+test src/graph.rs - graph::Graph::degree (line 279) ... ok
+test src/graph.rs - graph::Graph::petersen (line 879) ... ok
+test src/graph.rs - graph::Graph::order (line 158) ... ok
+test src/graph.rs - graph::Graph::has_edge (line 218) ... ok
+test src/graph.rs - graph::Graph::neighbors (line 249) ... ok
+test src/graph.rs - graph::Graph::hypercube (line 807) ... ok
+test src/graph.rs - graph::Graph::with_edge (line 449) ... ok
+test src/graph.rs - graph::Graph::without_vertex (line 486) ... ok
+test src/graph.rs - graph::Graph::without_edge (line 409) ... ok
+test src/graph.rs - graph::Graph::star (line 733) ... ok
+test src/independence.rs - independence::clique_number (line 235) ... ok
+test src/graph.rs - graph::Graph::vertex_set (line 308) ... ok
+test src/graph.rs - graph::Graph::grid (line 846) ... ok
+test src/graph.rs - graph::Graph::size (line 187) ... ok
+test src/independence.rs - independence::domination_polynomial (line 293) ... ok
+test src/graph.rs - graph::Graph::path (line 593) ... ok
+test src/graph.rs - graph::Graph::wheel (line 770) ... ok
+test src/independence.rs - independence::domination_number (line 346) ... ok
+test src/independence.rs - independence::clique_polynomial (line 150) ... ok
+test src/independence.rs - independence::independence_polynomial (line 107) ... ok
+test src/lib.rs - (line 18) ... ok
+test src/matching.rs - matching::hosoya_index (line 299) ... ok
+test src/matching.rs - matching::edge_cover_number (line 338) ... ok
+test src/independence.rs - independence::independent_domination_number (line 392) ... ok
+test src/matching.rs - matching::maximum_matching (line 238) ... ok
+test src/independence.rs - independence::independence_number (line 193) ... ok
+test src/matching.rs - matching::matching_number (line 181) ... ok
+test src/metric.rs - metric::center (line 432) ... ok
+test src/independence.rs - independence::vertex_cover_number (line 419) ... ok
+test src/metric.rs - metric::diameter (line 167) ... ok
+test src/metric.rs - metric::degree_distance (line 604) ... ok
+test src/matching.rs - matching::perfect_matching_count (line 129) ... ok
+test src/metric.rs - metric::component_count (line 84) ... ok
+test src/matching.rs - matching::matching_polynomial (line 61) ... ok
+test src/metric.rs - metric::gutman_index (line 629) ... ok
+test src/metric.rs - metric::eccentricity (line 386) ... ok
+test src/lib.rs - (line 28) ... ok
+test src/metric.rs - metric::girth (line 302) ... ok
+test src/metric.rs - metric::is_bipartite (line 480) ... ok
+test src/metric.rs - metric::triangle_count (line 352) ... ok
+test src/metric.rs - metric::periphery (line 457) ... ok
+test src/metric.rs - metric::radius (line 212) ... ok
+test src/poly.rs - poly::IntPoly::coefficient (line 133) ... ok
+test src/poly.rs - poly::IntPoly::coefficients (line 104) ... ok
+test src/metric.rs - metric::hyper_wiener_index (line 579) ... ok
+test src/poly.rs - poly::IntPoly::evaluate (line 196) ... ok
+test src/poly.rs - poly::IntPoly::degree (line 162) ... ok
+test src/poly.rs - poly::TuttePoly::from_coefficients (line 259) ... ok
+test src/metric.rs - metric::odd_girth (line 507) ... ok
+test src/metric.rs - metric::wiener_index (line 258) ... ok
+test src/poly.rs - poly::TuttePoly::y_degree (line 373) ... ok
+test src/poly.rs - poly::TuttePoly::coefficient (line 311) ... ok
+test src/spectrum.rs - spectrum::laplacian_spectrum (line 141) ... ok
+test src/poly.rs - poly::TuttePoly::evaluate (line 407) ... ok
+test src/poly.rs - poly::IntPoly::from_coefficients (line 57) ... ok
+test src/spectrum.rs - spectrum::adjacency_spectrum (line 93) ... ok
+test src/poly.rs - poly::TuttePoly::x_degree (line 344) ... ok
+test src/tutte.rs - tutte::reliability_polynomial (line 402) ... ok
+test src/spectrum.rs - spectrum::normalized_laplacian_spectrum (line 234) ... ok
+test src/trees.rs - trees::spanning_tree_count (line 116) ... ok
+test src/spectrum.rs - spectrum::signless_laplacian_spectrum (line 188) ... ok
+test src/tutte.rs - tutte::flow_polynomial (line 352) ... ok
+test src/tutte.rs - tutte::tutte_polynomial (line 287) ... ok
+
+test result: ok. 96 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.46s
+
+all doctests ran in 1.86s; merged doctests compilation took 1.39s
+   Doc-tests ricemath_graph_invariants_capi
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+   Doc-tests ricemath_graph_invariants_wasm
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+
+== validation report is current
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on build directory
