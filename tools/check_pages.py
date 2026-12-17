@@ -144,7 +144,8 @@ def run() -> int:
     ftext = (ROOT / "docs/pages/functions.md").read_text()
     errors = check_functions(ftext, fns)
     ref = sections(ftext)
-    names = ("README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "r/README.md", "fortran/README.md")
+    names = ("README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "r/README.md")
+    names += ("fortran/README.md",)
     paths = [ROOT / p for p in names]
     paths += sorted((ROOT / "docs").glob("*.md")) + sorted((ROOT / "docs/pages").glob("*.md"))
     for p in paths:
