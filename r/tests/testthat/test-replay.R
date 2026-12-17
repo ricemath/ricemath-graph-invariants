@@ -62,7 +62,7 @@ check_spectra <- function(file, eps, suffix) {
       expect_identical(res$error$kind, kinds[[sub(":.*", "", r$error)]], label = label)
     } else {
       expect_identical(res$status, 0L, label = label)
-      want <- if (r$o == "") numeric(0) else as.numeric(strsplit(r$o, ";", fixed = TRUE)[[1L]])
+      want <- if (r$o == "" || r$o == "-") numeric(0) else as.numeric(strsplit(r$o, ";", fixed = TRUE)[[1L]])
       expect_length(res$value, length(want))
       bound <- as.numeric(r$k) * eps * as.numeric(r$scale)
       if (length(want) > 0L) expect_lte(max(abs(res$value - want)), bound, label = label)
