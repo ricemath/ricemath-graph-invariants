@@ -108,7 +108,7 @@ def c_test(funcs: list) -> str:
         ftype = TYPES.get(ctype, f"type({ctype})")
         array = "out_len" in kinds
         size = "(128)" if array else ""
-        actual = [f"f" if a[2] == "out" else values[a[2]] for a in args if a[2] != "detail"]
+        actual = ["f" if a[2] == "out" else values[a[2]] for a in args if a[2] != "detail"]
         calls += f"    call check_{i}(g)\n"
         subs += (
             f"  subroutine check_{i}(g)\n"
@@ -116,12 +116,14 @@ def c_test(funcs: list) -> str:
             f"    {ftype}, target :: f{size}, c{size}\n"
             "    integer(c_size_t) :: n_f, n_c\n"
             "    integer(c_int32_t) :: status_f, status_c\n"
-            "    call clear(c_loc(c), c_sizeof(c))\n"
-            "    n_f = 0\n    n_c = 0\n"
         )
         if "edges" in kinds:
             subs += "    integer(c_size_t), parameter :: edges(4) = [0, 1, 1, 2]\n"
-        subs += "    call clear(c_loc(f), c_sizeof(f))\n"
+        subs += (
+            "    call clear(c_loc(f), c_sizeof(f))\n"
+            "    call clear(c_loc(c), c_sizeof(c))\n"
+            "    n_f = 0\n    n_c = 0\n"
+        )
         subs += wrap(f"status_f = {name}(", actual, ")", "    ")
         subs += (
             f"    status_c = c_ref({i}_c_int32_t, g, c_loc(c), n_c)\n"

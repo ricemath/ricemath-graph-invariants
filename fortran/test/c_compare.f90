@@ -138,10 +138,10 @@ contains
     type(rm_graphinv_graph), target :: f, c
     integer(c_size_t) :: n_f, n_c
     integer(c_int32_t) :: status_f, status_c
+    call clear(c_loc(f), c_sizeof(f))
     call clear(c_loc(c), c_sizeof(c))
     n_f = 0
     n_c = 0
-    call clear(c_loc(f), c_sizeof(f))
     status_f = rm_graphinv_graph_empty(4_c_size_t, f)
     status_c = c_ref(0_c_int32_t, g, c_loc(c), n_c)
     if (status_f /= status_c .or. n_f /= n_c .or. &
@@ -155,10 +155,10 @@ contains
     type(rm_graphinv_graph), target :: f, c
     integer(c_size_t) :: n_f, n_c
     integer(c_int32_t) :: status_f, status_c
+    call clear(c_loc(f), c_sizeof(f))
     call clear(c_loc(c), c_sizeof(c))
     n_f = 0
     n_c = 0
-    call clear(c_loc(f), c_sizeof(f))
     status_f = rm_graphinv_graph_path(4_c_size_t, f)
     status_c = c_ref(1_c_int32_t, g, c_loc(c), n_c)
     if (status_f /= status_c .or. n_f /= n_c .or. &
@@ -172,10 +172,10 @@ contains
     type(rm_graphinv_graph), target :: f, c
     integer(c_size_t) :: n_f, n_c
     integer(c_int32_t) :: status_f, status_c
+    call clear(c_loc(f), c_sizeof(f))
     call clear(c_loc(c), c_sizeof(c))
     n_f = 0
     n_c = 0
-    call clear(c_loc(f), c_sizeof(f))
     status_f = rm_graphinv_graph_cycle(4_c_size_t, f)
     status_c = c_ref(2_c_int32_t, g, c_loc(c), n_c)
     if (status_f /= status_c .or. n_f /= n_c .or. &
@@ -189,10 +189,10 @@ contains
     type(rm_graphinv_graph), target :: f, c
     integer(c_size_t) :: n_f, n_c
     integer(c_int32_t) :: status_f, status_c
+    call clear(c_loc(f), c_sizeof(f))
     call clear(c_loc(c), c_sizeof(c))
     n_f = 0
     n_c = 0
-    call clear(c_loc(f), c_sizeof(f))
     status_f = rm_graphinv_graph_complete(4_c_size_t, f)
     status_c = c_ref(3_c_int32_t, g, c_loc(c), n_c)
     if (status_f /= status_c .or. n_f /= n_c .or. &
@@ -206,10 +206,10 @@ contains
     type(rm_graphinv_graph), target :: f, c
     integer(c_size_t) :: n_f, n_c
     integer(c_int32_t) :: status_f, status_c
+    call clear(c_loc(f), c_sizeof(f))
     call clear(c_loc(c), c_sizeof(c))
     n_f = 0
     n_c = 0
-    call clear(c_loc(f), c_sizeof(f))
     status_f = rm_graphinv_graph_star(4_c_size_t, f)
     status_c = c_ref(4_c_int32_t, g, c_loc(c), n_c)
     if (status_f /= status_c .or. n_f /= n_c .or. &
@@ -223,10 +223,10 @@ contains
     type(rm_graphinv_graph), target :: f, c
     integer(c_size_t) :: n_f, n_c
     integer(c_int32_t) :: status_f, status_c
+    call clear(c_loc(f), c_sizeof(f))
     call clear(c_loc(c), c_sizeof(c))
     n_f = 0
     n_c = 0
-    call clear(c_loc(f), c_sizeof(f))
     status_f = rm_graphinv_graph_wheel(4_c_size_t, f)
     status_c = c_ref(5_c_int32_t, g, c_loc(c), n_c)
     if (status_f /= status_c .or. n_f /= n_c .or. &
@@ -240,10 +240,10 @@ contains
     type(rm_graphinv_graph), target :: f, c
     integer(c_size_t) :: n_f, n_c
     integer(c_int32_t) :: status_f, status_c
+    call clear(c_loc(f), c_sizeof(f))
     call clear(c_loc(c), c_sizeof(c))
     n_f = 0
     n_c = 0
-    call clear(c_loc(f), c_sizeof(f))
     status_f = rm_graphinv_graph_hypercube(3_c_size_t, f)
     status_c = c_ref(6_c_int32_t, g, c_loc(c), n_c)
     if (status_f /= status_c .or. n_f /= n_c .or. &
@@ -257,10 +257,10 @@ contains
     type(rm_graphinv_graph), target :: f, c
     integer(c_size_t) :: n_f, n_c
     integer(c_int32_t) :: status_f, status_c
+    call clear(c_loc(f), c_sizeof(f))
     call clear(c_loc(c), c_sizeof(c))
     n_f = 0
     n_c = 0
-    call clear(c_loc(f), c_sizeof(f))
     status_f = rm_graphinv_graph_complete_bipartite(2_c_size_t, 3_c_size_t, f)
     status_c = c_ref(7_c_int32_t, g, c_loc(c), n_c)
     if (status_f /= status_c .or. n_f /= n_c .or. &
@@ -274,10 +274,10 @@ contains
     type(rm_graphinv_graph), target :: f, c
     integer(c_size_t) :: n_f, n_c
     integer(c_int32_t) :: status_f, status_c
+    call clear(c_loc(f), c_sizeof(f))
     call clear(c_loc(c), c_sizeof(c))
     n_f = 0
     n_c = 0
-    call clear(c_loc(f), c_sizeof(f))
     status_f = rm_graphinv_graph_grid(2_c_size_t, 3_c_size_t, f)
     status_c = c_ref(8_c_int32_t, g, c_loc(c), n_c)
     if (status_f /= status_c .or. n_f /= n_c .or. &
@@ -291,10 +291,10 @@ contains
     type(rm_graphinv_graph), target :: f, c
     integer(c_size_t) :: n_f, n_c
     integer(c_int32_t) :: status_f, status_c
+    call clear(c_loc(f), c_sizeof(f))
     call clear(c_loc(c), c_sizeof(c))
     n_f = 0
     n_c = 0
-    call clear(c_loc(f), c_sizeof(f))
     status_f = rm_graphinv_graph_petersen(f)
     status_c = c_ref(9_c_int32_t, g, c_loc(c), n_c)
     if (status_f /= status_c .or. n_f /= n_c .or. &
@@ -308,11 +308,11 @@ contains
     type(rm_graphinv_graph), target :: f, c
     integer(c_size_t) :: n_f, n_c
     integer(c_int32_t) :: status_f, status_c
+    integer(c_size_t), parameter :: edges(4) = [0, 1, 1, 2]
+    call clear(c_loc(f), c_sizeof(f))
     call clear(c_loc(c), c_sizeof(c))
     n_f = 0
     n_c = 0
-    integer(c_size_t), parameter :: edges(4) = [0, 1, 1, 2]
-    call clear(c_loc(f), c_sizeof(f))
     status_f = rm_graphinv_graph_from_edges(4_c_size_t, edges, 2_c_size_t, f)
     status_c = c_ref(10_c_int32_t, g, c_loc(c), n_c)
     if (status_f /= status_c .or. n_f /= n_c .or. &
@@ -326,10 +326,10 @@ contains
     real(c_double), target :: f(128), c(128)
     integer(c_size_t) :: n_f, n_c
     integer(c_int32_t) :: status_f, status_c
+    call clear(c_loc(f), c_sizeof(f))
     call clear(c_loc(c), c_sizeof(c))
     n_f = 0
     n_c = 0
-    call clear(c_loc(f), c_sizeof(f))
     status_f = rm_graphinv_adjacency_spectrum(g, f, 64_c_size_t, n_f)
     status_c = c_ref(11_c_int32_t, g, c_loc(c), n_c)
     if (status_f /= status_c .or. n_f /= n_c .or. &
@@ -343,10 +343,10 @@ contains
     real(c_float), target :: f(128), c(128)
     integer(c_size_t) :: n_f, n_c
     integer(c_int32_t) :: status_f, status_c
+    call clear(c_loc(f), c_sizeof(f))
     call clear(c_loc(c), c_sizeof(c))
     n_f = 0
     n_c = 0
-    call clear(c_loc(f), c_sizeof(f))
     status_f = rm_graphinv_adjacency_spectrum_f32(g, f, 64_c_size_t, n_f)
     status_c = c_ref(12_c_int32_t, g, c_loc(c), n_c)
     if (status_f /= status_c .or. n_f /= n_c .or. &
@@ -360,10 +360,10 @@ contains
     real(c_double), target :: f(128), c(128)
     integer(c_size_t) :: n_f, n_c
     integer(c_int32_t) :: status_f, status_c
+    call clear(c_loc(f), c_sizeof(f))
     call clear(c_loc(c), c_sizeof(c))
     n_f = 0
     n_c = 0
-    call clear(c_loc(f), c_sizeof(f))
     status_f = rm_graphinv_laplacian_spectrum(g, f, 64_c_size_t, n_f)
     status_c = c_ref(13_c_int32_t, g, c_loc(c), n_c)
     if (status_f /= status_c .or. n_f /= n_c .or. &
@@ -377,10 +377,10 @@ contains
     real(c_float), target :: f(128), c(128)
     integer(c_size_t) :: n_f, n_c
     integer(c_int32_t) :: status_f, status_c
+    call clear(c_loc(f), c_sizeof(f))
     call clear(c_loc(c), c_sizeof(c))
     n_f = 0
     n_c = 0
-    call clear(c_loc(f), c_sizeof(f))
     status_f = rm_graphinv_laplacian_spectrum_f32(g, f, 64_c_size_t, n_f)
     status_c = c_ref(14_c_int32_t, g, c_loc(c), n_c)
     if (status_f /= status_c .or. n_f /= n_c .or. &
@@ -394,10 +394,10 @@ contains
     real(c_double), target :: f(128), c(128)
     integer(c_size_t) :: n_f, n_c
     integer(c_int32_t) :: status_f, status_c
+    call clear(c_loc(f), c_sizeof(f))
     call clear(c_loc(c), c_sizeof(c))
     n_f = 0
     n_c = 0
-    call clear(c_loc(f), c_sizeof(f))
     status_f = rm_graphinv_signless_laplacian_spectrum(g, f, 64_c_size_t, n_f)
     status_c = c_ref(15_c_int32_t, g, c_loc(c), n_c)
     if (status_f /= status_c .or. n_f /= n_c .or. &
@@ -411,10 +411,10 @@ contains
     real(c_float), target :: f(128), c(128)
     integer(c_size_t) :: n_f, n_c
     integer(c_int32_t) :: status_f, status_c
+    call clear(c_loc(f), c_sizeof(f))
     call clear(c_loc(c), c_sizeof(c))
     n_f = 0
     n_c = 0
-    call clear(c_loc(f), c_sizeof(f))
     status_f = rm_graphinv_signless_laplacian_spectrum_f32(g, f, 64_c_size_t, n_f)
     status_c = c_ref(16_c_int32_t, g, c_loc(c), n_c)
     if (status_f /= status_c .or. n_f /= n_c .or. &
@@ -428,10 +428,10 @@ contains
     real(c_double), target :: f(128), c(128)
     integer(c_size_t) :: n_f, n_c
     integer(c_int32_t) :: status_f, status_c
+    call clear(c_loc(f), c_sizeof(f))
     call clear(c_loc(c), c_sizeof(c))
     n_f = 0
     n_c = 0
-    call clear(c_loc(f), c_sizeof(f))
     status_f = rm_graphinv_normalized_laplacian_spectrum(g, f, 64_c_size_t, n_f)
     status_c = c_ref(17_c_int32_t, g, c_loc(c), n_c)
     if (status_f /= status_c .or. n_f /= n_c .or. &
@@ -445,10 +445,10 @@ contains
     real(c_float), target :: f(128), c(128)
     integer(c_size_t) :: n_f, n_c
     integer(c_int32_t) :: status_f, status_c
+    call clear(c_loc(f), c_sizeof(f))
     call clear(c_loc(c), c_sizeof(c))
     n_f = 0
     n_c = 0
-    call clear(c_loc(f), c_sizeof(f))
     status_f = rm_graphinv_normalized_laplacian_spectrum_f32(g, f, 64_c_size_t, n_f)
     status_c = c_ref(18_c_int32_t, g, c_loc(c), n_c)
     if (status_f /= status_c .or. n_f /= n_c .or. &
@@ -462,10 +462,10 @@ contains
     type(rm_graphinv_poly), target :: f, c
     integer(c_size_t) :: n_f, n_c
     integer(c_int32_t) :: status_f, status_c
+    call clear(c_loc(f), c_sizeof(f))
     call clear(c_loc(c), c_sizeof(c))
     n_f = 0
     n_c = 0
-    call clear(c_loc(f), c_sizeof(f))
     status_f = rm_graphinv_characteristic_polynomial(g, f)
     status_c = c_ref(19_c_int32_t, g, c_loc(c), n_c)
     if (status_f /= status_c .or. n_f /= n_c .or. &
@@ -479,10 +479,10 @@ contains
     type(rm_graphinv_poly), target :: f, c
     integer(c_size_t) :: n_f, n_c
     integer(c_int32_t) :: status_f, status_c
+    call clear(c_loc(f), c_sizeof(f))
     call clear(c_loc(c), c_sizeof(c))
     n_f = 0
     n_c = 0
-    call clear(c_loc(f), c_sizeof(f))
     status_f = rm_graphinv_laplacian_characteristic_polynomial(g, f)
     status_c = c_ref(20_c_int32_t, g, c_loc(c), n_c)
     if (status_f /= status_c .or. n_f /= n_c .or. &
@@ -496,10 +496,10 @@ contains
     type(rm_graphinv_poly), target :: f, c
     integer(c_size_t) :: n_f, n_c
     integer(c_int32_t) :: status_f, status_c
+    call clear(c_loc(f), c_sizeof(f))
     call clear(c_loc(c), c_sizeof(c))
     n_f = 0
     n_c = 0
-    call clear(c_loc(f), c_sizeof(f))
     status_f = rm_graphinv_chromatic_polynomial(g, f)
     status_c = c_ref(21_c_int32_t, g, c_loc(c), n_c)
     if (status_f /= status_c .or. n_f /= n_c .or. &
@@ -513,10 +513,10 @@ contains
     type(rm_graphinv_poly), target :: f, c
     integer(c_size_t) :: n_f, n_c
     integer(c_int32_t) :: status_f, status_c
+    call clear(c_loc(f), c_sizeof(f))
     call clear(c_loc(c), c_sizeof(c))
     n_f = 0
     n_c = 0
-    call clear(c_loc(f), c_sizeof(f))
     status_f = rm_graphinv_matching_polynomial(g, f)
     status_c = c_ref(22_c_int32_t, g, c_loc(c), n_c)
     if (status_f /= status_c .or. n_f /= n_c .or. &
@@ -530,10 +530,10 @@ contains
     type(rm_graphinv_poly), target :: f, c
     integer(c_size_t) :: n_f, n_c
     integer(c_int32_t) :: status_f, status_c
+    call clear(c_loc(f), c_sizeof(f))
     call clear(c_loc(c), c_sizeof(c))
     n_f = 0
     n_c = 0
-    call clear(c_loc(f), c_sizeof(f))
     status_f = rm_graphinv_independence_polynomial(g, f)
     status_c = c_ref(23_c_int32_t, g, c_loc(c), n_c)
     if (status_f /= status_c .or. n_f /= n_c .or. &
@@ -547,10 +547,10 @@ contains
     type(rm_graphinv_poly), target :: f, c
     integer(c_size_t) :: n_f, n_c
     integer(c_int32_t) :: status_f, status_c
+    call clear(c_loc(f), c_sizeof(f))
     call clear(c_loc(c), c_sizeof(c))
     n_f = 0
     n_c = 0
-    call clear(c_loc(f), c_sizeof(f))
     status_f = rm_graphinv_clique_polynomial(g, f)
     status_c = c_ref(24_c_int32_t, g, c_loc(c), n_c)
     if (status_f /= status_c .or. n_f /= n_c .or. &
@@ -564,10 +564,10 @@ contains
     type(rm_graphinv_tutte), target :: f, c
     integer(c_size_t) :: n_f, n_c
     integer(c_int32_t) :: status_f, status_c
+    call clear(c_loc(f), c_sizeof(f))
     call clear(c_loc(c), c_sizeof(c))
     n_f = 0
     n_c = 0
-    call clear(c_loc(f), c_sizeof(f))
     status_f = rm_graphinv_tutte_polynomial(g, f)
     status_c = c_ref(25_c_int32_t, g, c_loc(c), n_c)
     if (status_f /= status_c .or. n_f /= n_c .or. &
@@ -581,10 +581,10 @@ contains
     integer(c_size_t), target :: f, c
     integer(c_size_t) :: n_f, n_c
     integer(c_int32_t) :: status_f, status_c
+    call clear(c_loc(f), c_sizeof(f))
     call clear(c_loc(c), c_sizeof(c))
     n_f = 0
     n_c = 0
-    call clear(c_loc(f), c_sizeof(f))
     status_f = rm_graphinv_chromatic_number(g, f)
     status_c = c_ref(26_c_int32_t, g, c_loc(c), n_c)
     if (status_f /= status_c .or. n_f /= n_c .or. &
@@ -598,10 +598,10 @@ contains
     integer(c_size_t), target :: f, c
     integer(c_size_t) :: n_f, n_c
     integer(c_int32_t) :: status_f, status_c
+    call clear(c_loc(f), c_sizeof(f))
     call clear(c_loc(c), c_sizeof(c))
     n_f = 0
     n_c = 0
-    call clear(c_loc(f), c_sizeof(f))
     status_f = rm_graphinv_independence_number(g, f)
     status_c = c_ref(27_c_int32_t, g, c_loc(c), n_c)
     if (status_f /= status_c .or. n_f /= n_c .or. &
@@ -615,10 +615,10 @@ contains
     integer(c_size_t), target :: f, c
     integer(c_size_t) :: n_f, n_c
     integer(c_int32_t) :: status_f, status_c
+    call clear(c_loc(f), c_sizeof(f))
     call clear(c_loc(c), c_sizeof(c))
     n_f = 0
     n_c = 0
-    call clear(c_loc(f), c_sizeof(f))
     status_f = rm_graphinv_clique_number(g, f)
     status_c = c_ref(28_c_int32_t, g, c_loc(c), n_c)
     if (status_f /= status_c .or. n_f /= n_c .or. &
@@ -632,10 +632,10 @@ contains
     integer(c_size_t), target :: f, c
     integer(c_size_t) :: n_f, n_c
     integer(c_int32_t) :: status_f, status_c
+    call clear(c_loc(f), c_sizeof(f))
     call clear(c_loc(c), c_sizeof(c))
     n_f = 0
     n_c = 0
-    call clear(c_loc(f), c_sizeof(f))
     status_f = rm_graphinv_component_count(g, f)
     status_c = c_ref(29_c_int32_t, g, c_loc(c), n_c)
     if (status_f /= status_c .or. n_f /= n_c .or. &
@@ -649,10 +649,10 @@ contains
     integer(c_size_t), target :: f, c
     integer(c_size_t) :: n_f, n_c
     integer(c_int32_t) :: status_f, status_c
+    call clear(c_loc(f), c_sizeof(f))
     call clear(c_loc(c), c_sizeof(c))
     n_f = 0
     n_c = 0
-    call clear(c_loc(f), c_sizeof(f))
     status_f = rm_graphinv_diameter(g, f)
     status_c = c_ref(30_c_int32_t, g, c_loc(c), n_c)
     if (status_f /= status_c .or. n_f /= n_c .or. &
@@ -666,10 +666,10 @@ contains
     integer(c_size_t), target :: f, c
     integer(c_size_t) :: n_f, n_c
     integer(c_int32_t) :: status_f, status_c
+    call clear(c_loc(f), c_sizeof(f))
     call clear(c_loc(c), c_sizeof(c))
     n_f = 0
     n_c = 0
-    call clear(c_loc(f), c_sizeof(f))
     status_f = rm_graphinv_radius(g, f)
     status_c = c_ref(31_c_int32_t, g, c_loc(c), n_c)
     if (status_f /= status_c .or. n_f /= n_c .or. &
@@ -683,10 +683,10 @@ contains
     integer(c_size_t), target :: f, c
     integer(c_size_t) :: n_f, n_c
     integer(c_int32_t) :: status_f, status_c
+    call clear(c_loc(f), c_sizeof(f))
     call clear(c_loc(c), c_sizeof(c))
     n_f = 0
     n_c = 0
-    call clear(c_loc(f), c_sizeof(f))
     status_f = rm_graphinv_girth(g, f)
     status_c = c_ref(32_c_int32_t, g, c_loc(c), n_c)
     if (status_f /= status_c .or. n_f /= n_c .or. &
@@ -700,10 +700,10 @@ contains
     integer(c_int64_t), target :: f, c
     integer(c_size_t) :: n_f, n_c
     integer(c_int32_t) :: status_f, status_c
+    call clear(c_loc(f), c_sizeof(f))
     call clear(c_loc(c), c_sizeof(c))
     n_f = 0
     n_c = 0
-    call clear(c_loc(f), c_sizeof(f))
     status_f = rm_graphinv_triangle_count(g, f)
     status_c = c_ref(33_c_int32_t, g, c_loc(c), n_c)
     if (status_f /= status_c .or. n_f /= n_c .or. &
@@ -717,10 +717,10 @@ contains
     integer(c_int64_t), target :: f, c
     integer(c_size_t) :: n_f, n_c
     integer(c_int32_t) :: status_f, status_c
+    call clear(c_loc(f), c_sizeof(f))
     call clear(c_loc(c), c_sizeof(c))
     n_f = 0
     n_c = 0
-    call clear(c_loc(f), c_sizeof(f))
     status_f = rm_graphinv_wiener_index(g, f)
     status_c = c_ref(34_c_int32_t, g, c_loc(c), n_c)
     if (status_f /= status_c .or. n_f /= n_c .or. &
@@ -734,10 +734,10 @@ contains
     type(rm_graphinv_u128), target :: f, c
     integer(c_size_t) :: n_f, n_c
     integer(c_int32_t) :: status_f, status_c
+    call clear(c_loc(f), c_sizeof(f))
     call clear(c_loc(c), c_sizeof(c))
     n_f = 0
     n_c = 0
-    call clear(c_loc(f), c_sizeof(f))
     status_f = rm_graphinv_perfect_matching_count(g, f)
     status_c = c_ref(35_c_int32_t, g, c_loc(c), n_c)
     if (status_f /= status_c .or. n_f /= n_c .or. &
@@ -751,10 +751,10 @@ contains
     type(rm_graphinv_u128), target :: f, c
     integer(c_size_t) :: n_f, n_c
     integer(c_int32_t) :: status_f, status_c
+    call clear(c_loc(f), c_sizeof(f))
     call clear(c_loc(c), c_sizeof(c))
     n_f = 0
     n_c = 0
-    call clear(c_loc(f), c_sizeof(f))
     status_f = rm_graphinv_spanning_tree_count(g, f)
     status_c = c_ref(36_c_int32_t, g, c_loc(c), n_c)
     if (status_f /= status_c .or. n_f /= n_c .or. &
@@ -768,10 +768,10 @@ contains
     type(rm_graphinv_u128), target :: f, c
     integer(c_size_t) :: n_f, n_c
     integer(c_int32_t) :: status_f, status_c
+    call clear(c_loc(f), c_sizeof(f))
     call clear(c_loc(c), c_sizeof(c))
     n_f = 0
     n_c = 0
-    call clear(c_loc(f), c_sizeof(f))
     status_f = rm_graphinv_labeled_graph_count(4_c_size_t, f)
     status_c = c_ref(37_c_int32_t, g, c_loc(c), n_c)
     if (status_f /= status_c .or. n_f /= n_c .or. &
@@ -785,10 +785,10 @@ contains
     type(rm_graphinv_u128), target :: f, c
     integer(c_size_t) :: n_f, n_c
     integer(c_int32_t) :: status_f, status_c
+    call clear(c_loc(f), c_sizeof(f))
     call clear(c_loc(c), c_sizeof(c))
     n_f = 0
     n_c = 0
-    call clear(c_loc(f), c_sizeof(f))
     status_f = rm_graphinv_connected_labeled_graph_count(4_c_size_t, f)
     status_c = c_ref(38_c_int32_t, g, c_loc(c), n_c)
     if (status_f /= status_c .or. n_f /= n_c .or. &
@@ -802,10 +802,10 @@ contains
     type(rm_graphinv_u128), target :: f, c
     integer(c_size_t) :: n_f, n_c
     integer(c_int32_t) :: status_f, status_c
+    call clear(c_loc(f), c_sizeof(f))
     call clear(c_loc(c), c_sizeof(c))
     n_f = 0
     n_c = 0
-    call clear(c_loc(f), c_sizeof(f))
     status_f = rm_graphinv_labeled_tree_count(4_c_size_t, f)
     status_c = c_ref(39_c_int32_t, g, c_loc(c), n_c)
     if (status_f /= status_c .or. n_f /= n_c .or. &
@@ -819,10 +819,10 @@ contains
     type(rm_graphinv_u128), target :: f, c
     integer(c_size_t) :: n_f, n_c
     integer(c_int32_t) :: status_f, status_c
+    call clear(c_loc(f), c_sizeof(f))
     call clear(c_loc(c), c_sizeof(c))
     n_f = 0
     n_c = 0
-    call clear(c_loc(f), c_sizeof(f))
     status_f = rm_graphinv_unlabeled_graph_count(4_c_size_t, f)
     status_c = c_ref(40_c_int32_t, g, c_loc(c), n_c)
     if (status_f /= status_c .or. n_f /= n_c .or. &
@@ -836,10 +836,10 @@ contains
     type(rm_graphinv_u128), target :: f, c
     integer(c_size_t) :: n_f, n_c
     integer(c_int32_t) :: status_f, status_c
+    call clear(c_loc(f), c_sizeof(f))
     call clear(c_loc(c), c_sizeof(c))
     n_f = 0
     n_c = 0
-    call clear(c_loc(f), c_sizeof(f))
     status_f = rm_graphinv_unlabeled_tree_count(4_c_size_t, f)
     status_c = c_ref(41_c_int32_t, g, c_loc(c), n_c)
     if (status_f /= status_c .or. n_f /= n_c .or. &
@@ -853,10 +853,10 @@ contains
     type(rm_graphinv_poly), target :: f, c
     integer(c_size_t) :: n_f, n_c
     integer(c_int32_t) :: status_f, status_c
+    call clear(c_loc(f), c_sizeof(f))
     call clear(c_loc(c), c_sizeof(c))
     n_f = 0
     n_c = 0
-    call clear(c_loc(f), c_sizeof(f))
     status_f = rm_graphinv_signless_laplacian_characteristic_polynomial(g, f)
     status_c = c_ref(42_c_int32_t, g, c_loc(c), n_c)
     if (status_f /= status_c .or. n_f /= n_c .or. &
@@ -870,10 +870,10 @@ contains
     type(rm_graphinv_poly), target :: f, c
     integer(c_size_t) :: n_f, n_c
     integer(c_int32_t) :: status_f, status_c
+    call clear(c_loc(f), c_sizeof(f))
     call clear(c_loc(c), c_sizeof(c))
     n_f = 0
     n_c = 0
-    call clear(c_loc(f), c_sizeof(f))
     status_f = rm_graphinv_distance_characteristic_polynomial(g, f)
     status_c = c_ref(43_c_int32_t, g, c_loc(c), n_c)
     if (status_f /= status_c .or. n_f /= n_c .or. &
@@ -887,10 +887,10 @@ contains
     type(rm_graphinv_poly), target :: f, c
     integer(c_size_t) :: n_f, n_c
     integer(c_int32_t) :: status_f, status_c
+    call clear(c_loc(f), c_sizeof(f))
     call clear(c_loc(c), c_sizeof(c))
     n_f = 0
     n_c = 0
-    call clear(c_loc(f), c_sizeof(f))
     status_f = rm_graphinv_seidel_characteristic_polynomial(g, f)
     status_c = c_ref(44_c_int32_t, g, c_loc(c), n_c)
     if (status_f /= status_c .or. n_f /= n_c .or. &
@@ -904,10 +904,10 @@ contains
     type(rm_graphinv_graph), target :: f, c
     integer(c_size_t) :: n_f, n_c
     integer(c_int32_t) :: status_f, status_c
+    call clear(c_loc(f), c_sizeof(f))
     call clear(c_loc(c), c_sizeof(c))
     n_f = 0
     n_c = 0
-    call clear(c_loc(f), c_sizeof(f))
     status_f = rm_graphinv_line_graph(g, f)
     status_c = c_ref(45_c_int32_t, g, c_loc(c), n_c)
     if (status_f /= status_c .or. n_f /= n_c .or. &
@@ -921,10 +921,10 @@ contains
     type(rm_graphinv_graph), target :: f, c
     integer(c_size_t) :: n_f, n_c
     integer(c_int32_t) :: status_f, status_c
+    call clear(c_loc(f), c_sizeof(f))
     call clear(c_loc(c), c_sizeof(c))
     n_f = 0
     n_c = 0
-    call clear(c_loc(f), c_sizeof(f))
     status_f = rm_graphinv_line_graph_f32(g, f)
     status_c = c_ref(46_c_int32_t, g, c_loc(c), n_c)
     if (status_f /= status_c .or. n_f /= n_c .or. &
@@ -938,10 +938,10 @@ contains
     integer(c_size_t), target :: f, c
     integer(c_size_t) :: n_f, n_c
     integer(c_int32_t) :: status_f, status_c
+    call clear(c_loc(f), c_sizeof(f))
     call clear(c_loc(c), c_sizeof(c))
     n_f = 0
     n_c = 0
-    call clear(c_loc(f), c_sizeof(f))
     status_f = rm_graphinv_chromatic_index(g, f)
     status_c = c_ref(47_c_int32_t, g, c_loc(c), n_c)
     if (status_f /= status_c .or. n_f /= n_c .or. &
@@ -955,10 +955,10 @@ contains
     integer(c_size_t), target :: f, c
     integer(c_size_t) :: n_f, n_c
     integer(c_int32_t) :: status_f, status_c
+    call clear(c_loc(f), c_sizeof(f))
     call clear(c_loc(c), c_sizeof(c))
     n_f = 0
     n_c = 0
-    call clear(c_loc(f), c_sizeof(f))
     status_f = rm_graphinv_chromatic_index_f32(g, f)
     status_c = c_ref(48_c_int32_t, g, c_loc(c), n_c)
     if (status_f /= status_c .or. n_f /= n_c .or. &
@@ -972,10 +972,10 @@ contains
     type(rm_graphinv_u128), target :: f, c
     integer(c_size_t) :: n_f, n_c
     integer(c_int32_t) :: status_f, status_c
+    call clear(c_loc(f), c_sizeof(f))
     call clear(c_loc(c), c_sizeof(c))
     n_f = 0
     n_c = 0
-    call clear(c_loc(f), c_sizeof(f))
     status_f = rm_graphinv_acyclic_orientation_count(g, f)
     status_c = c_ref(49_c_int32_t, g, c_loc(c), n_c)
     if (status_f /= status_c .or. n_f /= n_c .or. &
@@ -989,10 +989,10 @@ contains
     type(rm_graphinv_u128), target :: f, c
     integer(c_size_t) :: n_f, n_c
     integer(c_int32_t) :: status_f, status_c
+    call clear(c_loc(f), c_sizeof(f))
     call clear(c_loc(c), c_sizeof(c))
     n_f = 0
     n_c = 0
-    call clear(c_loc(f), c_sizeof(f))
     status_f = rm_graphinv_acyclic_orientation_count_f32(g, f)
     status_c = c_ref(50_c_int32_t, g, c_loc(c), n_c)
     if (status_f /= status_c .or. n_f /= n_c .or. &
@@ -1006,10 +1006,10 @@ contains
     type(rm_graphinv_u128), target :: f, c
     integer(c_size_t) :: n_f, n_c
     integer(c_int32_t) :: status_f, status_c
+    call clear(c_loc(f), c_sizeof(f))
     call clear(c_loc(c), c_sizeof(c))
     n_f = 0
     n_c = 0
-    call clear(c_loc(f), c_sizeof(f))
     status_f = rm_graphinv_labeled_rooted_tree_count(4_c_size_t, f)
     status_c = c_ref(51_c_int32_t, g, c_loc(c), n_c)
     if (status_f /= status_c .or. n_f /= n_c .or. &
@@ -1023,10 +1023,10 @@ contains
     type(rm_graphinv_u128), target :: f, c
     integer(c_size_t) :: n_f, n_c
     integer(c_int32_t) :: status_f, status_c
+    call clear(c_loc(f), c_sizeof(f))
     call clear(c_loc(c), c_sizeof(c))
     n_f = 0
     n_c = 0
-    call clear(c_loc(f), c_sizeof(f))
     status_f = rm_graphinv_labeled_rooted_tree_count_f32(4_c_size_t, f)
     status_c = c_ref(52_c_int32_t, g, c_loc(c), n_c)
     if (status_f /= status_c .or. n_f /= n_c .or. &
@@ -1040,10 +1040,10 @@ contains
     type(rm_graphinv_u128), target :: f, c
     integer(c_size_t) :: n_f, n_c
     integer(c_int32_t) :: status_f, status_c
+    call clear(c_loc(f), c_sizeof(f))
     call clear(c_loc(c), c_sizeof(c))
     n_f = 0
     n_c = 0
-    call clear(c_loc(f), c_sizeof(f))
     status_f = rm_graphinv_labeled_forest_count(4_c_size_t, f)
     status_c = c_ref(53_c_int32_t, g, c_loc(c), n_c)
     if (status_f /= status_c .or. n_f /= n_c .or. &
@@ -1057,10 +1057,10 @@ contains
     type(rm_graphinv_u128), target :: f, c
     integer(c_size_t) :: n_f, n_c
     integer(c_int32_t) :: status_f, status_c
+    call clear(c_loc(f), c_sizeof(f))
     call clear(c_loc(c), c_sizeof(c))
     n_f = 0
     n_c = 0
-    call clear(c_loc(f), c_sizeof(f))
     status_f = rm_graphinv_labeled_forest_count_f32(4_c_size_t, f)
     status_c = c_ref(54_c_int32_t, g, c_loc(c), n_c)
     if (status_f /= status_c .or. n_f /= n_c .or. &
@@ -1074,10 +1074,10 @@ contains
     type(rm_graphinv_u128), target :: f, c
     integer(c_size_t) :: n_f, n_c
     integer(c_int32_t) :: status_f, status_c
+    call clear(c_loc(f), c_sizeof(f))
     call clear(c_loc(c), c_sizeof(c))
     n_f = 0
     n_c = 0
-    call clear(c_loc(f), c_sizeof(f))
     status_f = rm_graphinv_unlabeled_rooted_tree_count(4_c_size_t, f)
     status_c = c_ref(55_c_int32_t, g, c_loc(c), n_c)
     if (status_f /= status_c .or. n_f /= n_c .or. &
@@ -1091,10 +1091,10 @@ contains
     type(rm_graphinv_u128), target :: f, c
     integer(c_size_t) :: n_f, n_c
     integer(c_int32_t) :: status_f, status_c
+    call clear(c_loc(f), c_sizeof(f))
     call clear(c_loc(c), c_sizeof(c))
     n_f = 0
     n_c = 0
-    call clear(c_loc(f), c_sizeof(f))
     status_f = rm_graphinv_unlabeled_rooted_tree_count_f32(4_c_size_t, f)
     status_c = c_ref(56_c_int32_t, g, c_loc(c), n_c)
     if (status_f /= status_c .or. n_f /= n_c .or. &
@@ -1108,10 +1108,10 @@ contains
     type(rm_graphinv_u128), target :: f, c
     integer(c_size_t) :: n_f, n_c
     integer(c_int32_t) :: status_f, status_c
+    call clear(c_loc(f), c_sizeof(f))
     call clear(c_loc(c), c_sizeof(c))
     n_f = 0
     n_c = 0
-    call clear(c_loc(f), c_sizeof(f))
     status_f = rm_graphinv_unlabeled_connected_graph_count(4_c_size_t, f)
     status_c = c_ref(57_c_int32_t, g, c_loc(c), n_c)
     if (status_f /= status_c .or. n_f /= n_c .or. &
@@ -1125,10 +1125,10 @@ contains
     type(rm_graphinv_u128), target :: f, c
     integer(c_size_t) :: n_f, n_c
     integer(c_int32_t) :: status_f, status_c
+    call clear(c_loc(f), c_sizeof(f))
     call clear(c_loc(c), c_sizeof(c))
     n_f = 0
     n_c = 0
-    call clear(c_loc(f), c_sizeof(f))
     status_f = rm_graphinv_unlabeled_connected_graph_count_f32(4_c_size_t, f)
     status_c = c_ref(58_c_int32_t, g, c_loc(c), n_c)
     if (status_f /= status_c .or. n_f /= n_c .or. &
@@ -1142,10 +1142,10 @@ contains
     type(rm_graphinv_u128), target :: f, c
     integer(c_size_t) :: n_f, n_c
     integer(c_int32_t) :: status_f, status_c
+    call clear(c_loc(f), c_sizeof(f))
     call clear(c_loc(c), c_sizeof(c))
     n_f = 0
     n_c = 0
-    call clear(c_loc(f), c_sizeof(f))
     status_f = rm_graphinv_unlabeled_forest_count(4_c_size_t, f)
     status_c = c_ref(59_c_int32_t, g, c_loc(c), n_c)
     if (status_f /= status_c .or. n_f /= n_c .or. &
@@ -1159,10 +1159,10 @@ contains
     type(rm_graphinv_u128), target :: f, c
     integer(c_size_t) :: n_f, n_c
     integer(c_int32_t) :: status_f, status_c
+    call clear(c_loc(f), c_sizeof(f))
     call clear(c_loc(c), c_sizeof(c))
     n_f = 0
     n_c = 0
-    call clear(c_loc(f), c_sizeof(f))
     status_f = rm_graphinv_unlabeled_forest_count_f32(4_c_size_t, f)
     status_c = c_ref(60_c_int32_t, g, c_loc(c), n_c)
     if (status_f /= status_c .or. n_f /= n_c .or. &
@@ -1176,10 +1176,10 @@ contains
     type(rm_graphinv_u128), target :: f, c
     integer(c_size_t) :: n_f, n_c
     integer(c_int32_t) :: status_f, status_c
+    call clear(c_loc(f), c_sizeof(f))
     call clear(c_loc(c), c_sizeof(c))
     n_f = 0
     n_c = 0
-    call clear(c_loc(f), c_sizeof(f))
     status_f = rm_graphinv_labeled_even_graph_count(4_c_size_t, f)
     status_c = c_ref(61_c_int32_t, g, c_loc(c), n_c)
     if (status_f /= status_c .or. n_f /= n_c .or. &
@@ -1193,10 +1193,10 @@ contains
     type(rm_graphinv_u128), target :: f, c
     integer(c_size_t) :: n_f, n_c
     integer(c_int32_t) :: status_f, status_c
+    call clear(c_loc(f), c_sizeof(f))
     call clear(c_loc(c), c_sizeof(c))
     n_f = 0
     n_c = 0
-    call clear(c_loc(f), c_sizeof(f))
     status_f = rm_graphinv_labeled_even_graph_count_f32(4_c_size_t, f)
     status_c = c_ref(62_c_int32_t, g, c_loc(c), n_c)
     if (status_f /= status_c .or. n_f /= n_c .or. &
@@ -1210,10 +1210,10 @@ contains
     type(rm_graphinv_u128), target :: f, c
     integer(c_size_t) :: n_f, n_c
     integer(c_int32_t) :: status_f, status_c
+    call clear(c_loc(f), c_sizeof(f))
     call clear(c_loc(c), c_sizeof(c))
     n_f = 0
     n_c = 0
-    call clear(c_loc(f), c_sizeof(f))
     status_f = rm_graphinv_labeled_bicoloured_graph_count(4_c_size_t, f)
     status_c = c_ref(63_c_int32_t, g, c_loc(c), n_c)
     if (status_f /= status_c .or. n_f /= n_c .or. &
@@ -1227,10 +1227,10 @@ contains
     type(rm_graphinv_u128), target :: f, c
     integer(c_size_t) :: n_f, n_c
     integer(c_int32_t) :: status_f, status_c
+    call clear(c_loc(f), c_sizeof(f))
     call clear(c_loc(c), c_sizeof(c))
     n_f = 0
     n_c = 0
-    call clear(c_loc(f), c_sizeof(f))
     status_f = rm_graphinv_labeled_bicoloured_graph_count_f32(4_c_size_t, f)
     status_c = c_ref(64_c_int32_t, g, c_loc(c), n_c)
     if (status_f /= status_c .or. n_f /= n_c .or. &
@@ -1244,10 +1244,10 @@ contains
     type(rm_graphinv_poly), target :: f, c
     integer(c_size_t) :: n_f, n_c
     integer(c_int32_t) :: status_f, status_c
+    call clear(c_loc(f), c_sizeof(f))
     call clear(c_loc(c), c_sizeof(c))
     n_f = 0
     n_c = 0
-    call clear(c_loc(f), c_sizeof(f))
     status_f = rm_graphinv_domination_polynomial(g, f)
     status_c = c_ref(65_c_int32_t, g, c_loc(c), n_c)
     if (status_f /= status_c .or. n_f /= n_c .or. &
@@ -1261,10 +1261,10 @@ contains
     type(rm_graphinv_poly), target :: f, c
     integer(c_size_t) :: n_f, n_c
     integer(c_int32_t) :: status_f, status_c
+    call clear(c_loc(f), c_sizeof(f))
     call clear(c_loc(c), c_sizeof(c))
     n_f = 0
     n_c = 0
-    call clear(c_loc(f), c_sizeof(f))
     status_f = rm_graphinv_domination_polynomial_f32(g, f)
     status_c = c_ref(66_c_int32_t, g, c_loc(c), n_c)
     if (status_f /= status_c .or. n_f /= n_c .or. &
@@ -1278,10 +1278,10 @@ contains
     integer(c_size_t), target :: f, c
     integer(c_size_t) :: n_f, n_c
     integer(c_int32_t) :: status_f, status_c
+    call clear(c_loc(f), c_sizeof(f))
     call clear(c_loc(c), c_sizeof(c))
     n_f = 0
     n_c = 0
-    call clear(c_loc(f), c_sizeof(f))
     status_f = rm_graphinv_domination_number(g, f)
     status_c = c_ref(67_c_int32_t, g, c_loc(c), n_c)
     if (status_f /= status_c .or. n_f /= n_c .or. &
@@ -1295,10 +1295,10 @@ contains
     integer(c_size_t), target :: f, c
     integer(c_size_t) :: n_f, n_c
     integer(c_int32_t) :: status_f, status_c
+    call clear(c_loc(f), c_sizeof(f))
     call clear(c_loc(c), c_sizeof(c))
     n_f = 0
     n_c = 0
-    call clear(c_loc(f), c_sizeof(f))
     status_f = rm_graphinv_domination_number_f32(g, f)
     status_c = c_ref(68_c_int32_t, g, c_loc(c), n_c)
     if (status_f /= status_c .or. n_f /= n_c .or. &
@@ -1312,10 +1312,10 @@ contains
     integer(c_size_t), target :: f, c
     integer(c_size_t) :: n_f, n_c
     integer(c_int32_t) :: status_f, status_c
+    call clear(c_loc(f), c_sizeof(f))
     call clear(c_loc(c), c_sizeof(c))
     n_f = 0
     n_c = 0
-    call clear(c_loc(f), c_sizeof(f))
     status_f = rm_graphinv_independent_domination_number(g, f)
     status_c = c_ref(69_c_int32_t, g, c_loc(c), n_c)
     if (status_f /= status_c .or. n_f /= n_c .or. &
@@ -1329,10 +1329,10 @@ contains
     integer(c_size_t), target :: f, c
     integer(c_size_t) :: n_f, n_c
     integer(c_int32_t) :: status_f, status_c
+    call clear(c_loc(f), c_sizeof(f))
     call clear(c_loc(c), c_sizeof(c))
     n_f = 0
     n_c = 0
-    call clear(c_loc(f), c_sizeof(f))
     status_f = rm_graphinv_independent_domination_number_f32(g, f)
     status_c = c_ref(70_c_int32_t, g, c_loc(c), n_c)
     if (status_f /= status_c .or. n_f /= n_c .or. &
@@ -1346,10 +1346,10 @@ contains
     integer(c_size_t), target :: f, c
     integer(c_size_t) :: n_f, n_c
     integer(c_int32_t) :: status_f, status_c
+    call clear(c_loc(f), c_sizeof(f))
     call clear(c_loc(c), c_sizeof(c))
     n_f = 0
     n_c = 0
-    call clear(c_loc(f), c_sizeof(f))
     status_f = rm_graphinv_vertex_cover_number(g, f)
     status_c = c_ref(71_c_int32_t, g, c_loc(c), n_c)
     if (status_f /= status_c .or. n_f /= n_c .or. &
@@ -1363,10 +1363,10 @@ contains
     integer(c_size_t), target :: f, c
     integer(c_size_t) :: n_f, n_c
     integer(c_int32_t) :: status_f, status_c
+    call clear(c_loc(f), c_sizeof(f))
     call clear(c_loc(c), c_sizeof(c))
     n_f = 0
     n_c = 0
-    call clear(c_loc(f), c_sizeof(f))
     status_f = rm_graphinv_vertex_cover_number_f32(g, f)
     status_c = c_ref(72_c_int32_t, g, c_loc(c), n_c)
     if (status_f /= status_c .or. n_f /= n_c .or. &
@@ -1380,10 +1380,10 @@ contains
     integer(c_size_t), target :: f, c
     integer(c_size_t) :: n_f, n_c
     integer(c_int32_t) :: status_f, status_c
+    call clear(c_loc(f), c_sizeof(f))
     call clear(c_loc(c), c_sizeof(c))
     n_f = 0
     n_c = 0
-    call clear(c_loc(f), c_sizeof(f))
     status_f = rm_graphinv_matching_number(g, f)
     status_c = c_ref(73_c_int32_t, g, c_loc(c), n_c)
     if (status_f /= status_c .or. n_f /= n_c .or. &
@@ -1397,10 +1397,10 @@ contains
     integer(c_size_t), target :: f, c
     integer(c_size_t) :: n_f, n_c
     integer(c_int32_t) :: status_f, status_c
+    call clear(c_loc(f), c_sizeof(f))
     call clear(c_loc(c), c_sizeof(c))
     n_f = 0
     n_c = 0
-    call clear(c_loc(f), c_sizeof(f))
     status_f = rm_graphinv_matching_number_f32(g, f)
     status_c = c_ref(74_c_int32_t, g, c_loc(c), n_c)
     if (status_f /= status_c .or. n_f /= n_c .or. &
@@ -1414,10 +1414,10 @@ contains
     type(rm_graphinv_u128), target :: f, c
     integer(c_size_t) :: n_f, n_c
     integer(c_int32_t) :: status_f, status_c
+    call clear(c_loc(f), c_sizeof(f))
     call clear(c_loc(c), c_sizeof(c))
     n_f = 0
     n_c = 0
-    call clear(c_loc(f), c_sizeof(f))
     status_f = rm_graphinv_hosoya_index(g, f)
     status_c = c_ref(75_c_int32_t, g, c_loc(c), n_c)
     if (status_f /= status_c .or. n_f /= n_c .or. &
@@ -1431,10 +1431,10 @@ contains
     type(rm_graphinv_u128), target :: f, c
     integer(c_size_t) :: n_f, n_c
     integer(c_int32_t) :: status_f, status_c
+    call clear(c_loc(f), c_sizeof(f))
     call clear(c_loc(c), c_sizeof(c))
     n_f = 0
     n_c = 0
-    call clear(c_loc(f), c_sizeof(f))
     status_f = rm_graphinv_hosoya_index_f32(g, f)
     status_c = c_ref(76_c_int32_t, g, c_loc(c), n_c)
     if (status_f /= status_c .or. n_f /= n_c .or. &
@@ -1448,10 +1448,10 @@ contains
     integer(c_size_t), target :: f, c
     integer(c_size_t) :: n_f, n_c
     integer(c_int32_t) :: status_f, status_c
+    call clear(c_loc(f), c_sizeof(f))
     call clear(c_loc(c), c_sizeof(c))
     n_f = 0
     n_c = 0
-    call clear(c_loc(f), c_sizeof(f))
     status_f = rm_graphinv_edge_cover_number(g, f)
     status_c = c_ref(77_c_int32_t, g, c_loc(c), n_c)
     if (status_f /= status_c .or. n_f /= n_c .or. &
@@ -1465,10 +1465,10 @@ contains
     integer(c_size_t), target :: f, c
     integer(c_size_t) :: n_f, n_c
     integer(c_int32_t) :: status_f, status_c
+    call clear(c_loc(f), c_sizeof(f))
     call clear(c_loc(c), c_sizeof(c))
     n_f = 0
     n_c = 0
-    call clear(c_loc(f), c_sizeof(f))
     status_f = rm_graphinv_edge_cover_number_f32(g, f)
     status_c = c_ref(78_c_int32_t, g, c_loc(c), n_c)
     if (status_f /= status_c .or. n_f /= n_c .or. &
@@ -1482,10 +1482,10 @@ contains
     integer(c_int32_t), target :: f, c
     integer(c_size_t) :: n_f, n_c
     integer(c_int32_t) :: status_f, status_c
+    call clear(c_loc(f), c_sizeof(f))
     call clear(c_loc(c), c_sizeof(c))
     n_f = 0
     n_c = 0
-    call clear(c_loc(f), c_sizeof(f))
     status_f = rm_graphinv_center(g, f)
     status_c = c_ref(79_c_int32_t, g, c_loc(c), n_c)
     if (status_f /= status_c .or. n_f /= n_c .or. &
@@ -1499,10 +1499,10 @@ contains
     integer(c_int32_t), target :: f, c
     integer(c_size_t) :: n_f, n_c
     integer(c_int32_t) :: status_f, status_c
+    call clear(c_loc(f), c_sizeof(f))
     call clear(c_loc(c), c_sizeof(c))
     n_f = 0
     n_c = 0
-    call clear(c_loc(f), c_sizeof(f))
     status_f = rm_graphinv_center_f32(g, f)
     status_c = c_ref(80_c_int32_t, g, c_loc(c), n_c)
     if (status_f /= status_c .or. n_f /= n_c .or. &
@@ -1516,10 +1516,10 @@ contains
     integer(c_int32_t), target :: f, c
     integer(c_size_t) :: n_f, n_c
     integer(c_int32_t) :: status_f, status_c
+    call clear(c_loc(f), c_sizeof(f))
     call clear(c_loc(c), c_sizeof(c))
     n_f = 0
     n_c = 0
-    call clear(c_loc(f), c_sizeof(f))
     status_f = rm_graphinv_periphery(g, f)
     status_c = c_ref(81_c_int32_t, g, c_loc(c), n_c)
     if (status_f /= status_c .or. n_f /= n_c .or. &
@@ -1533,10 +1533,10 @@ contains
     integer(c_int32_t), target :: f, c
     integer(c_size_t) :: n_f, n_c
     integer(c_int32_t) :: status_f, status_c
+    call clear(c_loc(f), c_sizeof(f))
     call clear(c_loc(c), c_sizeof(c))
     n_f = 0
     n_c = 0
-    call clear(c_loc(f), c_sizeof(f))
     status_f = rm_graphinv_periphery_f32(g, f)
     status_c = c_ref(82_c_int32_t, g, c_loc(c), n_c)
     if (status_f /= status_c .or. n_f /= n_c .or. &
@@ -1550,10 +1550,10 @@ contains
     integer(c_int32_t), target :: f, c
     integer(c_size_t) :: n_f, n_c
     integer(c_int32_t) :: status_f, status_c
+    call clear(c_loc(f), c_sizeof(f))
     call clear(c_loc(c), c_sizeof(c))
     n_f = 0
     n_c = 0
-    call clear(c_loc(f), c_sizeof(f))
     status_f = rm_graphinv_is_bipartite(g, f)
     status_c = c_ref(83_c_int32_t, g, c_loc(c), n_c)
     if (status_f /= status_c .or. n_f /= n_c .or. &
@@ -1567,10 +1567,10 @@ contains
     integer(c_int32_t), target :: f, c
     integer(c_size_t) :: n_f, n_c
     integer(c_int32_t) :: status_f, status_c
+    call clear(c_loc(f), c_sizeof(f))
     call clear(c_loc(c), c_sizeof(c))
     n_f = 0
     n_c = 0
-    call clear(c_loc(f), c_sizeof(f))
     status_f = rm_graphinv_is_bipartite_f32(g, f)
     status_c = c_ref(84_c_int32_t, g, c_loc(c), n_c)
     if (status_f /= status_c .or. n_f /= n_c .or. &
@@ -1584,10 +1584,10 @@ contains
     integer(c_size_t), target :: f, c
     integer(c_size_t) :: n_f, n_c
     integer(c_int32_t) :: status_f, status_c
+    call clear(c_loc(f), c_sizeof(f))
     call clear(c_loc(c), c_sizeof(c))
     n_f = 0
     n_c = 0
-    call clear(c_loc(f), c_sizeof(f))
     status_f = rm_graphinv_odd_girth(g, f)
     status_c = c_ref(85_c_int32_t, g, c_loc(c), n_c)
     if (status_f /= status_c .or. n_f /= n_c .or. &
@@ -1601,10 +1601,10 @@ contains
     integer(c_size_t), target :: f, c
     integer(c_size_t) :: n_f, n_c
     integer(c_int32_t) :: status_f, status_c
+    call clear(c_loc(f), c_sizeof(f))
     call clear(c_loc(c), c_sizeof(c))
     n_f = 0
     n_c = 0
-    call clear(c_loc(f), c_sizeof(f))
     status_f = rm_graphinv_odd_girth_f32(g, f)
     status_c = c_ref(86_c_int32_t, g, c_loc(c), n_c)
     if (status_f /= status_c .or. n_f /= n_c .or. &
@@ -1618,10 +1618,10 @@ contains
     integer(c_int64_t), target :: f, c
     integer(c_size_t) :: n_f, n_c
     integer(c_int32_t) :: status_f, status_c
+    call clear(c_loc(f), c_sizeof(f))
     call clear(c_loc(c), c_sizeof(c))
     n_f = 0
     n_c = 0
-    call clear(c_loc(f), c_sizeof(f))
     status_f = rm_graphinv_hyper_wiener_index(g, f)
     status_c = c_ref(87_c_int32_t, g, c_loc(c), n_c)
     if (status_f /= status_c .or. n_f /= n_c .or. &
@@ -1635,10 +1635,10 @@ contains
     integer(c_int64_t), target :: f, c
     integer(c_size_t) :: n_f, n_c
     integer(c_int32_t) :: status_f, status_c
+    call clear(c_loc(f), c_sizeof(f))
     call clear(c_loc(c), c_sizeof(c))
     n_f = 0
     n_c = 0
-    call clear(c_loc(f), c_sizeof(f))
     status_f = rm_graphinv_hyper_wiener_index_f32(g, f)
     status_c = c_ref(88_c_int32_t, g, c_loc(c), n_c)
     if (status_f /= status_c .or. n_f /= n_c .or. &
@@ -1652,10 +1652,10 @@ contains
     integer(c_int64_t), target :: f, c
     integer(c_size_t) :: n_f, n_c
     integer(c_int32_t) :: status_f, status_c
+    call clear(c_loc(f), c_sizeof(f))
     call clear(c_loc(c), c_sizeof(c))
     n_f = 0
     n_c = 0
-    call clear(c_loc(f), c_sizeof(f))
     status_f = rm_graphinv_degree_distance(g, f)
     status_c = c_ref(89_c_int32_t, g, c_loc(c), n_c)
     if (status_f /= status_c .or. n_f /= n_c .or. &
@@ -1669,10 +1669,10 @@ contains
     integer(c_int64_t), target :: f, c
     integer(c_size_t) :: n_f, n_c
     integer(c_int32_t) :: status_f, status_c
+    call clear(c_loc(f), c_sizeof(f))
     call clear(c_loc(c), c_sizeof(c))
     n_f = 0
     n_c = 0
-    call clear(c_loc(f), c_sizeof(f))
     status_f = rm_graphinv_degree_distance_f32(g, f)
     status_c = c_ref(90_c_int32_t, g, c_loc(c), n_c)
     if (status_f /= status_c .or. n_f /= n_c .or. &
@@ -1686,10 +1686,10 @@ contains
     integer(c_int64_t), target :: f, c
     integer(c_size_t) :: n_f, n_c
     integer(c_int32_t) :: status_f, status_c
+    call clear(c_loc(f), c_sizeof(f))
     call clear(c_loc(c), c_sizeof(c))
     n_f = 0
     n_c = 0
-    call clear(c_loc(f), c_sizeof(f))
     status_f = rm_graphinv_gutman_index(g, f)
     status_c = c_ref(91_c_int32_t, g, c_loc(c), n_c)
     if (status_f /= status_c .or. n_f /= n_c .or. &
@@ -1703,10 +1703,10 @@ contains
     integer(c_int64_t), target :: f, c
     integer(c_size_t) :: n_f, n_c
     integer(c_int32_t) :: status_f, status_c
+    call clear(c_loc(f), c_sizeof(f))
     call clear(c_loc(c), c_sizeof(c))
     n_f = 0
     n_c = 0
-    call clear(c_loc(f), c_sizeof(f))
     status_f = rm_graphinv_gutman_index_f32(g, f)
     status_c = c_ref(92_c_int32_t, g, c_loc(c), n_c)
     if (status_f /= status_c .or. n_f /= n_c .or. &
@@ -1720,10 +1720,10 @@ contains
     type(rm_graphinv_poly), target :: f, c
     integer(c_size_t) :: n_f, n_c
     integer(c_int32_t) :: status_f, status_c
+    call clear(c_loc(f), c_sizeof(f))
     call clear(c_loc(c), c_sizeof(c))
     n_f = 0
     n_c = 0
-    call clear(c_loc(f), c_sizeof(f))
     status_f = rm_graphinv_flow_polynomial(g, f)
     status_c = c_ref(93_c_int32_t, g, c_loc(c), n_c)
     if (status_f /= status_c .or. n_f /= n_c .or. &
@@ -1737,10 +1737,10 @@ contains
     type(rm_graphinv_poly), target :: f, c
     integer(c_size_t) :: n_f, n_c
     integer(c_int32_t) :: status_f, status_c
+    call clear(c_loc(f), c_sizeof(f))
     call clear(c_loc(c), c_sizeof(c))
     n_f = 0
     n_c = 0
-    call clear(c_loc(f), c_sizeof(f))
     status_f = rm_graphinv_flow_polynomial_f32(g, f)
     status_c = c_ref(94_c_int32_t, g, c_loc(c), n_c)
     if (status_f /= status_c .or. n_f /= n_c .or. &
@@ -1754,10 +1754,10 @@ contains
     type(rm_graphinv_poly), target :: f, c
     integer(c_size_t) :: n_f, n_c
     integer(c_int32_t) :: status_f, status_c
+    call clear(c_loc(f), c_sizeof(f))
     call clear(c_loc(c), c_sizeof(c))
     n_f = 0
     n_c = 0
-    call clear(c_loc(f), c_sizeof(f))
     status_f = rm_graphinv_reliability_polynomial(g, f)
     status_c = c_ref(95_c_int32_t, g, c_loc(c), n_c)
     if (status_f /= status_c .or. n_f /= n_c .or. &
@@ -1771,10 +1771,10 @@ contains
     type(rm_graphinv_poly), target :: f, c
     integer(c_size_t) :: n_f, n_c
     integer(c_int32_t) :: status_f, status_c
+    call clear(c_loc(f), c_sizeof(f))
     call clear(c_loc(c), c_sizeof(c))
     n_f = 0
     n_c = 0
-    call clear(c_loc(f), c_sizeof(f))
     status_f = rm_graphinv_reliability_polynomial_f32(g, f)
     status_c = c_ref(96_c_int32_t, g, c_loc(c), n_c)
     if (status_f /= status_c .or. n_f /= n_c .or. &
@@ -1788,10 +1788,10 @@ contains
     integer(c_size_t), target :: f, c
     integer(c_size_t) :: n_f, n_c
     integer(c_int32_t) :: status_f, status_c
+    call clear(c_loc(f), c_sizeof(f))
     call clear(c_loc(c), c_sizeof(c))
     n_f = 0
     n_c = 0
-    call clear(c_loc(f), c_sizeof(f))
     status_f = rm_graphinv_eccentricity(g, 0_c_size_t, f)
     status_c = c_ref(97_c_int32_t, g, c_loc(c), n_c)
     if (status_f /= status_c .or. n_f /= n_c .or. &
@@ -1805,10 +1805,10 @@ contains
     integer(c_size_t), target :: f(128), c(128)
     integer(c_size_t) :: n_f, n_c
     integer(c_int32_t) :: status_f, status_c
+    call clear(c_loc(f), c_sizeof(f))
     call clear(c_loc(c), c_sizeof(c))
     n_f = 0
     n_c = 0
-    call clear(c_loc(f), c_sizeof(f))
     status_f = rm_graphinv_maximum_matching(g, f, 64_c_size_t, n_f)
     status_c = c_ref(98_c_int32_t, g, c_loc(c), n_c)
     if (status_f /= status_c .or. n_f /= n_c .or. &
@@ -1822,10 +1822,10 @@ contains
     integer(c_size_t), target :: f, c
     integer(c_size_t) :: n_f, n_c
     integer(c_int32_t) :: status_f, status_c
+    call clear(c_loc(f), c_sizeof(f))
     call clear(c_loc(c), c_sizeof(c))
     n_f = 0
     n_c = 0
-    call clear(c_loc(f), c_sizeof(f))
     status_f = rm_graphinv_eccentricity_f32(g, 0_c_size_t, f)
     status_c = c_ref(99_c_int32_t, g, c_loc(c), n_c)
     if (status_f /= status_c .or. n_f /= n_c .or. &
@@ -1839,10 +1839,10 @@ contains
     integer(c_size_t), target :: f(128), c(128)
     integer(c_size_t) :: n_f, n_c
     integer(c_int32_t) :: status_f, status_c
+    call clear(c_loc(f), c_sizeof(f))
     call clear(c_loc(c), c_sizeof(c))
     n_f = 0
     n_c = 0
-    call clear(c_loc(f), c_sizeof(f))
     status_f = rm_graphinv_maximum_matching_f32(g, f, 64_c_size_t, n_f)
     status_c = c_ref(100_c_int32_t, g, c_loc(c), n_c)
     if (status_f /= status_c .or. n_f /= n_c .or. &
@@ -1856,10 +1856,10 @@ contains
     type(rm_graphinv_u128), target :: f, c
     integer(c_size_t) :: n_f, n_c
     integer(c_int32_t) :: status_f, status_c
+    call clear(c_loc(f), c_sizeof(f))
     call clear(c_loc(c), c_sizeof(c))
     n_f = 0
     n_c = 0
-    call clear(c_loc(f), c_sizeof(f))
     status_f = rm_graphinv_proper_colouring_count(g, 3_c_int32_t, f)
     status_c = c_ref(101_c_int32_t, g, c_loc(c), n_c)
     if (status_f /= status_c .or. n_f /= n_c .or. &
@@ -1873,10 +1873,10 @@ contains
     type(rm_graphinv_u128), target :: f, c
     integer(c_size_t) :: n_f, n_c
     integer(c_int32_t) :: status_f, status_c
+    call clear(c_loc(f), c_sizeof(f))
     call clear(c_loc(c), c_sizeof(c))
     n_f = 0
     n_c = 0
-    call clear(c_loc(f), c_sizeof(f))
     status_f = rm_graphinv_proper_colouring_count_f32(g, 3_c_int32_t, f)
     status_c = c_ref(102_c_int32_t, g, c_loc(c), n_c)
     if (status_f /= status_c .or. n_f /= n_c .or. &
@@ -1890,10 +1890,10 @@ contains
     type(rm_graphinv_u128), target :: f, c
     integer(c_size_t) :: n_f, n_c
     integer(c_int32_t) :: status_f, status_c
+    call clear(c_loc(f), c_sizeof(f))
     call clear(c_loc(c), c_sizeof(c))
     n_f = 0
     n_c = 0
-    call clear(c_loc(f), c_sizeof(f))
     status_f = rm_graphinv_walk_count(g, 3_c_int32_t, f)
     status_c = c_ref(103_c_int32_t, g, c_loc(c), n_c)
     if (status_f /= status_c .or. n_f /= n_c .or. &
@@ -1907,10 +1907,10 @@ contains
     type(rm_graphinv_u128), target :: f, c
     integer(c_size_t) :: n_f, n_c
     integer(c_int32_t) :: status_f, status_c
+    call clear(c_loc(f), c_sizeof(f))
     call clear(c_loc(c), c_sizeof(c))
     n_f = 0
     n_c = 0
-    call clear(c_loc(f), c_sizeof(f))
     status_f = rm_graphinv_closed_walk_count(g, 3_c_int32_t, f)
     status_c = c_ref(104_c_int32_t, g, c_loc(c), n_c)
     if (status_f /= status_c .or. n_f /= n_c .or. &
