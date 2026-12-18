@@ -11,3 +11,4 @@ Fixed gen.py Q000/Q003 and licence misspell; graph.go/poly.go hugeParam sites le
 - 2026-12-18T06:25:44Z launcher: no commit for 61 s; 652 s elapsed. Files changed so far: docs/worker-notes/demand-f87eae82136040efab5c3f2ba8f8cb1d.md, fortran/tools/gen.py, go/licence_test.go.
 - 2026-12-18T06:26:45Z launcher: no commit for 60 s; 713 s elapsed. Files changed so far: docs/worker-notes/demand-f87eae82136040efab5c3f2ba8f8cb1d.md, fortran/tools/gen.py, go/licence_test.go.
 - 2026-12-18T06:27:47Z launcher: no commit for 61 s; 776 s elapsed. Files changed so far: docs/worker-notes/demand-f87eae82136040efab5c3f2ba8f8cb1d.md, fortran/tools/gen.py, go/licence_test.go.
+- 2026-12-18T06:28:52Z launcher: no commit for 61 s; 840 s elapsed. Files changed so far: docs/worker-notes/demand-f87eae82136040efab5c3f2ba8f8cb1d.md, fortran/tools/gen.py, go/licence_test.go.
