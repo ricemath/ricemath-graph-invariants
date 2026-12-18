@@ -1,4 +1,4 @@
-// License tests check that the module folder holds the licence files.
+// License tests check that the module folder holds the license files.
 package graphinvariants
 
 import (

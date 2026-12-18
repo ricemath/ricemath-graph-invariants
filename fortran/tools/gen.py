@@ -62,7 +62,7 @@ def interfaces(funcs: list) -> str:
     for name, args in funcs:
         names = [a[2] for a in args]
         out += wrap(f"function {name}(", names, ") &", "  ")
-        out += '      bind(c) result(status)\n    import\n'
+        out += "      bind(c) result(status)\n    import\n"
         for i, (ctype, pointer, arg) in enumerate(args):
             ftype = TYPES.get(ctype, f"type({ctype})")
             array = arg == "edges" or (i + 1 < len(args) and args[i + 1][2] == "out_len")
@@ -81,7 +81,7 @@ def interfaces(funcs: list) -> str:
 
 def c_ref(funcs: list) -> str:
     """Give the C file that calls each function directly."""
-    out = f"/* {NOTE} */\n#include \"../../capi/include/ricemath_graphinv.h\"\n\n"
+    out = f'/* {NOTE} */\n#include "../../capi/include/ricemath_graphinv.h"\n\n'
     out += (
         "int32_t c_ref(int32_t id, const rm_graphinv_graph *g, void *out, size_t *count);\n\n"
         "int32_t c_ref(int32_t id, const rm_graphinv_graph *g, void *out, size_t *count) {\n"
