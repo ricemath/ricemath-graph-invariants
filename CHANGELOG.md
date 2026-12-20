@@ -7,6 +7,11 @@ These changes are in the repository. No package registry has them yet.
 - C library in `capi/`: static and shared library, a header file, every function, and spectra in `f64` and `f32`. Build it from a checkout.
 - Go, Perl, MATLAB and Octave, and Excel: build each one from a checkout. See the page of each language.
 
+## Rust 0.1.2 and Python 0.1.2 (2026-12-14)
+
+- New pages. Each function has a section in plain words with its inputs, its result, its errors and an example.
+- No change to the functions or their results.
+
 ## Python 0.1.1 (2026-12-11)
 
 Package `pyrmathgraphinvariants` on PyPI.

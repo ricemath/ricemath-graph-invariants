@@ -15,7 +15,7 @@ Receivers are now pointers (gocritic hugeParam; owner decision 2026-12-18):
 - `IntPoly`: `Coefficients`, `Coefficient`, `Degree`, `Evaluate`.
 - `TuttePoly`: `Coefficient`, `XDegree`, `YDegree`, `Evaluate`.
 
-## [0.1.1]
+## [0.1.2]
 
 ### Added
 
@@ -40,4 +40,4 @@ Receivers are now pointers (gocritic hugeParam; owner decision 2026-12-18):
   sentinel errors, detail errors, generated fixture tests and examples.
 - Optional cgo tests in a repository clone with the `ricemath_capi` tag.
 
-Release tag: `go/v0.1.1`.
+Release tag: `go/v0.1.2`.
