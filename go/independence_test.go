@@ -25,16 +25,18 @@ func TestIndependencePolynomialCliquePolynomialDominationPolynomialReplay(t *tes
 		r := replayExactFile(t, tc.file, tc.name, func(g *Graph, _ []int) ([]*big.Int, error) {
 			switch tc.name {
 			case "independence_polynomial":
-				return poly(IndependencePolynomial(g)), nil
+				p := IndependencePolynomial(g)
+				return poly(&p), nil
 			case "clique_polynomial":
-				return poly(CliquePolynomial(g)), nil
+				p := CliquePolynomial(g)
+				return poly(&p), nil
 			case "independence_number":
 				return one(big.NewInt(int64(IndependenceNumber(g)))), nil
 			case "clique_number":
 				return one(big.NewInt(int64(CliqueNumber(g)))), nil
 			case "domination_polynomial":
 				p, e := DominationPolynomial(g)
-				return poly(p), e
+				return poly(&p), e
 			case "domination_number":
 				n, e := DominationNumber(g)
 				return one(big.NewInt(int64(n))), e
@@ -120,7 +122,8 @@ func TestCliquePolynomialCoefficientsComplementAndPetersen(t *testing.T) {
 	for _, g := range independenceSamples() {
 		p, q := IndependencePolynomial(&g), CliquePolynomial(&g)
 		c := g.Complement()
-		requirePort(t, sameExact(poly(q), poly(IndependencePolynomial(&c))), g)
+		complement := IndependencePolynomial(&c)
+		requirePort(t, sameExact(poly(&q), poly(&complement)), g)
 		requirePort(t, IndependenceNumber(&g) == p.Degree() && CliqueNumber(&g) == q.Degree(), g)
 		for _, r := range []IntPoly{p, q} {
 			requirePort(t, r.Coefficient(0).Cmp(big.NewInt(1)) == 0 && r.Coefficient(1).Cmp(big.NewInt(int64(g.n))) == 0, g)

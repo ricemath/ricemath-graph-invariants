@@ -258,7 +258,7 @@ func replayExactFile(t replayTesting, file, name string, f func(*Graph, []int) (
 
 // Adapters cover graph, graph-plus-length, scalar-argument exact functions.
 func replayPolynomial(t replayTesting, name string, f func(*Graph) (IntPoly, error)) report {
-	return replayExact(t, name, func(g *Graph, _ []int) ([]*big.Int, error) { p, err := f(g); return poly(p), err })
+	return replayExact(t, name, func(g *Graph, _ []int) ([]*big.Int, error) { p, err := f(g); return poly(&p), err })
 }
 
 func replayTutte(t replayTesting, name string, f func(*Graph) (TuttePoly, error)) report {
