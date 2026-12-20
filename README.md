@@ -25,7 +25,7 @@ Or add this line to the `[dependencies]` section of your Cargo.toml:
 ricemath-graph-invariants = "0.1"
 ```
 
-- **Versions:** the crate is at version 0.1.1 on crates.io. It needs Rust 1.85 or newer (edition 2024).
+- **Versions:** the crate is at version 0.1.2 on crates.io. It needs Rust 1.85 or newer (edition 2024).
 - **Platforms:** it works on each platform that Rust supports. It gives the same bits on every platform.
 - **`no_std`:** set `default-features = false` on the dependency. The default feature is `std`.
 
@@ -1139,6 +1139,11 @@ The Python packages mpmath, numpy, scipy and sympy gave reference values only; t
 [PROVENANCE.md](https://github.com/ricemath/ricemath-graph-invariants/blob/main/PROVENANCE.md) has the table of sources, with the "Read" column. [NOTICE](https://github.com/ricemath/ricemath-graph-invariants/blob/main/NOTICE) has the recorded provenance.
 
 ## Release notes
+
+### Rust 0.1.2 (2026-12-14)
+
+- New pages. Each function has a section in plain words with its inputs, its result, its errors and an example.
+- No change to the functions or their results.
 
 ### Rust 0.1.1 (2026-12-08)
 

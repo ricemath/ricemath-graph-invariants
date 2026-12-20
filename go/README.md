@@ -1250,9 +1250,9 @@ The Quick start has a complete program for an error. A graph with no vertices ha
 
 Newest first. This list shows what a Go user can see. The Go list is in [CHANGELOG.md](CHANGELOG.md).
 
-- **0.1.1:** first Go release. It has all the functions, the graph builders, `IntPoly` and `TuttePoly`, the two error kinds, and spectra in `float32` and `float64`.
+- **0.1.2:** first Go release. It has all the functions, the graph builders, `IntPoly` and `TuttePoly`, the two error kinds, and spectra in `float32` and `float64`.
 
-Release tags have the form `go/vX.Y.Z`, for example `go/v0.1.1`. The version is the version of the Rust crate that this module ports. Version v0 makes no stability promise.
+Release tags have the form `go/vX.Y.Z`, for example `go/v0.1.2`. The version is the version of the Rust crate that this module ports. Version v0 makes no stability promise.
 
 ## Help
 

@@ -13,10 +13,10 @@ In your Go module, run:
 go get ricemath.com/graph-invariants@latest
 ```
 
-For version 0.1.1, run:
+For version 0.1.2, run:
 
 ```sh
-go get ricemath.com/graph-invariants@v0.1.1
+go get ricemath.com/graph-invariants@v0.1.2
 ```
 
 Add this import to your code:
@@ -40,7 +40,7 @@ func main() {
 }
 ```
 
-Run `go run .`. It prints `0.1.1` for version 0.1.1.
+Run `go run .`. It prints `0.1.2` for version 0.1.2.
 See the [README](README.md) for graph examples.
 
 With `GOPROXY=direct`, use Go 1.25 or later. The ricemath.com go-import
