@@ -115,7 +115,7 @@ func within(err, bound float64) bool { return err <= bound }
 func eps[T Float]() float64          { return float64(epsilon[T]()) }
 
 // poly returns ascending coefficients; tutte returns dx;dy followed by row-major coefficients.
-func poly(p interface{ Coefficients() []*big.Int }) []*big.Int { return p.Coefficients() }
+func poly(p IntPoly) []*big.Int { return p.Coefficients() }
 
 func tutte(p *TuttePoly) []*big.Int {
 	out := []*big.Int{big.NewInt(int64(p.XDegree())), big.NewInt(int64(p.YDegree()))}

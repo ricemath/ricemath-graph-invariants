@@ -60,22 +60,22 @@ func TestGraphFamiliesHaveTheirSizes(t *testing.T) {
 		}
 	}
 	for v := 0; v < 10; v++ {
-		graphReject(t, "Petersen degree", GraphPetersen().Degree(v) != 3)
+		graphReject(t, "Petersen degree", ptr(GraphPetersen()).Degree(v) != 3)
 	}
-	graphReject(t, "closing edges", !graphValue(GraphCycle(4)).HasEdge(0, 3) || !graphValue(GraphWheel(5)).HasEdge(1, 4))
+	graphReject(t, "closing edges", !ptr(graphValue(GraphCycle(4))).HasEdge(0, 3) || !ptr(graphValue(GraphWheel(5))).HasEdge(1, 4))
 }
 
 func TestGraphEditsAndComplementAndAccessors(t *testing.T) {
 	p, c, k := graphValue(GraphPath(4)), graphValue(GraphCycle(4)), graphValue(GraphComplete(32))
 	graphReject(t, "graph edits",
 		p.WithEdge(0, 3) != c, p.WithoutVertex(0) != graphValue(GraphPath(3)), p.WithoutVertex(9) != p,
-		c.Contract(0, 1) != graphValue(GraphComplete(3)), graphValue(GraphComplete(4)).Contract(3, 2) != graphValue(GraphComplete(3)),
+		c.Contract(0, 1) != graphValue(GraphComplete(3)), ptr(graphValue(GraphComplete(4))).Contract(3, 2) != graphValue(GraphComplete(3)),
 		k.WithoutVertex(31) != graphValue(GraphComplete(31)), k.WithoutVertex(0) != graphValue(GraphComplete(31)),
-		p.WithEdge(0, 0) != p, p.WithEdge(-1, 2) != p, p.WithEdge(0, 32) != p, p.Contract(0, 0) != p, p.Contract(0, 40) != p, p.WithoutEdge(0, 40) != p, p.Complement().Complement() != p)
+		p.WithEdge(0, 0) != p, p.WithEdge(-1, 2) != p, p.WithEdge(0, 32) != p, p.Contract(0, 0) != p, p.Contract(0, 40) != p, p.WithoutEdge(0, 40) != p, ptr(p.Complement()).Complement() != p)
 
 	g := graphValue(GraphFromEdges(4, [][2]int{{0, 1}, {2, 3}}))
-	graphReject(t, "accessors", p.WithoutEdge(1, 2).Size() != 2 || g.Complement().Size() != 4 || g.VertexSet() != 15 || g.Neighbors(40) != 0 || g.Degree(40) != 0 || g.HasEdge(0, 40) || k.Complement().Size() != 0)
-	it := graphValue(GraphComplete(3)).Edges()
+	graphReject(t, "accessors", ptr(p.WithoutEdge(1, 2)).Size() != 2 || ptr(g.Complement()).Size() != 4 || g.VertexSet() != 15 || g.Neighbors(40) != 0 || g.Degree(40) != 0 || g.HasEdge(0, 40) || ptr(k.Complement()).Size() != 0)
+	it := ptr(graphValue(GraphComplete(3))).Edges()
 	for _, want := range [][2]int{{0, 1}, {0, 2}, {1, 2}} {
 		got, ok := it.Next()
 		graphReject(t, "iteration order", !ok || got != want)
@@ -108,7 +108,7 @@ func TestGraphFixtureReplay(t *testing.T) {
 			for e, ok := it.Next(); ok; e, ok = it.Next() {
 				got = append(got, e)
 			}
-			graphReject(t, "graph property", g.Order() != n || g.Size() != len(edges) || !slices.Equal(got, edges) || g.Complement().Complement() != g)
+			graphReject(t, "graph property", g.Order() != n || g.Size() != len(edges) || !slices.Equal(got, edges) || ptr(g.Complement()).Complement() != g)
 			count++
 		}
 		t.Logf("%s graph replay: %d rows checked", file, count)
@@ -135,3 +135,4 @@ func graphReject(t *testing.T, message string, failures ...bool) {
 		}
 	}
 }
+func ptr[T any](v T) *T { return &v }

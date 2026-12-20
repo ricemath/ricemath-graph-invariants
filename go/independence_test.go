@@ -110,7 +110,7 @@ func TestIndependencePolynomialPathFibonacci(t *testing.T) {
 	for n := 1; n <= 20; n++ {
 		a, b = b, a+b
 		g := graphValue(GraphPath(n))
-		v, e := IndependencePolynomial(&g).Evaluate(big.NewInt(1))
+		v, e := ptr(IndependencePolynomial(&g)).Evaluate(big.NewInt(1))
 		requirePort(t, e == nil && v.Cmp(big.NewInt(b)) == 0, n, v, e)
 	}
 }
