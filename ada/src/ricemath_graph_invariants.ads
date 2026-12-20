@@ -5,7 +5,7 @@ package Ricemath_Graph_Invariants
   with SPARK_Mode => On, Pure
 is
 
-   Version : constant String := "0.1.1";
+   Version : constant String := "0.1.2";
 
    --  The public limits of src/.
    Max_Vertices            : constant := 32;

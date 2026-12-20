@@ -1,5 +1,5 @@
 name = "ricemath_graph_invariants"
-version = "0.1.1"
+version = "0.1.2"
 description = "Exact graph invariants and counts for small graphs in Ada 2022"
 long-description = """
 Answers questions about small networks (graphs of at most 32 vertices).
