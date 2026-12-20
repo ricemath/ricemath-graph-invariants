@@ -24,7 +24,7 @@ func TestFlowPolynomialReliabilityPolynomialReplay(t *testing.T) {
 		name string
 		f    func(*Graph) (IntPoly, error)
 	}{{"flow_polynomial", FlowPolynomial}, {"reliability_polynomial", ReliabilityPolynomial}} {
-		r := replayExactFile(t, "tests/data/tutte_more.tsv", tc.name, func(g *Graph, _ []int) ([]*big.Int, error) { p, e := tc.f(g); return poly(p), e })
+		r := replayExactFile(t, "tests/data/tutte_more.tsv", tc.name, func(g *Graph, _ []int) ([]*big.Int, error) { p, e := tc.f(g); return poly(&p), e })
 		t.Logf("%s: %+v", tc.name, r)
 		rows += r.Rows
 		errs += r.ErrorRows
@@ -200,7 +200,7 @@ func TestFlowPolynomialReliabilityPolynomialFamilyIdentities(t *testing.T) {
 			t.Fatal(err)
 		}
 		f, e := FlowPolynomial(&g)
-		if e != nil || !sameExact(poly(f), exact("-1;1")) {
+		if e != nil || !sameExact(poly(&f), exact("-1;1")) {
 			t.Fatal(n, f, e)
 		}
 		r, e := ReliabilityPolynomial(&g)
@@ -213,8 +213,8 @@ func TestFlowPolynomialReliabilityPolynomialFamilyIdentities(t *testing.T) {
 		}
 		want[n-1].SetInt64(int64(n))
 		want[n].SetInt64(int64(1 - n))
-		if !sameExact(poly(r), want) {
-			t.Fatal(n, poly(r), want)
+		if !sameExact(poly(&r), want) {
+			t.Fatal(n, poly(&r), want)
 		}
 		got, e := r.Evaluate(big.NewInt(1))
 		if e != nil || got.Int64() != 1 {
@@ -231,7 +231,7 @@ func TestFlowPolynomialReliabilityPolynomialPaths(t *testing.T) {
 			t.Fatal(err)
 		}
 		f, e := FlowPolynomial(&g)
-		if e != nil || !sameExact(poly(f), exact("0")) {
+		if e != nil || !sameExact(poly(&f), exact("0")) {
 			t.Fatal(n, f, e)
 		}
 		r, e := ReliabilityPolynomial(&g)

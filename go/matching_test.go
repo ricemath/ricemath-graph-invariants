@@ -19,7 +19,8 @@ func TestMatchingPolynomialPerfectMatchingCountHosoyaIndexEdgeCoverNumberReplay(
 		r := replayExactFile(t, tc.file, tc.name, func(g *Graph, _ []int) ([]*big.Int, error) {
 			switch tc.name {
 			case "matching_polynomial":
-				return poly(MatchingPolynomial(g)), nil
+				p := MatchingPolynomial(g)
+				return poly(&p), nil
 			case "perfect_matching_count":
 				return one(PerfectMatchingCount(g)), nil
 			case "hosoya_index":
@@ -67,7 +68,8 @@ func TestMatchingPolynomialPathCharacteristicRecurrence(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		requirePort(t, sameExact(poly(MatchingPolynomial(&g)), current), n)
+		p := MatchingPolynomial(&g)
+		requirePort(t, sameExact(poly(&p), current), n)
 		next := make([]*big.Int, len(current)+1)
 		for k := range next {
 			next[k] = new(big.Int)

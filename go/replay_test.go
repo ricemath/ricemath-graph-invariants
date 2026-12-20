@@ -115,7 +115,7 @@ func within(err, bound float64) bool { return err <= bound }
 func eps[T Float]() float64          { return float64(epsilon[T]()) }
 
 // poly returns ascending coefficients; tutte returns dx;dy followed by row-major coefficients.
-func poly(p IntPoly) []*big.Int { return p.Coefficients() }
+func poly(p *IntPoly) []*big.Int { return p.Coefficients() }
 
 func tutte(p *TuttePoly) []*big.Int {
 	out := []*big.Int{big.NewInt(int64(p.XDegree())), big.NewInt(int64(p.YDegree()))}
@@ -258,7 +258,7 @@ func replayExactFile(t replayTesting, file, name string, f func(*Graph, []int) (
 
 // Adapters cover graph, graph-plus-length, scalar-argument exact functions.
 func replayPolynomial(t replayTesting, name string, f func(*Graph) (IntPoly, error)) report {
-	return replayExact(t, name, func(g *Graph, _ []int) ([]*big.Int, error) { p, err := f(g); return poly(p), err })
+	return replayExact(t, name, func(g *Graph, _ []int) ([]*big.Int, error) { p, err := f(g); return poly(&p), err })
 }
 
 func replayTutte(t replayTesting, name string, f func(*Graph) (TuttePoly, error)) report {
