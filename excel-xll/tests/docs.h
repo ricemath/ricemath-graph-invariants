@@ -1,4 +1,6 @@
 /* Given the guide, when the XLL runs, then its table and example agree. */
+#ifndef RICEMATH_XLL_TESTS_DOCS_H
+#define RICEMATH_XLL_TESTS_DOCS_H
 static const char docs_marker[] = "<!-- expected output of the XLL harness example -->";
 static void docs_trim(char *line) {
     char *end = strchr(line, '\n'); if (end != NULL) { *end = '\0'; }
@@ -64,3 +66,5 @@ static unsigned docs_check(HMODULE dll) {
     }
     return differences;
 }
+
+#endif

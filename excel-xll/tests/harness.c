@@ -54,8 +54,8 @@ static int bits_equal(double left, double right) {
     return left_bits == right_bits;
 }
 /* The fixed gate builds this harness as one translation unit. */
-#include "replay.c"
-#include "docs.c"
+#include "replay.h"
+#include "docs.h"
 static unsigned coverage(void) {
     const char *required[] = {
         "characteristic_polynomial", "laplacian_characteristic_polynomial", "signless_laplacian_characteristic_polynomial", "distance_characteristic_polynomial",

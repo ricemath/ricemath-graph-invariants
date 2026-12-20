@@ -1,4 +1,6 @@
 /* Given native result rows, when invoked through the DLL, then Excel bits agree. */
+#ifndef RICEMATH_XLL_TESTS_REPLAY_H
+#define RICEMATH_XLL_TESTS_REPLAY_H
 #include <stdlib.h>
 static double replay_integer(uint64_t low, uint64_t high, int negative) {
     if (negative) { low = ~low + UINT64_C(1); high = ~high + (low == 0 ? UINT64_C(1) : UINT64_C(0)); }
@@ -87,3 +89,5 @@ static unsigned replay(HMODULE dll, const char *path) {
     (void)fclose(file); (void)printf("XLL replay: %u rows checked, %u unregistered/precision rows skipped, %u total, %u differences\n", checked, skipped, total, differences);
     return differences;
 }
+
+#endif
