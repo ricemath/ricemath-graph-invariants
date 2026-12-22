@@ -89,6 +89,13 @@ public final class BindingTest {
             }
             return String.join(";", values);
         }
+        if (value instanceof GraphInvariants.Graph graph) {
+            List<String> edges = new ArrayList<>();
+            for (int i = 0; i < graph.n(); ++i) for (int j = i + 1; j < graph.n(); ++j) {
+                if ((graph.adjacency().get(i) & (1 << j)) != 0) edges.add(i + "-" + j);
+            }
+            return graph.n() + ":" + String.join(",", edges);
+        }
         if (value instanceof long[] pairs) return Integer.toString(pairs.length / 2);
         if (value instanceof Boolean flag) return flag ? "1" : "0";
         return value.toString();
@@ -119,7 +126,7 @@ public final class BindingTest {
                 if (floating) args = new Object[]{g, f32 ? new float[Integer.parseInt(row[3])]
                         : new double[Integer.parseInt(row[3])]};
                 else if (!row[3].equals("-")) args = new Object[]{g, Long.parseLong(row[3])};
-                else if (row[0].equals("maximum_matching")) args = new Object[]{g, new long[g.n()]};
+                else if (row[0].equals("maximum_matching")) args = new Object[]{g, new long[2 * g.n()]};
                 else args = new Object[]{g};
             }
             try {
@@ -135,7 +142,7 @@ public final class BindingTest {
                         double actual = f32 ? ((float[])args[1])[i] : ((double[])args[1])[i];
                         require(Math.abs(actual - Double.parseDouble(want[i])) <= bound, "spectrum tolerance");
                     }
-                } else require(exact(value).equals(row[5].replace(',', ';')), exact(value) + " != " + row[5]);
+                } else require(exact(value).equals(value instanceof GraphInvariants.Graph ? row[5] : row[5].replace(',', ';')), exact(value) + " != " + row[5]);
             } catch (GraphInvariants.GraphInvariantsException failure) {
                 error(row[4], failure);
             } catch (AssertionError failure) {
@@ -157,7 +164,8 @@ public final class BindingTest {
         double[] out = {123.0};
         try { GraphInvariants.adjacencySpectrum(g, out); throw new AssertionError("short output accepted"); }
         catch (GraphInvariants.GraphInvariantsException error) {
-            require(error.expected() == 4 && error.found() == 1 && (error.set() & 3) == 3, "counts");
+            require(error.set() == 0 && error.expected() == 0 && error.found() == 0
+                    && error.index() == 0 && error.field().equals("out"), "unset counts and field");
             require(Double.doubleToLongBits(out[0]) == Double.doubleToLongBits(123.0), "changed output on error");
         }
         require(GraphInvariants.componentCount(g) == 1, "process must continue after errors");
