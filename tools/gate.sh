@@ -239,6 +239,11 @@ mkdir -p target/capi
 step "C library: C99 smoke test"
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c target/release/libricemath_graph_invariants_capi.a -ldl -lpthread -lm -o target/capi/smoke
 target/capi/smoke
+step "Java: Java 22 compile, plain Java replay and threads, strict Javadoc"
+for tool in java javac javadoc jar; do
+  require_tool "$tool"
+done
+bash java/check.sh
 step "C library: no_std static library for thumbv7em-none-eabihf"
 cargo rustc --offline --locked $J --release -p ricemath-graph-invariants-capi --lib --crate-type staticlib --no-default-features --target thumbv7em-none-eabihf -- -D warnings
 test -s target/thumbv7em-none-eabihf/release/libricemath_graph_invariants_capi.a
