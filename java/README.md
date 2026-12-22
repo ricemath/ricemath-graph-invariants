@@ -435,6 +435,346 @@ No header function needs an exception from the binding coverage rule.
 
 **Java:** `long triangleCount(Graph g)`.
 
+### signlessLaplacianCharacteristicPolynomial
+
+Gives the characteristic polynomial of the degrees-plus-adjacency matrix.
+
+**Java:** `Polynomial signlessLaplacianCharacteristicPolynomial(Graph g)`.
+
+**Inputs:** `g`: a graph with at most 32 vertices; no physical unit.
+
+**Result:** a `Polynomial` of signed `BigInteger` coefficients, starting at power zero; dimensionless.
+
+### distanceCharacteristicPolynomial
+
+Gives the characteristic polynomial of the distance matrix. The graph must be connected.
+
+**Java:** `Polynomial distanceCharacteristicPolynomial(Graph g)`.
+
+**Inputs:** `g`: a graph with at most 32 vertices; no physical unit.
+
+**Result:** a `Polynomial` of signed `BigInteger` coefficients, starting at power zero; dimensionless.
+
+### seidelCharacteristicPolynomial
+
+Gives the characteristic polynomial of the Seidel matrix, with -1 at edges and 1 at other off-diagonal positions.
+
+**Java:** `Polynomial seidelCharacteristicPolynomial(Graph g)`.
+
+**Inputs:** `g`: a graph with at most 32 vertices; no physical unit.
+
+**Result:** a `Polynomial` of signed `BigInteger` coefficients, starting at power zero; dimensionless.
+
+### lineGraph
+
+Makes a graph with one vertex per edge of g. Two new vertices are joined when their edges share an endpoint. The result must fit 32 vertices.
+
+**Java:** `Graph lineGraph(Graph g)`.
+
+**Inputs:** `g`: a graph with at most 32 vertices; no physical unit.
+
+**Result:** a new immutable `Graph`; vertex indices start at zero.
+
+### chromaticIndex
+
+Gives the fewest edge colours such that edges that share a vertex have different colours.
+
+**Java:** `long chromaticIndex(Graph g)`.
+
+**Inputs:** `g`: a graph with at most 32 vertices; no physical unit.
+
+**Result:** a `long` integer count, path length in edges, or vertex bitset as stated above.
+
+### acyclicOrientationCount
+
+Counts ways to give each edge a direction with no directed cycle.
+
+**Java:** `UInt128 acyclicOrientationCount(Graph g)`.
+
+**Inputs:** `g`: a graph with at most 32 vertices; no physical unit.
+
+**Result:** a `UInt128`; use `.value()` for the exact integer count.
+
+### labeledRootedTreeCount
+
+Counts labeled trees with one chosen root on n vertices.
+
+**Java:** `UInt128 labeledRootedTreeCount(long n)`.
+
+**Inputs:** `n`: number of vertices; an integer count, within the C family limit.
+
+**Result:** a `UInt128`; use `.value()` for the exact integer count.
+
+### labeledForestCount
+
+Counts labeled forests on n vertices. A forest is a graph with no cycle.
+
+**Java:** `UInt128 labeledForestCount(long n)`.
+
+**Inputs:** `n`: number of vertices; an integer count, within the C family limit.
+
+**Result:** a `UInt128`; use `.value()` for the exact integer count.
+
+### unlabeledRootedTreeCount
+
+Counts tree shapes with one chosen root on n vertices, without vertex labels.
+
+**Java:** `UInt128 unlabeledRootedTreeCount(long n)`.
+
+**Inputs:** `n`: number of vertices; an integer count, within the C family limit.
+
+**Result:** a `UInt128`; use `.value()` for the exact integer count.
+
+### unlabeledConnectedGraphCount
+
+Counts connected graph shapes on n vertices, without vertex labels.
+
+**Java:** `UInt128 unlabeledConnectedGraphCount(long n)`.
+
+**Inputs:** `n`: number of vertices; an integer count, within the C family limit.
+
+**Result:** a `UInt128`; use `.value()` for the exact integer count.
+
+### unlabeledForestCount
+
+Counts forest shapes on n vertices, without vertex labels.
+
+**Java:** `UInt128 unlabeledForestCount(long n)`.
+
+**Inputs:** `n`: number of vertices; an integer count, within the C family limit.
+
+**Result:** a `UInt128`; use `.value()` for the exact integer count.
+
+### labeledEvenGraphCount
+
+Counts labeled graphs on n vertices in which every vertex has even degree.
+
+**Java:** `UInt128 labeledEvenGraphCount(long n)`.
+
+**Inputs:** `n`: number of vertices; an integer count, within the C family limit.
+
+**Result:** a `UInt128`; use `.value()` for the exact integer count.
+
+### labeledBicolouredGraphCount
+
+Counts labeled graphs on n vertices together with a proper colouring using two labelled colours.
+
+**Java:** `UInt128 labeledBicolouredGraphCount(long n)`.
+
+**Inputs:** `n`: number of vertices; an integer count, within the C family limit.
+
+**Result:** a `UInt128`; use `.value()` for the exact integer count.
+
+### dominationPolynomial
+
+Gives a polynomial whose coefficient of x^k counts dominating vertex sets of size k. Every vertex outside such a set has a neighbour in it.
+
+**Java:** `Polynomial dominationPolynomial(Graph g)`.
+
+**Inputs:** `g`: a graph with at most 32 vertices; no physical unit.
+
+**Result:** a `Polynomial` of signed `BigInteger` coefficients, starting at power zero; dimensionless.
+
+### dominationNumber
+
+Gives the smallest number of vertices in a dominating set.
+
+**Java:** `long dominationNumber(Graph g)`.
+
+**Inputs:** `g`: a graph with at most 32 vertices; no physical unit.
+
+**Result:** a `long` integer count, path length in edges, or vertex bitset as stated above.
+
+### independentDominationNumber
+
+Gives the smallest size of a dominating set that also has no joined pair of vertices.
+
+**Java:** `long independentDominationNumber(Graph g)`.
+
+**Inputs:** `g`: a graph with at most 32 vertices; no physical unit.
+
+**Result:** a `long` integer count, path length in edges, or vertex bitset as stated above.
+
+### vertexCoverNumber
+
+Gives the smallest number of vertices that touch every edge.
+
+**Java:** `long vertexCoverNumber(Graph g)`.
+
+**Inputs:** `g`: a graph with at most 32 vertices; no physical unit.
+
+**Result:** a `long` integer count, path length in edges, or vertex bitset as stated above.
+
+### matchingNumber
+
+Gives the largest number of edges with no shared endpoint.
+
+**Java:** `long matchingNumber(Graph g)`.
+
+**Inputs:** `g`: a graph with at most 32 vertices; no physical unit.
+
+**Result:** a `long` integer count, path length in edges, or vertex bitset as stated above.
+
+### hosoyaIndex
+
+Counts all matchings, including the empty matching.
+
+**Java:** `UInt128 hosoyaIndex(Graph g)`.
+
+**Inputs:** `g`: a graph with at most 32 vertices; no physical unit.
+
+**Result:** a `UInt128`; use `.value()` for the exact integer count.
+
+### edgeCoverNumber
+
+Gives the smallest number of edges that touch every vertex. An isolated vertex prevents an edge cover.
+
+**Java:** `long edgeCoverNumber(Graph g)`.
+
+**Inputs:** `g`: a graph with at most 32 vertices; no physical unit.
+
+**Result:** a `long` integer count, path length in edges, or vertex bitset as stated above.
+
+### center
+
+Gives a vertex bitset. Bit v is set when vertex v has the smallest eccentricity in the graph.
+
+**Java:** `long center(Graph g)`.
+
+**Inputs:** `g`: a graph with at most 32 vertices; no physical unit.
+
+**Result:** a `long` integer count, path length in edges, or vertex bitset as stated above.
+
+### periphery
+
+Gives a vertex bitset. Bit v is set when vertex v has the greatest eccentricity in the graph.
+
+**Java:** `long periphery(Graph g)`.
+
+**Inputs:** `g`: a graph with at most 32 vertices; no physical unit.
+
+**Result:** a `long` integer count, path length in edges, or vertex bitset as stated above.
+
+### isBipartite
+
+Tells whether the vertices can be split into two parts with each edge joining different parts.
+
+**Java:** `boolean isBipartite(Graph g)`.
+
+**Inputs:** `g`: a graph with at most 32 vertices; no physical unit.
+
+**Result:** a `boolean` answer.
+
+### oddGirth
+
+Gives the length of the shortest odd cycle. It fails when no odd cycle exists.
+
+**Java:** `long oddGirth(Graph g)`.
+
+**Inputs:** `g`: a graph with at most 32 vertices; no physical unit.
+
+**Result:** a `long` integer count, path length in edges, or vertex bitset as stated above.
+
+### hyperWienerIndex
+
+Gives half the sum of d + d^2 over unordered pairs of vertices, where d is their distance.
+
+**Java:** `long hyperWienerIndex(Graph g)`.
+
+**Inputs:** `g`: a graph with at most 32 vertices; no physical unit.
+
+**Result:** a `long` integer count, path length in edges, or vertex bitset as stated above.
+
+### degreeDistance
+
+Sums distance times the sum of endpoint degrees over unordered pairs of vertices.
+
+**Java:** `long degreeDistance(Graph g)`.
+
+**Inputs:** `g`: a graph with at most 32 vertices; no physical unit.
+
+**Result:** a `long` integer count, path length in edges, or vertex bitset as stated above.
+
+### gutmanIndex
+
+Sums distance times the product of endpoint degrees over unordered pairs of vertices.
+
+**Java:** `long gutmanIndex(Graph g)`.
+
+**Inputs:** `g`: a graph with at most 32 vertices; no physical unit.
+
+**Result:** a `long` integer count, path length in edges, or vertex bitset as stated above.
+
+### flowPolynomial
+
+Gives the flow polynomial of g. Its value at a positive integer q counts nowhere-zero flows over a group of order q.
+
+**Java:** `Polynomial flowPolynomial(Graph g)`.
+
+**Inputs:** `g`: a graph with at most 32 vertices; no physical unit.
+
+**Result:** a `Polynomial` of signed `BigInteger` coefficients, starting at power zero; dimensionless.
+
+### reliabilityPolynomial
+
+Gives the polynomial for the probability that independently retained edges keep every vertex connected.
+
+**Java:** `Polynomial reliabilityPolynomial(Graph g)`.
+
+**Inputs:** `g`: a graph with at most 32 vertices; no physical unit.
+
+**Result:** a `Polynomial` of signed `BigInteger` coefficients, starting at power zero; dimensionless.
+
+### eccentricity
+
+Gives the greatest distance from vertex v to any vertex. The graph must be connected.
+
+**Java:** `long eccentricity(Graph g, long v)`.
+
+**Inputs:** `g`: a graph with at most 32 vertices; no physical unit. `v`: a vertex index from 0 through g.n() - 1.
+
+**Result:** a `long` integer count, path length in edges, or vertex bitset as stated above.
+
+### maximumMatching
+
+Gives endpoint pairs of a largest matching. No vertex occurs in more than one pair.
+
+**Java:** `long[] maximumMatching(Graph g, long[] out)`.
+
+**Inputs:** `g`: a graph with at most 32 vertices; no physical unit. `out`: a caller-owned array of endpoint pairs; vertex indices start at zero.
+
+**Result:** a `long[]` of consecutive vertex endpoints; its length is twice the matching size.
+
+### properColouringCount
+
+Counts proper vertex colourings using k labelled colours. Adjacent vertices must have different colours.
+
+**Java:** `UInt128 properColouringCount(Graph g, long k)`.
+
+**Inputs:** `g`: a graph with at most 32 vertices; no physical unit. `k`: number of colours or length in edges, as stated above.
+
+**Result:** a `UInt128`; use `.value()` for the exact integer count.
+
+### walkCount
+
+Counts all walks of length k, counting all start and end vertices. The length is at most 128.
+
+**Java:** `UInt128 walkCount(Graph g, long k)`.
+
+**Inputs:** `g`: a graph with at most 32 vertices; no physical unit. `k`: number of colours or length in edges, as stated above.
+
+**Result:** a `UInt128`; use `.value()` for the exact integer count.
+
+### closedWalkCount
+
+Counts walks of length k whose start and end are the same vertex. The length is at most 128.
+
+**Java:** `UInt128 closedWalkCount(Graph g, long k)`.
+
+**Inputs:** `g`: a graph with at most 32 vertices; no physical unit. `k`: number of colours or length in edges, as stated above.
+
+**Result:** a `UInt128`; use `.value()` for the exact integer count.
+
 ## C function map
 
 All inputs use counts, vertex indices or dimensionless values. Results are detached Java values.
