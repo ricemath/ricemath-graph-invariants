@@ -32,7 +32,7 @@ $1
   esac
 }
 
-for tool in c++ cargo cc clang-tidy cppcheck fpm g++ gcc gfortran go jar java javac javadoc gofumpt goimports golangci-lint mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy prove python3 R Rscript ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
+for tool in c++ cargo cc clang-tidy cppcheck fpm g++ gcc gfortran go gofumpt goimports golangci-lint mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy prove python3 R Rscript ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
   require_tool "$tool"
 done
 for target in thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu; do
@@ -240,6 +240,9 @@ step "C library: C99 smoke test"
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c target/release/libricemath_graph_invariants_capi.a -ldl -lpthread -lm -o target/capi/smoke
 target/capi/smoke
 step "Java: Java 22 compile, plain Java replay and threads, strict Javadoc"
+for tool in java javac javadoc jar; do
+  require_tool "$tool"
+done
 bash java/check.sh
 step "C library: no_std static library for thumbv7em-none-eabihf"
 cargo rustc --offline --locked $J --release -p ricemath-graph-invariants-capi --lib --crate-type staticlib --no-default-features --target thumbv7em-none-eabihf -- -D warnings

@@ -1324,8 +1324,8 @@ public final class GraphInvariants {
      * @return detached Java result
      * @throws GraphInvariantsException when the C library rejects the input or has no result
      */
-    public static boolean center(Graph g) {
-        return (Boolean)result("center", Shape.BOOL, g);
+    public static long center(Graph g) {
+        return (Long)result("center", Shape.INT, g);
     }
 
     /**
@@ -1334,8 +1334,8 @@ public final class GraphInvariants {
      * @return detached Java result
      * @throws GraphInvariantsException when the C library rejects the input or has no result
      */
-    public static boolean centerF32(Graph g) {
-        return (Boolean)result("center_f32", Shape.BOOL, g);
+    public static long centerF32(Graph g) {
+        return (Long)result("center_f32", Shape.INT, g);
     }
 
     /**
@@ -1344,8 +1344,8 @@ public final class GraphInvariants {
      * @return detached Java result
      * @throws GraphInvariantsException when the C library rejects the input or has no result
      */
-    public static boolean periphery(Graph g) {
-        return (Boolean)result("periphery", Shape.BOOL, g);
+    public static long periphery(Graph g) {
+        return (Long)result("periphery", Shape.INT, g);
     }
 
     /**
@@ -1354,8 +1354,8 @@ public final class GraphInvariants {
      * @return detached Java result
      * @throws GraphInvariantsException when the C library rejects the input or has no result
      */
-    public static boolean peripheryF32(Graph g) {
-        return (Boolean)result("periphery_f32", Shape.BOOL, g);
+    public static long peripheryF32(Graph g) {
+        return (Long)result("periphery_f32", Shape.INT, g);
     }
 
     /**

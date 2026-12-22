@@ -523,10 +523,10 @@ All inputs use counts, vertex indices or dimensionless values. Results are detac
 | `rm_graphinv_hosoya_index_f32` | `UInt128 hosoyaIndexF32(Graph g)` |
 | `rm_graphinv_edge_cover_number` | `long edgeCoverNumber(Graph g)` |
 | `rm_graphinv_edge_cover_number_f32` | `long edgeCoverNumberF32(Graph g)` |
-| `rm_graphinv_center` | `boolean center(Graph g)` |
-| `rm_graphinv_center_f32` | `boolean centerF32(Graph g)` |
-| `rm_graphinv_periphery` | `boolean periphery(Graph g)` |
-| `rm_graphinv_periphery_f32` | `boolean peripheryF32(Graph g)` |
+| `rm_graphinv_center` | `long center(Graph g)` |
+| `rm_graphinv_center_f32` | `long centerF32(Graph g)` |
+| `rm_graphinv_periphery` | `long periphery(Graph g)` |
+| `rm_graphinv_periphery_f32` | `long peripheryF32(Graph g)` |
 | `rm_graphinv_is_bipartite` | `boolean isBipartite(Graph g)` |
 | `rm_graphinv_is_bipartite_f32` | `boolean isBipartiteF32(Graph g)` |
 | `rm_graphinv_odd_girth` | `long oddGirth(Graph g)` |
