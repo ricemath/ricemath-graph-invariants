@@ -171,18 +171,73 @@ public final class BindingTest {
         require(GraphInvariants.componentCount(g) == 1, "process must continue after errors");
     }
 
+    private static void aliasesAndBuilders() throws Exception {
+        var g = GraphInvariants.graphPath(4);
+        int aliases = 0;
+        for (Method method : GraphInvariants.class.getMethods()) {
+            if (!method.getName().endsWith("F32")) continue;
+            String base = method.getName().substring(0, method.getName().length() - 3);
+            Object[] inputs = new Object[method.getParameterCount()];
+            for (int i = 0; i < inputs.length; ++i) {
+                Class<?> type = method.getParameterTypes()[i];
+                inputs[i] = type == GraphInvariants.Graph.class ? g
+                        : type == float[].class ? new float[g.n()]
+                        : type == long[].class ? new long[2 * g.n()] : Long.valueOf(2);
+            }
+            Object alias = method.invoke(null, inputs);
+            Object original = GraphInvariants.class.getMethod(base, method.getParameterTypes()).invoke(null, inputs);
+            require(exact(alias).equals(exact(original)), "f32 alias " + base);
+            ++aliases;
+        }
+        require(aliases > 20, "all exact and floating aliases must run");
+        require(GraphInvariants.graphEmpty(0).n() == 0, "empty builder");
+        require(GraphInvariants.graphCycle(5).n() == 5, "cycle builder");
+        require(GraphInvariants.graphComplete(5).n() == 5, "complete builder");
+        require(GraphInvariants.graphStar(5).n() == 5, "star builder");
+        require(GraphInvariants.graphWheel(5).n() == 5, "wheel builder");
+        require(GraphInvariants.graphHypercube(3).n() == 8, "hypercube builder");
+        require(GraphInvariants.graphCompleteBipartite(2, 3).n() == 5, "bipartite builder");
+        require(GraphInvariants.graphGrid(2, 3).n() == 6, "grid builder");
+        require(GraphInvariants.version().matches("[0-9]+\\.[0-9]+\\.[0-9]+.*"), "version");
+        for (int code : new int[]{0, 257, 2, 515, 4, 5, 255}) {
+            var kind = GraphInvariants.errorKind(code);
+            require(kind == GraphInvariants.ErrorKind.UNKNOWN_ERROR ||
+                    GraphInvariants.errorKindName(code).equals(kind.name().toLowerCase(java.util.Locale.ROOT)), "kind name");
+        }
+        try { g.adjacency().set(0, 0); throw new AssertionError("mutable graph"); }
+        catch (UnsupportedOperationException expected) { /* Immutable records can be shared. */ }
+        long[] pairs = GraphInvariants.maximumMatching(g, new long[2 * g.n()]);
+        Set<Long> vertices = new HashSet<>();
+        for (int i = 0; i < pairs.length; i += 2) {
+            require(vertices.add(pairs[i]) && vertices.add(pairs[i + 1]), "shared matching endpoint");
+            require((g.adjacency().get((int)pairs[i]) & (1 << pairs[i + 1])) != 0, "matching non-edge");
+        }
+        double[] tail = new double[g.n() + 1]; tail[g.n()] = 123.0;
+        GraphInvariants.adjacencySpectrum(g, tail);
+        require(Double.doubleToLongBits(tail[g.n()]) == Double.doubleToLongBits(123.0), "spectrum tail");
+        System.out.println("aliases and builders passed: " + aliases + " aliases");
+    }
+
     private static void threads() throws Exception {
+        var shared = GraphInvariants.graphPetersen();
+        var expected = GraphInvariants.spanningTreeCount(shared);
+        var start = new java.util.concurrent.CountDownLatch(4);
+        double[] expectedSpectrum = new double[shared.n()];
+        GraphInvariants.adjacencySpectrum(shared, expectedSpectrum);
         var pool = Executors.newFixedThreadPool(4);
         try {
             var tasks = new ArrayList<java.util.concurrent.Callable<Boolean>>();
             for (int thread = 0; thread < 4; ++thread) tasks.add(() -> {
-                var graph = GraphInvariants.graphPetersen();
+                var graph = shared;
+                start.countDown();
+                require(start.await(5, TimeUnit.SECONDS), "all four threads must start");
                 for (int i = 0; i < 30; ++i) {
-                    require(GraphInvariants.spanningTreeCount(graph).equals(GraphInvariants.spanningTreeCount(graph)), "thread result");
+                    require(GraphInvariants.spanningTreeCount(graph).equals(expected), "thread result");
                     double[] a = new double[10];
                     float[] b = new float[10];
                     require(GraphInvariants.adjacencySpectrum(graph, a) == 10, "thread f64");
                     require(GraphInvariants.adjacencySpectrum(graph, b) == 10, "thread f32");
+                    require(java.util.Arrays.equals(a, expectedSpectrum), "shared-graph spectrum bits");
                     errors();
                 }
                 return Boolean.TRUE;
@@ -204,6 +259,7 @@ public final class BindingTest {
         try (var paths = Files.list(Path.of("tests/data"))) {
             for (Path path : paths.sorted().toList()) count += replay(path, false, false);
         }
+        aliasesAndBuilders();
         threads();
         System.out.println("Java replay: " + count + " rows; errors and 4 threads passed");
     }
