@@ -116,7 +116,10 @@ def test_workflow_publishes_on_py_tag() -> None:
         'name: linux-aarch64, os: ubuntu-24.04-arm, image: "quay.io/pypa/manylinux2014_aarch64"',
         'name: linux-i686, os: ubuntu-24.04, image: "quay.io/pypa/manylinux2014_i686"',
         'name: musllinux-x86_64, os: ubuntu-24.04, image: "quay.io/pypa/musllinux_1_2_x86_64"',
-        'name: musllinux-aarch64, os: ubuntu-24.04-arm, image: "quay.io/pypa/musllinux_1_2_aarch64"',
+        (
+            "name: musllinux-aarch64, os: ubuntu-24.04-arm, "
+            'image: "quay.io/pypa/musllinux_1_2_aarch64"'
+        ),
         "name: macos-x86_64, os: macos-15-intel, arch: x64",
         "name: macos-arm64, os: macos-15, arch: arm64",
         "name: windows-x64, os: windows-2025, arch: x64",
