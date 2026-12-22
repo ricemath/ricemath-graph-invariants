@@ -115,7 +115,7 @@ No header function needs an exception from the binding coverage rule.
 
 **In plain words:** Gives the eigenvalues of the adjacency matrix. Use it to study how the edges of a graph are laid out.
 
-**Inputs:** `g`: a graph, 1 to 32 vertices. `out`: a list of decimal numbers (`f32` or `f64`), at least as long as the number of vertices.
+**Inputs:** `g`: a graph, 0 to 32 vertices. `out`: a list of decimal numbers (`f32` or `f64`), at least as long as the number of vertices.
 
 **Result:** The number of values written, which is the number of vertices. The values are in `out`, from low to high.
 
@@ -127,7 +127,7 @@ No header function needs an exception from the binding coverage rule.
 
 **In plain words:** Gives the eigenvalues of the Laplacian matrix. The number of zero values is the number of separate pieces of the graph. Use it for questions about connection and flow.
 
-**Inputs:** `g`: a graph, 1 to 32 vertices. `out`: a list of decimal numbers (`f32` or `f64`), at least as long as the number of vertices.
+**Inputs:** `g`: a graph, 0 to 32 vertices. `out`: a list of decimal numbers (`f32` or `f64`), at least as long as the number of vertices.
 
 **Result:** The number of values written. The values are in `out`, from low to high.
 
@@ -139,7 +139,7 @@ No header function needs an exception from the binding coverage rule.
 
 **In plain words:** Gives the eigenvalues of the signless Laplacian matrix (degrees plus adjacency). Use it to study the bipartite pieces of a graph.
 
-**Inputs:** `g`: a graph, 1 to 32 vertices. `out`: a list of decimal numbers (`f32` or `f64`), at least as long as the number of vertices.
+**Inputs:** `g`: a graph, 0 to 32 vertices. `out`: a list of decimal numbers (`f32` or `f64`), at least as long as the number of vertices.
 
 **Result:** The number of values written. The values are in `out`, from low to high.
 
@@ -151,7 +151,7 @@ No header function needs an exception from the binding coverage rule.
 
 **In plain words:** Gives the eigenvalues of the normalized Laplacian matrix. All values are between 0 and 2. Use it to compare graphs of different sizes.
 
-**Inputs:** `g`: a graph, 1 to 32 vertices. `out`: a list of decimal numbers (`f32` or `f64`), at least as long as the number of vertices.
+**Inputs:** `g`: a graph, 0 to 32 vertices. `out`: a list of decimal numbers (`f32` or `f64`), at least as long as the number of vertices.
 
 **Result:** The number of values written. The values are in `out`, from low to high.
 
