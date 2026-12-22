@@ -98,31 +98,31 @@ fn given_copied_workflows_when_compared_then_only_permitted_parts_differ() {
         if name == "wheels.yml" {
             // The ctypes library setup and graph replay replace the pilot's catalog replay.
             expected = expected.replace(
-                r###"          "$py/python" -m pip install "maturin>=1.7,<2" pytest
-"###,
-                r###"          "$py/python" -m pip install "maturin>=1.7,<2" pytest
+                r#"          "$py/python" -m pip install "maturin>=1.7,<2" pytest
+"#,
+                r#"          "$py/python" -m pip install "maturin>=1.7,<2" pytest
           cargo build --release --locked -p "$LIB_CAPI_PACKAGE"
           mkdir -p "python/$LIB_PYTHON_PACKAGE/_lib"
           cp target/release/lib*_capi.so "python/$LIB_PYTHON_PACKAGE/_lib/"
-"###,
+"#,
             );
             expected = expected.replace(
-                r###"          cargo build --locked --release -p "$LIB_CAPI_PACKAGE" --features catalog --target-dir target/catalog
+                r#"          cargo build --locked --release -p "$LIB_CAPI_PACKAGE" --features catalog --target-dir target/catalog
           cargo run --locked --quiet -p "$LIB_WASM_PACKAGE" --features catalog --example "$LIB_REPLAY_EXAMPLE" > catalog_results.tsv
           lib=$(find target/catalog/release -maxdepth 1 -name 'lib*.so' | head -n 1)
           mkdir -p wheel-run && cd wheel-run
           "$py/python" /w/python/tests/wheel_replay.py /w ../catalog_results.tsv "../$lib"
-"###,
-                r###"          mkdir -p target/python
+"#,
+                r#"          mkdir -p target/python
           cargo run --locked --quiet -p "$LIB_WASM_PACKAGE" --example fixture_results > target/python/fixture_results.tsv
           cd target
           RICEMATH_GRAPH_INVARIANTS_RESULTS="$PWD/python/fixture_results.tsv" "$py/python" -m pytest -q -p no:cacheprovider --rootdir . ../python/tests/test_replay.py
-"###,
+"#,
             );
             expected = expected.replace(
-                r###"          python -m pip install "maturin>=1.7,<2" pytest
-"###,
-                r###"          python -m pip install "maturin>=1.7,<2" pytest
+                r#"          python -m pip install "maturin>=1.7,<2" pytest
+"#,
+                r#"          python -m pip install "maturin>=1.7,<2" pytest
           cargo build --release --locked -p "$LIB_CAPI_PACKAGE"
           mkdir -p "python/$LIB_PYTHON_PACKAGE/_lib"
           if [ "$RUNNER_OS" = Windows ]; then
@@ -130,21 +130,21 @@ fn given_copied_workflows_when_compared_then_only_permitted_parts_differ() {
           else
             cp target/release/lib*_capi.dylib "python/$LIB_PYTHON_PACKAGE/_lib/"
           fi
-"###,
+"#,
             );
             expected = expected.replace(
-                r###"          cargo build --locked --release -p "$LIB_CAPI_PACKAGE" --features catalog --target-dir target/catalog
+                r#"          cargo build --locked --release -p "$LIB_CAPI_PACKAGE" --features catalog --target-dir target/catalog
           cargo run --locked --quiet -p "$LIB_WASM_PACKAGE" --features catalog --example "$LIB_REPLAY_EXAMPLE" > catalog_results.tsv
           lib=$(find target/catalog/release -maxdepth 1 \( -name 'lib*.so' -o -name 'lib*.dylib' -o -name '*.dll' \) | head -n 1)
           mkdir -p wheel-run && cd wheel-run
           python "$GITHUB_WORKSPACE/python/tests/wheel_replay.py" "$GITHUB_WORKSPACE" ../catalog_results.tsv "../$lib"
-"###,
-                r###"          mkdir -p target/python
+"#,
+                r#"          mkdir -p target/python
           cargo run --locked --quiet -p "$LIB_WASM_PACKAGE" --example fixture_results > target/python/fixture_results.tsv
           cd target
           RICEMATH_GRAPH_INVARIANTS_RESULTS="$PWD/python/fixture_results.tsv" python -m pytest -q -p no:cacheprovider --rootdir . ../python/tests/test_replay.py
 
-"###,
+"#,
             );
             assert_eq!(
                 actual.split_once("\n  publish:\n").unwrap().0,
@@ -161,7 +161,7 @@ fn given_copied_workflows_when_compared_then_only_permitted_parts_differ() {
 fn given_wheel_publish_when_compared_then_the_existing_job_is_preserved() {
     let wheels = read(".github/workflows/wheels.yml");
     let publish = wheels.split_once("\n  publish:\n").unwrap().1;
-    let expected = r###"    name: publish to PyPI
+    let expected = r#"    name: publish to PyPI
     needs: wheels
     runs-on: ubuntu-24.04
     if: startsWith(github.ref, 'refs/tags/py-v')
@@ -201,6 +201,6 @@ fn given_wheel_publish_when_compared_then_the_existing_job_is_preserved() {
       - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
         with:
           packages-dir: dist
-"###;
+"#;
     assert_eq!(publish, expected);
 }
