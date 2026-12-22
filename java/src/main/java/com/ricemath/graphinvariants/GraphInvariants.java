@@ -55,14 +55,23 @@ public final class GraphInvariants {
      */
     public static final class GraphInvariantsException extends RuntimeException {
         private static final long serialVersionUID = 1L;
+        /** Encoded C diagnostic. */
         private final int code;
+        /** Numeric presence bits. */
         private final int set;
+        /** Expected count bits. */
         private final long expected;
+        /** Found count bits. */
         private final long found;
+        /** Index bits. */
         private final long index;
+        /** Expected floating value. */
         private final double expectedValue;
+        /** Found floating value. */
         private final double foundValue;
+        /** Core input name. */
         private final String field;
+        /** C explanation. */
         private final String reason;
         private GraphInvariantsException(MemorySegment detail) {
             super(ErrorKind.of(detail.get(I, 0)) + ": " + detail.getString(48) + ": " + detail.getString(80));
@@ -72,25 +81,35 @@ public final class GraphInvariants {
             foundValue = detail.get(ValueLayout.JAVA_DOUBLE, 40);
             field = detail.getString(48); reason = detail.getString(80);
         }
-        /** Returns the error kind. @return error kind */
+        /** Returns the error kind.
+         * @return error kind */
         public ErrorKind kind() { return ErrorKind.of(code); }
-        /** Returns the encoded C error and argument position. @return encoded error */
+        /** Returns the encoded C error and argument position.
+         * @return encoded error */
         public int code() { return code; }
-        /** Returns the numeric presence bits. @return bit mask */
+        /** Returns the numeric presence bits.
+         * @return bit mask */
         public int set() { return set; }
-        /** Returns the expected count when bit 1 is set. @return unsigned count bits */
+        /** Returns the expected count when bit 1 is set.
+         * @return unsigned count bits */
         public long expected() { return expected; }
-        /** Returns the found count when bit 2 is set. @return unsigned count bits */
+        /** Returns the found count when bit 2 is set.
+         * @return unsigned count bits */
         public long found() { return found; }
-        /** Returns the index when bit 4 is set. @return unsigned index bits */
+        /** Returns the index when bit 4 is set.
+         * @return unsigned index bits */
         public long index() { return index; }
-        /** Returns the expected value when bit 8 is set. @return expected value */
+        /** Returns the expected value when bit 8 is set.
+         * @return expected value */
         public double expectedValue() { return expectedValue; }
-        /** Returns the found value when bit 16 is set. @return found value */
+        /** Returns the found value when bit 16 is set.
+         * @return found value */
         public double foundValue() { return foundValue; }
-        /** Returns the core input name. @return input name, possibly empty */
+        /** Returns the core input name.
+         * @return input name, possibly empty */
         public String field() { return field; }
-        /** Returns the explanation from C. @return reason */
+        /** Returns the explanation from C.
+         * @return reason */
         public String reason() { return reason; }
     }
 
@@ -116,7 +135,8 @@ public final class GraphInvariants {
      * @param hi high 64 raw bits
      */
     public record UInt128(long lo, long hi) {
-        /** Returns the exact unsigned value. @return nonnegative integer */
+        /** Returns the exact unsigned value.
+         * @return nonnegative integer */
         public BigInteger value() { return unsigned(hi).shiftLeft(64).add(unsigned(lo)); }
     }
 
@@ -126,7 +146,8 @@ public final class GraphInvariants {
      * @param hi signed high word
      */
     public record Int128(long lo, long hi) {
-        /** Returns the exact signed value. @return integer */
+        /** Returns the exact signed value.
+         * @return integer */
         public BigInteger value() { return BigInteger.valueOf(hi).shiftLeft(64).add(unsigned(lo)); }
     }
 
