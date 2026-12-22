@@ -159,12 +159,13 @@ public final class GraphInvariants {
     }
 
     private static BigInteger unsigned(long word) {
-        return BigInteger.valueOf(word & Long.MAX_VALUE).setBit(63).subtract(
-                word < 0 ? BigInteger.ZERO : BigInteger.ONE.shiftLeft(63));
+        return new BigInteger(Long.toUnsignedString(word));
     }
 
+    // FFM requires native access for library handles and bounded static C strings.
+    @SuppressWarnings("restricted")
     private static SymbolLookup load() {
-        if (!LINKER.canonicalLayouts().get("size_t").equals(L)) {
+        if (LINKER.canonicalLayouts().get("size_t").byteSize() != 8) {
             throw new UnsatisfiedLinkError("The Java binding requires a 64-bit size_t ABI");
         }
         String base = "ricemath_graph_invariants_capi";
@@ -198,6 +199,8 @@ public final class GraphInvariants {
         throw failure;
     }
 
+    // FFM requires native access for library handles and bounded static C strings.
+    @SuppressWarnings("restricted")
     private static MethodHandle bind(String name, java.lang.foreign.MemoryLayout result,
             java.lang.foreign.MemoryLayout... arguments) {
         return LINKER.downcallHandle(LIBRARY.find("rm_graphinv_" + name).orElseThrow(
@@ -440,6 +443,8 @@ public final class GraphInvariants {
      * @param code encoded C error
      * @return detached Java result
      */
+    // FFM requires native access for library handles and bounded static C strings.
+    @SuppressWarnings("restricted")
     public static String errorKindName(int code) {
         return ((MemorySegment)nativeCall("error_kind_name", code)).reinterpret(64).getString(0);
     }
@@ -448,6 +453,8 @@ public final class GraphInvariants {
      * Calls rm_graphinv_version.
      * @return detached Java result
      */
+    // FFM requires native access for library handles and bounded static C strings.
+    @SuppressWarnings("restricted")
     public static String version() {
         return ((MemorySegment)nativeCall("version")).reinterpret(256).getString(0);
     }

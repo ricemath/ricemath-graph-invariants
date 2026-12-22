@@ -69,7 +69,7 @@ public final class BindingTest {
     private static GraphInvariants.Graph graph(String text) {
         String[] parts = text.split(":", -1);
         List<Long> edges = new ArrayList<>();
-        if (!parts[1].isEmpty()) for (String edge : parts[1].split(",")) {
+        if (!parts[1].isEmpty() && !parts[1].equals("-")) for (String edge : parts[1].split(",")) {
             for (String vertex : edge.split("-")) edges.add(Long.valueOf(vertex));
         }
         long[] pairs = edges.stream().mapToLong(Long::longValue).toArray();
@@ -89,6 +89,7 @@ public final class BindingTest {
             }
             return String.join(";", values);
         }
+        if (value instanceof long[] pairs) return Integer.toString(pairs.length / 2);
         if (value instanceof Boolean flag) return flag ? "1" : "0";
         return value.toString();
     }
@@ -118,6 +119,7 @@ public final class BindingTest {
                 if (floating) args = new Object[]{g, f32 ? new float[Integer.parseInt(row[3])]
                         : new double[Integer.parseInt(row[3])]};
                 else if (!row[3].equals("-")) args = new Object[]{g, Long.parseLong(row[3])};
+                else if (row[0].equals("maximum_matching")) args = new Object[]{g, new long[g.n()]};
                 else args = new Object[]{g};
             }
             try {
@@ -133,7 +135,7 @@ public final class BindingTest {
                         double actual = f32 ? ((float[])args[1])[i] : ((double[])args[1])[i];
                         require(Math.abs(actual - Double.parseDouble(want[i])) <= bound, "spectrum tolerance");
                     }
-                } else require(exact(value).equals(row[5]), exact(value) + " != " + row[5]);
+                } else require(exact(value).equals(row[5].replace(',', ';')), exact(value) + " != " + row[5]);
             } catch (GraphInvariants.GraphInvariantsException failure) {
                 error(row[4], failure);
             } catch (AssertionError failure) {
@@ -191,7 +193,9 @@ public final class BindingTest {
         int count = replay(Path.of("tests/fixtures/exact.tsv"), false, false);
         count += replay(Path.of("tests/fixtures/values.tsv"), true, false);
         count += replay(Path.of("tests/fixtures/values_f32.tsv"), true, true);
-        for (Path path : Files.list(Path.of("tests/data")).sorted().toList()) count += replay(path, false, false);
+        try (var paths = Files.list(Path.of("tests/data"))) {
+            for (Path path : paths.sorted().toList()) count += replay(path, false, false);
+        }
         threads();
         System.out.println("Java replay: " + count + " rows; errors and 4 threads passed");
     }
