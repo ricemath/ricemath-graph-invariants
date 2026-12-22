@@ -362,5 +362,27 @@ fn rustdoc_citation_status() {
             );
         }
     }
-    assert!(che
-KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 1156 bytes)
+    assert!(checked > covered.len(), "{checked}");
+}
+
+#[test]
+fn rustdoc_number_type_rule() {
+    // Given the charpoly specs, when rustdoc is checked, then exact integer types are stated.
+    let source = read_text("src/charpoly.rs");
+    let mut count = 0;
+    for (file, text) in spec_files() {
+        if spec_field(&text, "module") != "charpoly" {
+            continue;
+        }
+        for name in spec_list(&text, "functions") {
+            let doc = fn_doc(&source, &name).unwrap_or_else(|| panic!("{file}: {name}"));
+            assert!(doc.contains("Exact-integer exemption"), "{name}");
+            assert!(doc.contains("checked integer"), "{name}");
+            for ty in spec_list(&text, "types") {
+                assert!(doc.contains(&format!("`{ty}`")), "{name}: {ty}");
+            }
+            count += 1;
+        }
+    }
+    assert!(count >= 2, "characteristic polynomials must be checked");
+}
