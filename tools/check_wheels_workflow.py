@@ -24,6 +24,9 @@ PIN = re.compile(
     r"^\s*(?:-\s+)?uses:\s+[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+(?:/[-A-Za-z0-9_./]+)?"
     r"@[0-9a-f]{40} # v\d+(?:\.\d+)*\s*$"
 )
+STABLE_TOOLCHAIN_PIN = re.compile(
+    r"^\s*(?:-\s+)?uses:\s+dtolnay/rust-toolchain@[0-9a-f]{40} # stable\s*$"
+)
 USES = re.compile(r"^\s*(?:-\s+)?uses:")
 JOB = re.compile(r"^  ([A-Za-z0-9_-]+):\s*$")
 PUBLISH_ACTION = "pypa/gh-action-pypi-publish@"
@@ -162,7 +165,7 @@ def check_pins(lines: list[str], errors: list[str]) -> None:
     for number, line in enumerate(lines, 1):
         if re.match(r"^\s*#", line):
             continue
-        if USES.match(line) and not PIN.match(line):
+        if USES.match(line) and not (PIN.match(line) or STABLE_TOOLCHAIN_PIN.match(line)):
             errors.append(f"line {number}: uses: must pin a 40-hex commit with a version comment")
     if "owner: confirm the SHA" in "\n".join(lines):
         errors.append("remove the 'owner: confirm the SHA' comment")
