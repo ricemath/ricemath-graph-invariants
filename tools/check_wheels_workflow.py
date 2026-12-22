@@ -260,6 +260,17 @@ def self_test_runners(text: str) -> list[str]:
 SELF_TEST_PINS = (
     ("bad pin", f"      - uses: {BAD_PUBLISH_PIN} # v1.14.3\n", True),
     ("short sha", "      - uses: actions/checkout@9000827ccba6 # v7.0.2\n", True),
+    ("short toolchain sha", "      - uses: dtolnay/rust-toolchain@e97e2d8cc328 # stable\n", True),
+    (
+        "stable toolchain",
+        "      - uses: dtolnay/rust-toolchain@e97e2d8cc328f1b50210efc529dca0028893a2d9 # stable\n",
+        False,
+    ),
+    (
+        "stable other action",
+        "      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # stable\n",
+        True,
+    ),
     (
         "correct file",
         f"      - uses: pypa/gh-action-pypi-publish@{GOOD_PUBLISH_SHA} # v1.14.3\n",
@@ -272,7 +283,9 @@ def self_test_pins() -> list[str]:
     """Return the failures: bad pin and short sha are rejected, correct file passes."""
     failures = []
     for label, text, should_fail in SELF_TEST_PINS:
-        failed = bool(check_action_pins("case", text))
+        errors = check_action_pins("case", text)
+        check_pins(text.splitlines(), errors)
+        failed = bool(errors)
         if failed != should_fail:
             expected = "reject" if should_fail else "pass"
             failures.append(f"action pin self-test {label}: expected {expected}")
@@ -308,7 +321,7 @@ def main() -> int:
             return 1
         print(
             f"check_wheels_workflow self-test: {len(MUTATIONS)} mutations, 2 runners, "
-            "3 pin cases, 2 version differences rejected"
+            f"{len(SELF_TEST_PINS)} pin cases, 2 version differences rejected"
         )
         return 0
     errors = check(text)

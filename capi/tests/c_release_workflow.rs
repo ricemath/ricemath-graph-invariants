@@ -104,3 +104,23 @@ fn given_document_when_read_then_archive_names_and_verification_are_present() {
         assert!(page.contains(required), "missing {required}");
     }
 }
+
+#[test]
+fn given_four_or_six_pinned_uses_when_checked_then_they_are_rejected() {
+    let original = workflow();
+    let lines: Vec<_> = original.lines().collect();
+    let uses_line = lines
+        .iter()
+        .position(|line| line.trim().trim_start_matches("- ").starts_with("uses: "))
+        .unwrap();
+    let four = lines
+        .iter()
+        .enumerate()
+        .filter(|(index, _)| *index != uses_line)
+        .map(|(_, line)| *line)
+        .collect::<Vec<_>>()
+        .join("\n");
+    let six = format!("{original}\n{}\n", lines[uses_line]);
+    assert!(!valid(&four), "four pinned uses lines must fail");
+    assert!(!valid(&six), "six pinned uses lines must fail");
+}
