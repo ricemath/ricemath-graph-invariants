@@ -172,7 +172,7 @@ public final class BindingTest {
     }
 
     private static void aliasesAndBuilders() throws Exception {
-        var g = GraphInvariants.graphPath(4);
+        var g = GraphInvariants.graphComplete(4);
         int aliases = 0;
         for (Method method : GraphInvariants.class.getMethods()) {
             if (!method.getName().endsWith("F32")) continue;
@@ -256,6 +256,7 @@ public final class BindingTest {
         int count = replay(Path.of("tests/fixtures/exact.tsv"), false, false);
         count += replay(Path.of("tests/fixtures/values.tsv"), true, false);
         count += replay(Path.of("tests/fixtures/values_f32.tsv"), true, true);
+        require(count == 1327, "all 903 exact and 424 spectrum rows must run");
         try (var paths = Files.list(Path.of("tests/data"))) {
             for (Path path : paths.sorted().toList()) count += replay(path, false, false);
         }
