@@ -122,7 +122,7 @@ for name, doc, params in funcs:
         {
             int st = Native.rm_graphinv_graph_from_edges(Size(n, "n"), pe, (nuint)(edges.Length / 2), out NGraph res, ref det);
             Check(st, in det);
-            return Graph.FromNative(r);
+            return Graph.FromNative(res);
         }
     }
 '''

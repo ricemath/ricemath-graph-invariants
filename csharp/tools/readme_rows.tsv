@@ -7,9 +7,9 @@ rm_graphinv_graph_cycle	Graph GraphCycle(int n)	Builds a cycle.
 rm_graphinv_graph_complete	Graph GraphComplete(int n)	Builds a complete graph.	
 rm_graphinv_graph_star	Graph GraphStar(int n)	Builds a star.	
 rm_graphinv_graph_wheel	Graph GraphWheel(int n)	Builds a wheel.	
-rm_graphinv_graph_hypercube	Graph GraphHypercube(int d)	Builds a hypercube.	
-rm_graphinv_graph_complete_bipartite	Graph GraphCompleteBipartite(int a, int b)	Builds a complete bipartite graph.	
-rm_graphinv_graph_grid	Graph GraphGrid(int r, int c)	Builds a rectangular grid.	
+rm_graphinv_graph_hypercube	Graph GraphHypercube(int dimension)	Builds a hypercube.	
+rm_graphinv_graph_complete_bipartite	Graph GraphCompleteBipartite(int first, int second)	Builds a complete bipartite graph.	
+rm_graphinv_graph_grid	Graph GraphGrid(int rows, int columns)	Builds a rectangular grid.	
 rm_graphinv_graph_petersen	Graph GraphPetersen()	Builds the Petersen graph.	
 rm_graphinv_graph_from_edges	Graph GraphFromEdges(int n, ReadOnlySpan<int> edges)	Builds a graph from `edge_count` pairs in edges.	
 rm_graphinv_adjacency_spectrum	int AdjacencySpectrum(in Graph g, Span<double> output)	Writes the adjacency spectrum.	

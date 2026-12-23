@@ -8,6 +8,6 @@
     <AssemblyName>RiceMath.GraphInvariants</AssemblyName>
     <RootNamespace>RiceMath.GraphInvariants</RootNamespace>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
-    <NoWarn>$(NoWarn);CS1591</NoWarn>
+    <NoWarn>$(NoWarn);CS1591;CA2255</NoWarn>
   </PropertyGroup>
 </Project>
