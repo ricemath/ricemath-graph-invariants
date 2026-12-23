@@ -101,6 +101,24 @@ internal static class Program
         {
             Graph g = ParseGraph(r[2]);
             int len = int.Parse(r[3], CultureInfo.InvariantCulture);
+            if (r[4] != "-")
+            {
+                RiceMathException? x = null;
+                try
+                {
+                    var small = new double[len];
+                    _ = r[0] switch
+                    {
+                        "adjacency_spectrum" => GraphInvariants.AdjacencySpectrum(g, small),
+                        "laplacian_spectrum" => GraphInvariants.LaplacianSpectrum(g, small),
+                        "signless_laplacian_spectrum" => GraphInvariants.SignlessLaplacianSpectrum(g, small),
+                        _ => GraphInvariants.NormalizedLaplacianSpectrum(g, small),
+                    };
+                }
+                catch (RiceMathException e) { x = e; }
+                Check(x is not null && r[4].StartsWith(x.Kind.ToString(), StringComparison.Ordinal), $"{file} {r[0]} {r[1]}: error");
+                continue;
+            }
             double[] want = ParseList(r[5]);
             double scale = double.Parse(r[6], CultureInfo.InvariantCulture);
             double k = double.Parse(r[7], CultureInfo.InvariantCulture);
