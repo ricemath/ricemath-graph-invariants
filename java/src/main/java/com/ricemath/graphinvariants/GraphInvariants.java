@@ -198,22 +198,47 @@ public final class GraphInvariants {
             try { return SymbolLookup.libraryLookup(Path.of(override).toAbsolutePath(), Arena.global()); }
             catch (IllegalArgumentException | UnsatisfiedLinkError failure) { errors.add(failure); }
         }
-        String platform = System.getProperty("os.name").toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]", "")
-                + "-" + System.getProperty("os.arch").toLowerCase(Locale.ROOT);
-        for (String resource : List.of("/META-INF/native/" + platform + "/" + filename, "/" + filename)) {
+        String os = System.getProperty("os.name").toLowerCase(Locale.ROOT);
+        os = os.startsWith("windows") ? "windows" : os.startsWith("mac") || os.equals("darwin")
+                ? "macos" : os.equals("linux") ? "linux" : os.replaceAll("[^a-z0-9]", "");
+        String arch = System.getProperty("os.arch").toLowerCase(Locale.ROOT);
+        arch = switch (arch) {
+            case "amd64", "x86_64" -> "x86_64";
+            case "arm64", "aarch64" -> "aarch64";
+            default -> arch;
+        };
+        String platform = os + "-" + arch;
+        for (String resource : List.of("/native/" + platform + "/" + filename, "/" + filename)) {
             try (InputStream input = GraphInvariants.class.getResourceAsStream(resource)) {
                 if (input == null) continue;
-                Path directory = Files.createTempDirectory("ricemath-graphinv-");
+                Path directory = Files.getFileStore(Path.of(System.getProperty("java.io.tmpdir")))
+                        .supportsFileAttributeView("posix")
+                        ? Files.createTempDirectory("ricemath-graphinv-",
+                                java.nio.file.attribute.PosixFilePermissions.asFileAttribute(
+                                        java.nio.file.attribute.PosixFilePermissions.fromString("rwx------")))
+                        : Files.createTempDirectory("ricemath-graphinv-");
                 directory.toFile().deleteOnExit();
                 Path extracted = directory.resolve(filename);
                 extracted.toFile().deleteOnExit();
                 Files.copy(input, extracted, StandardCopyOption.REPLACE_EXISTING);
-                return SymbolLookup.libraryLookup(extracted, Arena.global());
+                Arena lifetime = Arena.ofShared();
+                try {
+                    SymbolLookup lookup = SymbolLookup.libraryLookup(extracted, lifetime);
+                    Runtime.getRuntime().addShutdownHook(new Thread(() -> {
+                        lifetime.close(); // Unload before deleting: Windows locks loaded DLLs.
+                        try { Files.deleteIfExists(extracted); Files.deleteIfExists(directory); }
+                        catch (IOException ignored) { /* deleteOnExit retries cleanup. */ }
+                    }, "ricemath-native-cleanup"));
+                    return lookup;
+                } catch (IllegalArgumentException | UnsatisfiedLinkError failure) {
+                    lifetime.close();
+                    throw failure;
+                }
             } catch (IOException | IllegalArgumentException | UnsatisfiedLinkError failure) { errors.add(failure); }
         }
         try { System.loadLibrary(base); return SymbolLookup.loaderLookup(); }
         catch (UnsatisfiedLinkError failure) { errors.add(failure); }
-        UnsatisfiedLinkError failure = new UnsatisfiedLinkError("Cannot load " + filename
+        UnsatisfiedLinkError failure = new UnsatisfiedLinkError("Cannot load " + filename + " for platform " + platform
                 + "; set -Dricemath.graph-invariants.lib=/absolute/path/" + filename
                 + " or RICEMATH_GRAPH_INVARIANTS_LIB, pack it in the jar, or use java.library.path");
         errors.forEach(failure::addSuppressed);
