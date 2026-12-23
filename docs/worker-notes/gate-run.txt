@@ -2420,3 +2420,17 @@ Phase 3 of 3: flow analysis and proof ...
 
  info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
 --> ricemath_graph_invariants-charpoly.adb:279:43
+ info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+--> ricemath_graph_invariants-families.adb:24:23
+
+ info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+--> ricemath_graph_invariants-families.adb:26:30
+ info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+--> ricemath_graph_invariants-bits.adb:9:38
+
+ info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+--> ricemath_graph_invariants-bits.adb:32:40
+Success: all checks proved (165 checks).
+Summary logged in /home/kevin/.cache/skybuild-keeper-runs/run-148727-e70922794b4847dc8ca95b6b275bd8ee/demand-9960c31db5f94e15a7d3baaee6f63ae9-20261223-035028/work/target/ada/lib/gnatprove/gnatprove.out
+
+== Ada: AUnit tests for Float and Long_Float
