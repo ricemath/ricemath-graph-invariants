@@ -9,7 +9,5 @@
     <RootNamespace>RiceMath.GraphInvariants</RootNamespace>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <NoWarn>$(NoWarn);CS1591</NoWarn>
-    <BaseOutputPath>../../target/csharp/src/bin/</BaseOutputPath>
-    <BaseIntermediateOutputPath>../../target/csharp/src/obj/</BaseIntermediateOutputPath>
   </PropertyGroup>
 </Project>
