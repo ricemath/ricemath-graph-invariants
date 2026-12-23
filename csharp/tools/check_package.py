@@ -23,7 +23,7 @@ assert field("version") == version, "package version differs from Cargo.toml"
 assert field("license") == "MIT OR Apache-2.0"
 assert field("readme") == "README.md" and "README.md" in names
 assert 'url="https://github.com/ricemath/ricemath-graph-invariants"' in nuspec
-assert field("projectUrl") == "https://ricemath.com"
+assert field("projectUrl").rstrip("/") == "https://ricemath.com"
 assert "<dependency " not in nuspec, "the package has a dependency"
 assert any(re.fullmatch(rf"runtimes/{rid}/native/[^/]*ricemath_graph_invariants_capi\.(so|dylib|dll)", n) for n in names)
 assert any(n.endswith("RiceMath.GraphInvariants.xml") for n in names), "no XML documentation"
