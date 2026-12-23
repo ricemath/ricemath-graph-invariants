@@ -33,6 +33,9 @@ use crate::error::{Error, invalid, overflow};
 use crate::graph::{Graph, MAX_VERTICES, bit};
 use crate::poly::IntPoly;
 
+/// Tells you, for each number of colours, how many proper colourings a graph has. Use it
+/// for timetable and map-colour questions.
+///
 /// The chromatic polynomial `P(G, k)` of `g` (coefficients of `k^0` upward).
 ///
 /// # Usage
@@ -67,6 +70,14 @@ use crate::poly::IntPoly;
 /// assert_eq!(p.coefficients(), &[0, 2, -3, 1]);
 /// ```
 ///
+/// # How it fits
+///
+/// The method is [deletion and
+/// contraction](https://en.wikipedia.org/wiki/Chromatic_polynomial#Deletion%E2%80%93contraction)
+/// of edges. Call [`chromatic_number`] when you need only the fewest colours.
+/// [`tutte_polynomial`](crate::tutte_polynomial) holds this polynomial and many other
+/// counts.
+///
 /// # See also
 ///
 /// - [`chromatic_number`]: the minimum number of colours.
@@ -88,6 +99,9 @@ pub fn chromatic_polynomial(g: &Graph) -> IntPoly {
     sub_poly(&deleted, &contracted)
 }
 
+/// Tells you the fewest colours that colour a graph properly, so that joined vertices
+/// differ. Use it to find how many time slots or radio channels you need.
+///
 /// The chromatic number of `g`: the smallest `k >= 0` with `P(G, k) > 0`.
 ///
 /// # Usage
@@ -120,6 +134,12 @@ pub fn chromatic_polynomial(g: &Graph) -> IntPoly {
 /// let g = Graph::cycle(5).unwrap();
 /// assert_eq!(chromatic_number(&g), 3);
 /// ```
+///
+/// # How it fits
+///
+/// The method is a search with [backtracking](https://en.wikipedia.org/wiki/Backtracking).
+/// [`clique_number`](crate::clique_number) gives a lower bound. Call
+/// [`chromatic_polynomial`] to count the colourings for each number of colours.
 ///
 /// # See also
 ///

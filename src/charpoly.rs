@@ -200,6 +200,9 @@ fn leverrier(m: &Mat, n: usize) -> Result<IntPoly, Error> {
     Ok(into_poly(&coeffs, n))
 }
 
+/// Gives the exact polynomial whose roots are the adjacency eigenvalues of a graph. Use it
+/// when you need whole-number coefficients, not rounded decimals.
+///
 /// The characteristic polynomial `det(x I - A)` of the adjacency matrix of `g`.
 ///
 /// # Usage
@@ -239,6 +242,15 @@ fn leverrier(m: &Mat, n: usize) -> Result<IntPoly, Error> {
 /// assert_eq!(p.coefficients(), &[-1, 0, 1]); // x^2 - 1
 /// ```
 ///
+/// # How it fits
+///
+/// The method is the [Faddeev-LeVerrier
+/// recursion](https://en.wikipedia.org/wiki/Faddeev%E2%80%93LeVerrier_algorithm). Call
+/// [`adjacency_spectrum`](crate::adjacency_spectrum) for the roots as decimal numbers, and
+/// [`laplacian_characteristic_polynomial`] for the Laplacian.
+/// [`matching_polynomial`](crate::matching_polynomial) gives the same polynomial for a
+/// graph with no cycle.
+///
 /// # See also
 ///
 /// - [`laplacian_characteristic_polynomial`]: exact polynomial of `D - A`.
@@ -248,6 +260,9 @@ pub fn characteristic_polynomial(g: &Graph) -> Result<IntPoly, Error> {
     leverrier(&matrix(g, Kind::Adjacency)?, g.order())
 }
 
+/// Gives the exact polynomial whose roots are the Laplacian eigenvalues of a graph. Use it
+/// for exact work on the Laplacian spectrum.
+///
 /// The characteristic polynomial `det(x I - L)` of the Laplacian `L = D - A` of `g`.
 ///
 /// # Usage
@@ -287,6 +302,13 @@ pub fn characteristic_polynomial(g: &Graph) -> Result<IntPoly, Error> {
 /// let p = laplacian_characteristic_polynomial(&g).unwrap();
 /// assert_eq!(p.coefficients(), &[0, -2, 1]); // x (x - 2)
 /// ```
+///
+/// # How it fits
+///
+/// The method is the [Faddeev-LeVerrier
+/// recursion](https://en.wikipedia.org/wiki/Faddeev%E2%80%93LeVerrier_algorithm). Call
+/// [`laplacian_spectrum`](crate::laplacian_spectrum) for the roots as decimal numbers, and
+/// [`characteristic_polynomial`] for the adjacency matrix.
 ///
 /// # See also
 ///

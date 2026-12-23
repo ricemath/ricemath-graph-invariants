@@ -85,6 +85,9 @@ fn det_mod(g: &Graph, p: u64) -> u64 {
     det
 }
 
+/// Tells you how many different spanning trees a graph has. Use it to count the ways a
+/// network can keep every point joined with the fewest links.
+///
 /// The number of spanning trees of `g` (0 for a graph that is not connected and for the graph
 /// with no vertex; 1 for one vertex).
 ///
@@ -118,6 +121,14 @@ fn det_mod(g: &Graph, p: u64) -> u64 {
 /// assert_eq!(spanning_tree_count(&Graph::complete(5).unwrap()), Ok(125)); // 5^3
 /// assert_eq!(spanning_tree_count(&Graph::petersen()), Ok(2000));
 /// ```
+///
+/// # How it fits
+///
+/// The method is the matrix-tree theorem of
+/// [Kirchhoff](https://en.wikipedia.org/wiki/Kirchhoff%27s_theorem).
+/// [`tutte_polynomial`](crate::tutte_polynomial) gives the same count at `T(1, 1)`, but
+/// only for at most 24 edges. [`labeled_tree_count`](crate::labeled_tree_count) gives the
+/// count for a complete graph.
 ///
 /// # See also
 ///
