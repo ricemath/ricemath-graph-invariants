@@ -239,7 +239,7 @@ mkdir -p target/capi
 step "C library: C99 smoke test"
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c target/release/libricemath_graph_invariants_capi.a -ldl -lpthread -lm -o target/capi/smoke
 target/capi/smoke
-step "Java: Java 22 compile, plain Java replay and threads, strict Javadoc"
+step "Java: POM metadata, bundled jar replay, loader tests and strict Javadoc"
 for tool in java javac javadoc jar; do
   require_tool "$tool"
 done
