@@ -2185,3 +2185,53 @@ error: invalid_input in n
    Compiling libm v0.2.16
    Compiling ricemath-graph-invariants v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-148727-e70922794b4847dc8ca95b6b275bd8ee/demand-9960c31db5f94e15a7d3baaee6f63ae9-20261223-035028/work)
    Compiling ricemath-graph-invariants-capi v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-148727-e70922794b4847dc8ca95b6b275bd8ee/demand-9960c31db5f94e15a7d3baaee6f63ae9-20261223-035028/work/capi)
+   Compiling ricemath-graph-invariants-wasm v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-148727-e70922794b4847dc8ca95b6b275bd8ee/demand-9960c31db5f94e15a7d3baaee6f63ae9-20261223-035028/work/wasm)
+    Finished `release` profile [optimized] target(s) in 9.38s
+types check: 4 exports, 10 declarations, 49 members match
+wasm replay: 1327 fixture rows with equal words (int 903, f64 212, f32 212), 23 wrapper checks
+wasm oracle replay: 1104 extension rows, 136 error rows, 34 functions
+wasm kinds: 4, 5, 100 injected and checked
+
+== WebAssembly: npm package, npm pack tarball installs offline; load() with no argument and load(bytes)
+    Finished `release` profile [optimized] target(s) in 0.01s
+wasm/js staged: ricemath_graph_invariants_wasm.wasm LICENSE-MIT LICENSE-APACHE NOTICE
+✔ package.json is publishable (5.411483ms)
+✔ package.json names the repository of the root Cargo.toml (1.406773ms)
+✔ no packed file names the old repository (820.160107ms)
+✔ npm pack tarball installs offline; load() and load(bytes) give the recorded result (1299.892172ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2141.0424
+✔ first Node example runs on the built package and prints the commented output (105.829707ms)
+✔ sections are in the order of the row (0.658404ms)
+✔ every link starts with https:// (1.121766ms)
+✔ every function section has an example, and each example prints the output shown (135.606741ms)
+✔ the error example prints the output shown (110.393213ms)
+✔ no line names the old repository (0.634993ms)
+✔ the check finds and names a line with the old repository (0.407519ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 367.142292
+
+== WebAssembly: example of docs/wasm.md, output as in the document
+
+== WebAssembly: binding census, an example for each wrapper member that no other example calls
+binding census: wasm members ran
+
+== Python: ruff check and ruff format --check (python/)
+All checks passed!
+20 files already formatted
+
+== Python: package tests under pytest (ctypes over the C library)
+........................................................................ [ 69%]
+................
