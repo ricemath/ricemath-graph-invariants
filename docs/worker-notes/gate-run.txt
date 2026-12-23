@@ -2304,3 +2304,20 @@ ok  	ricemath.com/graph-invariants/cgo	0.026s
 ?   	ricemath.com/graph-invariants/internal/fixture	[no test files]
 
 == Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x
+
+== Go: the module alone (a copy of go/ outside the repository)
+ok  	ricemath.com/graph-invariants	7.294s
+?   	ricemath.com/graph-invariants/cgo	[no test files]
+?   	ricemath.com/graph-invariants/internal/fixture	[no test files]
+
+== Ada: build with warnings as errors
+
+== Ada: gnatformat --check
+
+== Ada: gnatcheck
+Units remaining: 24     Units remaining: 23     Units remaining: 22     Units remaining: 21     Units remaining: 20     Units remaining: 19     Units remaining: 18     Units remaining: 17     Units remaining: 16     Units remaining: 15     Units remaining: 14     Units remaining: 13     Units remaining: 12     Units remaining: 11     Units remaining: 10     Units remaining: 9     Units remaining: 8     Units remaining: 7     Units remaining: 6     Units remaining: 5     Units remaining: 4     Units remaining: 3     Units remaining: 2     Units remaining: 1     ricemath_graph_invariants-tutte.adb:223:69: no detection for recursive_subprograms rule in exemption section starting at line 191
+
+== Ada: gnatprove level 2, silver, on the SPARK units
+Phase 1 of 3: generation of data representation information ...
+Phase 2 of 3: generation of Global contracts ...
+Phase 3 of 3: flow analysis and proof ...
