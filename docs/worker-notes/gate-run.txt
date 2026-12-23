@@ -2321,3 +2321,102 @@ Units remaining: 24     Units remaining: 23     Units remaining: 22     Units
 Phase 1 of 3: generation of data representation information ...
 Phase 2 of 3: generation of Global contracts ...
 Phase 3 of 3: flow analysis and proof ...
+ info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+--> ricemath_graph_invariants-exact.adb:41:30
+
+ info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+--> ricemath_graph_invariants-exact.adb:52:48
+ info: local subprogram "Add" only analyzed in the context of calls [info-unrolling-inlining]
+--> ricemath_graph_invariants-charpoly.adb:11:14
+      + add a contract to analyze it separately from calling contexts
+
+ info: local subprogram "Multiply" only analyzed in the context of calls [info-unrolling-inlining]
+--> ricemath_graph_invariants-charpoly.adb:13:14
+      + add a contract to analyze it separately from calling contexts
+
+ info: local subprogram "Build" only analyzed in the context of calls [info-unrolling-inlining]
+--> ricemath_graph_invariants-charpoly.adb:24:13
+      + add a contract to analyze it separately from calling contexts
+
+ info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+--> ricemath_graph_invariants-charpoly.adb:83:27
+
+ info: analyzing call to "Multiply" in context
+--> ricemath_graph_invariants-charpoly.adb:84:10
+
+ info: analyzing call to "Add" in context
+--> ricemath_graph_invariants-charpoly.adb:89:10
+
+ info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+--> ricemath_graph_invariants-charpoly.adb:103:45
+
+ info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+--> ricemath_graph_invariants-charpoly.adb:106:49
+
+ info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+--> ricemath_graph_invariants-charpoly.adb:109:29
+
+ info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+--> ricemath_graph_invariants-charpoly.adb:158:23
+
+ info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+--> ricemath_graph_invariants-charpoly.adb:159:30
+
+ info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+--> ricemath_graph_invariants-charpoly.adb:160:33
+
+ info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+--> ricemath_graph_invariants-charpoly.adb:168:30
+
+ info: analyzing call to "Add" in context
+--> ricemath_graph_invariants-charpoly.adb:169:13
+
+ info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+--> ricemath_graph_invariants-charpoly.adb:175:30
+
+ info: analyzing call to "Add" in context
+--> ricemath_graph_invariants-charpoly.adb:180:13
+
+ info: analyzing call to "Build" in context
+--> ricemath_graph_invariants-charpoly.adb:199:25
+
+ info: in inlined body at line 128
+--> ricemath_graph_invariants-charpoly.adb:199:25
+      + cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+
+ info: in inlined body at line 134
+--> ricemath_graph_invariants-charpoly.adb:199:25
+      + cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+
+ info: no contextual analysis of "Characteristic" (inside expression function)
+--> ricemath_graph_invariants-charpoly.adb:212:08
+
+ info: no contextual analysis of "Characteristic" (inside expression function)
+--> ricemath_graph_invariants-charpoly.adb:215:08
+
+ info: no contextual analysis of "Characteristic" (inside expression function)
+--> ricemath_graph_invariants-charpoly.adb:218:08
+
+ info: no contextual analysis of "Characteristic" (inside expression function)
+--> ricemath_graph_invariants-charpoly.adb:221:08
+
+ info: no contextual analysis of "Characteristic" (inside expression function)
+--> ricemath_graph_invariants-charpoly.adb:224:08
+
+ info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+--> ricemath_graph_invariants-charpoly.adb:235:26
+
+ info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+--> ricemath_graph_invariants-charpoly.adb:237:43
+
+ info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+--> ricemath_graph_invariants-charpoly.adb:238:29
+
+ info: no contextual analysis of "Walks" (call returns unconstrained type)
+--> ricemath_graph_invariants-charpoly.adb:262:21
+
+ info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+--> ricemath_graph_invariants-charpoly.adb:265:48
+
+ info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+--> ricemath_graph_invariants-charpoly.adb:279:43
