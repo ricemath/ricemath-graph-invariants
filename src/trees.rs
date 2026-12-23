@@ -353,15 +353,22 @@ mod tests {
         use std::time::Instant;
         let p = 4_611_686_018_427_387_847_u64;
         let mut state = 7_u64;
-        let inputs: Vec<(u64, u64)> = (0..200_000).map(|_| (next(&mut state) % p, next(&mut state))).collect();
+        let inputs: Vec<(u64, u64)> = (0..200_000)
+            .map(|_| (next(&mut state) % p, next(&mut state)))
+            .collect();
         let t0 = Instant::now();
-        let x: u64 = inputs.iter().fold(0, |s, &(a, e)| s ^ pow_mod_plain(a, e, p));
+        let x: u64 = inputs
+            .iter()
+            .fold(0, |s, &(a, e)| s ^ pow_mod_plain(a, e, p));
         let plain = t0.elapsed();
         let t1 = Instant::now();
         let y: u64 = inputs.iter().fold(0, |s, &(a, e)| s ^ pow_mod(a, e, p));
         let held = t1.elapsed();
         assert_eq!(x, y);
-        println!("plain {plain:?} montgomery {held:?} ratio {:.2}", plain.as_secs_f64() / held.as_secs_f64());
+        println!(
+            "plain {plain:?} montgomery {held:?} ratio {:.2}",
+            plain.as_secs_f64() / held.as_secs_f64()
+        );
     }
 
     #[test]
