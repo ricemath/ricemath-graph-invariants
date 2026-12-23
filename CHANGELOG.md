@@ -46,3 +46,5 @@ First release of the crate `ricemath-graph-invariants` on crates.io.
 - Distances and cycles: `component_count`, `diameter`, `radius`, `wiener_index`, `girth`, `triangle_count`.
 - All 27 functions are at the crate root. The crate does not allocate memory, has no unsafe code, works with `no_std`, and checks integer arithmetic.
 - Dual licence: MIT or Apache-2.0.
+
+- Speed: modular power and the spanning tree count use a Montgomery form for odd moduli. The results are the same bits as before; the power is about 1.7 times faster in the benchmark of docs/benchmarks.md.
