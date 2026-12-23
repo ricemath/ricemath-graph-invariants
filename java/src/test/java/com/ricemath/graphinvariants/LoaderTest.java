@@ -14,9 +14,10 @@ public final class LoaderTest {
 
     private static String run(String property, String environment, String classPath,
             String libraryPath, boolean success) throws Exception {
+        Path temporary = Files.createTempDirectory(Path.of("target/java"), "extraction-test-");
         var command = new ArrayList<>(List.of(Path.of(System.getProperty("java.home"), "bin", "java").toString(),
                 "--enable-native-access=ALL-UNNAMED", "-cp", classPath,
-                "-Djava.library.path=" + libraryPath));
+                "-Djava.library.path=" + libraryPath, "-Djava.io.tmpdir=" + temporary.toAbsolutePath()));
         if (property != null) command.add("-Dricemath.graph-invariants.lib=" + property);
         command.add(LoaderTest.class.getName()); command.add(success ? "probe" : "missing");
         var builder = new ProcessBuilder(command).redirectErrorStream(true);
@@ -28,6 +29,10 @@ public final class LoaderTest {
         }
         String output = new String(process.getInputStream().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
         if ((process.exitValue() == 0) != success) throw new AssertionError(command + "\n" + output);
+        try (var paths = Files.list(temporary)) {
+            if (paths.findAny().isPresent()) throw new AssertionError("extracted library was not removed");
+        }
+        Files.delete(temporary);
         return output;
     }
 
@@ -55,6 +60,17 @@ public final class LoaderTest {
                 System.setProperty("os.arch", "unsupported");
             }
             System.out.println(GraphInvariants.version());
+            if (args[0].equals("probe")) {
+                try (var paths = Files.list(Path.of(System.getProperty("java.io.tmpdir")))) {
+                    for (Path directory : paths.toList()) {
+                        if (Files.getFileStore(directory).supportsFileAttributeView("posix")
+                                && !Files.getPosixFilePermissions(directory).equals(
+                                        java.nio.file.attribute.PosixFilePermissions.fromString("rwx------"))) {
+                            throw new AssertionError("extraction directory is not private");
+                        }
+                    }
+                }
+            }
             return;
         }
         Path library = Path.of("target/release", System.mapLibraryName("ricemath_graph_invariants_capi")).toAbsolutePath();

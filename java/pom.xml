@@ -23,6 +23,7 @@
   <properties>
     <maven.compiler.release>22</maven.compiler.release>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    <project.build.outputTimestamp>2026-12-01T00:00:00Z</project.build.outputTimestamp>
   </properties>
   <build>
     <resources>
@@ -30,11 +31,13 @@
       <resource><directory>..</directory><includes><include>LICENSE-MIT</include><include>LICENSE-APACHE</include><include>NOTICE</include></includes><targetPath>META-INF</targetPath></resource>
     </resources>
     <plugins>
+      <plugin><groupId>org.apache.maven.plugins</groupId><artifactId>maven-jar-plugin</artifactId><version>3.4.2</version></plugin>
       <plugin><groupId>org.apache.maven.plugins</groupId><artifactId>maven-compiler-plugin</artifactId><version>3.13.0</version></plugin>
       <plugin><groupId>org.apache.maven.plugins</groupId><artifactId>maven-source-plugin</artifactId><version>3.3.1</version>
         <executions><execution><id>sources</id><goals><goal>jar-no-fork</goal></goals></execution></executions>
       </plugin>
       <plugin><groupId>org.apache.maven.plugins</groupId><artifactId>maven-javadoc-plugin</artifactId><version>3.11.2</version>
+        <configuration><notimestamp>true</notimestamp></configuration>
         <executions><execution><id>javadoc</id><goals><goal>jar</goal></goals></execution></executions>
       </plugin>
     </plugins>
