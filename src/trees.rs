@@ -377,6 +377,29 @@ mod tests {
         }
     }
 
+    /// Timing of modular power, plain product against Montgomery (run with `--ignored --nocapture`).
+    #[test]
+    #[ignore = "timing only; run with --ignored --nocapture"]
+    fn bench_modular_power() {
+        let p = PRIMES[0];
+        let mut state = 0x1234_u64;
+        let inputs: Vec<(u64, u64)> = (0..200_000)
+            .map(|_| (next(&mut state) % p, next(&mut state)))
+            .collect();
+        let t0 = std::time::Instant::now();
+        let mut sink = 0_u64;
+        for &(a, e) in &inputs {
+            sink ^= pow_mod_plain(a, e, p);
+        }
+        let plain = t0.elapsed();
+        let t1 = std::time::Instant::now();
+        for &(a, e) in &inputs {
+            sink ^= pow_mod(a, e, p);
+        }
+        let mont = t1.elapsed();
+        println!("plain {:?} mont {:?} ratio {:.2} (sink {sink})", plain, mont, plain.as_secs_f64() / mont.as_secs_f64());
+    }
+
     #[test]
     fn small_cases() {
         assert_eq!(spanning_tree_count(&Graph::empty(0).unwrap()), Ok(0));
