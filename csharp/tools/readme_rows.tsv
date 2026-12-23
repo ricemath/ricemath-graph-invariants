@@ -1,0 +1,108 @@
+rm_graphinv_error_kind		Returns the low-byte error kind.	takes a numeric status code. C# never returns a status code, so the exception carries the kind as an enum.
+rm_graphinv_error_kind_name		Returns a static nul-terminated name for the error kind.	takes a numeric status code. C# never returns a status code, so the exception carries the kind as an enum.
+rm_graphinv_version	string Version()	Returns the core version as a static nul-terminated string.	
+rm_graphinv_graph_empty	Graph GraphEmpty(int n)	Builds an empty graph.	
+rm_graphinv_graph_path	Graph GraphPath(int n)	Builds a path.	
+rm_graphinv_graph_cycle	Graph GraphCycle(int n)	Builds a cycle.	
+rm_graphinv_graph_complete	Graph GraphComplete(int n)	Builds a complete graph.	
+rm_graphinv_graph_star	Graph GraphStar(int n)	Builds a star.	
+rm_graphinv_graph_wheel	Graph GraphWheel(int n)	Builds a wheel.	
+rm_graphinv_graph_hypercube	Graph GraphHypercube(int dimension)	Builds a hypercube.	
+rm_graphinv_graph_complete_bipartite	Graph GraphCompleteBipartite(int first, int second)	Builds a complete bipartite graph.	
+rm_graphinv_graph_grid	Graph GraphGrid(int rows, int columns)	Builds a rectangular grid.	
+rm_graphinv_graph_petersen	Graph GraphPetersen()	Builds the Petersen graph.	
+rm_graphinv_graph_from_edges	Graph GraphFromEdges(int n, ReadOnlySpan<int> edges)	Builds a graph from `edge_count` pairs in edges.	
+rm_graphinv_adjacency_spectrum	int AdjacencySpectrum(in Graph g, Span<double> output)	Writes the adjacency spectrum.	
+rm_graphinv_adjacency_spectrum_f32	int AdjacencySpectrum(in Graph g, Span<float> output)	Writes the adjacency spectrum.	
+rm_graphinv_laplacian_spectrum	int LaplacianSpectrum(in Graph g, Span<double> output)	Writes the Laplacian spectrum.	
+rm_graphinv_laplacian_spectrum_f32	int LaplacianSpectrum(in Graph g, Span<float> output)	Writes the Laplacian spectrum.	
+rm_graphinv_signless_laplacian_spectrum	int SignlessLaplacianSpectrum(in Graph g, Span<double> output)	Writes the signless Laplacian spectrum.	
+rm_graphinv_signless_laplacian_spectrum_f32	int SignlessLaplacianSpectrum(in Graph g, Span<float> output)	Writes the signless Laplacian spectrum.	
+rm_graphinv_normalized_laplacian_spectrum	int NormalizedLaplacianSpectrum(in Graph g, Span<double> output)	Writes the normalized Laplacian spectrum.	
+rm_graphinv_normalized_laplacian_spectrum_f32	int NormalizedLaplacianSpectrum(in Graph g, Span<float> output)	Writes the normalized Laplacian spectrum.	
+rm_graphinv_characteristic_polynomial	Poly CharacteristicPolynomial(in Graph g)	Characteristic polynomial of the adjacency matrix.	
+rm_graphinv_laplacian_characteristic_polynomial	Poly LaplacianCharacteristicPolynomial(in Graph g)	Characteristic polynomial of the Laplacian matrix.	
+rm_graphinv_chromatic_polynomial	Poly ChromaticPolynomial(in Graph g)	Chromatic polynomial.	
+rm_graphinv_matching_polynomial	Poly MatchingPolynomial(in Graph g)	Matching polynomial.	
+rm_graphinv_independence_polynomial	Poly IndependencePolynomial(in Graph g)	Independence polynomial.	
+rm_graphinv_clique_polynomial	Poly CliquePolynomial(in Graph g)	Clique polynomial.	
+rm_graphinv_tutte_polynomial	Tutte TuttePolynomial(in Graph g)	Tutte polynomial.	
+rm_graphinv_chromatic_number	int ChromaticNumber(in Graph g)	Chromatic number.	
+rm_graphinv_independence_number	int IndependenceNumber(in Graph g)	Independence number.	
+rm_graphinv_clique_number	int CliqueNumber(in Graph g)	Clique number.	
+rm_graphinv_component_count	int ComponentCount(in Graph g)	Number of connected components.	
+rm_graphinv_diameter	int Diameter(in Graph g)	Diameter.	
+rm_graphinv_radius	int Radius(in Graph g)	Radius.	
+rm_graphinv_girth	int Girth(in Graph g)	Girth.	
+rm_graphinv_triangle_count	ulong TriangleCount(in Graph g)	Triangle count.	
+rm_graphinv_wiener_index	ulong WienerIndex(in Graph g)	Wiener index.	
+rm_graphinv_perfect_matching_count	UInt128 PerfectMatchingCount(in Graph g)	Perfect matching count.	
+rm_graphinv_spanning_tree_count	UInt128 SpanningTreeCount(in Graph g)	Spanning tree count.	
+rm_graphinv_labeled_graph_count	UInt128 LabeledGraphCount(int n)	Number of labeled graphs on n vertices.	
+rm_graphinv_connected_labeled_graph_count	UInt128 ConnectedLabeledGraphCount(int n)	Number of connected labeled graphs on n vertices.	
+rm_graphinv_labeled_tree_count	UInt128 LabeledTreeCount(int n)	Number of labeled trees on n vertices.	
+rm_graphinv_unlabeled_graph_count	UInt128 UnlabeledGraphCount(int n)	Number of unlabeled graphs on n vertices.	
+rm_graphinv_unlabeled_tree_count	UInt128 UnlabeledTreeCount(int n)	Number of unlabeled trees on n vertices.	
+rm_graphinv_signless_laplacian_characteristic_polynomial	Poly SignlessLaplacianCharacteristicPolynomial(in Graph g)	Characteristic polynomial of the signless Laplacian.	
+rm_graphinv_distance_characteristic_polynomial	Poly DistanceCharacteristicPolynomial(in Graph g)	Characteristic polynomial of the distance matrix.	
+rm_graphinv_seidel_characteristic_polynomial	Poly SeidelCharacteristicPolynomial(in Graph g)	Characteristic polynomial of the Seidel matrix.	
+rm_graphinv_line_graph	Graph LineGraph(in Graph g)	Returns line graph. Exact for both ABI names.	
+rm_graphinv_line_graph_f32		Returns line graph. Exact for both ABI names.	gives the same result as `line_graph`, so `LineGraph` serves both names.
+rm_graphinv_chromatic_index	int ChromaticIndex(in Graph g)	Returns chromatic index. Exact for both ABI names.	
+rm_graphinv_chromatic_index_f32		Returns chromatic index. Exact for both ABI names.	gives the same result as `chromatic_index`, so `ChromaticIndex` serves both names.
+rm_graphinv_acyclic_orientation_count	UInt128 AcyclicOrientationCount(in Graph g)	Returns acyclic orientation count. Exact for both ABI names.	
+rm_graphinv_acyclic_orientation_count_f32		Returns acyclic orientation count. Exact for both ABI names.	gives the same result as `acyclic_orientation_count`, so `AcyclicOrientationCount` serves both names.
+rm_graphinv_labeled_rooted_tree_count	UInt128 LabeledRootedTreeCount(int n)	Returns labeled rooted tree count. Exact for both ABI names.	
+rm_graphinv_labeled_rooted_tree_count_f32		Returns labeled rooted tree count. Exact for both ABI names.	gives the same result as `labeled_rooted_tree_count`, so `LabeledRootedTreeCount` serves both names.
+rm_graphinv_labeled_forest_count	UInt128 LabeledForestCount(int n)	Returns labeled forest count. Exact for both ABI names.	
+rm_graphinv_labeled_forest_count_f32		Returns labeled forest count. Exact for both ABI names.	gives the same result as `labeled_forest_count`, so `LabeledForestCount` serves both names.
+rm_graphinv_unlabeled_rooted_tree_count	UInt128 UnlabeledRootedTreeCount(int n)	Returns unlabeled rooted tree count. Exact for both ABI names.	
+rm_graphinv_unlabeled_rooted_tree_count_f32		Returns unlabeled rooted tree count. Exact for both ABI names.	gives the same result as `unlabeled_rooted_tree_count`, so `UnlabeledRootedTreeCount` serves both names.
+rm_graphinv_unlabeled_connected_graph_count	UInt128 UnlabeledConnectedGraphCount(int n)	Returns unlabeled connected graph count. Exact for both ABI names.	
+rm_graphinv_unlabeled_connected_graph_count_f32		Returns unlabeled connected graph count. Exact for both ABI names.	gives the same result as `unlabeled_connected_graph_count`, so `UnlabeledConnectedGraphCount` serves both names.
+rm_graphinv_unlabeled_forest_count	UInt128 UnlabeledForestCount(int n)	Returns unlabeled forest count. Exact for both ABI names.	
+rm_graphinv_unlabeled_forest_count_f32		Returns unlabeled forest count. Exact for both ABI names.	gives the same result as `unlabeled_forest_count`, so `UnlabeledForestCount` serves both names.
+rm_graphinv_labeled_even_graph_count	UInt128 LabeledEvenGraphCount(int n)	Returns labeled even graph count. Exact for both ABI names.	
+rm_graphinv_labeled_even_graph_count_f32		Returns labeled even graph count. Exact for both ABI names.	gives the same result as `labeled_even_graph_count`, so `LabeledEvenGraphCount` serves both names.
+rm_graphinv_labeled_bicoloured_graph_count	UInt128 LabeledBicolouredGraphCount(int n)	Returns labeled bicoloured graph count. Exact for both ABI names.	
+rm_graphinv_labeled_bicoloured_graph_count_f32		Returns labeled bicoloured graph count. Exact for both ABI names.	gives the same result as `labeled_bicoloured_graph_count`, so `LabeledBicolouredGraphCount` serves both names.
+rm_graphinv_domination_polynomial	Poly DominationPolynomial(in Graph g)	Returns domination polynomial. Exact for both ABI names.	
+rm_graphinv_domination_polynomial_f32		Returns domination polynomial. Exact for both ABI names.	gives the same result as `domination_polynomial`, so `DominationPolynomial` serves both names.
+rm_graphinv_domination_number	int DominationNumber(in Graph g)	Returns domination number. Exact for both ABI names.	
+rm_graphinv_domination_number_f32		Returns domination number. Exact for both ABI names.	gives the same result as `domination_number`, so `DominationNumber` serves both names.
+rm_graphinv_independent_domination_number	int IndependentDominationNumber(in Graph g)	Returns independent domination number. Exact for both ABI names.	
+rm_graphinv_independent_domination_number_f32		Returns independent domination number. Exact for both ABI names.	gives the same result as `independent_domination_number`, so `IndependentDominationNumber` serves both names.
+rm_graphinv_vertex_cover_number	int VertexCoverNumber(in Graph g)	Returns vertex cover number. Exact for both ABI names.	
+rm_graphinv_vertex_cover_number_f32		Returns vertex cover number. Exact for both ABI names.	gives the same result as `vertex_cover_number`, so `VertexCoverNumber` serves both names.
+rm_graphinv_matching_number	int MatchingNumber(in Graph g)	Returns matching number. Exact for both ABI names.	
+rm_graphinv_matching_number_f32		Returns matching number. Exact for both ABI names.	gives the same result as `matching_number`, so `MatchingNumber` serves both names.
+rm_graphinv_hosoya_index	UInt128 HosoyaIndex(in Graph g)	Returns hosoya index. Exact for both ABI names.	
+rm_graphinv_hosoya_index_f32		Returns hosoya index. Exact for both ABI names.	gives the same result as `hosoya_index`, so `HosoyaIndex` serves both names.
+rm_graphinv_edge_cover_number	int EdgeCoverNumber(in Graph g)	Returns edge cover number. Exact for both ABI names.	
+rm_graphinv_edge_cover_number_f32		Returns edge cover number. Exact for both ABI names.	gives the same result as `edge_cover_number`, so `EdgeCoverNumber` serves both names.
+rm_graphinv_center	uint Center(in Graph g)	Returns center. Exact for both ABI names.	
+rm_graphinv_center_f32		Returns center. Exact for both ABI names.	gives the same result as `center`, so `Center` serves both names.
+rm_graphinv_periphery	uint Periphery(in Graph g)	Returns periphery. Exact for both ABI names.	
+rm_graphinv_periphery_f32		Returns periphery. Exact for both ABI names.	gives the same result as `periphery`, so `Periphery` serves both names.
+rm_graphinv_is_bipartite	bool IsBipartite(in Graph g)	Returns is bipartite. Exact for both ABI names.	
+rm_graphinv_is_bipartite_f32		Returns is bipartite. Exact for both ABI names.	gives the same result as `is_bipartite`, so `IsBipartite` serves both names.
+rm_graphinv_odd_girth	int OddGirth(in Graph g)	Returns odd girth. Exact for both ABI names.	
+rm_graphinv_odd_girth_f32		Returns odd girth. Exact for both ABI names.	gives the same result as `odd_girth`, so `OddGirth` serves both names.
+rm_graphinv_hyper_wiener_index	ulong HyperWienerIndex(in Graph g)	Returns hyper wiener index. Exact for both ABI names.	
+rm_graphinv_hyper_wiener_index_f32		Returns hyper wiener index. Exact for both ABI names.	gives the same result as `hyper_wiener_index`, so `HyperWienerIndex` serves both names.
+rm_graphinv_degree_distance	ulong DegreeDistance(in Graph g)	Returns degree distance. Exact for both ABI names.	
+rm_graphinv_degree_distance_f32		Returns degree distance. Exact for both ABI names.	gives the same result as `degree_distance`, so `DegreeDistance` serves both names.
+rm_graphinv_gutman_index	ulong GutmanIndex(in Graph g)	Returns gutman index. Exact for both ABI names.	
+rm_graphinv_gutman_index_f32		Returns gutman index. Exact for both ABI names.	gives the same result as `gutman_index`, so `GutmanIndex` serves both names.
+rm_graphinv_flow_polynomial	Poly FlowPolynomial(in Graph g)	Returns flow polynomial. Exact for both ABI names.	
+rm_graphinv_flow_polynomial_f32		Returns flow polynomial. Exact for both ABI names.	gives the same result as `flow_polynomial`, so `FlowPolynomial` serves both names.
+rm_graphinv_reliability_polynomial	Poly ReliabilityPolynomial(in Graph g)	Returns reliability polynomial. Exact for both ABI names.	
+rm_graphinv_reliability_polynomial_f32		Returns reliability polynomial. Exact for both ABI names.	gives the same result as `reliability_polynomial`, so `ReliabilityPolynomial` serves both names.
+rm_graphinv_eccentricity	int Eccentricity(in Graph g, int v)	Returns vertex eccentricity; exact for both ABI names.	
+rm_graphinv_maximum_matching	(int A, int B)[] MaximumMatching(in Graph g)	Writes maximum matching pairs as consecutive endpoints; `out_len` is capacity in pairs.	
+rm_graphinv_eccentricity_f32		Returns vertex eccentricity; exact for both ABI names.	gives the same result as `eccentricity`, so `Eccentricity` serves both names.
+rm_graphinv_maximum_matching_f32		Writes maximum matching pairs as consecutive endpoints; `out_len` is capacity in pairs.	gives the same result as `maximum_matching`, so `MaximumMatching` serves both names.
+rm_graphinv_proper_colouring_count	UInt128 ProperColouringCount(in Graph g, uint k)	Returns the proper colouring count with k labelled colours.	
+rm_graphinv_proper_colouring_count_f32		Returns the exact proper colouring count; identical to the unsuffixed export.	gives the same result as `proper_colouring_count`, so `ProperColouringCount` serves both names.
+rm_graphinv_walk_count	UInt128 WalkCount(in Graph g, uint k)	Returns the walk count of length k (at most 128).	
+rm_graphinv_closed_walk_count	UInt128 ClosedWalkCount(in Graph g, uint k)	Returns the closed walk count of length k (at most 128).	
