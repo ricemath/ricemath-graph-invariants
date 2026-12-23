@@ -548,3 +548,41 @@ test("setup installs exact package versions and the gate Rust targets", () => {
     assert.match(workflow, /go-version: "\d+\.\d+\.\d+"/);
   }
 });
+
+test("Maven publishes only v tags after the bundled jar replay", () => {
+  const source = readFileSync(new URL("maven.yml", import.meta.url), "utf8");
+  assert.match(source, /tags: \['v\*'\]/);
+  assert.match(source, /workflow_dispatch:/);
+  const publish = source.slice(source.indexOf("\n  publish:"));
+  assert.match(publish, /needs: \[jar, replay\]/);
+  assert.match(
+    publish,
+    /if: github.event_name == 'push' && github.ref_type == 'tag' && startsWith\(github.ref, 'refs\/tags\/v'\)/,
+  );
+  assert.match(publish, /environment: maven-central/);
+  assert.match(publish, /Version already on Maven Central; nothing to publish/);
+  assert.match(publish, /if error.code != 404:/);
+  assert.match(publish, /maven-central secret for \$key is not set/);
+  assert.match(publish, /if: steps.central.outputs.needed == 'true'/);
+  for (const secret of [
+    "MAVEN_CENTRAL_USERNAME",
+    "MAVEN_CENTRAL_PASSWORD",
+    "MAVEN_GPG_PRIVATE_KEY",
+    "MAVEN_GPG_PASSPHRASE",
+  ]) {
+    assert.ok(publish.includes(`secrets.${secret}`));
+  }
+  for (const line of source.split("\n").filter((line) => /^\s*- uses:/.test(line))) {
+    assert.match(line, /^\s*- uses: [\w-]+\/[\w-]+@[a-f0-9]{40} # .+$/);
+    assert.doesNotMatch(line, /uses: ricemath\//);
+  }
+  assert.match(source, /unset RICEMATH_GRAPH_INVARIANTS_LIB JAVA_TOOL_OPTIONS/);
+  assert.match(source, /-Djava.library.path= -cp/);
+  assert.match(source, /com\.ricemath\.graphinvariants\.BindingTest/);
+  const cRelease = readFileSync(new URL("c-release.yml", import.meta.url), "utf8");
+  const targets = (text) => [...text.matchAll(/- target: (\S+)\s+os: (\S+)/g)].map((m) => m.slice(1));
+  assert.deepEqual(targets(source), targets(cRelease));
+  const replay = source.slice(source.indexOf("\n  replay:"), source.indexOf("\n  publish:"));
+  const runners = /os: \[([^\]]+)\]/.exec(replay)[1].split(", ");
+  assert.deepEqual(runners, targets(cRelease).map((row) => row[1]));
+});
