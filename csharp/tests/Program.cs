@@ -199,7 +199,7 @@ internal static class Program
         {
             string s = n["rm_graphinv_".Length..];
             string method = Pascal(s.EndsWith("_f32", StringComparison.Ordinal) ? s[..^4] : s);
-            bool hasMethod = typeof(GraphInvariants).GetMethod(method) is not null;
+            bool hasMethod = typeof(GraphInvariants).GetMethods().Any(x => x.Name == method);
             bool f32Only = s.EndsWith("_f32", StringComparison.Ordinal) && !s.Contains("spectrum", StringComparison.Ordinal);
             bool listed = readme.Contains("`" + n + "`", StringComparison.Ordinal);
             Check((hasMethod && !f32Only && !s.StartsWith("error_kind", StringComparison.Ordinal)) || listed, "function without method or reason: " + n);
