@@ -9,30 +9,48 @@ It uses the Foreign Function and Memory API with no JNI or third-party package.
 
 ## Install
 
-Build the C library and compile the Java sources from the source distribution:
+Add the dependency with Maven:
 
-```sh
-cargo build --offline --locked --release -j 2 -p ricemath-graph-invariants-capi
-mkdir -p target/java/classes
-javac --release 22 -Xlint:all -Werror -d target/java/classes java/src/main/java/com/ricemath/graphinvariants/*.java
-jar --create --file target/java/ricemath-graph-invariants.jar -C target/java/classes .
+```xml
+<dependency>
+  <groupId>com.ricemath</groupId>
+  <artifactId>ricemath-graph-invariants</artifactId>
+  <version>0.1.2</version>
+</dependency>
 ```
 
-Put the jar on your class path. Keep the C shared library beside your application.
-On Linux its name is `libricemath_graph_invariants_capi.so`. On macOS it is
-`libricemath_graph_invariants_capi.dylib`. On Windows it is
-`ricemath_graph_invariants_capi.dll`. Use a 64-bit JVM and a library for the same platform.
+Or with Gradle:
+
+```groovy
+implementation 'com.ricemath:ricemath-graph-invariants:0.1.2'
+```
+
+The jar includes the native library for Linux x86_64 and aarch64, macOS x86_64
+and aarch64, and Windows x86_64. Use Java 22 or later and a 64-bit JVM.
+No separate C library installation is required on these platforms. Windows aarch64
+is not bundled. Sources and Javadoc are supplied as separate classifier jars.
 
 The loader tries these locations in order:
 
 1. The file in the system property `ricemath.graph-invariants.lib`.
 2. The file in the environment variable `RICEMATH_GRAPH_INVARIANTS_LIB`.
-3. A jar resource at `/META-INF/native/<os>-<arch>/<filename>`, then `/<filename>`.
+3. A jar resource at `/native/<os>-<arch>/<filename>`, then `/<filename>`.
 4. The system library path, set with `java.library.path`.
 
-For the resource path, `<os>` is `os.name` in lower case with nonletters and digits removed.
-`<arch>` is `os.arch` in lower case. A packed library is copied to a private temporary
-directory and removed when the JVM exits. The native library stays loaded for the JVM lifetime.
+`<os>` is `linux`, `macos` or `windows`; `<arch>` is `x86_64` or `aarch64`.
+JVM aliases `amd64` and `arm64` are normalized. Missing libraries report the platform
+and the override property. A bundled library is extracted to a private temporary
+directory. At JVM shutdown it is unloaded and the extracted files are removed.
+
+For an offline source build, build the C library and run the packaging checks:
+
+```sh
+cargo build --offline --locked --release -j 2 -p ricemath-graph-invariants-capi
+bash java/check.sh
+```
+
+This creates `target/java/ricemath-graph-invariants.jar` with the current platform's library.
+
 Each calculation uses its own confined arena and releases all call buffers before it returns.
 Graph and result records contain immutable Java values and can be shared between threads.
 Use a separate output array for each call in progress.
@@ -70,7 +88,7 @@ Compile and run on Linux:
 
 ```sh
 javac --release 22 -cp target/java/ricemath-graph-invariants.jar Example.java
-java --enable-native-access=ALL-UNNAMED -cp target/java/ricemath-graph-invariants.jar:. -Dricemath.graph-invariants.lib="$PWD/target/release/libricemath_graph_invariants_capi.so" Example
+java --enable-native-access=ALL-UNNAMED -cp target/java/ricemath-graph-invariants.jar:. Example
 ```
 
 On Windows, separate class path entries with `;` instead of `:`.
