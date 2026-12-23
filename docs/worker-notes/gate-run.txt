@@ -2122,3 +2122,66 @@ all doctests ran in 0.83s; merged doctests compilation took 0.79s
 == no_std build for a microcontroller target (thumbv7em-none-eabihf)
    Compiling libm v0.2.16
    Compiling ricemath-graph-invariants v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-148727-e70922794b4847dc8ca95b6b275bd8ee/demand-9960c31db5f94e15a7d3baaee6f63ae9-20261223-035028/work)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.00s
+
+== C library: header is generated
+
+== C library: release build
+    Finished `release` profile [optimized] target(s) in 0.01s
+
+== C library: C99 smoke test
+1169 checks
+
+== Java: POM metadata, bundled jar replay, loader tests and strict Javadoc
+Java POM: Central metadata, no dependencies, source/javadoc jars and crate version passed
+header coverage: 108 exports
+aliases and builders passed: 33 aliases
+Java replay: 2431 rows; errors and 4 threads passed
+Java loader: property, environment, jar, system and missing library passed
+Java page: example and error output passed
+
+== C library: no_std static library for thumbv7em-none-eabihf
+   Compiling libm v0.2.16
+   Compiling ricemath-graph-invariants v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-148727-e70922794b4847dc8ca95b6b275bd8ee/demand-9960c31db5f94e15a7d3baaee6f63ae9-20261223-035028/work)
+   Compiling ricemath-graph-invariants-capi v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-148727-e70922794b4847dc8ca95b6b275bd8ee/demand-9960c31db5f94e15a7d3baaee6f63ae9-20261223-035028/work/capi)
+    Finished `release` profile [optimized] target(s) in 7.93s
+
+== C library: example of docs/c-api.md, static and shared library, output as in the document
+
+== Fortran: generated interfaces are current
+gen.py: 105 functions
+
+== Fortran: fpm build, fixture replay, comparison with C, example
+ + mkdir -p build/dependencies
+[  0%]          ricemath_graphinv.f90
+[ 10%]          ricemath_graphinv.f90  done.
+[ 10%]                        c_ref.c
+[ 20%]                        c_ref.c  done.
+[ 20%]         libricemath_graphinv.a
+[ 30%]         libricemath_graphinv.a  done.
+[ 30%]                       demo.f90
+[ 40%]                       demo.f90  done.
+[ 40%]                     replay.f90
+[ 50%]                     replay.f90  done.
+[ 50%]                    support.f90
+[ 60%]                    support.f90  done.
+[ 60%]                           demo
+[ 70%]                           demo  done.
+[ 70%]                  c_compare.f90
+[ 80%]                  c_compare.f90  done.
+[ 80%]                         replay
+[ 90%]                         replay  done.
+[ 90%]                      c_compare
+[100%]                      c_compare  done.
+[100%] Project compiled successfully.
+ c_compare: 105 functions agree with C
+ replay: rows        1327 failed           0
+Project is up to date
+spanning trees: 4
+diameter: 2
+error: invalid_input in n
+
+== WebAssembly: module builds; types check and fixture replay under Node, same words as the native build
+   Compiling libm v0.2.16
+   Compiling ricemath-graph-invariants v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-148727-e70922794b4847dc8ca95b6b275bd8ee/demand-9960c31db5f94e15a7d3baaee6f63ae9-20261223-035028/work)
+   Compiling ricemath-graph-invariants-capi v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-148727-e70922794b4847dc8ca95b6b275bd8ee/demand-9960c31db5f94e15a7d3baaee6f63ae9-20261223-035028/work/capi)
