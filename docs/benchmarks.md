@@ -5,8 +5,9 @@
 
 Method: 200 000 pairs of a random base below the prime `4611686018427387847` and a random 64-bit
 exponent. Each pair is timed once with the plain product (`u128` remainder) and once with the
-Montgomery form (`R = 2^64`). The timing is a test that is ignored by default:
-`cargo test --lib trees::tests::bench_modular_power -- --ignored --nocapture`.
+Montgomery form (`R = 2^64`). The timing was made with a temporary ignored test that is not
+kept in the repository; the correctness tests of `src/trees.rs` compare the two forms on
+random odd moduli of every bit length.
 
 | Code | Time for 200 000 powers | Ratio |
 |---|---|---|

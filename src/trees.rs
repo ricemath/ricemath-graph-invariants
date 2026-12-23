@@ -329,34 +329,37 @@ mod tests {
         *state
     }
 
+    /// Checks the held arithmetic of one odd modulus against the plain product.
+    fn check_modulus(p: u64, state: &mut u64) {
+        for _ in 0..16 {
+            let a = next(state) % p;
+            let e = next(state);
+            assert_eq!(pow_mod(a, e, p), pow_mod_plain(a, e, p));
+            let f = super::Mont::new(p);
+            let b = next(state) % p;
+            let product = u64::try_from(u128::from(a) * u128::from(b) % u128::from(p));
+            assert_eq!(
+                f.value_of(f.mul(f.to_mont(a), f.to_mont(b))),
+                product.unwrap_or(0)
+            );
+        }
+    }
+
     #[test]
     fn montgomery_matches_plain_for_odd_moduli() {
         let mut state = 0x5eed_u64;
-        // Odd moduli of every bit length from 2 to 63, and the largest primes of `PRIMES`.
-        let mut moduli: Vec<u64> = Vec::new();
+        // Odd moduli of every bit length from 2 to 63 (eight each), and the largest primes.
         for bits in 2..=63_u32 {
             for _ in 0..8 {
                 let mask = (1_u64 << bits) - 1;
                 let high = 1_u64 << (bits - 1);
-                moduli.push(((next(&mut state) & mask) | high | 1).max(3));
+                check_modulus((next(&mut state) & mask | high | 1).max(3), &mut state);
             }
         }
-        moduli.extend(PRIMES);
-        moduli.push(PRIMES[0] - 2);
-        for &p in &moduli {
-            for _ in 0..16 {
-                let a = next(&mut state) % p;
-                let e = next(&mut state);
-                assert_eq!(pow_mod(a, e, p), pow_mod_plain(a, e, p));
-                let f = super::Mont::new(p);
-                let b = next(&mut state) % p;
-                let product = u64::try_from(u128::from(a) * u128::from(b) % u128::from(p));
-                assert_eq!(
-                    f.value_of(f.mul(f.to_mont(a), f.to_mont(b))),
-                    product.unwrap_or(0)
-                );
-            }
+        for p in PRIMES {
+            check_modulus(p, &mut state);
         }
+        check_modulus(PRIMES[0] - 2, &mut state);
         // Even moduli keep the plain code, and the zero exponent gives one.
         assert_eq!(pow_mod(3, 5, 10), pow_mod_plain(3, 5, 10));
         assert_eq!(pow_mod(7, 0, PRIMES[0]), 1);
@@ -380,34 +383,6 @@ mod tests {
         for p in PRIMES {
             assert_eq!(det_mod(&petersen, p), det_mod_plain(&petersen, p));
         }
-    }
-
-    /// Timing of modular power, plain product against Montgomery (run with `--ignored --nocapture`).
-    #[test]
-    #[ignore = "timing only; run with --ignored --nocapture"]
-    fn bench_modular_power() {
-        let p = PRIMES[0];
-        let mut state = 0x1234_u64;
-        let inputs: Vec<(u64, u64)> = (0..200_000)
-            .map(|_| (next(&mut state) % p, next(&mut state)))
-            .collect();
-        let t0 = std::time::Instant::now();
-        let mut sink = 0_u64;
-        for &(a, e) in &inputs {
-            sink ^= pow_mod_plain(a, e, p);
-        }
-        let plain = t0.elapsed();
-        let t1 = std::time::Instant::now();
-        for &(a, e) in &inputs {
-            sink ^= pow_mod(a, e, p);
-        }
-        let mont = t1.elapsed();
-        println!(
-            "plain {:?} mont {:?} ratio {:.2} (sink {sink})",
-            plain,
-            mont,
-            plain.as_secs_f64() / mont.as_secs_f64()
-        );
     }
 
     #[test]
