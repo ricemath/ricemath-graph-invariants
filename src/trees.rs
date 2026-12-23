@@ -82,9 +82,10 @@ impl Mont {
     fn pow(self, mut a: u64, mut e: u64) -> u64 {
         let mut r = self.to_mont(1);
         while e > 0 {
-            if e & 1 == 1 {
-                r = self.mul(r, a);
-            }
+            // Branch-free select: the product is always formed, and the mask keeps it when the bit is set.
+            let mask = 0_u64.wrapping_sub(e & 1);
+            let product = self.mul(r, a);
+            r = (product & mask) | (r & !mask);
             a = self.mul(a, a);
             e >>= 1;
         }
