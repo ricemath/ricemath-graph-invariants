@@ -2274,3 +2274,15 @@ All checks passed!
 📡 Using build options features, bindings from pyproject.toml
 📦 Including files matching "pyrmathgraphinvariants/_lib/*"
 📦 Built wheel for abi3 Python ≥ 3.11 to ../target/wheels/pyrmathgraphinvariants-0.1.2-cp311-abi3-manylinux_2_34_x86_64.whl
+pyo3 module in use: /home/kevin/.cache/skybuild-keeper-runs/run-148727-e70922794b4847dc8ca95b6b275bd8ee/demand-9960c31db5f94e15a7d3baaee6f63ae9-20261223-035028/work/target/wheel-venv/lib/python3.14/site-packages/pyrmathgraphinvariants/_native_pyo3.abi3.so
+............                                                             [100%]
+12 passed in 0.40s
+
+== Go: build, vet, standard library only (go/)
+
+== Go: gofumpt -l and goimports -l print nothing
+
+== Go: staticcheck and golangci-lint
+0 issues.
+
+== Go: tests with the race detector, benchmarks once
