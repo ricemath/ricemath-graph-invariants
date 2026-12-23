@@ -4,6 +4,7 @@
 
 These changes are in the repository. No package registry has them yet.
 
+- Spanning tree counts and modular powers with an odd modulus are about 7 times faster. The results are the same.
 - C library in `capi/`: static and shared library, a header file, every function, and spectra in `f64` and `f32`. Build it from a checkout.
 - Go, Perl, MATLAB and Octave, and Excel: build each one from a checkout. See the page of each language.
 

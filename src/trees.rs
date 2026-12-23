@@ -82,10 +82,10 @@ impl Mont {
     fn pow(self, mut a: u64, mut e: u64) -> u64 {
         let mut r = self.to_mont(1);
         while e > 0 {
-            // Branch-free select: the product is always formed, and the mask keeps it when the bit is set.
-            let mask = 0_u64.wrapping_sub(e & 1);
-            let product = self.mul(r, a);
-            r = (product & mask) | (r & !mask);
+            // Branch: the product is formed only when the bit is set.
+            if e & 1 == 1 {
+                r = self.mul(r, a);
+            }
             a = self.mul(a, a);
             e >>= 1;
         }
@@ -343,6 +343,25 @@ mod tests {
                 product.unwrap_or(0)
             );
         }
+    }
+
+    /// Kept benchmark of the plain and the held power: `cargo test --release -- --ignored --nocapture bench_pow_mod`.
+    /// The values are integers, so the f32/f64 comparison does not apply: the two forms must be bit-equal.
+    #[test]
+    #[ignore = "benchmark"]
+    fn bench_pow_mod() {
+        use std::time::Instant;
+        let p = 4_611_686_018_427_387_847_u64;
+        let mut state = 7_u64;
+        let inputs: Vec<(u64, u64)> = (0..200_000).map(|_| (next(&mut state) % p, next(&mut state))).collect();
+        let t0 = Instant::now();
+        let x: u64 = inputs.iter().fold(0, |s, &(a, e)| s ^ pow_mod_plain(a, e, p));
+        let plain = t0.elapsed();
+        let t1 = Instant::now();
+        let y: u64 = inputs.iter().fold(0, |s, &(a, e)| s ^ pow_mod(a, e, p));
+        let held = t1.elapsed();
+        assert_eq!(x, y);
+        println!("plain {plain:?} montgomery {held:?} ratio {:.2}", plain.as_secs_f64() / held.as_secs_f64());
     }
 
     #[test]
