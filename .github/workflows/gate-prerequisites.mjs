@@ -572,8 +572,8 @@ test("Maven publishes only v tags after the bundled jar replay", () => {
   ]) {
     assert.ok(publish.includes(`secrets.${secret}`));
   }
-  for (const line of source.split("\n").filter((line) => /^\s*- uses:/.test(line))) {
-    assert.match(line, /^\s*- uses: [\w-]+\/[\w-]+@[a-f0-9]{40} # .+$/);
+  for (const line of source.split("\n").filter((line) => /^\s*(?:-\s*)?uses:/.test(line))) {
+    assert.match(line, /^\s*(?:-\s*)?uses: [\w-]+\/[\w-]+@[a-f0-9]{40} # .+$/);
     assert.doesNotMatch(line, /uses: ricemath\//);
   }
   assert.match(source, /unset RICEMATH_GRAPH_INVARIANTS_LIB JAVA_TOOL_OPTIONS/);
