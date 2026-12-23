@@ -69,7 +69,7 @@ impl Mont {
     }
 
     /// The plain value of a held `a`.
-    fn from_mont(self, a: u64) -> u64 {
+    fn value_of(self, a: u64) -> u64 {
         self.reduce(u128::from(a))
     }
 
@@ -97,7 +97,7 @@ impl Mont {
 fn pow_mod(a: u64, e: u64, p: u64) -> u64 {
     if p % 2 == 1 && a < p {
         let f = Mont::new(p);
-        return f.from_mont(f.pow(f.to_mont(a), e));
+        return f.value_of(f.pow(f.to_mont(a), e));
     }
     pow_mod_plain(a, e, p)
 }
@@ -166,7 +166,7 @@ fn det_mod(g: &Graph, p: u64) -> u64 {
             }
         }
     }
-    f.from_mont(det)
+    f.value_of(det)
 }
 
 /// The determinant of the reduced Laplacian of `g` modulo the prime `p` by the plain product
@@ -352,7 +352,7 @@ mod tests {
                 let b = next(&mut state) % p;
                 let product = u64::try_from(u128::from(a) * u128::from(b) % u128::from(p));
                 assert_eq!(
-                    f.from_mont(f.mul(f.to_mont(a), f.to_mont(b))),
+                    f.value_of(f.mul(f.to_mont(a), f.to_mont(b))),
                     product.unwrap_or(0)
                 );
             }
