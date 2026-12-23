@@ -1,0 +1,1 @@
+- Plan: read AGENTS.md, PLAN.md, src/trees.rs modmul/power; add private Montgomery path for odd moduli; add tests; benchmark; update docs; run tools/gate.sh.
