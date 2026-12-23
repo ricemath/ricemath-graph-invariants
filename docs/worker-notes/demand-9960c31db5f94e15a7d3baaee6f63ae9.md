@@ -1,2 +1,3 @@
 - Plan: read AGENTS.md, PLAN.md, src/trees.rs modmul/power; add private Montgomery path for odd moduli; add tests; benchmark; update docs; run tools/gate.sh.
 - 2026-12-23T09:54:01Z launcher: no commit for 60 s; 211 s elapsed. Files changed so far: CHANGELOG.md, docs/benchmarks.md, docs/worker-notes/demand-9960c31db5f94e15a7d3baaee6f63ae9.md, docs/worker-notes/gate-run.txt, src/trees.rs.
+- 2026-12-23T10:04:40Z launcher: no commit for 60 s; 850 s elapsed. Files changed so far: CHANGELOG.md, docs/benchmarks.md, docs/worker-notes/demand-9960c31db5f94e15a7d3baaee6f63ae9.md, docs/worker-notes/gate-run.txt, src/trees.rs.
