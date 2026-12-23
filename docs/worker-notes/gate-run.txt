@@ -2264,4 +2264,13 @@ All checks passed!
     Checking pyrmathgraphinvariants-pyo3 v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-148727-e70922794b4847dc8ca95b6b275bd8ee/demand-9960c31db5f94e15a7d3baaee6f63ae9-20261223-035028/work/python/pyo3)
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 5.60s
     Finished `release` profile [optimized] target(s) in 0.01s
-.................
+....................                                                     [100%]
+20 passed in 5.87s
+
+== Python: maturin wheel build (pyo3 + ctypes), install, pyo3 module check and replay
+🍹 Building a mixed python/rust project
+🐍 Found CPython 3.14 at /usr/bin/python3
+🔗 Found pyo3 bindings with abi3-py3.11 support
+📡 Using build options features, bindings from pyproject.toml
+📦 Including files matching "pyrmathgraphinvariants/_lib/*"
+📦 Built wheel for abi3 Python ≥ 3.11 to ../target/wheels/pyrmathgraphinvariants-0.1.2-cp311-abi3-manylinux_2_34_x86_64.whl
