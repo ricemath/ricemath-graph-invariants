@@ -244,6 +244,9 @@ for tool in java javac javadoc jar; do
   require_tool "$tool"
 done
 bash java/check.sh
+step "C#: binding tests, NuGet package, replay against the package"
+require_tool dotnet
+bash csharp/check.sh
 step "C library: no_std static library for thumbv7em-none-eabihf"
 cargo rustc --offline --locked $J --release -p ricemath-graph-invariants-capi --lib --crate-type staticlib --no-default-features --target thumbv7em-none-eabihf -- -D warnings
 test -s target/thumbv7em-none-eabihf/release/libricemath_graph_invariants_capi.a
