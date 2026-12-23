@@ -18,7 +18,7 @@ public final class LoaderTest {
                 "--enable-native-access=ALL-UNNAMED", "-cp", classPath,
                 "-Djava.library.path=" + libraryPath));
         if (property != null) command.add("-Dricemath.graph-invariants.lib=" + property);
-        command.add(LoaderTest.class.getName()); command.add("probe");
+        command.add(LoaderTest.class.getName()); command.add(success ? "probe" : "missing");
         var builder = new ProcessBuilder(command).redirectErrorStream(true);
         builder.environment().remove("RICEMATH_GRAPH_INVARIANTS_LIB");
         if (environment != null) builder.environment().put("RICEMATH_GRAPH_INVARIANTS_LIB", environment);
@@ -50,6 +50,10 @@ public final class LoaderTest {
      */
     public static void main(String[] args) throws Exception {
         if (args.length > 0) {
+            if (args[0].equals("missing")) {
+                java.lang.foreign.Linker.nativeLinker();
+                System.setProperty("os.arch", "unsupported");
+            }
             System.out.println(GraphInvariants.version());
             return;
         }
@@ -62,13 +66,16 @@ public final class LoaderTest {
         if (!run(missing, library.toString(), cp, empty.toString(), true).equals(expected)) throw new AssertionError("environment fallback");
         if (!run(null, null, cp, library.getParent().toString(), true).equals(expected)) throw new AssertionError("system loader");
         String failure = run(missing, null, cp, empty.toString(), false);
-        if (!failure.contains("ricemath.graph-invariants.lib") || !failure.contains(library.getFileName().toString())) {
+        if (!failure.contains("ricemath.graph-invariants.lib") || !failure.contains("-unsupported")) {
             throw new AssertionError("loader diagnostic: " + failure);
         }
-        String platform = System.getProperty("os.name").toLowerCase(java.util.Locale.ROOT).replaceAll("[^a-z0-9]", "")
-                + "-" + System.getProperty("os.arch").toLowerCase(java.util.Locale.ROOT);
+        String os = System.getProperty("os.name").toLowerCase(java.util.Locale.ROOT);
+        os = os.contains("win") ? "windows" : os.contains("mac") ? "macos" : "linux";
+        String arch = System.getProperty("os.arch");
+        arch = arch.equals("amd64") ? "x86_64" : arch.equals("arm64") ? "aarch64" : arch;
+        String platform = os + "-" + arch;
         for (String resource : List.of(library.getFileName().toString(),
-                "META-INF/native/" + platform + "/" + library.getFileName())) {
+                "native/" + platform + "/" + library.getFileName())) {
             String bundledCp = bundled(library, resource) + java.io.File.pathSeparator + "target/java/test-classes";
             if (!run(null, null, bundledCp, empty.toString(), true).equals(expected)) throw new AssertionError("jar loader");
             if (!run(library.toString(), null, bundledCp, empty.toString(), true).equals(expected)) throw new AssertionError("property before jar");
