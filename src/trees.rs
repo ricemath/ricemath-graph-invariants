@@ -348,6 +348,7 @@ mod tests {
     /// Kept benchmark of the plain and the held power: `cargo test --release -- --ignored --nocapture bench_pow_mod`.
     /// The values are integers, so the f32/f64 comparison does not apply: the two forms must be bit-equal.
     #[test]
+    #[cfg(feature = "std")]
     #[ignore = "benchmark"]
     fn bench_pow_mod() {
         use std::time::Instant;
