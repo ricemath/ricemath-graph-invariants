@@ -26,10 +26,11 @@ readme = []
 NT = {'rm_graphinv_graph*': 'NGraph', 'rm_graphinv_poly*': 'NPoly', 'rm_graphinv_tutte*': 'NTutte',
       'rm_graphinv_u128*': 'NU128', 'uint64_t*': 'ulong', 'uint32_t*': 'uint', 'int32_t*': 'int',
       'size_t*': 'nuint'}
-RT = {'rm_graphinv_graph*': ('Graph', 'Graph.FromNative(r)'), 'rm_graphinv_poly*': ('Poly', 'Poly.FromNative(r)'),
-      'rm_graphinv_tutte*': ('Tutte', 'Tutte.FromNative(r)'),
-      'rm_graphinv_u128*': ('UInt128', 'new UInt128(r.hi, r.lo)'), 'uint64_t*': ('ulong', 'r'),
-      'uint32_t*': ('uint', 'r'), 'int32_t*': ('bool', 'r != 0'), 'size_t*': ('int', 'checked((int)r)')}
+PN = {'d': 'dimension', 'r': 'rows', 'c': 'columns', 'a': 'first', 'b': 'second'}
+RT = {'rm_graphinv_graph*': ('Graph', 'Graph.FromNative(res)'), 'rm_graphinv_poly*': ('Poly', 'Poly.FromNative(res)'),
+      'rm_graphinv_tutte*': ('Tutte', 'Tutte.FromNative(res)'),
+      'rm_graphinv_u128*': ('UInt128', 'new UInt128(res.hi, res.lo)'), 'uint64_t*': ('ulong', 'res'),
+      'uint32_t*': ('uint', 'res'), 'int32_t*': ('bool', 'res != 0'), 'size_t*': ('int', 'checked((int)res)')}
 
 for name, doc, params in funcs:
     short = name.replace('rm_graphinv_', '')
@@ -80,13 +81,13 @@ for name, doc, params in funcs:
         code = '''    public static int %s(in Graph g, Span<%s> output)
     {
         NGraph ng = g.ToNative();
-        NDetail d = default;
+        NDetail det = default;
         %s dummy = 0;
         fixed (%s* p0 = output)
         {
             %s* p = p0 == null ? &dummy : p0;
-            int st = Native.%s(in ng, p, (nuint)output.Length, out nuint cnt, ref d);
-            Check(st, in d);
+            int st = Native.%s(in ng, p, (nuint)output.Length, out nuint cnt, ref det);
+            Check(st, in det);
             return checked((int)cnt);
         }
     }
@@ -98,10 +99,10 @@ for name, doc, params in funcs:
         code = '''    public static (int A, int B)[] MaximumMatching(in Graph g)
     {
         NGraph ng = g.ToNative();
-        NDetail d = default;
+        NDetail det = default;
         nuint* buf = stackalloc nuint[(2 * Graph.MaxVertices) + 2];
-        int st = Native.%s(in ng, buf, (nuint)((Graph.MaxVertices / 2) + 1), out nuint cnt, ref d);
-        Check(st, in d);
+        int st = Native.%s(in ng, buf, (nuint)((Graph.MaxVertices / 2) + 1), out nuint cnt, ref det);
+        Check(st, in det);
         var pairs = new (int A, int B)[(int)cnt];
         for (int i = 0; i < pairs.Length; i++) { pairs[i] = ((int)buf[2 * i], (int)buf[(2 * i) + 1]); }
         return pairs;
@@ -114,13 +115,13 @@ for name, doc, params in funcs:
         code = '''    public static Graph GraphFromEdges(int n, ReadOnlySpan<int> edges)
     {
         if (edges.Length % 2 != 0) { throw RiceMathException.Argument("edges", "edges must hold pairs of endpoints"); }
-        NDetail d = default;
+        NDetail det = default;
         nuint[] e = new nuint[edges.Length + 1];
         for (int i = 0; i < edges.Length; i++) { e[i] = Size(edges[i], "edges"); }
         fixed (nuint* pe = e)
         {
-            int st = Native.rm_graphinv_graph_from_edges(Size(n, "n"), pe, (nuint)(edges.Length / 2), out NGraph r, ref d);
-            Check(st, in d);
+            int st = Native.rm_graphinv_graph_from_edges(Size(n, "n"), pe, (nuint)(edges.Length / 2), out NGraph res, ref det);
+            Check(st, in det);
             return Graph.FromNative(r);
         }
     }
@@ -134,25 +135,25 @@ for name, doc, params in funcs:
     outt = None
     for t, n in ps:
         if n == 'detail':
-            call.append('ref d')
+            call.append('ref det')
         elif t == 'const rm_graphinv_graph*':
             sigp.append('in Graph g')
             pre.append('NGraph ng = g.ToNative();')
             call.append('in ng')
         elif n == 'out':
             outt = t
-            call.append('out ' + NT[t] + ' r')
+            call.append('out ' + NT[t] + ' res')
         elif t == 'size_t':
-            sigp.append('int ' + n)
-            call.append('Size(%s, "%s")' % (n, n))
+            sigp.append('int ' + PN.get(n, n))
+            call.append('Size(%s, "%s")' % (PN.get(n, n), n))
         elif t == 'uint32_t':
             sigp.append('uint ' + n)
             call.append(n)
         else:
             raise Exception((name, t, n))
     rtype, conv = RT[outt]
-    pre.append('NDetail d = default;')
-    code = '    public static %s %s(%s)\n    {\n%s\n        int st = Native.%s(%s);\n        Check(st, in d);\n        return %s;\n    }\n' % (
+    pre.append('NDetail det = default;')
+    code = '    public static %s %s(%s)\n    {\n%s\n        int st = Native.%s(%s);\n        Check(st, in det);\n        return %s;\n    }\n' % (
         rtype, pas(short), ', '.join(sigp), '\n'.join('        ' + x for x in pre), name, ', '.join(call), conv)
     pub.append('    /// <summary>%s</summary>\n' % doc + code)
     readme.append((name, '%s %s(%s)' % (rtype, pas(short), ', '.join(sigp)), doc, None))
