@@ -410,7 +410,7 @@ function setupCommands(source, files = locks) {
 
 // These commands are supplied by the Ubuntu image or the pinned CI toolchains.
 const runnerTools = new Set(
-  "awk bash cat cp cut diff dirname env find git grep gzip head mkdir nice node npm perl podchecker printf prove python3 sed sh sort tar test wc cargo rustc rustup go".split(
+  "awk bash cat cp cut diff dotnet dirname env find git grep gzip head mkdir nice node npm perl podchecker printf prove python3 sed sh sort tar test wc cargo rustc rustup go".split(
     " ",
   ),
 );
@@ -579,6 +579,35 @@ test("Maven publishes only v tags after the bundled jar replay", () => {
   assert.match(source, /unset RICEMATH_GRAPH_INVARIANTS_LIB JAVA_TOOL_OPTIONS/);
   assert.match(source, /-Djava.library.path= -cp/);
   assert.match(source, /com\.ricemath\.graphinvariants\.BindingTest/);
+  const cRelease = readFileSync(new URL("c-release.yml", import.meta.url), "utf8");
+  const targets = (text) => [...text.matchAll(/- target: (\S+)\s+os: (\S+)/g)].map((m) => m.slice(1));
+  assert.deepEqual(targets(source), targets(cRelease));
+  const replay = source.slice(source.indexOf("\n  replay:"), source.indexOf("\n  publish:"));
+  const runners = /os: \[([^\]]+)\]/.exec(replay)[1].split(", ");
+  assert.deepEqual(runners, targets(cRelease).map((row) => row[1]));
+});
+
+test("NuGet publishes only v tags after the replay of the one package", () => {
+  const source = readFileSync(new URL("nuget.yml", import.meta.url), "utf8");
+  assert.match(source, /tags: \['v\*'\]/);
+  assert.match(source, /workflow_dispatch:/);
+  const publish = source.slice(source.indexOf("\n  publish:"));
+  assert.match(publish, /needs: \[pack, replay\]/);
+  assert.match(
+    publish,
+    /if: github.event_name == 'push' && github.ref_type == 'tag' && startsWith\(github.ref, 'refs\/tags\/v'\)/,
+  );
+  assert.match(publish, /environment: nuget/);
+  assert.match(publish, /Version already on NuGet; nothing to publish/);
+  assert.match(publish, /nuget secret NUGET_API_KEY is not set/);
+  assert.match(publish, /if: steps.nuget.outputs.needed == 'true'/);
+  assert.equal(source.split("dotnet nuget push").length - 1, 1);
+  assert.equal(source.slice(0, source.indexOf("\n  publish:")).includes("nuget push"), false);
+  for (const line of source.split("\n").filter((line) => /^\s*(?:-\s*)?uses:/.test(line))) {
+    assert.match(line, /^\s*(?:-\s*)?uses: [\w-]+\/[\w-]+@[a-f0-9]{40} # .+$/);
+    assert.doesNotMatch(line, /uses: ricemath\//);
+  }
+  assert.match(source, /unset RICEMATH_GRAPH_INVARIANTS_LIB/);
   const cRelease = readFileSync(new URL("c-release.yml", import.meta.url), "utf8");
   const targets = (text) => [...text.matchAll(/- target: (\S+)\s+os: (\S+)/g)].map((m) => m.slice(1));
   assert.deepEqual(targets(source), targets(cRelease));

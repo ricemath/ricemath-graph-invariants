@@ -1,0 +1,197 @@
+name: NuGet
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_BUILD_JOBS: '2'
+  CARGO_TERM_COLOR: never
+  DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+  DOTNET_NOLOGO: '1'
+  GIT_CONFIG_COUNT: '2'
+  GIT_CONFIG_KEY_0: core.autocrlf
+  GIT_CONFIG_VALUE_0: 'false'
+  GIT_CONFIG_KEY_1: core.eol
+  GIT_CONFIG_VALUE_1: lf
+
+concurrency:
+  group: nuget-${{ github.ref }}
+
+jobs:
+  native:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: x86_64-unknown-linux-gnu
+            os: ubuntu-24.04
+            rid: linux-x64
+            file: libricemath_graph_invariants_capi.so
+          - target: aarch64-unknown-linux-gnu
+            os: ubuntu-24.04-arm
+            rid: linux-arm64
+            file: libricemath_graph_invariants_capi.so
+          - target: x86_64-apple-darwin
+            os: macos-15-intel
+            rid: osx-x64
+            file: libricemath_graph_invariants_capi.dylib
+          - target: aarch64-apple-darwin
+            os: macos-15
+            rid: osx-arm64
+            file: libricemath_graph_invariants_capi.dylib
+          - target: x86_64-pc-windows-msvc
+            os: windows-2025
+            rid: win-x64
+            file: ricemath_graph_invariants_capi.dll
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: dtolnay/rust-toolchain@e97e2d8cc328f1b50210efc529dca0028893a2d9 # stable
+        with:
+          toolchain: 1.100.1
+          targets: ${{ matrix.target }}
+      - name: Build on the native runner
+        env:
+          TARGET: ${{ matrix.target }}
+          RID: ${{ matrix.rid }}
+          FILE: ${{ matrix.file }}
+        run: |
+          cargo fetch --locked --target "$TARGET"
+          nice -n 10 cargo build --offline --locked --release -j 2 --target "$TARGET" -p ricemath-graph-invariants-capi
+          mkdir -p "staging/runtimes/$RID/native"
+          cp "target/$TARGET/release/$FILE" "staging/runtimes/$RID/native/"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: nuget-native-${{ matrix.target }}
+          path: staging/
+          if-no-files-found: error
+
+  pack:
+    needs: native
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: nuget-native-*
+          merge-multiple: true
+          path: target/csharp/staging
+      - name: Check the platform set and the tag
+        env:
+          TAG: ${{ github.ref_name }}
+          REF_TYPE: ${{ github.ref_type }}
+        run: |
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
+          import tomllib
+          root = Path('target/csharp/staging/runtimes')
+          expected = {'linux-x64', 'linux-arm64', 'osx-x64', 'osx-arm64', 'win-x64'}
+          assert {p.name for p in root.iterdir()} == expected
+          assert all(len(list((p / 'native').iterdir())) == 1 for p in root.iterdir())
+          version = tomllib.loads(Path('Cargo.toml').read_text())['package']['version']
+          if os.environ['REF_TYPE'] == 'tag':
+              assert os.environ['TAG'] == 'v' + version, 'Tag must equal v plus the crate version'
+          PY
+      - name: Pack one package with the C library of every platform
+        run: |
+          version=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -n 1)
+          dotnet pack csharp/src/RiceMath.GraphInvariants.csproj -c Release -p:NativeStaging="$PWD/target/csharp/staging" -o target/csharp/nupkg
+          pkg="target/csharp/nupkg/RiceMath.GraphInvariants.$version.nupkg"
+          test -f "$pkg"
+          for rid in linux-x64 linux-arm64 osx-x64 osx-arm64 win-x64; do
+            python3 -I csharp/tools/check_package.py "$pkg" "$version" "$rid"
+          done
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: nuget-package
+          path: target/csharp/nupkg/*.nupkg
+          if-no-files-found: error
+
+  replay:
+    needs: pack
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, ubuntu-24.04-arm, macos-15-intel, macos-15, windows-2025]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: nuget-package
+          path: target/csharp/nupkg
+      - name: Replay the same package on every platform
+        run: |
+          command -v dotnet >/dev/null || { echo '::error::the runner has no .NET SDK'; exit 1; }
+          version=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -n 1)
+          project=csharp/package-test/RiceMath.GraphInvariants.PackageTest.csproj
+          dotnet restore "$project" --source "$PWD/target/csharp/nupkg" -p:PackageVersion="$version" --packages "$PWD/target/csharp/packages"
+          dotnet build "$project" --no-restore -warnaserror -p:PackageVersion="$version"
+          unset RICEMATH_GRAPH_INVARIANTS_LIB LD_LIBRARY_PATH DYLD_LIBRARY_PATH
+          dotnet target/csharp/RiceMath.GraphInvariants.PackageTest/bin/Debug/net10.0/RiceMath.GraphInvariants.PackageTest.dll
+
+  publish:
+    needs: [pack, replay]
+    if: github.event_name == 'push' && github.ref_type == 'tag' && startsWith(github.ref, 'refs/tags/v')
+    environment: nuget
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Check the secret and skip a version already on NuGet
+        id: nuget
+        env:
+          NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
+        run: |
+          test -n "$NUGET_API_KEY" || { echo "::error::nuget secret NUGET_API_KEY is not set"; exit 1; }
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
+          import tomllib
+          import urllib.error
+          import urllib.request
+          version = tomllib.loads(Path('Cargo.toml').read_text())['package']['version']
+          assert os.environ['GITHUB_REF_NAME'] == 'v' + version
+          url = f'https://api.nuget.org/v3-flatcontainer/ricemath.graphinvariants/{version}/ricemath.graphinvariants.nuspec'
+          try:
+              with urllib.request.urlopen(url, timeout=30) as response:
+                  assert response.status == 200
+              exists = True
+          except urllib.error.HTTPError as error:
+              if error.code != 404:
+                  raise
+              exists = False
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
+              print(f'needed={str(not exists).lower()}', file=output)
+          print('Version already on NuGet; nothing to publish' if exists else 'Version is new')
+          PY
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: steps.nuget.outputs.needed == 'true'
+        with:
+          name: nuget-package
+          path: tested-package
+      - name: Push the tested package to NuGet
+        if: steps.nuget.outputs.needed == 'true'
+        env:
+          NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
+        run: |
+          for pkg in tested-package/*.nupkg; do
+            dotnet nuget push "$pkg" --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json --skip-duplicate
+          done

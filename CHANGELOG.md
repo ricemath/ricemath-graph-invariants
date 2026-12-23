@@ -6,6 +6,7 @@ These changes are in the repository. No package registry has them yet.
 
 - Spanning tree counts and modular powers with an odd modulus are about 7 times faster. The results are the same.
 - C library in `capi/`: static and shared library, a header file, every function, and spectra in `f64` and `f32`. Build it from a checkout.
+- C# and .NET: the NuGet package `RiceMath.GraphInvariants` has the C library for each platform. The workflow `nuget.yml` builds it; no package is published yet.
 - Go, Perl, MATLAB and Octave, and Excel: build each one from a checkout. See the page of each language.
 
 ## Rust 0.1.2 and Python 0.1.2 (2026-12-14)

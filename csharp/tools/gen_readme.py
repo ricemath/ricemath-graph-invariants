@@ -66,9 +66,20 @@ F# and Visual Basic call the same assembly.
 
 ## Install
 
-Reference the assembly `RiceMath.GraphInvariants.dll` from your project. Build it with
-`dotnet build csharp/src` in a source checkout. Build the C library with
-`cargo build --release -p ricemath-graph-invariants-capi`.
+```
+dotnet add package RiceMath.GraphInvariants
+```
+
+The package has the C library inside, so you install nothing else. It has no package dependency.
+It holds the C library in `runtimes/<rid>/native/` for these platforms:
+
+- `linux-x64` and `linux-arm64`
+- `osx-x64` and `osx-arm64`
+- `win-x64`
+
+`win-arm64` is not built: the C release workflows build no Windows Arm library. On that platform, build the C library
+with `cargo build --release -p ricemath-graph-invariants-capi` and set the variable below.
+To build the package from a source checkout, run `dotnet pack csharp/src` and see `csharp/check.sh`.
 
 The assembly looks for the C library in this order:
 
