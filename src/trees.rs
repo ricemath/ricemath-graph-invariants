@@ -284,7 +284,8 @@ pub fn spanning_tree_count(g: &Graph) -> Result<u128, Error> {
 #[cfg(test)]
 mod tests {
     use super::{
-        PRIMES, det_mod, det_mod_plain, inv_mod, mul_mod, pow_mod, pow_mod_plain, spanning_tree_count,
+        PRIMES, det_mod, det_mod_plain, inv_mod, mul_mod, pow_mod, pow_mod_plain,
+        spanning_tree_count,
     };
     use crate::error::Error;
     use crate::graph::Graph;
@@ -350,7 +351,10 @@ mod tests {
                 let f = super::Mont::new(p);
                 let b = next(&mut state) % p;
                 let product = u64::try_from(u128::from(a) * u128::from(b) % u128::from(p));
-                assert_eq!(f.from_mont(f.mul(f.to_mont(a), f.to_mont(b))), product.unwrap_or(0));
+                assert_eq!(
+                    f.from_mont(f.mul(f.to_mont(a), f.to_mont(b))),
+                    product.unwrap_or(0)
+                );
             }
         }
         // Even moduli keep the plain code, and the zero exponent gives one.
@@ -398,7 +402,12 @@ mod tests {
             sink ^= pow_mod(a, e, p);
         }
         let mont = t1.elapsed();
-        println!("plain {:?} mont {:?} ratio {:.2} (sink {sink})", plain, mont, plain.as_secs_f64() / mont.as_secs_f64());
+        println!(
+            "plain {:?} mont {:?} ratio {:.2} (sink {sink})",
+            plain,
+            mont,
+            plain.as_secs_f64() / mont.as_secs_f64()
+        );
     }
 
     #[test]
