@@ -84,6 +84,9 @@ fn gcd(mut a: usize, mut b: usize) -> usize {
     a
 }
 
+/// Tells you how many different graphs you can draw on `n` named vertices. Use it to count
+/// all graphs when the names of the vertices matter.
+///
 /// The number of labeled graphs on `n` vertices, `2^(n (n-1) / 2)`; `n = 0` gives 1.
 ///
 /// # Usage
@@ -119,6 +122,12 @@ fn gcd(mut a: usize, mut b: usize) -> usize {
 /// assert_eq!(count, 64);
 /// ```
 ///
+/// # How it fits
+///
+/// The count is `2^(n (n-1) / 2)`. Call [`connected_labeled_graph_count`] for the connected
+/// ones, [`unlabeled_graph_count`] to count each shape once, and [`labeled_tree_count`] for
+/// the trees.
+///
 /// # See also
 ///
 /// - [`connected_labeled_graph_count`]: restricts to connected graphs.
@@ -131,6 +140,9 @@ pub fn labeled_graph_count(n: usize) -> Result<u128, Error> {
     2u128.checked_pow(e).ok_or_else(overflow)
 }
 
+/// Tells you how many of the graphs on `n` named vertices are in one piece. Use it to count
+/// networks that stay joined.
+///
 /// The number of connected labeled graphs on `n` vertices,
 /// `c_n = g_n - sum_{k=1}^{n-1} C(n-1, k-1) c_k g_(n-k)`; `n = 0` gives 1.
 ///
@@ -167,6 +179,12 @@ pub fn labeled_graph_count(n: usize) -> Result<u128, Error> {
 /// assert_eq!(count, 38);
 /// ```
 ///
+/// # How it fits
+///
+/// Call [`labeled_graph_count`] for all graphs, [`labeled_tree_count`] for the connected
+/// graphs with no cycle, and [`component_count`](crate::component_count) for the pieces of
+/// one given graph.
+///
 /// # See also
 ///
 /// - [`labeled_graph_count`]: includes disconnected graphs.
@@ -195,6 +213,9 @@ pub fn connected_labeled_graph_count(n: usize) -> Result<u128, Error> {
     at(&c, n)
 }
 
+/// Tells you how many trees you can build on `n` named vertices. Use it to count trees when
+/// the names of the vertices matter.
+///
 /// The number of labeled trees on `n` vertices, `n^(n-2)` (1 for `n` = 0 and 1).
 ///
 /// # Usage
@@ -230,6 +251,14 @@ pub fn connected_labeled_graph_count(n: usize) -> Result<u128, Error> {
 /// assert_eq!(count, 125);
 /// ```
 ///
+/// # How it fits
+///
+/// The count is given by [Cayley's
+/// formula](https://en.wikipedia.org/wiki/Cayley%27s_formula). Call
+/// [`unlabeled_tree_count`] to count each shape once.
+/// [`spanning_tree_count`](crate::spanning_tree_count) of a complete graph gives the same
+/// number.
+///
 /// # See also
 ///
 /// - [`unlabeled_tree_count`]: counts tree shapes without vertex labels.
@@ -245,6 +274,9 @@ pub fn labeled_tree_count(n: usize) -> Result<u128, Error> {
     base.checked_pow(e).ok_or_else(overflow)
 }
 
+/// Tells you how many graphs on `n` vertices are different when you ignore the names of the
+/// vertices. Use it to count the shapes of graphs.
+///
 /// The number of unlabeled graphs on `n` vertices (Polya's count over the cycle types of
 /// the symmetric group); `n = 0` gives 1.
 ///
@@ -280,6 +312,13 @@ pub fn labeled_tree_count(n: usize) -> Result<u128, Error> {
 /// let count = unlabeled_graph_count(4).unwrap();
 /// assert_eq!(count, 11);
 /// ```
+///
+/// # How it fits
+///
+/// The method is [Pólya's
+/// counting](https://en.wikipedia.org/wiki/P%C3%B3lya_enumeration_theorem). Call
+/// [`labeled_graph_count`] for the count with names, and [`unlabeled_tree_count`] for the
+/// trees only.
 ///
 /// # See also
 ///
@@ -390,6 +429,9 @@ fn rooted_counts(n: usize) -> Result<[u128; 85], Error> {
     Ok(r)
 }
 
+/// Tells you how many trees on `n` vertices are different when you ignore the names of the
+/// vertices. Use it to count the shapes of trees.
+///
 /// The number of unlabeled (free) trees on `n` vertices (Otter's formula from the rooted
 /// tree recursion); `n = 0` gives 1.
 ///
@@ -425,6 +467,11 @@ fn rooted_counts(n: usize) -> Result<[u128; 85], Error> {
 /// let count = unlabeled_tree_count(7).unwrap();
 /// assert_eq!(count, 11);
 /// ```
+///
+/// # How it fits
+///
+/// Call [`labeled_tree_count`] for the count with names, and [`unlabeled_graph_count`] for
+/// all graphs, not only trees.
 ///
 /// # See also
 ///

@@ -250,6 +250,9 @@ fn deletion_contraction(mut g: Multi) -> Result<TuttePoly, Error> {
     shift(&add_polys(&deleted, &contracted)?, bridges, loops)
 }
 
+/// Gives the Tutte polynomial of a graph. You can read counts from it, such as the number
+/// of spanning trees. Use it when you want many facts from one result.
+///
 /// The Tutte polynomial `T(x, y)` of `g`.
 ///
 /// A graph with no edge has `T = 1`. For an edge `e`, `T` is `y T(g - e)` when `e` is a
@@ -289,6 +292,15 @@ fn deletion_contraction(mut g: Multi) -> Result<TuttePoly, Error> {
 /// let t = tutte_polynomial(&Graph::cycle(3).unwrap()).unwrap(); // x^2 + x + y
 /// assert_eq!((t.coefficient(2, 0), t.coefficient(1, 0), t.coefficient(0, 1)), (1, 1, 1));
 /// ```
+///
+/// # How it fits
+///
+/// The method is [deletion and
+/// contraction](https://en.wikipedia.org/wiki/Deletion%E2%80%93contraction_formula) of
+/// edges; see the [Tutte polynomial](https://en.wikipedia.org/wiki/Tutte_polynomial). Call
+/// [`spanning_tree_count`](crate::spanning_tree_count) when you need only the tree count,
+/// and [`chromatic_polynomial`](crate::chromatic_polynomial) when you need only the
+/// colourings.
 ///
 /// # See also
 ///

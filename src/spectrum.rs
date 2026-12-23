@@ -56,6 +56,9 @@ fn spectrum_of<T: Float>(g: &Graph, kind: Kind, out: &mut [T]) -> Result<usize, 
     symmetric_eigenvalues(&mut a, g.order(), out)
 }
 
+/// Gives the eigenvalues of the adjacency matrix of a graph, from low to high, as decimal
+/// numbers. Use it to study how the edges of a graph are laid out.
+///
 /// The eigenvalues of the adjacency matrix of `g`, ascending, in `out[..n]`; returns
 /// `n = g.order()`.
 ///
@@ -99,6 +102,14 @@ fn spectrum_of<T: Float>(g: &Graph, kind: Kind, out: &mut [T]) -> Result<usize, 
 /// assert!((ev[9] - 3.0).abs() < 1e-13);
 /// ```
 ///
+/// # How it fits
+///
+/// The method is the [cyclic Jacobi
+/// method](https://en.wikipedia.org/wiki/Jacobi_eigenvalue_algorithm). Call
+/// [`laplacian_spectrum`] or [`signless_laplacian_spectrum`] for the degree-based matrices.
+/// Call [`characteristic_polynomial`](crate::characteristic_polynomial) when you need the
+/// same values as the roots of an exact polynomial.
+///
 /// # See also
 ///
 /// - [`laplacian_spectrum`]: of `D - A`.
@@ -108,6 +119,10 @@ pub fn adjacency_spectrum<T: Float>(g: &Graph, out: &mut [T]) -> Result<usize, E
     spectrum_of(g, Kind::Adjacency, out)
 }
 
+/// Gives the eigenvalues of the Laplacian matrix of a graph, from low to high, as decimal
+/// numbers. The number of zeros is the number of separate pieces of the graph. Use it for
+/// questions about connection and flow.
+///
 /// The eigenvalues of the Laplacian `L = D - A` of `g`, ascending, in `out[..n]`; returns
 /// `n = g.order()`.
 ///
@@ -145,6 +160,14 @@ pub fn adjacency_spectrum<T: Float>(g: &Graph, out: &mut [T]) -> Result<usize, E
 /// assert!(ev[0].abs() < 1e-14 && (ev[3] - 4.0).abs() < 1e-14);
 /// ```
 ///
+/// # How it fits
+///
+/// The method is the [cyclic Jacobi
+/// method](https://en.wikipedia.org/wiki/Jacobi_eigenvalue_algorithm). Call
+/// [`component_count`](crate::component_count) for the exact number of pieces, and
+/// [`spanning_tree_count`](crate::spanning_tree_count) for the exact number of spanning
+/// trees. Call [`normalized_laplacian_spectrum`] for values that the degrees scale.
+///
 /// # See also
 ///
 /// - [`signless_laplacian_spectrum`]: of `D + A`.
@@ -155,6 +178,9 @@ pub fn laplacian_spectrum<T: Float>(g: &Graph, out: &mut [T]) -> Result<usize, E
     spectrum_of(g, Kind::Laplacian, out)
 }
 
+/// Gives the eigenvalues of the signless Laplacian matrix (degrees plus adjacency), from
+/// low to high, as decimal numbers. Use it to study the bipartite pieces of a graph.
+///
 /// The eigenvalues of the signless Laplacian `Q = D + A` of `g`, ascending, in `out[..n]`;
 /// returns `n = g.order()`.
 ///
@@ -192,6 +218,13 @@ pub fn laplacian_spectrum<T: Float>(g: &Graph, out: &mut [T]) -> Result<usize, E
 /// assert!((ev[0] - 1.0).abs() < 1e-14 && (ev[2] - 4.0).abs() < 1e-14); // 1, 1, 4
 /// ```
 ///
+/// # How it fits
+///
+/// The method is the [cyclic Jacobi
+/// method](https://en.wikipedia.org/wiki/Jacobi_eigenvalue_algorithm). Compare it with
+/// [`laplacian_spectrum`], which uses the degrees minus the adjacency. For a [bipartite
+/// graph](https://en.wikipedia.org/wiki/Bipartite_graph) the two spectra are equal.
+///
 /// # See also
 ///
 /// - [`laplacian_spectrum`]: of `D - A`; the same values for a bipartite graph.
@@ -200,6 +233,10 @@ pub fn signless_laplacian_spectrum<T: Float>(g: &Graph, out: &mut [T]) -> Result
     spectrum_of(g, Kind::SignlessLaplacian, out)
 }
 
+/// Gives the eigenvalues of the normalized Laplacian matrix of a graph, from low to high,
+/// as decimal numbers. All values are between 0 and 2, so you can compare graphs of
+/// different sizes.
+///
 /// The eigenvalues of the normalized Laplacian `I - D^(-1/2) A D^(-1/2)` of `g` (0 on the
 /// diagonal of an isolated vertex), ascending, in `out[..n]`; returns `n = g.order()`. They
 /// lie in `[0, 2]`.
@@ -237,6 +274,13 @@ pub fn signless_laplacian_spectrum<T: Float>(g: &Graph, out: &mut [T]) -> Result
 /// assert_eq!(normalized_laplacian_spectrum(&Graph::path(2).unwrap(), &mut ev), Ok(2));
 /// assert!(ev[0].abs() < 1e-15 && (ev[1] - 2.0).abs() < 1e-15);
 /// ```
+///
+/// # How it fits
+///
+/// The method is the [cyclic Jacobi
+/// method](https://en.wikipedia.org/wiki/Jacobi_eigenvalue_algorithm). Call
+/// [`laplacian_spectrum`] for the values without the scaling by the degrees, and
+/// [`adjacency_spectrum`] for the adjacency matrix.
 ///
 /// # See also
 ///

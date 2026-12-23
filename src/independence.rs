@@ -73,6 +73,9 @@ fn independence_of(g: &Graph, set: u32) -> IntPoly {
     add_times_x(&skip_v, &take_v)
 }
 
+/// Counts the independent sets of each size of a graph and gives them as one polynomial.
+/// Use it when you pick items that must not touch.
+///
 /// The independence polynomial `I(G, x) = sum_k i_k x^k` of `g`.
 ///
 /// `i_k` is the number of independent sets of `k` vertices and `i_0 = 1` (the empty set).
@@ -111,6 +114,12 @@ fn independence_of(g: &Graph, set: u32) -> IntPoly {
 /// assert_eq!(p.coefficients(), &[1, 3]);
 /// ```
 ///
+/// # How it fits
+///
+/// See [independent set](https://en.wikipedia.org/wiki/Independent_set_(graph_theory)).
+/// Call [`independence_number`] for only the largest size, and [`clique_polynomial`] for
+/// the sets in which every pair is joined.
+///
 /// # See also
 ///
 /// [`independence_number`] gives the largest independent set size.
@@ -120,6 +129,9 @@ pub fn independence_polynomial(g: &Graph) -> IntPoly {
     independence_of(g, g.vertex_set())
 }
 
+/// Counts the cliques of each size of a graph and gives them as one polynomial. Use it to
+/// study tight groups in a network.
+///
 /// The clique polynomial of `g`: the independence polynomial of the complement of `g`.
 ///
 /// The coefficient of `x^k` is the number of cliques of `k` vertices. The graph with no
@@ -154,6 +166,12 @@ pub fn independence_polynomial(g: &Graph) -> IntPoly {
 /// assert_eq!(p.coefficients(), &[1, 3, 3, 1]);
 /// ```
 ///
+/// # How it fits
+///
+/// See [clique](https://en.wikipedia.org/wiki/Clique_(graph_theory)). Call
+/// [`clique_number`] for only the largest size, and [`independence_polynomial`] for the
+/// sets with no edge inside.
+///
 /// # See also
 ///
 /// [`clique_number`] gives the largest clique size.
@@ -164,6 +182,9 @@ pub fn clique_polynomial(g: &Graph) -> IntPoly {
     independence_polynomial(&complement)
 }
 
+/// Tells you the size of the largest independent set of a graph. Use it to find the most
+/// items you can pick when no two may touch.
+///
 /// The independence number of `g`: the degree of [`independence_polynomial`].
 ///
 /// This is the number of vertices in a largest independent set, and `0` for the graph with
@@ -197,6 +218,12 @@ pub fn clique_polynomial(g: &Graph) -> IntPoly {
 /// assert_eq!(n, 1);
 /// ```
 ///
+/// # How it fits
+///
+/// See [independent set](https://en.wikipedia.org/wiki/Independent_set_(graph_theory)).
+/// Call [`independence_polynomial`] for the number of sets of each size, and
+/// [`clique_number`] for the matching idea with joined vertices.
+///
 /// # See also
 ///
 /// [`independence_polynomial`] counts independent sets by size.
@@ -206,6 +233,9 @@ pub fn independence_number(g: &Graph) -> usize {
     independence_polynomial(g).degree()
 }
 
+/// Tells you the size of the largest clique of a graph. Use it to find the biggest group in
+/// which everyone knows everyone.
+///
 /// The clique number of `g`: the degree of [`clique_polynomial`].
 ///
 /// This is the number of vertices in a largest clique, and `0` for the graph with no vertex.
@@ -238,6 +268,12 @@ pub fn independence_number(g: &Graph) -> usize {
 /// let n = clique_number(&g);
 /// assert_eq!(n, 3);
 /// ```
+///
+/// # How it fits
+///
+/// See [clique](https://en.wikipedia.org/wiki/Clique_(graph_theory)). Call
+/// [`clique_polynomial`] for the number of cliques of each size.
+/// [`chromatic_number`](crate::chromatic_number) is never less than this number.
 ///
 /// # See also
 ///

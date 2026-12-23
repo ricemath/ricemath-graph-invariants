@@ -44,6 +44,8 @@ pub(crate) fn lowest(set: u32) -> usize {
 }
 
 impl Graph {
+    /// Makes a graph with `n` vertices and no edge. Use it as a start, then add edges.
+    ///
     /// The graph on `n` vertices with no edge.
     ///
     /// # Usage
@@ -69,6 +71,11 @@ impl Graph {
     /// assert_eq!((g.order(), g.size()), (5, 0));
     /// ```
     ///
+    /// # How it fits
+    ///
+    /// Call [`Self::from_edges`] to give all edges at once. Then pass the graph to any
+    /// function of the crate, for example [`component_count`](crate::component_count).
+    ///
     /// # See also
     ///
     /// - [`Self::from_edges`] builds from a checked edge list.
@@ -83,6 +90,8 @@ impl Graph {
         })
     }
 
+    /// Makes a graph from a list of pairs of vertices. Use it to enter your own network.
+    ///
     /// The graph on `n` vertices with the given edges (each a pair of distinct vertices).
     ///
     /// # Usage
@@ -108,6 +117,12 @@ impl Graph {
     /// let g = Graph::from_edges(3, &[[0, 1], [1, 2]]).unwrap();
     /// assert!(g.has_edge(2, 1) && !g.has_edge(0, 2));
     /// ```
+    ///
+    /// # How it fits
+    ///
+    /// Call [`Self::empty`] when you have no edges yet. Then pass the graph to any function
+    /// of the crate, for example [`spanning_tree_count`](crate::spanning_tree_count) or
+    /// [`diameter`](crate::diameter).
     ///
     /// # See also
     ///

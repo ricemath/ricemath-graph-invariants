@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 250" width="760" height="250" role="img" font-family="sans-serif" font-size="14">
+<title>One ring of 4 towns: colours, a pairing and a set that do not touch</title>
+<desc>Three copies of the ring of 4 towns. Left: towns 0 and 2 are blue, towns 1 and 3 are amber, so 2 colours colour the ring properly. Middle: roads 0-1 and 2-3 are drawn thick, a perfect matching. Right: towns 0 and 2 are blue, an independent set of size 2. Illustration, not to scale.</desc>
+<rect x="0" y="0" width="760" height="250" rx="8" fill="#f8fafc" stroke="#6b7280"/>
+<line x1="82" y1="67" x2="178" y2="67" stroke="#1f2937" stroke-width="3" stroke-linecap="round"/>
+<line x1="178" y1="67" x2="178" y2="163" stroke="#1f2937" stroke-width="3" stroke-linecap="round"/>
+<line x1="178" y1="163" x2="82" y2="163" stroke="#1f2937" stroke-width="3" stroke-linecap="round"/>
+<line x1="82" y1="163" x2="82" y2="67" stroke="#1f2937" stroke-width="3" stroke-linecap="round"/>
+<circle cx="82" cy="67" r="13" fill="#2563eb" stroke="#1f2937" stroke-width="2"/>
+<text x="82" y="72" text-anchor="middle" fill="#ffffff" font-weight="bold">0</text>
+<circle cx="178" cy="67" r="13" fill="#d97706" stroke="#1f2937" stroke-width="2"/>
+<text x="178" y="72" text-anchor="middle" fill="#ffffff" font-weight="bold">1</text>
+<circle cx="178" cy="163" r="13" fill="#2563eb" stroke="#1f2937" stroke-width="2"/>
+<text x="178" y="168" text-anchor="middle" fill="#ffffff" font-weight="bold">2</text>
+<circle cx="82" cy="163" r="13" fill="#d97706" stroke="#1f2937" stroke-width="2"/>
+<text x="82" y="168" text-anchor="middle" fill="#ffffff" font-weight="bold">3</text>
+<text x="130" y="32" text-anchor="middle" fill="#1f2937" font-size="14" font-weight="bold">Colouring</text>
+<text x="130" y="200" text-anchor="middle" fill="#1f2937" font-size="14">2 colours are enough</text>
+<text x="130" y="222" text-anchor="middle" fill="#1f2937" font-size="14">chromatic_number = 2</text>
+<line x1="332" y1="67" x2="428" y2="67" stroke="#2563eb" stroke-width="6" stroke-linecap="round"/>
+<line x1="428" y1="67" x2="428" y2="163" stroke="#1f2937" stroke-width="3" stroke-linecap="round"/>
+<line x1="428" y1="163" x2="332" y2="163" stroke="#2563eb" stroke-width="6" stroke-linecap="round"/>
+<line x1="332" y1="163" x2="332" y2="67" stroke="#1f2937" stroke-width="3" stroke-linecap="round"/>
+<circle cx="332" cy="67" r="13" fill="#ffffff" stroke="#1f2937" stroke-width="2"/>
+<text x="332" y="72" text-anchor="middle" fill="#1f2937" font-weight="bold">0</text>
+<circle cx="428" cy="67" r="13" fill="#ffffff" stroke="#1f2937" stroke-width="2"/>
+<text x="428" y="72" text-anchor="middle" fill="#1f2937" font-weight="bold">1</text>
+<circle cx="428" cy="163" r="13" fill="#ffffff" stroke="#1f2937" stroke-width="2"/>
+<text x="428" y="168" text-anchor="middle" fill="#1f2937" font-weight="bold">2</text>
+<circle cx="332" cy="163" r="13" fill="#ffffff" stroke="#1f2937" stroke-width="2"/>
+<text x="332" y="168" text-anchor="middle" fill="#1f2937" font-weight="bold">3</text>
+<text x="380" y="32" text-anchor="middle" fill="#1f2937" font-size="14" font-weight="bold">Perfect matching</text>
+<text x="380" y="200" text-anchor="middle" fill="#1f2937" font-size="14">thick roads share no town</text>
+<text x="380" y="222" text-anchor="middle" fill="#1f2937" font-size="14">perfect_matching_count = 2</text>
+<line x1="582" y1="67" x2="678" y2="67" stroke="#1f2937" stroke-width="3" stroke-linecap="round"/>
+<line x1="678" y1="67" x2="678" y2="163" stroke="#1f2937" stroke-width="3" stroke-linecap="round"/>
+<line x1="678" y1="163" x2="582" y2="163" stroke="#1f2937" stroke-width="3" stroke-linecap="round"/>
+<line x1="582" y1="163" x2="582" y2="67" stroke="#1f2937" stroke-width="3" stroke-linecap="round"/>
+<circle cx="582" cy="67" r="13" fill="#2563eb" stroke="#1f2937" stroke-width="2"/>
+<text x="582" y="72" text-anchor="middle" fill="#ffffff" font-weight="bold">0</text>
+<circle cx="678" cy="67" r="13" fill="#ffffff" stroke="#1f2937" stroke-width="2"/>
+<text x="678" y="72" text-anchor="middle" fill="#1f2937" font-weight="bold">1</text>
+<circle cx="678" cy="163" r="13" fill="#2563eb" stroke="#1f2937" stroke-width="2"/>
+<text x="678" y="168" text-anchor="middle" fill="#ffffff" font-weight="bold">2</text>
+<circle cx="582" cy="163" r="13" fill="#ffffff" stroke="#1f2937" stroke-width="2"/>
+<text x="582" y="168" text-anchor="middle" fill="#1f2937" font-weight="bold">3</text>
+<text x="630" y="32" text-anchor="middle" fill="#1f2937" font-size="14" font-weight="bold">Independent set</text>
+<text x="630" y="200" text-anchor="middle" fill="#1f2937" font-size="14">blue towns are not joined</text>
+<text x="630" y="222" text-anchor="middle" fill="#1f2937" font-size="14">independence_number = 2</text>
+</svg>
