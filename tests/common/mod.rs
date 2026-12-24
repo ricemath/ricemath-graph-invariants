@@ -166,10 +166,9 @@ pub(crate) fn tutte(t: &TuttePoly) -> Vec<i128> {
 
 /// One count as a vector.
 pub(crate) fn one<V: TryInto<i128>>(v: V) -> Vec<i128> {
-    vec![
-        v.try_into()
-            .unwrap_or_else(|_| panic!("a count above i128")),
-    ]
+    vec![v
+        .try_into()
+        .unwrap_or_else(|_| panic!("a count above i128"))]
 }
 
 /// Calls a spectrum function with an output slice of `ints[0]` values and returns the
