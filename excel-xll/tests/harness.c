@@ -125,9 +125,11 @@ static void invalid_inputs(HMODULE dll) {
         const char *shape = rows[i].shape; call.address = GetProcAddress(dll, rows[i].symbol);
         if (call.address == NULL) { check(0); continue; }
         cells[0].val.num = 1;
+        unsigned before = failures;
         if (strcmp(shape, "family") == 0) { expect_error(call.family(-1), xlerrNum); }
         else if (strcmp(shape, "walk") == 0 || strcmp(shape, "vertex") == 0) { expect_error(call.walk(&input, 0), xlerrNum); }
         else if (strcmp(shape, "spectrum") != 0) { expect_error(call.graph(&input), xlerrNum); }
+        if (failures != before) { (void)fprintf(stderr, "invalid input not rejected: %s\n", rows[i].symbol); }
     }
     uint64_t wrong[] = {1}; XLOPER12 scalar = {.val.num = 2, .xltype = xltypeNum};
     check(!replay_value(&scalar, "small", wrong, 1, 0)); check(replay_words("-", wrong, 1, 16) == 0);

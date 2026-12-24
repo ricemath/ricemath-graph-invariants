@@ -35,19 +35,21 @@ static int replay_array(const XLOPER12 *actual, const double *want, size_t lengt
     for (size_t i = 0; i < length; ++i) { if (actual->val.array.lparray[i].xltype != xltypeNum || !bits_equal(actual->val.array.lparray[i].val.num, want[i])) { return 0; } }
     return 1;
 }
+static int replay_matrix(const XLOPER12 *actual, const uint64_t *words, size_t count) {
+    if (count != 33 || words[0] > 32) { return 0; }
+    if (words[0] == 0) { return actual->xltype == xltypeErr && actual->val.err == xlerrNum; }
+    int32_t side = (int32_t)words[0];
+    if (actual->xltype != xltypeMulti || actual->val.array.rows != side || actual->val.array.columns != side || actual->val.array.lparray == NULL) { return 0; }
+    for (uint64_t i = 0; i < words[0] * words[0]; ++i) {
+        if (!bits_equal(actual->val.array.lparray[i].val.num, (double)((words[1 + i / words[0]] >> (i % words[0])) & 1U))) { return 0; }
+    }
+    return 1;
+}
 static int replay_value(const XLOPER12 *actual, const char *shape, const uint64_t *words, size_t count, int code) {
     if (actual == NULL) { return 0; }
     if (code != 0) { int kind = code & 255; return actual->xltype == xltypeErr && actual->val.err == (kind == 1 || kind == 2 ? xlerrNum : xlerrValue); }
     double want[627]; size_t length = replay_numbers(shape, words, count, want); if (length > 627) { return 0; }
-    if (strcmp(shape, "graphout") == 0) {
-        if (count != 33 || words[0] > 32) { return 0; }
-        if (words[0] == 0) { return actual->xltype == xltypeErr && actual->val.err == xlerrNum; }
-        if (actual->xltype != xltypeMulti || actual->val.array.rows != (int32_t)words[0] || actual->val.array.columns != (int32_t)words[0] || actual->val.array.lparray == NULL) { return 0; }
-        for (uint64_t i = 0; i < words[0] * words[0]; ++i) {
-            if (!bits_equal(actual->val.array.lparray[i].val.num, (double)((words[1 + i / words[0]] >> (i % words[0])) & 1U))) { return 0; }
-        }
-        return 1;
-    }
+    if (strcmp(shape, "graphout") == 0) { return replay_matrix(actual, words, count); }
     int array = strcmp(shape, "edges") == 0 || strcmp(shape, "charpoly") == 0 || strcmp(shape, "spectrum") == 0 || strcmp(shape, "tutte") == 0;
     if (!array) { return length == 1 && actual->xltype == xltypeNum && bits_equal(actual->val.num, want[0]); }
     return replay_array(actual, want, length);
