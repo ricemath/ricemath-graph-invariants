@@ -215,467 +215,262 @@
            MOVE 64 TO WS-A
            EVALUATE FUNCTION TRIM(FN-NAME)
            WHEN "characteristic_polynomial"
-               CALL "rm_graphinv_characteristic_polynomial" USING
-                   BY REFERENCE RM-GRAPHINV-GRAPH BY REFERENCE RM-GRAPHINV-POLY RM-GRAPHINV-DETAIL
-                   RETURNING WS-RC
+               CALL "rm_graphinv_characteristic_polynomial" USING BY REFERENCE RM-GRAPHINV-GRAPH BY REFERENCE RM-GRAPHINV-POLY RM-GRAPHINV-DETAIL RETURNING WS-RC
                PERFORM PUT-POLY
            WHEN "laplacian_characteristic_polynomial"
-               CALL "rm_graphinv_laplacian_characteristic_polynomial" USING
-                   BY REFERENCE RM-GRAPHINV-GRAPH BY REFERENCE RM-GRAPHINV-POLY RM-GRAPHINV-DETAIL
-                   RETURNING WS-RC
+               CALL "rm_graphinv_laplacian_characteristic_polynomial" USING BY REFERENCE RM-GRAPHINV-GRAPH BY REFERENCE RM-GRAPHINV-POLY RM-GRAPHINV-DETAIL RETURNING WS-RC
                PERFORM PUT-POLY
            WHEN "chromatic_polynomial"
-               CALL "rm_graphinv_chromatic_polynomial" USING
-                   BY REFERENCE RM-GRAPHINV-GRAPH BY REFERENCE RM-GRAPHINV-POLY RM-GRAPHINV-DETAIL
-                   RETURNING WS-RC
+               CALL "rm_graphinv_chromatic_polynomial" USING BY REFERENCE RM-GRAPHINV-GRAPH BY REFERENCE RM-GRAPHINV-POLY RM-GRAPHINV-DETAIL RETURNING WS-RC
                PERFORM PUT-POLY
            WHEN "matching_polynomial"
-               CALL "rm_graphinv_matching_polynomial" USING
-                   BY REFERENCE RM-GRAPHINV-GRAPH BY REFERENCE RM-GRAPHINV-POLY RM-GRAPHINV-DETAIL
-                   RETURNING WS-RC
+               CALL "rm_graphinv_matching_polynomial" USING BY REFERENCE RM-GRAPHINV-GRAPH BY REFERENCE RM-GRAPHINV-POLY RM-GRAPHINV-DETAIL RETURNING WS-RC
                PERFORM PUT-POLY
            WHEN "independence_polynomial"
-               CALL "rm_graphinv_independence_polynomial" USING
-                   BY REFERENCE RM-GRAPHINV-GRAPH BY REFERENCE RM-GRAPHINV-POLY RM-GRAPHINV-DETAIL
-                   RETURNING WS-RC
+               CALL "rm_graphinv_independence_polynomial" USING BY REFERENCE RM-GRAPHINV-GRAPH BY REFERENCE RM-GRAPHINV-POLY RM-GRAPHINV-DETAIL RETURNING WS-RC
                PERFORM PUT-POLY
            WHEN "clique_polynomial"
-               CALL "rm_graphinv_clique_polynomial" USING
-                   BY REFERENCE RM-GRAPHINV-GRAPH BY REFERENCE RM-GRAPHINV-POLY RM-GRAPHINV-DETAIL
-                   RETURNING WS-RC
+               CALL "rm_graphinv_clique_polynomial" USING BY REFERENCE RM-GRAPHINV-GRAPH BY REFERENCE RM-GRAPHINV-POLY RM-GRAPHINV-DETAIL RETURNING WS-RC
                PERFORM PUT-POLY
            WHEN "tutte_polynomial"
-               CALL "rm_graphinv_tutte_polynomial" USING
-                   BY REFERENCE RM-GRAPHINV-GRAPH BY REFERENCE RM-GRAPHINV-TUTTE RM-GRAPHINV-DETAIL
-                   RETURNING WS-RC
+               CALL "rm_graphinv_tutte_polynomial" USING BY REFERENCE RM-GRAPHINV-GRAPH BY REFERENCE RM-GRAPHINV-TUTTE RM-GRAPHINV-DETAIL RETURNING WS-RC
                PERFORM PUT-TUTTE
            WHEN "chromatic_number"
-               CALL "rm_graphinv_chromatic_number" USING
-                   BY REFERENCE RM-GRAPHINV-GRAPH BY REFERENCE WS-SZ RM-GRAPHINV-DETAIL
-                   RETURNING WS-RC
-               MOVE WS-SZ TO WS-U64
-               PERFORM PUT-U64
+               CALL "rm_graphinv_chromatic_number" USING BY REFERENCE RM-GRAPHINV-GRAPH BY REFERENCE WS-SZ RM-GRAPHINV-DETAIL RETURNING WS-RC
+               MOVE WS-SZ TO WS-U64 PERFORM PUT-U64
            WHEN "independence_number"
-               CALL "rm_graphinv_independence_number" USING
-                   BY REFERENCE RM-GRAPHINV-GRAPH BY REFERENCE WS-SZ RM-GRAPHINV-DETAIL
-                   RETURNING WS-RC
-               MOVE WS-SZ TO WS-U64
-               PERFORM PUT-U64
+               CALL "rm_graphinv_independence_number" USING BY REFERENCE RM-GRAPHINV-GRAPH BY REFERENCE WS-SZ RM-GRAPHINV-DETAIL RETURNING WS-RC
+               MOVE WS-SZ TO WS-U64 PERFORM PUT-U64
            WHEN "clique_number"
-               CALL "rm_graphinv_clique_number" USING
-                   BY REFERENCE RM-GRAPHINV-GRAPH BY REFERENCE WS-SZ RM-GRAPHINV-DETAIL
-                   RETURNING WS-RC
-               MOVE WS-SZ TO WS-U64
-               PERFORM PUT-U64
+               CALL "rm_graphinv_clique_number" USING BY REFERENCE RM-GRAPHINV-GRAPH BY REFERENCE WS-SZ RM-GRAPHINV-DETAIL RETURNING WS-RC
+               MOVE WS-SZ TO WS-U64 PERFORM PUT-U64
            WHEN "component_count"
-               CALL "rm_graphinv_component_count" USING
-                   BY REFERENCE RM-GRAPHINV-GRAPH BY REFERENCE WS-SZ RM-GRAPHINV-DETAIL
-                   RETURNING WS-RC
-               MOVE WS-SZ TO WS-U64
-               PERFORM PUT-U64
+               CALL "rm_graphinv_component_count" USING BY REFERENCE RM-GRAPHINV-GRAPH BY REFERENCE WS-SZ RM-GRAPHINV-DETAIL RETURNING WS-RC
+               MOVE WS-SZ TO WS-U64 PERFORM PUT-U64
            WHEN "diameter"
-               CALL "rm_graphinv_diameter" USING
-                   BY REFERENCE RM-GRAPHINV-GRAPH BY REFERENCE WS-SZ RM-GRAPHINV-DETAIL
-                   RETURNING WS-RC
-               MOVE WS-SZ TO WS-U64
-               PERFORM PUT-U64
+               CALL "rm_graphinv_diameter" USING BY REFERENCE RM-GRAPHINV-GRAPH BY REFERENCE WS-SZ RM-GRAPHINV-DETAIL RETURNING WS-RC
+               MOVE WS-SZ TO WS-U64 PERFORM PUT-U64
            WHEN "radius"
-               CALL "rm_graphinv_radius" USING
-                   BY REFERENCE RM-GRAPHINV-GRAPH BY REFERENCE WS-SZ RM-GRAPHINV-DETAIL
-                   RETURNING WS-RC
-               MOVE WS-SZ TO WS-U64
-               PERFORM PUT-U64
+               CALL "rm_graphinv_radius" USING BY REFERENCE RM-GRAPHINV-GRAPH BY REFERENCE WS-SZ RM-GRAPHINV-DETAIL RETURNING WS-RC
+               MOVE WS-SZ TO WS-U64 PERFORM PUT-U64
            WHEN "girth"
-               CALL "rm_graphinv_girth" USING
-                   BY REFERENCE RM-GRAPHINV-GRAPH BY REFERENCE WS-SZ RM-GRAPHINV-DETAIL
-                   RETURNING WS-RC
-               MOVE WS-SZ TO WS-U64
-               PERFORM PUT-U64
+               CALL "rm_graphinv_girth" USING BY REFERENCE RM-GRAPHINV-GRAPH BY REFERENCE WS-SZ RM-GRAPHINV-DETAIL RETURNING WS-RC
+               MOVE WS-SZ TO WS-U64 PERFORM PUT-U64
            WHEN "triangle_count"
-               CALL "rm_graphinv_triangle_count" USING
-                   BY REFERENCE RM-GRAPHINV-GRAPH BY REFERENCE WS-U64 RM-GRAPHINV-DETAIL
-                   RETURNING WS-RC
+               CALL "rm_graphinv_triangle_count" USING BY REFERENCE RM-GRAPHINV-GRAPH BY REFERENCE WS-U64 RM-GRAPHINV-DETAIL RETURNING WS-RC
                PERFORM PUT-U64
            WHEN "wiener_index"
-               CALL "rm_graphinv_wiener_index" USING
-                   BY REFERENCE RM-GRAPHINV-GRAPH BY REFERENCE WS-U64 RM-GRAPHINV-DETAIL
-                   RETURNING WS-RC
+               CALL "rm_graphinv_wiener_index" USING BY REFERENCE RM-GRAPHINV-GRAPH BY REFERENCE WS-U64 RM-GRAPHINV-DETAIL RETURNING WS-RC
                PERFORM PUT-U64
            WHEN "perfect_matching_count"
-               CALL "rm_graphinv_perfect_matching_count" USING
-                   BY REFERENCE RM-GRAPHINV-GRAPH BY REFERENCE RM-GRAPHINV-U128 RM-GRAPHINV-DETAIL
-                   RETURNING WS-RC
+               CALL "rm_graphinv_perfect_matching_count" USING BY REFERENCE RM-GRAPHINV-GRAPH BY REFERENCE RM-GRAPHINV-U128 RM-GRAPHINV-DETAIL RETURNING WS-RC
                PERFORM PUT-U128
            WHEN "spanning_tree_count"
-               CALL "rm_graphinv_spanning_tree_count" USING
-                   BY REFERENCE RM-GRAPHINV-GRAPH BY REFERENCE RM-GRAPHINV-U128 RM-GRAPHINV-DETAIL
-                   RETURNING WS-RC
+               CALL "rm_graphinv_spanning_tree_count" USING BY REFERENCE RM-GRAPHINV-GRAPH BY REFERENCE RM-GRAPHINV-U128 RM-GRAPHINV-DETAIL RETURNING WS-RC
                PERFORM PUT-U128
            WHEN "labeled_graph_count"
-               CALL "rm_graphinv_labeled_graph_count" USING
-                   BY VALUE WS-ARG BY REFERENCE RM-GRAPHINV-U128 RM-GRAPHINV-DETAIL
-                   RETURNING WS-RC
+               CALL "rm_graphinv_labeled_graph_count" USING BY VALUE WS-ARG BY REFERENCE RM-GRAPHINV-U128 RM-GRAPHINV-DETAIL RETURNING WS-RC
                PERFORM PUT-U128
            WHEN "connected_labeled_graph_count"
-               CALL "rm_graphinv_connected_labeled_graph_count" USING
-                   BY VALUE WS-ARG BY REFERENCE RM-GRAPHINV-U128 RM-GRAPHINV-DETAIL
-                   RETURNING WS-RC
+               CALL "rm_graphinv_connected_labeled_graph_count" USING BY VALUE WS-ARG BY REFERENCE RM-GRAPHINV-U128 RM-GRAPHINV-DETAIL RETURNING WS-RC
                PERFORM PUT-U128
            WHEN "labeled_tree_count"
-               CALL "rm_graphinv_labeled_tree_count" USING
-                   BY VALUE WS-ARG BY REFERENCE RM-GRAPHINV-U128 RM-GRAPHINV-DETAIL
-                   RETURNING WS-RC
+               CALL "rm_graphinv_labeled_tree_count" USING BY VALUE WS-ARG BY REFERENCE RM-GRAPHINV-U128 RM-GRAPHINV-DETAIL RETURNING WS-RC
                PERFORM PUT-U128
            WHEN "unlabeled_graph_count"
-               CALL "rm_graphinv_unlabeled_graph_count" USING
-                   BY VALUE WS-ARG BY REFERENCE RM-GRAPHINV-U128 RM-GRAPHINV-DETAIL
-                   RETURNING WS-RC
+               CALL "rm_graphinv_unlabeled_graph_count" USING BY VALUE WS-ARG BY REFERENCE RM-GRAPHINV-U128 RM-GRAPHINV-DETAIL RETURNING WS-RC
                PERFORM PUT-U128
            WHEN "unlabeled_tree_count"
-               CALL "rm_graphinv_unlabeled_tree_count" USING
-                   BY VALUE WS-ARG BY REFERENCE RM-GRAPHINV-U128 RM-GRAPHINV-DETAIL
-                   RETURNING WS-RC
+               CALL "rm_graphinv_unlabeled_tree_count" USING BY VALUE WS-ARG BY REFERENCE RM-GRAPHINV-U128 RM-GRAPHINV-DETAIL RETURNING WS-RC
                PERFORM PUT-U128
            WHEN "signless_laplacian_characteristic_polynomial"
-               CALL "rm_graphinv_signless_laplacian_characteristic_polynomial" USING
-                   BY REFERENCE RM-GRAPHINV-GRAPH BY REFERENCE RM-GRAPHINV-POLY RM-GRAPHINV-DETAIL
-                   RETURNING WS-RC
+               CALL "rm_graphinv_signless_laplacian_characteristic_polynomial" USING BY REFERENCE RM-GRAPHINV-GRAPH BY REFERENCE RM-GRAPHINV-POLY RM-GRAPHINV-DETAIL RETURNING WS-RC
                PERFORM PUT-POLY
            WHEN "distance_characteristic_polynomial"
-               CALL "rm_graphinv_distance_characteristic_polynomial" USING
-                   BY REFERENCE RM-GRAPHINV-GRAPH BY REFERENCE RM-GRAPHINV-POLY RM-GRAPHINV-DETAIL
-                   RETURNING WS-RC
+               CALL "rm_graphinv_distance_characteristic_polynomial" USING BY REFERENCE RM-GRAPHINV-GRAPH BY REFERENCE RM-GRAPHINV-POLY RM-GRAPHINV-DETAIL RETURNING WS-RC
                PERFORM PUT-POLY
            WHEN "seidel_characteristic_polynomial"
-               CALL "rm_graphinv_seidel_characteristic_polynomial" USING
-                   BY REFERENCE RM-GRAPHINV-GRAPH BY REFERENCE RM-GRAPHINV-POLY RM-GRAPHINV-DETAIL
-                   RETURNING WS-RC
+               CALL "rm_graphinv_seidel_characteristic_polynomial" USING BY REFERENCE RM-GRAPHINV-GRAPH BY REFERENCE RM-GRAPHINV-POLY RM-GRAPHINV-DETAIL RETURNING WS-RC
                PERFORM PUT-POLY
            WHEN "line_graph"
-               CALL "rm_graphinv_line_graph" USING
-                   BY REFERENCE RM-GRAPHINV-GRAPH BY REFERENCE WS-GRAPH2 RM-GRAPHINV-DETAIL
-                   RETURNING WS-RC
+               CALL "rm_graphinv_line_graph" USING BY REFERENCE RM-GRAPHINV-GRAPH BY REFERENCE WS-GRAPH2 RM-GRAPHINV-DETAIL RETURNING WS-RC
                PERFORM PUT-GRAPH
            WHEN "line_graph_f32"
-               CALL "rm_graphinv_line_graph_f32" USING
-                   BY REFERENCE RM-GRAPHINV-GRAPH BY REFERENCE WS-GRAPH2 RM-GRAPHINV-DETAIL
-                   RETURNING WS-RC
+               CALL "rm_graphinv_line_graph_f32" USING BY REFERENCE RM-GRAPHINV-GRAPH BY REFERENCE WS-GRAPH2 RM-GRAPHINV-DETAIL RETURNING WS-RC
                PERFORM PUT-GRAPH
            WHEN "chromatic_index"
-               CALL "rm_graphinv_chromatic_index" USING
-                   BY REFERENCE RM-GRAPHINV-GRAPH BY REFERENCE WS-SZ RM-GRAPHINV-DETAIL
-                   RETURNING WS-RC
-               MOVE WS-SZ TO WS-U64
-               PERFORM PUT-U64
+               CALL "rm_graphinv_chromatic_index" USING BY REFERENCE RM-GRAPHINV-GRAPH BY REFERENCE WS-SZ RM-GRAPHINV-DETAIL RETURNING WS-RC
+               MOVE WS-SZ TO WS-U64 PERFORM PUT-U64
            WHEN "chromatic_index_f32"
-               CALL "rm_graphinv_chromatic_index_f32" USING
-                   BY REFERENCE RM-GRAPHINV-GRAPH BY REFERENCE WS-SZ RM-GRAPHINV-DETAIL
-                   RETURNING WS-RC
-               MOVE WS-SZ TO WS-U64
-               PERFORM PUT-U64
+               CALL "rm_graphinv_chromatic_index_f32" USING BY REFERENCE RM-GRAPHINV-GRAPH BY REFERENCE WS-SZ RM-GRAPHINV-DETAIL RETURNING WS-RC
+               MOVE WS-SZ TO WS-U64 PERFORM PUT-U64
            WHEN "acyclic_orientation_count"
-               CALL "rm_graphinv_acyclic_orientation_count" USING
-                   BY REFERENCE RM-GRAPHINV-GRAPH BY REFERENCE RM-GRAPHINV-U128 RM-GRAPHINV-DETAIL
-                   RETURNING WS-RC
+               CALL "rm_graphinv_acyclic_orientation_count" USING BY REFERENCE RM-GRAPHINV-GRAPH BY REFERENCE RM-GRAPHINV-U128 RM-GRAPHINV-DETAIL RETURNING WS-RC
                PERFORM PUT-U128
            WHEN "acyclic_orientation_count_f32"
-               CALL "rm_graphinv_acyclic_orientation_count_f32" USING
-                   BY REFERENCE RM-GRAPHINV-GRAPH BY REFERENCE RM-GRAPHINV-U128 RM-GRAPHINV-DETAIL
-                   RETURNING WS-RC
+               CALL "rm_graphinv_acyclic_orientation_count_f32" USING BY REFERENCE RM-GRAPHINV-GRAPH BY REFERENCE RM-GRAPHINV-U128 RM-GRAPHINV-DETAIL RETURNING WS-RC
                PERFORM PUT-U128
            WHEN "labeled_rooted_tree_count"
-               CALL "rm_graphinv_labeled_rooted_tree_count" USING
-                   BY VALUE WS-ARG BY REFERENCE RM-GRAPHINV-U128 RM-GRAPHINV-DETAIL
-                   RETURNING WS-RC
+               CALL "rm_graphinv_labeled_rooted_tree_count" USING BY VALUE WS-ARG BY REFERENCE RM-GRAPHINV-U128 RM-GRAPHINV-DETAIL RETURNING WS-RC
                PERFORM PUT-U128
            WHEN "labeled_rooted_tree_count_f32"
-               CALL "rm_graphinv_labeled_rooted_tree_count_f32" USING
-                   BY VALUE WS-ARG BY REFERENCE RM-GRAPHINV-U128 RM-GRAPHINV-DETAIL
-                   RETURNING WS-RC
+               CALL "rm_graphinv_labeled_rooted_tree_count_f32" USING BY VALUE WS-ARG BY REFERENCE RM-GRAPHINV-U128 RM-GRAPHINV-DETAIL RETURNING WS-RC
                PERFORM PUT-U128
            WHEN "labeled_forest_count"
-               CALL "rm_graphinv_labeled_forest_count" USING
-                   BY VALUE WS-ARG BY REFERENCE RM-GRAPHINV-U128 RM-GRAPHINV-DETAIL
-                   RETURNING WS-RC
+               CALL "rm_graphinv_labeled_forest_count" USING BY VALUE WS-ARG BY REFERENCE RM-GRAPHINV-U128 RM-GRAPHINV-DETAIL RETURNING WS-RC
                PERFORM PUT-U128
            WHEN "labeled_forest_count_f32"
-               CALL "rm_graphinv_labeled_forest_count_f32" USING
-                   BY VALUE WS-ARG BY REFERENCE RM-GRAPHINV-U128 RM-GRAPHINV-DETAIL
-                   RETURNING WS-RC
+               CALL "rm_graphinv_labeled_forest_count_f32" USING BY VALUE WS-ARG BY REFERENCE RM-GRAPHINV-U128 RM-GRAPHINV-DETAIL RETURNING WS-RC
                PERFORM PUT-U128
            WHEN "unlabeled_rooted_tree_count"
-               CALL "rm_graphinv_unlabeled_rooted_tree_count" USING
-                   BY VALUE WS-ARG BY REFERENCE RM-GRAPHINV-U128 RM-GRAPHINV-DETAIL
-                   RETURNING WS-RC
+               CALL "rm_graphinv_unlabeled_rooted_tree_count" USING BY VALUE WS-ARG BY REFERENCE RM-GRAPHINV-U128 RM-GRAPHINV-DETAIL RETURNING WS-RC
                PERFORM PUT-U128
            WHEN "unlabeled_rooted_tree_count_f32"
-               CALL "rm_graphinv_unlabeled_rooted_tree_count_f32" USING
-                   BY VALUE WS-ARG BY REFERENCE RM-GRAPHINV-U128 RM-GRAPHINV-DETAIL
-                   RETURNING WS-RC
+               CALL "rm_graphinv_unlabeled_rooted_tree_count_f32" USING BY VALUE WS-ARG BY REFERENCE RM-GRAPHINV-U128 RM-GRAPHINV-DETAIL RETURNING WS-RC
                PERFORM PUT-U128
            WHEN "unlabeled_connected_graph_count"
-               CALL "rm_graphinv_unlabeled_connected_graph_count" USING
-                   BY VALUE WS-ARG BY REFERENCE RM-GRAPHINV-U128 RM-GRAPHINV-DETAIL
-                   RETURNING WS-RC
+               CALL "rm_graphinv_unlabeled_connected_graph_count" USING BY VALUE WS-ARG BY REFERENCE RM-GRAPHINV-U128 RM-GRAPHINV-DETAIL RETURNING WS-RC
                PERFORM PUT-U128
            WHEN "unlabeled_connected_graph_count_f32"
-               CALL "rm_graphinv_unlabeled_connected_graph_count_f32" USING
-                   BY VALUE WS-ARG BY REFERENCE RM-GRAPHINV-U128 RM-GRAPHINV-DETAIL
-                   RETURNING WS-RC
+               CALL "rm_graphinv_unlabeled_connected_graph_count_f32" USING BY VALUE WS-ARG BY REFERENCE RM-GRAPHINV-U128 RM-GRAPHINV-DETAIL RETURNING WS-RC
                PERFORM PUT-U128
            WHEN "unlabeled_forest_count"
-               CALL "rm_graphinv_unlabeled_forest_count" USING
-                   BY VALUE WS-ARG BY REFERENCE RM-GRAPHINV-U128 RM-GRAPHINV-DETAIL
-                   RETURNING WS-RC
+               CALL "rm_graphinv_unlabeled_forest_count" USING BY VALUE WS-ARG BY REFERENCE RM-GRAPHINV-U128 RM-GRAPHINV-DETAIL RETURNING WS-RC
                PERFORM PUT-U128
            WHEN "unlabeled_forest_count_f32"
-               CALL "rm_graphinv_unlabeled_forest_count_f32" USING
-                   BY VALUE WS-ARG BY REFERENCE RM-GRAPHINV-U128 RM-GRAPHINV-DETAIL
-                   RETURNING WS-RC
+               CALL "rm_graphinv_unlabeled_forest_count_f32" USING BY VALUE WS-ARG BY REFERENCE RM-GRAPHINV-U128 RM-GRAPHINV-DETAIL RETURNING WS-RC
                PERFORM PUT-U128
            WHEN "labeled_even_graph_count"
-               CALL "rm_graphinv_labeled_even_graph_count" USING
-                   BY VALUE WS-ARG BY REFERENCE RM-GRAPHINV-U128 RM-GRAPHINV-DETAIL
-                   RETURNING WS-RC
+               CALL "rm_graphinv_labeled_even_graph_count" USING BY VALUE WS-ARG BY REFERENCE RM-GRAPHINV-U128 RM-GRAPHINV-DETAIL RETURNING WS-RC
                PERFORM PUT-U128
            WHEN "labeled_even_graph_count_f32"
-               CALL "rm_graphinv_labeled_even_graph_count_f32" USING
-                   BY VALUE WS-ARG BY REFERENCE RM-GRAPHINV-U128 RM-GRAPHINV-DETAIL
-                   RETURNING WS-RC
+               CALL "rm_graphinv_labeled_even_graph_count_f32" USING BY VALUE WS-ARG BY REFERENCE RM-GRAPHINV-U128 RM-GRAPHINV-DETAIL RETURNING WS-RC
                PERFORM PUT-U128
            WHEN "labeled_bicoloured_graph_count"
-               CALL "rm_graphinv_labeled_bicoloured_graph_count" USING
-                   BY VALUE WS-ARG BY REFERENCE RM-GRAPHINV-U128 RM-GRAPHINV-DETAIL
-                   RETURNING WS-RC
+               CALL "rm_graphinv_labeled_bicoloured_graph_count" USING BY VALUE WS-ARG BY REFERENCE RM-GRAPHINV-U128 RM-GRAPHINV-DETAIL RETURNING WS-RC
                PERFORM PUT-U128
            WHEN "labeled_bicoloured_graph_count_f32"
-               CALL "rm_graphinv_labeled_bicoloured_graph_count_f32" USING
-                   BY VALUE WS-ARG BY REFERENCE RM-GRAPHINV-U128 RM-GRAPHINV-DETAIL
-                   RETURNING WS-RC
+               CALL "rm_graphinv_labeled_bicoloured_graph_count_f32" USING BY VALUE WS-ARG BY REFERENCE RM-GRAPHINV-U128 RM-GRAPHINV-DETAIL RETURNING WS-RC
                PERFORM PUT-U128
            WHEN "domination_polynomial"
-               CALL "rm_graphinv_domination_polynomial" USING
-                   BY REFERENCE RM-GRAPHINV-GRAPH BY REFERENCE RM-GRAPHINV-POLY RM-GRAPHINV-DETAIL
-                   RETURNING WS-RC
+               CALL "rm_graphinv_domination_polynomial" USING BY REFERENCE RM-GRAPHINV-GRAPH BY REFERENCE RM-GRAPHINV-POLY RM-GRAPHINV-DETAIL RETURNING WS-RC
                PERFORM PUT-POLY
            WHEN "domination_polynomial_f32"
-               CALL "rm_graphinv_domination_polynomial_f32" USING
-                   BY REFERENCE RM-GRAPHINV-GRAPH BY REFERENCE RM-GRAPHINV-POLY RM-GRAPHINV-DETAIL
-                   RETURNING WS-RC
+               CALL "rm_graphinv_domination_polynomial_f32" USING BY REFERENCE RM-GRAPHINV-GRAPH BY REFERENCE RM-GRAPHINV-POLY RM-GRAPHINV-DETAIL RETURNING WS-RC
                PERFORM PUT-POLY
            WHEN "domination_number"
-               CALL "rm_graphinv_domination_number" USING
-                   BY REFERENCE RM-GRAPHINV-GRAPH BY REFERENCE WS-SZ RM-GRAPHINV-DETAIL
-                   RETURNING WS-RC
-               MOVE WS-SZ TO WS-U64
-               PERFORM PUT-U64
+               CALL "rm_graphinv_domination_number" USING BY REFERENCE RM-GRAPHINV-GRAPH BY REFERENCE WS-SZ RM-GRAPHINV-DETAIL RETURNING WS-RC
+               MOVE WS-SZ TO WS-U64 PERFORM PUT-U64
            WHEN "domination_number_f32"
-               CALL "rm_graphinv_domination_number_f32" USING
-                   BY REFERENCE RM-GRAPHINV-GRAPH BY REFERENCE WS-SZ RM-GRAPHINV-DETAIL
-                   RETURNING WS-RC
-               MOVE WS-SZ TO WS-U64
-               PERFORM PUT-U64
+               CALL "rm_graphinv_domination_number_f32" USING BY REFERENCE RM-GRAPHINV-GRAPH BY REFERENCE WS-SZ RM-GRAPHINV-DETAIL RETURNING WS-RC
+               MOVE WS-SZ TO WS-U64 PERFORM PUT-U64
            WHEN "independent_domination_number"
-               CALL "rm_graphinv_independent_domination_number" USING
-                   BY REFERENCE RM-GRAPHINV-GRAPH BY REFERENCE WS-SZ RM-GRAPHINV-DETAIL
-                   RETURNING WS-RC
-               MOVE WS-SZ TO WS-U64
-               PERFORM PUT-U64
+               CALL "rm_graphinv_independent_domination_number" USING BY REFERENCE RM-GRAPHINV-GRAPH BY REFERENCE WS-SZ RM-GRAPHINV-DETAIL RETURNING WS-RC
+               MOVE WS-SZ TO WS-U64 PERFORM PUT-U64
            WHEN "independent_domination_number_f32"
-               CALL "rm_graphinv_independent_domination_number_f32" USING
-                   BY REFERENCE RM-GRAPHINV-GRAPH BY REFERENCE WS-SZ RM-GRAPHINV-DETAIL
-                   RETURNING WS-RC
-               MOVE WS-SZ TO WS-U64
-               PERFORM PUT-U64
+               CALL "rm_graphinv_independent_domination_number_f32" USING BY REFERENCE RM-GRAPHINV-GRAPH BY REFERENCE WS-SZ RM-GRAPHINV-DETAIL RETURNING WS-RC
+               MOVE WS-SZ TO WS-U64 PERFORM PUT-U64
            WHEN "vertex_cover_number"
-               CALL "rm_graphinv_vertex_cover_number" USING
-                   BY REFERENCE RM-GRAPHINV-GRAPH BY REFERENCE WS-SZ RM-GRAPHINV-DETAIL
-                   RETURNING WS-RC
-               MOVE WS-SZ TO WS-U64
-               PERFORM PUT-U64
+               CALL "rm_graphinv_vertex_cover_number" USING BY REFERENCE RM-GRAPHINV-GRAPH BY REFERENCE WS-SZ RM-GRAPHINV-DETAIL RETURNING WS-RC
+               MOVE WS-SZ TO WS-U64 PERFORM PUT-U64
            WHEN "vertex_cover_number_f32"
-               CALL "rm_graphinv_vertex_cover_number_f32" USING
-                   BY REFERENCE RM-GRAPHINV-GRAPH BY REFERENCE WS-SZ RM-GRAPHINV-DETAIL
-                   RETURNING WS-RC
-               MOVE WS-SZ TO WS-U64
-               PERFORM PUT-U64
+               CALL "rm_graphinv_vertex_cover_number_f32" USING BY REFERENCE RM-GRAPHINV-GRAPH BY REFERENCE WS-SZ RM-GRAPHINV-DETAIL RETURNING WS-RC
+               MOVE WS-SZ TO WS-U64 PERFORM PUT-U64
            WHEN "matching_number"
-               CALL "rm_graphinv_matching_number" USING
-                   BY REFERENCE RM-GRAPHINV-GRAPH BY REFERENCE WS-SZ RM-GRAPHINV-DETAIL
-                   RETURNING WS-RC
-               MOVE WS-SZ TO WS-U64
-               PERFORM PUT-U64
+               CALL "rm_graphinv_matching_number" USING BY REFERENCE RM-GRAPHINV-GRAPH BY REFERENCE WS-SZ RM-GRAPHINV-DETAIL RETURNING WS-RC
+               MOVE WS-SZ TO WS-U64 PERFORM PUT-U64
            WHEN "matching_number_f32"
-               CALL "rm_graphinv_matching_number_f32" USING
-                   BY REFERENCE RM-GRAPHINV-GRAPH BY REFERENCE WS-SZ RM-GRAPHINV-DETAIL
-                   RETURNING WS-RC
-               MOVE WS-SZ TO WS-U64
-               PERFORM PUT-U64
+               CALL "rm_graphinv_matching_number_f32" USING BY REFERENCE RM-GRAPHINV-GRAPH BY REFERENCE WS-SZ RM-GRAPHINV-DETAIL RETURNING WS-RC
+               MOVE WS-SZ TO WS-U64 PERFORM PUT-U64
            WHEN "hosoya_index"
-               CALL "rm_graphinv_hosoya_index" USING
-                   BY REFERENCE RM-GRAPHINV-GRAPH BY REFERENCE RM-GRAPHINV-U128 RM-GRAPHINV-DETAIL
-                   RETURNING WS-RC
+               CALL "rm_graphinv_hosoya_index" USING BY REFERENCE RM-GRAPHINV-GRAPH BY REFERENCE RM-GRAPHINV-U128 RM-GRAPHINV-DETAIL RETURNING WS-RC
                PERFORM PUT-U128
            WHEN "hosoya_index_f32"
-               CALL "rm_graphinv_hosoya_index_f32" USING
-                   BY REFERENCE RM-GRAPHINV-GRAPH BY REFERENCE RM-GRAPHINV-U128 RM-GRAPHINV-DETAIL
-                   RETURNING WS-RC
+               CALL "rm_graphinv_hosoya_index_f32" USING BY REFERENCE RM-GRAPHINV-GRAPH BY REFERENCE RM-GRAPHINV-U128 RM-GRAPHINV-DETAIL RETURNING WS-RC
                PERFORM PUT-U128
            WHEN "edge_cover_number"
-               CALL "rm_graphinv_edge_cover_number" USING
-                   BY REFERENCE RM-GRAPHINV-GRAPH BY REFERENCE WS-SZ RM-GRAPHINV-DETAIL
-                   RETURNING WS-RC
-               MOVE WS-SZ TO WS-U64
-               PERFORM PUT-U64
+               CALL "rm_graphinv_edge_cover_number" USING BY REFERENCE RM-GRAPHINV-GRAPH BY REFERENCE WS-SZ RM-GRAPHINV-DETAIL RETURNING WS-RC
+               MOVE WS-SZ TO WS-U64 PERFORM PUT-U64
            WHEN "edge_cover_number_f32"
-               CALL "rm_graphinv_edge_cover_number_f32" USING
-                   BY REFERENCE RM-GRAPHINV-GRAPH BY REFERENCE WS-SZ RM-GRAPHINV-DETAIL
-                   RETURNING WS-RC
-               MOVE WS-SZ TO WS-U64
-               PERFORM PUT-U64
+               CALL "rm_graphinv_edge_cover_number_f32" USING BY REFERENCE RM-GRAPHINV-GRAPH BY REFERENCE WS-SZ RM-GRAPHINV-DETAIL RETURNING WS-RC
+               MOVE WS-SZ TO WS-U64 PERFORM PUT-U64
            WHEN "center"
-               CALL "rm_graphinv_center" USING
-                   BY REFERENCE RM-GRAPHINV-GRAPH BY REFERENCE WS-U32 RM-GRAPHINV-DETAIL
-                   RETURNING WS-RC
-               MOVE WS-U32 TO WS-U64
-               PERFORM PUT-U64
+               CALL "rm_graphinv_center" USING BY REFERENCE RM-GRAPHINV-GRAPH BY REFERENCE WS-U32 RM-GRAPHINV-DETAIL RETURNING WS-RC
+               MOVE WS-U32 TO WS-U64 PERFORM PUT-U64
            WHEN "center_f32"
-               CALL "rm_graphinv_center_f32" USING
-                   BY REFERENCE RM-GRAPHINV-GRAPH BY REFERENCE WS-U32 RM-GRAPHINV-DETAIL
-                   RETURNING WS-RC
-               MOVE WS-U32 TO WS-U64
-               PERFORM PUT-U64
+               CALL "rm_graphinv_center_f32" USING BY REFERENCE RM-GRAPHINV-GRAPH BY REFERENCE WS-U32 RM-GRAPHINV-DETAIL RETURNING WS-RC
+               MOVE WS-U32 TO WS-U64 PERFORM PUT-U64
            WHEN "periphery"
-               CALL "rm_graphinv_periphery" USING
-                   BY REFERENCE RM-GRAPHINV-GRAPH BY REFERENCE WS-U32 RM-GRAPHINV-DETAIL
-                   RETURNING WS-RC
-               MOVE WS-U32 TO WS-U64
-               PERFORM PUT-U64
+               CALL "rm_graphinv_periphery" USING BY REFERENCE RM-GRAPHINV-GRAPH BY REFERENCE WS-U32 RM-GRAPHINV-DETAIL RETURNING WS-RC
+               MOVE WS-U32 TO WS-U64 PERFORM PUT-U64
            WHEN "periphery_f32"
-               CALL "rm_graphinv_periphery_f32" USING
-                   BY REFERENCE RM-GRAPHINV-GRAPH BY REFERENCE WS-U32 RM-GRAPHINV-DETAIL
-                   RETURNING WS-RC
-               MOVE WS-U32 TO WS-U64
-               PERFORM PUT-U64
+               CALL "rm_graphinv_periphery_f32" USING BY REFERENCE RM-GRAPHINV-GRAPH BY REFERENCE WS-U32 RM-GRAPHINV-DETAIL RETURNING WS-RC
+               MOVE WS-U32 TO WS-U64 PERFORM PUT-U64
            WHEN "is_bipartite"
-               CALL "rm_graphinv_is_bipartite" USING
-                   BY REFERENCE RM-GRAPHINV-GRAPH BY REFERENCE WS-I32 RM-GRAPHINV-DETAIL
-                   RETURNING WS-RC
-               MOVE WS-I32 TO WS-U64
-               PERFORM PUT-U64
+               CALL "rm_graphinv_is_bipartite" USING BY REFERENCE RM-GRAPHINV-GRAPH BY REFERENCE WS-I32 RM-GRAPHINV-DETAIL RETURNING WS-RC
+               MOVE WS-I32 TO WS-U64 PERFORM PUT-U64
            WHEN "is_bipartite_f32"
-               CALL "rm_graphinv_is_bipartite_f32" USING
-                   BY REFERENCE RM-GRAPHINV-GRAPH BY REFERENCE WS-I32 RM-GRAPHINV-DETAIL
-                   RETURNING WS-RC
-               MOVE WS-I32 TO WS-U64
-               PERFORM PUT-U64
+               CALL "rm_graphinv_is_bipartite_f32" USING BY REFERENCE RM-GRAPHINV-GRAPH BY REFERENCE WS-I32 RM-GRAPHINV-DETAIL RETURNING WS-RC
+               MOVE WS-I32 TO WS-U64 PERFORM PUT-U64
            WHEN "odd_girth"
-               CALL "rm_graphinv_odd_girth" USING
-                   BY REFERENCE RM-GRAPHINV-GRAPH BY REFERENCE WS-SZ RM-GRAPHINV-DETAIL
-                   RETURNING WS-RC
-               MOVE WS-SZ TO WS-U64
-               PERFORM PUT-U64
+               CALL "rm_graphinv_odd_girth" USING BY REFERENCE RM-GRAPHINV-GRAPH BY REFERENCE WS-SZ RM-GRAPHINV-DETAIL RETURNING WS-RC
+               MOVE WS-SZ TO WS-U64 PERFORM PUT-U64
            WHEN "odd_girth_f32"
-               CALL "rm_graphinv_odd_girth_f32" USING
-                   BY REFERENCE RM-GRAPHINV-GRAPH BY REFERENCE WS-SZ RM-GRAPHINV-DETAIL
-                   RETURNING WS-RC
-               MOVE WS-SZ TO WS-U64
-               PERFORM PUT-U64
+               CALL "rm_graphinv_odd_girth_f32" USING BY REFERENCE RM-GRAPHINV-GRAPH BY REFERENCE WS-SZ RM-GRAPHINV-DETAIL RETURNING WS-RC
+               MOVE WS-SZ TO WS-U64 PERFORM PUT-U64
            WHEN "hyper_wiener_index"
-               CALL "rm_graphinv_hyper_wiener_index" USING
-                   BY REFERENCE RM-GRAPHINV-GRAPH BY REFERENCE WS-U64 RM-GRAPHINV-DETAIL
-                   RETURNING WS-RC
+               CALL "rm_graphinv_hyper_wiener_index" USING BY REFERENCE RM-GRAPHINV-GRAPH BY REFERENCE WS-U64 RM-GRAPHINV-DETAIL RETURNING WS-RC
                PERFORM PUT-U64
            WHEN "hyper_wiener_index_f32"
-               CALL "rm_graphinv_hyper_wiener_index_f32" USING
-                   BY REFERENCE RM-GRAPHINV-GRAPH BY REFERENCE WS-U64 RM-GRAPHINV-DETAIL
-                   RETURNING WS-RC
+               CALL "rm_graphinv_hyper_wiener_index_f32" USING BY REFERENCE RM-GRAPHINV-GRAPH BY REFERENCE WS-U64 RM-GRAPHINV-DETAIL RETURNING WS-RC
                PERFORM PUT-U64
            WHEN "degree_distance"
-               CALL "rm_graphinv_degree_distance" USING
-                   BY REFERENCE RM-GRAPHINV-GRAPH BY REFERENCE WS-U64 RM-GRAPHINV-DETAIL
-                   RETURNING WS-RC
+               CALL "rm_graphinv_degree_distance" USING BY REFERENCE RM-GRAPHINV-GRAPH BY REFERENCE WS-U64 RM-GRAPHINV-DETAIL RETURNING WS-RC
                PERFORM PUT-U64
            WHEN "degree_distance_f32"
-               CALL "rm_graphinv_degree_distance_f32" USING
-                   BY REFERENCE RM-GRAPHINV-GRAPH BY REFERENCE WS-U64 RM-GRAPHINV-DETAIL
-                   RETURNING WS-RC
+               CALL "rm_graphinv_degree_distance_f32" USING BY REFERENCE RM-GRAPHINV-GRAPH BY REFERENCE WS-U64 RM-GRAPHINV-DETAIL RETURNING WS-RC
                PERFORM PUT-U64
            WHEN "gutman_index"
-               CALL "rm_graphinv_gutman_index" USING
-                   BY REFERENCE RM-GRAPHINV-GRAPH BY REFERENCE WS-U64 RM-GRAPHINV-DETAIL
-                   RETURNING WS-RC
+               CALL "rm_graphinv_gutman_index" USING BY REFERENCE RM-GRAPHINV-GRAPH BY REFERENCE WS-U64 RM-GRAPHINV-DETAIL RETURNING WS-RC
                PERFORM PUT-U64
            WHEN "gutman_index_f32"
-               CALL "rm_graphinv_gutman_index_f32" USING
-                   BY REFERENCE RM-GRAPHINV-GRAPH BY REFERENCE WS-U64 RM-GRAPHINV-DETAIL
-                   RETURNING WS-RC
+               CALL "rm_graphinv_gutman_index_f32" USING BY REFERENCE RM-GRAPHINV-GRAPH BY REFERENCE WS-U64 RM-GRAPHINV-DETAIL RETURNING WS-RC
                PERFORM PUT-U64
            WHEN "flow_polynomial"
-               CALL "rm_graphinv_flow_polynomial" USING
-                   BY REFERENCE RM-GRAPHINV-GRAPH BY REFERENCE RM-GRAPHINV-POLY RM-GRAPHINV-DETAIL
-                   RETURNING WS-RC
+               CALL "rm_graphinv_flow_polynomial" USING BY REFERENCE RM-GRAPHINV-GRAPH BY REFERENCE RM-GRAPHINV-POLY RM-GRAPHINV-DETAIL RETURNING WS-RC
                PERFORM PUT-POLY
            WHEN "flow_polynomial_f32"
-               CALL "rm_graphinv_flow_polynomial_f32" USING
-                   BY REFERENCE RM-GRAPHINV-GRAPH BY REFERENCE RM-GRAPHINV-POLY RM-GRAPHINV-DETAIL
-                   RETURNING WS-RC
+               CALL "rm_graphinv_flow_polynomial_f32" USING BY REFERENCE RM-GRAPHINV-GRAPH BY REFERENCE RM-GRAPHINV-POLY RM-GRAPHINV-DETAIL RETURNING WS-RC
                PERFORM PUT-POLY
            WHEN "reliability_polynomial"
-               CALL "rm_graphinv_reliability_polynomial" USING
-                   BY REFERENCE RM-GRAPHINV-GRAPH BY REFERENCE RM-GRAPHINV-POLY RM-GRAPHINV-DETAIL
-                   RETURNING WS-RC
+               CALL "rm_graphinv_reliability_polynomial" USING BY REFERENCE RM-GRAPHINV-GRAPH BY REFERENCE RM-GRAPHINV-POLY RM-GRAPHINV-DETAIL RETURNING WS-RC
                PERFORM PUT-POLY
            WHEN "reliability_polynomial_f32"
-               CALL "rm_graphinv_reliability_polynomial_f32" USING
-                   BY REFERENCE RM-GRAPHINV-GRAPH BY REFERENCE RM-GRAPHINV-POLY RM-GRAPHINV-DETAIL
-                   RETURNING WS-RC
+               CALL "rm_graphinv_reliability_polynomial_f32" USING BY REFERENCE RM-GRAPHINV-GRAPH BY REFERENCE RM-GRAPHINV-POLY RM-GRAPHINV-DETAIL RETURNING WS-RC
                PERFORM PUT-POLY
            WHEN "eccentricity"
-               CALL "rm_graphinv_eccentricity" USING
-                   BY REFERENCE RM-GRAPHINV-GRAPH BY VALUE WS-ARG BY REFERENCE WS-SZ RM-GRAPHINV-DETAIL
-                   RETURNING WS-RC
-               MOVE WS-SZ TO WS-U64
-               PERFORM PUT-U64
+               CALL "rm_graphinv_eccentricity" USING BY REFERENCE RM-GRAPHINV-GRAPH BY VALUE WS-ARG BY REFERENCE WS-SZ RM-GRAPHINV-DETAIL RETURNING WS-RC
+               MOVE WS-SZ TO WS-U64 PERFORM PUT-U64
            WHEN "maximum_matching"
-               CALL "rm_graphinv_maximum_matching" USING BY REFERENCE RM-GRAPHINV-GRAPH
-                   WS-PAIRS(1) BY VALUE WS-A
-                   BY REFERENCE WS-COUNT RM-GRAPHINV-DETAIL
-                   RETURNING WS-RC
-               MOVE WS-COUNT TO WS-U64
-               PERFORM PUT-U64
+               CALL "rm_graphinv_maximum_matching" USING BY REFERENCE RM-GRAPHINV-GRAPH WS-PAIRS(1) BY VALUE WS-A BY REFERENCE WS-COUNT RM-GRAPHINV-DETAIL RETURNING WS-RC
+               MOVE WS-COUNT TO WS-U64 PERFORM PUT-U64
            WHEN "eccentricity_f32"
-               CALL "rm_graphinv_eccentricity_f32" USING
-                   BY REFERENCE RM-GRAPHINV-GRAPH BY VALUE WS-ARG BY REFERENCE WS-SZ RM-GRAPHINV-DETAIL
-                   RETURNING WS-RC
-               MOVE WS-SZ TO WS-U64
-               PERFORM PUT-U64
+               CALL "rm_graphinv_eccentricity_f32" USING BY REFERENCE RM-GRAPHINV-GRAPH BY VALUE WS-ARG BY REFERENCE WS-SZ RM-GRAPHINV-DETAIL RETURNING WS-RC
+               MOVE WS-SZ TO WS-U64 PERFORM PUT-U64
            WHEN "maximum_matching_f32"
-               CALL "rm_graphinv_maximum_matching_f32" USING BY REFERENCE RM-GRAPHINV-GRAPH
-                   WS-PAIRS(1) BY VALUE WS-A
-                   BY REFERENCE WS-COUNT RM-GRAPHINV-DETAIL
-                   RETURNING WS-RC
-               MOVE WS-COUNT TO WS-U64
-               PERFORM PUT-U64
+               CALL "rm_graphinv_maximum_matching_f32" USING BY REFERENCE RM-GRAPHINV-GRAPH WS-PAIRS(1) BY VALUE WS-A BY REFERENCE WS-COUNT RM-GRAPHINV-DETAIL RETURNING WS-RC
+               MOVE WS-COUNT TO WS-U64 PERFORM PUT-U64
            WHEN "proper_colouring_count"
-               CALL "rm_graphinv_proper_colouring_count" USING
-                   BY REFERENCE RM-GRAPHINV-GRAPH BY VALUE WS-K BY REFERENCE RM-GRAPHINV-U128 RM-GRAPHINV-DETAIL
-                   RETURNING WS-RC
+               CALL "rm_graphinv_proper_colouring_count" USING BY REFERENCE RM-GRAPHINV-GRAPH BY VALUE WS-K BY REFERENCE RM-GRAPHINV-U128 RM-GRAPHINV-DETAIL RETURNING WS-RC
                PERFORM PUT-U128
            WHEN "proper_colouring_count_f32"
-               CALL "rm_graphinv_proper_colouring_count_f32" USING
-                   BY REFERENCE RM-GRAPHINV-GRAPH BY VALUE WS-K BY REFERENCE RM-GRAPHINV-U128 RM-GRAPHINV-DETAIL
-                   RETURNING WS-RC
+               CALL "rm_graphinv_proper_colouring_count_f32" USING BY REFERENCE RM-GRAPHINV-GRAPH BY VALUE WS-K BY REFERENCE RM-GRAPHINV-U128 RM-GRAPHINV-DETAIL RETURNING WS-RC
                PERFORM PUT-U128
            WHEN "walk_count"
-               CALL "rm_graphinv_walk_count" USING
-                   BY REFERENCE RM-GRAPHINV-GRAPH BY VALUE WS-K BY REFERENCE RM-GRAPHINV-U128 RM-GRAPHINV-DETAIL
-                   RETURNING WS-RC
+               CALL "rm_graphinv_walk_count" USING BY REFERENCE RM-GRAPHINV-GRAPH BY VALUE WS-K BY REFERENCE RM-GRAPHINV-U128 RM-GRAPHINV-DETAIL RETURNING WS-RC
                PERFORM PUT-U128
            WHEN "closed_walk_count"
-               CALL "rm_graphinv_closed_walk_count" USING
-                   BY REFERENCE RM-GRAPHINV-GRAPH BY VALUE WS-K BY REFERENCE RM-GRAPHINV-U128 RM-GRAPHINV-DETAIL
-                   RETURNING WS-RC
+               CALL "rm_graphinv_closed_walk_count" USING BY REFERENCE RM-GRAPHINV-GRAPH BY VALUE WS-K BY REFERENCE RM-GRAPHINV-U128 RM-GRAPHINV-DETAIL RETURNING WS-RC
                PERFORM PUT-U128
                WHEN OTHER
                    MOVE 1 TO WS-SKIP

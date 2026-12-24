@@ -6,6 +6,7 @@ Run: python3 -I cobol/tools/gen.py (writes), with --check (compares only).
 
 import re
 import sys
+from itertools import starmap
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -32,60 +33,41 @@ def protos() -> list:
                  for p in a.split(",")]) for n, a in PROTO.findall(text)]
 
 
+CTYPES = {"rm_graphinv_u128": "u128", "rm_graphinv_poly": "poly",
+          "rm_graphinv_tutte": "tutte", "rm_graphinv_graph": "graph",
+          "size_t": "size", "uint64_t": "u64", "uint32_t": "u32",
+          "int32_t": "i32"}
+ARGS = (("g", G), ("n", "BY VALUE WS-ARG"), ("v", "BY VALUE WS-ARG"),
+        ("k", "BY VALUE WS-K"))
+MOVES = {"size": "MOVE WS-SZ TO WS-U64 ", "u32": "MOVE WS-U32 TO WS-U64 ",
+         "i32": "MOVE WS-I32 TO WS-U64 "}
+
+
+def wrap(head: str, words: str) -> str:
+    """Give the free-format call on one line."""
+    return f"{head} {words}\n"
+
+
 def block(name: str, args: list) -> str:
     """Give the WHEN block of one function, or '' when it is not replayed."""
     short = name[len("rm_graphinv_"):]
     if short.startswith(("graph_", "error_")) or "spectrum" in short:
         return ""
     names = [a[-1] for a in args]
-    kinds = {a[-1]: a for a in args}
-    out = kinds["out"]
+    when = f'           WHEN "{short}"\n'
+    call = f'               CALL "{name}" USING'
     if "out_len" in names:
-        return (f'           WHEN "{short}"\n'
-                f'               CALL "{name}" USING {G}\n'
-                f"                   WS-PAIRS(1) BY VALUE WS-A\n"
-                f"                   BY REFERENCE WS-COUNT {D}\n"
-                f"                   RETURNING WS-RC\n"
-                f"               MOVE WS-COUNT TO WS-U64\n"
-                f"               PERFORM PUT-U64\n")
-    ctype = out[0]
-    if ctype == "rm_graphinv_u128":
-        kind = "u128"
-    elif ctype == "rm_graphinv_poly":
-        kind = "poly"
-    elif ctype == "rm_graphinv_tutte":
-        kind = "tutte"
-    elif ctype == "rm_graphinv_graph":
-        kind = "graph"
-    else:
-        kind = {"size_t": "size", "uint64_t": "u64", "uint32_t": "u32",
-                "int32_t": "i32"}[ctype]
+        return (when + wrap(call, f"{G} WS-PAIRS(1) BY VALUE WS-A BY "
+                            f"REFERENCE WS-COUNT {D} RETURNING WS-RC")
+                + "               MOVE WS-COUNT TO WS-U64 PERFORM PUT-U64\n")
+    kind = CTYPES[next(a for a in args if a[-1] == "out")[0]]
     var, para = KINDS[kind]
-    pre = []
-    if "g" in names:
-        pre.append(G)
-    if "n" in names:
-        pre.append("BY VALUE WS-ARG")
-    if "v" in names:
-        pre.append("BY VALUE WS-ARG")
-    if "k" in names:
-        pre.append("BY VALUE WS-K")
+    pre = [text for key, text in ARGS if key in names]
     pre.append(f"BY REFERENCE {var} {D}")
-    text = (f'           WHEN "{short}"\n'
-            f'               CALL "{name}" USING\n'
-            f"                   {' '.join(pre)}\n"
-            f"                   RETURNING WS-RC\n")
-    if kind == "size":
-        text += "               MOVE WS-SZ TO WS-U64\n"
-    if kind in ("size", "u64"):
-        text += "               PERFORM PUT-U64\n"
-    elif kind == "u32":
-        text += "               MOVE WS-U32 TO WS-U64\n               PERFORM PUT-U64\n"
-    elif kind == "i32":
-        text += "               MOVE WS-I32 TO WS-U64\n               PERFORM PUT-U64\n"
-    else:
-        text += f"               PERFORM PUT-{para}\n"
-    return text
+    put = "PERFORM PUT-U64" if kind in ("size", "u64", "u32", "i32") \
+        else f"PERFORM PUT-{para}"
+    return (when + wrap(call, " ".join(pre) + " RETURNING WS-RC")
+            + f"               {MOVES.get(kind, '')}{put}\n")
 
 
 def ctor() -> str:
@@ -105,7 +87,7 @@ def ctor() -> str:
 
 def main() -> int:
     skel = (ROOT / "cobol/tools/replay.skel").read_text()
-    body = "".join(block(n, a) for n, a in protos()).rstrip("\n")
+    body = "".join(starmap(block, protos())).rstrip("\n")
     text = skel.replace("@DISPATCH@", body).replace("@CTOR@", ctor())
     path = ROOT / "cobol/test/replay.cob"
     if "--check" in sys.argv:
