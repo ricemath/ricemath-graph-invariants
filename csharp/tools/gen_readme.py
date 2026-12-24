@@ -10,7 +10,7 @@ from pathlib import Path
 sys.path.insert(0, "tools")
 cp = importlib.import_module("check_pages")
 
-root = Path(".")
+root = Path()
 ftext = (root / "docs/pages/functions.md").read_text()
 parts = cp.HEAD.split(ftext)
 ref = {}
@@ -24,7 +24,8 @@ for title, raw in zip(parts[1::2], parts[2::2], strict=False):
     for k in cp.keys(title):
         ref[k] = fields
 
-rows = [line.rstrip("\n").split("\t") for line in (root / "csharp/tools/readme_rows.tsv").read_text().splitlines()]
+rows_text = (root / "csharp/tools/readme_rows.tsv").read_text()
+rows = [line.rstrip("\n").split("\t") for line in rows_text.splitlines()]
 sections = []
 skipped = []
 seen = {}
@@ -48,8 +49,7 @@ for name, sig, doc, reason in rows:
     out += [f"**C#:** `{sig}`.", ""]
     seen[method] = out
 
-for out in seen.values():
-    sections.append("\n".join(out[:-2] + [x + "\n" if x.startswith("**C# o") else x for x in out[-2:]]) if False else "\n".join(out))
+sections.extend("\n".join(out) for out in seen.values())
 skip_lines = []
 for name, reason in skipped:
     skip_lines.append(f"- `{name}`: {reason}")
@@ -77,7 +77,8 @@ It holds the C library in `runtimes/<rid>/native/` for these platforms:
 - `osx-x64` and `osx-arm64`
 - `win-x64`
 
-`win-arm64` is not built: the C release workflows build no Windows Arm library. On that platform, build the C library
+`win-arm64` is not built: the C release workflows build no Windows Arm library. \
+On that platform, build the C library
 with `cargo build --release -p ricemath-graph-invariants-capi` and set the variable below.
 To build the package from a source checkout, run `dotnet pack csharp/src` and see `csharp/check.sh`.
 
@@ -110,7 +111,8 @@ try
 }}
 catch (RiceMathException error)
 {{
-    Console.WriteLine("Diameter(empty): " + error.Kind + " | " + error.Field + " | " + error.Reason);
+    Console.WriteLine("Diameter(empty): " + error.Kind + " | " + error.Field + " | " + \
+error.Reason);
 }}
 ```
 
@@ -143,7 +145,8 @@ Imports RiceMath.GraphInvariants
 Module Example
     Sub Main()
         Dim petersen As Graph = GraphInvariants.GraphPetersen()
-        Console.WriteLine("SpanningTreeCount: " & GraphInvariants.SpanningTreeCount(petersen).ToString())
+        Console.WriteLine("SpanningTreeCount: " & GraphInvariants.SpanningTreeCount(petersen)\
+.ToString())
         Console.WriteLine("Girth: " & GraphInvariants.Girth(petersen))
         Try
             GraphInvariants.Diameter(GraphInvariants.GraphEmpty(0))
