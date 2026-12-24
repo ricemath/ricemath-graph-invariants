@@ -73,13 +73,13 @@ static unsigned data_file(HMODULE dll, const char *stem) {
     (void)fclose(file); return differences;
 }
 static unsigned data_check(HMODULE dll) {
-    unsigned differences = 0, rows = 0;
+    unsigned differences = 0, checked = 0;
     for (size_t i = 0; i < sizeof data_files / sizeof data_files[0]; ++i) { differences += data_file(dll, data_files[i]); }
     for (size_t i = 0; i < sizeof added / sizeof added[0]; ++i) {
-        rows += data_seen[i];
+        checked += data_seen[i];
         if (data_seen[i] == 0) { (void)fprintf(stderr, "no reference row for %s\n", added[i]); ++differences; }
     }
-    (void)printf("XLL reference data: %u rows checked, %u differences\n", rows, differences); return differences;
+    (void)printf("XLL reference data: %u rows checked, %u differences\n", checked, differences); return differences;
 }
 
 #endif
