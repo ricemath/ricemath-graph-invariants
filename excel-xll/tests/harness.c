@@ -29,7 +29,7 @@ static int text_is(const XLOPER12 *value, const char *text) {
 }
 static const char *registration_type(const char *shape) {
     if (strcmp(shape, "family") == 0) { return "QB$"; }
-    if (strcmp(shape, "walk") == 0) { return "QQB$"; }
+    if (strcmp(shape, "walk") == 0 || strcmp(shape, "vertex") == 0) { return "QQB$"; }
     if (strcmp(shape, "spectrum") == 0) { return "QQQ$"; }
     return "QQ$";
 }
@@ -63,7 +63,15 @@ static unsigned coverage(void) {
         "labeled_graph_count", "connected_labeled_graph_count", "labeled_tree_count", "unlabeled_graph_count", "unlabeled_tree_count",
         "independence_polynomial", "clique_polynomial", "independence_number", "clique_number", "matching_polynomial", "perfect_matching_count",
         "component_count", "diameter", "radius", "wiener_index", "girth", "triangle_count", "adjacency_spectrum", "laplacian_spectrum",
-        "signless_laplacian_spectrum", "normalized_laplacian_spectrum", "spanning_tree_count", "tutte_polynomial"};
+        "signless_laplacian_spectrum", "normalized_laplacian_spectrum", "spanning_tree_count", "tutte_polynomial",
+        "acyclic_orientation_count", "center", "chromatic_index", "degree_distance",
+        "domination_number", "domination_polynomial", "eccentricity", "edge_cover_number",
+        "flow_polynomial", "gutman_index", "hosoya_index", "hyper_wiener_index",
+        "independent_domination_number", "is_bipartite", "labeled_bicoloured_graph_count", "labeled_even_graph_count",
+        "labeled_forest_count", "labeled_rooted_tree_count", "line_graph", "matching_number",
+        "maximum_matching", "odd_girth", "periphery", "proper_colouring_count",
+        "reliability_polynomial", "unlabeled_connected_graph_count", "unlabeled_forest_count", "unlabeled_rooted_tree_count",
+        "vertex_cover_number"};
     unsigned missing = 0;
     for (size_t i = 0; i < sizeof required / sizeof required[0]; ++i) {
         int found = 0;
@@ -76,6 +84,11 @@ static unsigned coverage(void) {
 #define EXPECT_small(name) size_t v = 0; code = rm_graphinv_##name(graph, &v, NULL); words[count++] = v;
 #define EXPECT_count64(name) uint64_t v = 0; code = rm_graphinv_##name(graph, &v, NULL); words[count++] = v;
 #define EXPECT_wide(name) rm_graphinv_u128 v = {0}; code = rm_graphinv_##name(graph, &v, NULL); words[count++] = v.lo; words[count++] = v.hi;
+#define EXPECT_flag(name) int32_t v = 0; code = rm_graphinv_##name(graph, &v, NULL); words[count++] = v != 0;
+#define EXPECT_mask(name) uint32_t v = 0; code = rm_graphinv_##name(graph, &v, NULL); words[count++] = v;
+#define EXPECT_vertex(name) size_t v = 0; code = rm_graphinv_##name(graph, 2, &v, NULL); words[count++] = v;
+#define EXPECT_edges(name) size_t v[32] = {0}; size_t m = 0; code = rm_graphinv_##name(graph, v, 16, &m, NULL); words[count++] = m; for (size_t j = 0; j < 2 * m; ++j) { words[count++] = v[j]; }
+#define EXPECT_graphout(name) rm_graphinv_graph v; code = rm_graphinv_##name(graph, &v, NULL); words[count++] = v.n; for (size_t j = 0; j < 32; ++j) { words[count++] = v.adjacency[j]; }
 #define EXPECT_family(name) rm_graphinv_u128 v = {0}; code = rm_graphinv_##name(3, &v, NULL); words[count++] = v.lo; words[count++] = v.hi;
 #define EXPECT_walk(name) rm_graphinv_u128 v = {0}; code = rm_graphinv_##name(graph, 2, &v, NULL); words[count++] = v.lo; words[count++] = v.hi;
 #define EXPECT_spectrum(name) double v[32]; code = rm_graphinv_##name(graph, v, 32, &count, NULL); for (size_t j = 0; j < count; ++j) { memcpy(&words[j], &v[j], sizeof(double)); }
@@ -107,6 +120,15 @@ static void invalid_inputs(HMODULE dll) {
     call.address = GetProcAddress(dll, "xll_labeled_graph_count"); if (call.address == NULL) { check(0); return; }
     double nan_value; uint64_t nan_bits = UINT64_C(0x7ff8000000000000); memcpy(&nan_value, &nan_bits, sizeof nan_value);
     expect_error(call.family(-1), xlerrNum); expect_error(call.family(0.5), xlerrNum); expect_error(call.family(nan_value), xlerrNum); expect_error(call.family(0x1p64), xlerrNum);
+    for (size_t i = 0; i < sizeof rows / sizeof rows[0]; ++i) {
+        /* One invalid input for every UDF: a self-loop (graph shapes) or a negative count. */
+        const char *shape = rows[i].shape; call.address = GetProcAddress(dll, rows[i].symbol);
+        if (call.address == NULL) { check(0); continue; }
+        cells[0].val.num = 1;
+        if (strcmp(shape, "family") == 0) { expect_error(call.family(-1), xlerrNum); }
+        else if (strcmp(shape, "walk") == 0 || strcmp(shape, "vertex") == 0) { expect_error(call.walk(&input, 0), xlerrNum); }
+        else if (strcmp(shape, "spectrum") != 0) { expect_error(call.graph(&input), xlerrNum); }
+    }
     uint64_t wrong[] = {1}; XLOPER12 scalar = {.val.num = 2, .xltype = xltypeNum};
     check(!replay_value(&scalar, "small", wrong, 1, 0)); check(replay_words("-", wrong, 1, 16) == 0);
 }
