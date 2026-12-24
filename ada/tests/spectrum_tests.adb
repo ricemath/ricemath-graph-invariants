@@ -15,7 +15,6 @@ package body Spectrum_Tests
 is
    package R renames Ricemath_Graph_Invariants;
    use type R.Status_Kind;
-   use type R.Coefficient;
    use type R.Row;
 
    procedure Spectrum_Replay (T : in out AUnit.Test_Cases.Test_Case'Class);
@@ -55,7 +54,8 @@ is
       with package Sp is new R.Generic_Spectrum (<>);
    procedure Replay_File (File : String; Epsilon : Long_Float);
    procedure Replay_File (File : String; Epsilon : Long_Float) is
-      Tab : constant Fixtures.Table := Fixtures.Read ("tests/fixtures/" & File);
+      Tab    : constant Fixtures.Table :=
+        Fixtures.Read ("tests/fixtures/" & File);
       Row_Fn : Fixtures.Strings.Vector;
       function Evaluate
         (Row : Fixtures.Strings.Vector) return Fixtures.Outcome;
