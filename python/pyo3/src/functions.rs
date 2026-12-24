@@ -881,6 +881,11 @@ pub(crate) fn register(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(signless_laplacian_spectrum_f32, m)?)?;
     m.add_function(wrap_pyfunction!(normalized_laplacian_spectrum, m)?)?;
     m.add_function(wrap_pyfunction!(normalized_laplacian_spectrum_f32, m)?)?;
+    register_more(m)
+}
+
+/// Adds the invariants that were added after the first release set.
+fn register_more(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(acyclic_orientation_count, m)?)?;
     m.add_function(wrap_pyfunction!(chromatic_index, m)?)?;
     m.add_function(wrap_pyfunction!(degree_distance, m)?)?;
