@@ -811,7 +811,7 @@ print(gi.triangle_count(gi.complete(4)))
 
 ### `acyclic_orientation_count`
 
-- **In plain words:** Counts the ways to give every edge a direction with no directed cycle. Use it to count consistent orderings.
+- **In plain words:** Returns acyclic orientation count. Exact for both ABI names.
 
 - **Call:** `acyclic_orientation_count(g: Graph) -> int`
 - **Inputs:**
@@ -838,7 +838,7 @@ print(gi.acyclic_orientation_count(gi.cycle(4)))
 
 ### `center`
 
-- **In plain words:** Lists the vertices whose farthest vertex is as near as possible. Use it to place a hub.
+- **In plain words:** Returns center. Exact for both ABI names.
 
 - **Call:** `center(g: Graph) -> tuple[int, ...]`
 - **Inputs:**
@@ -866,7 +866,7 @@ print(gi.center(gi.path(5)))
 
 ### `chromatic_index`
 
-- **In plain words:** Gives the fewest colours that colour all edges so that edges at one vertex differ. Use it for scheduling.
+- **In plain words:** Returns chromatic index. Exact for both ABI names.
 
 - **Call:** `chromatic_index(g: Graph) -> int`
 - **Inputs:**
@@ -893,7 +893,7 @@ print(gi.chromatic_index(gi.petersen()))
 
 ### `closed_walk_count`
 
-- **In plain words:** Counts the walks of k steps that end where they start. Use it to study short loops.
+- **In plain words:** Returns the closed walk count of length k (at most 128).
 
 - **Call:** `closed_walk_count(g: Graph, k: int) -> int`
 - **Inputs:**
@@ -921,7 +921,7 @@ print(gi.closed_walk_count(gi.cycle(4), 4))
 
 ### `degree_distance`
 
-- **In plain words:** Adds, over all vertex pairs, the sum of the two degrees times the distance. Use it as a topological index.
+- **In plain words:** Returns degree distance. Exact for both ABI names.
 
 - **Call:** `degree_distance(g: Graph) -> int`
 - **Inputs:**
@@ -949,7 +949,7 @@ print(gi.degree_distance(gi.path(4)))
 
 ### `distance_characteristic_polynomial`
 
-- **In plain words:** Gives the characteristic polynomial of the distance matrix. Use it to compare distance structures.
+- **In plain words:** Characteristic polynomial of the distance matrix.
 
 - **Call:** `distance_characteristic_polynomial(g: Graph) -> tuple[int, ...]`
 - **Inputs:**
@@ -977,7 +977,7 @@ print(gi.distance_characteristic_polynomial(gi.path(3)))
 
 ### `domination_number`
 
-- **In plain words:** Gives the fewest vertices such that every vertex is in the set or next to it. Use it to place guards.
+- **In plain words:** Returns domination number. Exact for both ABI names.
 
 - **Call:** `domination_number(g: Graph) -> int`
 - **Inputs:**
@@ -1004,7 +1004,7 @@ print(gi.domination_number(gi.cycle(6)))
 
 ### `domination_polynomial`
 
-- **In plain words:** Counts the dominating sets of each size. Use it to see how many guard sets exist.
+- **In plain words:** Returns domination polynomial. Exact for both ABI names.
 
 - **Call:** `domination_polynomial(g: Graph) -> tuple[int, ...]`
 - **Inputs:**
@@ -1031,7 +1031,7 @@ print(gi.domination_polynomial(gi.path(3)))
 
 ### `eccentricity`
 
-- **In plain words:** Gives the distance from one vertex to the vertex farthest from it.
+- **In plain words:** Returns vertex eccentricity; exact for both ABI names.
 
 - **Call:** `eccentricity(g: Graph, v: int) -> int`
 - **Inputs:**
@@ -1060,7 +1060,7 @@ print(gi.eccentricity(gi.path(5), 0))
 
 ### `edge_cover_number`
 
-- **In plain words:** Gives the fewest edges that touch every vertex. Use it for covering problems.
+- **In plain words:** Returns edge cover number. Exact for both ABI names.
 
 - **Call:** `edge_cover_number(g: Graph) -> int`
 - **Inputs:**
@@ -1088,7 +1088,7 @@ print(gi.edge_cover_number(gi.path(5)))
 
 ### `flow_polynomial`
 
-- **In plain words:** Gives the flow polynomial: the count of nowhere-zero flows by group size. Use it for flow questions.
+- **In plain words:** Returns flow polynomial. Exact for both ABI names.
 
 - **Call:** `flow_polynomial(g: Graph) -> tuple[int, ...]`
 - **Inputs:**
@@ -1115,7 +1115,7 @@ print(gi.flow_polynomial(gi.cycle(3)))
 
 ### `gutman_index`
 
-- **In plain words:** Adds, over all vertex pairs, the product of the two degrees times the distance. Use it as a topological index.
+- **In plain words:** Returns gutman index. Exact for both ABI names.
 
 - **Call:** `gutman_index(g: Graph) -> int`
 - **Inputs:**
@@ -1143,7 +1143,7 @@ print(gi.gutman_index(gi.path(4)))
 
 ### `hosoya_index`
 
-- **In plain words:** Counts all matchings, including the empty one. Use it as a topological index.
+- **In plain words:** Returns hosoya index. Exact for both ABI names.
 
 - **Call:** `hosoya_index(g: Graph) -> int`
 - **Inputs:**
@@ -1170,7 +1170,7 @@ print(gi.hosoya_index(gi.path(4)))
 
 ### `hyper_wiener_index`
 
-- **In plain words:** Gives the hyper-Wiener index: half the sum of d + d^2 over vertex pairs. Use it as a topological index.
+- **In plain words:** Returns hyper wiener index. Exact for both ABI names.
 
 - **Call:** `hyper_wiener_index(g: Graph) -> int`
 - **Inputs:**
@@ -1198,7 +1198,7 @@ print(gi.hyper_wiener_index(gi.path(4)))
 
 ### `independent_domination_number`
 
-- **In plain words:** Gives the fewest vertices of an independent set that also dominates the graph.
+- **In plain words:** Returns independent domination number. Exact for both ABI names.
 
 - **Call:** `independent_domination_number(g: Graph) -> int`
 - **Inputs:**
@@ -1225,7 +1225,7 @@ print(gi.independent_domination_number(gi.cycle(6)))
 
 ### `is_bipartite`
 
-- **In plain words:** Tells you whether the graph has no odd cycle, that is, whether two colours are enough.
+- **In plain words:** Returns is bipartite. Exact for both ABI names.
 
 - **Call:** `is_bipartite(g: Graph) -> bool`
 - **Inputs:**
@@ -1252,7 +1252,7 @@ False
 
 ### `labeled_bicoloured_graph_count`
 
-- **In plain words:** Counts the labelled graphs with n vertices that are given a proper two-colouring.
+- **In plain words:** Returns labeled bicoloured graph count. Exact for both ABI names.
 
 - **Call:** `labeled_bicoloured_graph_count(n: int) -> int`
 - **Inputs:**
@@ -1280,7 +1280,7 @@ print(gi.labeled_bicoloured_graph_count(3))
 
 ### `labeled_even_graph_count`
 
-- **In plain words:** Counts the labelled graphs on n vertices in which every degree is even.
+- **In plain words:** Returns labeled even graph count. Exact for both ABI names.
 
 - **Call:** `labeled_even_graph_count(n: int) -> int`
 - **Inputs:**
@@ -1308,7 +1308,7 @@ print(gi.labeled_even_graph_count(4))
 
 ### `labeled_forest_count`
 
-- **In plain words:** Counts the labelled forests on n vertices.
+- **In plain words:** Returns labeled forest count. Exact for both ABI names.
 
 - **Call:** `labeled_forest_count(n: int) -> int`
 - **Inputs:**
@@ -1336,7 +1336,7 @@ print(gi.labeled_forest_count(4))
 
 ### `labeled_rooted_tree_count`
 
-- **In plain words:** Counts the labelled trees on n vertices with one vertex chosen as root.
+- **In plain words:** Returns labeled rooted tree count. Exact for both ABI names.
 
 - **Call:** `labeled_rooted_tree_count(n: int) -> int`
 - **Inputs:**
@@ -1364,7 +1364,7 @@ print(gi.labeled_rooted_tree_count(4))
 
 ### `line_graph`
 
-- **In plain words:** Builds the graph whose vertices are the edges of `g`; two are joined when the edges share a vertex.
+- **In plain words:** Returns line graph. Exact for both ABI names.
 
 - **Call:** `line_graph(g: Graph) -> Graph`
 - **Inputs:**
@@ -1392,7 +1392,7 @@ print(h.n, h.adjacency[:3])
 
 ### `matching_number`
 
-- **In plain words:** Gives the size of a largest set of edges that share no vertex.
+- **In plain words:** Returns matching number. Exact for both ABI names.
 
 - **Call:** `matching_number(g: Graph) -> int`
 - **Inputs:**
@@ -1419,7 +1419,7 @@ print(gi.matching_number(gi.petersen()))
 
 ### `maximum_matching`
 
-- **In plain words:** Gives one largest set of edges that share no vertex.
+- **In plain words:** Writes maximum matching pairs as consecutive endpoints; `out_len` is capacity in pairs.
 
 - **Call:** `maximum_matching(g: Graph) -> tuple[tuple[int, int], ...]`
 - **Inputs:**
@@ -1446,7 +1446,7 @@ print(gi.maximum_matching(gi.path(4)))
 
 ### `odd_girth`
 
-- **In plain words:** Gives the length of the shortest odd cycle.
+- **In plain words:** Returns odd girth. Exact for both ABI names.
 
 - **Call:** `odd_girth(g: Graph) -> int`
 - **Inputs:**
@@ -1474,7 +1474,7 @@ print(gi.odd_girth(gi.petersen()))
 
 ### `periphery`
 
-- **In plain words:** Lists the vertices whose farthest vertex is as far as possible.
+- **In plain words:** Returns periphery. Exact for both ABI names.
 
 - **Call:** `periphery(g: Graph) -> tuple[int, ...]`
 - **Inputs:**
@@ -1502,7 +1502,7 @@ print(gi.periphery(gi.path(5)))
 
 ### `proper_colouring_count`
 
-- **In plain words:** Counts the ways to colour the vertices with k colours so that joined vertices differ.
+- **In plain words:** Returns the proper colouring count with k labelled colours.
 
 - **Call:** `proper_colouring_count(g: Graph, k: int) -> int`
 - **Inputs:**
@@ -1530,7 +1530,7 @@ print(gi.proper_colouring_count(gi.cycle(4), 3))
 
 ### `reliability_polynomial`
 
-- **In plain words:** Gives the chance that the graph stays connected when each edge works with probability p, as a polynomial in p.
+- **In plain words:** Returns reliability polynomial. Exact for both ABI names.
 
 - **Call:** `reliability_polynomial(g: Graph) -> tuple[int, ...]`
 - **Inputs:**
@@ -1557,7 +1557,7 @@ print(gi.reliability_polynomial(gi.cycle(3)))
 
 ### `seidel_characteristic_polynomial`
 
-- **In plain words:** Gives the characteristic polynomial of the Seidel matrix (-1 for an edge, +1 for a non-edge).
+- **In plain words:** Characteristic polynomial of the Seidel matrix.
 
 - **Call:** `seidel_characteristic_polynomial(g: Graph) -> tuple[int, ...]`
 - **Inputs:**
@@ -1584,7 +1584,7 @@ print(gi.seidel_characteristic_polynomial(gi.cycle(4)))
 
 ### `signless_laplacian_characteristic_polynomial`
 
-- **In plain words:** Gives the characteristic polynomial of the signless Laplacian matrix.
+- **In plain words:** Characteristic polynomial of the signless Laplacian.
 
 - **Call:** `signless_laplacian_characteristic_polynomial(g: Graph) -> tuple[int, ...]`
 - **Inputs:**
@@ -1611,7 +1611,7 @@ print(gi.signless_laplacian_characteristic_polynomial(gi.path(3)))
 
 ### `unlabeled_connected_graph_count`
 
-- **In plain words:** Counts the connected graphs on n vertices, up to renaming of the vertices.
+- **In plain words:** Returns unlabeled connected graph count. Exact for both ABI names.
 
 - **Call:** `unlabeled_connected_graph_count(n: int) -> int`
 - **Inputs:**
@@ -1639,7 +1639,7 @@ print(gi.unlabeled_connected_graph_count(4))
 
 ### `unlabeled_forest_count`
 
-- **In plain words:** Counts the forests on n vertices, up to renaming of the vertices.
+- **In plain words:** Returns unlabeled forest count. Exact for both ABI names.
 
 - **Call:** `unlabeled_forest_count(n: int) -> int`
 - **Inputs:**
@@ -1667,7 +1667,7 @@ print(gi.unlabeled_forest_count(5))
 
 ### `unlabeled_rooted_tree_count`
 
-- **In plain words:** Counts the rooted trees on n vertices, up to renaming of the vertices.
+- **In plain words:** Returns unlabeled rooted tree count. Exact for both ABI names.
 
 - **Call:** `unlabeled_rooted_tree_count(n: int) -> int`
 - **Inputs:**
@@ -1695,7 +1695,7 @@ print(gi.unlabeled_rooted_tree_count(5))
 
 ### `vertex_cover_number`
 
-- **In plain words:** Gives the fewest vertices that touch every edge.
+- **In plain words:** Returns vertex cover number. Exact for both ABI names.
 
 - **Call:** `vertex_cover_number(g: Graph) -> int`
 - **Inputs:**
@@ -1722,7 +1722,7 @@ print(gi.vertex_cover_number(gi.petersen()))
 
 ### `walk_count`
 
-- **In plain words:** Counts the walks of k steps. Use it to study how paths grow.
+- **In plain words:** Returns the walk count of length k (at most 128).
 
 - **Call:** `walk_count(g: Graph, k: int) -> int`
 - **Inputs:**
