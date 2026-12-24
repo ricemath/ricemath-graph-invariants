@@ -310,6 +310,54 @@ Helpers in `Ricemath_Graph_Invariants.Generic_Library` (the real-number type is 
 
 Not in this language: adjacency_spectrum, laplacian_spectrum, signless_laplacian_spectrum and normalized_laplacian_spectrum (they need a real eigenvalue solver that the exact Ada package does not have), reliability_polynomial and flow_polynomial (open: a rational polynomial type is not yet in the package).
 
+### chromatic_polynomial
+
+**In plain words:** Tells you, for each number of colours, how many proper colourings the graph has. Use it for timetable and map-colour questions.
+
+**Ada call:** `Ricemath_Graph_Invariants.Chromatic.Chromatic_Polynomial (G : Graph) return Int_Poly`
+
+**Result:** Gives the chromatic polynomial P(G, k), with ascending integer coefficients; no unit.
+
+**It fails when:** none.
+
+**Example:** `R.Chromatic.Chromatic_Polynomial (G)`
+
+### chromatic_number
+
+**In plain words:** Tells you the fewest colours that colour the graph properly. Use it to find how many time slots or radio channels you need.
+
+**Ada call:** `Ricemath_Graph_Invariants.Chromatic.Chromatic_Number (G : Graph) return Natural`
+
+**Result:** Gives the least number of colours of a proper colouring; the empty graph gives 0.
+
+**It fails when:** none.
+
+**Example:** `R.Chromatic.Chromatic_Number (G)`
+
+### unlabeled_graph_count
+
+**In plain words:** Tells you how many graphs on `n` vertices are different when you ignore the names of the vertices.
+
+**Ada call:** `Ricemath_Graph_Invariants.Families.Unlabeled_Graph_Count (N : Natural) return Exact.Result`
+
+**Result:** Gives the number of graphs on N vertices when vertex names are ignored (Burnside count), unitless; N = 0 gives 1.
+
+**It fails when:** a `Result` with `Invalid_Input` named `n` when n is above 16, and `No_Value` on overflow.
+
+**Example:** `R.Families.Unlabeled_Graph_Count (4)`
+
+### unlabeled_tree_count
+
+**In plain words:** Tells you how many trees on `n` vertices are different when you ignore the names of the vertices.
+
+**Ada call:** `Ricemath_Graph_Invariants.Families.Unlabeled_Tree_Count (N : Natural) return Exact.Result`
+
+**Result:** Gives the number of free trees on N vertices when vertex names are ignored (Otter), unitless; N = 7 gives 11.
+
+**It fails when:** a `Result` with `Invalid_Input` named `n` when n is above 84, and `No_Value` on overflow.
+
+**Example:** `R.Families.Unlabeled_Tree_Count (7)`
+
 ## More functions
 
 These functions are also in the package. Each takes a graph `G` and has the call shown.
@@ -398,14 +446,6 @@ Gives the sum over vertex pairs of distance times the degree sum. Call: `Ricemat
 
 Gives the sum over vertex pairs of distance times the degree product. Call: `Ricemath_Graph_Invariants.Metric.Gutman_Index (G : Graph) return Count_Result`. Errors: a `Fault` or `Size_Result` with `No_Value` when the input is over a limit. Example: `R.Metric.Gutman_Index (G)`.
 
-#### Chromatic_Polynomial
-
-Gives the chromatic polynomial P(G, k), with ascending integer coefficients; no unit. Call: `Ricemath_Graph_Invariants.Chromatic.Chromatic_Polynomial (G : Graph) return Int_Poly`. Errors: none. Example: `R.Chromatic.Chromatic_Polynomial (G)`.
-
-#### Chromatic_Number
-
-Gives the least number of colours of a proper colouring; the empty graph gives 0. Call: `Ricemath_Graph_Invariants.Chromatic.Chromatic_Number (G : Graph) return Natural`. Errors: none. Example: `R.Chromatic.Chromatic_Number (G)`.
-
 #### Line_Graph
 
 Gives the line graph: its vertices are the edges of G. Call: `Ricemath_Graph_Invariants.Chromatic.Line_Graph (G : Graph) return Graph_Result`. Errors: `Invalid_Input` named `g` when G has more than 32 edges. Example: `R.Chromatic.Line_Graph (G)`.
@@ -422,14 +462,6 @@ Gives the number of acyclic orientations, unitless. Call: `Ricemath_Graph_Invari
 
 Gives the number of proper colourings with K colours, unitless. Call: `Ricemath_Graph_Invariants.Chromatic.Proper_Colouring_Count (G : Graph; K : Colour_Count) return Charpoly.Count_Result`. Errors: `No_Value` on overflow or a negative value. Example: `R.Chromatic.Proper_Colouring_Count (G, 3)`.
 
-#### Unlabeled_Graph_Count
-
-Gives the number of graphs on N vertices when vertex names are ignored (Burnside count), unitless; N = 0 gives 1. Call: `Ricemath_Graph_Invariants.Families.Unlabeled_Graph_Count (N : Natural) return Exact.Result`. Errors: a `Result` with `Invalid_Input` named `n` when n is above 16, and `No_Value` on overflow. Example: `R.Families.Unlabeled_Graph_Count (4)`.
-
-#### Unlabeled_Tree_Count
-
-Gives the number of free trees on N vertices when vertex names are ignored (Otter), unitless; N = 7 gives 11. Call: `Ricemath_Graph_Invariants.Families.Unlabeled_Tree_Count (N : Natural) return Exact.Result`. Errors: a `Result` with `Invalid_Input` named `n` when n is above 84, and `No_Value` on overflow. Example: `R.Families.Unlabeled_Tree_Count (7)`.
-
 #### Unlabeled_Rooted_Tree_Count
 
 Gives the number of rooted trees on N vertices when vertex names are ignored, unitless; N = 4 gives 4 and N = 0 gives 0. Call: `Ricemath_Graph_Invariants.Families.Unlabeled_Rooted_Tree_Count (N : Natural) return Exact.Result`. Errors: a `Result` with `Invalid_Input` named `n` when n is above 84, and `No_Value` on overflow. Example: `R.Families.Unlabeled_Rooted_Tree_Count (4)`.
@@ -443,6 +475,22 @@ Gives the number of connected graphs on N vertices when vertex names are ignored
 Gives the number of forests on N vertices when vertex names are ignored (Euler transform of free trees), unitless; N = 5 gives 10. Call: `Ricemath_Graph_Invariants.Families.Unlabeled_Forest_Count (N : Natural) return Exact.Result`. Errors: a `Result` with `Invalid_Input` named `n` when n is above 84, and `No_Value` on overflow. Example: `R.Families.Unlabeled_Forest_Count (5)`.
 
 The Ada tests replay the rows of `tests/data/chromatic_more.tsv`, `tests/data/families_more.tsv` and `tests/data/families_euler.tsv` for these functions.
+
+#### Labeled_Rooted_Tree_Count
+
+Gives n**(n-1), the labeled rooted trees, unitless. Call: `Ricemath_Graph_Invariants.Families.Labeled_Rooted_Tree_Count (N : Natural) return Exact.Result`. Errors: a `Result` with `Invalid_Input` named `n` when n is above 27, and `No_Value` on overflow. Example: `R.Families.Labeled_Rooted_Tree_Count (5)`.
+
+#### Labeled_Forest_Count
+
+Gives the labeled forests on N vertices, unitless. Call: `Ricemath_Graph_Invariants.Families.Labeled_Forest_Count (N : Natural) return Exact.Result`. Errors: a `Result` with `Invalid_Input` named `n` when n is above 28, and `No_Value` on overflow. Example: `R.Families.Labeled_Forest_Count (5)`.
+
+#### Labeled_Even_Graph_Count
+
+Gives the labeled graphs with all degrees even, unitless. Call: `Ricemath_Graph_Invariants.Families.Labeled_Even_Graph_Count (N : Natural) return Exact.Result`. Errors: a `Result` with `Invalid_Input` named `n` when n is above 17, and `No_Value` on overflow. Example: `R.Families.Labeled_Even_Graph_Count (5)`.
+
+#### Labeled_Bicoloured_Graph_Count
+
+Gives the labeled two-coloured graphs, unitless. Call: `Ricemath_Graph_Invariants.Families.Labeled_Bicoloured_Graph_Count (N : Natural) return Exact.Result`. Errors: a `Result` with `Invalid_Input` named `n` when n is above 20, and `No_Value` on overflow. Example: `R.Families.Labeled_Bicoloured_Graph_Count (5)`.
 
 ## Example
 
