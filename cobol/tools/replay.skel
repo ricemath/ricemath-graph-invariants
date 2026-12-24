@@ -138,6 +138,10 @@
                F-NAME F-CASE F-GRAPH F-INTS F-ERR F-WANT.
 
        RUN-ROW.
+      *> The data files separate a list with "," and exact.tsv with ";".
+           IF FUNCTION TRIM(F-NAME) NOT = "line_graph"
+               INSPECT F-WANT REPLACING ALL "," BY ";"
+           END-IF
            PERFORM BUILD-GRAPH
            PERFORM VARYING WS-VARIANT FROM 0 BY 1 UNTIL WS-VARIANT > 1
                MOVE SPACES TO FN-NAME
@@ -208,6 +212,7 @@
                COMPUTE WS-ARG = FUNCTION NUMVAL(F-INTS)
            END-IF
            MOVE WS-ARG TO WS-K
+           MOVE 64 TO WS-A
            EVALUATE FUNCTION TRIM(FN-NAME)
 @DISPATCH@
                WHEN OTHER
@@ -352,38 +357,37 @@
            MOVE SPACES TO FN-NAME
            MOVE 0 TO WS-N WS-NN
            EVALUATE FUNCTION TRIM(F-CASE)
-               WHEN "empty3" MOVE "rm_graphinv_graph_empty" TO FN-NAME
+               WHEN "empty3" MOVE "empty" TO FN-NAME
                    MOVE 3 TO WS-N
                WHEN "c3" WHEN "c4" WHEN "c5" WHEN "c6" WHEN "c8"
                WHEN "c12" WHEN "c32"
-                   MOVE "rm_graphinv_graph_cycle" TO FN-NAME
+                   MOVE "cycle" TO FN-NAME
                    COMPUTE WS-N = FUNCTION NUMVAL(F-CASE(2:))
                WHEN "k2" WHEN "k3" WHEN "k4" WHEN "k5" WHEN "k6"
                WHEN "k8" WHEN "k10" WHEN "k16"
-                   MOVE "rm_graphinv_graph_complete" TO FN-NAME
+                   MOVE "complete" TO FN-NAME
                    COMPUTE WS-N = FUNCTION NUMVAL(F-CASE(2:))
                WHEN "p3" WHEN "p4" WHEN "p6" WHEN "p10" WHEN "p20"
                WHEN "p32"
-                   MOVE "rm_graphinv_graph_path" TO FN-NAME
+                   MOVE "path" TO FN-NAME
                    COMPUTE WS-N = FUNCTION NUMVAL(F-CASE(2:))
                WHEN "q3" WHEN "q4" WHEN "q5"
-                   MOVE "rm_graphinv_graph_hypercube" TO FN-NAME
+                   MOVE "hypercube" TO FN-NAME
                    COMPUTE WS-N = FUNCTION NUMVAL(F-CASE(2:))
                WHEN "star6"
-                   MOVE "rm_graphinv_graph_star" TO FN-NAME
+                   MOVE "star" TO FN-NAME
                    MOVE 6 TO WS-N
                WHEN "wheel6" WHEN "wheel8"
-                   MOVE "rm_graphinv_graph_wheel" TO FN-NAME
+                   MOVE "wheel" TO FN-NAME
                    COMPUTE WS-N = FUNCTION NUMVAL(F-CASE(6:))
                WHEN "petersen"
-                   MOVE "rm_graphinv_graph_petersen" TO FN-NAME
-               WHEN "grid33" MOVE "rm_graphinv_graph_grid" TO FN-NAME
+                   MOVE "petersen" TO FN-NAME
+               WHEN "grid33" MOVE "grid" TO FN-NAME
                    MOVE 3 TO WS-N WS-NN
-               WHEN "grid44" MOVE "rm_graphinv_graph_grid" TO FN-NAME
+               WHEN "grid44" MOVE "grid" TO FN-NAME
                    MOVE 4 TO WS-N WS-NN
                WHEN "k23" WHEN "k33" WHEN "k34" WHEN "k1616"
-                   MOVE "rm_graphinv_graph_complete_bipartite"
-                       TO FN-NAME
+                   MOVE "complete_bipartite" TO FN-NAME
                    EVALUATE FUNCTION TRIM(F-CASE)
                        WHEN "k23" MOVE 2 TO WS-N MOVE 3 TO WS-NN
                        WHEN "k33" MOVE 3 TO WS-N MOVE 3 TO WS-NN
@@ -393,23 +397,22 @@
            END-EVALUATE
            IF FN-NAME NOT = SPACES
                MOVE 0 TO WS-SKIP
-               MOVE FUNCTION TRIM(FN-NAME)
-                   TO FN-TMP
-               MOVE FN-TMP TO FN-NAME
-               EVALUATE TRUE
-                   WHEN FN-NAME(1:27) = "rm_graphinv_graph_petersen"
-                       CALL FN-NAME USING BY REFERENCE WS-GRAPH2
-                           RM-GRAPHINV-DETAIL RETURNING WS-RC
-                   WHEN FN-NAME(1:23) = "rm_graphinv_graph_grid" OR
-                        FN-NAME(1:36) =
-                        "rm_graphinv_graph_complete_bipartite"
-                       CALL FN-NAME USING BY VALUE WS-N WS-NN
+               EVALUATE FUNCTION TRIM(FN-NAME)
+                   WHEN "petersen"
+                       CALL "rm_graphinv_graph_petersen" USING
                            BY REFERENCE WS-GRAPH2 RM-GRAPHINV-DETAIL
                            RETURNING WS-RC
-                   WHEN OTHER
-                       CALL FN-NAME USING BY VALUE WS-N
+                   WHEN "grid"
+                       CALL "rm_graphinv_graph_grid" USING
+                           BY VALUE WS-N WS-NN
                            BY REFERENCE WS-GRAPH2 RM-GRAPHINV-DETAIL
                            RETURNING WS-RC
+                   WHEN "complete_bipartite"
+                       CALL "rm_graphinv_graph_complete_bipartite"
+                           USING BY VALUE WS-N WS-NN
+                           BY REFERENCE WS-GRAPH2 RM-GRAPHINV-DETAIL
+                           RETURNING WS-RC
+@CTOR@
                END-EVALUATE
                MOVE SPACES TO WS-GOT
                MOVE 1 TO WS-GOT-PTR
@@ -419,5 +422,6 @@
                   FUNCTION TRIM(WS-GOT) NOT = FUNCTION TRIM(F-GRAPH)
                    ADD 1 TO WS-FAILS
                    DISPLAY "failed constructor: " FUNCTION TRIM(F-CASE)
+                   DISPLAY FUNCTION TRIM(WS-GOT(1:90))
                END-IF
            END-IF.
