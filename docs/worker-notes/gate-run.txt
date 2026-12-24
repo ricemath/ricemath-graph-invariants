@@ -2409,3 +2409,81 @@ Success: all checks proved (165 checks).
 Summary logged in /home/kevin/.cache/skybuild-keeper-runs/run-156640-a2f3c671b5da4c03874107f7a6f896f8/demand-74da5d925596443d83f88151cc194557-20261223-235545/work/target/ada/lib/gnatprove/gnatprove.out
 
 == Ada: AUnit tests for Float and Long_Float
+
+OK Ricemath_Graph_Invariants : Float boundary cases
+OK Ricemath_Graph_Invariants : Replay accepts oracles and rejects wrong values
+OK Ricemath_Graph_Invariants : TSV and number edge cases
+OK Ricemath_Graph_Invariants : Fixture counts equal Go
+OK Ricemath_Graph_Invariants : Bad row names its line
+OK Ricemath_Graph_Invariants : Float helper bounds
+OK Ricemath_Graph_Invariants : Version equals Cargo.toml
+OK Ricemath_Graph_Invariants : Error texts equal the Rust text
+OK Ricemath_Graph_Invariants : Constants equal the Rust values
+OK Ada characteristic polynomials and walks : Empty values and exact error texts
+OK Ada characteristic polynomials and walks : Given fixtures, exact values and named errors pass
+OK Ada characteristic polynomials and walks : Family complement and trace identities
+OK Ada characteristic polynomials and walks : Closed forms and checked limits
+OK Ada family counts and shared exact arithmetic : Given family fixtures, exact results and errors
+OK Ada family counts and shared exact arithmetic : Given u128 boundaries, checked operations
+OK Ada independence and matching : Given extended rows, exact O/X replay
+OK Ada independence and matching : Given boundaries, counts and output checks
+OK Ada independence and matching : Given families, Rust polynomial identities
+OK Ada independence and matching : Given exact fixtures, independence and matching
+OK Ada independence and matching : Given paths, identities and error rows
+OK Ada trees and Tutte : Given exact fixtures, trees and Tutte rows
+OK Ada trees and Tutte : Given small graphs, tree counts
+OK Ada trees and Tutte : Given small graphs, Tutte polynomials
+OK Docs : docs/ada.md example code
+OK Docs : docs/ada.md example output
+OK Docs : docs/ada.md lists each function
+
+Total Tests Run:   26
+Successful Tests:  26
+Failed Assertions: 0
+Unexpected Errors: 0
+
+== Perl: perl -c and podchecker (perl/)
+perl/Makefile.PL syntax OK
+perl/examples/example.pl syntax OK
+perl/lib/Math/RiceMath/GraphInvariants.pm syntax OK
+perl/lib/Math/RiceMath/GraphInvariants/Independence.pm syntax OK
+perl/lib/Math/RiceMath/GraphInvariants/Poly.pm syntax OK
+perl/lib/Math/RiceMath/GraphInvariants/Matching.pm syntax OK
+perl/lib/Math/RiceMath/GraphInvariants/Metric.pm syntax OK
+perl/lib/Math/RiceMath/GraphInvariants/Tutte.pm syntax OK
+perl/lib/Math/RiceMath/GraphInvariants/Families.pm syntax OK
+perl/lib/Math/RiceMath/GraphInvariants/Error.pm syntax OK
+perl/lib/Math/RiceMath/GraphInvariants/Spectrum.pm syntax OK
+perl/lib/Math/RiceMath/GraphInvariants/Charpoly.pm syntax OK
+perl/lib/Math/RiceMath/GraphInvariants/Chromatic.pm syntax OK
+perl/lib/Math/RiceMath/GraphInvariants/Graph.pm syntax OK
+perl/lib/Math/RiceMath/GraphInvariants/Trees.pm syntax OK
+perl/t/14-chromatic.t syntax OK
+perl/t/21-dist.t syntax OK
+perl/t/12-graph.t syntax OK
+perl/t/17-trees.t syntax OK
+perl/t/lib/Fixture.pm syntax OK
+perl/t/20-docs.t syntax OK
+perl/t/22-pod.t syntax OK
+perl/t/16-metric.t syntax OK
+perl/t/13-poly.t syntax OK
+perl/t/00-dist.t syntax OK
+perl/t/15-independence.t syntax OK
+
+== Perl: perlcritic severity 3 with perl/.perlcriticrc
+perl/Makefile.PL source OK
+perl/examples/example.pl source OK
+perl/lib/Math/RiceMath/GraphInvariants.pm source OK
+perl/lib/Math/RiceMath/GraphInvariants/Independence.pm source OK
+perl/lib/Math/RiceMath/GraphInvariants/Poly.pm source OK
+perl/lib/Math/RiceMath/GraphInvariants/Matching.pm source OK
+perl/lib/Math/RiceMath/GraphInvariants/Metric.pm source OK
+perl/lib/Math/RiceMath/GraphInvariants/Tutte.pm source OK
+perl/lib/Math/RiceMath/GraphInvariants/Families.pm source OK
+perl/lib/Math/RiceMath/GraphInvariants/Error.pm source OK
+perl/lib/Math/RiceMath/GraphInvariants/Spectrum.pm source OK
+perl/lib/Math/RiceMath/GraphInvariants/Charpoly.pm source OK
+perl/lib/Math/RiceMath/GraphInvariants/Chromatic.pm source OK
+perl/lib/Math/RiceMath/GraphInvariants/Graph.pm source OK
+perl/lib/Math/RiceMath/GraphInvariants/Trees.pm source OK
+perl/t/14-chromatic.t source OK
