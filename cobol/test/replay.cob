@@ -186,7 +186,7 @@
                END-PERFORM
            END-IF
            CALL "rm_graphinv_graph_from_edges" USING
-               BY VALUE WS-N BY REFERENCE WS-EDGES
+               BY VALUE WS-N BY REFERENCE WS-EDGES(1)
                BY VALUE WS-EDGE-COUNT
                BY REFERENCE RM-GRAPHINV-GRAPH RM-GRAPHINV-DETAIL
                RETURNING WS-RC
@@ -255,7 +255,7 @@
                WHEN "maximum_matching"
                    MOVE 64 TO WS-A
                    CALL FN-NAME USING BY REFERENCE RM-GRAPHINV-GRAPH
-                       WS-PAIRS BY VALUE WS-A
+                       WS-PAIRS(1) BY VALUE WS-A
                        BY REFERENCE WS-COUNT RM-GRAPHINV-DETAIL
                        RETURNING WS-RC ON EXCEPTION MOVE 1 TO WS-SKIP
                    END-CALL
@@ -313,7 +313,7 @@
                    PERFORM PUT-POLY
            END-EVALUATE
            IF WS-SKIP = 1 AND WS-VARIANT = 0
-               DISPLAY "no function " FUNCTION TRIM(F-NAME)
+               DISPLAY "no function " FUNCTION TRIM(F-NAME) " " WS-VARIANT " " FN-NAME(1:50)
                ADD 1 TO WS-FAILS
            END-IF.
 
