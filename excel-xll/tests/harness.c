@@ -102,7 +102,7 @@ static unsigned coverage(void) {
 #undef UDF
 static void valid_inputs(HMODULE dll) {
     rm_graphinv_graph graph; check(rm_graphinv_graph_cycle(3, &graph, NULL) == 0);
-#define UDF(name, id, shape, help) test_##name(dll, &graph);
+#define UDF(name, id, shape, help) { unsigned before = failures; test_##name(dll, &graph); if (failures != before) { (void)fprintf(stderr, "valid input differs: %s\n", #name); } }
 #include "udf_list.h"
 #undef UDF
 }

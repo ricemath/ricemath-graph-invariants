@@ -48,8 +48,8 @@ static int replay_matrix(const XLOPER12 *actual, const uint64_t *words, size_t c
 static int replay_value(const XLOPER12 *actual, const char *shape, const uint64_t *words, size_t count, int code) {
     if (actual == NULL) { return 0; }
     if (code != 0) { int kind = code & 255; return actual->xltype == xltypeErr && actual->val.err == (kind == 1 || kind == 2 ? xlerrNum : xlerrValue); }
-    double want[627]; size_t length = replay_numbers(shape, words, count, want); if (length > 627) { return 0; }
     if (strcmp(shape, "graphout") == 0) { return replay_matrix(actual, words, count); }
+    double want[627]; size_t length = replay_numbers(shape, words, count, want); if (length > 627) { return 0; }
     int array = strcmp(shape, "edges") == 0 || strcmp(shape, "charpoly") == 0 || strcmp(shape, "spectrum") == 0 || strcmp(shape, "tutte") == 0;
     if (!array) { return length == 1 && actual->xltype == xltypeNum && bits_equal(actual->val.num, want[0]); }
     return replay_array(actual, want, length);
