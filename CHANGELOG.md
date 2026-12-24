@@ -8,6 +8,7 @@ These changes are in the repository. No package registry has them yet.
 - C library in `capi/`: static and shared library, a header file, every function, and spectra in `f64` and `f32`. Build it from a checkout.
 - C# and .NET: the NuGet package `RiceMath.GraphInvariants` has the C library for each platform. The workflow `nuget.yml` builds it; no package is published yet.
 - COBOL: a user page, copybooks (the line that was too long is fixed), an example, and tests of all functions of the C library against the reference data. The gate builds and runs them with `cobc`.
+- Python: 34 more functions from the C library, among them `center`, `periphery`, `eccentricity`, `line_graph`, `is_bipartite`, `maximum_matching`, `walk_count` and the Seidel and signless Laplacian characteristic polynomials. They are checked against the reference data. See `python/README.md`.
 - Go, Perl, MATLAB and Octave, and Excel: build each one from a checkout. See the page of each language.
 
 ## Rust 0.1.2 and Python 0.1.2 (2026-12-14)

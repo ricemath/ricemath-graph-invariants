@@ -69,6 +69,13 @@ for _names, _parameter, _type in (
     ("perfect_matching_count spanning_tree_count", "g", U128),
     ("labeled_graph_count connected_labeled_graph_count", "n", U128),
     ("labeled_tree_count unlabeled_graph_count unlabeled_tree_count", "n", U128),
+    ("matching_number edge_cover_number vertex_cover_number chromatic_index odd_girth", "g", size),
+    ("domination_number independent_domination_number", "g", size),
+    ("degree_distance gutman_index hyper_wiener_index", "g", u64),
+    ("acyclic_orientation_count hosoya_index", "g", U128),
+    ("labeled_bicoloured_graph_count labeled_even_graph_count labeled_forest_count", "n", U128),
+    ("labeled_rooted_tree_count unlabeled_connected_graph_count", "n", U128),
+    ("unlabeled_forest_count unlabeled_rooted_tree_count", "n", U128),
 ):
     INTEGERS.update(dict.fromkeys(_names.split(), (_parameter, _type)))
 LIB = load()
@@ -82,10 +89,27 @@ _PROTOTYPES += [(name, "g" if arg == "g" else "z", out) for name, (arg, out) in 
 _POLYS = "characteristic laplacian_characteristic chromatic matching independence clique"
 _PROTOTYPES += [(name + "_polynomial", "g", Poly) for name in _POLYS.split()]
 _PROTOTYPES += [("tutte_polynomial", "g", Tutte)]
+_MORE = "distance_characteristic domination flow reliability seidel_characteristic"
+_PROTOTYPES += [(name + "_polynomial", "g", Poly) for name in _MORE.split()]
+_PROTOTYPES += [("signless_laplacian_characteristic_polynomial", "g", Poly)]
+_PROTOTYPES += [("line_graph", "g", Graph), ("is_bipartite", "g", i32)]
+_PROTOTYPES += [("center", "g", u32), ("periphery", "g", u32)]
 _TABLE = [
     (name, [_TYPES[p] for p in args] + [ptr(out), ptr(Detail)], i32)
     for name, args, out in _PROTOTYPES
 ]
+# Functions of a graph and a second integer; `k` is a uint32 and `v` a size_t.
+WITH_INTEGER = {
+    "walk_count": ("k", U128),
+    "closed_walk_count": ("k", U128),
+    "proper_colouring_count": ("k", U128),
+    "eccentricity": ("v", size),
+}
+_TABLE += [
+    (name, [ptr(Graph), u32 if arg == "k" else size, ptr(out), ptr(Detail)], i32)
+    for name, (arg, out) in WITH_INTEGER.items()
+]
+_TABLE += [("maximum_matching", [ptr(Graph), ptr(size), size, ptr(size), ptr(Detail)], i32)]
 _SPECTRA = "adjacency laplacian signless_laplacian normalized_laplacian"
 for _name in _SPECTRA.split():
     for _suffix, _scalar in (("", f64), ("_f32", f32)):

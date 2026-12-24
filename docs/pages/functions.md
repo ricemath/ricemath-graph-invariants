@@ -558,6 +558,45 @@ A distance is the fewest edges on a trip between two vertices.
 
 **Method:** Count of shared neighbours on each edge.
 
+## More invariants in Python
+
+The Python package has these functions of the C library. Each one takes a graph of at most 32 vertices, or a count `n`. Counts and distances are whole numbers; distances are numbers of edges. An invalid input gives an invalid-input error, and a value that does not exist (for example a distance in a graph that is not connected) gives a no-value error. The Python page `python/README.md` has the exact errors and one example with its output for each function.
+
+- `acyclic_orientation_count`: Returns acyclic orientation count. Exact for both ABI names. Call: `acyclic_orientation_count(g: Graph) -> int`. Result: `int`. The number of acyclic orientations.
+- `center`: Returns center. Exact for both ABI names. Call: `center(g: Graph) -> tuple[int, ...]`. Result: `tuple[int, ...]`. The vertex numbers, in ascending order.
+- `chromatic_index`: Returns chromatic index. Exact for both ABI names. Call: `chromatic_index(g: Graph) -> int`. Result: `int`. The smallest number of edge colours.
+- `closed_walk_count`: Returns the closed walk count of length k (at most 128). Call: `closed_walk_count(g: Graph, k: int) -> int`. Result: `int`. The number of closed walks of length `k`.
+- `degree_distance`: Returns degree distance. Exact for both ABI names. Call: `degree_distance(g: Graph) -> int`. Result: `int`. The degree distance index.
+- `distance_characteristic_polynomial`: Characteristic polynomial of the distance matrix. Call: `distance_characteristic_polynomial(g: Graph) -> tuple[int, ...]`. Result: `tuple[int, ...]`. The coefficients, from the constant term up. The last one is 1.
+- `domination_number`: Returns domination number. Exact for both ABI names. Call: `domination_number(g: Graph) -> int`. Result: `int`. The size of a smallest dominating set.
+- `domination_polynomial`: Returns domination polynomial. Exact for both ABI names. Call: `domination_polynomial(g: Graph) -> tuple[int, ...]`. Result: `tuple[int, ...]`. The coefficient of x^k is the number of dominating sets of size k, from k = 0 up.
+- `eccentricity`: Returns vertex eccentricity; exact for both ABI names. Call: `eccentricity(g: Graph, v: int) -> int`. Result: `int`. A number of edges.
+- `edge_cover_number`: Returns edge cover number. Exact for both ABI names. Call: `edge_cover_number(g: Graph) -> int`. Result: `int`. The size of a smallest edge cover.
+- `flow_polynomial`: Returns flow polynomial. Exact for both ABI names. Call: `flow_polynomial(g: Graph) -> tuple[int, ...]`. Result: `tuple[int, ...]`. The coefficients, from the constant term up.
+- `gutman_index`: Returns gutman index. Exact for both ABI names. Call: `gutman_index(g: Graph) -> int`. Result: `int`. The Gutman index.
+- `hosoya_index`: Returns hosoya index. Exact for both ABI names. Call: `hosoya_index(g: Graph) -> int`. Result: `int`. The number of matchings.
+- `hyper_wiener_index`: Returns hyper wiener index. Exact for both ABI names. Call: `hyper_wiener_index(g: Graph) -> int`. Result: `int`. The hyper-Wiener index.
+- `independent_domination_number`: Returns independent domination number. Exact for both ABI names. Call: `independent_domination_number(g: Graph) -> int`. Result: `int`. The size of a smallest independent dominating set.
+- `is_bipartite`: Returns is bipartite. Exact for both ABI names. Call: `is_bipartite(g: Graph) -> bool`. Result: `bool`. `True` when the graph has no odd cycle.
+- `labeled_bicoloured_graph_count`: Returns labeled bicoloured graph count. Exact for both ABI names. Call: `labeled_bicoloured_graph_count(n: int) -> int`. Result: `int`. The count.
+- `labeled_even_graph_count`: Returns labeled even graph count. Exact for both ABI names. Call: `labeled_even_graph_count(n: int) -> int`. Result: `int`. The count.
+- `labeled_forest_count`: Returns labeled forest count. Exact for both ABI names. Call: `labeled_forest_count(n: int) -> int`. Result: `int`. The count.
+- `labeled_rooted_tree_count`: Returns labeled rooted tree count. Exact for both ABI names. Call: `labeled_rooted_tree_count(n: int) -> int`. Result: `int`. The count: n to the power n-1.
+- `line_graph`: Returns line graph. Exact for both ABI names. Call: `line_graph(g: Graph) -> Graph`. Result: `Graph`. The line graph. Its vertices are the edges of `g` in lexicographic order.
+- `matching_number`: Returns matching number. Exact for both ABI names. Call: `matching_number(g: Graph) -> int`. Result: `int`. The size of a maximum matching.
+- `maximum_matching`: Writes maximum matching pairs as consecutive endpoints; `out_len` is capacity in pairs. Call: `maximum_matching(g: Graph) -> tuple[tuple[int, int], ...]`. Result: `tuple[tuple[int, int], ...]`. The edges of one maximum matching, as pairs (u, v).
+- `odd_girth`: Returns odd girth. Exact for both ABI names. Call: `odd_girth(g: Graph) -> int`. Result: `int`. The length of the shortest odd cycle, as a number of edges.
+- `periphery`: Returns periphery. Exact for both ABI names. Call: `periphery(g: Graph) -> tuple[int, ...]`. Result: `tuple[int, ...]`. The vertex numbers, in ascending order.
+- `proper_colouring_count`: Returns the proper colouring count with k labelled colours. Call: `proper_colouring_count(g: Graph, k: int) -> int`. Result: `int`. The number of proper colourings.
+- `reliability_polynomial`: Returns reliability polynomial. Exact for both ABI names. Call: `reliability_polynomial(g: Graph) -> tuple[int, ...]`. Result: `tuple[int, ...]`. The coefficients, from the constant term up.
+- `seidel_characteristic_polynomial`: Characteristic polynomial of the Seidel matrix. Call: `seidel_characteristic_polynomial(g: Graph) -> tuple[int, ...]`. Result: `tuple[int, ...]`. The coefficients, from the constant term up. The last one is 1.
+- `signless_laplacian_characteristic_polynomial`: Characteristic polynomial of the signless Laplacian. Call: `signless_laplacian_characteristic_polynomial(g: Graph) -> tuple[int, ...]`. Result: `tuple[int, ...]`. The coefficients, from the constant term up. The last one is 1.
+- `unlabeled_connected_graph_count`: Returns unlabeled connected graph count. Exact for both ABI names. Call: `unlabeled_connected_graph_count(n: int) -> int`. Result: `int`. The count.
+- `unlabeled_forest_count`: Returns unlabeled forest count. Exact for both ABI names. Call: `unlabeled_forest_count(n: int) -> int`. Result: `int`. The count.
+- `unlabeled_rooted_tree_count`: Returns unlabeled rooted tree count. Exact for both ABI names. Call: `unlabeled_rooted_tree_count(n: int) -> int`. Result: `int`. The count.
+- `vertex_cover_number`: Returns vertex cover number. Exact for both ABI names. Call: `vertex_cover_number(g: Graph) -> int`. Result: `int`. The size of a smallest vertex cover.
+- `walk_count`: Returns the walk count of length k (at most 128). Call: `walk_count(g: Graph, k: int) -> int`. Result: `int`. The number of walks of length `k`.
+
 ## Building graphs
 
 These methods of `Graph` make the input for the functions above.
