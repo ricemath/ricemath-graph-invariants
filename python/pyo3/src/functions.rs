@@ -729,11 +729,8 @@ fn eccentricity(
 
 /// The vertices of a bit set, in ascending order, as a tuple.
 fn vertices_out(py: Python<'_>, mask: u32) -> PyResult<Py<PyAny>> {
-    Ok(
-        PyTuple::new(py, (0..32_u32).filter(|v| mask >> v & 1 == 1))?
-            .into_any()
-            .unbind(),
-    )
+    let vertices: Vec<u32> = (0..32_u32).filter(|v| mask >> v & 1 == 1).collect();
+    Ok(PyTuple::new(py, vertices)?.into_any().unbind())
 }
 
 /// Return the center vertices in ascending order.
