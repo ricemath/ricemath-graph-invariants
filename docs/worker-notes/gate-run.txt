@@ -2136,3 +2136,18 @@ all doctests ran in 0.79s; merged doctests compilation took 0.76s
 
 == Java: POM metadata, bundled jar replay, loader tests and strict Javadoc
 Java POM: Central metadata, no dependencies, source/javadoc jars and crate version passed
+header coverage: 108 exports
+aliases and builders passed: 33 aliases
+Java replay: 2431 rows; errors and 4 threads passed
+Java loader: property, environment, jar, system and missing library passed
+Java page: example and error output passed
+
+== C#: binding tests, NuGet package, replay against the package
+  RiceMath.GraphInvariants -> /home/kevin/.cache/skybuild-keeper-runs/run-156640-a2f3c671b5da4c03874107f7a6f896f8/demand-74da5d925596443d83f88151cc194557-20261223-235545/work/target/csharp/RiceMath.GraphInvariants/bin/Debug/net10.0/RiceMath.GraphInvariants.dll
+  RiceMath.GraphInvariants.Tests -> /home/kevin/.cache/skybuild-keeper-runs/run-156640-a2f3c671b5da4c03874107f7a6f896f8/demand-74da5d925596443d83f88151cc194557-20261223-235545/work/target/csharp/RiceMath.GraphInvariants.Tests/bin/Debug/net10.0/RiceMath.GraphInvariants.Tests.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:07.64
