@@ -2972,3 +2972,16 @@ ok 48 - integer arguments reject nonfinite, fractional, negative and out-of-rang
 # duration_ms 2811.965168
 
 == Excel: add-in build
+Excel steps: 17 s
+
+== XLL: capi static library (windows-gnu)
+    Finished `release` profile [optimized] target(s) in 0.04s
+XLL static library: 0 s
+
+== XLL: cross build with -Werror
+XLL cross build: 6 s
+
+== XLL: clang-tidy and cppcheck
+[1/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-156640-a2f3c671b5da4c03874107f7a6f896f8/demand-74da5d925596443d83f88151cc194557-20261223-235545/work/excel-xll/src/xll.c.
+77884 warnings generated.
+[2/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-156640-a2f3c671b5da4c03874107f7a6f896f8/demand-74da5d925596443d83f88151cc194557-20261223-235545/work/excel-xll/tests/harness.c.
