@@ -1,4 +1,5 @@
 with Ada.Strings.Fixed;
+with Ada.Text_IO;
 with AUnit.Assertions; use AUnit.Assertions;
 with Fixtures;
 with Ricemath_Graph_Invariants.Charpoly;
@@ -18,6 +19,38 @@ is
    procedure Chromatic_Replay (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Family_Replay (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Polynomial_Cases (T : in out AUnit.Test_Cases.Test_Case'Class);
+
+   --  The data files keep their header in a comment, so the columns are
+   --  named here: function case graph ints error o x.
+   function Load (Path : String) return Fixtures.Table;
+   function Load (Path : String) return Fixtures.Table is
+      F      : Ada.Text_IO.File_Type;
+      Result : Fixtures.Table;
+   begin
+      for Name in 1 .. 7 loop
+         Result.Columns.Append
+           (case Name is
+              when 1 => "function",
+              when 2 => "case",
+              when 3 => "graph",
+              when 4 => "ints",
+              when 5 => "error",
+              when 6 => "o",
+              when others => "x");
+      end loop;
+      Ada.Text_IO.Open (F, Ada.Text_IO.In_File, Path);
+      while not Ada.Text_IO.End_Of_File (F) loop
+         declare
+            Line : constant String := Ada.Text_IO.Get_Line (F);
+         begin
+            if Line'Length > 0 and then Line (Line'First) /= '#' then
+               Result.Rows.Append (Fixtures.Split (Line, ASCII.HT));
+            end if;
+         end;
+      end loop;
+      Ada.Text_IO.Close (F);
+      return Result;
+   end Load;
 
    function Trim (S : String) return String
    is (Ada.Strings.Fixed.Trim (S, Ada.Strings.Both));
@@ -95,7 +128,7 @@ is
    procedure Chromatic_Replay (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
       Tab  : constant Fixtures.Table :=
-        Fixtures.Read ("tests/data/chromatic_more.tsv");
+        Load ("tests/data/chromatic_more.tsv");
       Seen : Natural := 0;
    begin
       --  Given the exact reference rows of tests/data/chromatic_more.tsv,
@@ -163,7 +196,7 @@ is
       for Path in 1 .. 2 loop
          declare
             Tab : constant Fixtures.Table :=
-              Fixtures.Read
+              Load
                 (if Path = 1
                  then "tests/data/families_more.tsv"
                  else "tests/data/families_euler.tsv");
