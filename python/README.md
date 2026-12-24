@@ -821,7 +821,7 @@ print(gi.triangle_count(gi.complete(4)))
   | `g` | `Graph` | none | The graph to measure. Limit: 0 to 32 vertices. |
 - **Result:** `int`. The number of acyclic orientations.
 - **Errors:**
-  - `InvalidInputError` (also a `ValueError`): a graph has more than 32 vertices, a vertex number is out of range, or the line graph would have more than 32 vertices (for `line_graph` and `chromatic_index`).
+  - `InvalidInputError` (also a `ValueError`): a graph has more than 32 vertices.
 - **Example:**
 
 ```python
@@ -848,7 +848,7 @@ print(gi.acyclic_orientation_count(gi.cycle(4)))
   | `g` | `Graph` | none | The graph to measure. Limit: 1 to 32 vertices, connected. |
 - **Result:** `tuple[int, ...]`. The vertex numbers, in ascending order.
 - **Errors:**
-  - `InvalidInputError` (also a `ValueError`): a graph has more than 32 vertices, a vertex number is out of range, or the line graph would have more than 32 vertices (for `line_graph` and `chromatic_index`).
+  - `InvalidInputError` (also a `ValueError`): a graph has more than 32 vertices.
   - `NoValueError` (also an `ArithmeticError`): the graph has no vertices, or it is not connected.
 - **Example:**
 
@@ -904,7 +904,7 @@ print(gi.chromatic_index(gi.petersen()))
   | `k` | `int` | none | Limit: `k` is an integer from 0 to 4294967295. |
 - **Result:** `int`. The number of closed walks of length `k`.
 - **Errors:**
-  - `InvalidInputError` (also a `ValueError`): a graph has more than 32 vertices, a vertex number is out of range, or the line graph would have more than 32 vertices (for `line_graph` and `chromatic_index`).
+  - `InvalidInputError` (also a `ValueError`): a graph has more than 32 vertices.
 - **Example:**
 
 ```python
@@ -931,7 +931,7 @@ print(gi.closed_walk_count(gi.cycle(4), 4))
   | `g` | `Graph` | none | The graph to measure. Limit: 1 to 32 vertices, connected. |
 - **Result:** `int`. The degree distance index.
 - **Errors:**
-  - `InvalidInputError` (also a `ValueError`): a graph has more than 32 vertices, a vertex number is out of range, or the line graph would have more than 32 vertices (for `line_graph` and `chromatic_index`).
+  - `InvalidInputError` (also a `ValueError`): a graph has more than 32 vertices.
   - `NoValueError` (also an `ArithmeticError`): the graph has no vertices, or it is not connected.
 - **Example:**
 
@@ -959,7 +959,7 @@ print(gi.degree_distance(gi.path(4)))
   | `g` | `Graph` | none | The graph to measure. Limit: 0 to 32 vertices, connected. |
 - **Result:** `tuple[int, ...]`. The coefficients, from the constant term up. The last one is 1.
 - **Errors:**
-  - `InvalidInputError` (also a `ValueError`): a graph has more than 32 vertices, a vertex number is out of range, or the line graph would have more than 32 vertices (for `line_graph` and `chromatic_index`).
+  - `InvalidInputError` (also a `ValueError`): a graph has more than 32 vertices.
   - `NoValueError` (also an `ArithmeticError`): the graph is not connected.
 - **Example:**
 
@@ -987,7 +987,7 @@ print(gi.distance_characteristic_polynomial(gi.path(3)))
   | `g` | `Graph` | none | The graph to measure. Limit: 0 to 32 vertices. |
 - **Result:** `int`. The size of a smallest dominating set.
 - **Errors:**
-  - `InvalidInputError` (also a `ValueError`): a graph has more than 32 vertices, a vertex number is out of range, or the line graph would have more than 32 vertices (for `line_graph` and `chromatic_index`).
+  - `InvalidInputError` (also a `ValueError`): a graph has more than 32 vertices.
 - **Example:**
 
 ```python
@@ -1014,7 +1014,7 @@ print(gi.domination_number(gi.cycle(6)))
   | `g` | `Graph` | none | The graph to measure. Limit: 0 to 32 vertices. |
 - **Result:** `tuple[int, ...]`. The coefficient of x^k is the number of dominating sets of size k, from k = 0 up.
 - **Errors:**
-  - `InvalidInputError` (also a `ValueError`): a graph has more than 32 vertices, a vertex number is out of range, or the line graph would have more than 32 vertices (for `line_graph` and `chromatic_index`).
+  - `InvalidInputError` (also a `ValueError`): a graph has more than 32 vertices.
 - **Example:**
 
 ```python
@@ -1042,7 +1042,7 @@ print(gi.domination_polynomial(gi.path(3)))
   | `v` | `int` | none | Limit: `v` is the vertex number, from 0. |
 - **Result:** `int`. A number of edges.
 - **Errors:**
-  - `InvalidInputError` (also a `ValueError`): a graph has more than 32 vertices, a vertex number is out of range, or the line graph would have more than 32 vertices (for `line_graph` and `chromatic_index`).
+  - `InvalidInputError` (also a `ValueError`): a graph has more than 32 vertices, or a vertex number is out of range.
   - `NoValueError` (also an `ArithmeticError`): the graph is not connected.
 - **Example:**
 
@@ -1070,7 +1070,7 @@ print(gi.eccentricity(gi.path(5), 0))
   | `g` | `Graph` | none | The graph to measure. Limit: 0 to 32 vertices, without isolated vertices. |
 - **Result:** `int`. The size of a smallest edge cover.
 - **Errors:**
-  - `InvalidInputError` (also a `ValueError`): a graph has more than 32 vertices, a vertex number is out of range, or the line graph would have more than 32 vertices (for `line_graph` and `chromatic_index`).
+  - `InvalidInputError` (also a `ValueError`): a graph has more than 32 vertices.
   - `NoValueError` (also an `ArithmeticError`): the graph has an isolated vertex.
 - **Example:**
 
@@ -1098,7 +1098,7 @@ print(gi.edge_cover_number(gi.path(5)))
   | `g` | `Graph` | none | The graph to measure. Limit: 0 to 32 vertices. |
 - **Result:** `tuple[int, ...]`. The coefficients, from the constant term up.
 - **Errors:**
-  - `InvalidInputError` (also a `ValueError`): a graph has more than 32 vertices, a vertex number is out of range, or the line graph would have more than 32 vertices (for `line_graph` and `chromatic_index`).
+  - `InvalidInputError` (also a `ValueError`): a graph has more than 32 vertices.
 - **Example:**
 
 ```python
@@ -1125,7 +1125,7 @@ print(gi.flow_polynomial(gi.cycle(3)))
   | `g` | `Graph` | none | The graph to measure. Limit: 1 to 32 vertices, connected. |
 - **Result:** `int`. The Gutman index.
 - **Errors:**
-  - `InvalidInputError` (also a `ValueError`): a graph has more than 32 vertices, a vertex number is out of range, or the line graph would have more than 32 vertices (for `line_graph` and `chromatic_index`).
+  - `InvalidInputError` (also a `ValueError`): a graph has more than 32 vertices.
   - `NoValueError` (also an `ArithmeticError`): the graph has no vertices, or it is not connected.
 - **Example:**
 
@@ -1153,7 +1153,7 @@ print(gi.gutman_index(gi.path(4)))
   | `g` | `Graph` | none | The graph to measure. Limit: 0 to 32 vertices. |
 - **Result:** `int`. The number of matchings.
 - **Errors:**
-  - `InvalidInputError` (also a `ValueError`): a graph has more than 32 vertices, a vertex number is out of range, or the line graph would have more than 32 vertices (for `line_graph` and `chromatic_index`).
+  - `InvalidInputError` (also a `ValueError`): a graph has more than 32 vertices.
 - **Example:**
 
 ```python
@@ -1180,7 +1180,7 @@ print(gi.hosoya_index(gi.path(4)))
   | `g` | `Graph` | none | The graph to measure. Limit: 1 to 32 vertices, connected. |
 - **Result:** `int`. The hyper-Wiener index.
 - **Errors:**
-  - `InvalidInputError` (also a `ValueError`): a graph has more than 32 vertices, a vertex number is out of range, or the line graph would have more than 32 vertices (for `line_graph` and `chromatic_index`).
+  - `InvalidInputError` (also a `ValueError`): a graph has more than 32 vertices.
   - `NoValueError` (also an `ArithmeticError`): the graph has no vertices, or it is not connected.
 - **Example:**
 
@@ -1208,7 +1208,7 @@ print(gi.hyper_wiener_index(gi.path(4)))
   | `g` | `Graph` | none | The graph to measure. Limit: 0 to 32 vertices. |
 - **Result:** `int`. The size of a smallest independent dominating set.
 - **Errors:**
-  - `InvalidInputError` (also a `ValueError`): a graph has more than 32 vertices, a vertex number is out of range, or the line graph would have more than 32 vertices (for `line_graph` and `chromatic_index`).
+  - `InvalidInputError` (also a `ValueError`): a graph has more than 32 vertices.
 - **Example:**
 
 ```python
@@ -1235,7 +1235,7 @@ print(gi.independent_domination_number(gi.cycle(6)))
   | `g` | `Graph` | none | The graph to measure. Limit: 0 to 32 vertices. |
 - **Result:** `bool`. `True` when the graph has no odd cycle.
 - **Errors:**
-  - `InvalidInputError` (also a `ValueError`): a graph has more than 32 vertices, a vertex number is out of range, or the line graph would have more than 32 vertices (for `line_graph` and `chromatic_index`).
+  - `InvalidInputError` (also a `ValueError`): a graph has more than 32 vertices.
 - **Example:**
 
 ```python
@@ -1402,7 +1402,7 @@ print(h.n, h.adjacency[:3])
   | `g` | `Graph` | none | The graph to measure. Limit: 0 to 32 vertices. |
 - **Result:** `int`. The size of a maximum matching.
 - **Errors:**
-  - `InvalidInputError` (also a `ValueError`): a graph has more than 32 vertices, a vertex number is out of range, or the line graph would have more than 32 vertices (for `line_graph` and `chromatic_index`).
+  - `InvalidInputError` (also a `ValueError`): a graph has more than 32 vertices.
 - **Example:**
 
 ```python
@@ -1429,7 +1429,7 @@ print(gi.matching_number(gi.petersen()))
   | `g` | `Graph` | none | The graph to measure. Limit: 0 to 32 vertices. |
 - **Result:** `tuple[tuple[int, int], ...]`. The edges of one maximum matching, as pairs (u, v).
 - **Errors:**
-  - `InvalidInputError` (also a `ValueError`): a graph has more than 32 vertices, a vertex number is out of range, or the line graph would have more than 32 vertices (for `line_graph` and `chromatic_index`).
+  - `InvalidInputError` (also a `ValueError`): a graph has more than 32 vertices.
 - **Example:**
 
 ```python
@@ -1456,7 +1456,7 @@ print(gi.maximum_matching(gi.path(4)))
   | `g` | `Graph` | none | The graph to measure. Limit: 0 to 32 vertices. |
 - **Result:** `int`. The length of the shortest odd cycle, as a number of edges.
 - **Errors:**
-  - `InvalidInputError` (also a `ValueError`): a graph has more than 32 vertices, a vertex number is out of range, or the line graph would have more than 32 vertices (for `line_graph` and `chromatic_index`).
+  - `InvalidInputError` (also a `ValueError`): a graph has more than 32 vertices.
   - `NoValueError` (also an `ArithmeticError`): the graph has no odd cycle (it is bipartite).
 - **Example:**
 
@@ -1484,7 +1484,7 @@ print(gi.odd_girth(gi.petersen()))
   | `g` | `Graph` | none | The graph to measure. Limit: 1 to 32 vertices, connected. |
 - **Result:** `tuple[int, ...]`. The vertex numbers, in ascending order.
 - **Errors:**
-  - `InvalidInputError` (also a `ValueError`): a graph has more than 32 vertices, a vertex number is out of range, or the line graph would have more than 32 vertices (for `line_graph` and `chromatic_index`).
+  - `InvalidInputError` (also a `ValueError`): a graph has more than 32 vertices.
   - `NoValueError` (also an `ArithmeticError`): the graph has no vertices, or it is not connected.
 - **Example:**
 
@@ -1513,7 +1513,7 @@ print(gi.periphery(gi.path(5)))
   | `k` | `int` | none | Limit: `k` is an integer from 0 to 4294967295. |
 - **Result:** `int`. The number of proper colourings.
 - **Errors:**
-  - `InvalidInputError` (also a `ValueError`): a graph has more than 32 vertices, a vertex number is out of range, or the line graph would have more than 32 vertices (for `line_graph` and `chromatic_index`).
+  - `InvalidInputError` (also a `ValueError`): a graph has more than 32 vertices.
 - **Example:**
 
 ```python
@@ -1540,7 +1540,7 @@ print(gi.proper_colouring_count(gi.cycle(4), 3))
   | `g` | `Graph` | none | The graph to measure. Limit: 0 to 32 vertices. |
 - **Result:** `tuple[int, ...]`. The coefficients, from the constant term up.
 - **Errors:**
-  - `InvalidInputError` (also a `ValueError`): a graph has more than 32 vertices, a vertex number is out of range, or the line graph would have more than 32 vertices (for `line_graph` and `chromatic_index`).
+  - `InvalidInputError` (also a `ValueError`): a graph has more than 32 vertices.
 - **Example:**
 
 ```python
@@ -1567,7 +1567,7 @@ print(gi.reliability_polynomial(gi.cycle(3)))
   | `g` | `Graph` | none | The graph to measure. Limit: 0 to 32 vertices. |
 - **Result:** `tuple[int, ...]`. The coefficients, from the constant term up. The last one is 1.
 - **Errors:**
-  - `InvalidInputError` (also a `ValueError`): a graph has more than 32 vertices, a vertex number is out of range, or the line graph would have more than 32 vertices (for `line_graph` and `chromatic_index`).
+  - `InvalidInputError` (also a `ValueError`): a graph has more than 32 vertices.
 - **Example:**
 
 ```python
@@ -1594,7 +1594,7 @@ print(gi.seidel_characteristic_polynomial(gi.cycle(4)))
   | `g` | `Graph` | none | The graph to measure. Limit: 0 to 32 vertices. |
 - **Result:** `tuple[int, ...]`. The coefficients, from the constant term up. The last one is 1.
 - **Errors:**
-  - `InvalidInputError` (also a `ValueError`): a graph has more than 32 vertices, a vertex number is out of range, or the line graph would have more than 32 vertices (for `line_graph` and `chromatic_index`).
+  - `InvalidInputError` (also a `ValueError`): a graph has more than 32 vertices.
 - **Example:**
 
 ```python
@@ -1705,7 +1705,7 @@ print(gi.unlabeled_rooted_tree_count(5))
   | `g` | `Graph` | none | The graph to measure. Limit: 0 to 32 vertices. |
 - **Result:** `int`. The size of a smallest vertex cover.
 - **Errors:**
-  - `InvalidInputError` (also a `ValueError`): a graph has more than 32 vertices, a vertex number is out of range, or the line graph would have more than 32 vertices (for `line_graph` and `chromatic_index`).
+  - `InvalidInputError` (also a `ValueError`): a graph has more than 32 vertices.
 - **Example:**
 
 ```python
@@ -1733,7 +1733,7 @@ print(gi.vertex_cover_number(gi.petersen()))
   | `k` | `int` | none | Limit: `k` is an integer from 0 to 4294967295. |
 - **Result:** `int`. The number of walks of length `k`.
 - **Errors:**
-  - `InvalidInputError` (also a `ValueError`): a graph has more than 32 vertices, a vertex number is out of range, or the line graph would have more than 32 vertices (for `line_graph` and `chromatic_index`).
+  - `InvalidInputError` (also a `ValueError`): a graph has more than 32 vertices.
 - **Example:**
 
 ```python

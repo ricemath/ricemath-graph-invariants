@@ -558,6 +558,350 @@ A distance is the fewest edges on a trip between two vertices.
 
 **Method:** Count of shared neighbours on each edge.
 
+## More invariants
+
+These functions are in the C library and in the Python package. Each one works on a graph of at most 32 vertices, or on a count `n`.
+
+### acyclic_orientation_count
+
+**In plain words:** Counts the ways to give every edge a direction with no directed cycle. Use it to count consistent orderings.
+
+**Inputs and call:** `acyclic_orientation_count(g: Graph) -> int`. Units: none; counts are whole numbers and distances are numbers of edges.
+
+**Result:** `int`. The number of acyclic orientations.
+
+**Errors:** An invalid input gives an invalid-input error. A value that does not exist (for example a distance in a graph that is not connected) gives a no-value error. See each language page for the exact error types.
+
+### center
+
+**In plain words:** Lists the vertices whose farthest vertex is as near as possible. Use it to place a hub.
+
+**Inputs and call:** `center(g: Graph) -> tuple[int, ...]`. Units: none; counts are whole numbers and distances are numbers of edges.
+
+**Result:** `tuple[int, ...]`. The vertex numbers, in ascending order.
+
+**Errors:** An invalid input gives an invalid-input error. A value that does not exist (for example a distance in a graph that is not connected) gives a no-value error. See each language page for the exact error types.
+
+### chromatic_index
+
+**In plain words:** Gives the fewest colours that colour all edges so that edges at one vertex differ. Use it for scheduling.
+
+**Inputs and call:** `chromatic_index(g: Graph) -> int`. Units: none; counts are whole numbers and distances are numbers of edges.
+
+**Result:** `int`. The smallest number of edge colours.
+
+**Errors:** An invalid input gives an invalid-input error. A value that does not exist (for example a distance in a graph that is not connected) gives a no-value error. See each language page for the exact error types.
+
+### closed_walk_count
+
+**In plain words:** Counts the walks of k steps that end where they start. Use it to study short loops.
+
+**Inputs and call:** `closed_walk_count(g: Graph, k: int) -> int`. Units: none; counts are whole numbers and distances are numbers of edges.
+
+**Result:** `int`. The number of closed walks of length `k`.
+
+**Errors:** An invalid input gives an invalid-input error. A value that does not exist (for example a distance in a graph that is not connected) gives a no-value error. See each language page for the exact error types.
+
+### degree_distance
+
+**In plain words:** Adds, over all vertex pairs, the sum of the two degrees times the distance. Use it as a topological index.
+
+**Inputs and call:** `degree_distance(g: Graph) -> int`. Units: none; counts are whole numbers and distances are numbers of edges.
+
+**Result:** `int`. The degree distance index.
+
+**Errors:** An invalid input gives an invalid-input error. A value that does not exist (for example a distance in a graph that is not connected) gives a no-value error. See each language page for the exact error types.
+
+### distance_characteristic_polynomial
+
+**In plain words:** Gives the characteristic polynomial of the distance matrix. Use it to compare distance structures.
+
+**Inputs and call:** `distance_characteristic_polynomial(g: Graph) -> tuple[int, ...]`. Units: none; counts are whole numbers and distances are numbers of edges.
+
+**Result:** `tuple[int, ...]`. The coefficients, from the constant term up. The last one is 1.
+
+**Errors:** An invalid input gives an invalid-input error. A value that does not exist (for example a distance in a graph that is not connected) gives a no-value error. See each language page for the exact error types.
+
+### domination_number
+
+**In plain words:** Gives the fewest vertices such that every vertex is in the set or next to it. Use it to place guards.
+
+**Inputs and call:** `domination_number(g: Graph) -> int`. Units: none; counts are whole numbers and distances are numbers of edges.
+
+**Result:** `int`. The size of a smallest dominating set.
+
+**Errors:** An invalid input gives an invalid-input error. A value that does not exist (for example a distance in a graph that is not connected) gives a no-value error. See each language page for the exact error types.
+
+### domination_polynomial
+
+**In plain words:** Counts the dominating sets of each size. Use it to see how many guard sets exist.
+
+**Inputs and call:** `domination_polynomial(g: Graph) -> tuple[int, ...]`. Units: none; counts are whole numbers and distances are numbers of edges.
+
+**Result:** `tuple[int, ...]`. The coefficient of x^k is the number of dominating sets of size k, from k = 0 up.
+
+**Errors:** An invalid input gives an invalid-input error. A value that does not exist (for example a distance in a graph that is not connected) gives a no-value error. See each language page for the exact error types.
+
+### eccentricity
+
+**In plain words:** Gives the distance from one vertex to the vertex farthest from it.
+
+**Inputs and call:** `eccentricity(g: Graph, v: int) -> int`. Units: none; counts are whole numbers and distances are numbers of edges.
+
+**Result:** `int`. A number of edges.
+
+**Errors:** An invalid input gives an invalid-input error. A value that does not exist (for example a distance in a graph that is not connected) gives a no-value error. See each language page for the exact error types.
+
+### edge_cover_number
+
+**In plain words:** Gives the fewest edges that touch every vertex. Use it for covering problems.
+
+**Inputs and call:** `edge_cover_number(g: Graph) -> int`. Units: none; counts are whole numbers and distances are numbers of edges.
+
+**Result:** `int`. The size of a smallest edge cover.
+
+**Errors:** An invalid input gives an invalid-input error. A value that does not exist (for example a distance in a graph that is not connected) gives a no-value error. See each language page for the exact error types.
+
+### flow_polynomial
+
+**In plain words:** Gives the flow polynomial: the count of nowhere-zero flows by group size. Use it for flow questions.
+
+**Inputs and call:** `flow_polynomial(g: Graph) -> tuple[int, ...]`. Units: none; counts are whole numbers and distances are numbers of edges.
+
+**Result:** `tuple[int, ...]`. The coefficients, from the constant term up.
+
+**Errors:** An invalid input gives an invalid-input error. A value that does not exist (for example a distance in a graph that is not connected) gives a no-value error. See each language page for the exact error types.
+
+### gutman_index
+
+**In plain words:** Adds, over all vertex pairs, the product of the two degrees times the distance. Use it as a topological index.
+
+**Inputs and call:** `gutman_index(g: Graph) -> int`. Units: none; counts are whole numbers and distances are numbers of edges.
+
+**Result:** `int`. The Gutman index.
+
+**Errors:** An invalid input gives an invalid-input error. A value that does not exist (for example a distance in a graph that is not connected) gives a no-value error. See each language page for the exact error types.
+
+### hosoya_index
+
+**In plain words:** Counts all matchings, including the empty one. Use it as a topological index.
+
+**Inputs and call:** `hosoya_index(g: Graph) -> int`. Units: none; counts are whole numbers and distances are numbers of edges.
+
+**Result:** `int`. The number of matchings.
+
+**Errors:** An invalid input gives an invalid-input error. A value that does not exist (for example a distance in a graph that is not connected) gives a no-value error. See each language page for the exact error types.
+
+### hyper_wiener_index
+
+**In plain words:** Gives the hyper-Wiener index: half the sum of d + d^2 over vertex pairs. Use it as a topological index.
+
+**Inputs and call:** `hyper_wiener_index(g: Graph) -> int`. Units: none; counts are whole numbers and distances are numbers of edges.
+
+**Result:** `int`. The hyper-Wiener index.
+
+**Errors:** An invalid input gives an invalid-input error. A value that does not exist (for example a distance in a graph that is not connected) gives a no-value error. See each language page for the exact error types.
+
+### independent_domination_number
+
+**In plain words:** Gives the fewest vertices of an independent set that also dominates the graph.
+
+**Inputs and call:** `independent_domination_number(g: Graph) -> int`. Units: none; counts are whole numbers and distances are numbers of edges.
+
+**Result:** `int`. The size of a smallest independent dominating set.
+
+**Errors:** An invalid input gives an invalid-input error. A value that does not exist (for example a distance in a graph that is not connected) gives a no-value error. See each language page for the exact error types.
+
+### is_bipartite
+
+**In plain words:** Tells you whether the graph has no odd cycle, that is, whether two colours are enough.
+
+**Inputs and call:** `is_bipartite(g: Graph) -> bool`. Units: none; counts are whole numbers and distances are numbers of edges.
+
+**Result:** `bool`. `True` when the graph has no odd cycle.
+
+**Errors:** An invalid input gives an invalid-input error. A value that does not exist (for example a distance in a graph that is not connected) gives a no-value error. See each language page for the exact error types.
+
+### labeled_bicoloured_graph_count
+
+**In plain words:** Counts the labelled graphs with n vertices that are given a proper two-colouring.
+
+**Inputs and call:** `labeled_bicoloured_graph_count(n: int) -> int`. Units: none; counts are whole numbers and distances are numbers of edges.
+
+**Result:** `int`. The count.
+
+**Errors:** An invalid input gives an invalid-input error. A value that does not exist (for example a distance in a graph that is not connected) gives a no-value error. See each language page for the exact error types.
+
+### labeled_even_graph_count
+
+**In plain words:** Counts the labelled graphs on n vertices in which every degree is even.
+
+**Inputs and call:** `labeled_even_graph_count(n: int) -> int`. Units: none; counts are whole numbers and distances are numbers of edges.
+
+**Result:** `int`. The count.
+
+**Errors:** An invalid input gives an invalid-input error. A value that does not exist (for example a distance in a graph that is not connected) gives a no-value error. See each language page for the exact error types.
+
+### labeled_forest_count
+
+**In plain words:** Counts the labelled forests on n vertices.
+
+**Inputs and call:** `labeled_forest_count(n: int) -> int`. Units: none; counts are whole numbers and distances are numbers of edges.
+
+**Result:** `int`. The count.
+
+**Errors:** An invalid input gives an invalid-input error. A value that does not exist (for example a distance in a graph that is not connected) gives a no-value error. See each language page for the exact error types.
+
+### labeled_rooted_tree_count
+
+**In plain words:** Counts the labelled trees on n vertices with one vertex chosen as root.
+
+**Inputs and call:** `labeled_rooted_tree_count(n: int) -> int`. Units: none; counts are whole numbers and distances are numbers of edges.
+
+**Result:** `int`. The count: n to the power n-1.
+
+**Errors:** An invalid input gives an invalid-input error. A value that does not exist (for example a distance in a graph that is not connected) gives a no-value error. See each language page for the exact error types.
+
+### line_graph
+
+**In plain words:** Builds the graph whose vertices are the edges of `g`; two are joined when the edges share a vertex.
+
+**Inputs and call:** `line_graph(g: Graph) -> Graph`. Units: none; counts are whole numbers and distances are numbers of edges.
+
+**Result:** `Graph`. The line graph. Its vertices are the edges of `g` in lexicographic order.
+
+**Errors:** An invalid input gives an invalid-input error. A value that does not exist (for example a distance in a graph that is not connected) gives a no-value error. See each language page for the exact error types.
+
+### matching_number
+
+**In plain words:** Gives the size of a largest set of edges that share no vertex.
+
+**Inputs and call:** `matching_number(g: Graph) -> int`. Units: none; counts are whole numbers and distances are numbers of edges.
+
+**Result:** `int`. The size of a maximum matching.
+
+**Errors:** An invalid input gives an invalid-input error. A value that does not exist (for example a distance in a graph that is not connected) gives a no-value error. See each language page for the exact error types.
+
+### maximum_matching
+
+**In plain words:** Gives one largest set of edges that share no vertex.
+
+**Inputs and call:** `maximum_matching(g: Graph) -> tuple[tuple[int, int], ...]`. Units: none; counts are whole numbers and distances are numbers of edges.
+
+**Result:** `tuple[tuple[int, int], ...]`. The edges of one maximum matching, as pairs (u, v).
+
+**Errors:** An invalid input gives an invalid-input error. A value that does not exist (for example a distance in a graph that is not connected) gives a no-value error. See each language page for the exact error types.
+
+### odd_girth
+
+**In plain words:** Gives the length of the shortest odd cycle.
+
+**Inputs and call:** `odd_girth(g: Graph) -> int`. Units: none; counts are whole numbers and distances are numbers of edges.
+
+**Result:** `int`. The length of the shortest odd cycle, as a number of edges.
+
+**Errors:** An invalid input gives an invalid-input error. A value that does not exist (for example a distance in a graph that is not connected) gives a no-value error. See each language page for the exact error types.
+
+### periphery
+
+**In plain words:** Lists the vertices whose farthest vertex is as far as possible.
+
+**Inputs and call:** `periphery(g: Graph) -> tuple[int, ...]`. Units: none; counts are whole numbers and distances are numbers of edges.
+
+**Result:** `tuple[int, ...]`. The vertex numbers, in ascending order.
+
+**Errors:** An invalid input gives an invalid-input error. A value that does not exist (for example a distance in a graph that is not connected) gives a no-value error. See each language page for the exact error types.
+
+### proper_colouring_count
+
+**In plain words:** Counts the ways to colour the vertices with k colours so that joined vertices differ.
+
+**Inputs and call:** `proper_colouring_count(g: Graph, k: int) -> int`. Units: none; counts are whole numbers and distances are numbers of edges.
+
+**Result:** `int`. The number of proper colourings.
+
+**Errors:** An invalid input gives an invalid-input error. A value that does not exist (for example a distance in a graph that is not connected) gives a no-value error. See each language page for the exact error types.
+
+### reliability_polynomial
+
+**In plain words:** Gives the chance that the graph stays connected when each edge works with probability p, as a polynomial in p.
+
+**Inputs and call:** `reliability_polynomial(g: Graph) -> tuple[int, ...]`. Units: none; counts are whole numbers and distances are numbers of edges.
+
+**Result:** `tuple[int, ...]`. The coefficients, from the constant term up.
+
+**Errors:** An invalid input gives an invalid-input error. A value that does not exist (for example a distance in a graph that is not connected) gives a no-value error. See each language page for the exact error types.
+
+### seidel_characteristic_polynomial
+
+**In plain words:** Gives the characteristic polynomial of the Seidel matrix (-1 for an edge, +1 for a non-edge).
+
+**Inputs and call:** `seidel_characteristic_polynomial(g: Graph) -> tuple[int, ...]`. Units: none; counts are whole numbers and distances are numbers of edges.
+
+**Result:** `tuple[int, ...]`. The coefficients, from the constant term up. The last one is 1.
+
+**Errors:** An invalid input gives an invalid-input error. A value that does not exist (for example a distance in a graph that is not connected) gives a no-value error. See each language page for the exact error types.
+
+### signless_laplacian_characteristic_polynomial
+
+**In plain words:** Gives the characteristic polynomial of the signless Laplacian matrix.
+
+**Inputs and call:** `signless_laplacian_characteristic_polynomial(g: Graph) -> tuple[int, ...]`. Units: none; counts are whole numbers and distances are numbers of edges.
+
+**Result:** `tuple[int, ...]`. The coefficients, from the constant term up. The last one is 1.
+
+**Errors:** An invalid input gives an invalid-input error. A value that does not exist (for example a distance in a graph that is not connected) gives a no-value error. See each language page for the exact error types.
+
+### unlabeled_connected_graph_count
+
+**In plain words:** Counts the connected graphs on n vertices, up to renaming of the vertices.
+
+**Inputs and call:** `unlabeled_connected_graph_count(n: int) -> int`. Units: none; counts are whole numbers and distances are numbers of edges.
+
+**Result:** `int`. The count.
+
+**Errors:** An invalid input gives an invalid-input error. A value that does not exist (for example a distance in a graph that is not connected) gives a no-value error. See each language page for the exact error types.
+
+### unlabeled_forest_count
+
+**In plain words:** Counts the forests on n vertices, up to renaming of the vertices.
+
+**Inputs and call:** `unlabeled_forest_count(n: int) -> int`. Units: none; counts are whole numbers and distances are numbers of edges.
+
+**Result:** `int`. The count.
+
+**Errors:** An invalid input gives an invalid-input error. A value that does not exist (for example a distance in a graph that is not connected) gives a no-value error. See each language page for the exact error types.
+
+### unlabeled_rooted_tree_count
+
+**In plain words:** Counts the rooted trees on n vertices, up to renaming of the vertices.
+
+**Inputs and call:** `unlabeled_rooted_tree_count(n: int) -> int`. Units: none; counts are whole numbers and distances are numbers of edges.
+
+**Result:** `int`. The count.
+
+**Errors:** An invalid input gives an invalid-input error. A value that does not exist (for example a distance in a graph that is not connected) gives a no-value error. See each language page for the exact error types.
+
+### vertex_cover_number
+
+**In plain words:** Gives the fewest vertices that touch every edge.
+
+**Inputs and call:** `vertex_cover_number(g: Graph) -> int`. Units: none; counts are whole numbers and distances are numbers of edges.
+
+**Result:** `int`. The size of a smallest vertex cover.
+
+**Errors:** An invalid input gives an invalid-input error. A value that does not exist (for example a distance in a graph that is not connected) gives a no-value error. See each language page for the exact error types.
+
+### walk_count
+
+**In plain words:** Counts the walks of k steps. Use it to study how paths grow.
+
+**Inputs and call:** `walk_count(g: Graph, k: int) -> int`. Units: none; counts are whole numbers and distances are numbers of edges.
+
+**Result:** `int`. The number of walks of length `k`.
+
+**Errors:** An invalid input gives an invalid-input error. A value that does not exist (for example a distance in a graph that is not connected) gives a no-value error. See each language page for the exact error types.
+
 ## Building graphs
 
 These methods of `Graph` make the input for the functions above.
