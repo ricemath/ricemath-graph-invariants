@@ -94,7 +94,7 @@ def _with_integer(name: str, argument: str, output: type) -> Callable:
         result = _run(function, [ct.byref(_graph(g)), value], output())
         return result.hi << 64 | result.lo if output is native.U128 else result.value  # type: ignore[attr-defined]
 
-    call.__name__ = name
+    call.__name__ = call.__qualname__ = name
     call.__doc__ = f"Return {name.replace('_', ' ')} of a graph and the integer `{argument}`."
     vars(call).update(
         __signature__=Signature(
