@@ -2502,3 +2502,4 @@ perl/t/15-independence.t source OK
 
 == Perl: tests under prove
 perl/t/00-dist.t .......... ok
+perl/t/12-graph.t ......... ok
