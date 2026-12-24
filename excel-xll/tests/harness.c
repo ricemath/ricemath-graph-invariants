@@ -100,13 +100,30 @@ static unsigned coverage(void) {
     check(replay_value(replay_call(dll, #name, #shape, args, strcmp(#shape, "family") == 0 ? 1 : 34), #shape, words, count, code)); }
 #include "udf_list.h"
 #undef UDF
+static void run_valid(HMODULE dll, const rm_graphinv_graph *graph, void (*test)(HMODULE, const rm_graphinv_graph *), const char *name) {
+    unsigned before = failures; test(dll, graph);
+    if (failures != before) { (void)fprintf(stderr, "valid input differs: %s\n", name); }
+}
 static void valid_inputs(HMODULE dll) {
     rm_graphinv_graph graph; check(rm_graphinv_graph_cycle(3, &graph, NULL) == 0);
-#define UDF(name, id, shape, help) { unsigned before = failures; test_##name(dll, &graph); if (failures != before) { (void)fprintf(stderr, "valid input differs: %s\n", #name); } }
+#define UDF(name, id, shape, help) run_valid(dll, &graph, test_##name, #name);
 #include "udf_list.h"
 #undef UDF
 }
 static void expect_error(const XLOPER12 *value, int code) { check(value != NULL && value->xltype == xltypeErr && value->val.err == code); }
+/* One invalid input for every UDF: a self-loop (graph shapes) or a negative count. */
+static void invalid_each(HMODULE dll, XLOPER12 *input, XLOPER12 *cells) {
+    union { FARPROC address; XLOPER12 *(*graph)(XLOPER12 *); XLOPER12 *(*family)(double); XLOPER12 *(*walk)(XLOPER12 *, double); } call;
+    for (size_t i = 0; i < sizeof rows / sizeof rows[0]; ++i) {
+        const char *shape = rows[i].shape; call.address = GetProcAddress(dll, rows[i].symbol); unsigned before = failures;
+        if (call.address == NULL) { check(0); continue; }
+        cells[0].val.num = 1;
+        if (strcmp(shape, "family") == 0) { expect_error(call.family(-1), xlerrNum); }
+        else if (strcmp(shape, "walk") == 0 || strcmp(shape, "vertex") == 0) { expect_error(call.walk(input, 0), xlerrNum); }
+        else if (strcmp(shape, "spectrum") != 0) { expect_error(call.graph(input), xlerrNum); }
+        if (failures != before) { (void)fprintf(stderr, "invalid input not rejected: %s\n", rows[i].symbol); }
+    }
+}
 static void invalid_inputs(HMODULE dll) {
     union { FARPROC address; XLOPER12 *(*graph)(XLOPER12 *); XLOPER12 *(*family)(double); XLOPER12 *(*walk)(XLOPER12 *, double); } call;
     XLOPER12 cells[4] = {{.val.num = 1, .xltype = xltypeNum}};
@@ -120,17 +137,7 @@ static void invalid_inputs(HMODULE dll) {
     call.address = GetProcAddress(dll, "xll_labeled_graph_count"); if (call.address == NULL) { check(0); return; }
     double nan_value; uint64_t nan_bits = UINT64_C(0x7ff8000000000000); memcpy(&nan_value, &nan_bits, sizeof nan_value);
     expect_error(call.family(-1), xlerrNum); expect_error(call.family(0.5), xlerrNum); expect_error(call.family(nan_value), xlerrNum); expect_error(call.family(0x1p64), xlerrNum);
-    for (size_t i = 0; i < sizeof rows / sizeof rows[0]; ++i) {
-        /* One invalid input for every UDF: a self-loop (graph shapes) or a negative count. */
-        const char *shape = rows[i].shape; call.address = GetProcAddress(dll, rows[i].symbol);
-        if (call.address == NULL) { check(0); continue; }
-        cells[0].val.num = 1;
-        unsigned before = failures;
-        if (strcmp(shape, "family") == 0) { expect_error(call.family(-1), xlerrNum); }
-        else if (strcmp(shape, "walk") == 0 || strcmp(shape, "vertex") == 0) { expect_error(call.walk(&input, 0), xlerrNum); }
-        else if (strcmp(shape, "spectrum") != 0) { expect_error(call.graph(&input), xlerrNum); }
-        if (failures != before) { (void)fprintf(stderr, "invalid input not rejected: %s\n", rows[i].symbol); }
-    }
+    invalid_each(dll, &input, cells);
     uint64_t wrong[] = {1}; XLOPER12 scalar = {.val.num = 2, .xltype = xltypeNum};
     check(!replay_value(&scalar, "small", wrong, 1, 0)); check(replay_words("-", wrong, 1, 16) == 0);
 }
