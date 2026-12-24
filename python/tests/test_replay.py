@@ -219,18 +219,21 @@ def _extension_names() -> set[str]:
     return names
 
 
-def test_extension_functions_not_exposed() -> None:
-    """Given the ctypes inventory, when compared with the extension rows, then none is exposed."""
+def test_extension_functions_exposed() -> None:
+    """Given the 34 extension rows, when compared with the package, then each is public."""
     extensions = _extension_names()
     assert len(extensions) == 34
     assert not extensions & FUNCTIONS.keys()
-    exposed = {name for name in _PUBLIC if callable(getattr(gi, name))}
-    assert not {n for n in exposed if n in extensions or n.removesuffix("_f32") in extensions}
-    assert not [n for n in extensions if hasattr(gi, n) or hasattr(gi, n + "_f32")]
+    assert not [n for n in extensions if not callable(getattr(gi, n, None))]
+    assert extensions <= set(_PUBLIC)
 
 
 def test_exposed_functions_all_replayed() -> None:
-    """Given the ctypes inventory, when compared with FUNCTIONS, then each call is replayed."""
+    """Given the ctypes inventory, when compared with FUNCTIONS, then each call is replayed.
+
+    The 34 extension functions have no Rust fixture word stream; test_reference_data.py
+    compares them with tests/data instead.
+    """
     constructors = {"complete", "complete_bipartite", "cycle", "empty", "from_edges", "grid"}
     constructors |= {"hypercube", "path", "petersen", "star", "wheel"}
     names = {
@@ -240,7 +243,7 @@ def test_exposed_functions_all_replayed() -> None:
         and not isinstance(getattr(gi, name), type)
         and name not in constructors
     }
-    assert names == FUNCTIONS.keys()
+    assert names - _extension_names() == FUNCTIONS.keys()
 
 
 def test_report_names_extensions_not_exposed() -> None:

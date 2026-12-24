@@ -122,6 +122,40 @@ nonnegative integers that fit the platform C `size_t`.
 | `wiener_index` | `rm_graphinv_wiener_index` | Exact `int` |
 | `girth` | `rm_graphinv_girth` | Exact `int` |
 | `triangle_count` | `rm_graphinv_triangle_count` | Exact `int` |
+| `acyclic_orientation_count` | `rm_graphinv_acyclic_orientation_count` | Exact `int` |
+| `center` | `rm_graphinv_center` | Tuple of vertex indices |
+| `chromatic_index` | `rm_graphinv_chromatic_index` | Exact `int` |
+| `closed_walk_count` | `rm_graphinv_closed_walk_count` | Exact `int` |
+| `degree_distance` | `rm_graphinv_degree_distance` | Exact `int` |
+| `distance_characteristic_polynomial` | `rm_graphinv_distance_characteristic_polynomial` | Coefficient tuple |
+| `domination_number` | `rm_graphinv_domination_number` | Exact `int` |
+| `domination_polynomial` | `rm_graphinv_domination_polynomial` | Coefficient tuple |
+| `eccentricity` | `rm_graphinv_eccentricity` | Tuple of ints, one per vertex |
+| `edge_cover_number` | `rm_graphinv_edge_cover_number` | Exact `int` |
+| `flow_polynomial` | `rm_graphinv_flow_polynomial` | Coefficient tuple |
+| `gutman_index` | `rm_graphinv_gutman_index` | Exact `int` |
+| `hosoya_index` | `rm_graphinv_hosoya_index` | Exact `int` |
+| `hyper_wiener_index` | `rm_graphinv_hyper_wiener_index` | Exact `int` |
+| `independent_domination_number` | `rm_graphinv_independent_domination_number` | Exact `int` |
+| `is_bipartite` | `rm_graphinv_is_bipartite` | `bool` |
+| `labeled_bicoloured_graph_count` | `rm_graphinv_labeled_bicoloured_graph_count` | Exact `int` |
+| `labeled_even_graph_count` | `rm_graphinv_labeled_even_graph_count` | Exact `int` |
+| `labeled_forest_count` | `rm_graphinv_labeled_forest_count` | Exact `int` |
+| `labeled_rooted_tree_count` | `rm_graphinv_labeled_rooted_tree_count` | Exact `int` |
+| `line_graph` | `rm_graphinv_line_graph` | `Graph` of the edges |
+| `matching_number` | `rm_graphinv_matching_number` | Exact `int` |
+| `maximum_matching` | `rm_graphinv_maximum_matching` | Tuple of (u, v) pairs |
+| `odd_girth` | `rm_graphinv_odd_girth` | Exact `int` |
+| `periphery` | `rm_graphinv_periphery` | Tuple of vertex indices |
+| `proper_colouring_count` | `rm_graphinv_proper_colouring_count` | Exact `int` |
+| `reliability_polynomial` | `rm_graphinv_reliability_polynomial` | Coefficient tuple |
+| `seidel_characteristic_polynomial` | `rm_graphinv_seidel_characteristic_polynomial` | Coefficient tuple |
+| `signless_laplacian_characteristic_polynomial` | `rm_graphinv_signless_laplacian_characteristic_polynomial` | Coefficient tuple |
+| `unlabeled_connected_graph_count` | `rm_graphinv_unlabeled_connected_graph_count` | Exact `int` |
+| `unlabeled_forest_count` | `rm_graphinv_unlabeled_forest_count` | Exact `int` |
+| `unlabeled_rooted_tree_count` | `rm_graphinv_unlabeled_rooted_tree_count` | Exact `int` |
+| `vertex_cover_number` | `rm_graphinv_vertex_cover_number` | Exact `int` |
+| `walk_count` | `rm_graphinv_walk_count` | Exact `int` |
 | `GraphInvariantsError` | Status and `rm_graphinv_error_detail` | Base exception; other native kinds |
 | `InvalidInputError` | Kind 1, `invalid_input` | Also a `ValueError` |
 | `NoValueError` | Kind 2, `no_value` | Also an `ArithmeticError` |
