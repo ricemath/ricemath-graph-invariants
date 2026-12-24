@@ -72,6 +72,7 @@ Each function takes a `Graph` of at most 32 vertices. Make a `Graph` with a buil
 - Independent sets and cliques: [`independence_polynomial`](#independence_polynomial), [`clique_polynomial`](#clique_polynomial), [`independence_number`](#independence_number), [`clique_number`](#clique_number)
 - Counting families of graphs: [`labeled_graph_count`](#labeled_graph_count), [`connected_labeled_graph_count`](#connected_labeled_graph_count), [`labeled_tree_count`](#labeled_tree_count), [`unlabeled_graph_count`](#unlabeled_graph_count), [`unlabeled_tree_count`](#unlabeled_tree_count)
 - Distances and cycles: [`component_count`](#component_count), [`diameter`](#diameter), [`radius`](#radius), [`wiener_index`](#wiener_index), [`girth`](#girth), [`triangle_count`](#triangle_count)
+- More invariants: [`acyclic_orientation_count`](#acyclic_orientation_count), [`center`](#center), [`chromatic_index`](#chromatic_index), [`closed_walk_count`](#closed_walk_count), [`degree_distance`](#degree_distance), [`distance_characteristic_polynomial`](#distance_characteristic_polynomial), [`domination_number`](#domination_number), [`domination_polynomial`](#domination_polynomial), [`eccentricity`](#eccentricity), [`edge_cover_number`](#edge_cover_number), [`flow_polynomial`](#flow_polynomial), [`gutman_index`](#gutman_index), [`hosoya_index`](#hosoya_index), [`hyper_wiener_index`](#hyper_wiener_index), [`independent_domination_number`](#independent_domination_number), [`is_bipartite`](#is_bipartite), [`labeled_bicoloured_graph_count`](#labeled_bicoloured_graph_count), [`labeled_even_graph_count`](#labeled_even_graph_count), [`labeled_forest_count`](#labeled_forest_count), [`labeled_rooted_tree_count`](#labeled_rooted_tree_count), [`line_graph`](#line_graph), [`matching_number`](#matching_number), [`maximum_matching`](#maximum_matching), [`odd_girth`](#odd_girth), [`periphery`](#periphery), [`proper_colouring_count`](#proper_colouring_count), [`reliability_polynomial`](#reliability_polynomial), [`seidel_characteristic_polynomial`](#seidel_characteristic_polynomial), [`signless_laplacian_characteristic_polynomial`](#signless_laplacian_characteristic_polynomial), [`unlabeled_connected_graph_count`](#unlabeled_connected_graph_count), [`unlabeled_forest_count`](#unlabeled_forest_count), [`unlabeled_rooted_tree_count`](#unlabeled_rooted_tree_count), [`vertex_cover_number`](#vertex_cover_number), [`walk_count`](#walk_count)
 - Building graphs: [`empty`](#empty), [`path`](#path), [`cycle`](#cycle), [`complete`](#complete), [`star`](#star), [`wheel`](#wheel), [`hypercube`](#hypercube), [`complete_bipartite`](#complete_bipartite), [`grid`](#grid), [`petersen`](#petersen), [`from_edges`](#from_edges)
 
 A `Graph` is a frozen value with two fields. `n` is the number of vertices, an `int`. `adjacency` is a tuple of 32 `int` values. Bit j of item i is 1 when vertices i and j are joined.
@@ -807,6 +808,945 @@ print(gi.triangle_count(gi.complete(4)))
 ```
 
 - **Method:** Count of shared neighbours on each edge.
+
+### `acyclic_orientation_count`
+
+- **In plain words:** Returns acyclic orientation count. Exact for both ABI names.
+
+- **Call:** `acyclic_orientation_count(g: Graph) -> int`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning and limits |
+  | --- | --- | --- | --- |
+  | `g` | `Graph` | none | The graph to measure. Limit: 0 to 32 vertices. |
+- **Result:** `int`. The number of acyclic orientations.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): a graph has more than 32 vertices.
+- **Example:**
+
+```python
+import pyrmathgraphinvariants as gi
+
+print(gi.acyclic_orientation_count(gi.cycle(4)))
+```
+
+```text
+14
+```
+
+- **Method:** Evaluation of the chromatic polynomial at -1.
+
+### `center`
+
+- **In plain words:** Returns center. Exact for both ABI names.
+
+- **Call:** `center(g: Graph) -> tuple[int, ...]`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning and limits |
+  | --- | --- | --- | --- |
+  | `g` | `Graph` | none | The graph to measure. Limit: 1 to 32 vertices, connected. |
+- **Result:** `tuple[int, ...]`. The vertex numbers, in ascending order.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): a graph has more than 32 vertices.
+  - `NoValueError` (also an `ArithmeticError`): the graph has no vertices, or it is not connected.
+- **Example:**
+
+```python
+import pyrmathgraphinvariants as gi
+
+print(gi.center(gi.path(5)))
+```
+
+```text
+(2,)
+```
+
+- **Method:** Breadth-first search from each vertex.
+
+### `chromatic_index`
+
+- **In plain words:** Returns chromatic index. Exact for both ABI names.
+
+- **Call:** `chromatic_index(g: Graph) -> int`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning and limits |
+  | --- | --- | --- | --- |
+  | `g` | `Graph` | none | The graph to measure. Limit: 0 to 32 vertices, with at most 32 edges. |
+- **Result:** `int`. The smallest number of edge colours.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): a graph has more than 32 vertices, a vertex number is out of range, or the line graph would have more than 32 vertices (for `line_graph` and `chromatic_index`).
+- **Example:**
+
+```python
+import pyrmathgraphinvariants as gi
+
+print(gi.chromatic_index(gi.petersen()))
+```
+
+```text
+4
+```
+
+- **Method:** Search for an edge colouring.
+
+### `closed_walk_count`
+
+- **In plain words:** Returns the closed walk count of length k (at most 128).
+
+- **Call:** `closed_walk_count(g: Graph, k: int) -> int`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning and limits |
+  | --- | --- | --- | --- |
+  | `g` | `Graph` | none | The graph to measure. Limit: 0 to 32 vertices. |
+  | `k` | `int` | none | Limit: `k` is an integer from 0 to 4294967295. |
+- **Result:** `int`. The number of closed walks of length `k`.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): a graph has more than 32 vertices.
+- **Example:**
+
+```python
+import pyrmathgraphinvariants as gi
+
+print(gi.closed_walk_count(gi.cycle(4), 4))
+```
+
+```text
+32
+```
+
+- **Method:** Trace of a power of the adjacency matrix.
+
+### `degree_distance`
+
+- **In plain words:** Returns degree distance. Exact for both ABI names.
+
+- **Call:** `degree_distance(g: Graph) -> int`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning and limits |
+  | --- | --- | --- | --- |
+  | `g` | `Graph` | none | The graph to measure. Limit: 1 to 32 vertices, connected. |
+- **Result:** `int`. The degree distance index.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): a graph has more than 32 vertices.
+  - `NoValueError` (also an `ArithmeticError`): the graph has no vertices, or it is not connected.
+- **Example:**
+
+```python
+import pyrmathgraphinvariants as gi
+
+print(gi.degree_distance(gi.path(4)))
+```
+
+```text
+28
+```
+
+- **Method:** Breadth-first search from each vertex.
+
+### `distance_characteristic_polynomial`
+
+- **In plain words:** Characteristic polynomial of the distance matrix.
+
+- **Call:** `distance_characteristic_polynomial(g: Graph) -> tuple[int, ...]`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning and limits |
+  | --- | --- | --- | --- |
+  | `g` | `Graph` | none | The graph to measure. Limit: 0 to 32 vertices, connected. |
+- **Result:** `tuple[int, ...]`. The coefficients, from the constant term up. The last one is 1.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): a graph has more than 32 vertices.
+  - `NoValueError` (also an `ArithmeticError`): the graph is not connected.
+- **Example:**
+
+```python
+import pyrmathgraphinvariants as gi
+
+print(gi.distance_characteristic_polynomial(gi.path(3)))
+```
+
+```text
+(-4, -6, 0, 1)
+```
+
+- **Method:** Exact integer characteristic polynomial.
+
+### `domination_number`
+
+- **In plain words:** Returns domination number. Exact for both ABI names.
+
+- **Call:** `domination_number(g: Graph) -> int`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning and limits |
+  | --- | --- | --- | --- |
+  | `g` | `Graph` | none | The graph to measure. Limit: 0 to 32 vertices. |
+- **Result:** `int`. The size of a smallest dominating set.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): a graph has more than 32 vertices.
+- **Example:**
+
+```python
+import pyrmathgraphinvariants as gi
+
+print(gi.domination_number(gi.cycle(6)))
+```
+
+```text
+2
+```
+
+- **Method:** Exact search over vertex sets.
+
+### `domination_polynomial`
+
+- **In plain words:** Returns domination polynomial. Exact for both ABI names.
+
+- **Call:** `domination_polynomial(g: Graph) -> tuple[int, ...]`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning and limits |
+  | --- | --- | --- | --- |
+  | `g` | `Graph` | none | The graph to measure. Limit: 0 to 32 vertices. |
+- **Result:** `tuple[int, ...]`. The coefficient of x^k is the number of dominating sets of size k, from k = 0 up.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): a graph has more than 32 vertices.
+- **Example:**
+
+```python
+import pyrmathgraphinvariants as gi
+
+print(gi.domination_polynomial(gi.path(3)))
+```
+
+```text
+(0, 1, 3, 1)
+```
+
+- **Method:** Exact search over vertex sets.
+
+### `eccentricity`
+
+- **In plain words:** Returns vertex eccentricity; exact for both ABI names.
+
+- **Call:** `eccentricity(g: Graph, v: int) -> int`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning and limits |
+  | --- | --- | --- | --- |
+  | `g` | `Graph` | none | The graph to measure. Limit: 1 to 32 vertices, connected. |
+  | `v` | `int` | none | Limit: `v` is the vertex number, from 0. |
+- **Result:** `int`. A number of edges.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): a graph has more than 32 vertices, or a vertex number is out of range.
+  - `NoValueError` (also an `ArithmeticError`): the graph is not connected.
+- **Example:**
+
+```python
+import pyrmathgraphinvariants as gi
+
+print(gi.eccentricity(gi.path(5), 0))
+```
+
+```text
+4
+```
+
+- **Method:** Breadth-first search from the vertex.
+
+### `edge_cover_number`
+
+- **In plain words:** Returns edge cover number. Exact for both ABI names.
+
+- **Call:** `edge_cover_number(g: Graph) -> int`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning and limits |
+  | --- | --- | --- | --- |
+  | `g` | `Graph` | none | The graph to measure. Limit: 0 to 32 vertices, without isolated vertices. |
+- **Result:** `int`. The size of a smallest edge cover.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): a graph has more than 32 vertices.
+  - `NoValueError` (also an `ArithmeticError`): the graph has an isolated vertex.
+- **Example:**
+
+```python
+import pyrmathgraphinvariants as gi
+
+print(gi.edge_cover_number(gi.path(5)))
+```
+
+```text
+3
+```
+
+- **Method:** Gallai identity with the matching number.
+
+### `flow_polynomial`
+
+- **In plain words:** Returns flow polynomial. Exact for both ABI names.
+
+- **Call:** `flow_polynomial(g: Graph) -> tuple[int, ...]`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning and limits |
+  | --- | --- | --- | --- |
+  | `g` | `Graph` | none | The graph to measure. Limit: 0 to 32 vertices. |
+- **Result:** `tuple[int, ...]`. The coefficients, from the constant term up.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): a graph has more than 32 vertices.
+- **Example:**
+
+```python
+import pyrmathgraphinvariants as gi
+
+print(gi.flow_polynomial(gi.cycle(3)))
+```
+
+```text
+(-1, 1)
+```
+
+- **Method:** Evaluation of the Tutte polynomial.
+
+### `gutman_index`
+
+- **In plain words:** Returns gutman index. Exact for both ABI names.
+
+- **Call:** `gutman_index(g: Graph) -> int`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning and limits |
+  | --- | --- | --- | --- |
+  | `g` | `Graph` | none | The graph to measure. Limit: 1 to 32 vertices, connected. |
+- **Result:** `int`. The Gutman index.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): a graph has more than 32 vertices.
+  - `NoValueError` (also an `ArithmeticError`): the graph has no vertices, or it is not connected.
+- **Example:**
+
+```python
+import pyrmathgraphinvariants as gi
+
+print(gi.gutman_index(gi.path(4)))
+```
+
+```text
+19
+```
+
+- **Method:** Breadth-first search from each vertex.
+
+### `hosoya_index`
+
+- **In plain words:** Returns hosoya index. Exact for both ABI names.
+
+- **Call:** `hosoya_index(g: Graph) -> int`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning and limits |
+  | --- | --- | --- | --- |
+  | `g` | `Graph` | none | The graph to measure. Limit: 0 to 32 vertices. |
+- **Result:** `int`. The number of matchings.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): a graph has more than 32 vertices.
+- **Example:**
+
+```python
+import pyrmathgraphinvariants as gi
+
+print(gi.hosoya_index(gi.path(4)))
+```
+
+```text
+5
+```
+
+- **Method:** Sum of the coefficients of the matching polynomial.
+
+### `hyper_wiener_index`
+
+- **In plain words:** Returns hyper wiener index. Exact for both ABI names.
+
+- **Call:** `hyper_wiener_index(g: Graph) -> int`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning and limits |
+  | --- | --- | --- | --- |
+  | `g` | `Graph` | none | The graph to measure. Limit: 1 to 32 vertices, connected. |
+- **Result:** `int`. The hyper-Wiener index.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): a graph has more than 32 vertices.
+  - `NoValueError` (also an `ArithmeticError`): the graph has no vertices, or it is not connected.
+- **Example:**
+
+```python
+import pyrmathgraphinvariants as gi
+
+print(gi.hyper_wiener_index(gi.path(4)))
+```
+
+```text
+15
+```
+
+- **Method:** Breadth-first search from each vertex.
+
+### `independent_domination_number`
+
+- **In plain words:** Returns independent domination number. Exact for both ABI names.
+
+- **Call:** `independent_domination_number(g: Graph) -> int`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning and limits |
+  | --- | --- | --- | --- |
+  | `g` | `Graph` | none | The graph to measure. Limit: 0 to 32 vertices. |
+- **Result:** `int`. The size of a smallest independent dominating set.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): a graph has more than 32 vertices.
+- **Example:**
+
+```python
+import pyrmathgraphinvariants as gi
+
+print(gi.independent_domination_number(gi.cycle(6)))
+```
+
+```text
+2
+```
+
+- **Method:** Exact search over vertex sets.
+
+### `is_bipartite`
+
+- **In plain words:** Returns is bipartite. Exact for both ABI names.
+
+- **Call:** `is_bipartite(g: Graph) -> bool`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning and limits |
+  | --- | --- | --- | --- |
+  | `g` | `Graph` | none | The graph to measure. Limit: 0 to 32 vertices. |
+- **Result:** `bool`. `True` when the graph has no odd cycle.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): a graph has more than 32 vertices.
+- **Example:**
+
+```python
+import pyrmathgraphinvariants as gi
+
+print(gi.is_bipartite(gi.cycle(5)))
+```
+
+```text
+False
+```
+
+- **Method:** Breadth-first two-colouring.
+
+### `labeled_bicoloured_graph_count`
+
+- **In plain words:** Returns labeled bicoloured graph count. Exact for both ABI names.
+
+- **Call:** `labeled_bicoloured_graph_count(n: int) -> int`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning and limits |
+  | --- | --- | --- | --- |
+  | `n` | `int` | none | The size. Limit: `n` is an integer from 0. |
+- **Result:** `int`. The count.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): `n` is above the largest value that the function takes.
+  - `OverflowError`: `n` is negative or does not fit the C integer.
+- **Example:**
+
+```python
+import pyrmathgraphinvariants as gi
+
+print(gi.labeled_bicoloured_graph_count(3))
+```
+
+```text
+26
+```
+
+- **Method:** Exact recurrence.
+
+### `labeled_even_graph_count`
+
+- **In plain words:** Returns labeled even graph count. Exact for both ABI names.
+
+- **Call:** `labeled_even_graph_count(n: int) -> int`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning and limits |
+  | --- | --- | --- | --- |
+  | `n` | `int` | none | The size. Limit: `n` is an integer from 0. |
+- **Result:** `int`. The count.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): `n` is above the largest value that the function takes.
+  - `OverflowError`: `n` is negative or does not fit the C integer.
+- **Example:**
+
+```python
+import pyrmathgraphinvariants as gi
+
+print(gi.labeled_even_graph_count(4))
+```
+
+```text
+8
+```
+
+- **Method:** Exact formula: 2 to the power (n-1)(n-2)/2.
+
+### `labeled_forest_count`
+
+- **In plain words:** Returns labeled forest count. Exact for both ABI names.
+
+- **Call:** `labeled_forest_count(n: int) -> int`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning and limits |
+  | --- | --- | --- | --- |
+  | `n` | `int` | none | The size. Limit: `n` is an integer from 0. |
+- **Result:** `int`. The count.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): `n` is above the largest value that the function takes.
+  - `OverflowError`: `n` is negative or does not fit the C integer.
+- **Example:**
+
+```python
+import pyrmathgraphinvariants as gi
+
+print(gi.labeled_forest_count(4))
+```
+
+```text
+38
+```
+
+- **Method:** Exact recurrence.
+
+### `labeled_rooted_tree_count`
+
+- **In plain words:** Returns labeled rooted tree count. Exact for both ABI names.
+
+- **Call:** `labeled_rooted_tree_count(n: int) -> int`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning and limits |
+  | --- | --- | --- | --- |
+  | `n` | `int` | none | The size. Limit: `n` is an integer from 0. |
+- **Result:** `int`. The count: n to the power n-1.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): `n` is above the largest value that the function takes.
+  - `OverflowError`: `n` is negative or does not fit the C integer.
+- **Example:**
+
+```python
+import pyrmathgraphinvariants as gi
+
+print(gi.labeled_rooted_tree_count(4))
+```
+
+```text
+64
+```
+
+- **Method:** Exact formula.
+
+### `line_graph`
+
+- **In plain words:** Returns line graph. Exact for both ABI names.
+
+- **Call:** `line_graph(g: Graph) -> Graph`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning and limits |
+  | --- | --- | --- | --- |
+  | `g` | `Graph` | none | The graph to measure. Limit: 0 to 32 vertices, with at most 32 edges. |
+- **Result:** `Graph`. The line graph. Its vertices are the edges of `g` in lexicographic order.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): a graph has more than 32 vertices, a vertex number is out of range, or the line graph would have more than 32 vertices (for `line_graph` and `chromatic_index`).
+- **Example:**
+
+```python
+import pyrmathgraphinvariants as gi
+
+h = gi.line_graph(gi.path(4))
+print(h.n, h.adjacency[:3])
+```
+
+```text
+3 (2, 5, 2)
+```
+
+- **Method:** Direct construction.
+
+### `matching_number`
+
+- **In plain words:** Returns matching number. Exact for both ABI names.
+
+- **Call:** `matching_number(g: Graph) -> int`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning and limits |
+  | --- | --- | --- | --- |
+  | `g` | `Graph` | none | The graph to measure. Limit: 0 to 32 vertices. |
+- **Result:** `int`. The size of a maximum matching.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): a graph has more than 32 vertices.
+- **Example:**
+
+```python
+import pyrmathgraphinvariants as gi
+
+print(gi.matching_number(gi.petersen()))
+```
+
+```text
+5
+```
+
+- **Method:** Augmenting paths.
+
+### `maximum_matching`
+
+- **In plain words:** Writes maximum matching pairs as consecutive endpoints; `out_len` is capacity in pairs.
+
+- **Call:** `maximum_matching(g: Graph) -> tuple[tuple[int, int], ...]`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning and limits |
+  | --- | --- | --- | --- |
+  | `g` | `Graph` | none | The graph to measure. Limit: 0 to 32 vertices. |
+- **Result:** `tuple[tuple[int, int], ...]`. The edges of one maximum matching, as pairs (u, v).
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): a graph has more than 32 vertices.
+- **Example:**
+
+```python
+import pyrmathgraphinvariants as gi
+
+print(gi.maximum_matching(gi.path(4)))
+```
+
+```text
+((0, 1), (2, 3))
+```
+
+- **Method:** Augmenting paths.
+
+### `odd_girth`
+
+- **In plain words:** Returns odd girth. Exact for both ABI names.
+
+- **Call:** `odd_girth(g: Graph) -> int`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning and limits |
+  | --- | --- | --- | --- |
+  | `g` | `Graph` | none | The graph to measure. Limit: 0 to 32 vertices. |
+- **Result:** `int`. The length of the shortest odd cycle, as a number of edges.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): a graph has more than 32 vertices.
+  - `NoValueError` (also an `ArithmeticError`): the graph has no odd cycle (it is bipartite).
+- **Example:**
+
+```python
+import pyrmathgraphinvariants as gi
+
+print(gi.odd_girth(gi.petersen()))
+```
+
+```text
+5
+```
+
+- **Method:** Breadth-first search from each vertex.
+
+### `periphery`
+
+- **In plain words:** Returns periphery. Exact for both ABI names.
+
+- **Call:** `periphery(g: Graph) -> tuple[int, ...]`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning and limits |
+  | --- | --- | --- | --- |
+  | `g` | `Graph` | none | The graph to measure. Limit: 1 to 32 vertices, connected. |
+- **Result:** `tuple[int, ...]`. The vertex numbers, in ascending order.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): a graph has more than 32 vertices.
+  - `NoValueError` (also an `ArithmeticError`): the graph has no vertices, or it is not connected.
+- **Example:**
+
+```python
+import pyrmathgraphinvariants as gi
+
+print(gi.periphery(gi.path(5)))
+```
+
+```text
+(0, 4)
+```
+
+- **Method:** Breadth-first search from each vertex.
+
+### `proper_colouring_count`
+
+- **In plain words:** Returns the proper colouring count with k labelled colours.
+
+- **Call:** `proper_colouring_count(g: Graph, k: int) -> int`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning and limits |
+  | --- | --- | --- | --- |
+  | `g` | `Graph` | none | The graph to measure. Limit: 0 to 32 vertices. |
+  | `k` | `int` | none | Limit: `k` is an integer from 0 to 4294967295. |
+- **Result:** `int`. The number of proper colourings.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): a graph has more than 32 vertices.
+- **Example:**
+
+```python
+import pyrmathgraphinvariants as gi
+
+print(gi.proper_colouring_count(gi.cycle(4), 3))
+```
+
+```text
+18
+```
+
+- **Method:** Evaluation of the chromatic polynomial.
+
+### `reliability_polynomial`
+
+- **In plain words:** Returns reliability polynomial. Exact for both ABI names.
+
+- **Call:** `reliability_polynomial(g: Graph) -> tuple[int, ...]`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning and limits |
+  | --- | --- | --- | --- |
+  | `g` | `Graph` | none | The graph to measure. Limit: 0 to 32 vertices. |
+- **Result:** `tuple[int, ...]`. The coefficients, from the constant term up.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): a graph has more than 32 vertices.
+- **Example:**
+
+```python
+import pyrmathgraphinvariants as gi
+
+print(gi.reliability_polynomial(gi.cycle(3)))
+```
+
+```text
+(0, 0, 3, -2)
+```
+
+- **Method:** Evaluation of the Tutte polynomial.
+
+### `seidel_characteristic_polynomial`
+
+- **In plain words:** Characteristic polynomial of the Seidel matrix.
+
+- **Call:** `seidel_characteristic_polynomial(g: Graph) -> tuple[int, ...]`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning and limits |
+  | --- | --- | --- | --- |
+  | `g` | `Graph` | none | The graph to measure. Limit: 0 to 32 vertices. |
+- **Result:** `tuple[int, ...]`. The coefficients, from the constant term up. The last one is 1.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): a graph has more than 32 vertices.
+- **Example:**
+
+```python
+import pyrmathgraphinvariants as gi
+
+print(gi.seidel_characteristic_polynomial(gi.cycle(4)))
+```
+
+```text
+(-3, -8, -6, 0, 1)
+```
+
+- **Method:** Exact integer characteristic polynomial.
+
+### `signless_laplacian_characteristic_polynomial`
+
+- **In plain words:** Characteristic polynomial of the signless Laplacian.
+
+- **Call:** `signless_laplacian_characteristic_polynomial(g: Graph) -> tuple[int, ...]`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning and limits |
+  | --- | --- | --- | --- |
+  | `g` | `Graph` | none | The graph to measure. Limit: 0 to 32 vertices. |
+- **Result:** `tuple[int, ...]`. The coefficients, from the constant term up. The last one is 1.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): a graph has more than 32 vertices.
+- **Example:**
+
+```python
+import pyrmathgraphinvariants as gi
+
+print(gi.signless_laplacian_characteristic_polynomial(gi.path(3)))
+```
+
+```text
+(0, 3, -4, 1)
+```
+
+- **Method:** Exact integer characteristic polynomial.
+
+### `unlabeled_connected_graph_count`
+
+- **In plain words:** Returns unlabeled connected graph count. Exact for both ABI names.
+
+- **Call:** `unlabeled_connected_graph_count(n: int) -> int`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning and limits |
+  | --- | --- | --- | --- |
+  | `n` | `int` | none | The size. Limit: `n` is an integer from 0. |
+- **Result:** `int`. The count.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): `n` is above the largest value that the function takes.
+  - `OverflowError`: `n` is negative or does not fit the C integer.
+- **Example:**
+
+```python
+import pyrmathgraphinvariants as gi
+
+print(gi.unlabeled_connected_graph_count(4))
+```
+
+```text
+6
+```
+
+- **Method:** Table of exact counts.
+
+### `unlabeled_forest_count`
+
+- **In plain words:** Returns unlabeled forest count. Exact for both ABI names.
+
+- **Call:** `unlabeled_forest_count(n: int) -> int`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning and limits |
+  | --- | --- | --- | --- |
+  | `n` | `int` | none | The size. Limit: `n` is an integer from 0. |
+- **Result:** `int`. The count.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): `n` is above the largest value that the function takes.
+  - `OverflowError`: `n` is negative or does not fit the C integer.
+- **Example:**
+
+```python
+import pyrmathgraphinvariants as gi
+
+print(gi.unlabeled_forest_count(5))
+```
+
+```text
+10
+```
+
+- **Method:** Table of exact counts.
+
+### `unlabeled_rooted_tree_count`
+
+- **In plain words:** Returns unlabeled rooted tree count. Exact for both ABI names.
+
+- **Call:** `unlabeled_rooted_tree_count(n: int) -> int`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning and limits |
+  | --- | --- | --- | --- |
+  | `n` | `int` | none | The size. Limit: `n` is an integer from 0. |
+- **Result:** `int`. The count.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): `n` is above the largest value that the function takes.
+  - `OverflowError`: `n` is negative or does not fit the C integer.
+- **Example:**
+
+```python
+import pyrmathgraphinvariants as gi
+
+print(gi.unlabeled_rooted_tree_count(5))
+```
+
+```text
+9
+```
+
+- **Method:** Table of exact counts.
+
+### `vertex_cover_number`
+
+- **In plain words:** Returns vertex cover number. Exact for both ABI names.
+
+- **Call:** `vertex_cover_number(g: Graph) -> int`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning and limits |
+  | --- | --- | --- | --- |
+  | `g` | `Graph` | none | The graph to measure. Limit: 0 to 32 vertices. |
+- **Result:** `int`. The size of a smallest vertex cover.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): a graph has more than 32 vertices.
+- **Example:**
+
+```python
+import pyrmathgraphinvariants as gi
+
+print(gi.vertex_cover_number(gi.petersen()))
+```
+
+```text
+6
+```
+
+- **Method:** Gallai identity with the independence number.
+
+### `walk_count`
+
+- **In plain words:** Returns the walk count of length k (at most 128).
+
+- **Call:** `walk_count(g: Graph, k: int) -> int`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning and limits |
+  | --- | --- | --- | --- |
+  | `g` | `Graph` | none | The graph to measure. Limit: 0 to 32 vertices. |
+  | `k` | `int` | none | Limit: `k` is an integer from 0 to 4294967295. |
+- **Result:** `int`. The number of walks of length `k`.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): a graph has more than 32 vertices.
+- **Example:**
+
+```python
+import pyrmathgraphinvariants as gi
+
+print(gi.walk_count(gi.path(3), 2))
+```
+
+```text
+6
+```
+
+- **Method:** Power of the adjacency matrix.
 
 ### `empty`
 
