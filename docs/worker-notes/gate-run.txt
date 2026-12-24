@@ -2617,3 +2617,6 @@ PERL_DL_NONLAZY=1 "/usr/bin/perl" "-MExtUtils::Command::MM" "-MTest::Harness" "-
 t/00-dist.t .......... ok
 t/12-graph.t ......... ok
 t/13-poly.t .......... ok
+t/14-chromatic.t ..... ok
+t/15-independence.t .. ok
+t/16-metric.t ........ ok
