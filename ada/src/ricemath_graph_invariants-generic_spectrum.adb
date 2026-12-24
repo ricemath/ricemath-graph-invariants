@@ -123,6 +123,8 @@ is
    end Sort;
 
    function Spectrum_Of
+     (G : Graph; K : Kind; Out_Length : Natural) return Spectrum_Result;
+   function Spectrum_Of
      (G : Graph; K : Kind; Out_Length : Natural) return Spectrum_Result
    is
       N : constant Natural := G.Vertex_Count;

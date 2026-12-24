@@ -273,8 +273,12 @@ is
             D : constant Natural := Offset + K;
          begin
             if D > Max_Vertices
-              or else (Term > 0 and then Out_P.Coeffs (D) > Coefficient'Last - Term)
-              or else (Term < 0 and then Out_P.Coeffs (D) < Coefficient'First - Term)
+              or else
+                (Term > 0
+                 and then Out_P.Coeffs (D) > Coefficient'Last - Term)
+              or else
+                (Term < 0
+                 and then Out_P.Coeffs (D) < Coefficient'First - Term)
             then
                Fault := Overflow;
                return;
