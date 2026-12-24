@@ -1,3 +1,4 @@
 Plan: edit c-release.yml matrix/arch/levels/replay/count, add tests/c-archives/cpu.rs, docs table, changelog, workflow test.
 - 2026-12-24T21:46:10Z launcher: no commit for 60 s; 181 s elapsed. Files changed so far: .github/workflows/c-release.yml, .github/workflows/gate-prerequisites.mjs, CHANGELOG.md, capi/tests/c_release_workflow.rs, docs/c-api.md, docs/worker-notes/demand-aeed150f6ebf43e29ca61998dbfcb59d.md, tests/c-archives/cpu.rs.
 - 2026-12-24T21:47:10Z launcher: no commit for 60 s; 242 s elapsed. Files changed so far: .github/workflows/c-release.yml, .github/workflows/gate-prerequisites.mjs, CHANGELOG.md, capi/tests/c_release_workflow.rs, docs/c-api.md, docs/worker-notes/demand-aeed150f6ebf43e29ca61998dbfcb59d.md, tests/c-archives/cpu.rs.
+Done: workflow, cpu.rs, docs, changelog, tests; gate run.
