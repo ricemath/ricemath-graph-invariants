@@ -188,6 +188,8 @@ out NGraph res, ref det);
             call.append(n)
         else:
             raise BindingError((name, t, n))
+    if outt is None:
+        raise BindingError((name, "no out parameter"))
     rtype, conv = RT[outt]
     pre.append("NDetail det = default;")
     code = fill(
