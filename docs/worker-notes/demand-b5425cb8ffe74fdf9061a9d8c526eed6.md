@@ -9,3 +9,4 @@ Start: checking which of the 34 functions Python already has; will add missing o
 - 2026-12-24T20:13:03Z launcher: no commit for 60 s; 515 s elapsed. Files changed so far: docs/worker-notes/demand-b5425cb8ffe74fdf9061a9d8c526eed6.md.
 - 2026-12-24T20:14:05Z launcher: no commit for 60 s; 577 s elapsed. Files changed so far: docs/worker-notes/demand-b5425cb8ffe74fdf9061a9d8c526eed6.md.
 Updated test_replay (extensions now exposed) and docs/python.md API table; rerunning gate.
+- 2026-12-24T20:16:27Z launcher: no commit for 60 s; 719 s elapsed. Files changed so far: docs/python.md, docs/worker-notes/demand-b5425cb8ffe74fdf9061a9d8c526eed6.md, python/tests/test_replay.py.
