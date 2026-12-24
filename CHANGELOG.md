@@ -7,6 +7,7 @@ These changes are in the repository. No package registry has them yet.
 - Spanning tree counts and modular powers with an odd modulus are about 7 times faster. The results are the same.
 - C library in `capi/`: static and shared library, a header file, every function, and spectra in `f64` and `f32`. Build it from a checkout.
 - C# and .NET: the NuGet package `RiceMath.GraphInvariants` has the C library for each platform. The workflow `nuget.yml` builds it; no package is published yet.
+- Excel XLL: 29 more functions (chromatic index, domination, matching, cover, Hosoya, metric indices, polynomials, family counts, centre, periphery, line graph and others), tested against the C library and the reference results.
 - Python: 34 more functions from the C library, among them `center`, `periphery`, `eccentricity`, `line_graph`, `is_bipartite`, `maximum_matching`, `walk_count` and the Seidel and signless Laplacian characteristic polynomials. They are checked against the reference data. See `python/README.md`.
 - Go, Perl, MATLAB and Octave, and Excel: build each one from a checkout. See the page of each language.
 

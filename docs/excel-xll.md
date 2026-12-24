@@ -72,6 +72,75 @@ All C names include the `rm_graphinv_` prefix. No UDF takes an enum argument.
 | `GRAPHINV.SIGNLESS_LAPLACIAN_SPECTRUM` | g; out (capacity in cells) | `rm_graphinv_signless_laplacian_spectrum` |
 | `GRAPHINV.NORMALIZED_LAPLACIAN_SPECTRUM` | g; out (capacity in cells) | `rm_graphinv_normalized_laplacian_spectrum` |
 | `GRAPHINV.TUTTE_POLYNOMIAL` | g (dimensionless adjacency) | `rm_graphinv_tutte_polynomial` |
+| `GRAPHINV.ACYCLIC_ORIENTATION_COUNT` | g (dimensionless adjacency) | `rm_graphinv_acyclic_orientation_count` |
+| `GRAPHINV.HOSOYA_INDEX` | g (dimensionless adjacency) | `rm_graphinv_hosoya_index` |
+| `GRAPHINV.CHROMATIC_INDEX` | g (dimensionless adjacency) | `rm_graphinv_chromatic_index` |
+| `GRAPHINV.DOMINATION_NUMBER` | g (dimensionless adjacency) | `rm_graphinv_domination_number` |
+| `GRAPHINV.INDEPENDENT_DOMINATION_NUMBER` | g (dimensionless adjacency) | `rm_graphinv_independent_domination_number` |
+| `GRAPHINV.EDGE_COVER_NUMBER` | g (dimensionless adjacency) | `rm_graphinv_edge_cover_number` |
+| `GRAPHINV.MATCHING_NUMBER` | g (dimensionless adjacency) | `rm_graphinv_matching_number` |
+| `GRAPHINV.VERTEX_COVER_NUMBER` | g (dimensionless adjacency) | `rm_graphinv_vertex_cover_number` |
+| `GRAPHINV.ODD_GIRTH` | g (dimensionless adjacency) | `rm_graphinv_odd_girth` |
+| `GRAPHINV.DEGREE_DISTANCE` | g (dimensionless adjacency) | `rm_graphinv_degree_distance` |
+| `GRAPHINV.GUTMAN_INDEX` | g (dimensionless adjacency) | `rm_graphinv_gutman_index` |
+| `GRAPHINV.HYPER_WIENER_INDEX` | g (dimensionless adjacency) | `rm_graphinv_hyper_wiener_index` |
+| `GRAPHINV.DOMINATION_POLYNOMIAL` | g (dimensionless adjacency) | `rm_graphinv_domination_polynomial` |
+| `GRAPHINV.FLOW_POLYNOMIAL` | g (dimensionless adjacency) | `rm_graphinv_flow_polynomial` |
+| `GRAPHINV.RELIABILITY_POLYNOMIAL` | g (dimensionless adjacency) | `rm_graphinv_reliability_polynomial` |
+| `GRAPHINV.LABELED_ROOTED_TREE_COUNT` | n (vertices) | `rm_graphinv_labeled_rooted_tree_count` |
+| `GRAPHINV.LABELED_FOREST_COUNT` | n (vertices) | `rm_graphinv_labeled_forest_count` |
+| `GRAPHINV.LABELED_EVEN_GRAPH_COUNT` | n (vertices) | `rm_graphinv_labeled_even_graph_count` |
+| `GRAPHINV.LABELED_BICOLOURED_GRAPH_COUNT` | n (vertices) | `rm_graphinv_labeled_bicoloured_graph_count` |
+| `GRAPHINV.UNLABELED_ROOTED_TREE_COUNT` | n (vertices) | `rm_graphinv_unlabeled_rooted_tree_count` |
+| `GRAPHINV.UNLABELED_FOREST_COUNT` | n (vertices) | `rm_graphinv_unlabeled_forest_count` |
+| `GRAPHINV.UNLABELED_CONNECTED_GRAPH_COUNT` | n (vertices) | `rm_graphinv_unlabeled_connected_graph_count` |
+| `GRAPHINV.PROPER_COLOURING_COUNT` | g; k (colours) | `rm_graphinv_proper_colouring_count` |
+| `GRAPHINV.ECCENTRICITY` | g; v (zero-based vertex position) | `rm_graphinv_eccentricity` |
+| `GRAPHINV.IS_BIPARTITE` | g (dimensionless adjacency) | `rm_graphinv_is_bipartite` |
+| `GRAPHINV.CENTER` | g (dimensionless adjacency) | `rm_graphinv_center` |
+| `GRAPHINV.PERIPHERY` | g (dimensionless adjacency) | `rm_graphinv_periphery` |
+| `GRAPHINV.MAXIMUM_MATCHING` | g (dimensionless adjacency) | `rm_graphinv_maximum_matching` |
+| `GRAPHINV.LINE_GRAPH` | g (dimensionless adjacency) | `rm_graphinv_line_graph` |
+
+### Added functions
+
+Twenty-nine more C library functions are registered. Results are one number
+unless noted; exact integers above 2^53 lose precision.
+
+- Counts of vertices, edges or colours: `CHROMATIC_INDEX`, `DOMINATION_NUMBER`,
+  `INDEPENDENT_DOMINATION_NUMBER`, `EDGE_COVER_NUMBER`, `MATCHING_NUMBER`,
+  `VERTEX_COVER_NUMBER`, `ECCENTRICITY` (distance in edges of vertex `v`) and
+  `ODD_GIRTH` (length of the shortest odd cycle in edges).
+- Dimensionless indices: `ACYCLIC_ORIENTATION_COUNT`, `HOSOYA_INDEX`,
+  `DEGREE_DISTANCE`, `GUTMAN_INDEX`, `HYPER_WIENER_INDEX`, and
+  `PROPER_COLOURING_COUNT(g, k)` with k from 0 to 128.
+- Polynomials (one row, ascending powers, as above): `DOMINATION_POLYNOMIAL`,
+  `FLOW_POLYNOMIAL`, `RELIABILITY_POLYNOMIAL`.
+- Family counts of `n`: `LABELED_ROOTED_TREE_COUNT`, `LABELED_FOREST_COUNT`,
+  `LABELED_EVEN_GRAPH_COUNT`, `LABELED_BICOLOURED_GRAPH_COUNT`,
+  `UNLABELED_ROOTED_TREE_COUNT`, `UNLABELED_FOREST_COUNT`,
+  `UNLABELED_CONNECTED_GRAPH_COUNT`.
+- `IS_BIPARTITE` returns 1 or 0 (a worksheet number, not a Boolean).
+- `CENTER` and `PERIPHERY` return a bit mask: bit i (value 2^i) is set when the
+  vertex at zero-based position i belongs to the set.
+- `MAXIMUM_MATCHING` returns one row: the edge count m, then m pairs of
+  zero-based vertex positions.
+- `LINE_GRAPH` returns the adjacency range of the line graph (a square 0/1 range).
+  When the line graph has no vertex, a range cannot be empty, so the result is `#NUM!`.
+
+Errors are the same as for the other functions: `#NUM!` for a loop, a bad count,
+a vertex position outside the graph, a graph without a defined value (for
+example `ODD_GIRTH` of a bipartite graph, `EDGE_COVER_NUMBER` with an isolated
+vertex) or a core limit. Example on the path P4 (a 4 by 4 range), real output of
+the harness:
+
+```text
+HOSOYA_INDEX 5; CHROMATIC_INDEX 2; DOMINATION_NUMBER 2; MATCHING_NUMBER 2
+DEGREE_DISTANCE 28; GUTMAN_INDEX 19; HYPER_WIENER_INDEX 15; IS_BIPARTITE 1
+CENTER 6; PERIPHERY 9; MAXIMUM_MATCHING 2, 0, 1, 2, 3; ECCENTRICITY(P4, 0) 3
+DOMINATION_POLYNOMIAL 0, 0, 4, 4, 1; PROPER_COLOURING_COUNT(P4, 3) 24
+LABELED_FOREST_COUNT(4) 38; UNLABELED_ROOTED_TREE_COUNT(5) 9; ODD_GIRTH(P4) #NUM!
+```
 
 Polynomial functions return one horizontal row of coefficients in ascending
 powers, starting with the constant term. Tutte returns a row beginning with
