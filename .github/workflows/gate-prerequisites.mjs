@@ -304,20 +304,22 @@ function checkReleaseWorkflow(workflow) {
   assert.match(workflow, /^name: release$/m);
   assert.match(
     workflow,
-    /^on:\n  push:\n    tags: \["v\*"\]\npermissions:\n  contents: read\njobs:$/m,
+    /^on:\n  push:\n    tags: \["v\*"\]\n  workflow_dispatch:\n/m,
   );
-  assert.doesNotMatch(
-    workflow,
-    /pull_request|workflow_dispatch|schedule|branches:/,
-  );
-  assert.doesNotMatch(workflow, /id-token|crates-io-auth-action/);
-  const publish = workflow.match(
-    /^  publish-crate:\n(?:(?!^  \S)[\s\S])*/m,
-  )?.[0];
+  assert.doesNotMatch(workflow, /pull_request|schedule|branches:/);
+  assert.match(workflow, /^permissions:\n  contents: read$/m);
+  assert.doesNotMatch(workflow, /secrets\./);
+  const check = workflow.match(/^  check:\n(?:(?!^  \S)[\s\S])*/m)?.[0];
+  const publish = workflow.match(/^  publish-crate:\n(?:(?!^  \S)[\s\S])*/m)?.[0];
+  assert.ok(check, "check job is required");
   assert.ok(publish, "publish-crate job is required");
+  assert.doesNotMatch(check, /tools\/gate\.sh/);
+  assert.doesNotMatch(check, /id-token/);
+  assert.equal((workflow.match(/id-token: write/g) ?? []).length, 1);
   assert.match(publish, /^    needs: check$/m);
+  assert.match(publish, /^    if: startsWith\(github\.ref, 'refs\/tags\/v'\)$/m);
   assert.match(publish, /^    environment: crates-io$/m);
-  assert.match(publish, /^    permissions:\n      contents: read$/m);
+  assert.match(publish, /^      id-token: write$/m);
   const steps = publish.split(/(?=^      - )/m).slice(1);
   const publishSteps = steps.filter((step) =>
     /^      - run: cargo publish --locked$/m.test(step),
@@ -325,18 +327,18 @@ function checkReleaseWorkflow(workflow) {
   assert.equal(publishSteps.length, 1);
   assert.match(
     publishSteps[0],
-    /^      - run: cargo publish --locked\n        if: steps\.exists\.outputs\.found == 'false'\n        env:\n          CARGO_REGISTRY_TOKEN: \$\{\{ secrets\.CARGO_REGISTRY_TOKEN \}\}\n?$/,
+    /^      - run: cargo publish --locked\n        if: steps\.exists\.outputs\.found == 'false'\n        env:\n          CARGO_REGISTRY_TOKEN: \$\{\{ steps\.auth\.outputs\.token \}\}\n?$/,
   );
-  assert.equal((workflow.match(/secrets\./g) ?? []).length, 1);
+  assert.equal((workflow.match(/CARGO_REGISTRY_TOKEN/g) ?? []).length, 1);
   assert.match(publish, /^        id: exists$/m);
+  assert.match(publish, /^        id: auth$/m);
   assert.match(publish, /echo "found=true" >> "\$GITHUB_OUTPUT"/);
   assert.match(publish, /echo "found=false" >> "\$GITHUB_OUTPUT"/);
-  assert.match(workflow, /cargo publish --dry-run --locked/);
   assert.match(workflow, /test "\$\{GITHUB_REF_NAME\}" = "v\$\{v\}"/);
   const actions = workflow.split("\n").filter((line) => line.includes("uses:"));
   assert.ok(actions.length >= 4);
   for (const action of actions)
-    assert.match(action, /@[a-f0-9]{40} # v\d+\.\d+\.\d+$/);
+    assert.match(action, /@[a-f0-9]{40} # \S+$/);
 }
 
 const releaseWorkflow = readFileSync(
@@ -344,27 +346,32 @@ const releaseWorkflow = readFileSync(
   "utf8",
 );
 
-test("Given the release workflow, when checked, then only the publish step uses the organization token", () => {
+test("Given the release workflow, when checked, then only the publish step uses the short-lived token", () => {
   checkReleaseWorkflow(releaseWorkflow);
 });
 
-test("Given a token at job level or in another step, when checked, then the release workflow fails", () => {
-  const tokenEnv =
-    "        env:\n          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}\n";
-  const withoutToken = releaseWorkflow.replace(tokenEnv, "");
-  assert.notEqual(withoutToken, releaseWorkflow);
-  const jobToken = withoutToken.replace(
-    "    environment: crates-io\n",
-    "    environment: crates-io\n" + tokenEnv.replace(/^    /gm, ""),
+test("Given a stored secret token, when checked, then the release workflow fails", () => {
+  const mutated = releaseWorkflow.replace(
+    "CARGO_REGISTRY_TOKEN: ${{ steps.auth.outputs.token }}",
+    "CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}",
   );
-  const otherStepToken = withoutToken + "      - run: echo done\n" + tokenEnv;
-  const extraStepToken =
-    releaseWorkflow + "      - run: echo done\n" + tokenEnv;
-  for (const workflow of [jobToken, otherStepToken, extraStepToken]) {
-    assert.throws(() => checkReleaseWorkflow(workflow), {
-      name: "AssertionError",
-    });
-  }
+  assert.notEqual(mutated, releaseWorkflow);
+  assert.throws(() => checkReleaseWorkflow(mutated), { name: "AssertionError" });
+});
+
+test("Given id-token moved to the check job, when checked, then the release workflow fails", () => {
+  const mutated = releaseWorkflow.replace(
+    "  check:\n    runs-on: ubuntu-24.04\n",
+    "  check:\n    runs-on: ubuntu-24.04\n    permissions:\n      id-token: write\n",
+  );
+  assert.notEqual(mutated, releaseWorkflow);
+  assert.throws(() => checkReleaseWorkflow(mutated), { name: "AssertionError" });
+});
+
+test("Given no crates-io environment, when checked, then the release workflow fails", () => {
+  const mutated = releaseWorkflow.replace("    environment: crates-io\n", "");
+  assert.notEqual(mutated, releaseWorkflow);
+  assert.throws(() => checkReleaseWorkflow(mutated), { name: "AssertionError" });
 });
 
 const setup = readFileSync(new URL("gate-setup.sh", import.meta.url), "utf8");
@@ -541,12 +548,16 @@ test("setup installs exact package versions and the gate Rust targets", () => {
   assert.match(commands, /sudo apt-get install .*--no-install-recommends /);
   for (const target of gate.match(/for target in ([^;]+); do/)[1].split(" "))
     assert.ok(commands.includes(target), target);
-  for (const file of ["ci.yml", "release.yml"]) {
+  for (const file of ["ci.yml"]) {
     const workflow = readFileSync(new URL(file, import.meta.url), "utf8");
     assert.match(workflow, /--component clippy,rustfmt/);
     assert.match(workflow, /rustup toolchain install \d+\.\d+\.\d+/);
     assert.match(workflow, /go-version: "\d+\.\d+\.\d+"/);
   }
+  const release = readFileSync(new URL("release.yml", import.meta.url), "utf8");
+  assert.match(release, /LIB_TOOLCHAIN: 1\.\d+\.\d+/);
+  assert.match(release, /toolchain: \$\{\{ env\.LIB_TOOLCHAIN \}\}/);
+  assert.match(release, /components: clippy, rustfmt/);
 });
 
 test("Maven publishes only v tags after the bundled jar replay", () => {
