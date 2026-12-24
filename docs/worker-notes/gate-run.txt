@@ -2620,3 +2620,39 @@ t/13-poly.t .......... ok
 t/14-chromatic.t ..... ok
 t/15-independence.t .. ok
 t/16-metric.t ........ ok
+t/17-trees.t ......... ok
+t/20-docs.t .......... skipped: repository checkout required
+t/21-dist.t .......... skipped: repository checkout required
+t/22-pod.t ........... ok
+All tests successful.
+Files=10, Tests=6888, 105 wallclock secs ( 0.84 usr  0.07 sys + 104.79 cusr  0.38 csys = 106.08 CPU)
+Result: PASS
+
+== MATLAB: generated files match the C header
+MATLAB generation: 1 s
+
+== MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)
+MISS_HIT Style Summary: 10 file(s) analysed, everything seems fine; 106 file(s) excluded from analysis
+MISS_HIT Lint Summary: 10 file(s) analysed, everything seems fine; 106 file(s) excluded from analysis
+MISS_HIT Metric Summary: 10 file(s) analysed, everything seems fine; 106 file(s) excluded from analysis
+MATLAB miss_hit: 1 s
+
+== MATLAB: MEX gateway C lint
+4463 warnings generated.
+MATLAB C lint: 6 s
+
+== MATLAB: mkoctfile --mex build and Octave tests
+    Finished `release` profile [optimized] target(s) in 0.01s
+warning: doc_cache_create: unusable help text found in file 'ricemath_graphinvariants_mex'
+warning: called from
+    doc_cache_create>handle_function at line 98 column 5
+    doc_cache_create>create_cache at line 118 column 6
+    gen_doc_cache_in_dir>@<anonymous> at line 150 column 20
+    doc_cache_create>gen_doc_cache_in_dir at line 151 column 3
+    doc_cache_create at line 62 column 6
+    install>generate_lookfor_cache at line 846 column 5
+    install at line 241 column 7
+    pkg at line 692 column 9
+    test_pkg>install_package at line 71 column 5
+    test_pkg at line 5 column 9
+
