@@ -2151,3 +2151,45 @@ Build succeeded.
     0 Error(s)
 
 Time Elapsed 00:00:07.64
+error example: InvalidInput: n: must be at most MAX_VERTICES
+2241 checks, 0 failures
+package ok: target/csharp/nupkg/RiceMath.GraphInvariants.0.1.2.nupkg
+  Determining projects to restore...
+  Restored /home/kevin/.cache/skybuild-keeper-runs/run-156640-a2f3c671b5da4c03874107f7a6f896f8/demand-74da5d925596443d83f88151cc194557-20261223-235545/work/csharp/package-test/RiceMath.GraphInvariants.PackageTest.csproj (in 475 ms).
+  RiceMath.GraphInvariants.PackageTest -> /home/kevin/.cache/skybuild-keeper-runs/run-156640-a2f3c671b5da4c03874107f7a6f896f8/demand-74da5d925596443d83f88151cc194557-20261223-235545/work/target/csharp/RiceMath.GraphInvariants.PackageTest/bin/Debug/net10.0/RiceMath.GraphInvariants.PackageTest.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:01.96
+error example: InvalidInput: n: must be at most MAX_VERTICES
+2243 checks, 0 failures
+
+== C library: no_std static library for thumbv7em-none-eabihf
+    Finished `release` profile [optimized] target(s) in 0.03s
+
+== C library: example of docs/c-api.md, static and shared library, output as in the document
+
+== Fortran: generated interfaces are current
+gen.py: 105 functions
+
+== Fortran: fpm build, fixture replay, comparison with C, example
+Project is up to date
+ c_compare: 105 functions agree with C
+ replay: rows        1327 failed           0
+Project is up to date
+spanning trees: 4
+diameter: 2
+error: invalid_input in n
+
+== WebAssembly: module builds; types check and fixture replay under Node, same words as the native build
+    Finished `release` profile [optimized] target(s) in 0.03s
+types check: 4 exports, 10 declarations, 49 members match
+wasm replay: 1327 fixture rows with equal words (int 903, f64 212, f32 212), 23 wrapper checks
+wasm oracle replay: 1104 extension rows, 136 error rows, 34 functions
+wasm kinds: 4, 5, 100 injected and checked
+
+== WebAssembly: npm package, npm pack tarball installs offline; load() with no argument and load(bytes)
+    Finished `release` profile [optimized] target(s) in 0.01s
+wasm/js staged: ricemath_graph_invariants_wasm.wasm LICENSE-MIT LICENSE-APACHE NOTICE
