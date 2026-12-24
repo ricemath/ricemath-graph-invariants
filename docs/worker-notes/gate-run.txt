@@ -2656,3 +2656,319 @@ warning: called from
     test_pkg>install_package at line 71 column 5
     test_pkg at line 5 column 9
 
+MATLAB replay: 1327 rows (int 903, f64 212, f32 212), 0 differences
+MATLAB build and tests: 31 s
+
+== Excel: functions.json matches the JSDoc
+
+== Excel: tsc --strict --noEmit
+
+== Excel: eslint (typescript-eslint strict) and prettier --check
+Checking formatting...
+All matched files use Prettier code style!
+
+== Excel: manifest check
+
+== Excel: custom functions under Node over the wasm module
+TAP version 13
+# Subtest: Given JSDoc, metadata has 61 functions; changed parameter text names its function
+ok 1 - Given JSDoc, metadata has 61 functions; changed parameter text names its function
+  ---
+  duration_ms: 164.476462
+  type: 'test'
+  ...
+# Subtest: Given missing descriptions, generation rejects the named function
+ok 2 - Given missing descriptions, generation rejects the named function
+  ---
+  duration_ms: 111.345682
+  type: 'test'
+  ...
+# Subtest: Given a manifest, validation rejects wrong namespace, missing resource and malformed XML
+ok 3 - Given a manifest, validation rejects wrong namespace, missing resource and malformed XML
+  ---
+  duration_ms: 218.661621
+  type: 'test'
+  ...
+# Subtest: Given metadata, registration contains every id and no extras
+ok 4 - Given metadata, registration contains every id and no extras
+  ---
+  duration_ms: 2.169918
+  type: 'test'
+  ...
+# Subtest: Given tsc, build preserves imports and writes each manifest resource
+ok 5 - Given tsc, build preserves imports and writes each manifest resource
+  ---
+  duration_ms: 2128.119797
+  type: 'test'
+  ...
+# Subtest: engine requires initialization
+ok 6 - engine requires initialization
+  ---
+  duration_ms: 2.320015
+  type: 'test'
+  ...
+# Subtest: four custom functions equal f64 wrapper coefficients exactly
+ok 7 - four custom functions equal f64 wrapper coefficients exactly
+  ---
+  duration_ms: 35.075103
+  type: 'test'
+  ...
+# Subtest: errors map to Excel codes and retain input names
+ok 8 - errors map to Excel codes and retain input names
+  ---
+  duration_ms: 1.918655
+  type: 'test'
+  ...
+# Subtest: all 34 added f64 functions reproduce native Rust words
+ok 9 - all 34 added f64 functions reproduce native Rust words
+  ---
+  duration_ms: 10.133365
+  type: 'test'
+  ...
+# Subtest: Given the document, when the example runs, then every output line and source match
+ok 10 - Given the document, when the example runs, then every output line and source match
+  ---
+  duration_ms: 165.029019
+  type: 'test'
+  ...
+# Subtest: Given a changed output line, when compared, then the failure names that line
+ok 11 - Given a changed output line, when compared, then the failure names that line
+  ---
+  duration_ms: 9.206465
+  type: 'test'
+  ...
+# Subtest: Given metadata, when the document is read, then all IDs and required sections exist
+ok 12 - Given metadata, when the document is read, then all IDs and required sections exist
+  ---
+  duration_ms: 2.847937
+  type: 'test'
+  ...
+# Subtest: Given numeric and exact text cells, when formatted, then precision and text are preserved
+ok 13 - Given numeric and exact text cells, when formatted, then precision and text are preserved
+  ---
+  duration_ms: 0.450383
+  type: 'test'
+  ...
+# Subtest: matching_polynomial equals f64 wrapper bits on two valid graphs
+ok 14 - matching_polynomial equals f64 wrapper bits on two valid graphs
+  ---
+  duration_ms: 5.948239
+  type: 'test'
+  ...
+# Subtest: perfect_matching_count equals f64 wrapper bits on two valid graphs
+ok 15 - perfect_matching_count equals f64 wrapper bits on two valid graphs
+  ---
+  duration_ms: 2.359088
+  type: 'test'
+  ...
+# Subtest: matching_number equals f64 wrapper bits on two valid graphs
+ok 16 - matching_number equals f64 wrapper bits on two valid graphs
+  ---
+  duration_ms: 0.636194
+  type: 'test'
+  ...
+# Subtest: maximum_matching equals f64 wrapper bits on two valid graphs
+ok 17 - maximum_matching equals f64 wrapper bits on two valid graphs
+  ---
+  duration_ms: 0.828251
+  type: 'test'
+  ...
+# Subtest: hosoya_index equals f64 wrapper bits on two valid graphs
+ok 18 - hosoya_index equals f64 wrapper bits on two valid graphs
+  ---
+  duration_ms: 0.856903
+  type: 'test'
+  ...
+# Subtest: edge_cover_number equals f64 wrapper bits on two valid graphs
+ok 19 - edge_cover_number equals f64 wrapper bits on two valid graphs
+  ---
+  duration_ms: 0.630304
+  type: 'test'
+  ...
+# Subtest: component_count equals f64 wrapper bits on two valid graphs
+ok 20 - component_count equals f64 wrapper bits on two valid graphs
+  ---
+  duration_ms: 0.487733
+  type: 'test'
+  ...
+# Subtest: diameter equals f64 wrapper bits on two valid graphs
+ok 21 - diameter equals f64 wrapper bits on two valid graphs
+  ---
+  duration_ms: 0.549491
+  type: 'test'
+  ...
+# Subtest: radius equals f64 wrapper bits on two valid graphs
+ok 22 - radius equals f64 wrapper bits on two valid graphs
+  ---
+  duration_ms: 0.698043
+  type: 'test'
+  ...
+# Subtest: wiener_index equals f64 wrapper bits on two valid graphs
+ok 23 - wiener_index equals f64 wrapper bits on two valid graphs
+  ---
+  duration_ms: 0.554778
+  type: 'test'
+  ...
+# Subtest: girth equals f64 wrapper bits on two valid graphs
+ok 24 - girth equals f64 wrapper bits on two valid graphs
+  ---
+  duration_ms: 0.500229
+  type: 'test'
+  ...
+# Subtest: triangle_count equals f64 wrapper bits on two valid graphs
+ok 25 - triangle_count equals f64 wrapper bits on two valid graphs
+  ---
+  duration_ms: 0.429748
+  type: 'test'
+  ...
+# Subtest: eccentricity equals f64 wrapper bits on two valid graphs
+ok 26 - eccentricity equals f64 wrapper bits on two valid graphs
+  ---
+  duration_ms: 0.441236
+  type: 'test'
+  ...
+# Subtest: center equals f64 wrapper bits on two valid graphs
+ok 27 - center equals f64 wrapper bits on two valid graphs
+  ---
+  duration_ms: 0.562926
+  type: 'test'
+  ...
+# Subtest: periphery equals f64 wrapper bits on two valid graphs
+ok 28 - periphery equals f64 wrapper bits on two valid graphs
+  ---
+  duration_ms: 0.502095
+  type: 'test'
+  ...
+# Subtest: is_bipartite equals f64 wrapper bits on two valid graphs
+ok 29 - is_bipartite equals f64 wrapper bits on two valid graphs
+  ---
+  duration_ms: 0.378891
+  type: 'test'
+  ...
+# Subtest: odd_girth equals f64 wrapper bits on two valid graphs
+ok 30 - odd_girth equals f64 wrapper bits on two valid graphs
+  ---
+  duration_ms: 0.282946
+  type: 'test'
+  ...
+# Subtest: hyper_wiener_index equals f64 wrapper bits on two valid graphs
+ok 31 - hyper_wiener_index equals f64 wrapper bits on two valid graphs
+  ---
+  duration_ms: 0.400913
+  type: 'test'
+  ...
+# Subtest: degree_distance equals f64 wrapper bits on two valid graphs
+ok 32 - degree_distance equals f64 wrapper bits on two valid graphs
+  ---
+  duration_ms: 0.304902
+  type: 'test'
+  ...
+# Subtest: gutman_index equals f64 wrapper bits on two valid graphs
+ok 33 - gutman_index equals f64 wrapper bits on two valid graphs
+  ---
+  duration_ms: 0.29489
+  type: 'test'
+  ...
+# Subtest: adjacency_spectrum equals f64 wrapper bits on two valid graphs
+ok 34 - adjacency_spectrum equals f64 wrapper bits on two valid graphs
+  ---
+  duration_ms: 0.899751
+  type: 'test'
+  ...
+# Subtest: laplacian_spectrum equals f64 wrapper bits on two valid graphs
+ok 35 - laplacian_spectrum equals f64 wrapper bits on two valid graphs
+  ---
+  duration_ms: 0.597579
+  type: 'test'
+  ...
+# Subtest: signless_laplacian_spectrum equals f64 wrapper bits on two valid graphs
+ok 36 - signless_laplacian_spectrum equals f64 wrapper bits on two valid graphs
+  ---
+  duration_ms: 0.72197
+  type: 'test'
+  ...
+# Subtest: normalized_laplacian_spectrum equals f64 wrapper bits on two valid graphs
+ok 37 - normalized_laplacian_spectrum equals f64 wrapper bits on two valid graphs
+  ---
+  duration_ms: 0.596471
+  type: 'test'
+  ...
+# Subtest: spanning_tree_count equals f64 wrapper bits on two valid graphs
+ok 38 - spanning_tree_count equals f64 wrapper bits on two valid graphs
+  ---
+  duration_ms: 1.254528
+  type: 'test'
+  ...
+# Subtest: tutte_polynomial equals f64 wrapper bits on two valid graphs
+ok 39 - tutte_polynomial equals f64 wrapper bits on two valid graphs
+  ---
+  duration_ms: 1.126186
+  type: 'test'
+  ...
+# Subtest: flow_polynomial equals f64 wrapper bits on two valid graphs
+ok 40 - flow_polynomial equals f64 wrapper bits on two valid graphs
+  ---
+  duration_ms: 0.661284
+  type: 'test'
+  ...
+# Subtest: reliability_polynomial equals f64 wrapper bits on two valid graphs
+ok 41 - reliability_polynomial equals f64 wrapper bits on two valid graphs
+  ---
+  duration_ms: 0.540275
+  type: 'test'
+  ...
+# Subtest: each part 3 module maps an invalid graph to its Excel error
+ok 42 - each part 3 module maps an invalid graph to its Excel error
+  ---
+  duration_ms: 1.452893
+  type: 'test'
+  ...
+# Subtest: empty outputs, exact large integers and domain errors
+ok 43 - empty outputs, exact large integers and domain errors
+  ---
+  duration_ms: 5.499298
+  type: 'test'
+  ...
+# Excel replay: 1149 R rows; 212 f32 excluded
+# Excel replay: 2007 exact/supplemental rows
+# Subtest: every f64 member has exactly one custom function
+ok 44 - every f64 member has exactly one custom function
+  ---
+  duration_ms: 2.600145
+  type: 'test'
+  ...
+# Subtest: coverage rejects a missing member and names it
+ok 45 - coverage rejects a missing member and names it
+  ---
+  duration_ms: 37.213087
+  type: 'test'
+  ...
+# Subtest: native R rows replay through every bound custom function
+ok 46 - native R rows replay through every bound custom function
+  ---
+  duration_ms: 571.210525
+  type: 'test'
+  ...
+# Subtest: all exact and supplemental fixtures call their bound Excel functions
+ok 47 - all exact and supplemental fixtures call their bound Excel functions
+  ---
+  duration_ms: 1159.66549
+  type: 'test'
+  ...
+# Subtest: integer arguments reject nonfinite, fractional, negative and out-of-range input
+ok 48 - integer arguments reject nonfinite, fractional, negative and out-of-range input
+  ---
+  duration_ms: 3.683993
+  type: 'test'
+  ...
+1..48
+# tests 48
+# suites 0
+# pass 48
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2811.965168
+
+== Excel: add-in build
