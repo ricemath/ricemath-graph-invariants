@@ -20,6 +20,9 @@ class Tutte:
 
 _POLYS = "characteristic laplacian_characteristic chromatic matching independence clique"
 POLYNOMIALS = dict.fromkeys((name + "_polynomial" for name in _POLYS.split()), native.Poly)
+_MORE = "distance_characteristic domination flow reliability seidel_characteristic"
+_MORE += " signless_laplacian_characteristic"
+POLYNOMIALS.update(dict.fromkeys((name + "_polynomial" for name in _MORE.split()), native.Poly))
 POLYNOMIALS["tutte_polynomial"] = native.Tutte
 _SPECTRA = "adjacency laplacian signless_laplacian normalized_laplacian"
 SPECTRA = {
