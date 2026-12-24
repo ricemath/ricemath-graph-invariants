@@ -56,6 +56,22 @@ static int bits_equal(double left, double right) {
 /* The fixed gate builds this harness as one translation unit. */
 #include "replay.h"
 #include "docs.h"
+/* The functions added to the XLL after the first release; each one is checked against tests/data/. */
+static const char *const added[] = {
+    "acyclic_orientation_count", "center", "chromatic_index", "degree_distance",
+    "domination_number", "domination_polynomial", "eccentricity", "edge_cover_number",
+    "flow_polynomial", "gutman_index", "hosoya_index", "hyper_wiener_index",
+    "independent_domination_number", "is_bipartite", "labeled_bicoloured_graph_count", "labeled_even_graph_count",
+    "labeled_forest_count", "labeled_rooted_tree_count", "line_graph", "matching_number",
+    "maximum_matching", "odd_girth", "periphery", "proper_colouring_count",
+    "reliability_polynomial", "unlabeled_connected_graph_count", "unlabeled_forest_count", "unlabeled_rooted_tree_count",
+    "vertex_cover_number"};
+static size_t added_slot(const char *name) {
+    for (size_t i = 0; i < sizeof added / sizeof added[0]; ++i) { if (strcmp(added[i], name) == 0) { return i; } }
+    return SIZE_MAX;
+}
+static const char *added_shape(const char *name) { return added_slot(name) == SIZE_MAX ? NULL : replay_shape(name); }
+#include "data.h"
 static unsigned coverage(void) {
     const char *required[] = {
         "characteristic_polynomial", "laplacian_characteristic_polynomial", "signless_laplacian_characteristic_polynomial", "distance_characteristic_polynomial",
@@ -63,20 +79,17 @@ static unsigned coverage(void) {
         "labeled_graph_count", "connected_labeled_graph_count", "labeled_tree_count", "unlabeled_graph_count", "unlabeled_tree_count",
         "independence_polynomial", "clique_polynomial", "independence_number", "clique_number", "matching_polynomial", "perfect_matching_count",
         "component_count", "diameter", "radius", "wiener_index", "girth", "triangle_count", "adjacency_spectrum", "laplacian_spectrum",
-        "signless_laplacian_spectrum", "normalized_laplacian_spectrum", "spanning_tree_count", "tutte_polynomial",
-        "acyclic_orientation_count", "center", "chromatic_index", "degree_distance",
-        "domination_number", "domination_polynomial", "eccentricity", "edge_cover_number",
-        "flow_polynomial", "gutman_index", "hosoya_index", "hyper_wiener_index",
-        "independent_domination_number", "is_bipartite", "labeled_bicoloured_graph_count", "labeled_even_graph_count",
-        "labeled_forest_count", "labeled_rooted_tree_count", "line_graph", "matching_number",
-        "maximum_matching", "odd_girth", "periphery", "proper_colouring_count",
-        "reliability_polynomial", "unlabeled_connected_graph_count", "unlabeled_forest_count", "unlabeled_rooted_tree_count",
-        "vertex_cover_number"};
+        "signless_laplacian_spectrum", "normalized_laplacian_spectrum", "spanning_tree_count", "tutte_polynomial"};
     unsigned missing = 0;
     for (size_t i = 0; i < sizeof required / sizeof required[0]; ++i) {
         int found = 0;
         for (size_t j = 0; j < sizeof rows / sizeof rows[0]; ++j) { if (strcmp(required[i], rows[j].symbol + 4) == 0) { found = 1; } }
         if (!found) { ++missing; (void)fprintf(stderr, "missing UDF row: rm_graphinv_%s\n", required[i]); }
+    }
+    for (size_t i = 0; i < sizeof added / sizeof added[0]; ++i) {
+        int found = 0;
+        for (size_t j = 0; j < sizeof rows / sizeof rows[0]; ++j) { if (strcmp(added[i], rows[j].symbol + 4) == 0) { found = 1; } }
+        if (!found) { ++missing; (void)fprintf(stderr, "missing UDF row: rm_graphinv_%s\n", added[i]); }
     }
     return missing;
 }
@@ -158,6 +171,7 @@ int main(int argc, char **argv) {
     check(open() == 1);
     failures += coverage();
     failures += docs_check(dll);
+    failures += data_check(dll);
     for (size_t i = 0; i < sizeof rows / sizeof rows[0]; ++i) { check(registered[i] == 1); }
     valid_inputs(dll); invalid_inputs(dll);
     failures += replay(dll, argc >= 3 ? argv[2] : "");
