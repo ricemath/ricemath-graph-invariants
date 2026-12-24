@@ -142,11 +142,11 @@
            PERFORM VARYING WS-VARIANT FROM 0 BY 1 UNTIL WS-VARIANT > 1
                MOVE SPACES TO FN-NAME
                IF WS-VARIANT = 0
-                   STRING "rm_graphinv_" FUNCTION TRIM(F-NAME) X"00"
+                   STRING "rm_graphinv_" FUNCTION TRIM(F-NAME)
                        DELIMITED BY SIZE INTO FN-NAME
                ELSE
                    STRING "rm_graphinv_" FUNCTION TRIM(F-NAME)
-                       "_f32" X"00" DELIMITED BY SIZE INTO FN-NAME
+                       "_f32" DELIMITED BY SIZE INTO FN-NAME
                END-IF
                PERFORM CALL-FUNCTION
                IF WS-SKIP = 0
@@ -313,7 +313,8 @@
                    PERFORM PUT-POLY
            END-EVALUATE
            IF WS-SKIP = 1 AND WS-VARIANT = 0
-               DISPLAY "no function " FUNCTION TRIM(F-NAME) " " WS-VARIANT " " FN-NAME(1:50)
+               DISPLAY "no function " FUNCTION TRIM(F-NAME)
+                   " variant " WS-VARIANT "[" FN-NAME(1:45) "]"
                ADD 1 TO WS-FAILS
            END-IF.
 
@@ -492,7 +493,7 @@
            END-EVALUATE
            IF FN-NAME NOT = SPACES
                MOVE 0 TO WS-SKIP
-               MOVE FUNCTION CONCATENATE(FUNCTION TRIM(FN-NAME) X"00")
+               MOVE FUNCTION TRIM(FN-NAME)
                    TO FN-TMP
                MOVE FN-TMP TO FN-NAME
                EVALUATE TRUE
