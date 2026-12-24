@@ -6,7 +6,10 @@ from pathlib import Path
 base = "https://github.com/ricemath/ricemath-graph-invariants/blob/main/"
 old = f"[C# and .NET (under construction)]({base}docs/pages/under-construction.md#csharp)"
 new = f"[C# and .NET]({base}csharp/README.md)"
-files = subprocess.run(["git", "ls-files", "*.md"], capture_output=True, text=True, check=True).stdout.split()
+listing = subprocess.run(
+    ["/usr/bin/git", "ls-files", "*.md"], capture_output=True, text=True, check=True
+)
+files = listing.stdout.split()
 for f in files:
     p = Path(f)
     t = p.read_text()
