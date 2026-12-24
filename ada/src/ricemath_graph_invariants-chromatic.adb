@@ -71,7 +71,8 @@ is
       Bad : Boolean := False;
    begin
       for I in reverse 0 .. P.Len - 1 loop
-         Acc := Plus (Mul (Acc, X, Bad), P.Coeffs (I), Bad);
+         Acc := Mul (Acc, X, Bad);
+         Acc := Plus (Acc, P.Coeffs (I), Bad);
       end loop;
       Fault := Bad;
       return (if Bad then 0 else Acc);
