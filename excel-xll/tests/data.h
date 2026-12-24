@@ -23,11 +23,13 @@ static int data_graph(const char *text, uint64_t *args) {
 static int data_close(double actual, double want) { return fabs(actual - want) <= 1e-12 * fabs(want); }
 static int data_list(const XLOPER12 *actual, const char *text) {
     if (actual->xltype != xltypeMulti) { return 0; }
-    int32_t index = 0; char *end = (char *)(uintptr_t)text;
-    while (*end != '\0') {
-        char *start = end; double want = strtod(start, &end);
-        if (end == start || index >= actual->val.array.columns || !data_close(actual->val.array.lparray[index++].val.num, want)) { return 0; }
-        if (*end == ',') { ++end; }
+    int32_t index = 0; const char *cursor = text; char *end = NULL;
+    while (*cursor != '\0') {
+        double want = strtod(cursor, &end);
+        if (end == cursor || index >= actual->val.array.columns) { return 0; }
+        double got = actual->val.array.lparray[index].val.num; ++index;
+        if (!data_close(got, want)) { return 0; }
+        cursor = *end == ',' ? end + 1 : end;
     }
     return index == actual->val.array.columns;
 }
@@ -63,7 +65,7 @@ static unsigned data_file(HMODULE dll, const char *stem) {
     FILE *file = fopen(path, "r"); if (file == NULL) { (void)fprintf(stderr, "missing reference file: %s\n", path); return 1; }
     char line[8192]; unsigned differences = 0;
     while (fgets(line, sizeof line, file) != NULL) {
-        char *fields[7]; char *cursor = line; size_t found = 0;
+        char *fields[7] = {NULL}; char *cursor = line; size_t found = 0;
         if (line[0] == '#' || line[0] == '\n') { continue; }
         for (; found < 7 && cursor != NULL; ++found) { fields[found] = cursor; cursor = strpbrk(cursor, "\t\n"); if (cursor != NULL) { *cursor++ = '\0'; } }
         size_t slot = added_slot(fields[0]);
@@ -73,7 +75,8 @@ static unsigned data_file(HMODULE dll, const char *stem) {
     (void)fclose(file); return differences;
 }
 static unsigned data_check(HMODULE dll) {
-    unsigned differences = 0, checked = 0;
+    unsigned differences = 0;
+    unsigned checked = 0;
     for (size_t i = 0; i < sizeof data_files / sizeof data_files[0]; ++i) { differences += data_file(dll, data_files[i]); }
     for (size_t i = 0; i < sizeof added / sizeof added[0]; ++i) {
         checked += data_seen[i];
