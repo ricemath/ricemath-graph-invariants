@@ -2507,3 +2507,112 @@ perl/t/13-poly.t .......... ok
 perl/t/14-chromatic.t ..... ok
 perl/t/15-independence.t .. ok
 perl/t/16-metric.t ........ ok
+perl/t/17-trees.t ......... ok
+perl/t/20-docs.t .......... ok
+perl/t/21-dist.t .......... ok
+perl/t/22-pod.t ........... ok
+All tests successful.
+Files=10, Tests=7077, 114 wallclock secs ( 0.91 usr  0.07 sys + 112.33 cusr  1.13 csys = 114.44 CPU)
+Result: PASS
+
+== Perl: standalone CPAN tarball builds and tests outside the repository
+Checking if your kit is complete...
+Looks good
+Generating a Unix-style Makefile
+Writing Makefile for Math::RiceMath::GraphInvariants
+Writing MYMETA.yml and MYMETA.json
+"/usr/bin/perl" "-MExtUtils::Manifest=fullcheck" -e fullcheck
+rm -rf Math-RiceMath-GraphInvariants-v0.1.2
+"/usr/bin/perl" "-MExtUtils::Manifest=manicopy,maniread" \
+	-e "manicopy(maniread(),'Math-RiceMath-GraphInvariants-v0.1.2', 'best');"
+mkdir Math-RiceMath-GraphInvariants-v0.1.2
+mkdir Math-RiceMath-GraphInvariants-v0.1.2/lib
+mkdir Math-RiceMath-GraphInvariants-v0.1.2/lib/Math
+mkdir Math-RiceMath-GraphInvariants-v0.1.2/lib/Math/RiceMath
+mkdir Math-RiceMath-GraphInvariants-v0.1.2/lib/Math/RiceMath/GraphInvariants
+mkdir Math-RiceMath-GraphInvariants-v0.1.2/t
+mkdir Math-RiceMath-GraphInvariants-v0.1.2/t/fixtures
+mkdir Math-RiceMath-GraphInvariants-v0.1.2/examples
+mkdir Math-RiceMath-GraphInvariants-v0.1.2/t/lib
+Generating META.yml
+Generating META.json
+tar cvf Math-RiceMath-GraphInvariants-v0.1.2.tar Math-RiceMath-GraphInvariants-v0.1.2
+Math-RiceMath-GraphInvariants-v0.1.2/
+Math-RiceMath-GraphInvariants-v0.1.2/META.json
+Math-RiceMath-GraphInvariants-v0.1.2/META.yml
+Math-RiceMath-GraphInvariants-v0.1.2/Changes
+Math-RiceMath-GraphInvariants-v0.1.2/README.md
+Math-RiceMath-GraphInvariants-v0.1.2/examples/
+Math-RiceMath-GraphInvariants-v0.1.2/examples/example.pl
+Math-RiceMath-GraphInvariants-v0.1.2/.perlcriticrc
+Math-RiceMath-GraphInvariants-v0.1.2/MANIFEST
+Math-RiceMath-GraphInvariants-v0.1.2/LICENSE
+Math-RiceMath-GraphInvariants-v0.1.2/.perltidyrc
+Math-RiceMath-GraphInvariants-v0.1.2/t/
+Math-RiceMath-GraphInvariants-v0.1.2/t/20-docs.t
+Math-RiceMath-GraphInvariants-v0.1.2/t/15-independence.t
+Math-RiceMath-GraphInvariants-v0.1.2/t/21-dist.t
+Math-RiceMath-GraphInvariants-v0.1.2/t/lib/
+Math-RiceMath-GraphInvariants-v0.1.2/t/lib/Fixture.pm
+Math-RiceMath-GraphInvariants-v0.1.2/t/22-pod.t
+Math-RiceMath-GraphInvariants-v0.1.2/t/13-poly.t
+Math-RiceMath-GraphInvariants-v0.1.2/t/12-graph.t
+Math-RiceMath-GraphInvariants-v0.1.2/t/14-chromatic.t
+Math-RiceMath-GraphInvariants-v0.1.2/t/16-metric.t
+Math-RiceMath-GraphInvariants-v0.1.2/t/00-dist.t
+Math-RiceMath-GraphInvariants-v0.1.2/t/17-trees.t
+Math-RiceMath-GraphInvariants-v0.1.2/t/fixtures/
+Math-RiceMath-GraphInvariants-v0.1.2/t/fixtures/chromatic_more.tsv
+Math-RiceMath-GraphInvariants-v0.1.2/t/fixtures/families_euler.tsv
+Math-RiceMath-GraphInvariants-v0.1.2/t/fixtures/metric_more.tsv
+Math-RiceMath-GraphInvariants-v0.1.2/t/fixtures/values.tsv
+Math-RiceMath-GraphInvariants-v0.1.2/t/fixtures/domination.tsv
+Math-RiceMath-GraphInvariants-v0.1.2/t/fixtures/values_f32.tsv
+Math-RiceMath-GraphInvariants-v0.1.2/t/fixtures/charpoly_seidel.tsv
+Math-RiceMath-GraphInvariants-v0.1.2/t/fixtures/charpoly_more.tsv
+Math-RiceMath-GraphInvariants-v0.1.2/t/fixtures/tutte_more.tsv
+Math-RiceMath-GraphInvariants-v0.1.2/t/fixtures/matching_more.tsv
+Math-RiceMath-GraphInvariants-v0.1.2/t/fixtures/families_more.tsv
+Math-RiceMath-GraphInvariants-v0.1.2/t/fixtures/exact.tsv
+Math-RiceMath-GraphInvariants-v0.1.2/Makefile.PL
+Math-RiceMath-GraphInvariants-v0.1.2/lib/
+Math-RiceMath-GraphInvariants-v0.1.2/lib/Math/
+Math-RiceMath-GraphInvariants-v0.1.2/lib/Math/RiceMath/
+Math-RiceMath-GraphInvariants-v0.1.2/lib/Math/RiceMath/GraphInvariants.pm
+Math-RiceMath-GraphInvariants-v0.1.2/lib/Math/RiceMath/GraphInvariants/
+Math-RiceMath-GraphInvariants-v0.1.2/lib/Math/RiceMath/GraphInvariants/Error.pm
+Math-RiceMath-GraphInvariants-v0.1.2/lib/Math/RiceMath/GraphInvariants/Poly.pm
+Math-RiceMath-GraphInvariants-v0.1.2/lib/Math/RiceMath/GraphInvariants/Chromatic.pm
+Math-RiceMath-GraphInvariants-v0.1.2/lib/Math/RiceMath/GraphInvariants/Matching.pm
+Math-RiceMath-GraphInvariants-v0.1.2/lib/Math/RiceMath/GraphInvariants/Trees.pm
+Math-RiceMath-GraphInvariants-v0.1.2/lib/Math/RiceMath/GraphInvariants/Graph.pm
+Math-RiceMath-GraphInvariants-v0.1.2/lib/Math/RiceMath/GraphInvariants/Families.pm
+Math-RiceMath-GraphInvariants-v0.1.2/lib/Math/RiceMath/GraphInvariants/Tutte.pm
+Math-RiceMath-GraphInvariants-v0.1.2/lib/Math/RiceMath/GraphInvariants/Independence.pm
+Math-RiceMath-GraphInvariants-v0.1.2/lib/Math/RiceMath/GraphInvariants/Spectrum.pm
+Math-RiceMath-GraphInvariants-v0.1.2/lib/Math/RiceMath/GraphInvariants/Metric.pm
+Math-RiceMath-GraphInvariants-v0.1.2/lib/Math/RiceMath/GraphInvariants/Charpoly.pm
+rm -rf Math-RiceMath-GraphInvariants-v0.1.2
+gzip --best Math-RiceMath-GraphInvariants-v0.1.2.tar
+Created Math-RiceMath-GraphInvariants-v0.1.2.tar.gz
+Checking if your kit is complete...
+Looks good
+Generating a Unix-style Makefile
+Writing Makefile for Math::RiceMath::GraphInvariants
+Writing MYMETA.yml and MYMETA.json
+cp lib/Math/RiceMath/GraphInvariants/Poly.pm blib/lib/Math/RiceMath/GraphInvariants/Poly.pm
+cp lib/Math/RiceMath/GraphInvariants/Graph.pm blib/lib/Math/RiceMath/GraphInvariants/Graph.pm
+cp lib/Math/RiceMath/GraphInvariants/Tutte.pm blib/lib/Math/RiceMath/GraphInvariants/Tutte.pm
+cp lib/Math/RiceMath/GraphInvariants.pm blib/lib/Math/RiceMath/GraphInvariants.pm
+cp lib/Math/RiceMath/GraphInvariants/Matching.pm blib/lib/Math/RiceMath/GraphInvariants/Matching.pm
+cp lib/Math/RiceMath/GraphInvariants/Chromatic.pm blib/lib/Math/RiceMath/GraphInvariants/Chromatic.pm
+cp lib/Math/RiceMath/GraphInvariants/Metric.pm blib/lib/Math/RiceMath/GraphInvariants/Metric.pm
+cp lib/Math/RiceMath/GraphInvariants/Independence.pm blib/lib/Math/RiceMath/GraphInvariants/Independence.pm
+cp lib/Math/RiceMath/GraphInvariants/Families.pm blib/lib/Math/RiceMath/GraphInvariants/Families.pm
+cp lib/Math/RiceMath/GraphInvariants/Trees.pm blib/lib/Math/RiceMath/GraphInvariants/Trees.pm
+cp lib/Math/RiceMath/GraphInvariants/Error.pm blib/lib/Math/RiceMath/GraphInvariants/Error.pm
+cp lib/Math/RiceMath/GraphInvariants/Charpoly.pm blib/lib/Math/RiceMath/GraphInvariants/Charpoly.pm
+cp lib/Math/RiceMath/GraphInvariants/Spectrum.pm blib/lib/Math/RiceMath/GraphInvariants/Spectrum.pm
+PERL_DL_NONLAZY=1 "/usr/bin/perl" "-MExtUtils::Command::MM" "-MTest::Harness" "-e" "undef *Test::Harness::Switches; test_harness(0, 'blib/lib', 'blib/arch')" t/*.t
+t/00-dist.t .......... ok
+t/12-graph.t ......... ok
