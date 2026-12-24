@@ -117,7 +117,6 @@ __all__ = [
 Graph = vars(_impl)["Graph"]
 GraphInvariantsError = vars(_impl)["GraphInvariantsError"]
 InvalidInputError = vars(_impl)["InvalidInputError"]
-LibraryNotFoundError = vars(_impl)["LibraryNotFoundError"]
 NoValueError = vars(_impl)["NoValueError"]
 NullPointerError = vars(_impl)["NullPointerError"]
 Tutte = vars(_impl)["Tutte"]
