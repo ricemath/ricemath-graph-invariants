@@ -587,21 +587,53 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 <!-- user-page -->
 
-#### Adjacency_Spectrum
+### adjacency_spectrum
 
-Gives the eigenvalues of the adjacency matrix in ascending order, unitless. Call: `Ricemath_Graph_Invariants.Float_Spectrum.Adjacency_Spectrum (G : Graph; Out_Length : Natural) return Spectrum_Result` (`Long_Float_Spectrum` for Long_Float). The values are in `Values (0 .. Count - 1)`. Errors: `Invalid_Input` named `out_length` when it is below the vertex count; `No_Value` when the Jacobi method does not converge. Example: `Float_Spectrum.Adjacency_Spectrum (G, 8)`; for the triangle the values are -1, -1 and 2.
+**In plain words:** Gives the eigenvalues of the adjacency matrix. Use it to study how the edges of a graph are laid out.
 
-#### Laplacian_Spectrum
+**Ada call:** `Ricemath_Graph_Invariants.Float_Spectrum.Adjacency_Spectrum (G : Graph; Out_Length : Natural) return Spectrum_Result` (`Long_Float_Spectrum` for Long_Float)
 
-Gives the eigenvalues of D - A in ascending order, unitless; each zero is one component. Call: `Ricemath_Graph_Invariants.Float_Spectrum.Laplacian_Spectrum (G : Graph; Out_Length : Natural) return Spectrum_Result`. Errors: as Adjacency_Spectrum. Example: `Float_Spectrum.Laplacian_Spectrum (G, 8)`.
+**Result:** Gives the eigenvalues of A, ascending, in `Values (0 .. Count - 1)`; no unit.
 
-#### Signless_Laplacian_Spectrum
+**It fails when:** `Invalid_Input` named `out_length` when it is below the vertex count; `No_Value` when the Jacobi method does not converge.
 
-Gives the eigenvalues of D + A in ascending order, unitless. Call: `Ricemath_Graph_Invariants.Float_Spectrum.Signless_Laplacian_Spectrum (G : Graph; Out_Length : Natural) return Spectrum_Result`. Errors: as Adjacency_Spectrum. Example: `Float_Spectrum.Signless_Laplacian_Spectrum (G, 8)`.
+**Example:** `Float_Spectrum.Adjacency_Spectrum (G, 8)`
 
-#### Normalized_Laplacian_Spectrum
+### laplacian_spectrum
 
-Gives the eigenvalues of I - D^(-1/2) A D^(-1/2) in ascending order, unitless, in [0, 2]. Call: `Ricemath_Graph_Invariants.Float_Spectrum.Normalized_Laplacian_Spectrum (G : Graph; Out_Length : Natural) return Spectrum_Result`. Errors: as Adjacency_Spectrum. Example: `Float_Spectrum.Normalized_Laplacian_Spectrum (G, 8)`.
+**In plain words:** Gives the eigenvalues of the Laplacian matrix. The number of zero values is the number of separate pieces of the graph. Use it for questions about connection and flow.
+
+**Ada call:** `Ricemath_Graph_Invariants.Float_Spectrum.Laplacian_Spectrum (G : Graph; Out_Length : Natural) return Spectrum_Result` (`Long_Float_Spectrum` for Long_Float)
+
+**Result:** Gives the eigenvalues of D - A, each zero is one component, ascending, in `Values (0 .. Count - 1)`; no unit.
+
+**It fails when:** `Invalid_Input` named `out_length` when it is below the vertex count; `No_Value` when the Jacobi method does not converge.
+
+**Example:** `Float_Spectrum.Laplacian_Spectrum (G, 8)`
+
+### signless_laplacian_spectrum
+
+**In plain words:** Gives the eigenvalues of the signless Laplacian matrix (degrees plus adjacency). Use it to study the bipartite pieces of a graph.
+
+**Ada call:** `Ricemath_Graph_Invariants.Float_Spectrum.Signless_Laplacian_Spectrum (G : Graph; Out_Length : Natural) return Spectrum_Result` (`Long_Float_Spectrum` for Long_Float)
+
+**Result:** Gives the eigenvalues of D + A, ascending, in `Values (0 .. Count - 1)`; no unit.
+
+**It fails when:** `Invalid_Input` named `out_length` when it is below the vertex count; `No_Value` when the Jacobi method does not converge.
+
+**Example:** `Float_Spectrum.Signless_Laplacian_Spectrum (G, 8)`
+
+### normalized_laplacian_spectrum
+
+**In plain words:** Gives the eigenvalues of the normalized Laplacian matrix. All values are between 0 and 2. Use it to compare graphs of different sizes.
+
+**Ada call:** `Ricemath_Graph_Invariants.Float_Spectrum.Normalized_Laplacian_Spectrum (G : Graph; Out_Length : Natural) return Spectrum_Result` (`Long_Float_Spectrum` for Long_Float)
+
+**Result:** Gives the eigenvalues of I - D^(-1/2) A D^(-1/2), in [0, 2], ascending, in `Values (0 .. Count - 1)`; no unit.
+
+**It fails when:** `Invalid_Input` named `out_length` when it is below the vertex count; `No_Value` when the Jacobi method does not converge.
+
+**Example:** `Float_Spectrum.Normalized_Laplacian_Spectrum (G, 8)`
 
 #### Reliability_Polynomial
 
