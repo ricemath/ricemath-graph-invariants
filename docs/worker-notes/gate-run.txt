@@ -2985,3 +2985,37 @@ XLL cross build: 6 s
 [1/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-156640-a2f3c671b5da4c03874107f7a6f896f8/demand-74da5d925596443d83f88151cc194557-20261223-235545/work/excel-xll/src/xll.c.
 77884 warnings generated.
 [2/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-156640-a2f3c671b5da4c03874107f7a6f896f8/demand-74da5d925596443d83f88151cc194557-20261223-235545/work/excel-xll/tests/harness.c.
+158761 warnings generated.
+XLL lint: 24 s
+
+== XLL: UDF harness under wine
+GRAPHINV.SPANNING_TREE_COUNT(P4): 1
+GRAPHINV.DIAMETER(P4): 3
+GRAPHINV.INDEPENDENCE_NUMBER(P4): 2
+GRAPHINV.LABELED_GRAPH_COUNT(17): #NUM!
+XLL replay: 1115 rows checked, 212 unregistered/precision rows skipped, 1327 total, 0 differences
+XLL: 32 UDFs checked, 0 failures
+XLL wine harness (fresh or kept prefix): 9 s
+
+== R: build the package against the C library, run the testthat tests
+* installing *source* package ‘graphinv’ ...
+** this is package ‘graphinv’ version ‘0.1.1’
+** using staged installation
+** libs
+using C compiler: ‘x86_64-conda-linux-gnu-cc (conda-forge gcc 15.3.0-8) 15.3.0’
+x86_64-conda-linux-gnu-cc -I"/home/kevin/.local/rlang/lib/R/include" -DNDEBUG -I/home/kevin/.cache/skybuild-keeper-runs/run-156640-a2f3c671b5da4c03874107f7a6f896f8/demand-74da5d925596443d83f88151cc194557-20261223-235545/work/capi/include  -DNDEBUG -D_FORTIFY_SOURCE=2 -O2 -isystem /home/kevin/.local/rlang/include -I/home/kevin/.local/rlang/include -Wl,-rpath-link,/home/kevin/.local/rlang/lib    -fpic  -march=nocona -mtune=haswell -ftree-vectorize -fPIC -fstack-protector-strong -fno-plt -O2 -ffunction-sections -pipe -fno-merge-constants -isystem /home/kevin/.local/rlang/include -fdebug-prefix-map=/home/conda/feedstock_root/build_artifacts/r-base-split_1796332145915/work=/usr/local/src/conda/r-base-4.6.2 -fdebug-prefix-map=/home/kevin/.local/rlang=/usr/local/src/conda-prefix  -c graphinv.c -o graphinv.o
+x86_64-conda-linux-gnu-cc -shared -L/home/kevin/.local/rlang/lib/R/lib -Wl,-O2 -Wl,--sort-common -Wl,--as-needed -Wl,-z,relro -Wl,-z,now -Wl,--disable-new-dtags -Wl,--gc-sections -Wl,--allow-shlib-undefined -Wl,-rpath,/home/kevin/.local/rlang/lib -Wl,-rpath-link,/home/kevin/.local/rlang/lib -L/home/kevin/.local/rlang/lib -o graphinv.so graphinv.o /home/kevin/.cache/skybuild-keeper-runs/run-156640-a2f3c671b5da4c03874107f7a6f896f8/demand-74da5d925596443d83f88151cc194557-20261223-235545/work/target/release/libricemath_graph_invariants_capi.a -ldl -lpthread -lm -L/home/kevin/.local/rlang/lib/R/lib -lR
+installing to /home/kevin/.cache/skybuild-keeper-runs/run-156640-a2f3c671b5da4c03874107f7a6f896f8/demand-74da5d925596443d83f88151cc194557-20261223-235545/work/target/r-lib/00LOCK-graphinv/00new/graphinv/libs
+** R
+** byte-compile and prepare package for lazy loading
+** help
+*** installing help indices
+** building package indices
+** checking absolute paths in shared objects and dynamic libraries
+* DONE (graphinv)
+functions: ....................................................................................................................................................................................................................................................
+replay: .................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................
+
+══ DONE ════════════════════════════════════════════════════════════════════════
+
+GATE GREEN
