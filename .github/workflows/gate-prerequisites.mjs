@@ -424,7 +424,7 @@ const runnerTools = new Set(
 const providers = {
   "build-essential": ["c++", "cc", "g++", "gcc", "make"],
   "clang-tidy": ["clang-tidy"],
-  cobc: ["cobc"],
+  gnucobol: ["cobc"],
   cppcheck: ["cppcheck"],
   "gcc-mingw-w64-x86-64": ["x86_64-w64-mingw32-gcc"],
   "octave-dev": ["mkoctfile"],
