@@ -2193,3 +2193,68 @@ wasm kinds: 4, 5, 100 injected and checked
 == WebAssembly: npm package, npm pack tarball installs offline; load() with no argument and load(bytes)
     Finished `release` profile [optimized] target(s) in 0.01s
 wasm/js staged: ricemath_graph_invariants_wasm.wasm LICENSE-MIT LICENSE-APACHE NOTICE
+✔ package.json is publishable (8.003398ms)
+✔ package.json names the repository of the root Cargo.toml (1.318835ms)
+✔ no packed file names the old repository (670.654847ms)
+✔ npm pack tarball installs offline; load() and load(bytes) give the recorded result (1095.469219ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1789.414248
+✔ first Node example runs on the built package and prints the commented output (74.284314ms)
+✔ sections are in the order of the row (0.47136ms)
+✔ every link starts with https:// (0.837103ms)
+✔ every function section has an example, and each example prints the output shown (100.285053ms)
+✔ the error example prints the output shown (88.685997ms)
+✔ no line names the old repository (0.980817ms)
+✔ the check finds and names a line with the old repository (0.666217ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 277.449283
+
+== WebAssembly: example of docs/wasm.md, output as in the document
+
+== WebAssembly: binding census, an example for each wrapper member that no other example calls
+binding census: wasm members ran
+
+== Python: ruff check and ruff format --check (python/)
+All checks passed!
+20 files already formatted
+
+== Python: package tests under pytest (ctypes over the C library)
+........................................................................ [ 69%]
+...............................                                          [100%]
+103 passed in 6.06s
+
+== Python: pyo3 package build, clippy -D warnings, no unsafe, tests (python/pyo3)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.14s
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.10s
+    Finished `release` profile [optimized] target(s) in 0.01s
+....................                                                     [100%]
+20 passed in 4.08s
+
+== Python: maturin wheel build (pyo3 + ctypes), install, pyo3 module check and replay
+🍹 Building a mixed python/rust project
+🐍 Found CPython 3.14 at /usr/bin/python3
+🔗 Found pyo3 bindings with abi3-py3.11 support
+📡 Using build options features, bindings from pyproject.toml
+📦 Including files matching "pyrmathgraphinvariants/_lib/*"
+📦 Built wheel for abi3 Python ≥ 3.11 to ../target/wheels/pyrmathgraphinvariants-0.1.2-cp311-abi3-manylinux_2_34_x86_64.whl
+pyo3 module in use: /home/kevin/.cache/skybuild-keeper-runs/run-156640-a2f3c671b5da4c03874107f7a6f896f8/demand-74da5d925596443d83f88151cc194557-20261223-235545/work/target/wheel-venv/lib/python3.14/site-packages/pyrmathgraphinvariants/_native_pyo3.abi3.so
+............                                                             [100%]
+12 passed in 0.30s
+
+== Go: build, vet, standard library only (go/)
+
+== Go: gofumpt -l and goimports -l print nothing
+
+== Go: staticcheck and golangci-lint
