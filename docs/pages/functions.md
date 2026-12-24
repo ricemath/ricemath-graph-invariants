@@ -4,7 +4,7 @@
 
 ## In plain words
 
-This library counts and measures things in small networks. Mathematicians call a network of points and links a [graph](https://en.wikipedia.org/wiki/Graph_(discrete_mathematics)), and this library takes graphs of up to 32 points.
+This library counts and measures things in small networks. Mathematicians call a network of points and links a [graph](https://en.wikipedia.org/wiki/Graph_(discrete_mathematics)), and this library takes graphs of up to 32 points. You can call every function from COBOL: see the [COBOL page](https://github.com/ricemath/ricemath-graph-invariants/blob/main/cobol/README.md).
 
 **What you can do with it:**
 
