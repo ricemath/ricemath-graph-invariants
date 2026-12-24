@@ -222,6 +222,12 @@ is
                      V := F.Labeled_Even_Graph_Count (N);
                   elsif Fn = "labeled_bicoloured_graph_count" then
                      V := F.Labeled_Bicoloured_Graph_Count (N);
+                  elsif Fn = "unlabeled_rooted_tree_count" then
+                     V := F.Unlabeled_Rooted_Tree_Count (N);
+                  elsif Fn = "unlabeled_connected_graph_count" then
+                     V := F.Unlabeled_Connected_Graph_Count (N);
+                  elsif Fn = "unlabeled_forest_count" then
+                     V := F.Unlabeled_Forest_Count (N);
                   else
                      Hit := False;
                   end if;
@@ -235,7 +241,7 @@ is
             end loop;
          end;
       end loop;
-      Assert (Seen > 60, "all rows of the four new family counts");
+      Assert (Seen > 150, "all rows of the seven new family counts");
    end Family_Replay;
 
    procedure Polynomial_Cases (T : in out AUnit.Test_Cases.Test_Case'Class) is
