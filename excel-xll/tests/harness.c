@@ -102,6 +102,7 @@ static unsigned coverage(void) {
 #undef UDF
 static void run_valid(HMODULE dll, const rm_graphinv_graph *graph, void (*test)(HMODULE, const rm_graphinv_graph *), const char *name) {
     unsigned before = failures; test(dll, graph);
+    // cppcheck-suppress knownConditionTrueFalse ; the callback raises failures through check()
     if (failures != before) { (void)fprintf(stderr, "valid input differs: %s\n", name); }
 }
 static void valid_inputs(HMODULE dll) {
