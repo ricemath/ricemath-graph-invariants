@@ -29,7 +29,7 @@ static int text_is(const XLOPER12 *value, const char *text) {
 }
 static const char *registration_type(const char *shape) {
     if (strcmp(shape, "family") == 0) { return "QB$"; }
-    if (strcmp(shape, "walk") == 0) { return "QQB$"; }
+    if (strcmp(shape, "walk") == 0 || strcmp(shape, "vertex") == 0) { return "QQB$"; }
     if (strcmp(shape, "spectrum") == 0) { return "QQQ$"; }
     return "QQ$";
 }
@@ -56,6 +56,22 @@ static int bits_equal(double left, double right) {
 /* The fixed gate builds this harness as one translation unit. */
 #include "replay.h"
 #include "docs.h"
+/* The functions added to the XLL after the first release; each one is checked against tests/data/. */
+static const char *const added[] = {
+    "acyclic_orientation_count", "center", "chromatic_index", "degree_distance",
+    "domination_number", "domination_polynomial", "eccentricity", "edge_cover_number",
+    "flow_polynomial", "gutman_index", "hosoya_index", "hyper_wiener_index",
+    "independent_domination_number", "is_bipartite", "labeled_bicoloured_graph_count", "labeled_even_graph_count",
+    "labeled_forest_count", "labeled_rooted_tree_count", "line_graph", "matching_number",
+    "maximum_matching", "odd_girth", "periphery", "proper_colouring_count",
+    "reliability_polynomial", "unlabeled_connected_graph_count", "unlabeled_forest_count", "unlabeled_rooted_tree_count",
+    "vertex_cover_number"};
+static size_t added_slot(const char *name) {
+    for (size_t i = 0; i < sizeof added / sizeof added[0]; ++i) { if (strcmp(added[i], name) == 0) { return i; } }
+    return SIZE_MAX;
+}
+static const char *added_shape(const char *name) { return added_slot(name) == SIZE_MAX ? NULL : replay_shape(name); }
+#include "data.h"
 static unsigned coverage(void) {
     const char *required[] = {
         "characteristic_polynomial", "laplacian_characteristic_polynomial", "signless_laplacian_characteristic_polynomial", "distance_characteristic_polynomial",
@@ -70,12 +86,22 @@ static unsigned coverage(void) {
         for (size_t j = 0; j < sizeof rows / sizeof rows[0]; ++j) { if (strcmp(required[i], rows[j].symbol + 4) == 0) { found = 1; } }
         if (!found) { ++missing; (void)fprintf(stderr, "missing UDF row: rm_graphinv_%s\n", required[i]); }
     }
+    for (size_t i = 0; i < sizeof added / sizeof added[0]; ++i) {
+        int found = 0;
+        for (size_t j = 0; j < sizeof rows / sizeof rows[0]; ++j) { if (strcmp(added[i], rows[j].symbol + 4) == 0) { found = 1; } }
+        if (!found) { ++missing; (void)fprintf(stderr, "missing UDF row: rm_graphinv_%s\n", added[i]); }
+    }
     return missing;
 }
 #define EXPECT_charpoly(name) rm_graphinv_poly p; code = rm_graphinv_##name(graph, &p, NULL); words[count++] = p.degree; for (size_t j = 0; j <= p.degree; ++j) { words[count++] = p.coefficients[j].lo; words[count++] = (uint64_t)p.coefficients[j].hi; }
 #define EXPECT_small(name) size_t v = 0; code = rm_graphinv_##name(graph, &v, NULL); words[count++] = v;
 #define EXPECT_count64(name) uint64_t v = 0; code = rm_graphinv_##name(graph, &v, NULL); words[count++] = v;
 #define EXPECT_wide(name) rm_graphinv_u128 v = {0}; code = rm_graphinv_##name(graph, &v, NULL); words[count++] = v.lo; words[count++] = v.hi;
+#define EXPECT_flag(name) int32_t v = 0; code = rm_graphinv_##name(graph, &v, NULL); words[count++] = v != 0;
+#define EXPECT_mask(name) uint32_t v = 0; code = rm_graphinv_##name(graph, &v, NULL); words[count++] = v;
+#define EXPECT_vertex(name) size_t v = 0; code = rm_graphinv_##name(graph, 2, &v, NULL); words[count++] = v;
+#define EXPECT_edges(name) size_t v[32] = {0}; size_t m = 0; code = rm_graphinv_##name(graph, v, 16, &m, NULL); words[count++] = m; for (size_t j = 0; j < 2 * m; ++j) { words[count++] = v[j]; }
+#define EXPECT_graphout(name) rm_graphinv_graph v; code = rm_graphinv_##name(graph, &v, NULL); words[count++] = v.n; for (size_t j = 0; j < 32; ++j) { words[count++] = v.adjacency[j]; }
 #define EXPECT_family(name) rm_graphinv_u128 v = {0}; code = rm_graphinv_##name(3, &v, NULL); words[count++] = v.lo; words[count++] = v.hi;
 #define EXPECT_walk(name) rm_graphinv_u128 v = {0}; code = rm_graphinv_##name(graph, 2, &v, NULL); words[count++] = v.lo; words[count++] = v.hi;
 #define EXPECT_spectrum(name) double v[32]; code = rm_graphinv_##name(graph, v, 32, &count, NULL); for (size_t j = 0; j < count; ++j) { memcpy(&words[j], &v[j], sizeof(double)); }
@@ -87,13 +113,31 @@ static unsigned coverage(void) {
     check(replay_value(replay_call(dll, #name, #shape, args, strcmp(#shape, "family") == 0 ? 1 : 34), #shape, words, count, code)); }
 #include "udf_list.h"
 #undef UDF
+static void run_valid(HMODULE dll, const rm_graphinv_graph *graph, void (*test)(HMODULE, const rm_graphinv_graph *), const char *name) {
+    unsigned before = failures; test(dll, graph);
+    // cppcheck-suppress knownConditionTrueFalse ; the callback raises failures through check()
+    if (failures != before) { (void)fprintf(stderr, "valid input differs: %s\n", name); }
+}
 static void valid_inputs(HMODULE dll) {
     rm_graphinv_graph graph; check(rm_graphinv_graph_cycle(3, &graph, NULL) == 0);
-#define UDF(name, id, shape, help) test_##name(dll, &graph);
+#define UDF(name, id, shape, help) run_valid(dll, &graph, test_##name, #name);
 #include "udf_list.h"
 #undef UDF
 }
 static void expect_error(const XLOPER12 *value, int code) { check(value != NULL && value->xltype == xltypeErr && value->val.err == code); }
+/* One invalid input for every UDF: a self-loop (graph shapes) or a negative count. */
+static void invalid_each(HMODULE dll, XLOPER12 *input, XLOPER12 *cells) {
+    union { FARPROC address; XLOPER12 *(*graph)(XLOPER12 *); XLOPER12 *(*family)(double); XLOPER12 *(*walk)(XLOPER12 *, double); } call;
+    for (size_t i = 0; i < sizeof rows / sizeof rows[0]; ++i) {
+        const char *shape = rows[i].shape; call.address = GetProcAddress(dll, rows[i].symbol); unsigned before = failures;
+        if (call.address == NULL) { check(0); continue; }
+        cells[0].val.num = 1;
+        if (strcmp(shape, "family") == 0) { expect_error(call.family(-1), xlerrNum); }
+        else if (strcmp(shape, "walk") == 0 || strcmp(shape, "vertex") == 0) { expect_error(call.walk(input, 0), xlerrNum); }
+        else if (strcmp(shape, "spectrum") != 0) { expect_error(call.graph(input), xlerrNum); }
+        if (failures != before) { (void)fprintf(stderr, "invalid input not rejected: %s\n", rows[i].symbol); }
+    }
+}
 static void invalid_inputs(HMODULE dll) {
     union { FARPROC address; XLOPER12 *(*graph)(XLOPER12 *); XLOPER12 *(*family)(double); XLOPER12 *(*walk)(XLOPER12 *, double); } call;
     XLOPER12 cells[4] = {{.val.num = 1, .xltype = xltypeNum}};
@@ -107,6 +151,7 @@ static void invalid_inputs(HMODULE dll) {
     call.address = GetProcAddress(dll, "xll_labeled_graph_count"); if (call.address == NULL) { check(0); return; }
     double nan_value; uint64_t nan_bits = UINT64_C(0x7ff8000000000000); memcpy(&nan_value, &nan_bits, sizeof nan_value);
     expect_error(call.family(-1), xlerrNum); expect_error(call.family(0.5), xlerrNum); expect_error(call.family(nan_value), xlerrNum); expect_error(call.family(0x1p64), xlerrNum);
+    invalid_each(dll, &input, cells);
     uint64_t wrong[] = {1}; XLOPER12 scalar = {.val.num = 2, .xltype = xltypeNum};
     check(!replay_value(&scalar, "small", wrong, 1, 0)); check(replay_words("-", wrong, 1, 16) == 0);
 }
@@ -126,6 +171,7 @@ int main(int argc, char **argv) {
     check(open() == 1);
     failures += coverage();
     failures += docs_check(dll);
+    failures += data_check(dll);
     for (size_t i = 0; i < sizeof rows / sizeof rows[0]; ++i) { check(registered[i] == 1); }
     valid_inputs(dll); invalid_inputs(dll);
     failures += replay(dll, argc >= 3 ? argv[2] : "");

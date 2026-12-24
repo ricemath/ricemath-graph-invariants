@@ -639,3 +639,7 @@ These methods of `Graph` make the input for the functions above.
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-graph-invariants/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-graph-invariants/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+## Added to the Excel XLL
+
+The native Excel XLL now also has 29 functions of the C library: the chromatic, domination, matching and cover numbers, the Hosoya, degree distance, Gutman and hyper Wiener indices, the domination, flow and reliability polynomials, the counts of labeled and unlabeled families, proper colouring count, eccentricity, bipartite test, centre, periphery, maximum matching and line graph. The list, units, errors and an example with real output are in the [XLL guide](https://github.com/ricemath/ricemath-graph-invariants/blob/main/docs/excel-xll.md). The result of `LINE_GRAPH` with no vertex is `#NUM!`, because an Excel range cannot be empty.
