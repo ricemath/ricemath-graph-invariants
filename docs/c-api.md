@@ -76,7 +76,7 @@ The archives for a fixed processor level have the level at the end of the name:
 | `x86-64-v4` | `x86_64-unknown-linux-gnu`, `x86_64-pc-windows-msvc` | `x86-64-v4` | Only for a processor with AVX-512. |
 
 The level builds use `-C target-feature=-fma`, so no fused multiply-add changes a result bit.
-They give the same results as the normal archive. The release workflow checks this by replaying the fixtures on each archive.
+They give the same results as the normal archive. The release workflow checks this by replaying the reference results on the library of each archive.
 If the build runner has no `x86-64-v4` processor, the archive is built and not run. The release text then has the line `<target> <level>: built and not run`.
 
 To see the level of a Linux processor, run `/lib64/ld-linux-x86-64.so.2 --help`.
