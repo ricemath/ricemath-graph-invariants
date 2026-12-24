@@ -14,3 +14,4 @@ Updated test_replay (extensions now exposed) and docs/python.md API table; rerun
 - 2026-12-24T20:18:28Z launcher: no commit for 60 s; 840 s elapsed. Files changed so far: docs/python.md, docs/worker-notes/demand-b5425cb8ffe74fdf9061a9d8c526eed6.md, python/tests/test_replay.py.
 - 2026-12-24T20:19:29Z launcher: no commit for 60 s; 901 s elapsed. Files changed so far: docs/python.md, docs/worker-notes/demand-b5425cb8ffe74fdf9061a9d8c526eed6.md, python/tests/test_replay.py.
 - 2026-12-24T20:20:29Z launcher: no commit for 60 s; 961 s elapsed. Files changed so far: docs/python.md, docs/worker-notes/demand-b5425cb8ffe74fdf9061a9d8c526eed6.md, python/tests/test_replay.py.
+- 2026-12-24T20:21:30Z launcher: no commit for 60 s; 1022 s elapsed. Files changed so far: docs/python.md, docs/worker-notes/demand-b5425cb8ffe74fdf9061a9d8c526eed6.md, python/tests/test_replay.py.
