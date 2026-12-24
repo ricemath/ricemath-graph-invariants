@@ -32,7 +32,7 @@ $1
   esac
 }
 
-for tool in c++ cargo cc clang-tidy cppcheck fpm g++ gcc gfortran go gofumpt goimports golangci-lint mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy prove python3 R Rscript ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
+for tool in c++ cargo cc clang-tidy cobc cppcheck fpm g++ gcc gfortran go gofumpt goimports golangci-lint mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy prove python3 R Rscript ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
   require_tool "$tool"
 done
 for target in thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu; do
@@ -275,6 +275,22 @@ step "Fortran: fpm build, fixture replay, comparison with C, example"
   FFLAGS_GATE="-std=f2018 -Wall -Wextra -Wimplicit-interface -Werror"
   fpm test --flag "$FFLAGS_GATE" --link-flag "-L$LD_LIBRARY_PATH"
   fpm run --example demo --flag "$FFLAGS_GATE" --link-flag "-L$LD_LIBRARY_PATH"
+)
+step "COBOL: generated test is current"
+python3 -I cobol/tools/gen.py --check
+step "COBOL: cobc builds the replay, spectra and example programs, and they run against the C library"
+(
+  mkdir -p target/cobol
+  for prog in test/replay test/spectra example/demo; do
+    cobc -x -free -fstatic-call -Wall -Werror -I cobol/copy -o "target/cobol/$(basename "$prog")" "cobol/$prog.cob" \
+      -L target/release -Q "-Wl,--no-as-needed" -lricemath_graph_invariants_capi
+  done
+  export LD_LIBRARY_PATH="$PWD/target/release"
+  cd cobol
+  ../target/cobol/replay
+  ../target/cobol/spectra
+  ../target/cobol/demo > ../target/cobol/demo.actual
+  sed -n '/^```text$/,/^```$/p' README.md | sed '1d;$d' | diff -u - ../target/cobol/demo.actual
 )
 step "WebAssembly: module builds; types check and fixture replay under Node, same words as the native build"
 cargo build --offline --locked $J --release --target wasm32-unknown-unknown -p ricemath-graph-invariants-wasm

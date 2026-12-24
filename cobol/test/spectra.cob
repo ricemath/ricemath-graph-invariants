@@ -68,7 +68,7 @@
        REPLAY-FILE.
            OPEN INPUT TSV
            MOVE 1 TO WS-HEADER
-           PERFORM UNTIL 1 = 0
+           PERFORM FOREVER
                READ TSV AT END EXIT PERFORM END-READ
                IF TSV-ROW(1:1) NOT = "#"
                    IF WS-HEADER = 1
