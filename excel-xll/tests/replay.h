@@ -24,7 +24,8 @@ static size_t replay_numbers(const char *shape, const uint64_t *words, size_t co
         return (count - 1) / 2;
     }
     if (strcmp(shape, "spectrum") == 0) { for (size_t i = 0; i < count; ++i) { memcpy(&want[i], &words[i], sizeof(double)); } return count; }
-    if (strcmp(shape, "tutte") == 0 || strcmp(shape, "small") == 0 || strcmp(shape, "count64") == 0) {
+    if (strcmp(shape, "tutte") == 0 || strcmp(shape, "small") == 0 || strcmp(shape, "count64") == 0 || strcmp(shape, "flag") == 0 ||
+        strcmp(shape, "mask") == 0 || strcmp(shape, "vertex") == 0 || strcmp(shape, "edges") == 0) {
         for (size_t i = 0; i < count; ++i) { want[i] = (double)words[i]; } return count;
     }
     if (count != 2) { return 628; } want[0] = replay_integer(words[0], words[1], 0); return 1;
@@ -34,11 +35,22 @@ static int replay_array(const XLOPER12 *actual, const double *want, size_t lengt
     for (size_t i = 0; i < length; ++i) { if (actual->val.array.lparray[i].xltype != xltypeNum || !bits_equal(actual->val.array.lparray[i].val.num, want[i])) { return 0; } }
     return 1;
 }
+static int replay_matrix(const XLOPER12 *actual, const uint64_t *words, size_t count) {
+    if (count != 33 || words[0] > 32) { return 0; }
+    if (words[0] == 0) { return actual->xltype == xltypeErr && actual->val.err == xlerrNum; }
+    int32_t side = (int32_t)words[0];
+    if (actual->xltype != xltypeMulti || actual->val.array.rows != side || actual->val.array.columns != side || actual->val.array.lparray == NULL) { return 0; }
+    for (uint64_t i = 0; i < words[0] * words[0]; ++i) {
+        if (!bits_equal(actual->val.array.lparray[i].val.num, (double)((words[1 + i / words[0]] >> (i % words[0])) & 1U))) { return 0; }
+    }
+    return 1;
+}
 static int replay_value(const XLOPER12 *actual, const char *shape, const uint64_t *words, size_t count, int code) {
     if (actual == NULL) { return 0; }
     if (code != 0) { int kind = code & 255; return actual->xltype == xltypeErr && actual->val.err == (kind == 1 || kind == 2 ? xlerrNum : xlerrValue); }
+    if (strcmp(shape, "graphout") == 0) { return replay_matrix(actual, words, count); }
     double want[627]; size_t length = replay_numbers(shape, words, count, want); if (length > 627) { return 0; }
-    int array = strcmp(shape, "charpoly") == 0 || strcmp(shape, "spectrum") == 0 || strcmp(shape, "tutte") == 0;
+    int array = strcmp(shape, "edges") == 0 || strcmp(shape, "charpoly") == 0 || strcmp(shape, "spectrum") == 0 || strcmp(shape, "tutte") == 0;
     if (!array) { return length == 1 && actual->xltype == xltypeNum && bits_equal(actual->val.num, want[0]); }
     return replay_array(actual, want, length);
 }
@@ -51,7 +63,7 @@ static const XLOPER12 *replay_call(HMODULE dll, const char *name, const char *sh
     XLOPER12 cells[1024]; uint32_t n = (uint32_t)args[0];
     for (uint32_t i = 0; i < n * n; ++i) { cells[i].xltype = xltypeNum; cells[i].val.num = (double)((args[1 + i / n] >> (i % n)) & 1U); }
     XLOPER12 graph = {.val.array = {cells, (int32_t)n, (int32_t)n}, .xltype = xltypeMulti};
-    if (strcmp(shape, "walk") == 0) { return count == 34 ? call.walk(&graph, (double)args[33]) : NULL; }
+    if (strcmp(shape, "walk") == 0 || strcmp(shape, "vertex") == 0) { return count == 34 ? call.walk(&graph, (double)args[33]) : NULL; }
     if (strcmp(shape, "spectrum") == 0) {
         XLOPER12 out = {.val.array = {cells, 1, count == 34 && args[33] <= 32 ? (int32_t)args[33] : 0}, .xltype = xltypeMulti};
         return call.spectrum(&graph, &out);
