@@ -4,6 +4,7 @@
 
 These changes are in the repository. No package registry has them yet.
 
+- C archives: new archive for Windows on ARM64, and archives for `x86-64-v3` and `x86-64-v4` on Linux and Windows x86-64; the normal archives stay the baseline and are recommended.
 - Spanning tree counts and modular powers with an odd modulus are about 7 times faster. The results are the same.
 - C library in `capi/`: static and shared library, a header file, every function, and spectra in `f64` and `f32`. Build it from a checkout.
 - C# and .NET: the NuGet package `RiceMath.GraphInvariants` has the C library for each platform. The workflow `nuget.yml` builds it; no package is published yet.

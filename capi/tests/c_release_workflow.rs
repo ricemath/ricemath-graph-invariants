@@ -2,12 +2,13 @@
 // The root fixture helpers resolve fixtures relative to their crate, not capi.
 
 const GUARD: &str = "    if: github.event_name == 'push' && (startsWith(github.ref, 'refs/tags/v') || startsWith(github.ref, 'refs/tags/c-v'))";
-const TARGETS: [&str; 5] = [
+const TARGETS: [&str; 6] = [
     "x86_64-unknown-linux-gnu",
     "aarch64-unknown-linux-gnu",
     "x86_64-apple-darwin",
     "aarch64-apple-darwin",
     "x86_64-pc-windows-msvc",
+    "aarch64-pc-windows-msvc",
 ];
 
 fn workflow() -> String {
@@ -123,4 +124,33 @@ fn given_four_or_six_pinned_uses_when_checked_then_they_are_rejected() {
     let six = format!("{original}\n{}\n", lines[uses_line]);
     assert!(!valid(&four), "four pinned uses lines must fail");
     assert!(!valid(&six), "six pinned uses lines must fail");
+}
+
+#[test]
+fn given_workflow_when_read_then_ten_entries_levels_flags_and_count_hold() {
+    let text = workflow();
+    let build = text.split("\n  release:\n").next().unwrap_or_default();
+    assert_eq!(build.matches("          - target: ").count(), 10);
+    assert_eq!(build.matches("            level: baseline\n").count(), 6);
+    assert_eq!(build.matches("            level: x86-64-v3\n").count(), 2);
+    assert_eq!(build.matches("            level: x86-64-v4\n").count(), 2);
+    assert!(build.contains("os: windows-11-arm"));
+    assert!(build.contains("-C target-cpu=${cpu} -C target-feature=-fma"));
+    assert!(!build.contains("target-cpu=native"));
+    assert!(build.contains("-arch=$arch -host_arch=$arch"));
+    assert!(build.contains("Microsoft.VisualStudio.Component.VC.Tools.ARM64"));
+    assert!(build.contains("RICEMATH_GRAPH_INVARIANTS_LIB"));
+    assert!(build.contains("built and not run"));
+    assert!(text.contains("test \"${#archives[@]}\" -eq 10"));
+}
+
+#[test]
+fn given_document_when_read_then_archive_table_lists_normal_archive_first() {
+    let page = include_str!("../../docs/c-api.md");
+    let normal = page.find("| Normal |").expect("normal row");
+    for level in ["x86-64-v3", "x86-64-v4"] {
+        let row = page.find(&format!("| `{level}`")).expect("level row");
+        assert!(normal < row);
+    }
+    assert!(page.contains("/lib64/ld-linux-x86-64.so.2 --help"));
 }
