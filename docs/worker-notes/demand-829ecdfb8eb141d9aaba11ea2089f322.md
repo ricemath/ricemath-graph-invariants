@@ -1,3 +1,0 @@
-Plan: inspect python/ binding generator, add 34 missing C functions per existing pattern, tests, docs. Start 13:15:35
-ctypes layer + stubs added, committed; next: data-driven test, pyo3, docs
-- 2026-12-24T19:18:19Z launcher: no commit for 66 s; 169 s elapsed. Files changed so far: docs/worker-notes/demand-829ecdfb8eb141d9aaba11ea2089f322.md, python/pyrmathgraphinvariants/__init__.py, python/pyrmathgraphinvariants/__init__.pyi, python/pyrmathgraphinvariants/_functions.py, python/pyrmathgraphinvariants/_native.py, python/pyrmathgraphinvariants/_polynomials.py, python/tests/test_reference_data.py.
