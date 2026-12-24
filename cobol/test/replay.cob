@@ -904,6 +904,11 @@
                            BY VALUE WS-N BY REFERENCE
                            WS-GRAPH2 RM-GRAPHINV-DETAIL
                            RETURNING WS-RC
+                   WHEN "hypercube"
+                       CALL "rm_graphinv_graph_hypercube" USING
+                           BY VALUE WS-N BY REFERENCE
+                           WS-GRAPH2 RM-GRAPHINV-DETAIL
+                           RETURNING WS-RC
                END-EVALUATE
                MOVE SPACES TO WS-GOT
                MOVE 1 TO WS-GOT-PTR

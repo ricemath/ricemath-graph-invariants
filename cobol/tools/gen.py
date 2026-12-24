@@ -94,7 +94,7 @@ def ctor() -> str:
     for name, args in protos():
         short = name[len("rm_graphinv_"):]
         if (short.startswith("graph_") and [a[-1] for a in args] ==
-                ["n", "out", "detail"]):
+                ["n", "out", "detail"] or [a[-1] for a in args] == ["d", "out", "detail"]):
             out += (f'                   WHEN "{short[6:]}"\n'
                     f'                       CALL "{name}" USING\n'
                     f"                           BY VALUE WS-N BY REFERENCE\n"
