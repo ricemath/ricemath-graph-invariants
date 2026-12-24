@@ -10,7 +10,7 @@ from pathlib import Path
 sys.path.insert(0, "tools")
 cp = importlib.import_module("check_pages")
 
-root = Path(".")
+root = Path()
 ftext = (root / "docs/pages/functions.md").read_text()
 parts = cp.HEAD.split(ftext)
 ref = {}

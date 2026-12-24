@@ -15,5 +15,5 @@ for f in files:
         print("changed", f)
 p = Path("docs/pages/under-construction.md")
 t = p.read_text()
-t = re.sub(r'<a id="csharp"></a>\n\n## C# and \.NET\n\n.*?\n\n(?=<a id=)', "", t, flags=re.S)
+t = re.sub(r'<a id="csharp"></a>\n\n## C# and \.NET\n\n.*?\n\n(?=<a id=)', "", t, flags=re.DOTALL)
 p.write_text(t)
