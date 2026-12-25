@@ -104,6 +104,7 @@ version = "0.1.2"
 dependencies = [
  "pyo3",
  "ricemath-graph-invariants",
+ "ricemath-graph-invariants-capi",
 ]
 
 [[package]]
@@ -120,6 +121,13 @@ name = "ricemath-graph-invariants"
 version = "0.1.2"
 dependencies = [
  "libm",
+]
+
+[[package]]
+name = "ricemath-graph-invariants-capi"
+version = "0.1.2"
+dependencies = [
+ "ricemath-graph-invariants",
 ]
 
 [[package]]

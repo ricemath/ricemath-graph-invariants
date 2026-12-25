@@ -3,8 +3,8 @@
 //! It holds the exception classes of `pyrmathgraphinvariants/_errors.py`, with the same names,
 //! base classes and fields, and maps each core [`Error`] to the class that the ctypes layer
 //! raises for the same C status. The status encoding is the one of `capi/src/lib.rs`
-//! (`error_code`, `rm_graphinv_error_kind`, `rm_graphinv_error_kind_name`); `capi/` is not a
-//! dependency.
+//! (`error_code`, `rm_graphinv_error_kind`, `rm_graphinv_error_kind_name`); `capi/` is a
+//! dependency only to keep the C exports in the module file (`keep.rs`).
 
 use pyo3::exceptions::{PyArithmeticError, PyException, PyValueError};
 use pyo3::prelude::*;
@@ -12,6 +12,7 @@ use pyo3::types::{PyDict, PyTuple, PyType};
 use ricemath_graph_invariants::{Error, Graph, diameter};
 
 mod functions;
+mod keep;
 
 /// The import name of this module.
 pub(crate) const MODULE: &str = "pyrmathgraphinvariants._native_pyo3";
@@ -163,8 +164,8 @@ fn class<'py>(
 }
 
 /// The module `pyrmathgraphinvariants._native_pyo3`.
-#[pymodule]
-#[pyo3(name = "_native_pyo3")]
+#[cfg_attr(not(feature = "free-threaded"), pymodule(name = "_native_pyo3"))]
+#[cfg_attr(feature = "free-threaded", pymodule(name = "_native_pyo3", gil_used = false))]
 fn native_pyo3(m: &Bound<'_, PyModule>) -> PyResult<()> {
     let py = m.py();
     let base = class(
