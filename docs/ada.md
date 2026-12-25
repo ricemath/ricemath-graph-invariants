@@ -308,7 +308,7 @@ Helpers in `Ricemath_Graph_Invariants.Bits`: `Vertex_Set (G)` gives the set of a
 
 Helpers in `Ricemath_Graph_Invariants.Generic_Library` (the real-number type is a generic parameter): `From_F64 (C64)`, `From_U32 (Value)`, `From_Usize (Value)`, `To_F64 (Value)`, `Absolute (Value)`, `Sqrt (Value)` and `Is_Finite (Value)`. They convert or test one real value. They have no error case.
 
-Not in this language: flow_polynomial (open: a rational polynomial type is not yet in the package). The four spectra are in `Float_Spectrum` and `Long_Float_Spectrum` (instances of `Generic_Spectrum`); `Reliability_Polynomial` is in `Tutte`.
+The four spectra are in `Float_Spectrum` and `Long_Float_Spectrum` (instances of `Generic_Spectrum`); `Reliability_Polynomial` and `Flow_Polynomial` are in `Tutte`.
 
 ### chromatic_polynomial
 
@@ -638,3 +638,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 #### Reliability_Polynomial
 
 Gives the all-terminal reliability as a polynomial in the edge survival probability p, ascending i128 coefficients, unitless. A disconnected graph gives 0; one vertex or none gives 1. Call: `Ricemath_Graph_Invariants.Tutte.Reliability_Polynomial (G : Graph) return Reliability_Result`. Errors: `Invalid_Input` named `g` above 24 edges; `No_Value` on overflow. Example: `R.Tutte.Reliability_Polynomial (G)`; for the triangle it is 3 p^2 - 2 p^3.
+
+#### Flow_Polynomial
+
+Gives the nowhere-zero flow polynomial F(x) = (-1)^(m-n+c) T(0, 1-x) as ascending i128 coefficients, unitless, where c is the number of components. Call: `Ricemath_Graph_Invariants.Tutte.Flow_Polynomial (G : Graph) return Flow_Result`. Errors: `Invalid_Input` named `g` above 24 edges; `No_Value` on overflow. Example: `R.Tutte.Flow_Polynomial (G)`; for the cycle on 5 vertices it is x - 1.

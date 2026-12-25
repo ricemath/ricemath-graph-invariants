@@ -90,7 +90,7 @@ Each function takes a graph of at most 32 vertices. Spectra are decimal numbers 
 - **Counting families** ([labeled_graph_count](#labeled_graph_count) and the other four): these need only a number `n`, not a graph.
 - **Distances and cycles:** call [component_count](#component_count) first. [diameter](#diameter), [radius](#radius) and [wiener_index](#wiener_index) need a connected graph. [girth](#girth) and [triangle_count](#triangle_count) take any graph.
 
-**New in Ada:** the four spectra above (in `Float_Spectrum` and `Long_Float_Spectrum`), `reliability_polynomial`, `chromatic_index`, `acyclic_orientation_count`, `proper_colouring_count` and the family counts `labeled_bicoloured_graph_count`, `unlabeled_connected_graph_count`, `unlabeled_forest_count` and `unlabeled_rooted_tree_count`. Ada has no `flow_polynomial`: the package has no rational polynomial type yet. See [the Ada page](https://github.com/ricemath/ricemath-graph-invariants/blob/main/docs/ada.md).
+**New in Ada:** the four spectra above (in `Float_Spectrum` and `Long_Float_Spectrum`), `reliability_polynomial`, `flow_polynomial`, `chromatic_index`, `acyclic_orientation_count`, `proper_colouring_count` and the family counts `labeled_bicoloured_graph_count`, `unlabeled_connected_graph_count`, `unlabeled_forest_count` and `unlabeled_rooted_tree_count`. Ada has `flow_polynomial` as `Flow_Polynomial` in `Tutte`. See [the Ada page](https://github.com/ricemath/ricemath-graph-invariants/blob/main/docs/ada.md).
 
 ## Eigenvalues (spectra)
 
