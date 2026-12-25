@@ -11,6 +11,7 @@ These changes are in the repository. No package registry has them yet.
 - COBOL: a user page, copybooks (the line that was too long is fixed), an example, and tests of all functions of the C library against the reference data. The gate builds and runs them with `cobc`.
 - Excel XLL: 29 more functions (chromatic index, domination, matching, cover, Hosoya, metric indices, polynomials, family counts, centre, periphery, line graph and others), tested against the C library and the reference results.
 - Python: 34 more functions from the C library, among them `center`, `periphery`, `eccentricity`, `line_graph`, `is_bipartite`, `maximum_matching`, `walk_count` and the Seidel and signless Laplacian characteristic polynomials. They are checked against the reference data. See `python/README.md`.
+- Ada: 10 more functions from the C library (four spectra, reliability polynomial, chromatic index, acyclic orientation and proper colouring counts, and four family counts), tested against the reference data. `flow_polynomial` is not in Ada yet. See `docs/ada.md`.
 - Go, Perl, MATLAB and Octave, and Excel: build each one from a checkout. See the page of each language.
 
 ## Rust 0.1.2 and Python 0.1.2 (2026-12-14)

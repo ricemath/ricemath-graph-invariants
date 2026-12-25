@@ -8,6 +8,8 @@ with Families_Tests;
 with Independence_Tests;
 with Trees_Tests;
 with Docs_Tests;
+with Chromatic_Tests;
+with Spectrum_Tests;
 
 procedure Test_Runner is
    use type AUnit.Status;
@@ -29,6 +31,8 @@ procedure Test_Runner is
       Result.Add_Test (new Independence_Tests.Test_Case);
       Result.Add_Test (new Trees_Tests.Test_Case);
       Result.Add_Test (new Docs_Tests.Test_Case);
+      Result.Add_Test (new Chromatic_Tests.Test_Case);
+      Result.Add_Test (new Spectrum_Tests.Test_Case);
       pragma Warnings (On, "-gnatw_a");
       return Result;
    end Suite;
