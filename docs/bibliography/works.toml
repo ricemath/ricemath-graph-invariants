@@ -1,0 +1,45 @@
+# One table for each work. `checked` says where the publication data were checked, or "no".
+# A key without a year is a work whose year nobody checked (checked = "no").
+
+[biggs]
+kind = "book"
+authors = ["Biggs, N."]
+title = "Algebraic Graph Theory"
+checked = "no"
+
+[godsil]
+kind = "book"
+authors = ["Godsil, C. D."]
+title = "Algebraic Combinatorics"
+checked = "no"
+
+[bondy_murty]
+kind = "book"
+authors = ["Bondy, J. A.", "Murty, U. S. R."]
+title = "Graph Theory"
+checked = "no"
+
+[harary_palmer]
+kind = "book"
+authors = ["Harary, F.", "Palmer, E. M."]
+title = "Graphical Enumeration"
+checked = "no"
+
+[tutte1954]
+kind = "paper"
+authors = ["Tutte, W. T."]
+title = "A contribution to the theory of chromatic polynomials"
+year = 1954
+checked = "no (the year is the one in spec/chromatic.yaml)"
+
+[otter1948]
+kind = "paper"
+authors = ["Otter, R."]
+title = "The Number of Trees"
+year = 1948
+container = "The Annals of Mathematics"
+volume = 49
+issue = 3
+pages = "583"
+doi = "10.2307/1969046"
+checked = "Crossref register, 2026-12-25"
