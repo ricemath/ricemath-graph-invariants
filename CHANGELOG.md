@@ -4,6 +4,7 @@
 
 These changes are in the repository. No package registry has them yet.
 
+- Tests: `cargo test` passes with only Rust installed; a test whose program (`python3`, `cc`) is missing prints SKIP, and the gate (`RICEMATH_REPO_TESTS=1`) fails instead.
 - Ada: `Flow_Polynomial` in `Tutte`, and a test that the Ada folder has every C function of the header, or names the reason it has no function by name.
 - Python: `wheels.yml` builds a source package (no built C library inside) and wheels for free-threaded Python 3.14t; the artifacts are named `extra-...` and are not published.
 - C archives: new archive for Windows on ARM64, and archives for `x86-64-v3` and `x86-64-v4` on Linux and Windows x86-64; the normal archives stay the baseline and are recommended.
