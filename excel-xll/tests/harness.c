@@ -21,6 +21,7 @@ static unsigned registered[sizeof rows / sizeof rows[0]];
 static unsigned failures, frees;
 static int coerce_failure;
 static void check(int ok) { if (!ok) { ++failures; } }
+static unsigned failure_count(void) { return failures; }
 static int text_is(const XLOPER12 *value, const char *text) {
     size_t length = strlen(text);
     if (value->xltype != xltypeStr || value->val.str == NULL || value->val.str[0] != length) { return 0; }
@@ -114,9 +115,8 @@ static unsigned coverage(void) {
 #include "udf_list.h"
 #undef UDF
 static void run_valid(HMODULE dll, const rm_graphinv_graph *graph, void (*test)(HMODULE, const rm_graphinv_graph *), const char *name) {
-    unsigned before = failures; test(dll, graph);
-    // cppcheck-suppress knownConditionTrueFalse ; the callback raises failures through check()
-    if (failures != before) { (void)fprintf(stderr, "valid input differs: %s\n", name); }
+    unsigned before = failure_count(); test(dll, graph);
+    if (failure_count() != before) { (void)fprintf(stderr, "valid input differs: %s\n", name); }
 }
 static void valid_inputs(HMODULE dll) {
     rm_graphinv_graph graph; check(rm_graphinv_graph_cycle(3, &graph, NULL) == 0);
