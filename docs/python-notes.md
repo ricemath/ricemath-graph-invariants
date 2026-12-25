@@ -152,3 +152,7 @@ So `RICEMATH_GRAPH_INVARIANTS_LIB` applies to both.
 - Rust `Graph` has methods, for example `with_edge` and `neighbors`. The Python `Graph` has only the fields `n` and `adjacency`.
 - A Rust `Error` is one of the classes of the table above.
 - An integer result of Rust has the type `u128`, `u64` or `usize`. Python gives an `int`.
+
+## Source package and free-threaded wheels
+
+The workflow `wheels.yml` builds a source package with `maturin sdist`; it holds no built C library, because the pyo3 module keeps the C exports (`python/pyo3/src/keep.rs`, made by `tools/gen_keep.py`) and the ctypes layer loads the module file as its last choice. Free-threaded wheels for Python 3.14t use `--no-default-features --features free-threaded`, so the module has no abi3 limit and does not turn the GIL on. The artifacts of both have names that start with `extra-`; the job `publish` takes only `wheels-*`.

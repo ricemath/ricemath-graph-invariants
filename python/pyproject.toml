@@ -10,7 +10,6 @@ version = "0.1.2"
 description = "Count and measure things in a network, such as spanning trees, distances and colourings, with exact results."
 keywords = ["graph", "graph theory", "network", "invariants", "polynomial", "spanning tree", "chromatic polynomial", "spectrum", "combinatorics"]
 license = "MIT OR Apache-2.0"
-license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
 requires-python = ">=3.11"
 readme = "README.md"
 dependencies = []
@@ -47,7 +46,8 @@ Changelog = "https://github.com/ricemath/ricemath-graph-invariants/blob/main/CHA
 manifest-path = "pyo3/Cargo.toml"
 module-name = "pyrmathgraphinvariants._native_pyo3"
 bindings = "pyo3"
-features = ["pyo3/abi3-py311"]
+# The default feature `abi3` of pyo3/Cargo.toml selects abi3-py311; free-threaded builds pass
+# --no-default-features --features free-threaded.
 python-source = "."
 python-packages = ["pyrmathgraphinvariants"]
 # The C library of the ctypes layer: tools/gate.sh and wheels.yml copy it here before the build.

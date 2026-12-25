@@ -4,6 +4,7 @@
 
 These changes are in the repository. No package registry has them yet.
 
+- Python: `wheels.yml` builds a source package (no built C library inside) and wheels for free-threaded Python 3.14t; the artifacts are named `extra-...` and are not published.
 - C archives: new archive for Windows on ARM64, and archives for `x86-64-v3` and `x86-64-v4` on Linux and Windows x86-64; the normal archives stay the baseline and are recommended.
 - Spanning tree counts and modular powers with an odd modulus are about 7 times faster. The results are the same.
 - C library in `capi/`: static and shared library, a header file, every function, and spectra in `f64` and `f32`. Build it from a checkout.

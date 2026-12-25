@@ -102,12 +102,17 @@ def check_trigger(top: list[str], errors: list[str]) -> None:
 def check_jobs(jobs: Jobs, errors: list[str]) -> None:
     """Check the job order and the settings of the publish job."""
     names = [name for name, _ in jobs]
-    if names != ["wheels", "publish"]:
-        errors.append(f"jobs must be wheels then publish, found {names}")
+    if names != ["wheels", "sdist", "freethreaded", "publish"]:
+        errors.append(f"jobs must be wheels, sdist, freethreaded, then publish, found {names}")
         return
-    if "id-token" in "\n".join(jobs[0][1]):
+    if "id-token" in "\n".join("\n".join(lines) for _, lines in jobs[:-1]):
         errors.append("id-token permission must be only on publish")
-    publish_lines = jobs[1][1]
+    # Publish needs wheels only: the sdist and freethreaded jobs upload artifacts named extra-.
+    for name, lines in jobs[1:3]:
+        uploads = re.findall(r"^          name: (\S.*)$", "\n".join(lines), ML)
+        if not uploads or not all(upload.startswith("extra-") for upload in uploads):
+            errors.append(f"the artifacts of the {name} job must have names that start with extra-")
+    publish_lines = jobs[-1][1]
     publish = "\n".join(publish_lines) + "\n"
     errors.extend(message for rule, message in PUBLISH_RULES if not re.search(rule, publish, ML))
     if re.search(r"secrets\.|password:|api-token", publish):
@@ -233,6 +238,9 @@ MUTATIONS = (
     ("9000827ccba6bdab643e8b6fd33ac0654aef8333", "v8"),
     (" # v7.0.2", ""),
     ("  publish:\n", "  upload:\n"),
+    ("name: extra-sdist", "name: wheels-sdist"),
+    ("name: extra-freethreaded-", "name: wheels-freethreaded-"),
+    ("  sdist:\n", "  source:\n"),
 )
 
 

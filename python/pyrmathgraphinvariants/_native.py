@@ -1,6 +1,7 @@
 """C ABI layouts and prototypes; no shared error state."""
 
 import ctypes as ct
+import importlib.util
 import os
 import sys
 from pathlib import Path
@@ -11,7 +12,7 @@ class LibraryNotFoundError(OSError):
 
 
 def load() -> ct.CDLL:
-    """Load the environment override, the wheel library, or the repository release library."""
+    """Load the override, the wheel library, the repository library or the pyo3 module file."""
     filename = {
         "darwin": "libricemath_graph_invariants_capi.dylib",
         "win32": "ricemath_graph_invariants_capi.dll",
@@ -20,20 +21,32 @@ def load() -> ct.CDLL:
     bundled = here / "_lib" / filename
     fallback = here.parents[1] / "target" / "release" / filename
     override = os.environ.get("RICEMATH_GRAPH_INVARIANTS_LIB")
+    module = _module_file()
     if override is not None:
         selected = override
     elif bundled.is_file():
         selected = str(bundled)
-    else:
+    elif fallback.is_file() or module is None:
         selected = str(fallback)
+    else:
+        selected = module
     try:
         return ct.CDLL(selected)
     except OSError as error:
         message = (
             f"RICEMATH_GRAPH_INVARIANTS_LIB={override!r}; wheel library: {bundled}; "
-            f"repository library: {fallback}; tried: {selected}"
+            f"repository library: {fallback}; pyo3 module file: {module}; tried: {selected}"
         )
         raise LibraryNotFoundError(message) from error
+
+
+def _module_file() -> str | None:
+    """Return the file of the pyo3 module, found without an import; it holds the C exports."""
+    try:
+        spec = importlib.util.find_spec(f"{__package__}._native_pyo3")
+    except (ImportError, ValueError):
+        return None
+    return None if spec is None or spec.origin is None else spec.origin
 
 
 u32, u64, i64, i32 = ct.c_uint32, ct.c_uint64, ct.c_int64, ct.c_int32
