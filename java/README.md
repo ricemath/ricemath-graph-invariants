@@ -9,6 +9,19 @@ It uses the Foreign Function and Memory API with no JNI or third-party package.
 
 ## Install
 
+Until then, build it from the source. Run these steps in a copy of the repository:
+
+1. Build the C library: `cargo build --release -p ricemath-graph-invariants-capi`
+2. Compile the classes:
+   `javac --release 22 -d classes java/src/main/java/com/ricemath/graphinvariants/*.java`
+3. Make the jar: `jar --create --file ricemath-graph-invariants.jar -C classes .`
+4. Put the jar on your class path. Start Java with
+   `-Dricemath.graph-invariants.lib=<full path of the C library>`
+   (or set the environment variable `RICEMATH_GRAPH_INVARIANTS_LIB`).
+   The C library is in `target/release/`.
+
+When the package is on Maven Central, this command installs it:
+
 Add the dependency with Maven:
 
 ```xml
@@ -19,7 +32,7 @@ Add the dependency with Maven:
 </dependency>
 ```
 
-Or with Gradle:
+Or with Gradle (also when the package is on Maven Central):
 
 ```groovy
 implementation 'com.ricemath:ricemath-graph-invariants:0.1.2'

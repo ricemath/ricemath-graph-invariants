@@ -10,6 +10,17 @@ F# and Visual Basic call the same assembly.
 
 ## Install
 
+Build the package from the source. These steps work today. Run them in a copy of the repository:
+
+1. Build the C library: `cargo build --release -p ricemath-graph-invariants-capi`
+2. Build the project: `dotnet build csharp/src/RiceMath.GraphInvariants.csproj`
+3. In your project, add a reference to it:
+   `dotnet add reference <path of the copy>/csharp/src/RiceMath.GraphInvariants.csproj`
+4. Set the environment variable `RICEMATH_GRAPH_INVARIANTS_LIB` to the full path of the C library
+   (see the file names below).
+
+When the package is on NuGet, this command installs it:
+
 ```
 dotnet add package RiceMath.GraphInvariants
 ```
