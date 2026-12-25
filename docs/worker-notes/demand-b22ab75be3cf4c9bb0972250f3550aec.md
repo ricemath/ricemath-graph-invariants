@@ -14,3 +14,4 @@ Docs done (ada.md, functions.md, CHANGELOG); check_pages ok, Ada tests 32/32. Ru
 - 2026-12-25T00:01:32Z launcher: no commit for 60 s; 847 s elapsed. Files changed so far: CHANGELOG.md, docs/ada.md, docs/pages/functions.md, docs/worker-notes/demand-b22ab75be3cf4c9bb0972250f3550aec.md.
 - 2026-12-25T00:02:33Z launcher: no commit for 60 s; 907 s elapsed. Files changed so far: CHANGELOG.md, docs/ada.md, docs/pages/functions.md, docs/worker-notes/demand-b22ab75be3cf4c9bb0972250f3550aec.md.
 - 2026-12-25T00:03:33Z launcher: no commit for 60 s; 967 s elapsed. Files changed so far: CHANGELOG.md, docs/ada.md, docs/pages/functions.md, docs/worker-notes/demand-b22ab75be3cf4c9bb0972250f3550aec.md.
+gnatformat applied, tests 32/32; gate full run too long here (R step), gnatcheck not installed.
