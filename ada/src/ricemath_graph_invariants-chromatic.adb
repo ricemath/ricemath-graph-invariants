@@ -29,8 +29,8 @@ is
       return Boolean;
    pragma Annotate (GNATcheck, Exempt_Off, "Recursive_Subprograms");
 
-   function Mul
-     (A, B : Coefficient; Fault : in out Boolean) return Coefficient is
+   function Mul (A, B : Coefficient; Fault : in out Boolean) return Coefficient
+   is
    begin
       if A = 0 or else B = 0 then
          return 0;
@@ -94,8 +94,7 @@ is
       return P;
    end Falling;
 
-   function Delete_Edge (A : Alive_Graph; U, V : Natural) return Alive_Graph
-   is
+   function Delete_Edge (A : Alive_Graph; U, V : Natural) return Alive_Graph is
       R : Alive_Graph := A;
    begin
       R.G.Rows (U) := R.G.Rows (U) and not Bits.Bit (V);
@@ -279,8 +278,7 @@ is
       return (Value => Chromatic_Number (L.Value), Fault => (Kind => Ok));
    end Chromatic_Index;
 
-   function Acyclic_Orientation_Count
-     (G : Graph) return Charpoly.Count_Result
+   function Acyclic_Orientation_Count (G : Graph) return Charpoly.Count_Result
    is
       Bad : Boolean;
       V   : constant Coefficient :=

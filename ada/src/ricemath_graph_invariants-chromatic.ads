@@ -35,8 +35,7 @@ is
    function Chromatic_Index (G : Graph) return Natural_Result;
 
    --  |P(G, -1)|, unitless acyclic orientations. No_Value: overflow.
-   function Acyclic_Orientation_Count
-     (G : Graph) return Charpoly.Count_Result;
+   function Acyclic_Orientation_Count (G : Graph) return Charpoly.Count_Result;
 
    --  P(G, K), unitless proper colourings with K colours.
    --  No_Value: overflow, or a negative value.

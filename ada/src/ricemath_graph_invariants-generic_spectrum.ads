@@ -4,9 +4,7 @@
 
 generic
    type Real is digits <>;
-package Ricemath_Graph_Invariants.Generic_Spectrum
-  with SPARK_Mode => Off
-is
+package Ricemath_Graph_Invariants.Generic_Spectrum with SPARK_Mode => Off is
    type Real_Array is array (0 .. Max_Vertices - 1) of Real;
 
    --  Count eigenvalues in Values (0 .. Count - 1), ascending.

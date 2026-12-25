@@ -37,8 +37,7 @@ is
    function Unlabeled_Rooted_Tree_Count (N : Natural) return Exact.Result;
    --  Inverse Euler transform, unitless connected graph shapes; n=0 gives 1.
    --  Invalid_Input names n above 16; No_Value reports u128 overflow.
-   function Unlabeled_Connected_Graph_Count
-     (N : Natural) return Exact.Result;
+   function Unlabeled_Connected_Graph_Count (N : Natural) return Exact.Result;
    --  Euler transform of free trees, unitless forest shapes; n=0 gives 1.
    --  Invalid_Input names n above 84; No_Value reports u128 overflow.
    function Unlabeled_Forest_Count (N : Natural) return Exact.Result;

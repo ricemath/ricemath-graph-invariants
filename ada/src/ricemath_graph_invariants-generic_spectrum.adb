@@ -9,8 +9,7 @@ is
    Max_Sweeps : constant := 64;
 
    type Kind is (Adjacency, Laplacian, Signless, Normalized);
-   type Square is
-     array (0 .. Max_Vertices - 1, 0 .. Max_Vertices - 1) of Real;
+   type Square is array (0 .. Max_Vertices - 1, 0 .. Max_Vertices - 1) of Real;
 
    function Degree (G : Graph; V : Natural) return Natural;
    function Degree (G : Graph; V : Natural) return Natural is
@@ -37,8 +36,7 @@ is
          begin
             for J in 0 .. G.Vertex_Count - 1 loop
                declare
-                  Edge : constant Boolean :=
-                    (G.Rows (I) and Row (2**J)) /= 0;
+                  Edge : constant Boolean := (G.Rows (I) and Row (2**J)) /= 0;
                begin
                   if I = J and then (K = Laplacian or else K = Signless) then
                      A (I, J) := Real_Of (Di);
@@ -78,8 +76,7 @@ is
          else
             T :=
               (if Theta >= Lib.Zero then Lib.One else -Lib.One)
-              / (Lib.Absolute (Theta)
-                 + Lib.Sqrt (Theta * Theta + Lib.One));
+              / (Lib.Absolute (Theta) + Lib.Sqrt (Theta * Theta + Lib.One));
          end if;
          C := Lib.One / Lib.Sqrt (T * T + Lib.One);
          S := T * C;
@@ -132,7 +129,7 @@ is
    begin
       if Out_Length < N then
          return
-           (Fault =>
+           (Fault  =>
               Invalid ("out", "must hold at least one value per vertex"),
             others => <>);
       end if;
@@ -176,7 +173,7 @@ is
          end;
       end;
       return
-        (Fault => No_Value_Error ("the Jacobi method did not converge"),
+        (Fault  => No_Value_Error ("the Jacobi method did not converge"),
          others => <>);
    end Spectrum_Of;
 

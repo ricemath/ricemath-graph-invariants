@@ -256,15 +256,15 @@ is
 
    --  Adds Scale * x^Offset * (1-x)^Power with checked arithmetic.
    procedure Expand
-     (Out_P : in out Int_Poly;
+     (Out_P         : in out Int_Poly;
       Offset, Power : Natural;
-      Scale : Coefficient;
-      Fault : in out Error);
+      Scale         : Coefficient;
+      Fault         : in out Error);
    procedure Expand
-     (Out_P : in out Int_Poly;
+     (Out_P         : in out Int_Poly;
       Offset, Power : Natural;
-      Scale : Coefficient;
-      Fault : in out Error)
+      Scale         : Coefficient;
+      Fault         : in out Error)
    is
       Term : Coefficient := Scale;
    begin
@@ -273,12 +273,10 @@ is
             D : constant Natural := Offset + K;
          begin
             if D > Max_Vertices
-              or else
-                (Term > 0
-                 and then Out_P.Coeffs (D) > Coefficient'Last - Term)
-              or else
-                (Term < 0
-                 and then Out_P.Coeffs (D) < Coefficient'First - Term)
+              or else (Term > 0
+                       and then Out_P.Coeffs (D) > Coefficient'Last - Term)
+              or else (Term < 0
+                       and then Out_P.Coeffs (D) < Coefficient'First - Term)
             then
                Fault := Overflow;
                return;

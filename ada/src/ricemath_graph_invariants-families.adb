@@ -1,4 +1,5 @@
 with Ricemath_Graph_Invariants.Charpoly;
+
 package body Ricemath_Graph_Invariants.Families
   with SPARK_Mode => On
 is
@@ -97,18 +98,15 @@ is
          return (0, Limit_Error);
       end if;
       for K in 0 .. N loop
-         Sum :=
-           Add
-             (Sum,
-              Multiply (Choose (N, K), Power (2, K * (N - K))));
+         Sum := Add (Sum, Multiply (Choose (N, K), Power (2, K * (N - K))));
       end loop;
       return Sum;
    end Labeled_Bicoloured_Graph_Count;
    type Table is array (0 .. 84) of Result;
    function Rooted_Counts (N : Natural) return Table;
    function Rooted_Counts (N : Natural) return Table is
-      R : Table := [others => Value (0)];
-      S : Table := [others => Value (0)];
+      R       : Table := [others => Value (0)];
+      S       : Table := [others => Value (0)];
       Sk, Sum : Result;
    begin
       R (1) := Value (1);
@@ -181,11 +179,12 @@ is
       return Positive'Max (X, 1);
    end Gcd;
    function Unlabeled_Graph_Count (N : Natural) return Result is
-      Parts : array (1 .. 16) of Natural := [others => 0];
-      Len   : Natural := 1;
-      Fact  : Result := Value (1);
-      Total : Result := Value (0);
-      Z, Term : Result;
+      Parts                        : array (1 .. 16) of Natural :=
+        [others => 0];
+      Len                          : Natural := 1;
+      Fact                         : Result := Value (1);
+      Total                        : Result := Value (0);
+      Z, Term                      : Result;
       Run, Prev, E, I, Rem_V, V, P : Natural;
    begin
       if N > 16 then
@@ -217,8 +216,7 @@ is
                E := E + Gcd (Parts (A), Parts (B));
             end loop;
          end loop;
-         Term :=
-           Multiply (Value (Fact.Value / Z.Value), Power (2, E));
+         Term := Multiply (Value (Fact.Value / Z.Value), Power (2, E));
          Total := Add (Total, Term);
          if Total.Fault.Kind /= Ok then
             return Total;
