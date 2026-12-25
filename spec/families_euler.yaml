@@ -10,9 +10,9 @@ formula: "a_n=n*g_n-sum_{k=1..n-1} a_k*g_(n-k); c_n=(a_n-sum_{d|n,d<n} d*c_d)/n;
 range_note: "n=0 gives 1 in all four functions; limits respectively 16, 84, 17, 20; larger n gives InvalidInput n; all arithmetic checked u128. Forest capped at free-tree input limit 84; bicoloured first excluded n=21 overflows a term."
 citations:
   - source: "Harary, F. and Palmer, E. M., Graphical Enumeration"
-    work: harary_palmer
     locator: missing
     read: none
+    work: harary_palmer
 validation:
   - route: O
     what: "Python integer recurrences and closed forms, checking intermediate bounds; S exact Euler products reconstruct all graphs from connected counts and forests from tree counts"

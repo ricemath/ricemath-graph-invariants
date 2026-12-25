@@ -15,9 +15,9 @@ formula: "L(G) joins incident edges in Graph::edges order; edge chromatic number
 range_note: "Line graph and edge colouring require at most 32 edges (InvalidInput g); polynomial evaluations use checked i128 arithmetic (NoValue on overflow or negative count); exponential worst-case cost"
 citations:
   - source: "Bondy, J. A. and Murty, U. S. R., Graph Theory (book; not read)"
-    work: bondy_murty
     locator: missing
     read: none
+    work: bondy_murty
 validation:
   - route: O
     what: "gen_chromatic_more.py: exact edge-subset inclusion-exclusion, incident edge pairs and vertex colourability; replay checks both exact columns and named errors"

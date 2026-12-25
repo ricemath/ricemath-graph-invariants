@@ -13,13 +13,13 @@ formula: "P(G) = P(G - e) - P(G / e) (deletion-contraction), P(empty graph on n 
 range_note: "every graph of the type (the cost grows exponentially with the edge count; the fixture graphs have at most 10 vertices and 20 edges)"
 citations:
   - source: "Bondy, J. A. and Murty, U. S. R., Graph Theory (book; not read in the seed session)"
+    locator: "missing"
+    read: none
     work: bondy_murty
-    locator: "missing"
-    read: none
   - source: "Tutte, W. T., A contribution to the theory of chromatic polynomials (1954; not read in the seed session)"
-    work: tutte1954
     locator: "missing"
     read: none
+    work: tutte1954
   - source: "mpmath, numpy, scipy and sympy (BSD-3-Clause), value sources of the generator"
     locator: "routes O, S and X of tools/oracle/gen_fixtures.py; documentation only"
     read: none

@@ -10,9 +10,9 @@ formula: "d_k = sum_T (-1)^|T| C(n - |N[T]|, k); gamma = least k with d_k > 0; i
 range_note: "polynomial and gamma require order <= MAX_DOMINATION_VERTICES = 24, otherwise InvalidInput:g before computation; checked i128 overflow is NoValue; i and tau accept every Graph; exponential cost; no vertices gives polynomial 1 and numbers 0"
 citations:
   - source: "Bondy, J. A. and Murty, U. S. R., Graph Theory"
-    work: bondy_murty
     locator: "missing"
     read: none
+    work: bondy_murty
 validation:
   - route: O
     what: "Python integer inclusion-exclusion and independent-set recursion; tests/data/domination.tsv; Given generated rows, When replay runs, Then exact values and named errors match"
