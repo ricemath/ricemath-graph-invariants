@@ -93,7 +93,10 @@ def test_wheel_contents() -> None:
     assert project["build-system"]["build-backend"] == "maturin"
     assert maturin["bindings"] == "pyo3"
     assert maturin["module-name"] == PYO3
-    assert "pyo3/abi3-py311" in maturin["features"]
+    # The default feature `abi3` of pyo3/Cargo.toml selects abi3-py311 for the normal build.
+    cargo = tomllib.loads((ROOT / "python" / "pyo3" / "Cargo.toml").read_text(encoding="utf-8"))
+    assert cargo["features"]["default"] == ["abi3"]
+    assert cargo["features"]["abi3"] == ["pyo3/abi3-py311"]
     wheel = Path(os.environ["RICEMATH_WHEEL"])
     assert "-cp311-abi3-" in wheel.name
     names = zipfile.ZipFile(wheel).namelist()
