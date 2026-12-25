@@ -22,7 +22,8 @@ is
    F32_Tail   : constant String := "_f32";
 
    procedure Header_Names_Found (T : in out AUnit.Test_Cases.Test_Case'Class);
-   procedure Copy_Without_Function (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Copy_Without_Function
+     (T : in out AUnit.Test_Cases.Test_Case'Class);
 
    function Read_File (Path : String) return String;
    function Read_File (Path : String) return String is
@@ -100,7 +101,8 @@ is
    function Reason (Name : String) return String;
    function Reason (Name : String) return String is
    begin
-      if Name'Length > 6 and then Name (Name'First .. Name'First + 5) = "graph_"
+      if Name'Length > 6
+        and then Name (Name'First .. Name'First + 5) = "graph_"
       then
          return "graph builder by name; not an invariant, and the Ada"
            & " graph type is built from the text form of the fixtures";
@@ -153,7 +155,7 @@ is
         (Search,
          Source_Dir,
          "",
-         (Ada.Directories.Ordinary_File => True, others => False));
+         [Ada.Directories.Ordinary_File => True, others => False]);
       while Ada.Directories.More_Entries (Search) loop
          Ada.Directories.Get_Next_Entry (Search, Item);
          declare
@@ -185,7 +187,8 @@ is
          "Ada folder lacks: " & Join (Missing_Names));
    end Header_Names_Found;
 
-   procedure Copy_Without_Function (T : in out AUnit.Test_Cases.Test_Case'Class)
+   procedure Copy_Without_Function
+     (T : in out AUnit.Test_Cases.Test_Case'Class)
    is
       pragma Unreferenced (T);
       Names   : constant Vector := Header_Names (Read_File (Header));
