@@ -47,7 +47,8 @@ Changelog = "https://github.com/ricemath/ricemath-graph-invariants/blob/main/CHA
 manifest-path = "pyo3/Cargo.toml"
 module-name = "pyrmathgraphinvariants._native_pyo3"
 bindings = "pyo3"
-features = ["pyo3/abi3-py311"]
+# The default feature `abi3` of pyo3/Cargo.toml selects abi3-py311; free-threaded builds pass
+# --no-default-features --features free-threaded.
 python-source = "."
 python-packages = ["pyrmathgraphinvariants"]
 # The C library of the ctypes layer: tools/gate.sh and wheels.yml copy it here before the build.
