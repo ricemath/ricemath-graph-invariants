@@ -1,4 +1,6 @@
-"""Writes cobol/test/replay.cob: the skeleton cobol/tools/replay.skel plus one
+"""Writes cobol/test/replay.cob.
+
+It joins the skeleton cobol/tools/replay.skel with one
 literal CALL for each function of the C header, sorted by output kind.
 
 Run: python3 -I cobol/tools/gen.py (writes), with --check (compares only).
@@ -75,8 +77,8 @@ def ctor() -> str:
     out = ""
     for name, args in protos():
         short = name[len("rm_graphinv_"):]
-        if (short.startswith("graph_") and [a[-1] for a in args] ==
-                ["n", "out", "detail"] or [a[-1] for a in args] == ["d", "out", "detail"]):
+        if ((short.startswith("graph_") and [a[-1] for a in args] ==
+                ["n", "out", "detail"]) or [a[-1] for a in args] == ["d", "out", "detail"]):
             out += (f'                   WHEN "{short[6:]}"\n'
                     f'                       CALL "{name}" USING\n'
                     f"                           BY VALUE WS-N BY REFERENCE\n"
@@ -86,6 +88,7 @@ def ctor() -> str:
 
 
 def main() -> int:
+    """Write or check replay.cob; return the exit code."""
     skel = (ROOT / "cobol/tools/replay.skel").read_text()
     body = "".join(starmap(block, protos())).rstrip("\n")
     text = skel.replace("@DISPATCH@", body).replace("@CTOR@", ctor())
