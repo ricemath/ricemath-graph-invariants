@@ -10,7 +10,6 @@ version = "0.1.2"
 description = "Count and measure things in a network, such as spanning trees, distances and colourings, with exact results."
 keywords = ["graph", "graph theory", "network", "invariants", "polynomial", "spanning tree", "chromatic polynomial", "spectrum", "combinatorics"]
 license = "MIT OR Apache-2.0"
-license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
 requires-python = ">=3.11"
 readme = "README.md"
 dependencies = []
