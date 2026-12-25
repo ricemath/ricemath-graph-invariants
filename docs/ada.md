@@ -10,13 +10,17 @@ A graph has at most 32 vertices. An error is a value, not an exception.
 
 ## Install
 
-With Alire, add the crate to your project:
+The library is not on the Alire index yet. Use it from a copy of this repository. Use one of these ways:
+
+With Alire, make a copy of the repository. In your project, run this command with the path of the copy:
 
 ```sh
-alr with ricemath_graph_invariants
+alr with ricemath_graph_invariants --use=<path of the copy>/ada
 ```
 
-From a clone, add `ada/ricemath_graph_invariants.gpr` to your project with a `with` clause, and build with `gprbuild`. Use a compiler that knows Ada 2022.
+Or add `ada/ricemath_graph_invariants.gpr` to your project with a `with` clause, and build with `gprbuild`. Use a compiler that knows Ada 2022.
+
+No crate with the name `ricemath_graph_invariants` is in the Alire index, and none is planned. All Ada libraries of RiceMath will go into one crate with the name `ricemath`, which is not in the index yet.
 
 ## Graphs and limits
 

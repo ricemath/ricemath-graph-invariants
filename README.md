@@ -31,7 +31,7 @@ ricemath-graph-invariants = "0.1"
 
 For Go, run `go get ricemath.com/graph-invariants@latest`. See the [Go reference](https://pkg.go.dev/ricemath.com/graph-invariants) and the [Go guide](https://github.com/ricemath/ricemath-graph-invariants/blob/HEAD/go/README.md).
 
-For Ada, run `alr with ricemath_graph_invariants`. See the [Ada guide](docs/ada.md).
+For Ada, the package is not on the Alire index yet. Build it from the source with the steps in the [Ada guide](docs/ada.md).
 
 For Perl, install `Math::RiceMath::GraphInvariants` with `cpanm Math::RiceMath::GraphInvariants`. See the [Perl guide](docs/perl.md).
 
