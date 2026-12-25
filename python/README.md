@@ -24,6 +24,14 @@ import pyrmathgraphinvariants as gi
 See also [Install](https://github.com/ricemath/ricemath-graph-invariants/blob/main/docs/python-install.md), [Wheels](https://github.com/ricemath/ricemath-graph-invariants/blob/main/docs/python-wheels.md) and [Python notes](https://github.com/ricemath/ricemath-graph-invariants/blob/main/docs/python-notes.md).
 How the package works inside is in [the Python document](https://github.com/ricemath/ricemath-graph-invariants/blob/main/docs/python.md).
 
+## Platforms
+
+| Platform | Package | State |
+|---|---|---|
+| Linux, macOS and Windows with Python 3.11 or later | wheels (abi3) | on PyPI |
+| Any platform with Rust, for example FreeBSD, riscv64 or ppc64le | source package (`.tar.gz`) | not on PyPI yet |
+| Free-threaded Python 3.14t | wheels built without abi3 | built by the workflow; not on PyPI yet |
+
 ## Quick start
 
 This program gets a result. It uses the Petersen graph, a well known graph with 10 vertices.

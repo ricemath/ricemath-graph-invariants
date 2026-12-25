@@ -75,7 +75,10 @@ fn given_templates_when_copied_then_platforms_and_library_values_are_present() {
 fn given_wheels_when_replayed_then_graph_fixtures_run_on_both_build_paths() {
     let wheels = read(".github/workflows/wheels.yml");
     // Only the build job `wheels` counts here; the jobs `sdist` and `freethreaded` come after it.
-    let wheels = wheels.split_once("\n  # The source package serves").unwrap().0;
+    let wheels = wheels
+        .split_once("\n  # The source package serves")
+        .unwrap()
+        .0;
     assert_eq!(wheels.matches("../python/tests/test_replay.py").count(), 2);
     assert_eq!(
         wheels.matches("RICEMATH_GRAPH_INVARIANTS_RESULTS=").count(),
@@ -234,4 +237,21 @@ fn given_wheel_publish_when_compared_then_the_existing_job_is_preserved() {
           packages-dir: dist
 "#;
     assert_eq!(publish, expected);
+}
+
+#[test]
+fn given_extra_jobs_when_read_then_artifacts_start_with_extra_and_publish_takes_wheels_only() {
+    let wheels = read(".github/workflows/wheels.yml");
+    for job in ["\n  sdist:\n", "\n  freethreaded:\n"] {
+        assert!(wheels.contains(job), "{job}");
+    }
+    assert!(wheels.contains("name: extra-sdist"));
+    assert!(wheels.contains("name: extra-freethreaded-${{ matrix.python }}-${{ matrix.os }}"));
+    let publish = wheels.split_once("\n  publish:\n").unwrap().1;
+    assert!(publish.contains("pattern: wheels-*"));
+    assert!(!publish.contains("extra-"));
+    let sdist = wheels.split_once("\n  sdist:\n").unwrap().1;
+    let sdist = sdist.split_once("\n  freethreaded:\n").unwrap().0;
+    assert!(!sdist.contains("_lib"), "the sdist job builds no C library");
+    assert!(!sdist.contains("-p \"$LIB_CAPI_PACKAGE\""));
 }

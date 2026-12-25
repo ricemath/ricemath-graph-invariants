@@ -361,6 +361,32 @@ cargo run --offline --locked $J --quiet -p ricemath-graph-invariants-wasm --exam
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_GRAPH_INVARIANTS_LIB="$PWD/target/release/libricemath_graph_invariants_capi.so" RICEMATH_GRAPH_INVARIANTS_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider --ignore=python/tests/wheel python/tests
 step "Python: pyo3 package build, clippy -D warnings, no unsafe, tests (python/pyo3)"
 bash python/pyo3/check.sh
+step "Python: keep.rs is current, source package holds the Rust sources and no built library, installs with no C library, 4-thread test, free-threaded check"
+python3 -I tools/gen_keep.py --check
+sdist_dir=target/sdist
+mkdir -p "$sdist_dir"
+find "$sdist_dir" -name 'pyrmathgraphinvariants-*.tar.gz' -delete
+(cd python && PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH" CARGO_NET_OFFLINE=true maturin sdist --quiet -o "../$sdist_dir")
+python3 -I - "$sdist_dir" <<'PY'
+import glob, sys, tarfile
+(archive,) = glob.glob(sys.argv[1] + "/pyrmathgraphinvariants-*.tar.gz")
+names = tarfile.open(archive).getnames()
+root = names[0].split("/")[0]
+BANNED = (".so", ".dylib", ".dll", ".a", ".lib", ".pyd")
+for banned in [n for n in names if n.endswith(BANNED)]:
+    sys.exit(f"source package holds a built file: {banned}")
+for required in ("src/lib.rs", "capi/src/lib.rs", "python/pyo3/src/lib.rs", "python/pyo3/src/keep.rs",
+                 "Cargo.lock", "python/pyo3/Cargo.lock", "LICENSE-MIT", "LICENSE-APACHE"):
+    if f"{root}/{required}" not in names:
+        sys.exit(f"source package lacks {required}")
+if any("/_lib/" in n for n in names):
+    sys.exit("source package holds _lib/")
+PY
+mkdir -p target/python
+find python/pyrmathgraphinvariants/_lib -type f -delete 2>/dev/null || true
+time bash tools/python/sdist_install_check.sh "$sdist_dir" "$PWD/target/python/fixture_results.tsv"
+PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_GRAPH_INVARIANTS_LIB="$PWD/target/release/libricemath_graph_invariants_capi.so" RICEMATH_GRAPH_INVARIANTS_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests/test_threads_four.py
+CARGO_TARGET_DIR="$PWD/target/pyo3" cargo check --offline --locked $J --manifest-path python/pyo3/Cargo.toml --no-default-features --features free-threaded
 step "Python: maturin wheel build (pyo3 + ctypes), install, pyo3 module check and replay"
 wheel_dir=target/wheels
 mkdir -p "$wheel_dir" python/pyrmathgraphinvariants/_lib
