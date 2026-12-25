@@ -200,7 +200,7 @@ A characteristic polynomial holds the eigenvalues of a matrix as one exact polyn
 
 **Method:** Faddeev-LeVerrier recursion.
 
-**Sources:** Kind: textbook. Method: `docs/methods/charpoly.md#characteristic_polynomial`; Biggs, Algebraic Graph Theory: locator missing; read: none; role: algorithm; Godsil, Algebraic Combinatorics: locator missing; read: none; role: algorithm; Gap: no source was read (read: none); the method is named in biggs, godsil; closed when a source is read and its locator is written.
+**Sources:** Kind: textbook. Method: `docs/methods/charpoly.md#characteristic_polynomial`; Biggs, Algebraic Graph Theory: locator missing; read: none; role: algorithm; Godsil, Algebraic Combinatorics: locator missing; read: none; role: algorithm; Gap: no source was read (read: none); the method is named in Biggs and Godsil; closed when a source is read and its locator is written.
 
 ### laplacian_characteristic_polynomial
 
@@ -218,7 +218,7 @@ A characteristic polynomial holds the eigenvalues of a matrix as one exact polyn
 
 **Method:** Faddeev-LeVerrier recursion.
 
-**Sources:** Kind: textbook. Method: `docs/methods/charpoly.md#laplacian_characteristic_polynomial`; Biggs, Algebraic Graph Theory: locator missing; read: none; role: algorithm; Godsil, Algebraic Combinatorics: locator missing; read: none; role: algorithm; Gap: no source was read (read: none); the method is named in biggs, godsil; closed when a source is read and its locator is written.
+**Sources:** Kind: textbook. Method: `docs/methods/charpoly.md#laplacian_characteristic_polynomial`; Biggs, Algebraic Graph Theory: locator missing; read: none; role: algorithm; Godsil, Algebraic Combinatorics: locator missing; read: none; role: algorithm; Gap: no source was read (read: none); the method is named in Biggs and Godsil; closed when a source is read and its locator is written.
 
 ## Colouring
 
@@ -448,7 +448,7 @@ These functions count all graphs of one kind on `n` vertices. A labelled graph h
 
 **Method:** Cayley's formula: n to the power of n-2.
 
-**Sources:** Kind: published. Method: `docs/methods/families.md#labeled_tree_count`; Harary and Palmer, Graphical Enumeration: locator missing; read: none; role: formula; Gap: no source was read (read: none); the method is named in harary_palmer; closed when a source is read and its locator is written.
+**Sources:** Kind: published. Method: `docs/methods/families.md#labeled_tree_count`; Harary and Palmer, Graphical Enumeration: locator missing; read: none; role: formula; Gap: no source was read (read: none); the method is named in Harary and Palmer; closed when a source is read and its locator is written.
 
 ### unlabeled_graph_count
 
@@ -466,7 +466,7 @@ These functions count all graphs of one kind on `n` vertices. A labelled graph h
 
 **Method:** Counting by the cycle types of the renamings of vertices.
 
-**Sources:** Kind: published. Method: `docs/methods/families.md#unlabeled_graph_count`; Harary and Palmer, Graphical Enumeration: locator missing; read: none; role: formula; Gap: no source was read (read: none); the method is named in harary_palmer; closed when a source is read and its locator is written.
+**Sources:** Kind: published. Method: `docs/methods/families.md#unlabeled_graph_count`; Harary and Palmer, Graphical Enumeration: locator missing; read: none; role: formula; Gap: no source was read (read: none); the method is named in Harary and Palmer; closed when a source is read and its locator is written.
 
 ### unlabeled_tree_count
 
@@ -484,7 +484,7 @@ These functions count all graphs of one kind on `n` vertices. A labelled graph h
 
 **Method:** Counting of rooted trees, then a correction for the root.
 
-**Sources:** Kind: published. Method: `docs/methods/families.md#unlabeled_tree_count`; Otter (1948), The Number of Trees: locator missing; read: none; role: formula; Harary and Palmer, Graphical Enumeration: locator missing; read: none; role: formula; Gap: no source was read (read: none); the method is named in harary_palmer, otter1948; closed when a source is read and its locator is written.
+**Sources:** Kind: published. Method: `docs/methods/families.md#unlabeled_tree_count`; Otter (1948), The Number of Trees: locator missing; read: none; role: formula; Harary and Palmer, Graphical Enumeration: locator missing; read: none; role: formula; Gap: no source was read (read: none); the method is named in Harary and Palmer and Otter (1948); closed when a source is read and its locator is written.
 
 ## Distances and cycles
 

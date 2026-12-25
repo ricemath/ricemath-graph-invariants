@@ -161,7 +161,7 @@ fn a_missing_method_heading_fails() {
                 r,
                 "docs/methods/a.md",
                 "# Methods\n\n## alpha\n\nDefinition: x.\n",
-            )
+            );
         },
         "beta: the method heading is missing",
     );
@@ -197,7 +197,7 @@ fn a_spec_citation_may_not_say_more_than_the_register() {
                 r,
                 "spec/a.yaml",
                 "citations:\n  - source: \"Doe\"\n    work: book1\n    locator: \"p. 1\"\n    read: direct\n",
-            )
+            );
         },
         "says more than the register does",
     );

@@ -8,14 +8,14 @@ TuttePoly::evaluate	next part
 TuttePoly::from_coefficients	next part
 TuttePoly::x_degree	next part
 TuttePoly::y_degree	next part
-acyclic_orientation_count	no source was read (read: none); the method is named in bondy_murty; closed when a source is read and its locator is written
+acyclic_orientation_count	no source was read (read: none); the method is named in Bondy and Murty; closed when a source is read and its locator is written
 adjacency_spectrum	next part
 center	next part
-characteristic_polynomial	no source was read (read: none); the method is named in biggs, godsil; closed when a source is read and its locator is written
+characteristic_polynomial	no source was read (read: none); the method is named in Biggs and Godsil; closed when a source is read and its locator is written
 component_count	next part
 degree_distance	next part
 diameter	next part
-distance_characteristic_polynomial	no source was read (read: none); the method is named in biggs; closed when a source is read and its locator is written
+distance_characteristic_polynomial	no source was read (read: none); the method is named in Biggs; closed when a source is read and its locator is written
 eccentricity	next part
 edge_cover_number	next part
 flow_polynomial	next part
@@ -23,12 +23,12 @@ girth	next part
 gutman_index	next part
 hosoya_index	next part
 hyper_wiener_index	next part
-independent_domination_number	no source was read (read: none); the method is named in bondy_murty; closed when a source is read and its locator is written
+independent_domination_number	no source was read (read: none); the method is named in Bondy and Murty; closed when a source is read and its locator is written
 is_bipartite	next part
-labeled_forest_count	no source was read (read: none); the method is named in harary_palmer; closed when a source is read and its locator is written
-labeled_rooted_tree_count	no source was read (read: none); the method is named in harary_palmer; closed when a source is read and its locator is written
-labeled_tree_count	no source was read (read: none); the method is named in harary_palmer; closed when a source is read and its locator is written
-laplacian_characteristic_polynomial	no source was read (read: none); the method is named in biggs, godsil; closed when a source is read and its locator is written
+labeled_forest_count	no source was read (read: none); the method is named in Harary and Palmer; closed when a source is read and its locator is written
+labeled_rooted_tree_count	no source was read (read: none); the method is named in Harary and Palmer; closed when a source is read and its locator is written
+labeled_tree_count	no source was read (read: none); the method is named in Harary and Palmer; closed when a source is read and its locator is written
+laplacian_characteristic_polynomial	no source was read (read: none); the method is named in Biggs and Godsil; closed when a source is read and its locator is written
 laplacian_spectrum	next part
 matching_number	next part
 matching_polynomial	next part
@@ -39,15 +39,15 @@ perfect_matching_count	next part
 periphery	next part
 radius	next part
 reliability_polynomial	next part
-seidel_characteristic_polynomial	no source was read (read: none); the method is named in biggs; closed when a source is read and its locator is written
-signless_laplacian_characteristic_polynomial	no source was read (read: none); the method is named in biggs; closed when a source is read and its locator is written
+seidel_characteristic_polynomial	no source was read (read: none); the method is named in Biggs; closed when a source is read and its locator is written
+signless_laplacian_characteristic_polynomial	no source was read (read: none); the method is named in Biggs; closed when a source is read and its locator is written
 signless_laplacian_spectrum	next part
 spanning_tree_count	next part
 triangle_count	next part
 tutte_polynomial	next part
-unlabeled_connected_graph_count	no source was read (read: none); the method is named in harary_palmer; closed when a source is read and its locator is written
-unlabeled_forest_count	no source was read (read: none); the method is named in harary_palmer; closed when a source is read and its locator is written
-unlabeled_graph_count	no source was read (read: none); the method is named in harary_palmer; closed when a source is read and its locator is written
-unlabeled_rooted_tree_count	no source was read (read: none); the method is named in harary_palmer, otter1948; closed when a source is read and its locator is written
-unlabeled_tree_count	no source was read (read: none); the method is named in harary_palmer, otter1948; closed when a source is read and its locator is written
+unlabeled_connected_graph_count	no source was read (read: none); the method is named in Harary and Palmer; closed when a source is read and its locator is written
+unlabeled_forest_count	no source was read (read: none); the method is named in Harary and Palmer; closed when a source is read and its locator is written
+unlabeled_graph_count	no source was read (read: none); the method is named in Harary and Palmer; closed when a source is read and its locator is written
+unlabeled_rooted_tree_count	no source was read (read: none); the method is named in Harary and Palmer and Otter (1948); closed when a source is read and its locator is written
+unlabeled_tree_count	no source was read (read: none); the method is named in Harary and Palmer and Otter (1948); closed when a source is read and its locator is written
 wiener_index	next part

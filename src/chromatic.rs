@@ -304,7 +304,7 @@ pub fn chromatic_index(g: &Graph) -> Result<usize, Error> {
 ///
 /// - Kind: published. Method: `docs/methods/chromatic.md#acyclic_orientation_count`
 /// - Bondy and Murty, Graph Theory: locator missing; read: none; role: formula
-/// - Gap: no source was read (read: none); the method is named in bondy_murty; closed when a source is read and its locator is written
+/// - Gap: no source was read (read: none); the method is named in Bondy and Murty; closed when a source is read and its locator is written
 ///
 /// # Number type
 ///

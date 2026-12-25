@@ -453,7 +453,7 @@ fn independent_dominating(g: &Graph, available: u32, undominated: u32) -> usize 
 ///
 /// - Kind: derived. Method: `docs/methods/independence.md#independent_domination_number`
 /// - Bondy and Murty, Graph Theory: locator missing; read: none; role: see-also
-/// - Gap: no source was read (read: none); the method is named in bondy_murty; closed when a source is read and its locator is written
+/// - Gap: no source was read (read: none); the method is named in Bondy and Murty; closed when a source is read and its locator is written
 ///
 /// # Number type
 ///
