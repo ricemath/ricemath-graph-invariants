@@ -13,9 +13,11 @@ formula: "det(x I - M), monic of degree n, by the Faddeev-LeVerrier recursion in
 range_note: "the graph with no vertex gives 1; NoValue when an intermediate value of the recursion does not fit i128 (3 Laplacian rows of 32 vertices)"
 citations:
   - source: "Biggs, N., Algebraic Graph Theory (book; not read in the seed session)"
+    work: biggs
     locator: "missing"
     read: none
   - source: "Godsil, C. D., Algebraic Combinatorics (book; not read in the seed session)"
+    work: godsil
     locator: "missing"
     read: none
   - source: "mpmath, numpy, scipy and sympy (BSD-3-Clause), value sources of the generator"

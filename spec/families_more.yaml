@@ -10,9 +10,11 @@ formula: "n^(n-1); f(0)=1, f(n)=sum_{k=1..n} C(n-1,k-1) t(k) f(n-k), t(1)=1, t(k
 range_note: "n at most 27, 28 and 84 respectively, else InvalidInput n; n=0 gives 0, 1 and 0; checked u128 arithmetic and exact division"
 citations:
   - source: "Harary, F. and Palmer, E. M., Graphical Enumeration"
+    work: harary_palmer
     locator: missing
     read: none
   - source: "Otter, R., The number of trees (1948)"
+    work: otter1948
     locator: missing
     read: none
 validation:

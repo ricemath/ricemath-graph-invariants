@@ -80,6 +80,10 @@ impl Graph {
     ///
     /// - [`Self::from_edges`] builds from a checked edge list.
     /// - [`Self::with_edge`] adds an edge to a copy.
+    ///
+    /// # References
+    ///
+    /// - Kind: definition. Method: docs/methods/graph.md#graphempty
     pub fn empty(n: usize) -> Result<Self, Error> {
         if n > MAX_VERTICES {
             return Err(invalid("n", "must be at most MAX_VERTICES"));
@@ -129,6 +133,10 @@ impl Graph {
     /// - [`Self::empty`] creates only isolated vertices.
     /// - [`Self::edges`] iterates the stored edges once each.
     /// - [`Self::with_edge`] adds one edge without returning an error.
+    ///
+    /// # References
+    ///
+    /// - Kind: definition. Method: docs/methods/graph.md#graphfrom_edges
     pub fn from_edges(n: usize, edges: &[[usize; 2]]) -> Result<Self, Error> {
         let mut g = Self::empty(n)?;
         for &[u, v] in edges {
@@ -180,6 +188,10 @@ impl Graph {
     ///
     /// - [`Self::size`] counts edges.
     /// - [`Self::vertex_set`] returns the same vertices as a bitset.
+    ///
+    /// # References
+    ///
+    /// - Kind: definition. Method: docs/methods/graph.md#graph-accessors
     #[must_use]
     pub fn order(&self) -> usize {
         self.n
@@ -210,6 +222,10 @@ impl Graph {
     /// - [`Self::order`] counts vertices, including isolated ones.
     /// - [`Self::edges`] visits each edge instead of counting it.
     /// - [`Self::degree`] counts edges incident to one vertex.
+    ///
+    /// # References
+    ///
+    /// - Kind: definition. Method: docs/methods/graph.md#graph-accessors
     #[must_use]
     pub fn size(&self) -> usize {
         let twice: u32 = self.adj.iter().map(|a| a.count_ones()).sum();
@@ -241,6 +257,10 @@ impl Graph {
     ///
     /// - [`Self::neighbors`] returns all adjacent vertices as a bitset.
     /// - [`Self::with_edge`] adds an edge to a copy.
+    ///
+    /// # References
+    ///
+    /// - Kind: definition. Method: docs/methods/graph.md#graph-accessors
     #[must_use]
     pub fn has_edge(&self, u: usize, v: usize) -> bool {
         self.neighbors(u) & bit(v) != 0
@@ -272,6 +292,10 @@ impl Graph {
     /// - [`Self::degree`] counts the set bits.
     /// - [`Self::has_edge`] tests one neighbour.
     /// - [`Self::vertex_set`] includes all vertices, not just neighbours.
+    ///
+    /// # References
+    ///
+    /// - Kind: definition. Method: docs/methods/graph.md#graph-accessors
     #[must_use]
     pub fn neighbors(&self, v: usize) -> u32 {
         self.adj.get(v).copied().unwrap_or(0)
@@ -301,6 +325,10 @@ impl Graph {
     ///
     /// - [`Self::neighbors`] returns the neighbours as bits.
     /// - [`Self::size`] counts all edges once each.
+    ///
+    /// # References
+    ///
+    /// - Kind: definition. Method: docs/methods/graph.md#graph-accessors
     #[must_use]
     pub fn degree(&self, v: usize) -> usize {
         usize::try_from(self.neighbors(v).count_ones()).unwrap_or(0)
@@ -330,6 +358,10 @@ impl Graph {
     ///
     /// - [`Self::order`] returns the vertex count.
     /// - [`Self::neighbors`] selects just the neighbours of one vertex.
+    ///
+    /// # References
+    ///
+    /// - Kind: definition. Method: docs/methods/graph.md#graph-accessors
     #[must_use]
     pub fn vertex_set(&self) -> u32 {
         low_bits(self.n)
@@ -362,6 +394,10 @@ impl Graph {
     ///
     /// - [`Self::without_edge`] removes just one edge.
     /// - [`Self::complete`] builds a graph with every possible edge.
+    ///
+    /// # References
+    ///
+    /// - Kind: definition. Method: docs/methods/graph.md#graphcomplement
     #[must_use]
     pub fn complement(&self) -> Self {
         let all = self.vertex_set();
@@ -397,6 +433,10 @@ impl Graph {
     /// - [`Self::from_edges`] constructs a graph from endpoint pairs.
     /// - [`Self::size`] counts edges without returning pairs.
     /// - [`Self::neighbors`] returns adjacency for one vertex.
+    ///
+    /// # References
+    ///
+    /// - Kind: definition. Method: docs/methods/graph.md#graph-accessors
     #[must_use]
     pub fn edges(&self) -> Edges<'_> {
         Edges {
@@ -433,6 +473,10 @@ impl Graph {
     ///
     /// - [`Self::with_edge`] adds an edge to a copy.
     /// - [`Self::without_vertex`] also removes a vertex and renumbers higher labels.
+    ///
+    /// # References
+    ///
+    /// - Kind: definition. Method: docs/methods/graph.md#graphwithout_edge
     #[must_use]
     pub fn without_edge(&self, u: usize, v: usize) -> Self {
         let mut g = *self;
@@ -473,6 +517,10 @@ impl Graph {
     ///
     /// - [`Self::without_edge`] removes an edge from a copy.
     /// - [`Self::from_edges`] validates endpoints, loops, and repeated edges.
+    ///
+    /// # References
+    ///
+    /// - Kind: definition. Method: docs/methods/graph.md#graphwith_edge
     #[must_use]
     pub fn with_edge(&self, u: usize, v: usize) -> Self {
         let mut g = *self;
@@ -509,6 +557,10 @@ impl Graph {
     ///
     /// - [`Self::without_edge`] removes an edge without removing vertices.
     /// - [`Self::contract`] merges two vertices before removing one.
+    ///
+    /// # References
+    ///
+    /// - Kind: definition. Method: docs/methods/graph.md#graphwithout_vertex
     #[must_use]
     pub fn without_vertex(&self, v: usize) -> Self {
         if v >= self.n {
@@ -557,6 +609,10 @@ impl Graph {
     ///
     /// - [`Self::without_vertex`] deletes a vertex without merging neighbours.
     /// - [`Self::without_edge`] deletes only the edge between two vertices.
+    ///
+    /// # References
+    ///
+    /// - Kind: definition. Method: docs/methods/graph.md#graphcontract
     #[must_use]
     pub fn contract(&self, u: usize, v: usize) -> Self {
         let (a, b) = (u.min(v), u.max(v));
@@ -616,6 +672,10 @@ impl Graph {
     ///
     /// - [`Self::cycle`] closes the chain into a cycle.
     /// - [`Self::grid`] builds a rectangular lattice.
+    ///
+    /// # References
+    ///
+    /// - Kind: definition. Method: docs/methods/graph.md#graphpath
     pub fn path(n: usize) -> Result<Self, Error> {
         Self::build(n, |u, v| v == u + 1)
     }
@@ -649,6 +709,10 @@ impl Graph {
     ///
     /// - [`Self::path`] leaves the chain open.
     /// - [`Self::wheel`] adds a hub to a rim cycle.
+    ///
+    /// # References
+    ///
+    /// - Kind: definition. Method: docs/methods/graph.md#graphcycle
     pub fn cycle(n: usize) -> Result<Self, Error> {
         if n < 3 {
             return Err(invalid("n", "a cycle needs at least 3 vertices"));
@@ -686,6 +750,10 @@ impl Graph {
     ///
     /// - [`Self::complete_bipartite`] connects only vertices in different parts.
     /// - [`Self::empty`] creates the same vertex set with no edges.
+    ///
+    /// # References
+    ///
+    /// - Kind: definition. Method: docs/methods/graph.md#graphcomplete
     pub fn complete(n: usize) -> Result<Self, Error> {
         Self::build(n, |_, _| true)
     }
@@ -720,6 +788,10 @@ impl Graph {
     ///
     /// - [`Self::complete`] also connects pairs within each part.
     /// - [`Self::star`] specializes to one centre and a set of leaves.
+    ///
+    /// # References
+    ///
+    /// - Kind: definition. Method: docs/methods/graph.md#graphcomplete_bipartite
     pub fn complete_bipartite(a: usize, b: usize) -> Result<Self, Error> {
         let n = a.checked_add(b).filter(|&n| n <= MAX_VERTICES);
         let n = n.ok_or(invalid("a", "a + b must be at most MAX_VERTICES"))?;
@@ -756,6 +828,10 @@ impl Graph {
     ///
     /// - [`Self::complete_bipartite`] allows arbitrary part sizes.
     /// - [`Self::wheel`] also connects the leaves in a cycle.
+    ///
+    /// # References
+    ///
+    /// - Kind: definition. Method: docs/methods/graph.md#graphstar
     pub fn star(n: usize) -> Result<Self, Error> {
         if n == 0 {
             return Err(invalid("n", "a star needs at least 1 vertex"));
@@ -793,6 +869,10 @@ impl Graph {
     ///
     /// - [`Self::cycle`] omits the hub.
     /// - [`Self::star`] omits the rim edges.
+    ///
+    /// # References
+    ///
+    /// - Kind: definition. Method: docs/methods/graph.md#graphwheel
     pub fn wheel(n: usize) -> Result<Self, Error> {
         if n < 4 {
             return Err(invalid("n", "a wheel needs at least 4 vertices"));
@@ -830,6 +910,10 @@ impl Graph {
     ///
     /// - [`Self::grid`] uses row and column neighbours rather than bit flips.
     /// - [`Self::from_edges`] accepts custom labelled connections.
+    ///
+    /// # References
+    ///
+    /// - Kind: definition. Method: docs/methods/graph.md#graphhypercube
     pub fn hypercube(d: usize) -> Result<Self, Error> {
         if d > 5 {
             return Err(invalid("d", "must be at most 5"));
@@ -869,6 +953,10 @@ impl Graph {
     ///
     /// - [`Self::path`] builds a chain without row and column coordinates.
     /// - [`Self::hypercube`] connects labels differing in one bit.
+    ///
+    /// # References
+    ///
+    /// - Kind: definition. Method: docs/methods/graph.md#graphgrid
     pub fn grid(r: usize, c: usize) -> Result<Self, Error> {
         let n = r.checked_mul(c).filter(|&n| n <= MAX_VERTICES);
         let n = n.ok_or(invalid("r", "r * c must be at most MAX_VERTICES"))?;
@@ -903,6 +991,10 @@ impl Graph {
     ///
     /// - [`Self::cycle`] builds a single cycle of configurable size.
     /// - [`Self::hypercube`] builds a family of regular graphs with binary labels.
+    ///
+    /// # References
+    ///
+    /// - Kind: definition. Method: docs/methods/graph.md#graphpetersen
     #[must_use]
     pub fn petersen() -> Self {
         let mut g = Self {

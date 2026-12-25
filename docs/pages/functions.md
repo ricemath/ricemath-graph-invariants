@@ -200,6 +200,8 @@ A characteristic polynomial holds the eigenvalues of a matrix as one exact polyn
 
 **Method:** Faddeev-LeVerrier recursion.
 
+**Sources:** Kind: textbook. Method: docs/methods/charpoly.md#characteristic_polynomial; Biggs, Algebraic Graph Theory: locator missing; read: none; role: algorithm; Godsil, Algebraic Combinatorics: locator missing; read: none; role: algorithm; Gap: no source was read (read: none); the method is named in biggs, godsil; closed when a source is read and its locator is written.
+
 ### laplacian_characteristic_polynomial
 
 **In plain words:** Gives the exact polynomial whose roots are the Laplacian eigenvalues. Use it for exact work on the Laplacian spectrum.
@@ -215,6 +217,8 @@ A characteristic polynomial holds the eigenvalues of a matrix as one exact polyn
 **It fails when:** a middle number is too big for a 128-bit whole number.
 
 **Method:** Faddeev-LeVerrier recursion.
+
+**Sources:** Kind: textbook. Method: docs/methods/charpoly.md#laplacian_characteristic_polynomial; Biggs, Algebraic Graph Theory: locator missing; read: none; role: algorithm; Godsil, Algebraic Combinatorics: locator missing; read: none; role: algorithm; Gap: no source was read (read: none); the method is named in biggs, godsil; closed when a source is read and its locator is written.
 
 ## Colouring
 
@@ -236,6 +240,8 @@ A proper colouring gives each vertex a colour, so that joined vertices have diff
 
 **Method:** Deletion and contraction of edges.
 
+**Sources:** Kind: derived. Method: docs/methods/chromatic.md#chromatic_polynomial; Bondy and Murty, Graph Theory: locator missing; read: none; role: see-also; Tutte (1954), A contribution to the theory of chromatic polynomials: locator missing; read: none; role: see-also.
+
 ### chromatic_number
 
 **In plain words:** Tells you the fewest colours that colour the graph properly. Use it to find how many time slots or radio channels you need.
@@ -251,6 +257,8 @@ A proper colouring gives each vertex a colour, so that joined vertices have diff
 **It fails when:** it never fails for a valid graph.
 
 **Method:** Search for the smallest number of colours that works.
+
+**Sources:** Kind: definition. Method: docs/methods/chromatic.md#chromatic_number; Bondy and Murty, Graph Theory: locator missing; read: none; role: see-also.
 
 ## Tutte polynomial
 
@@ -328,6 +336,8 @@ An independent set has no edge between its vertices. A clique has all possible e
 
 **Method:** Recursion on vertices.
 
+**Sources:** Kind: derived. Method: docs/methods/independence.md#independence_polynomial; Bondy and Murty, Graph Theory: locator missing; read: none; role: see-also.
+
 ### clique_polynomial
 
 **In plain words:** Counts the cliques of each size and gives them as one polynomial. Use it to study tight groups in a network.
@@ -343,6 +353,8 @@ An independent set has no edge between its vertices. A clique has all possible e
 **It fails when:** it never fails for a valid graph.
 
 **Method:** Recursion on vertices.
+
+**Sources:** Kind: definition. Method: docs/methods/independence.md#clique_polynomial; Bondy and Murty, Graph Theory: locator missing; read: none; role: see-also.
 
 ### independence_number
 
@@ -360,6 +372,8 @@ An independent set has no edge between its vertices. A clique has all possible e
 
 **Method:** Search over sets of vertices.
 
+**Sources:** Kind: definition. Method: docs/methods/independence.md#independence_number; Bondy and Murty, Graph Theory: locator missing; read: none; role: see-also.
+
 ### clique_number
 
 **In plain words:** Tells you the size of the largest clique. Use it to find the biggest group in which everyone knows everyone.
@@ -375,6 +389,8 @@ An independent set has no edge between its vertices. A clique has all possible e
 **It fails when:** it never fails for a valid graph.
 
 **Method:** Search over sets of vertices.
+
+**Sources:** Kind: definition. Method: docs/methods/independence.md#clique_number; Bondy and Murty, Graph Theory: locator missing; read: none; role: see-also.
 
 ## Counting families of graphs
 
@@ -396,6 +412,8 @@ These functions count all graphs of one kind on `n` vertices. A labelled graph h
 
 **Method:** The formula 2 to the power of n(n-1)/2.
 
+**Sources:** Kind: derived. Method: docs/methods/families.md#labeled_graph_count; Harary and Palmer, Graphical Enumeration: locator missing; read: none; role: see-also.
+
 ### connected_labeled_graph_count
 
 **In plain words:** Tells you how many of the graphs on `n` named vertices are in one piece.
@@ -411,6 +429,8 @@ These functions count all graphs of one kind on `n` vertices. A labelled graph h
 **It fails when:** `n` is above 16.
 
 **Method:** A recurrence over the sizes of the pieces.
+
+**Sources:** Kind: derived. Method: docs/methods/families.md#connected_labeled_graph_count; Harary and Palmer, Graphical Enumeration: locator missing; read: none; role: see-also.
 
 ### labeled_tree_count
 
@@ -428,6 +448,8 @@ These functions count all graphs of one kind on `n` vertices. A labelled graph h
 
 **Method:** Cayley's formula: n to the power of n-2.
 
+**Sources:** Kind: published. Method: docs/methods/families.md#labeled_tree_count; Harary and Palmer, Graphical Enumeration: locator missing; read: none; role: formula; Gap: no source was read (read: none); the method is named in harary_palmer; closed when a source is read and its locator is written.
+
 ### unlabeled_graph_count
 
 **In plain words:** Tells you how many graphs on `n` vertices are different when you ignore the names of the vertices.
@@ -444,6 +466,8 @@ These functions count all graphs of one kind on `n` vertices. A labelled graph h
 
 **Method:** Counting by the cycle types of the renamings of vertices.
 
+**Sources:** Kind: published. Method: docs/methods/families.md#unlabeled_graph_count; Harary and Palmer, Graphical Enumeration: locator missing; read: none; role: formula; Gap: no source was read (read: none); the method is named in harary_palmer; closed when a source is read and its locator is written.
+
 ### unlabeled_tree_count
 
 **In plain words:** Tells you how many trees on `n` vertices are different when you ignore the names of the vertices.
@@ -459,6 +483,8 @@ These functions count all graphs of one kind on `n` vertices. A labelled graph h
 **It fails when:** `n` is above 84.
 
 **Method:** Counting of rooted trees, then a correction for the root.
+
+**Sources:** Kind: published. Method: docs/methods/families.md#unlabeled_tree_count; Otter (1948), The Number of Trees: locator missing; read: none; role: formula; Harary and Palmer, Graphical Enumeration: locator missing; read: none; role: formula; Gap: no source was read (read: none); the method is named in harary_palmer, otter1948; closed when a source is read and its locator is written.
 
 ## Distances and cycles
 
@@ -619,6 +645,8 @@ These methods of `Graph` make the input for the functions above.
 
 **Method:** Checks `n`, then fills a fixed table with no edge.
 
+**Sources:** Kind: definition. Method: docs/methods/graph.md#graphempty.
+
 ### Graph::from_edges
 
 **In plain words:** Makes a graph from a list of pairs of vertices. Use it to enter your own network.
@@ -641,6 +669,8 @@ These methods of `Graph` make the input for the functions above.
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-graph-invariants/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-graph-invariants/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+**Sources:** Kind: definition. Method: docs/methods/graph.md#graphfrom_edges.
 
 ## Added to the Excel XLL
 

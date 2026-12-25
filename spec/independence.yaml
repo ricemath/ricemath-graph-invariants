@@ -15,6 +15,7 @@ formula: "I(G) = I(G - v) + x I(G - N[v]), I(no vertex) = 1; the clique polynomi
 range_note: "every graph of the type (exponential cost; the fixture graphs have at most 16 vertices)"
 citations:
   - source: "Bondy, J. A. and Murty, U. S. R., Graph Theory (book; not read in the seed session)"
+    work: bondy_murty
     locator: "missing"
     read: none
   - source: "mpmath, numpy, scipy and sympy (BSD-3-Clause), value sources of the generator"

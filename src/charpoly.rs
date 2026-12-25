@@ -226,6 +226,13 @@ fn leverrier(m: &Mat, n: usize) -> Result<IntPoly, Error> {
 /// - Godsil, C. D., Algebraic Combinatorics (book; not read in the seed session); locator: `missing`; read: `none`.
 /// - mpmath, numpy, scipy and sympy (BSD-3-Clause), value sources of the generator; locator: `routes O, S and X of tools/oracle/gen_fixtures.py; documentation only`; read: `none`.
 ///
+/// # References
+///
+/// - Kind: textbook. Method: docs/methods/charpoly.md#characteristic_polynomial
+/// - Biggs, Algebraic Graph Theory: locator missing; read: none; role: algorithm
+/// - Godsil, Algebraic Combinatorics: locator missing; read: none; role: algorithm
+/// - Gap: no source was read (read: none); the method is named in biggs, godsil; closed when a source is read and its locator is written
+///
 /// # Number type
 ///
 /// Exact-integer exemption: the result is exact; the computation uses checked integer
@@ -287,6 +294,13 @@ pub fn characteristic_polynomial(g: &Graph) -> Result<IntPoly, Error> {
 /// - Godsil, C. D., Algebraic Combinatorics (book; not read in the seed session); locator: `missing`; read: `none`.
 /// - mpmath, numpy, scipy and sympy (BSD-3-Clause), value sources of the generator; locator: `routes O, S and X of tools/oracle/gen_fixtures.py; documentation only`; read: `none`.
 ///
+/// # References
+///
+/// - Kind: textbook. Method: docs/methods/charpoly.md#laplacian_characteristic_polynomial
+/// - Biggs, Algebraic Graph Theory: locator missing; read: none; role: algorithm
+/// - Godsil, Algebraic Combinatorics: locator missing; read: none; role: algorithm
+/// - Gap: no source was read (read: none); the method is named in biggs, godsil; closed when a source is read and its locator is written
+///
 /// # Number type
 ///
 /// Exact-integer exemption: the result is exact; the computation uses checked integer
@@ -338,6 +352,12 @@ pub fn laplacian_characteristic_polynomial(g: &Graph) -> Result<IntPoly, Error> 
 /// Citation status from `spec/charpoly_more.yaml` (copied; `read: none` means no source text was read):
 /// - Biggs, N., Algebraic Graph Theory; locator: `missing`; read: `none`.
 ///
+/// # References
+///
+/// - Kind: textbook. Method: docs/methods/charpoly.md#signless_laplacian_characteristic_polynomial
+/// - Biggs, Algebraic Graph Theory: locator missing; read: none; role: algorithm
+/// - Gap: no source was read (read: none); the method is named in biggs; closed when a source is read and its locator is written
+///
 /// # Number type
 ///
 /// Exact-integer exemption: the result is exact; the computation uses checked integer
@@ -382,6 +402,12 @@ pub fn signless_laplacian_characteristic_polynomial(g: &Graph) -> Result<IntPoly
 /// Citation status from `spec/charpoly_more.yaml` (copied; `read: none` means no source text was read):
 /// - Biggs, N., Algebraic Graph Theory; locator: `missing`; read: `none`.
 ///
+/// # References
+///
+/// - Kind: textbook. Method: docs/methods/charpoly.md#distance_characteristic_polynomial
+/// - Biggs, Algebraic Graph Theory: locator missing; read: none; role: algorithm
+/// - Gap: no source was read (read: none); the method is named in biggs; closed when a source is read and its locator is written
+///
 /// # Number type
 ///
 /// Exact-integer exemption: the result is exact; the computation uses checked integer
@@ -413,6 +439,12 @@ pub fn distance_characteristic_polynomial(g: &Graph) -> Result<IntPoly, Error> {
 ///
 /// Citation status from `spec/charpoly_seidel.yaml` (copied; `read: none` means no source text was read):
 /// - Biggs, N., Algebraic Graph Theory; locator: `missing`; read: `none`.
+///
+/// # References
+///
+/// - Kind: textbook. Method: docs/methods/charpoly.md#seidel_characteristic_polynomial
+/// - Biggs, Algebraic Graph Theory: locator missing; read: none; role: algorithm
+/// - Gap: no source was read (read: none); the method is named in biggs; closed when a source is read and its locator is written
 ///
 /// # Number type
 ///
@@ -461,6 +493,11 @@ fn walk_vector(g: &Graph, k: u32, mut v: WalkVector) -> Result<WalkVector, Error
 /// Citation status from `spec/charpoly_seidel.yaml` (copied; `read: none` means no source text was read):
 /// - Biggs, N., Algebraic Graph Theory; locator: `missing`; read: `none`.
 ///
+/// # References
+///
+/// - Kind: definition. Method: docs/methods/charpoly.md#walk_count
+/// - Biggs, Algebraic Graph Theory: locator missing; read: none; role: see-also
+///
 /// # Number type
 ///
 /// Exact-integer exemption: the result is exact; the computation uses checked integer
@@ -491,6 +528,11 @@ pub fn walk_count(g: &Graph, k: u32) -> Result<u128, Error> {
 ///
 /// Citation status from `spec/charpoly_seidel.yaml` (copied; `read: none` means no source text was read):
 /// - Biggs, N., Algebraic Graph Theory; locator: `missing`; read: `none`.
+///
+/// # References
+///
+/// - Kind: definition. Method: docs/methods/charpoly.md#closed_walk_count
+/// - Biggs, Algebraic Graph Theory: locator missing; read: none; role: see-also
 ///
 /// # Number type
 ///

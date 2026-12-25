@@ -308,19 +308,22 @@ def with_rustdoc(reg: Reg, rel: str) -> str:
             continue
         start, end = doc_block(lines, at)
         indent = re.match(r"\s*", lines[at]).group(0)
-        body = [f"{indent}/// # References", f"{indent}///"]
-        body += [f"{indent}/// - {x}" for x in function_lines(reg, name)] + [f"{indent}///"]
+        blank = f"{indent}///"
+        core = [f"{indent}/// # References", blank]
+        core += [f"{indent}/// - {x}" for x in function_lines(reg, name)]
         block = lines[start:end]
         heads = [(i, SECTION.match(b).group(1)) for i, b in enumerate(block) if SECTION.match(b)]
+        doc_end = next((i for i, b in enumerate(block) if not b.lstrip().startswith("///")), len(block))
         old = next((i for i, h in heads if h == "References"), None)
         if old is not None:
             nxt = next((i for i, h in heads if i > old), None)
-            stop = nxt if nxt is not None else next((i for i, b in enumerate(block) if not b.lstrip().startswith("///")), len(block))
-            block[old:stop] = body
+            stop = nxt if nxt is not None else doc_end
+            block[old:stop] = core + ([blank] if nxt is not None else [])
         else:
             at_num = next((i for i, h in heads if h == "Number type"), None)
-            pos = at_num if at_num is not None else next((i for i, b in enumerate(block) if not b.lstrip().startswith("///")), len(block))
-            block[pos:pos] = body
+            pos = at_num if at_num is not None else doc_end
+            lead = [] if pos == 0 or block[pos - 1].strip() == "///" else [blank]
+            block[pos:pos] = lead + core + ([blank] if at_num is not None else [])
         lines[start:end] = block
     return "\n".join(lines)
 
@@ -345,7 +348,7 @@ def flush(reg: Reg, out: list[str], cur: str | None) -> list[str]:
     if cur and reg.entry(cur):
         while out and out[-1] == "":
             out.pop()
-        out += ["", "**Sources:** " + " ".join(function_lines(reg, cur)).replace("\n", " "), ""]
+        out += ["", "**Sources:** " + "; ".join(x.rstrip(".") for x in function_lines(reg, cur)) + ".", ""]
     return out
 
 

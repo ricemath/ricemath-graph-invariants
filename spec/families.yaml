@@ -16,9 +16,11 @@ formula: "2^(n(n-1)/2); c_n = g_n - sum C(n-1, k-1) c_k g_(n-k); n^(n-2); Polya'
 range_note: "n at most 16, 16, 28, 16 and 84 (else InvalidInput n); n = 0 gives 1"
 citations:
   - source: "Harary, F. and Palmer, E. M., Graphical Enumeration (book; not read in the seed session)"
+    work: harary_palmer
     locator: "missing"
     read: none
   - source: "Otter, R., The number of trees (1948; not read in the seed session)"
+    work: otter1948
     locator: "missing"
     read: none
   - source: "mpmath, numpy, scipy and sympy (BSD-3-Clause), value sources of the generator"

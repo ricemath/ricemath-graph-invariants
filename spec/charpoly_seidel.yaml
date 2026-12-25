@@ -10,6 +10,7 @@ formula: "S = J - I - 2A; det(x I - S) by checked i128 Faddeev-LeVerrier; walks 
 range_note: "n <= 32; k <= 128 else InvalidInput:k; overflowing intermediates or totals give NoValue; empty polynomial is 1; k=0 counts n; fixed stack arrays"
 citations:
   - source: "Biggs, N., Algebraic Graph Theory"
+    work: biggs
     locator: missing
     read: none
 validation:
