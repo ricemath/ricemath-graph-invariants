@@ -55,6 +55,12 @@ use crate::poly::IntPoly;
 /// - Tutte, W. T., A contribution to the theory of chromatic polynomials (1954; not read in the seed session); locator: `missing`; read: `none`.
 /// - mpmath, numpy, scipy and sympy (BSD-3-Clause), value sources of the generator; locator: `routes O, S and X of tools/oracle/gen_fixtures.py; documentation only`; read: `none`.
 ///
+/// # References
+///
+/// - Kind: derived. Method: `docs/methods/chromatic.md#chromatic_polynomial`
+/// - Bondy and Murty, Graph Theory: locator missing; read: none; role: see-also
+/// - Tutte (1954), A contribution to the theory of chromatic polynomials: locator missing; read: none; role: see-also
+///
 /// # Number type
 ///
 /// Exact-integer exemption: exact results in the spec types `i128`, `usize`;
@@ -120,6 +126,11 @@ pub fn chromatic_polynomial(g: &Graph) -> IntPoly {
 /// - Bondy, J. A. and Murty, U. S. R., Graph Theory (book; not read in the seed session); locator: `missing`; read: `none`.
 /// - Tutte, W. T., A contribution to the theory of chromatic polynomials (1954; not read in the seed session); locator: `missing`; read: `none`.
 /// - mpmath, numpy, scipy and sympy (BSD-3-Clause), value sources of the generator; locator: `routes O, S and X of tools/oracle/gen_fixtures.py; documentation only`; read: `none`.
+///
+/// # References
+///
+/// - Kind: definition. Method: `docs/methods/chromatic.md#chromatic_number`
+/// - Bondy and Murty, Graph Theory: locator missing; read: none; role: see-also
 ///
 /// # Number type
 ///
@@ -198,6 +209,11 @@ fn colourable(g: &Graph, k: usize, classes: &mut [u32; MAX_VERTICES], used: usiz
 /// Citation status from `spec/chromatic_more.yaml` (copied; `read: none` means no source text was read):
 /// - Bondy, J. A. and Murty, U. S. R., Graph Theory (book; not read); locator: `missing`; read: `none`.
 ///
+/// # References
+///
+/// - Kind: definition. Method: `docs/methods/chromatic.md#line_graph`
+/// - Bondy and Murty, Graph Theory: locator missing; read: none; role: see-also
+///
 /// # Number type
 ///
 /// Exact-integer exemption: exact results in the spec types `Graph`, `usize`, `u128`;
@@ -244,6 +260,11 @@ pub fn line_graph(g: &Graph) -> Result<Graph, Error> {
 /// Citation status from `spec/chromatic_more.yaml` (copied; `read: none` means no source text was read):
 /// - Bondy, J. A. and Murty, U. S. R., Graph Theory (book; not read); locator: `missing`; read: `none`.
 ///
+/// # References
+///
+/// - Kind: definition. Method: `docs/methods/chromatic.md#chromatic_index`
+/// - Bondy and Murty, Graph Theory: locator missing; read: none; role: see-also
+///
 /// # Number type
 ///
 /// Exact-integer exemption: exact results in the spec types `Graph`, `usize`, `u128`;
@@ -278,6 +299,12 @@ pub fn chromatic_index(g: &Graph) -> Result<usize, Error> {
 ///
 /// Citation status from `spec/chromatic_more.yaml` (copied; `read: none` means no source text was read):
 /// - Bondy, J. A. and Murty, U. S. R., Graph Theory (book; not read); locator: `missing`; read: `none`.
+///
+/// # References
+///
+/// - Kind: published. Method: `docs/methods/chromatic.md#acyclic_orientation_count`
+/// - Bondy and Murty, Graph Theory: locator missing; read: none; role: formula
+/// - Gap: no source was read (read: none); the method is named in Bondy and Murty; closed when a source is read and its locator is written
 ///
 /// # Number type
 ///
@@ -314,6 +341,11 @@ pub fn acyclic_orientation_count(g: &Graph) -> Result<u128, Error> {
 ///
 /// Citation status from `spec/chromatic_more.yaml` (copied; `read: none` means no source text was read):
 /// - Bondy, J. A. and Murty, U. S. R., Graph Theory (book; not read); locator: `missing`; read: `none`.
+///
+/// # References
+///
+/// - Kind: definition. Method: `docs/methods/chromatic.md#proper_colouring_count`
+/// - Bondy and Murty, Graph Theory: locator missing; read: none; role: see-also
 ///
 /// # Number type
 ///

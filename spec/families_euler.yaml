@@ -12,6 +12,7 @@ citations:
   - source: "Harary, F. and Palmer, E. M., Graphical Enumeration"
     locator: missing
     read: none
+    work: harary_palmer
 validation:
   - route: O
     what: "Python integer recurrences and closed forms, checking intermediate bounds; S exact Euler products reconstruct all graphs from connected counts and forests from tree counts"

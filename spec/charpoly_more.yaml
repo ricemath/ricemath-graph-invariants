@@ -14,6 +14,7 @@ citations:
   - source: "Biggs, N., Algebraic Graph Theory"
     locator: missing
     read: none
+    work: biggs
 validation:
   - route: O
     what: "Python integer Faddeev-LeVerrier tracks every i128 intermediate; independent route S uses Fraction Gaussian elimination at n+1 integer points and exact interpolation, including overflow cases; generator checks O equals S before writing; replay_exact_rows"

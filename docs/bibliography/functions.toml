@@ -1,0 +1,241 @@
+# One table for each public function. See docs/bibliography/README.md.
+
+["characteristic_polynomial"]
+kind = "textbook"
+method = "docs/methods/charpoly.md#characteristic_polynomial"
+refs = [{ work = "biggs", locator = "missing", read = "none", role = "algorithm" }, { work = "godsil", locator = "missing", read = "none", role = "algorithm" }]
+note = "The code builds the matrix and runs the recursion of the section. The register names no source for the recursion itself; the work is the book of the spec."
+
+["laplacian_characteristic_polynomial"]
+kind = "textbook"
+method = "docs/methods/charpoly.md#laplacian_characteristic_polynomial"
+refs = [{ work = "biggs", locator = "missing", read = "none", role = "algorithm" }, { work = "godsil", locator = "missing", read = "none", role = "algorithm" }]
+note = "The code builds the matrix and runs the recursion of the section. The register names no source for the recursion itself; the work is the book of the spec."
+
+["signless_laplacian_characteristic_polynomial"]
+kind = "textbook"
+method = "docs/methods/charpoly.md#signless_laplacian_characteristic_polynomial"
+refs = [{ work = "biggs", locator = "missing", read = "none", role = "algorithm" }]
+note = "The code builds the matrix and runs the recursion of the section. The register names no source for the recursion itself; the work is the book of the spec."
+
+["distance_characteristic_polynomial"]
+kind = "textbook"
+method = "docs/methods/charpoly.md#distance_characteristic_polynomial"
+refs = [{ work = "biggs", locator = "missing", read = "none", role = "algorithm" }]
+note = "The code builds the matrix and runs the recursion of the section. The register names no source for the recursion itself; the work is the book of the spec."
+
+["seidel_characteristic_polynomial"]
+kind = "textbook"
+method = "docs/methods/charpoly.md#seidel_characteristic_polynomial"
+refs = [{ work = "biggs", locator = "missing", read = "none", role = "algorithm" }]
+note = "The code builds the matrix and runs the recursion of the section. The register names no source for the recursion itself; the work is the book of the spec."
+
+["walk_count"]
+kind = "definition"
+method = "docs/methods/charpoly.md#walk_count"
+refs = [{ work = "biggs", locator = "missing", read = "none", role = "see-also" }]
+
+["closed_walk_count"]
+kind = "definition"
+method = "docs/methods/charpoly.md#closed_walk_count"
+refs = [{ work = "biggs", locator = "missing", read = "none", role = "see-also" }]
+
+["chromatic_polynomial"]
+kind = "derived"
+method = "docs/methods/chromatic.md#chromatic_polynomial"
+refs = [{ work = "bondy_murty", locator = "missing", read = "none", role = "see-also" }, { work = "tutte1954", locator = "missing", read = "none", role = "see-also" }]
+
+["chromatic_number"]
+kind = "definition"
+method = "docs/methods/chromatic.md#chromatic_number"
+refs = [{ work = "bondy_murty", locator = "missing", read = "none", role = "see-also" }]
+
+["line_graph"]
+kind = "definition"
+method = "docs/methods/chromatic.md#line_graph"
+refs = [{ work = "bondy_murty", locator = "missing", read = "none", role = "see-also" }]
+
+["chromatic_index"]
+kind = "definition"
+method = "docs/methods/chromatic.md#chromatic_index"
+refs = [{ work = "bondy_murty", locator = "missing", read = "none", role = "see-also" }]
+
+["acyclic_orientation_count"]
+kind = "published"
+method = "docs/methods/chromatic.md#acyclic_orientation_count"
+refs = [{ work = "bondy_murty", locator = "missing", read = "none", role = "formula" }]
+note = "The code returns the absolute value of the chromatic polynomial at -1. The register names no source for that identity."
+
+["proper_colouring_count"]
+kind = "definition"
+method = "docs/methods/chromatic.md#proper_colouring_count"
+refs = [{ work = "bondy_murty", locator = "missing", read = "none", role = "see-also" }]
+
+["labeled_tree_count"]
+kind = "published"
+method = "docs/methods/families.md#labeled_tree_count"
+refs = [{ work = "harary_palmer", locator = "missing", read = "none", role = "formula" }]
+
+["unlabeled_graph_count"]
+kind = "published"
+method = "docs/methods/families.md#unlabeled_graph_count"
+refs = [{ work = "harary_palmer", locator = "missing", read = "none", role = "formula" }]
+
+["unlabeled_tree_count"]
+kind = "published"
+method = "docs/methods/families.md#unlabeled_tree_count"
+refs = [{ work = "otter1948", locator = "missing", read = "none", role = "formula" }, { work = "harary_palmer", locator = "missing", read = "none", role = "formula" }]
+
+["labeled_rooted_tree_count"]
+kind = "published"
+method = "docs/methods/families.md#labeled_rooted_tree_count"
+refs = [{ work = "harary_palmer", locator = "missing", read = "none", role = "formula" }]
+
+["labeled_forest_count"]
+kind = "published"
+method = "docs/methods/families.md#labeled_forest_count"
+refs = [{ work = "harary_palmer", locator = "missing", read = "none", role = "formula" }]
+
+["unlabeled_rooted_tree_count"]
+kind = "published"
+method = "docs/methods/families.md#unlabeled_rooted_tree_count"
+refs = [{ work = "otter1948", locator = "missing", read = "none", role = "formula" }, { work = "harary_palmer", locator = "missing", read = "none", role = "formula" }]
+
+["unlabeled_connected_graph_count"]
+kind = "published"
+method = "docs/methods/families.md#unlabeled_connected_graph_count"
+refs = [{ work = "harary_palmer", locator = "missing", read = "none", role = "formula" }]
+
+["unlabeled_forest_count"]
+kind = "published"
+method = "docs/methods/families.md#unlabeled_forest_count"
+refs = [{ work = "harary_palmer", locator = "missing", read = "none", role = "formula" }]
+
+["labeled_graph_count"]
+kind = "derived"
+method = "docs/methods/families.md#labeled_graph_count"
+refs = [{ work = "harary_palmer", locator = "missing", read = "none", role = "see-also" }]
+
+["connected_labeled_graph_count"]
+kind = "derived"
+method = "docs/methods/families.md#connected_labeled_graph_count"
+refs = [{ work = "harary_palmer", locator = "missing", read = "none", role = "see-also" }]
+
+["labeled_even_graph_count"]
+kind = "derived"
+method = "docs/methods/families.md#labeled_even_graph_count"
+refs = [{ work = "harary_palmer", locator = "missing", read = "none", role = "see-also" }]
+
+["labeled_bicoloured_graph_count"]
+kind = "derived"
+method = "docs/methods/families.md#labeled_bicoloured_graph_count"
+refs = [{ work = "harary_palmer", locator = "missing", read = "none", role = "see-also" }]
+
+["independence_polynomial"]
+kind = "derived"
+method = "docs/methods/independence.md#independence_polynomial"
+refs = [{ work = "bondy_murty", locator = "missing", read = "none", role = "see-also" }]
+
+["clique_polynomial"]
+kind = "definition"
+method = "docs/methods/independence.md#clique_polynomial"
+refs = [{ work = "bondy_murty", locator = "missing", read = "none", role = "see-also" }]
+
+["independence_number"]
+kind = "definition"
+method = "docs/methods/independence.md#independence_number"
+refs = [{ work = "bondy_murty", locator = "missing", read = "none", role = "see-also" }]
+
+["clique_number"]
+kind = "definition"
+method = "docs/methods/independence.md#clique_number"
+refs = [{ work = "bondy_murty", locator = "missing", read = "none", role = "see-also" }]
+
+["domination_polynomial"]
+kind = "derived"
+method = "docs/methods/independence.md#domination_polynomial"
+refs = [{ work = "bondy_murty", locator = "missing", read = "none", role = "see-also" }]
+
+["domination_number"]
+kind = "definition"
+method = "docs/methods/independence.md#domination_number"
+refs = [{ work = "bondy_murty", locator = "missing", read = "none", role = "see-also" }]
+
+["independent_domination_number"]
+kind = "derived"
+method = "docs/methods/independence.md#independent_domination_number"
+refs = [{ work = "bondy_murty", locator = "missing", read = "none", role = "see-also" }]
+
+["vertex_cover_number"]
+kind = "derived"
+method = "docs/methods/independence.md#vertex_cover_number"
+refs = [{ work = "bondy_murty", locator = "missing", read = "none", role = "see-also" }]
+
+["Graph::empty"]
+kind = "definition"
+method = "docs/methods/graph.md#graphempty"
+
+["Graph::from_edges"]
+kind = "definition"
+method = "docs/methods/graph.md#graphfrom_edges"
+
+["Graph::complement"]
+kind = "definition"
+method = "docs/methods/graph.md#graphcomplement"
+
+["Graph::without_edge"]
+kind = "definition"
+method = "docs/methods/graph.md#graphwithout_edge"
+
+["Graph::with_edge"]
+kind = "definition"
+method = "docs/methods/graph.md#graphwith_edge"
+
+["Graph::without_vertex"]
+kind = "definition"
+method = "docs/methods/graph.md#graphwithout_vertex"
+
+["Graph::contract"]
+kind = "definition"
+method = "docs/methods/graph.md#graphcontract"
+
+["Graph::path"]
+kind = "definition"
+method = "docs/methods/graph.md#graphpath"
+
+["Graph::cycle"]
+kind = "definition"
+method = "docs/methods/graph.md#graphcycle"
+
+["Graph::complete"]
+kind = "definition"
+method = "docs/methods/graph.md#graphcomplete"
+
+["Graph::complete_bipartite"]
+kind = "definition"
+method = "docs/methods/graph.md#graphcomplete_bipartite"
+
+["Graph::star"]
+kind = "definition"
+method = "docs/methods/graph.md#graphstar"
+
+["Graph::wheel"]
+kind = "definition"
+method = "docs/methods/graph.md#graphwheel"
+
+["Graph::hypercube"]
+kind = "definition"
+method = "docs/methods/graph.md#graphhypercube"
+
+["Graph::grid"]
+kind = "definition"
+method = "docs/methods/graph.md#graphgrid"
+
+["Graph::petersen"]
+kind = "definition"
+method = "docs/methods/graph.md#graphpetersen"
+
+["Graph::*"]
+kind = "definition"
+method = "docs/methods/graph.md#graph-accessors"
+covers = ["Graph::order", "Graph::size", "Graph::has_edge", "Graph::neighbors", "Graph::degree", "Graph::vertex_set", "Graph::edges"]

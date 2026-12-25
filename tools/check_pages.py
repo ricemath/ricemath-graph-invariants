@@ -43,7 +43,7 @@ BANNED = (
     "not yet published",
     "names no overlap",
 )
-SPECIAL = ("functions.md", "under-construction.md")
+SPECIAL = ("functions.md", "under-construction.md", "bibliography.md")
 PLAIN = re.compile(r"\*\*In plain words:\*\*[ \t]*(.*?)(?:\n[ \t]*\n|\Z)", re.DOTALL)
 HEAD = re.compile(r"^###[ \t]+(.+?)[ \t]*$", re.MULTILINE)
 NOT_IN = re.compile(r"^Not in this language:[ \t]*(.+)$", re.MULTILINE)

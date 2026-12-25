@@ -12,6 +12,7 @@ citations:
   - source: "Bondy, J. A. and Murty, U. S. R., Graph Theory"
     locator: "missing"
     read: none
+    work: bondy_murty
 validation:
   - route: O
     what: "Python integer inclusion-exclusion and independent-set recursion; tests/data/domination.tsv; Given generated rows, When replay runs, Then exact values and named errors match"

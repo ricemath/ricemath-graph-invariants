@@ -12,6 +12,7 @@ citations:
   - source: "Biggs, N., Algebraic Graph Theory"
     locator: missing
     read: none
+    work: biggs
 validation:
   - route: O
     what: "Python integer LeVerrier tracks i128 intermediates; S Fraction determinant interpolation; integer vectors track u128 intermediates and totals"

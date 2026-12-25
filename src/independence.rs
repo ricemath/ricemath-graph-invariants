@@ -100,6 +100,11 @@ fn independence_of(g: &Graph, set: u32) -> IntPoly {
 /// - Bondy, J. A. and Murty, U. S. R., Graph Theory (book; not read in the seed session); locator: `missing`; read: `none`.
 /// - mpmath, numpy, scipy and sympy (BSD-3-Clause), value sources of the generator; locator: `routes O, S and X of tools/oracle/gen_fixtures.py; documentation only`; read: `none`.
 ///
+/// # References
+///
+/// - Kind: derived. Method: `docs/methods/independence.md#independence_polynomial`
+/// - Bondy and Murty, Graph Theory: locator missing; read: none; role: see-also
+///
 /// # Number type
 ///
 /// Exact-integer exemption: exact results in the spec types `i128`, `usize`;
@@ -151,6 +156,11 @@ pub fn independence_polynomial(g: &Graph) -> IntPoly {
 /// Citation status from `spec/independence.yaml` (copied; `read: none` means no source text was read):
 /// - Bondy, J. A. and Murty, U. S. R., Graph Theory (book; not read in the seed session); locator: `missing`; read: `none`.
 /// - mpmath, numpy, scipy and sympy (BSD-3-Clause), value sources of the generator; locator: `routes O, S and X of tools/oracle/gen_fixtures.py; documentation only`; read: `none`.
+///
+/// # References
+///
+/// - Kind: definition. Method: `docs/methods/independence.md#clique_polynomial`
+/// - Bondy and Murty, Graph Theory: locator missing; read: none; role: see-also
 ///
 /// # Number type
 ///
@@ -204,6 +214,11 @@ pub fn clique_polynomial(g: &Graph) -> IntPoly {
 /// - Bondy, J. A. and Murty, U. S. R., Graph Theory (book; not read in the seed session); locator: `missing`; read: `none`.
 /// - mpmath, numpy, scipy and sympy (BSD-3-Clause), value sources of the generator; locator: `routes O, S and X of tools/oracle/gen_fixtures.py; documentation only`; read: `none`.
 ///
+/// # References
+///
+/// - Kind: definition. Method: `docs/methods/independence.md#independence_number`
+/// - Bondy and Murty, Graph Theory: locator missing; read: none; role: see-also
+///
 /// # Number type
 ///
 /// Exact-integer exemption: exact results in the spec types `i128`, `usize`;
@@ -254,6 +269,11 @@ pub fn independence_number(g: &Graph) -> usize {
 /// Citation status from `spec/independence.yaml` (copied; `read: none` means no source text was read):
 /// - Bondy, J. A. and Murty, U. S. R., Graph Theory (book; not read in the seed session); locator: `missing`; read: `none`.
 /// - mpmath, numpy, scipy and sympy (BSD-3-Clause), value sources of the generator; locator: `routes O, S and X of tools/oracle/gen_fixtures.py; documentation only`; read: `none`.
+///
+/// # References
+///
+/// - Kind: definition. Method: `docs/methods/independence.md#clique_number`
+/// - Bondy and Murty, Graph Theory: locator missing; read: none; role: see-also
 ///
 /// # Number type
 ///
@@ -320,6 +340,11 @@ fn domination_terms(
 /// Citation status from `spec/domination.yaml` (copied; `read: none` means no source text was read):
 /// - Bondy, J. A. and Murty, U. S. R., Graph Theory; locator: `missing`; read: `none`.
 ///
+/// # References
+///
+/// - Kind: derived. Method: `docs/methods/independence.md#domination_polynomial`
+/// - Bondy and Murty, Graph Theory: locator missing; read: none; role: see-also
+///
 /// # Number type
 ///
 /// Exact-integer exemption: exact results in the spec types `i128`, `usize`;
@@ -373,6 +398,11 @@ pub fn domination_polynomial(g: &Graph) -> Result<IntPoly, crate::Error> {
 /// Citation status from `spec/domination.yaml` (copied; `read: none` means no source text was read):
 /// - Bondy, J. A. and Murty, U. S. R., Graph Theory; locator: `missing`; read: `none`.
 ///
+/// # References
+///
+/// - Kind: definition. Method: `docs/methods/independence.md#domination_number`
+/// - Bondy and Murty, Graph Theory: locator missing; read: none; role: see-also
+///
 /// # Number type
 ///
 /// Exact-integer exemption: exact results in the spec types `i128`, `usize`;
@@ -419,6 +449,12 @@ fn independent_dominating(g: &Graph, available: u32, undominated: u32) -> usize 
 /// Citation status from `spec/domination.yaml` (copied; `read: none` means no source text was read):
 /// - Bondy, J. A. and Murty, U. S. R., Graph Theory; locator: `missing`; read: `none`.
 ///
+/// # References
+///
+/// - Kind: derived. Method: `docs/methods/independence.md#independent_domination_number`
+/// - Bondy and Murty, Graph Theory: locator missing; read: none; role: see-also
+/// - Gap: no source was read (read: none); the method is named in Bondy and Murty; closed when a source is read and its locator is written
+///
 /// # Number type
 ///
 /// Exact-integer exemption: exact results in the spec types `i128`, `usize`;
@@ -445,6 +481,11 @@ pub fn independent_domination_number(g: &Graph) -> usize {
 ///
 /// Citation status from `spec/domination.yaml` (copied; `read: none` means no source text was read):
 /// - Bondy, J. A. and Murty, U. S. R., Graph Theory; locator: `missing`; read: `none`.
+///
+/// # References
+///
+/// - Kind: derived. Method: `docs/methods/independence.md#vertex_cover_number`
+/// - Bondy and Murty, Graph Theory: locator missing; read: none; role: see-also
 ///
 /// # Number type
 ///

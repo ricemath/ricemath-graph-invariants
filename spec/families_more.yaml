@@ -12,9 +12,11 @@ citations:
   - source: "Harary, F. and Palmer, E. M., Graphical Enumeration"
     locator: missing
     read: none
+    work: harary_palmer
   - source: "Otter, R., The number of trees (1948)"
     locator: missing
     read: none
+    work: otter1948
 validation:
   - route: O
     what: "Python integer formulas; S checks n times Cayley, exp(T(x)) with exact fractions, and the Euler product of rooted branch multisets; generator checks all results and rooted recurrence numerators fit u128"
