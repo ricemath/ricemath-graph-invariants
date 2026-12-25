@@ -239,7 +239,7 @@ def short(w: dict) -> str:
 
 def cite(w: dict) -> str:
     """Cite (see the module text)."""
-    out = f"{', '.join(w.get('authors', []))}"
+    out = ", ".join(w.get("authors", []))
     if "year" in w:
         out += f" ({w['year']})"
     out += f". {w.get('title', '')}"
@@ -384,12 +384,12 @@ def with_rustdoc(reg: Reg, rel: str) -> str:
         if f != rel or reg.entry(name) is None:
             continue
         start, end = doc_block(lines, at)
-        indent = re.match(r"\s*", lines[at]).group(0)
+        indent = lines[at][: len(lines[at]) - len(lines[at].lstrip())]
         blank = f"{indent}///"
         core = [f"{indent}/// # References", blank]
         core += [f"{indent}/// - {x}" for x in function_lines(reg, name)]
         block = lines[start:end]
-        heads = [(i, SECTION.match(b).group(1)) for i, b in enumerate(block) if SECTION.match(b)]
+        heads = [(i, m.group(1)) for i, b in enumerate(block) if (m := SECTION.match(b))]
         doc_end = next(
             (i for i, b in enumerate(block) if not b.lstrip().startswith("///")), len(block)
         )
