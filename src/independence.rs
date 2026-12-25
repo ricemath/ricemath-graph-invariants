@@ -102,7 +102,7 @@ fn independence_of(g: &Graph, set: u32) -> IntPoly {
 ///
 /// # References
 ///
-/// - Kind: derived. Method: docs/methods/independence.md#independence_polynomial
+/// - Kind: derived. Method: `docs/methods/independence.md#independence_polynomial`
 /// - Bondy and Murty, Graph Theory: locator missing; read: none; role: see-also
 ///
 /// # Number type
@@ -159,7 +159,7 @@ pub fn independence_polynomial(g: &Graph) -> IntPoly {
 ///
 /// # References
 ///
-/// - Kind: definition. Method: docs/methods/independence.md#clique_polynomial
+/// - Kind: definition. Method: `docs/methods/independence.md#clique_polynomial`
 /// - Bondy and Murty, Graph Theory: locator missing; read: none; role: see-also
 ///
 /// # Number type
@@ -216,7 +216,7 @@ pub fn clique_polynomial(g: &Graph) -> IntPoly {
 ///
 /// # References
 ///
-/// - Kind: definition. Method: docs/methods/independence.md#independence_number
+/// - Kind: definition. Method: `docs/methods/independence.md#independence_number`
 /// - Bondy and Murty, Graph Theory: locator missing; read: none; role: see-also
 ///
 /// # Number type
@@ -272,7 +272,7 @@ pub fn independence_number(g: &Graph) -> usize {
 ///
 /// # References
 ///
-/// - Kind: definition. Method: docs/methods/independence.md#clique_number
+/// - Kind: definition. Method: `docs/methods/independence.md#clique_number`
 /// - Bondy and Murty, Graph Theory: locator missing; read: none; role: see-also
 ///
 /// # Number type
@@ -342,7 +342,7 @@ fn domination_terms(
 ///
 /// # References
 ///
-/// - Kind: derived. Method: docs/methods/independence.md#domination_polynomial
+/// - Kind: derived. Method: `docs/methods/independence.md#domination_polynomial`
 /// - Bondy and Murty, Graph Theory: locator missing; read: none; role: see-also
 ///
 /// # Number type
@@ -400,7 +400,7 @@ pub fn domination_polynomial(g: &Graph) -> Result<IntPoly, crate::Error> {
 ///
 /// # References
 ///
-/// - Kind: definition. Method: docs/methods/independence.md#domination_number
+/// - Kind: definition. Method: `docs/methods/independence.md#domination_number`
 /// - Bondy and Murty, Graph Theory: locator missing; read: none; role: see-also
 ///
 /// # Number type
@@ -451,7 +451,7 @@ fn independent_dominating(g: &Graph, available: u32, undominated: u32) -> usize 
 ///
 /// # References
 ///
-/// - Kind: derived. Method: docs/methods/independence.md#independent_domination_number
+/// - Kind: derived. Method: `docs/methods/independence.md#independent_domination_number`
 /// - Bondy and Murty, Graph Theory: locator missing; read: none; role: see-also
 /// - Gap: no source was read (read: none); the method is named in bondy_murty; closed when a source is read and its locator is written
 ///
@@ -484,7 +484,7 @@ pub fn independent_domination_number(g: &Graph) -> usize {
 ///
 /// # References
 ///
-/// - Kind: derived. Method: docs/methods/independence.md#vertex_cover_number
+/// - Kind: derived. Method: `docs/methods/independence.md#vertex_cover_number`
 /// - Bondy and Murty, Graph Theory: locator missing; read: none; role: see-also
 ///
 /// # Number type

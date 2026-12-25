@@ -57,7 +57,7 @@ use crate::poly::IntPoly;
 ///
 /// # References
 ///
-/// - Kind: derived. Method: docs/methods/chromatic.md#chromatic_polynomial
+/// - Kind: derived. Method: `docs/methods/chromatic.md#chromatic_polynomial`
 /// - Bondy and Murty, Graph Theory: locator missing; read: none; role: see-also
 /// - Tutte (1954), A contribution to the theory of chromatic polynomials: locator missing; read: none; role: see-also
 ///
@@ -129,7 +129,7 @@ pub fn chromatic_polynomial(g: &Graph) -> IntPoly {
 ///
 /// # References
 ///
-/// - Kind: definition. Method: docs/methods/chromatic.md#chromatic_number
+/// - Kind: definition. Method: `docs/methods/chromatic.md#chromatic_number`
 /// - Bondy and Murty, Graph Theory: locator missing; read: none; role: see-also
 ///
 /// # Number type
@@ -211,7 +211,7 @@ fn colourable(g: &Graph, k: usize, classes: &mut [u32; MAX_VERTICES], used: usiz
 ///
 /// # References
 ///
-/// - Kind: definition. Method: docs/methods/chromatic.md#line_graph
+/// - Kind: definition. Method: `docs/methods/chromatic.md#line_graph`
 /// - Bondy and Murty, Graph Theory: locator missing; read: none; role: see-also
 ///
 /// # Number type
@@ -262,7 +262,7 @@ pub fn line_graph(g: &Graph) -> Result<Graph, Error> {
 ///
 /// # References
 ///
-/// - Kind: definition. Method: docs/methods/chromatic.md#chromatic_index
+/// - Kind: definition. Method: `docs/methods/chromatic.md#chromatic_index`
 /// - Bondy and Murty, Graph Theory: locator missing; read: none; role: see-also
 ///
 /// # Number type
@@ -302,7 +302,7 @@ pub fn chromatic_index(g: &Graph) -> Result<usize, Error> {
 ///
 /// # References
 ///
-/// - Kind: published. Method: docs/methods/chromatic.md#acyclic_orientation_count
+/// - Kind: published. Method: `docs/methods/chromatic.md#acyclic_orientation_count`
 /// - Bondy and Murty, Graph Theory: locator missing; read: none; role: formula
 /// - Gap: no source was read (read: none); the method is named in bondy_murty; closed when a source is read and its locator is written
 ///
@@ -344,7 +344,7 @@ pub fn acyclic_orientation_count(g: &Graph) -> Result<u128, Error> {
 ///
 /// # References
 ///
-/// - Kind: definition. Method: docs/methods/chromatic.md#proper_colouring_count
+/// - Kind: definition. Method: `docs/methods/chromatic.md#proper_colouring_count`
 /// - Bondy and Murty, Graph Theory: locator missing; read: none; role: see-also
 ///
 /// # Number type

@@ -268,7 +268,7 @@ def function_lines(reg: Reg, name: str) -> list[str]:
     if e.get("kind") == "same-as":
         out.append(f"Same method as `{e['of']}`.")
     else:
-        out.append(f"Kind: {e.get('kind')}. Method: {e.get('method')}")
+        out.append(f"Kind: {e.get('kind')}. Method: `{e.get('method')}`")
     out.extend(ref_line(reg, r) for r in e.get("refs", []))
     if name in reg.gaps:
         out.append(f"Gap: {reg.gaps[name]}")

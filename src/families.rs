@@ -110,7 +110,7 @@ fn gcd(mut a: usize, mut b: usize) -> usize {
 ///
 /// # References
 ///
-/// - Kind: derived. Method: docs/methods/families.md#labeled_graph_count
+/// - Kind: derived. Method: `docs/methods/families.md#labeled_graph_count`
 /// - Harary and Palmer, Graphical Enumeration: locator missing; read: none; role: see-also
 ///
 /// # Number type
@@ -172,7 +172,7 @@ pub fn labeled_graph_count(n: usize) -> Result<u128, Error> {
 ///
 /// # References
 ///
-/// - Kind: derived. Method: docs/methods/families.md#connected_labeled_graph_count
+/// - Kind: derived. Method: `docs/methods/families.md#connected_labeled_graph_count`
 /// - Harary and Palmer, Graphical Enumeration: locator missing; read: none; role: see-also
 ///
 /// # Number type
@@ -249,7 +249,7 @@ pub fn connected_labeled_graph_count(n: usize) -> Result<u128, Error> {
 ///
 /// # References
 ///
-/// - Kind: published. Method: docs/methods/families.md#labeled_tree_count
+/// - Kind: published. Method: `docs/methods/families.md#labeled_tree_count`
 /// - Harary and Palmer, Graphical Enumeration: locator missing; read: none; role: formula
 /// - Gap: no source was read (read: none); the method is named in harary_palmer; closed when a source is read and its locator is written
 ///
@@ -317,7 +317,7 @@ pub fn labeled_tree_count(n: usize) -> Result<u128, Error> {
 ///
 /// # References
 ///
-/// - Kind: published. Method: docs/methods/families.md#unlabeled_graph_count
+/// - Kind: published. Method: `docs/methods/families.md#unlabeled_graph_count`
 /// - Harary and Palmer, Graphical Enumeration: locator missing; read: none; role: formula
 /// - Gap: no source was read (read: none); the method is named in harary_palmer; closed when a source is read and its locator is written
 ///
@@ -478,7 +478,7 @@ fn rooted_counts(n: usize) -> Result<[u128; 85], Error> {
 ///
 /// # References
 ///
-/// - Kind: published. Method: docs/methods/families.md#unlabeled_tree_count
+/// - Kind: published. Method: `docs/methods/families.md#unlabeled_tree_count`
 /// - Otter (1948), The Number of Trees: locator missing; read: none; role: formula
 /// - Harary and Palmer, Graphical Enumeration: locator missing; read: none; role: formula
 /// - Gap: no source was read (read: none); the method is named in harary_palmer, otter1948; closed when a source is read and its locator is written
@@ -542,7 +542,7 @@ pub fn unlabeled_tree_count(n: usize) -> Result<u128, Error> {
 ///
 /// # References
 ///
-/// - Kind: published. Method: docs/methods/families.md#labeled_rooted_tree_count
+/// - Kind: published. Method: `docs/methods/families.md#labeled_rooted_tree_count`
 /// - Harary and Palmer, Graphical Enumeration: locator missing; read: none; role: formula
 /// - Gap: no source was read (read: none); the method is named in harary_palmer; closed when a source is read and its locator is written
 ///
@@ -587,7 +587,7 @@ pub fn labeled_rooted_tree_count(n: usize) -> Result<u128, Error> {
 ///
 /// # References
 ///
-/// - Kind: published. Method: docs/methods/families.md#labeled_forest_count
+/// - Kind: published. Method: `docs/methods/families.md#labeled_forest_count`
 /// - Harary and Palmer, Graphical Enumeration: locator missing; read: none; role: formula
 /// - Gap: no source was read (read: none); the method is named in harary_palmer; closed when a source is read and its locator is written
 ///
@@ -640,7 +640,7 @@ pub fn labeled_forest_count(n: usize) -> Result<u128, Error> {
 ///
 /// # References
 ///
-/// - Kind: published. Method: docs/methods/families.md#unlabeled_rooted_tree_count
+/// - Kind: published. Method: `docs/methods/families.md#unlabeled_rooted_tree_count`
 /// - Otter (1948), The Number of Trees: locator missing; read: none; role: formula
 /// - Harary and Palmer, Graphical Enumeration: locator missing; read: none; role: formula
 /// - Gap: no source was read (read: none); the method is named in harary_palmer, otter1948; closed when a source is read and its locator is written
@@ -681,7 +681,7 @@ fn times(a: u128, b: u128) -> Result<u128, Error> {
 ///
 /// # References
 ///
-/// - Kind: published. Method: docs/methods/families.md#unlabeled_connected_graph_count
+/// - Kind: published. Method: `docs/methods/families.md#unlabeled_connected_graph_count`
 /// - Harary and Palmer, Graphical Enumeration: locator missing; read: none; role: formula
 /// - Gap: no source was read (read: none); the method is named in harary_palmer; closed when a source is read and its locator is written
 ///
@@ -735,7 +735,7 @@ pub fn unlabeled_connected_graph_count(n: usize) -> Result<u128, Error> {
 ///
 /// # References
 ///
-/// - Kind: published. Method: docs/methods/families.md#unlabeled_forest_count
+/// - Kind: published. Method: `docs/methods/families.md#unlabeled_forest_count`
 /// - Harary and Palmer, Graphical Enumeration: locator missing; read: none; role: formula
 /// - Gap: no source was read (read: none); the method is named in harary_palmer; closed when a source is read and its locator is written
 ///
@@ -789,7 +789,7 @@ pub fn unlabeled_forest_count(n: usize) -> Result<u128, Error> {
 ///
 /// # References
 ///
-/// - Kind: derived. Method: docs/methods/families.md#labeled_even_graph_count
+/// - Kind: derived. Method: `docs/methods/families.md#labeled_even_graph_count`
 /// - Harary and Palmer, Graphical Enumeration: locator missing; read: none; role: see-also
 ///
 /// # Number type
@@ -823,7 +823,7 @@ pub fn labeled_even_graph_count(n: usize) -> Result<u128, Error> {
 ///
 /// # References
 ///
-/// - Kind: derived. Method: docs/methods/families.md#labeled_bicoloured_graph_count
+/// - Kind: derived. Method: `docs/methods/families.md#labeled_bicoloured_graph_count`
 /// - Harary and Palmer, Graphical Enumeration: locator missing; read: none; role: see-also
 ///
 /// # Number type

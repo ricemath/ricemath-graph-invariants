@@ -228,7 +228,7 @@ fn leverrier(m: &Mat, n: usize) -> Result<IntPoly, Error> {
 ///
 /// # References
 ///
-/// - Kind: textbook. Method: docs/methods/charpoly.md#characteristic_polynomial
+/// - Kind: textbook. Method: `docs/methods/charpoly.md#characteristic_polynomial`
 /// - Biggs, Algebraic Graph Theory: locator missing; read: none; role: algorithm
 /// - Godsil, Algebraic Combinatorics: locator missing; read: none; role: algorithm
 /// - Gap: no source was read (read: none); the method is named in biggs, godsil; closed when a source is read and its locator is written
@@ -296,7 +296,7 @@ pub fn characteristic_polynomial(g: &Graph) -> Result<IntPoly, Error> {
 ///
 /// # References
 ///
-/// - Kind: textbook. Method: docs/methods/charpoly.md#laplacian_characteristic_polynomial
+/// - Kind: textbook. Method: `docs/methods/charpoly.md#laplacian_characteristic_polynomial`
 /// - Biggs, Algebraic Graph Theory: locator missing; read: none; role: algorithm
 /// - Godsil, Algebraic Combinatorics: locator missing; read: none; role: algorithm
 /// - Gap: no source was read (read: none); the method is named in biggs, godsil; closed when a source is read and its locator is written
@@ -354,7 +354,7 @@ pub fn laplacian_characteristic_polynomial(g: &Graph) -> Result<IntPoly, Error> 
 ///
 /// # References
 ///
-/// - Kind: textbook. Method: docs/methods/charpoly.md#signless_laplacian_characteristic_polynomial
+/// - Kind: textbook. Method: `docs/methods/charpoly.md#signless_laplacian_characteristic_polynomial`
 /// - Biggs, Algebraic Graph Theory: locator missing; read: none; role: algorithm
 /// - Gap: no source was read (read: none); the method is named in biggs; closed when a source is read and its locator is written
 ///
@@ -404,7 +404,7 @@ pub fn signless_laplacian_characteristic_polynomial(g: &Graph) -> Result<IntPoly
 ///
 /// # References
 ///
-/// - Kind: textbook. Method: docs/methods/charpoly.md#distance_characteristic_polynomial
+/// - Kind: textbook. Method: `docs/methods/charpoly.md#distance_characteristic_polynomial`
 /// - Biggs, Algebraic Graph Theory: locator missing; read: none; role: algorithm
 /// - Gap: no source was read (read: none); the method is named in biggs; closed when a source is read and its locator is written
 ///
@@ -442,7 +442,7 @@ pub fn distance_characteristic_polynomial(g: &Graph) -> Result<IntPoly, Error> {
 ///
 /// # References
 ///
-/// - Kind: textbook. Method: docs/methods/charpoly.md#seidel_characteristic_polynomial
+/// - Kind: textbook. Method: `docs/methods/charpoly.md#seidel_characteristic_polynomial`
 /// - Biggs, Algebraic Graph Theory: locator missing; read: none; role: algorithm
 /// - Gap: no source was read (read: none); the method is named in biggs; closed when a source is read and its locator is written
 ///
@@ -495,7 +495,7 @@ fn walk_vector(g: &Graph, k: u32, mut v: WalkVector) -> Result<WalkVector, Error
 ///
 /// # References
 ///
-/// - Kind: definition. Method: docs/methods/charpoly.md#walk_count
+/// - Kind: definition. Method: `docs/methods/charpoly.md#walk_count`
 /// - Biggs, Algebraic Graph Theory: locator missing; read: none; role: see-also
 ///
 /// # Number type
@@ -531,7 +531,7 @@ pub fn walk_count(g: &Graph, k: u32) -> Result<u128, Error> {
 ///
 /// # References
 ///
-/// - Kind: definition. Method: docs/methods/charpoly.md#closed_walk_count
+/// - Kind: definition. Method: `docs/methods/charpoly.md#closed_walk_count`
 /// - Biggs, Algebraic Graph Theory: locator missing; read: none; role: see-also
 ///
 /// # Number type

@@ -83,7 +83,7 @@ impl Graph {
     ///
     /// # References
     ///
-    /// - Kind: definition. Method: docs/methods/graph.md#graphempty
+    /// - Kind: definition. Method: `docs/methods/graph.md#graphempty`
     pub fn empty(n: usize) -> Result<Self, Error> {
         if n > MAX_VERTICES {
             return Err(invalid("n", "must be at most MAX_VERTICES"));
@@ -136,7 +136,7 @@ impl Graph {
     ///
     /// # References
     ///
-    /// - Kind: definition. Method: docs/methods/graph.md#graphfrom_edges
+    /// - Kind: definition. Method: `docs/methods/graph.md#graphfrom_edges`
     pub fn from_edges(n: usize, edges: &[[usize; 2]]) -> Result<Self, Error> {
         let mut g = Self::empty(n)?;
         for &[u, v] in edges {
@@ -191,7 +191,7 @@ impl Graph {
     ///
     /// # References
     ///
-    /// - Kind: definition. Method: docs/methods/graph.md#graph-accessors
+    /// - Kind: definition. Method: `docs/methods/graph.md#graph-accessors`
     #[must_use]
     pub fn order(&self) -> usize {
         self.n
@@ -225,7 +225,7 @@ impl Graph {
     ///
     /// # References
     ///
-    /// - Kind: definition. Method: docs/methods/graph.md#graph-accessors
+    /// - Kind: definition. Method: `docs/methods/graph.md#graph-accessors`
     #[must_use]
     pub fn size(&self) -> usize {
         let twice: u32 = self.adj.iter().map(|a| a.count_ones()).sum();
@@ -260,7 +260,7 @@ impl Graph {
     ///
     /// # References
     ///
-    /// - Kind: definition. Method: docs/methods/graph.md#graph-accessors
+    /// - Kind: definition. Method: `docs/methods/graph.md#graph-accessors`
     #[must_use]
     pub fn has_edge(&self, u: usize, v: usize) -> bool {
         self.neighbors(u) & bit(v) != 0
@@ -295,7 +295,7 @@ impl Graph {
     ///
     /// # References
     ///
-    /// - Kind: definition. Method: docs/methods/graph.md#graph-accessors
+    /// - Kind: definition. Method: `docs/methods/graph.md#graph-accessors`
     #[must_use]
     pub fn neighbors(&self, v: usize) -> u32 {
         self.adj.get(v).copied().unwrap_or(0)
@@ -328,7 +328,7 @@ impl Graph {
     ///
     /// # References
     ///
-    /// - Kind: definition. Method: docs/methods/graph.md#graph-accessors
+    /// - Kind: definition. Method: `docs/methods/graph.md#graph-accessors`
     #[must_use]
     pub fn degree(&self, v: usize) -> usize {
         usize::try_from(self.neighbors(v).count_ones()).unwrap_or(0)
@@ -361,7 +361,7 @@ impl Graph {
     ///
     /// # References
     ///
-    /// - Kind: definition. Method: docs/methods/graph.md#graph-accessors
+    /// - Kind: definition. Method: `docs/methods/graph.md#graph-accessors`
     #[must_use]
     pub fn vertex_set(&self) -> u32 {
         low_bits(self.n)
@@ -397,7 +397,7 @@ impl Graph {
     ///
     /// # References
     ///
-    /// - Kind: definition. Method: docs/methods/graph.md#graphcomplement
+    /// - Kind: definition. Method: `docs/methods/graph.md#graphcomplement`
     #[must_use]
     pub fn complement(&self) -> Self {
         let all = self.vertex_set();
@@ -436,7 +436,7 @@ impl Graph {
     ///
     /// # References
     ///
-    /// - Kind: definition. Method: docs/methods/graph.md#graph-accessors
+    /// - Kind: definition. Method: `docs/methods/graph.md#graph-accessors`
     #[must_use]
     pub fn edges(&self) -> Edges<'_> {
         Edges {
@@ -476,7 +476,7 @@ impl Graph {
     ///
     /// # References
     ///
-    /// - Kind: definition. Method: docs/methods/graph.md#graphwithout_edge
+    /// - Kind: definition. Method: `docs/methods/graph.md#graphwithout_edge`
     #[must_use]
     pub fn without_edge(&self, u: usize, v: usize) -> Self {
         let mut g = *self;
@@ -520,7 +520,7 @@ impl Graph {
     ///
     /// # References
     ///
-    /// - Kind: definition. Method: docs/methods/graph.md#graphwith_edge
+    /// - Kind: definition. Method: `docs/methods/graph.md#graphwith_edge`
     #[must_use]
     pub fn with_edge(&self, u: usize, v: usize) -> Self {
         let mut g = *self;
@@ -560,7 +560,7 @@ impl Graph {
     ///
     /// # References
     ///
-    /// - Kind: definition. Method: docs/methods/graph.md#graphwithout_vertex
+    /// - Kind: definition. Method: `docs/methods/graph.md#graphwithout_vertex`
     #[must_use]
     pub fn without_vertex(&self, v: usize) -> Self {
         if v >= self.n {
@@ -612,7 +612,7 @@ impl Graph {
     ///
     /// # References
     ///
-    /// - Kind: definition. Method: docs/methods/graph.md#graphcontract
+    /// - Kind: definition. Method: `docs/methods/graph.md#graphcontract`
     #[must_use]
     pub fn contract(&self, u: usize, v: usize) -> Self {
         let (a, b) = (u.min(v), u.max(v));
@@ -675,7 +675,7 @@ impl Graph {
     ///
     /// # References
     ///
-    /// - Kind: definition. Method: docs/methods/graph.md#graphpath
+    /// - Kind: definition. Method: `docs/methods/graph.md#graphpath`
     pub fn path(n: usize) -> Result<Self, Error> {
         Self::build(n, |u, v| v == u + 1)
     }
@@ -712,7 +712,7 @@ impl Graph {
     ///
     /// # References
     ///
-    /// - Kind: definition. Method: docs/methods/graph.md#graphcycle
+    /// - Kind: definition. Method: `docs/methods/graph.md#graphcycle`
     pub fn cycle(n: usize) -> Result<Self, Error> {
         if n < 3 {
             return Err(invalid("n", "a cycle needs at least 3 vertices"));
@@ -753,7 +753,7 @@ impl Graph {
     ///
     /// # References
     ///
-    /// - Kind: definition. Method: docs/methods/graph.md#graphcomplete
+    /// - Kind: definition. Method: `docs/methods/graph.md#graphcomplete`
     pub fn complete(n: usize) -> Result<Self, Error> {
         Self::build(n, |_, _| true)
     }
@@ -791,7 +791,7 @@ impl Graph {
     ///
     /// # References
     ///
-    /// - Kind: definition. Method: docs/methods/graph.md#graphcomplete_bipartite
+    /// - Kind: definition. Method: `docs/methods/graph.md#graphcomplete_bipartite`
     pub fn complete_bipartite(a: usize, b: usize) -> Result<Self, Error> {
         let n = a.checked_add(b).filter(|&n| n <= MAX_VERTICES);
         let n = n.ok_or(invalid("a", "a + b must be at most MAX_VERTICES"))?;
@@ -831,7 +831,7 @@ impl Graph {
     ///
     /// # References
     ///
-    /// - Kind: definition. Method: docs/methods/graph.md#graphstar
+    /// - Kind: definition. Method: `docs/methods/graph.md#graphstar`
     pub fn star(n: usize) -> Result<Self, Error> {
         if n == 0 {
             return Err(invalid("n", "a star needs at least 1 vertex"));
@@ -872,7 +872,7 @@ impl Graph {
     ///
     /// # References
     ///
-    /// - Kind: definition. Method: docs/methods/graph.md#graphwheel
+    /// - Kind: definition. Method: `docs/methods/graph.md#graphwheel`
     pub fn wheel(n: usize) -> Result<Self, Error> {
         if n < 4 {
             return Err(invalid("n", "a wheel needs at least 4 vertices"));
@@ -913,7 +913,7 @@ impl Graph {
     ///
     /// # References
     ///
-    /// - Kind: definition. Method: docs/methods/graph.md#graphhypercube
+    /// - Kind: definition. Method: `docs/methods/graph.md#graphhypercube`
     pub fn hypercube(d: usize) -> Result<Self, Error> {
         if d > 5 {
             return Err(invalid("d", "must be at most 5"));
@@ -956,7 +956,7 @@ impl Graph {
     ///
     /// # References
     ///
-    /// - Kind: definition. Method: docs/methods/graph.md#graphgrid
+    /// - Kind: definition. Method: `docs/methods/graph.md#graphgrid`
     pub fn grid(r: usize, c: usize) -> Result<Self, Error> {
         let n = r.checked_mul(c).filter(|&n| n <= MAX_VERTICES);
         let n = n.ok_or(invalid("r", "r * c must be at most MAX_VERTICES"))?;
@@ -994,7 +994,7 @@ impl Graph {
     ///
     /// # References
     ///
-    /// - Kind: definition. Method: docs/methods/graph.md#graphpetersen
+    /// - Kind: definition. Method: `docs/methods/graph.md#graphpetersen`
     #[must_use]
     pub fn petersen() -> Self {
         let mut g = Self {

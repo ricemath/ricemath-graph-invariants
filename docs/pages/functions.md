@@ -200,7 +200,7 @@ A characteristic polynomial holds the eigenvalues of a matrix as one exact polyn
 
 **Method:** Faddeev-LeVerrier recursion.
 
-**Sources:** Kind: textbook. Method: docs/methods/charpoly.md#characteristic_polynomial; Biggs, Algebraic Graph Theory: locator missing; read: none; role: algorithm; Godsil, Algebraic Combinatorics: locator missing; read: none; role: algorithm; Gap: no source was read (read: none); the method is named in biggs, godsil; closed when a source is read and its locator is written.
+**Sources:** Kind: textbook. Method: `docs/methods/charpoly.md#characteristic_polynomial`; Biggs, Algebraic Graph Theory: locator missing; read: none; role: algorithm; Godsil, Algebraic Combinatorics: locator missing; read: none; role: algorithm; Gap: no source was read (read: none); the method is named in biggs, godsil; closed when a source is read and its locator is written.
 
 ### laplacian_characteristic_polynomial
 
@@ -218,7 +218,7 @@ A characteristic polynomial holds the eigenvalues of a matrix as one exact polyn
 
 **Method:** Faddeev-LeVerrier recursion.
 
-**Sources:** Kind: textbook. Method: docs/methods/charpoly.md#laplacian_characteristic_polynomial; Biggs, Algebraic Graph Theory: locator missing; read: none; role: algorithm; Godsil, Algebraic Combinatorics: locator missing; read: none; role: algorithm; Gap: no source was read (read: none); the method is named in biggs, godsil; closed when a source is read and its locator is written.
+**Sources:** Kind: textbook. Method: `docs/methods/charpoly.md#laplacian_characteristic_polynomial`; Biggs, Algebraic Graph Theory: locator missing; read: none; role: algorithm; Godsil, Algebraic Combinatorics: locator missing; read: none; role: algorithm; Gap: no source was read (read: none); the method is named in biggs, godsil; closed when a source is read and its locator is written.
 
 ## Colouring
 
@@ -240,7 +240,7 @@ A proper colouring gives each vertex a colour, so that joined vertices have diff
 
 **Method:** Deletion and contraction of edges.
 
-**Sources:** Kind: derived. Method: docs/methods/chromatic.md#chromatic_polynomial; Bondy and Murty, Graph Theory: locator missing; read: none; role: see-also; Tutte (1954), A contribution to the theory of chromatic polynomials: locator missing; read: none; role: see-also.
+**Sources:** Kind: derived. Method: `docs/methods/chromatic.md#chromatic_polynomial`; Bondy and Murty, Graph Theory: locator missing; read: none; role: see-also; Tutte (1954), A contribution to the theory of chromatic polynomials: locator missing; read: none; role: see-also.
 
 ### chromatic_number
 
@@ -258,7 +258,7 @@ A proper colouring gives each vertex a colour, so that joined vertices have diff
 
 **Method:** Search for the smallest number of colours that works.
 
-**Sources:** Kind: definition. Method: docs/methods/chromatic.md#chromatic_number; Bondy and Murty, Graph Theory: locator missing; read: none; role: see-also.
+**Sources:** Kind: definition. Method: `docs/methods/chromatic.md#chromatic_number`; Bondy and Murty, Graph Theory: locator missing; read: none; role: see-also.
 
 ## Tutte polynomial
 
@@ -336,7 +336,7 @@ An independent set has no edge between its vertices. A clique has all possible e
 
 **Method:** Recursion on vertices.
 
-**Sources:** Kind: derived. Method: docs/methods/independence.md#independence_polynomial; Bondy and Murty, Graph Theory: locator missing; read: none; role: see-also.
+**Sources:** Kind: derived. Method: `docs/methods/independence.md#independence_polynomial`; Bondy and Murty, Graph Theory: locator missing; read: none; role: see-also.
 
 ### clique_polynomial
 
@@ -354,7 +354,7 @@ An independent set has no edge between its vertices. A clique has all possible e
 
 **Method:** Recursion on vertices.
 
-**Sources:** Kind: definition. Method: docs/methods/independence.md#clique_polynomial; Bondy and Murty, Graph Theory: locator missing; read: none; role: see-also.
+**Sources:** Kind: definition. Method: `docs/methods/independence.md#clique_polynomial`; Bondy and Murty, Graph Theory: locator missing; read: none; role: see-also.
 
 ### independence_number
 
@@ -372,7 +372,7 @@ An independent set has no edge between its vertices. A clique has all possible e
 
 **Method:** Search over sets of vertices.
 
-**Sources:** Kind: definition. Method: docs/methods/independence.md#independence_number; Bondy and Murty, Graph Theory: locator missing; read: none; role: see-also.
+**Sources:** Kind: definition. Method: `docs/methods/independence.md#independence_number`; Bondy and Murty, Graph Theory: locator missing; read: none; role: see-also.
 
 ### clique_number
 
@@ -390,7 +390,7 @@ An independent set has no edge between its vertices. A clique has all possible e
 
 **Method:** Search over sets of vertices.
 
-**Sources:** Kind: definition. Method: docs/methods/independence.md#clique_number; Bondy and Murty, Graph Theory: locator missing; read: none; role: see-also.
+**Sources:** Kind: definition. Method: `docs/methods/independence.md#clique_number`; Bondy and Murty, Graph Theory: locator missing; read: none; role: see-also.
 
 ## Counting families of graphs
 
@@ -412,7 +412,7 @@ These functions count all graphs of one kind on `n` vertices. A labelled graph h
 
 **Method:** The formula 2 to the power of n(n-1)/2.
 
-**Sources:** Kind: derived. Method: docs/methods/families.md#labeled_graph_count; Harary and Palmer, Graphical Enumeration: locator missing; read: none; role: see-also.
+**Sources:** Kind: derived. Method: `docs/methods/families.md#labeled_graph_count`; Harary and Palmer, Graphical Enumeration: locator missing; read: none; role: see-also.
 
 ### connected_labeled_graph_count
 
@@ -430,7 +430,7 @@ These functions count all graphs of one kind on `n` vertices. A labelled graph h
 
 **Method:** A recurrence over the sizes of the pieces.
 
-**Sources:** Kind: derived. Method: docs/methods/families.md#connected_labeled_graph_count; Harary and Palmer, Graphical Enumeration: locator missing; read: none; role: see-also.
+**Sources:** Kind: derived. Method: `docs/methods/families.md#connected_labeled_graph_count`; Harary and Palmer, Graphical Enumeration: locator missing; read: none; role: see-also.
 
 ### labeled_tree_count
 
@@ -448,7 +448,7 @@ These functions count all graphs of one kind on `n` vertices. A labelled graph h
 
 **Method:** Cayley's formula: n to the power of n-2.
 
-**Sources:** Kind: published. Method: docs/methods/families.md#labeled_tree_count; Harary and Palmer, Graphical Enumeration: locator missing; read: none; role: formula; Gap: no source was read (read: none); the method is named in harary_palmer; closed when a source is read and its locator is written.
+**Sources:** Kind: published. Method: `docs/methods/families.md#labeled_tree_count`; Harary and Palmer, Graphical Enumeration: locator missing; read: none; role: formula; Gap: no source was read (read: none); the method is named in harary_palmer; closed when a source is read and its locator is written.
 
 ### unlabeled_graph_count
 
@@ -466,7 +466,7 @@ These functions count all graphs of one kind on `n` vertices. A labelled graph h
 
 **Method:** Counting by the cycle types of the renamings of vertices.
 
-**Sources:** Kind: published. Method: docs/methods/families.md#unlabeled_graph_count; Harary and Palmer, Graphical Enumeration: locator missing; read: none; role: formula; Gap: no source was read (read: none); the method is named in harary_palmer; closed when a source is read and its locator is written.
+**Sources:** Kind: published. Method: `docs/methods/families.md#unlabeled_graph_count`; Harary and Palmer, Graphical Enumeration: locator missing; read: none; role: formula; Gap: no source was read (read: none); the method is named in harary_palmer; closed when a source is read and its locator is written.
 
 ### unlabeled_tree_count
 
@@ -484,7 +484,7 @@ These functions count all graphs of one kind on `n` vertices. A labelled graph h
 
 **Method:** Counting of rooted trees, then a correction for the root.
 
-**Sources:** Kind: published. Method: docs/methods/families.md#unlabeled_tree_count; Otter (1948), The Number of Trees: locator missing; read: none; role: formula; Harary and Palmer, Graphical Enumeration: locator missing; read: none; role: formula; Gap: no source was read (read: none); the method is named in harary_palmer, otter1948; closed when a source is read and its locator is written.
+**Sources:** Kind: published. Method: `docs/methods/families.md#unlabeled_tree_count`; Otter (1948), The Number of Trees: locator missing; read: none; role: formula; Harary and Palmer, Graphical Enumeration: locator missing; read: none; role: formula; Gap: no source was read (read: none); the method is named in harary_palmer, otter1948; closed when a source is read and its locator is written.
 
 ## Distances and cycles
 
@@ -645,7 +645,7 @@ These methods of `Graph` make the input for the functions above.
 
 **Method:** Checks `n`, then fills a fixed table with no edge.
 
-**Sources:** Kind: definition. Method: docs/methods/graph.md#graphempty.
+**Sources:** Kind: definition. Method: `docs/methods/graph.md#graphempty`.
 
 ### Graph::from_edges
 
@@ -670,7 +670,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 <!-- user-page -->
 
-**Sources:** Kind: definition. Method: docs/methods/graph.md#graphfrom_edges.
+**Sources:** Kind: definition. Method: `docs/methods/graph.md#graphfrom_edges`.
 
 ## Added to the Excel XLL
 
