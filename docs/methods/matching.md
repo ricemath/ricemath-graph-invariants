@@ -56,7 +56,7 @@ Definition: the Hosoya index is the total number of matchings, `Z(G) = sum_k m_k
 
 Steps the code does: it takes the coefficients of `matching_polynomial(g)` and adds their absolute values. The coefficient of `x^(n-2k)` is `(-1)^k m_k`, so its absolute value is `m_k`; the sum is `Z(G)`.
 
-Range and errors: the order is at most 32. The function does not fail. The sum fits `u128` (it is below `32! * 2^32`).
+Range and errors: the order is at most 32. The function does not fail. Each `m_k` is below `2^118` (the bound in the code of `matching_polynomial`) and there are at most 17 terms, so the sum is below `2^123` and fits `u128`.
 
 ## edge_cover_number
 
