@@ -181,7 +181,9 @@ proper_colouring_count = vars(_impl)["proper_colouring_count"]
 radius = vars(_impl)["radius"]
 reliability_polynomial = vars(_impl)["reliability_polynomial"]
 seidel_characteristic_polynomial = vars(_impl)["seidel_characteristic_polynomial"]
-signless_laplacian_characteristic_polynomial = vars(_impl)["signless_laplacian_characteristic_polynomial"]
+signless_laplacian_characteristic_polynomial = vars(_impl)[
+    "signless_laplacian_characteristic_polynomial"
+]
 signless_laplacian_spectrum = vars(_impl)["signless_laplacian_spectrum"]
 signless_laplacian_spectrum_f32 = vars(_impl)["signless_laplacian_spectrum_f32"]
 spanning_tree_count = vars(_impl)["spanning_tree_count"]
