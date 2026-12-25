@@ -8,6 +8,7 @@ import pathlib
 import re
 import sys
 import tomllib
+from collections.abc import Iterator
 
 HERE = pathlib.Path(__file__).resolve().parents[1]
 KINDS = {"published", "textbook", "derived", "definition", "algorithm", "constants", "same-as"}
@@ -26,14 +27,14 @@ SECTION = re.compile(r"^\s*///\s?# (.*)$")
 class Reg:
     """The register files of one tree."""
 
-    def __init__(self, root: pathlib.Path):
+    def __init__(self, root: pathlib.Path) -> None:
         """Load the register files of a tree."""
         self.root = root
         b = root / "docs/bibliography"
         self.works = self.toml(b / "works.toml")
         self.funcs = self.toml(b / "functions.toml")
         self.gaps = self.table(root / "docs/missing-citations.txt")
-        self.first = {k for k in self.table(b / "first-gaps.txt")}
+        self.first = set(self.table(b / "first-gaps.txt"))
         self.public = self.scan()
 
     @staticmethod
@@ -74,7 +75,7 @@ class Reg:
         if name in self.funcs:
             return name, self.funcs[name]
         if "::" in name:
-            wild = name.split("::")[0] + "::*"
+            wild = name.partition("::")[0] + "::*"
             if name in self.funcs.get(wild, {}).get("covers", []):
                 return wild, self.funcs[wild]
         return None
@@ -126,35 +127,37 @@ def slug(heading: str) -> str:
     return re.sub(r"[^\w\- ]", "", heading.lower()).replace(" ", "-")
 
 
-def check(reg: Reg) -> list[str]:
-    """Check (see the module text)."""
-    errs: list[str] = []
-    for name in reg.public:
-        if reg.entry(name) is None and name not in reg.gaps:
-            errs.append(
-                f"{name}: no entry. Add it to docs/bibliography/functions.toml with its method "
-                "section, or add `name<TAB>reason` to docs/missing-citations.txt"
-            )
+def check_names(reg: Reg) -> list[str]:
+    """Check the public names against the entries and the gap list."""
+    errs = [
+        f"{n}: no entry. Add it to docs/bibliography/functions.toml with its method "
+        "section, or add `name<TAB>reason` to docs/missing-citations.txt"
+        for n in reg.public
+        if reg.entry(n) is None and n not in reg.gaps
+    ]
     for name, reason in reg.gaps.items():
         if name not in reg.public:
-            errs.append(
-                f"{name}: the gap list names a function that is not in src/. Remove the line"
-            )
+            errs.append(f"{name}: the gap list names a function not in src/. Remove the line")
         if name not in reg.first:
             errs.append(
-                f"{name}: not in docs/bibliography/first-gaps.txt. The gap list may only get shorter"
+                f"{name}: not in docs/bibliography/first-gaps.txt. "
+                "The gap list may only get shorter"
             )
         if not reason:
             errs.append(f"{name}: the gap list needs a reason after the TAB")
         if reg.entry(name) is not None and reg.complete(name):
             errs.append(f"{name}: complete, so remove it from docs/missing-citations.txt")
+    return errs
+
+
+def check(reg: Reg) -> list[str]:
+    """Check the whole register and give the faults."""
+    errs = check_names(reg)
     for key, e in reg.funcs.items():
         names = e.get("covers", []) if key.endswith("::*") else [key]
         for n in names:
             if n not in reg.public:
-                errs.append(
-                    f"{n}: the entry names a function that is not in src/. Remove or rename it"
-                )
+                errs.append(f"{n}: the entry names a function not in src/. Remove or rename it")
         errs += check_entry(reg, key, e)
         if key.endswith("::*"):
             continue
@@ -180,7 +183,8 @@ def check_entry(reg: Reg, key: str, e: dict) -> list[str]:
         return errs
     if "method" not in e or not reg.heading_ok(e["method"]):
         errs.append(
-            f"{key}: the method heading is missing. Write a section at {e.get('method', 'docs/methods/<module>.md#<heading>')}"
+            f"{key}: the method heading is missing. Write a section at "
+            f"{e.get('method', 'docs/methods/<module>.md#<heading>')}"
         )
     for r in e.get("refs", []):
         w = r.get("work")
@@ -197,7 +201,7 @@ def check_entry(reg: Reg, key: str, e: dict) -> list[str]:
     return errs
 
 
-def spec_citations(reg: Reg):
+def spec_citations(reg: Reg) -> Iterator[tuple[str, str, str]]:
     """Spec citations (see the module text)."""
     for path in sorted((reg.root / "spec").glob("*.yaml")):
         text = path.read_text(encoding="utf-8")
@@ -258,15 +262,14 @@ def ref_line(reg: Reg, r: dict) -> str:
 
 
 def function_lines(reg: Reg, name: str) -> list[str]:
-    """Function lines (see the module text)."""
-    key, e = reg.entry(name) or (name, {})
+    """Give the lines of the register for one function."""
+    _, e = reg.entry(name) or (name, {})
     out = []
     if e.get("kind") == "same-as":
         out.append(f"Same method as `{e['of']}`.")
     else:
         out.append(f"Kind: {e.get('kind')}. Method: {e.get('method')}")
-    for r in e.get("refs", []):
-        out.append(ref_line(reg, r))
+    out.extend(ref_line(reg, r) for r in e.get("refs", []))
     if name in reg.gaps:
         out.append(f"Gap: {reg.gaps[name]}")
     return out
@@ -274,7 +277,6 @@ def function_lines(reg: Reg, name: str) -> list[str]:
 
 def expected(reg: Reg) -> dict[str, str]:
     """Give the text of every written file under the root."""
-    r = reg.root
     files: dict[str, str] = {}
     used: dict[str, list[str]] = {}
     for key, e in reg.funcs.items():
@@ -303,8 +305,9 @@ def expected(reg: Reg) -> dict[str, str]:
             "doi",
             "url",
         ):
-            if f in w:
-                fields.append(f"  {f if f != 'container' else 'journal'} = {{{w[f]}}}")
+            fields += [
+                f"  {f if f != 'container' else 'journal'} = {{{w[f]}}}" for f in (f,) if f in w
+            ]
         bib.append(f"@misc{{{k},\n" + ",\n".join(fields) + "\n}\n")
         reads = sorted(
             {
@@ -331,18 +334,19 @@ def expected(reg: Reg) -> dict[str, str]:
 
 
 def counts(reg: Reg) -> tuple[int, int, int]:
-    """Counts (see the module text)."""
+    """Count the public functions, the complete ones and the gaps."""
     total = len(reg.public)
     done = sum(1 for n in reg.public if reg.entry(n) and reg.complete(n))
     return total, done, len(reg.gaps)
 
 
 def readme_line(reg: Reg) -> str:
-    """Readme line (see the module text)."""
+    """Give the README line with the true counts."""
     total, done, gaps = counts(reg)
     return (
-        f"The register of sources: {len(reg.works)} works, {total} public functions, {done} with a complete "
-        f"source and method, {gaps} in the gap list. See [the bibliography]({BASE}docs/pages/bibliography.md)."
+        f"The register of sources: {len(reg.works)} works, {total} public functions, "
+        f"{done} with a complete source and method, {gaps} in the gap list. "
+        f"See [the bibliography]({BASE}docs/pages/bibliography.md)."
     )
 
 
@@ -434,7 +438,7 @@ def flush(reg: Reg, out: list[str], cur: str | None) -> list[str]:
 
 
 def outputs(reg: Reg) -> dict[str, str]:
-    """Outputs (see the module text)."""
+    """Give the text of every file that --write makes."""
     files = expected(reg)
     for rel in sorted({f for f, _ in reg.public.values()}):
         files[rel] = with_rustdoc(reg, rel)
@@ -454,13 +458,14 @@ def check_files(reg: Reg) -> list[str]:
         p = reg.root / rel
         if not p.is_file() or p.read_text(encoding="utf-8") != text:
             errs.append(
-                f"{rel}: differs from the generated text. Run `python3 -I tools/bibliography.py --write`"
+                f"{rel}: differs from the generated text. "
+                "Run `python3 -I tools/bibliography.py --write`"
             )
     return errs
 
 
 def main(argv: list[str]) -> int:
-    """Main (see the module text)."""
+    """Run the tool with the arguments and give the exit code."""
     root = HERE
     if "--root" in argv:
         root = pathlib.Path(argv[argv.index("--root") + 1]).resolve()
@@ -478,7 +483,8 @@ def main(argv: list[str]) -> int:
         print("bibliography:", e)
     total, done, gaps = counts(reg)
     print(
-        f"bibliography: {total} public functions, {done} complete, {gaps} in the gap list, {len(errs)} faults"
+        f"bibliography: {total} public functions, {done} complete, "
+        f"{gaps} in the gap list, {len(errs)} faults"
     )
     return 1 if errs else 0
 
