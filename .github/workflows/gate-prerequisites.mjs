@@ -592,7 +592,11 @@ test("Maven publishes only v tags after the bundled jar replay", () => {
   assert.match(source, /-Djava.library.path= -cp/);
   assert.match(source, /com\.ricemath\.graphinvariants\.BindingTest/);
   const cRelease = readFileSync(new URL("c-release.yml", import.meta.url), "utf8");
-  const targets = (text) => [...text.matchAll(/- target: (\S+)\s+os: (\S+)/g)].map((m) => m.slice(1));
+  // The C archives add Windows on ARM64 and fixed-level builds; this package keeps the 5 baseline libraries.
+  const targets = (text) =>
+    [...text.matchAll(/- target: (\S+)\s+os: (\S+)(?:(?:\s+(?:shared|static): \S+)*\s+level: (\S+))?/g)]
+      .filter((m) => (m[3] ?? "baseline") === "baseline" && m[1] !== "aarch64-pc-windows-msvc")
+      .map((m) => [m[1], m[2]]);
   assert.deepEqual(targets(source), targets(cRelease));
   const replay = source.slice(source.indexOf("\n  replay:"), source.indexOf("\n  publish:"));
   const runners = /os: \[([^\]]+)\]/.exec(replay)[1].split(", ");
@@ -621,7 +625,11 @@ test("NuGet publishes only v tags after the replay of the one package", () => {
   }
   assert.match(source, /unset RICEMATH_GRAPH_INVARIANTS_LIB/);
   const cRelease = readFileSync(new URL("c-release.yml", import.meta.url), "utf8");
-  const targets = (text) => [...text.matchAll(/- target: (\S+)\s+os: (\S+)/g)].map((m) => m.slice(1));
+  // The C archives add Windows on ARM64 and fixed-level builds; this package keeps the 5 baseline libraries.
+  const targets = (text) =>
+    [...text.matchAll(/- target: (\S+)\s+os: (\S+)(?:(?:\s+(?:shared|static): \S+)*\s+level: (\S+))?/g)]
+      .filter((m) => (m[3] ?? "baseline") === "baseline" && m[1] !== "aarch64-pc-windows-msvc")
+      .map((m) => [m[1], m[2]]);
   assert.deepEqual(targets(source), targets(cRelease));
   const replay = source.slice(source.indexOf("\n  replay:"), source.indexOf("\n  publish:"));
   const runners = /os: \[([^\]]+)\]/.exec(replay)[1].split(", ");

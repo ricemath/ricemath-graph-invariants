@@ -151,6 +151,31 @@ fn given_copied_workflows_when_compared_then_only_permitted_parts_differ() {
                 expected.split_once("\n  publish:\n").unwrap().0,
                 "{name}: template changed outside the permitted wheel replay"
             );
+        } else if name == "c-release.yml" {
+            // The C archives add Windows on ARM64 and level builds; only these template lines change.
+            let changed = [
+                "if [[ \"$TARGET\" != x86_64-apple-darwin ]]; then",
+                "$vs = & $vswhere",
+                "& cmd.exe /c",
+                "if ($LASTEXITCODE -ne 0)",
+                "name: c-archive-",
+                "for target in ",
+                "test \"${#archives[@]}\"",
+                "gh release view",
+            ];
+            let mut rest = actual.lines();
+            for line in expected.lines() {
+                if changed
+                    .iter()
+                    .any(|mark| line.trim_start().starts_with(mark))
+                {
+                    continue;
+                }
+                assert!(
+                    rest.any(|candidate| candidate == line),
+                    "{name}: template line changed or moved: {line}"
+                );
+            }
         } else {
             assert_eq!(actual, expected, "{name}: template changed outside env");
         }

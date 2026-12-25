@@ -63,6 +63,25 @@ Each archive has one folder with the same name, without the archive suffix.
 | `x86_64-apple-darwin` | macOS, x86-64 | `.tar.gz` |
 | `aarch64-apple-darwin` | macOS, ARM64 | `.tar.gz` |
 | `x86_64-pc-windows-msvc` | Windows, x86-64, MSVC | `.zip` |
+| `aarch64-pc-windows-msvc` | Windows, ARM64, MSVC | `.zip` |
+
+Each target above has a normal archive. It runs on every processor of its target and is the one to use.
+The archives for a fixed processor level have the level at the end of the name:
+`ricemath-graph-invariants-capi-<version>-<target>-<level>`.
+
+| Archive | Target | Level | Use |
+|---|---|---|---|
+| Normal | all 6 targets above | baseline | Recommended. Runs on every processor of the target. |
+| `x86-64-v3` | `x86_64-unknown-linux-gnu`, `x86_64-pc-windows-msvc` | `x86-64-v3` | Only for a processor with AVX2, BMI2 and FMA. |
+| `x86-64-v4` | `x86_64-unknown-linux-gnu`, `x86_64-pc-windows-msvc` | `x86-64-v4` | Only for a processor with AVX-512. |
+
+The level builds use `-C target-feature=-fma`, so no fused multiply-add changes a result bit.
+They give the same results as the normal archive. The release workflow checks this by replaying the reference results on the library of each archive.
+If the build runner has no `x86-64-v4` processor, the archive is built and not run. The release text then has the line `<target> <level>: built and not run`.
+
+To see the level of a Linux processor, run `/lib64/ld-linux-x86-64.so.2 --help`.
+The list at the end shows the levels that the processor supports, for example `x86-64-v3 (supported, searched)`.
+A program stops on a processor below the level of its archive.
 
 Each folder contains `include/ricemath_graphinv.h` and `lib/`.
 The `lib/` folder contains the shared library and static library on Linux and macOS.
@@ -71,7 +90,7 @@ It also contains the static `.lib` library if the build produces it.
 Each archive includes `LICENSE-MIT`, `LICENSE-APACHE`, and `NOTICE`.
 
 Download the archives and `SHA256SUMS.txt` from the same release.
-Put all five archives and the checksum file in one folder.
+Put all the archives and the checksum file in one folder.
 Run this command from that folder with GNU `sha256sum`:
 
 ```sh
