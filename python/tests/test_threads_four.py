@@ -30,8 +30,8 @@ def test_import_keeps_the_gil_off() -> None:
     """Given a Python with the GIL off, when the package is imported, then the GIL stays off."""
     if not hasattr(sys, "_is_gil_enabled"):
         pytest.skip("sys._is_gil_enabled does not exist")
-    first = subprocess.run(  # noqa: S603
-        [sys.executable, "-c", _PROBE], capture_output=True, text=True, check=True, timeout=60
+    first = subprocess.run(
+        [sys.executable, "-"], input=_PROBE, capture_output=True, text=True, check=True, timeout=60
     )
     before, after = first.stdout.split()
     if before == "1":

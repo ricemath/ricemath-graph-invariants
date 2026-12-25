@@ -15,16 +15,18 @@ PROTOTYPE = re.compile(r"^(?:const\s+)?\w+\s*\*?\s*(rm_graphinv_\w+)\(", re.MULT
 
 
 def names(header: str) -> list[str]:
-    """The exported function names, in header order, each once."""
+    """Return the exported function names, in header order, each once."""
     return list(dict.fromkeys(PROTOTYPE.findall(header)))
 
 
 def render(functions: list[str]) -> str:
-    """The text of keep.rs for these functions."""
+    """Return the text of keep.rs for these functions."""
     lines = [
-        "//! Pointers to the exported C functions of `capi/`, so that the linker keeps them in the module file.",
+        "//! Pointers to the exported C functions of `capi/`;",
+        "//! the linker keeps them in the module file.",
         "//!",
-        "//! Made by `tools/gen_keep.py` from the C header; do not edit by hand. The gate runs it with `--check`.",
+        "//! Made by `tools/gen_keep.py` from the C header; do not edit by hand.",
+        "//! The gate runs the script with `--check`.",
         "",
         "use core::sync::atomic::AtomicPtr;",
         "",
@@ -49,7 +51,7 @@ def main(argv: list[str]) -> int:
     if argv[1:] == ["--check"]:
         current = OUTPUT.read_text(encoding="utf-8") if OUTPUT.is_file() else ""
         if current != text:
-            print(f"gen_keep: {OUTPUT} is not current; run python3 tools/gen_keep.py", file=sys.stderr)
+            print(f"gen_keep: {OUTPUT} is not current; run tools/gen_keep.py", file=sys.stderr)
             return 1
         return 0
     OUTPUT.write_text(text, encoding="utf-8")

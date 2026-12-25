@@ -24,7 +24,7 @@ import pyrmathgraphinvariants as gi
 See also [Install](https://github.com/ricemath/ricemath-graph-invariants/blob/main/docs/python-install.md), [Wheels](https://github.com/ricemath/ricemath-graph-invariants/blob/main/docs/python-wheels.md) and [Python notes](https://github.com/ricemath/ricemath-graph-invariants/blob/main/docs/python-notes.md).
 How the package works inside is in [the Python document](https://github.com/ricemath/ricemath-graph-invariants/blob/main/docs/python.md).
 
-## Platforms
+### Platforms
 
 | Platform | Package | State |
 |---|---|---|

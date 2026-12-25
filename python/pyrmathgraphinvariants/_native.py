@@ -41,7 +41,7 @@ def load() -> ct.CDLL:
 
 
 def _module_file() -> str | None:
-    """The file of the pyo3 module, found without importing it; it holds the C exports."""
+    """Return the file of the pyo3 module, found without an import; it holds the C exports."""
     try:
         spec = importlib.util.find_spec(f"{__package__}._native_pyo3")
     except (ImportError, ValueError):
