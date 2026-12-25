@@ -74,6 +74,8 @@ fn given_templates_when_copied_then_platforms_and_library_values_are_present() {
 #[test]
 fn given_wheels_when_replayed_then_graph_fixtures_run_on_both_build_paths() {
     let wheels = read(".github/workflows/wheels.yml");
+    // Only the build job `wheels` counts here; the jobs `sdist` and `freethreaded` come after it.
+    let wheels = wheels.split_once("\n  # The source package serves").unwrap().0;
     assert_eq!(wheels.matches("../python/tests/test_replay.py").count(), 2);
     assert_eq!(
         wheels.matches("RICEMATH_GRAPH_INVARIANTS_RESULTS=").count(),
@@ -94,8 +96,12 @@ fn given_copied_workflows_when_compared_then_only_permitted_parts_differ() {
             .replace("ricemath_roots.h", "ricemath_graphinv.h")
             .replace("pyrmathroots", "pyrmathgraphinvariants")
             .replace("  LIB_REPLAY_EXAMPLE: catalog_results\n", "");
-        let actual = read(&format!(".github/workflows/{name}"));
+        let mut actual = read(&format!(".github/workflows/{name}"));
         if name == "wheels.yml" {
+            // The jobs `sdist` and `freethreaded` are new; the pilot template has neither.
+            let start = actual.find("  # The source package serves").unwrap();
+            let end = actual.find("  publish:\n").unwrap();
+            actual.replace_range(start..end, "");
             // The ctypes library setup and graph replay replace the pilot's catalog replay.
             expected = expected.replace(
                 r#"          "$py/python" -m pip install "maturin>=1.7,<2" pytest
