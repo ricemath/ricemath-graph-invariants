@@ -366,7 +366,7 @@ python3 -I tools/gen_keep.py --check
 sdist_dir=target/sdist
 mkdir -p "$sdist_dir"
 find "$sdist_dir" -name 'pyrmathgraphinvariants-*.tar.gz' -delete
-(cd python && PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH" CARGO_NET_OFFLINE=true maturin sdist --quiet -o "../$sdist_dir")
+(cd python && PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH" CARGO_NET_OFFLINE=true maturin sdist -o "../$sdist_dir")
 python3 -I - "$sdist_dir" <<'PY'
 import glob, sys, tarfile
 (archive,) = glob.glob(sys.argv[1] + "/pyrmathgraphinvariants-*.tar.gz")
