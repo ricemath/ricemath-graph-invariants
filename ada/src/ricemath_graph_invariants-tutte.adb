@@ -349,4 +349,52 @@ is
       end loop;
       return (Value => Out_P, Fault => (Kind => Ok));
    end Reliability_Polynomial;
+
+   function Flow_Polynomial (G : Graph) return Flow_Result is
+      T     : constant Polynomial_Result := Tutte_Polynomial (G);
+      Out_P : Int_Poly;
+      Fault : Error := (Kind => Ok);
+      M     : Natural := 0;
+      Sign  : Coefficient := 1;
+   begin
+      if T.Fault.Kind /= Ok then
+         return (Value => Out_P, Fault => T.Fault);
+      end if;
+      for U in 0 .. G.Vertex_Count - 1 loop
+         for V in U + 1 .. G.Vertex_Count - 1 loop
+            if (G.Rows (U) and Bits.Bit (V)) /= 0 then
+               M := M + 1;
+            end if;
+         end loop;
+      end loop;
+      declare
+         --  Nullity m - n + c is never negative for a simple graph.
+         Nullity : constant Integer :=
+           M + Metric.Component_Count (G) - G.Vertex_Count;
+      begin
+         if Nullity mod 2 /= 0 then
+            Sign := -1;
+         end if;
+      end;
+      --  T(0, 1 - x): each y^J of the x^0 row expands as (1 - x)^J.
+      for J in 0 .. Max_Tutte_Edges loop
+         declare
+            Term : constant Coefficient := Sign * T.Value.Coeffs (0, J);
+         begin
+            if Term /= 0 then
+               Expand (Out_P, 0, J, Term, Fault);
+               if Fault.Kind /= Ok then
+                  return (Value => (others => <>), Fault => Fault);
+               end if;
+            end if;
+         end;
+      end loop;
+      Out_P.Len := 1;
+      for D in 0 .. Max_Vertices loop
+         if Out_P.Coeffs (D) /= 0 then
+            Out_P.Len := D + 1;
+         end if;
+      end loop;
+      return (Value => Out_P, Fault => (Kind => Ok));
+   end Flow_Polynomial;
 end Ricemath_Graph_Invariants.Tutte;
