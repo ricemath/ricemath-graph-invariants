@@ -4,6 +4,7 @@
 
 These changes are in the repository. No package registry has them yet.
 
+- Ada: `Flow_Polynomial` in `Tutte`, and a test that the Ada folder has every C function of the header, or names the reason it has no function by name.
 - Python: `wheels.yml` builds a source package (no built C library inside) and wheels for free-threaded Python 3.14t; the artifacts are named `extra-...` and are not published.
 - C archives: new archive for Windows on ARM64, and archives for `x86-64-v3` and `x86-64-v4` on Linux and Windows x86-64; the normal archives stay the baseline and are recommended.
 - Spanning tree counts and modular powers with an odd modulus are about 7 times faster. The results are the same.
@@ -12,7 +13,7 @@ These changes are in the repository. No package registry has them yet.
 - COBOL: a user page, copybooks (the line that was too long is fixed), an example, and tests of all functions of the C library against the reference data. The gate builds and runs them with `cobc`.
 - Excel XLL: 29 more functions (chromatic index, domination, matching, cover, Hosoya, metric indices, polynomials, family counts, centre, periphery, line graph and others), tested against the C library and the reference results.
 - Python: 34 more functions from the C library, among them `center`, `periphery`, `eccentricity`, `line_graph`, `is_bipartite`, `maximum_matching`, `walk_count` and the Seidel and signless Laplacian characteristic polynomials. They are checked against the reference data. See `python/README.md`.
-- Ada: 10 more functions from the C library (four spectra, reliability polynomial, chromatic index, acyclic orientation and proper colouring counts, and four family counts), tested against the reference data. `flow_polynomial` is not in Ada yet. See `docs/ada.md`.
+- Ada: 10 more functions from the C library (four spectra, reliability polynomial, chromatic index, acyclic orientation and proper colouring counts, and four family counts), tested against the reference data. `flow_polynomial` is in Ada too (`Flow_Polynomial`, tested against the reference data). See `docs/ada.md`.
 - Go, Perl, MATLAB and Octave, and Excel: build each one from a checkout. See the page of each language.
 
 ## Rust 0.1.2 and Python 0.1.2 (2026-12-14)

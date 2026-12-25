@@ -20,6 +20,8 @@ is
    procedure Spectrum_Replay (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Reliability_Replay (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Reliability_Errors (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Flow_Replay (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Flow_Errors (T : in out AUnit.Test_Cases.Test_Case'Class);
 
    function Parse (Text : String) return R.Graph;
    function Parse (Text : String) return R.Graph is
@@ -220,6 +222,79 @@ is
          "short out");
    end Reliability_Errors;
 
+   procedure Flow_Replay (T : in out AUnit.Test_Cases.Test_Case'Class)
+   is
+      pragma Unreferenced (T);
+      Tab  : constant Fixtures.Table := Load ("tests/data/tutte_more.tsv");
+      Seen : Natural := 0;
+   begin
+      --  Given the exact flow_polynomial rows of tests/data/tutte_more.tsv,
+      --  when the flow polynomial is computed, then each coefficient is
+      --  equal and the graph above 24 edges gives InvalidInput g.
+      for Row of Tab.Rows loop
+         if Fixtures.Field (Tab, Row, "function") = "flow_polynomial" then
+            declare
+               G    : constant R.Graph :=
+                 Parse (Fixtures.Field (Tab, Row, "graph"));
+               Err  : constant String := Fixtures.Field (Tab, Row, "error");
+               Want : constant String := Fixtures.Field (Tab, Row, "o");
+               V    : constant R.Tutte.Flow_Result :=
+                 R.Tutte.Flow_Polynomial (G);
+               S    : Ada.Strings.Unbounded.Unbounded_String;
+            begin
+               Seen := Seen + 1;
+               if Err = "-" then
+                  Assert (V.Fault.Kind = R.Ok, "flow ok");
+                  for I in 0 .. V.Value.Len - 1 loop
+                     if I > 0 then
+                        Ada.Strings.Unbounded.Append (S, ",");
+                     end if;
+                     Ada.Strings.Unbounded.Append
+                       (S, Trim (R.Coefficient'Image (V.Value.Coeffs (I))));
+                  end loop;
+                  Assert
+                    (Ada.Strings.Unbounded.To_String (S) = Want,
+                     "flow "
+                     & Fixtures.Field (Tab, Row, "case")
+                     & " "
+                     & Ada.Strings.Unbounded.To_String (S));
+               else
+                  Assert
+                    (V.Fault.Kind = R.Invalid_Input
+                     and then R.Image (V.Fault.Name) = "g",
+                     "flow invalid input");
+               end if;
+            end;
+         end if;
+      end loop;
+      Assert (Seen = 17, "all flow rows");
+   end Flow_Replay;
+
+   procedure Flow_Errors (T : in out AUnit.Test_Cases.Test_Case'Class)
+   is
+      pragma Unreferenced (T);
+      Large : R.Graph;
+   begin
+      --  Given K9 (36 edges), when the flow polynomial is asked, then
+      --  Invalid_Input names g.
+      Large.Vertex_Count := 9;
+      for U in 0 .. 8 loop
+         for V in 0 .. 8 loop
+            if U /= V then
+               Large.Rows (U) := Large.Rows (U) or R.Row (2**V);
+            end if;
+         end loop;
+      end loop;
+      declare
+         V : constant R.Tutte.Flow_Result := R.Tutte.Flow_Polynomial (Large);
+      begin
+         Assert
+           (V.Fault.Kind = R.Invalid_Input
+            and then R.Image (V.Fault.Name) = "g",
+            "K9 flow above 24 edges");
+      end;
+   end Flow_Errors;
+
    overriding
    procedure Register_Tests (T : in out Test_Case) is
    begin
@@ -232,6 +307,12 @@ is
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Reliability_Errors'Access,
          "Given invalid input, reliability and spectrum errors");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Flow_Replay'Access,
+         "Given tutte_more rows, the flow polynomial");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Flow_Errors'Access,
+         "Given K9, the flow polynomial gives invalid input");
    end Register_Tests;
 
    overriding

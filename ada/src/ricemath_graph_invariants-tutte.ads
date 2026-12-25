@@ -26,4 +26,14 @@ is
    --  T(1, 1/(1-p)). A disconnected graph gives 0; n <= 1 gives 1.
    --  Invalid_Input names g above 24 edges; No_Value: overflow.
    function Reliability_Polynomial (G : Graph) return Reliability_Result;
+
+   type Flow_Result is record
+      Value : Int_Poly;
+      Fault : Error;
+   end record;
+
+   --  Nowhere-zero flow polynomial F(x) = (-1)^(m-n+c) T(0, 1-x), as
+   --  ascending i128 coefficients (unitless), where c is the component count.
+   --  Invalid_Input names g above 24 edges; No_Value: overflow.
+   function Flow_Polynomial (G : Graph) return Flow_Result;
 end Ricemath_Graph_Invariants.Tutte;
