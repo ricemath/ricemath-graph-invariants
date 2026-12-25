@@ -64,6 +64,10 @@ impl IntPoly {
     ///
     /// - [`Self::coefficients`]: the inverse, reads the values back.
     /// - [`TuttePoly::from_coefficients`]: the form in two variables.
+    ///
+    /// # References
+    ///
+    /// - Kind: definition. Method: `docs/methods/poly.md#intpolyfrom_coefficients`
     pub fn from_coefficients(c: &[i128]) -> Result<Self, Error> {
         if c.len() > POLY_LEN {
             return Err(invalid("c", "has more than MAX_VERTICES + 1 values"));
@@ -111,6 +115,10 @@ impl IntPoly {
     ///
     /// - [`Self::coefficient`]: one power, 0 above the degree.
     /// - [`Self::from_coefficients`]: the inverse.
+    ///
+    /// # References
+    ///
+    /// - Kind: definition. Method: `docs/methods/poly.md#intpoly-accessors`
     #[must_use]
     pub fn coefficients(&self) -> &[i128] {
         self.coeffs.get(..self.len).unwrap_or(&[])
@@ -140,6 +148,10 @@ impl IntPoly {
     ///
     /// - [`Self::coefficients`]: all powers as a slice.
     /// - [`TuttePoly::coefficient`]: the form in two variables.
+    ///
+    /// # References
+    ///
+    /// - Kind: definition. Method: `docs/methods/poly.md#intpoly-accessors`
     #[must_use]
     pub fn coefficient(&self, k: usize) -> i128 {
         self.coeffs.get(k).copied().unwrap_or(0)
@@ -169,6 +181,10 @@ impl IntPoly {
     ///
     /// - [`Self::coefficients`]: the `degree + 1` values.
     /// - [`TuttePoly::x_degree`]: the degree in `x` of a Tutte polynomial.
+    ///
+    /// # References
+    ///
+    /// - Kind: definition. Method: `docs/methods/poly.md#intpoly-accessors`
     #[must_use]
     pub fn degree(&self) -> usize {
         self.len - 1
@@ -204,6 +220,10 @@ impl IntPoly {
     ///
     /// - [`TuttePoly::evaluate`]: the value at a point `(x, y)`.
     /// - [`chromatic_polynomial`](crate::chromatic_polynomial): a source of polynomials to evaluate.
+    ///
+    /// # References
+    ///
+    /// - Kind: definition. Method: `docs/methods/poly.md#intpolyevaluate`
     pub fn evaluate(&self, x: i128) -> Result<i128, Error> {
         self.coefficients()
             .iter()
@@ -266,6 +286,10 @@ impl TuttePoly {
     ///
     /// - [`Self::coefficient`]: reads one value back.
     /// - [`IntPoly::from_coefficients`]: the form in one variable.
+    ///
+    /// # References
+    ///
+    /// - Kind: definition. Method: `docs/methods/poly.md#tuttepolyfrom_coefficients`
     pub fn from_coefficients(dx: usize, dy: usize, c: &[u64]) -> Result<Self, Error> {
         if dx > MAX_TUTTE_EDGES || dy > MAX_TUTTE_EDGES || c.len() != (dx + 1) * (dy + 1) {
             return Err(invalid("c", "does not match the degrees"));
@@ -318,6 +342,10 @@ impl TuttePoly {
     ///
     /// - [`Self::x_degree`] and [`Self::y_degree`]: the ranges to loop over.
     /// - [`IntPoly::coefficient`]: the form in one variable.
+    ///
+    /// # References
+    ///
+    /// - Kind: definition. Method: `docs/methods/poly.md#tuttepoly-accessors`
     #[must_use]
     pub fn coefficient(&self, i: usize, j: usize) -> u64 {
         self.coeffs
@@ -351,6 +379,10 @@ impl TuttePoly {
     ///
     /// - [`Self::y_degree`]: the same for `y`.
     /// - [`IntPoly::degree`]: the form in one variable.
+    ///
+    /// # References
+    ///
+    /// - Kind: definition. Method: `docs/methods/poly.md#tuttepoly-accessors`
     #[must_use]
     pub fn x_degree(&self) -> usize {
         self.dx
@@ -380,6 +412,10 @@ impl TuttePoly {
     ///
     /// - [`Self::x_degree`]: the same for `x`.
     /// - [`Self::coefficient`]: the value at one pair of powers.
+    ///
+    /// # References
+    ///
+    /// - Kind: definition. Method: `docs/methods/poly.md#tuttepoly-accessors`
     #[must_use]
     pub fn y_degree(&self) -> usize {
         self.dy
@@ -414,6 +450,10 @@ impl TuttePoly {
     ///
     /// - [`IntPoly::evaluate`]: the form in one variable.
     /// - [`spanning_tree_count`](crate::spanning_tree_count): the tree count without the polynomial.
+    ///
+    /// # References
+    ///
+    /// - Kind: definition. Method: `docs/methods/poly.md#tuttepolyevaluate`
     pub fn evaluate(&self, x: i128, y: i128) -> Result<i128, Error> {
         let mut acc = 0_i128;
         for i in (0..=self.dx).rev() {

@@ -280,6 +280,13 @@ fn deletion_contraction(mut g: Multi) -> Result<TuttePoly, Error> {
 /// - Bondy, J. A. and Murty, U. S. R., Graph Theory (book; not read in the seed session); locator: `missing`; read: `none`.
 /// - mpmath, numpy, scipy and sympy (BSD-3-Clause), value sources of the generator; locator: `routes O, S and X of tools/oracle/gen_fixtures.py; documentation only`; read: `none`.
 ///
+/// # References
+///
+/// - Kind: published. Method: `docs/methods/tutte.md#tutte_polynomial`
+/// - Tutte (1954), A Contribution to the Theory of Chromatic Polynomials: locator missing; read: none; role: algorithm
+/// - Bondy and Murty, Graph Theory: locator missing; read: none; role: algorithm
+/// - Gap: no source was read (read: none); the method is named in Tutte (1954) and Bondy and Murty; closed when a source is read and its locator is written
+///
 /// # Number type
 ///
 /// Exact-integer exemption: exact results in the spec types `u64`;
@@ -354,6 +361,12 @@ fn expand(out: &mut IntPoly, offset: usize, power: usize, scale: i128) -> Result
 /// Citation status from `spec/tutte_more.yaml` (copied; `read: none` means no source text was read):
 /// - Tutte, W. T., A contribution to the theory of chromatic polynomials (1954); locator: `missing`; read: `none`.
 ///
+/// # References
+///
+/// - Kind: published. Method: `docs/methods/tutte.md#flow_polynomial`
+/// - Tutte (1954), A Contribution to the Theory of Chromatic Polynomials: locator missing; read: none; role: formula
+/// - Gap: no source was read (read: none); the method is named in Tutte (1954); closed when a source is read and its locator is written
+///
 /// # Number type
 ///
 /// Exact-integer exemption: exact results in the spec types `i128`;
@@ -403,6 +416,12 @@ pub fn flow_polynomial(g: &Graph) -> Result<IntPoly, Error> {
 ///
 /// Citation status from `spec/tutte_more.yaml` (copied; `read: none` means no source text was read):
 /// - Tutte, W. T., A contribution to the theory of chromatic polynomials (1954); locator: `missing`; read: `none`.
+///
+/// # References
+///
+/// - Kind: published. Method: `docs/methods/tutte.md#reliability_polynomial`
+/// - Tutte (1954), A Contribution to the Theory of Chromatic Polynomials: locator missing; read: none; role: formula
+/// - Gap: no source was read (read: none); the method is named in Tutte (1954); closed when a source is read and its locator is written
 ///
 /// # Number type
 ///

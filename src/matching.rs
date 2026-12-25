@@ -54,6 +54,11 @@ use crate::{Error, Graph};
 /// - Godsil, C. D., Algebraic Combinatorics (book; not read in the seed session); locator: `missing`; read: `none`.
 /// - mpmath, numpy, scipy and sympy (BSD-3-Clause), value sources of the generator; locator: `routes O, S and X of tools/oracle/gen_fixtures.py; documentation only`; read: `none`.
 ///
+/// # References
+///
+/// - Kind: derived. Method: `docs/methods/matching.md#matching_polynomial`
+/// - Godsil, Algebraic Combinatorics: locator missing; read: none; role: see-also
+///
 /// # Number type
 ///
 /// Exact-integer exemption: exact results in the spec types `i128`, `u128`;
@@ -132,6 +137,11 @@ fn polynomial_on(g: &Graph, set: u32) -> IntPoly {
 /// - Godsil, C. D., Algebraic Combinatorics (book; not read in the seed session); locator: `missing`; read: `none`.
 /// - mpmath, numpy, scipy and sympy (BSD-3-Clause), value sources of the generator; locator: `routes O, S and X of tools/oracle/gen_fixtures.py; documentation only`; read: `none`.
 ///
+/// # References
+///
+/// - Kind: derived. Method: `docs/methods/matching.md#perfect_matching_count`
+/// - Godsil, Algebraic Combinatorics: locator missing; read: none; role: see-also
+///
 /// # Number type
 ///
 /// Exact-integer exemption: exact results in the spec types `i128`, `u128`;
@@ -189,6 +199,11 @@ fn perfect_on(g: &Graph, set: u32) -> u128 {
 /// Citation status from `spec/matching_more.yaml` (copied; `read: none` means no source text was read):
 /// - Lovasz, L. and Plummer, M. D., Matching Theory (book; unresolved: not listed in PROVENANCE.md, not read); locator: `missing`; read: `none`.
 ///
+/// # References
+///
+/// - Kind: derived. Method: `docs/methods/matching.md#matching_number`
+/// - Lovasz and Plummer, Matching Theory: locator missing; read: none; role: see-also
+///
 /// # Number type
 ///
 /// Exact-integer exemption: exact results in the spec types `usize`, `u128`;
@@ -245,6 +260,11 @@ fn nu_on(g: &Graph, set: u32) -> usize {
 ///
 /// Citation status from `spec/matching_more.yaml` (copied; `read: none` means no source text was read):
 /// - Lovasz, L. and Plummer, M. D., Matching Theory (book; unresolved: not listed in PROVENANCE.md, not read); locator: `missing`; read: `none`.
+///
+/// # References
+///
+/// - Kind: derived. Method: `docs/methods/matching.md#maximum_matching`
+/// - Lovasz and Plummer, Matching Theory: locator missing; read: none; role: see-also
 ///
 /// # Number type
 ///
@@ -307,6 +327,11 @@ pub fn maximum_matching(g: &Graph, out: &mut [[usize; 2]]) -> Result<usize, Erro
 /// Citation status from `spec/matching_more.yaml` (copied; `read: none` means no source text was read):
 /// - Lovasz, L. and Plummer, M. D., Matching Theory (book; unresolved: not listed in PROVENANCE.md, not read); locator: `missing`; read: `none`.
 ///
+/// # References
+///
+/// - Kind: definition. Method: `docs/methods/matching.md#hosoya_index`
+/// - Lovasz and Plummer, Matching Theory: locator missing; read: none; role: see-also
+///
 /// # Number type
 ///
 /// Exact-integer exemption: exact results in the spec types `usize`, `u128`;
@@ -345,6 +370,11 @@ pub fn hosoya_index(g: &Graph) -> u128 {
 ///
 /// Citation status from `spec/matching_more.yaml` (copied; `read: none` means no source text was read):
 /// - Lovasz, L. and Plummer, M. D., Matching Theory (book; unresolved: not listed in PROVENANCE.md, not read); locator: `missing`; read: `none`.
+///
+/// # References
+///
+/// - Kind: derived. Method: `docs/methods/matching.md#edge_cover_number`
+/// - Lovasz and Plummer, Matching Theory: locator missing; read: none; role: see-also
 ///
 /// # Number type
 ///

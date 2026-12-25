@@ -237,6 +237,13 @@ fn det_mod_plain(g: &Graph, p: u64) -> u64 {
 /// - Godsil, C. D., Algebraic Combinatorics (book; not read in the seed session); locator: `missing`; read: `none`.
 /// - mpmath, numpy, scipy and sympy (BSD-3-Clause), value sources of the generator; locator: `routes O, S and X of tools/oracle/gen_fixtures.py; documentation only`; read: `none`.
 ///
+/// # References
+///
+/// - Kind: textbook. Method: `docs/methods/trees.md#spanning_tree_count`
+/// - Biggs, Algebraic Graph Theory: locator missing; read: none; role: formula
+/// - Godsil, Algebraic Combinatorics: locator missing; read: none; role: formula
+/// - Gap: no source was read (read: none); the method is named in Biggs and Godsil; closed when a source is read and its locator is written
+///
 /// # Number type
 ///
 /// Exact-integer exemption: exact results in the spec types `u128`;

@@ -86,6 +86,13 @@ fn spectrum_of<T: Float>(g: &Graph, kind: Kind, out: &mut [T]) -> Result<usize, 
 /// - Golub, G. H. and Van Loan, C. F., Matrix Computations (book; not read in the seed session); locator: `missing`; read: `none`.
 /// - mpmath, numpy, scipy and sympy (BSD-3-Clause), value sources of the generator; locator: `routes O, S and X of tools/oracle/gen_fixtures.py; documentation only`; read: `none`.
 ///
+/// # References
+///
+/// - Kind: textbook. Method: `docs/methods/spectrum.md#adjacency_spectrum`
+/// - Biggs, Algebraic Graph Theory: locator missing; read: none; role: algorithm
+/// - Golub and Van Loan, Matrix Computations: locator missing; read: none; role: algorithm
+/// - Gap: no source was read (read: none); the method is named in Biggs and Golub and Van Loan; closed when a source is read and its locator is written
+///
 /// # Number type
 ///
 /// Generic float rule: the result and all arithmetic use the caller's float type `T`
@@ -146,6 +153,13 @@ pub fn adjacency_spectrum<T: Float>(g: &Graph, out: &mut [T]) -> Result<usize, E
 /// - Golub, G. H. and Van Loan, C. F., Matrix Computations (book; not read in the seed session); locator: `missing`; read: `none`.
 /// - mpmath, numpy, scipy and sympy (BSD-3-Clause), value sources of the generator; locator: `routes O, S and X of tools/oracle/gen_fixtures.py; documentation only`; read: `none`.
 ///
+/// # References
+///
+/// - Kind: textbook. Method: `docs/methods/spectrum.md#laplacian_spectrum`
+/// - Biggs, Algebraic Graph Theory: locator missing; read: none; role: algorithm
+/// - Golub and Van Loan, Matrix Computations: locator missing; read: none; role: algorithm
+/// - Gap: no source was read (read: none); the method is named in Biggs and Golub and Van Loan; closed when a source is read and its locator is written
+///
 /// # Number type
 ///
 /// Generic float rule: the result and all arithmetic use the caller's float type `T`
@@ -204,6 +218,13 @@ pub fn laplacian_spectrum<T: Float>(g: &Graph, out: &mut [T]) -> Result<usize, E
 /// - Golub, G. H. and Van Loan, C. F., Matrix Computations (book; not read in the seed session); locator: `missing`; read: `none`.
 /// - mpmath, numpy, scipy and sympy (BSD-3-Clause), value sources of the generator; locator: `routes O, S and X of tools/oracle/gen_fixtures.py; documentation only`; read: `none`.
 ///
+/// # References
+///
+/// - Kind: textbook. Method: `docs/methods/spectrum.md#signless_laplacian_spectrum`
+/// - Biggs, Algebraic Graph Theory: locator missing; read: none; role: algorithm
+/// - Golub and Van Loan, Matrix Computations: locator missing; read: none; role: algorithm
+/// - Gap: no source was read (read: none); the method is named in Biggs and Golub and Van Loan; closed when a source is read and its locator is written
+///
 /// # Number type
 ///
 /// Generic float rule: the result and all arithmetic use the caller's float type `T`
@@ -260,6 +281,13 @@ pub fn signless_laplacian_spectrum<T: Float>(g: &Graph, out: &mut [T]) -> Result
 /// - Biggs, N., Algebraic Graph Theory (book; not read in the seed session); locator: `missing`; read: `none`.
 /// - Golub, G. H. and Van Loan, C. F., Matrix Computations (book; not read in the seed session); locator: `missing`; read: `none`.
 /// - mpmath, numpy, scipy and sympy (BSD-3-Clause), value sources of the generator; locator: `routes O, S and X of tools/oracle/gen_fixtures.py; documentation only`; read: `none`.
+///
+/// # References
+///
+/// - Kind: textbook. Method: `docs/methods/spectrum.md#normalized_laplacian_spectrum`
+/// - Biggs, Algebraic Graph Theory: locator missing; read: none; role: algorithm
+/// - Golub and Van Loan, Matrix Computations: locator missing; read: none; role: algorithm
+/// - Gap: no source was read (read: none); the method is named in Biggs and Golub and Van Loan; closed when a source is read and its locator is written
 ///
 /// # Number type
 ///
