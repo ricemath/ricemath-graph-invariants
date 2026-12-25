@@ -2,11 +2,17 @@
 
 #[cfg(test)]
 mod common;
+mod tool_present;
+
+use tool_present::tool_present;
 
 use std::io::Write;
 use std::process::{Command, Output, Stdio};
 
 fn check(source: Option<&str>) -> Option<Output> {
+    if !tool_present("python3", "--version") {
+        return None;
+    }
     let mut command = Command::new("python3");
     command
         .current_dir(env!("CARGO_MANIFEST_DIR"))

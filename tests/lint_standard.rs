@@ -2,9 +2,15 @@
 
 #[cfg(test)]
 mod common;
+mod tool_present;
+
+use tool_present::tool_present;
 
 #[test]
 fn cfg_attr_checks_every_lint_and_ignores_quoted_reasons() {
+    if !tool_present("python3", "--version") {
+        return;
+    }
     let script = r#"
 import runpy
 checker = runpy.run_path("tools/lint/check_lints.py")
