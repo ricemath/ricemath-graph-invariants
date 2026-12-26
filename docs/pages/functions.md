@@ -112,6 +112,8 @@ These functions give the eigenvalues of a matrix of the graph, from low to high.
 
 **Method:** Cyclic Jacobi iteration.
 
+**Sources:** Kind: textbook. Method: `docs/methods/spectrum.md#adjacency_spectrum`; Biggs, Algebraic Graph Theory: locator missing; read: none; role: algorithm; Golub and Van Loan, Matrix Computations: locator missing; read: none; role: algorithm; Gap: no source was read (read: none); the method is named in Biggs and Golub and Van Loan; closed when a source is read and its locator is written.
+
 ### laplacian_spectrum
 
 **In plain words:** Gives the eigenvalues of the Laplacian matrix. The number of zero values is the number of separate pieces of the graph. Use it for questions about connection and flow.
@@ -127,6 +129,8 @@ These functions give the eigenvalues of a matrix of the graph, from low to high.
 **It fails when:** `out` is too short, or the method does not settle after 64 sweeps.
 
 **Method:** Cyclic Jacobi iteration.
+
+**Sources:** Kind: textbook. Method: `docs/methods/spectrum.md#laplacian_spectrum`; Biggs, Algebraic Graph Theory: locator missing; read: none; role: algorithm; Golub and Van Loan, Matrix Computations: locator missing; read: none; role: algorithm; Gap: no source was read (read: none); the method is named in Biggs and Golub and Van Loan; closed when a source is read and its locator is written.
 
 ### signless_laplacian_spectrum
 
@@ -144,6 +148,8 @@ These functions give the eigenvalues of a matrix of the graph, from low to high.
 
 **Method:** Cyclic Jacobi iteration.
 
+**Sources:** Kind: textbook. Method: `docs/methods/spectrum.md#signless_laplacian_spectrum`; Biggs, Algebraic Graph Theory: locator missing; read: none; role: algorithm; Golub and Van Loan, Matrix Computations: locator missing; read: none; role: algorithm; Gap: no source was read (read: none); the method is named in Biggs and Golub and Van Loan; closed when a source is read and its locator is written.
+
 ### normalized_laplacian_spectrum
 
 **In plain words:** Gives the eigenvalues of the normalized Laplacian matrix. All values are between 0 and 2. Use it to compare graphs of different sizes.
@@ -159,6 +165,8 @@ These functions give the eigenvalues of a matrix of the graph, from low to high.
 **It fails when:** `out` is too short, or the method does not settle after 64 sweeps.
 
 **Method:** Cyclic Jacobi iteration.
+
+**Sources:** Kind: textbook. Method: `docs/methods/spectrum.md#normalized_laplacian_spectrum`; Biggs, Algebraic Graph Theory: locator missing; read: none; role: algorithm; Golub and Van Loan, Matrix Computations: locator missing; read: none; role: algorithm; Gap: no source was read (read: none); the method is named in Biggs and Golub and Van Loan; closed when a source is read and its locator is written.
 
 ## Spanning trees
 
@@ -179,6 +187,8 @@ A spanning tree joins all vertices of a graph with no cycle.
 **It fails when:** the count is above the largest 128-bit whole number (for example, the complete graph on 32 vertices).
 
 **Method:** Determinant of a reduced Laplacian matrix, with three prime moduli (the matrix-tree theorem).
+
+**Sources:** Kind: textbook. Method: `docs/methods/trees.md#spanning_tree_count`; Biggs, Algebraic Graph Theory: locator missing; read: none; role: formula; Godsil, Algebraic Combinatorics: locator missing; read: none; role: formula; Gap: no source was read (read: none); the method is named in Biggs and Godsil; closed when a source is read and its locator is written.
 
 ## Characteristic polynomials
 
@@ -240,7 +250,7 @@ A proper colouring gives each vertex a colour, so that joined vertices have diff
 
 **Method:** Deletion and contraction of edges.
 
-**Sources:** Kind: derived. Method: `docs/methods/chromatic.md#chromatic_polynomial`; Bondy and Murty, Graph Theory: locator missing; read: none; role: see-also; Tutte (1954), A contribution to the theory of chromatic polynomials: locator missing; read: none; role: see-also.
+**Sources:** Kind: derived. Method: `docs/methods/chromatic.md#chromatic_polynomial`; Bondy and Murty, Graph Theory: locator missing; read: none; role: see-also; Tutte (1954), A Contribution to the Theory of Chromatic Polynomials: locator missing; read: none; role: see-also.
 
 ### chromatic_number
 
@@ -280,6 +290,8 @@ The Tutte polynomial is one polynomial that holds many counts of a graph.
 
 **Method:** Deletion and contraction of edges.
 
+**Sources:** Kind: published. Method: `docs/methods/tutte.md#tutte_polynomial`; Tutte (1954), A Contribution to the Theory of Chromatic Polynomials: locator missing; read: none; role: algorithm; Bondy and Murty, Graph Theory: locator missing; read: none; role: algorithm; Gap: no source was read (read: none); the method is named in Tutte (1954) and Bondy and Murty; closed when a source is read and its locator is written.
+
 ## Matchings
 
 A matching is a set of edges that share no vertex.
@@ -300,6 +312,8 @@ A matching is a set of edges that share no vertex.
 
 **Method:** Recursion on edges and vertices.
 
+**Sources:** Kind: derived. Method: `docs/methods/matching.md#matching_polynomial`; Godsil, Algebraic Combinatorics: locator missing; read: none; role: see-also.
+
 ### perfect_matching_count
 
 **In plain words:** Tells you how many ways you can pair all vertices so that each vertex is in one pair. It gives 0 when no such pairing exists.
@@ -315,6 +329,8 @@ A matching is a set of edges that share no vertex.
 **It fails when:** it never fails for a valid graph.
 
 **Method:** Recursion on sets of vertices.
+
+**Sources:** Kind: derived. Method: `docs/methods/matching.md#perfect_matching_count`; Godsil, Algebraic Combinatorics: locator missing; read: none; role: see-also.
 
 ## Independent sets and cliques
 
@@ -506,6 +522,8 @@ A distance is the fewest edges on a trip between two vertices.
 
 **Method:** Search from each vertex that is not yet reached.
 
+**Sources:** Kind: definition. Method: `docs/methods/metric.md#component_count`; Bondy and Murty, Graph Theory: locator missing; read: none; role: see-also.
+
 ### diameter
 
 **In plain words:** Tells you the longest of all the shortest trips between two vertices. Use it to find the worst case for a message that crosses a network.
@@ -521,6 +539,8 @@ A distance is the fewest edges on a trip between two vertices.
 **It fails when:** the graph has no vertices, or the graph is not connected.
 
 **Method:** Breadth-first search from each vertex.
+
+**Sources:** Kind: definition. Method: `docs/methods/metric.md#diameter`; Bondy and Murty, Graph Theory: locator missing; read: none; role: see-also.
 
 ### radius
 
@@ -538,6 +558,8 @@ A distance is the fewest edges on a trip between two vertices.
 
 **Method:** Breadth-first search from each vertex.
 
+**Sources:** Kind: definition. Method: `docs/methods/metric.md#radius`; Bondy and Murty, Graph Theory: locator missing; read: none; role: see-also.
+
 ### wiener_index
 
 **In plain words:** Adds up the shortest distances of all pairs of vertices. Use it as one number for how spread out a network is.
@@ -553,6 +575,8 @@ A distance is the fewest edges on a trip between two vertices.
 **It fails when:** the graph has no vertices, or the graph is not connected.
 
 **Method:** Breadth-first search from each vertex.
+
+**Sources:** Kind: definition. Method: `docs/methods/metric.md#wiener_index`; Bondy and Murty, Graph Theory: locator missing; read: none; role: see-also.
 
 ### girth
 
@@ -570,6 +594,8 @@ A distance is the fewest edges on a trip between two vertices.
 
 **Method:** Breadth-first search from each vertex.
 
+**Sources:** Kind: derived. Method: `docs/methods/metric.md#girth`; Bondy and Murty, Graph Theory: locator missing; read: none; role: see-also.
+
 ### triangle_count
 
 **In plain words:** Tells you how many triangles the graph has. A triangle is three vertices that are all joined. Use it to measure how tightly a network groups.
@@ -585,6 +611,8 @@ A distance is the fewest edges on a trip between two vertices.
 **It fails when:** it never fails for a valid graph.
 
 **Method:** Count of shared neighbours on each edge.
+
+**Sources:** Kind: derived. Method: `docs/methods/metric.md#triangle_count`; Bondy and Murty, Graph Theory: locator missing; read: none; role: see-also.
 
 ## More invariants in Python
 

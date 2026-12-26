@@ -1137,7 +1137,7 @@ The methods are the matrix-tree theorem, Faddeev-LeVerrier recursion, deletion-c
 The code was written new from the mathematical definitions. The books and papers that name these methods are cited, but no text of them was read for the formulas.
 The Python packages mpmath, numpy, scipy and sympy gave reference values only; their source was not read.
 [PROVENANCE.md](https://github.com/ricemath/ricemath-graph-invariants/blob/main/PROVENANCE.md) has the table of sources, with the "Read" column. [NOTICE](https://github.com/ricemath/ricemath-graph-invariants/blob/main/NOTICE) has the recorded provenance.
-The register of sources: 6 works, 94 public functions, 41 with a complete source and method, 53 in the gap list. See [the bibliography](https://github.com/ricemath/ricemath-graph-invariants/blob/main/docs/pages/bibliography.md).
+The register of sources: 8 works, 94 public functions, 71 with a complete source and method, 23 in the gap list. See [the bibliography](https://github.com/ricemath/ricemath-graph-invariants/blob/main/docs/pages/bibliography.md).
 
 ## Release notes
 

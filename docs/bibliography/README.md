@@ -43,5 +43,6 @@ is missing; a direct or via ref has no locator; an incomplete function with an e
 list; a spec citation with `work:` says more in `read` than the register does; a written file differs
 from what `--write` gives. Each message names the function and what to write.
 
-Part 1 covers `charpoly`, `chromatic`, `families`, `graph` and `independence`. The other functions are
-in both gap lists with the reason "next part".
+Part 1 covered `charpoly`, `chromatic`, `families`, `graph` and `independence`. Part 2 covers `matching`,
+`metric`, `poly`, `spectrum`, `trees` and `tutte`. Every public function has an entry; the gap list holds
+the functions whose source nobody read.

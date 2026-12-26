@@ -59,7 +59,7 @@ use crate::poly::IntPoly;
 ///
 /// - Kind: derived. Method: `docs/methods/chromatic.md#chromatic_polynomial`
 /// - Bondy and Murty, Graph Theory: locator missing; read: none; role: see-also
-/// - Tutte (1954), A contribution to the theory of chromatic polynomials: locator missing; read: none; role: see-also
+/// - Tutte (1954), A Contribution to the Theory of Chromatic Polynomials: locator missing; read: none; role: see-also
 ///
 /// # Number type
 ///

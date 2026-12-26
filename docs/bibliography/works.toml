@@ -28,9 +28,13 @@ checked = "no"
 [tutte1954]
 kind = "paper"
 authors = ["Tutte, W. T."]
-title = "A contribution to the theory of chromatic polynomials"
+title = "A Contribution to the Theory of Chromatic Polynomials"
 year = 1954
-checked = "no (the year is the one in spec/chromatic.yaml)"
+container = "Canadian Journal of Mathematics"
+volume = 6
+pages = "80-91"
+doi = "10.4153/cjm-1954-010-9"
+checked = "Crossref register, 2026-12-25"
 
 [otter1948]
 kind = "paper"
@@ -43,3 +47,15 @@ issue = 3
 pages = "583"
 doi = "10.2307/1969046"
 checked = "Crossref register, 2026-12-25"
+
+[lovasz_plummer]
+kind = "book"
+authors = ["Lovasz, L.", "Plummer, M. D."]
+title = "Matching Theory"
+checked = "no"
+
+[golub_van_loan]
+kind = "book"
+authors = ["Golub, G. H.", "Van Loan, C. F."]
+title = "Matrix Computations"
+checked = "no"

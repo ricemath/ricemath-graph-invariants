@@ -239,3 +239,180 @@ method = "docs/methods/graph.md#graphpetersen"
 kind = "definition"
 method = "docs/methods/graph.md#graph-accessors"
 covers = ["Graph::order", "Graph::size", "Graph::has_edge", "Graph::neighbors", "Graph::degree", "Graph::vertex_set", "Graph::edges"]
+
+["matching_polynomial"]
+kind = "derived"
+method = "docs/methods/matching.md#matching_polynomial"
+refs = [{ work = "godsil", locator = "missing", read = "none", role = "see-also" }]
+
+["perfect_matching_count"]
+kind = "derived"
+method = "docs/methods/matching.md#perfect_matching_count"
+refs = [{ work = "godsil", locator = "missing", read = "none", role = "see-also" }]
+
+["matching_number"]
+kind = "derived"
+method = "docs/methods/matching.md#matching_number"
+refs = [{ work = "lovasz_plummer", locator = "missing", read = "none", role = "see-also" }]
+
+["maximum_matching"]
+kind = "derived"
+method = "docs/methods/matching.md#maximum_matching"
+refs = [{ work = "lovasz_plummer", locator = "missing", read = "none", role = "see-also" }]
+
+["edge_cover_number"]
+kind = "derived"
+method = "docs/methods/matching.md#edge_cover_number"
+refs = [{ work = "lovasz_plummer", locator = "missing", read = "none", role = "see-also" }]
+
+["hosoya_index"]
+kind = "definition"
+method = "docs/methods/matching.md#hosoya_index"
+refs = [{ work = "lovasz_plummer", locator = "missing", read = "none", role = "see-also" }]
+
+["component_count"]
+kind = "definition"
+method = "docs/methods/metric.md#component_count"
+refs = [{ work = "bondy_murty", locator = "missing", read = "none", role = "see-also" }]
+
+["diameter"]
+kind = "definition"
+method = "docs/methods/metric.md#diameter"
+refs = [{ work = "bondy_murty", locator = "missing", read = "none", role = "see-also" }]
+
+["radius"]
+kind = "definition"
+method = "docs/methods/metric.md#radius"
+refs = [{ work = "bondy_murty", locator = "missing", read = "none", role = "see-also" }]
+
+["wiener_index"]
+kind = "definition"
+method = "docs/methods/metric.md#wiener_index"
+refs = [{ work = "bondy_murty", locator = "missing", read = "none", role = "see-also" }]
+
+["eccentricity"]
+kind = "definition"
+method = "docs/methods/metric.md#eccentricity"
+refs = [{ work = "bondy_murty", locator = "missing", read = "none", role = "see-also" }]
+
+["center"]
+kind = "definition"
+method = "docs/methods/metric.md#center"
+refs = [{ work = "bondy_murty", locator = "missing", read = "none", role = "see-also" }]
+
+["periphery"]
+kind = "definition"
+method = "docs/methods/metric.md#periphery"
+refs = [{ work = "bondy_murty", locator = "missing", read = "none", role = "see-also" }]
+
+["girth"]
+kind = "derived"
+method = "docs/methods/metric.md#girth"
+refs = [{ work = "bondy_murty", locator = "missing", read = "none", role = "see-also" }]
+
+["triangle_count"]
+kind = "derived"
+method = "docs/methods/metric.md#triangle_count"
+refs = [{ work = "bondy_murty", locator = "missing", read = "none", role = "see-also" }]
+
+["is_bipartite"]
+kind = "derived"
+method = "docs/methods/metric.md#is_bipartite"
+refs = [{ work = "bondy_murty", locator = "missing", read = "none", role = "see-also" }]
+
+["odd_girth"]
+kind = "derived"
+method = "docs/methods/metric.md#odd_girth"
+refs = [{ work = "bondy_murty", locator = "missing", read = "none", role = "see-also" }]
+
+["hyper_wiener_index"]
+kind = "definition"
+method = "docs/methods/metric.md#hyper_wiener_index"
+refs = [{ work = "bondy_murty", locator = "missing", read = "none", role = "see-also" }]
+note = "The section gives the formula that the code uses as the definition. The register names no source for the name of the index."
+
+["degree_distance"]
+kind = "definition"
+method = "docs/methods/metric.md#degree_distance"
+refs = [{ work = "bondy_murty", locator = "missing", read = "none", role = "see-also" }]
+note = "The section gives the formula that the code uses as the definition. The register names no source for the name of the index."
+
+["gutman_index"]
+kind = "definition"
+method = "docs/methods/metric.md#gutman_index"
+refs = [{ work = "bondy_murty", locator = "missing", read = "none", role = "see-also" }]
+note = "The section gives the formula that the code uses as the definition. The register names no source for the name of the index."
+
+["IntPoly::*"]
+kind = "definition"
+method = "docs/methods/poly.md#intpoly-accessors"
+covers = ["IntPoly::coefficients", "IntPoly::coefficient", "IntPoly::degree"]
+
+["IntPoly::from_coefficients"]
+kind = "definition"
+method = "docs/methods/poly.md#intpolyfrom_coefficients"
+
+["IntPoly::evaluate"]
+kind = "definition"
+method = "docs/methods/poly.md#intpolyevaluate"
+
+["TuttePoly::*"]
+kind = "definition"
+method = "docs/methods/poly.md#tuttepoly-accessors"
+covers = ["TuttePoly::coefficient", "TuttePoly::x_degree", "TuttePoly::y_degree"]
+
+["TuttePoly::from_coefficients"]
+kind = "definition"
+method = "docs/methods/poly.md#tuttepolyfrom_coefficients"
+
+["TuttePoly::evaluate"]
+kind = "definition"
+method = "docs/methods/poly.md#tuttepolyevaluate"
+
+["adjacency_spectrum"]
+kind = "textbook"
+method = "docs/methods/spectrum.md#adjacency_spectrum"
+refs = [{ work = "biggs", locator = "missing", read = "none", role = "algorithm" }, { work = "golub_van_loan", locator = "missing", read = "none", role = "algorithm" }]
+note = "The code builds the matrix and runs the cyclic Jacobi method. The register names no source that was read for the method or for its accuracy bound."
+
+["laplacian_spectrum"]
+kind = "textbook"
+method = "docs/methods/spectrum.md#laplacian_spectrum"
+refs = [{ work = "biggs", locator = "missing", read = "none", role = "algorithm" }, { work = "golub_van_loan", locator = "missing", read = "none", role = "algorithm" }]
+note = "The code builds the matrix and runs the cyclic Jacobi method. The register names no source that was read for the method or for its accuracy bound."
+
+["signless_laplacian_spectrum"]
+kind = "textbook"
+method = "docs/methods/spectrum.md#signless_laplacian_spectrum"
+refs = [{ work = "biggs", locator = "missing", read = "none", role = "algorithm" }, { work = "golub_van_loan", locator = "missing", read = "none", role = "algorithm" }]
+note = "The code builds the matrix and runs the cyclic Jacobi method. The register names no source that was read for the method or for its accuracy bound."
+
+["normalized_laplacian_spectrum"]
+kind = "textbook"
+method = "docs/methods/spectrum.md#normalized_laplacian_spectrum"
+refs = [{ work = "biggs", locator = "missing", read = "none", role = "algorithm" }, { work = "golub_van_loan", locator = "missing", read = "none", role = "algorithm" }]
+note = "The code builds the matrix and runs the cyclic Jacobi method. The register names no source that was read for the method or for its accuracy bound."
+
+["spanning_tree_count"]
+kind = "textbook"
+method = "docs/methods/trees.md#spanning_tree_count"
+refs = [{ work = "biggs", locator = "missing", read = "none", role = "formula" }, { work = "godsil", locator = "missing", read = "none", role = "formula" }]
+note = "The code uses the matrix-tree theorem with modular determinants and the Chinese remainder theorem. The register names no source that was read for the theorem."
+
+["tutte_polynomial"]
+kind = "published"
+method = "docs/methods/tutte.md#tutte_polynomial"
+refs = [{ work = "tutte1954", locator = "missing", read = "none", role = "algorithm" }, { work = "bondy_murty", locator = "missing", read = "none", role = "algorithm" }]
+note = "The publication data of Tutte (1954) were checked in Crossref; the text was not read, so the locator is missing."
+
+["flow_polynomial"]
+kind = "published"
+method = "docs/methods/tutte.md#flow_polynomial"
+refs = [{ work = "tutte1954", locator = "missing", read = "none", role = "formula" }]
+note = "The code uses F(G, x) = (-1)^s T(G; 0, 1 - x). The register names no source that was read for this identity."
+
+["reliability_polynomial"]
+kind = "published"
+method = "docs/methods/tutte.md#reliability_polynomial"
+refs = [{ work = "tutte1954", locator = "missing", read = "none", role = "formula" }]
+note = "The code uses a sum over the Tutte coefficients. The register names no source that was read for this identity."

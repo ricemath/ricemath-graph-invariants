@@ -77,6 +77,11 @@ fn distances(g: &Graph, source: usize) -> [usize; MAX_VERTICES] {
 /// - Bondy, J. A. and Murty, U. S. R., Graph Theory (book; not read in the seed session); locator: `missing`; read: `none`.
 /// - mpmath, numpy, scipy and sympy (BSD-3-Clause), value sources of the generator; locator: `routes O, S and X of tools/oracle/gen_fixtures.py; documentation only`; read: `none`.
 ///
+/// # References
+///
+/// - Kind: definition. Method: `docs/methods/metric.md#component_count`
+/// - Bondy and Murty, Graph Theory: locator missing; read: none; role: see-also
+///
 /// # Number type
 ///
 /// Exact-integer exemption: exact results in the spec types `usize`, `u64`;
@@ -169,6 +174,11 @@ fn distance_stats(g: &Graph) -> Result<(usize, usize, u64), Error> {
 /// - Bondy, J. A. and Murty, U. S. R., Graph Theory (book; not read in the seed session); locator: `missing`; read: `none`.
 /// - mpmath, numpy, scipy and sympy (BSD-3-Clause), value sources of the generator; locator: `routes O, S and X of tools/oracle/gen_fixtures.py; documentation only`; read: `none`.
 ///
+/// # References
+///
+/// - Kind: definition. Method: `docs/methods/metric.md#diameter`
+/// - Bondy and Murty, Graph Theory: locator missing; read: none; role: see-also
+///
 /// # Number type
 ///
 /// Exact-integer exemption: exact results in the spec types `usize`, `u64`;
@@ -223,6 +233,11 @@ pub fn diameter(g: &Graph) -> Result<usize, Error> {
 /// Citation status from `spec/metric.yaml` (copied; `read: none` means no source text was read):
 /// - Bondy, J. A. and Murty, U. S. R., Graph Theory (book; not read in the seed session); locator: `missing`; read: `none`.
 /// - mpmath, numpy, scipy and sympy (BSD-3-Clause), value sources of the generator; locator: `routes O, S and X of tools/oracle/gen_fixtures.py; documentation only`; read: `none`.
+///
+/// # References
+///
+/// - Kind: definition. Method: `docs/methods/metric.md#radius`
+/// - Bondy and Murty, Graph Theory: locator missing; read: none; role: see-also
 ///
 /// # Number type
 ///
@@ -280,6 +295,11 @@ pub fn radius(g: &Graph) -> Result<usize, Error> {
 /// - Bondy, J. A. and Murty, U. S. R., Graph Theory (book; not read in the seed session); locator: `missing`; read: `none`.
 /// - mpmath, numpy, scipy and sympy (BSD-3-Clause), value sources of the generator; locator: `routes O, S and X of tools/oracle/gen_fixtures.py; documentation only`; read: `none`.
 ///
+/// # References
+///
+/// - Kind: definition. Method: `docs/methods/metric.md#wiener_index`
+/// - Bondy and Murty, Graph Theory: locator missing; read: none; role: see-also
+///
 /// # Number type
 ///
 /// Exact-integer exemption: exact results in the spec types `usize`, `u64`;
@@ -333,6 +353,11 @@ pub fn wiener_index(g: &Graph) -> Result<u64, Error> {
 /// Citation status from `spec/metric.yaml` (copied; `read: none` means no source text was read):
 /// - Bondy, J. A. and Murty, U. S. R., Graph Theory (book; not read in the seed session); locator: `missing`; read: `none`.
 /// - mpmath, numpy, scipy and sympy (BSD-3-Clause), value sources of the generator; locator: `routes O, S and X of tools/oracle/gen_fixtures.py; documentation only`; read: `none`.
+///
+/// # References
+///
+/// - Kind: derived. Method: `docs/methods/metric.md#girth`
+/// - Bondy and Murty, Graph Theory: locator missing; read: none; role: see-also
 ///
 /// # Number type
 ///
@@ -393,6 +418,11 @@ pub fn girth(g: &Graph) -> Result<usize, Error> {
 /// - Bondy, J. A. and Murty, U. S. R., Graph Theory (book; not read in the seed session); locator: `missing`; read: `none`.
 /// - mpmath, numpy, scipy and sympy (BSD-3-Clause), value sources of the generator; locator: `routes O, S and X of tools/oracle/gen_fixtures.py; documentation only`; read: `none`.
 ///
+/// # References
+///
+/// - Kind: derived. Method: `docs/methods/metric.md#triangle_count`
+/// - Bondy and Murty, Graph Theory: locator missing; read: none; role: see-also
+///
 /// # Number type
 ///
 /// Exact-integer exemption: exact results in the spec types `usize`, `u64`;
@@ -431,6 +461,11 @@ pub fn triangle_count(g: &Graph) -> u64 {
 ///
 /// Citation status from `spec/metric_more.yaml` (copied; `read: none` means no source text was read):
 /// - Bondy, J. A. and Murty, U. S. R., Graph Theory; locator: `missing`; read: `none`.
+///
+/// # References
+///
+/// - Kind: definition. Method: `docs/methods/metric.md#eccentricity`
+/// - Bondy and Murty, Graph Theory: locator missing; read: none; role: see-also
 ///
 /// # Number type
 ///
@@ -478,6 +513,11 @@ fn extremal_vertices(g: &Graph, minimum: bool) -> Result<u32, Error> {
 /// Citation status from `spec/metric_more.yaml` (copied; `read: none` means no source text was read):
 /// - Bondy, J. A. and Murty, U. S. R., Graph Theory; locator: `missing`; read: `none`.
 ///
+/// # References
+///
+/// - Kind: definition. Method: `docs/methods/metric.md#center`
+/// - Bondy and Murty, Graph Theory: locator missing; read: none; role: see-also
+///
 /// # Number type
 ///
 /// Exact-integer exemption: exact results in the spec types `usize`, `u32`, `bool`, `u64`;
@@ -503,6 +543,11 @@ pub fn center(g: &Graph) -> Result<u32, Error> {
 /// Citation status from `spec/metric_more.yaml` (copied; `read: none` means no source text was read):
 /// - Bondy, J. A. and Murty, U. S. R., Graph Theory; locator: `missing`; read: `none`.
 ///
+/// # References
+///
+/// - Kind: definition. Method: `docs/methods/metric.md#periphery`
+/// - Bondy and Murty, Graph Theory: locator missing; read: none; role: see-also
+///
 /// # Number type
 ///
 /// Exact-integer exemption: exact results in the spec types `usize`, `u32`, `bool`, `u64`;
@@ -525,6 +570,11 @@ pub fn periphery(g: &Graph) -> Result<u32, Error> {
 ///
 /// Citation status from `spec/metric_more.yaml` (copied; `read: none` means no source text was read):
 /// - Bondy, J. A. and Murty, U. S. R., Graph Theory; locator: `missing`; read: `none`.
+///
+/// # References
+///
+/// - Kind: derived. Method: `docs/methods/metric.md#is_bipartite`
+/// - Bondy and Murty, Graph Theory: locator missing; read: none; role: see-also
 ///
 /// # Number type
 ///
@@ -552,6 +602,11 @@ pub fn is_bipartite(g: &Graph) -> bool {
 ///
 /// Citation status from `spec/metric_more.yaml` (copied; `read: none` means no source text was read):
 /// - Bondy, J. A. and Murty, U. S. R., Graph Theory; locator: `missing`; read: `none`.
+///
+/// # References
+///
+/// - Kind: derived. Method: `docs/methods/metric.md#odd_girth`
+/// - Bondy and Murty, Graph Theory: locator missing; read: none; role: see-also
 ///
 /// # Number type
 ///
@@ -625,6 +680,11 @@ fn weighted_distances(g: &Graph, kind: u8) -> Result<u64, Error> {
 /// Citation status from `spec/metric_more.yaml` (copied; `read: none` means no source text was read):
 /// - Bondy, J. A. and Murty, U. S. R., Graph Theory; locator: `missing`; read: `none`.
 ///
+/// # References
+///
+/// - Kind: definition. Method: `docs/methods/metric.md#hyper_wiener_index`
+/// - Bondy and Murty, Graph Theory: locator missing; read: none; role: see-also
+///
 /// # Number type
 ///
 /// Exact-integer exemption: exact results in the spec types `usize`, `u32`, `bool`, `u64`;
@@ -650,6 +710,11 @@ pub fn hyper_wiener_index(g: &Graph) -> Result<u64, Error> {
 /// Citation status from `spec/metric_more.yaml` (copied; `read: none` means no source text was read):
 /// - Bondy, J. A. and Murty, U. S. R., Graph Theory; locator: `missing`; read: `none`.
 ///
+/// # References
+///
+/// - Kind: definition. Method: `docs/methods/metric.md#degree_distance`
+/// - Bondy and Murty, Graph Theory: locator missing; read: none; role: see-also
+///
 /// # Number type
 ///
 /// Exact-integer exemption: exact results in the spec types `usize`, `u32`, `bool`, `u64`;
@@ -674,6 +739,11 @@ pub fn degree_distance(g: &Graph) -> Result<u64, Error> {
 ///
 /// Citation status from `spec/metric_more.yaml` (copied; `read: none` means no source text was read):
 /// - Bondy, J. A. and Murty, U. S. R., Graph Theory; locator: `missing`; read: `none`.
+///
+/// # References
+///
+/// - Kind: definition. Method: `docs/methods/metric.md#gutman_index`
+/// - Bondy and Murty, Graph Theory: locator missing; read: none; role: see-also
 ///
 /// # Number type
 ///
