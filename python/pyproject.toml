@@ -6,7 +6,7 @@ build-backend = "maturin"
 
 [project]
 name = "pyrmathgraphinvariants"
-version = "0.1.2"
+version = "0.2.0"
 description = "Count and measure things in a network, such as spanning trees, distances and colourings, with exact results."
 keywords = ["graph", "graph theory", "network", "invariants", "polynomial", "spanning tree", "chromatic polynomial", "spectrum", "combinatorics"]
 license = "MIT OR Apache-2.0"

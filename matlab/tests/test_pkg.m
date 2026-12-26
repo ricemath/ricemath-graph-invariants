@@ -31,7 +31,7 @@ function test_pkg(folder, archive)
     end
     archive = build_pkg(fullfile(folder, 'build'), mex_file);
     contents = dir(fullfile(folder, 'build'));
-    assert(sort({contents.name}), {'.', '..', 'ricemath-graphinvariants-0.1.2.tar.gz'});
+    assert(sort({contents.name}), {'.', '..', 'ricemath-graphinvariants-0.2.0.tar.gz'});
     unpacked = fullfile(folder, 'unpacked');
     mkdir(unpacked);
     [status, output] = system(['tar -xzf ', shell_quote(archive), ...
