@@ -4,10 +4,11 @@
 #[cfg(test)]
 mod common;
 
-use ricemath_graph_invariants::chromatic::acyclic_orientation_count;
+use ricemath_graph_invariants::Graph;
 use ricemath_graph_invariants::charpoly::{
     characteristic_polynomial, laplacian_characteristic_polynomial,
 };
+use ricemath_graph_invariants::chromatic::acyclic_orientation_count;
 use ricemath_graph_invariants::families::{
     labeled_forest_count, labeled_rooted_tree_count, labeled_tree_count,
     unlabeled_connected_graph_count, unlabeled_forest_count, unlabeled_graph_count,
@@ -17,7 +18,6 @@ use ricemath_graph_invariants::independence::independent_domination_number;
 use ricemath_graph_invariants::spectrum::laplacian_spectrum;
 use ricemath_graph_invariants::trees::spanning_tree_count;
 use ricemath_graph_invariants::tutte::{flow_polynomial, reliability_polynomial};
-use ricemath_graph_invariants::Graph;
 
 /// Spectrum of L of the path P3: trace L = 2m = 4 and trace L^2 = sum of deg^2 + 2m = 10.
 #[test]
@@ -58,14 +58,20 @@ fn tutte_identities() {
     let k3 = Graph::complete(3).unwrap();
     assert_eq!(acyclic_orientation_count(&k3), Ok(6));
     assert_eq!(flow_polynomial(&k3).unwrap().coefficients(), &[-1, 1]);
-    assert_eq!(reliability_polynomial(&k3).unwrap().coefficients(), &[0, 0, 3, -2]);
+    assert_eq!(
+        reliability_polynomial(&k3).unwrap().coefficients(),
+        &[0, 0, 3, -2]
+    );
 }
 
 /// Smallest maximal independent set: P4 has {2,3}-type sets of size 2, K_{1,3} has size 1.
 #[test]
 fn independent_domination() {
     assert_eq!(independent_domination_number(&Graph::path(4).unwrap()), 2);
-    assert_eq!(independent_domination_number(&Graph::complete_bipartite(1, 3).unwrap()), 1);
+    assert_eq!(
+        independent_domination_number(&Graph::complete_bipartite(1, 3).unwrap()),
+        1
+    );
 }
 
 /// Burnside and Euler transform counts (n = 4 graphs: 11; connected: 6; rooted trees n = 5:
