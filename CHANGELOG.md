@@ -1,5 +1,9 @@
 # Release notes
 
+## Unreleased
+
+- CI: the GitHub gate runs for pushes to `main`, `dev-*` and `release/**`, for tags and for pull requests, not for each `task/...` branch push; a newer run on the same branch cancels the older one.
+
 ## [0.2.0]
 
 No package registry has this version yet. Go tag: `go/v0.2.0`.
