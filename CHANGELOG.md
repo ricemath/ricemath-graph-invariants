@@ -1,8 +1,8 @@
 # Release notes
 
-## 0.2.0
+## [0.2.0]
 
-No package registry has this version yet.
+No package registry has this version yet. Go tag: `go/v0.2.0`.
 
 ### Breaking changes
 
