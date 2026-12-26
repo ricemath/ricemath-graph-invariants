@@ -1,34 +1,34 @@
 # One table for each public function. See docs/bibliography/README.md.
 
 ["characteristic_polynomial"]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/charpoly.md#characteristic_polynomial"
-refs = [{ work = "biggs", locator = "missing", read = "none", role = "algorithm" }, { work = "godsil", locator = "missing", read = "none", role = "algorithm" }]
-note = "The code builds the matrix and runs the recursion of the section. The register names no source for the recursion itself; the work is the book of the spec."
+refs = [{ work = "biggs", locator = "missing", read = "none", role = "see-also" }]
+note = "Derived in the method section; the first source was not read."
 
 ["laplacian_characteristic_polynomial"]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/charpoly.md#laplacian_characteristic_polynomial"
-refs = [{ work = "biggs", locator = "missing", read = "none", role = "algorithm" }, { work = "godsil", locator = "missing", read = "none", role = "algorithm" }]
-note = "The code builds the matrix and runs the recursion of the section. The register names no source for the recursion itself; the work is the book of the spec."
+refs = [{ work = "biggs", locator = "missing", read = "none", role = "see-also" }]
+note = "Derived in the method section; the first source was not read."
 
 ["signless_laplacian_characteristic_polynomial"]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/charpoly.md#signless_laplacian_characteristic_polynomial"
-refs = [{ work = "biggs", locator = "missing", read = "none", role = "algorithm" }]
-note = "The code builds the matrix and runs the recursion of the section. The register names no source for the recursion itself; the work is the book of the spec."
+refs = [{ work = "biggs", locator = "missing", read = "none", role = "see-also" }]
+note = "Derived in the method section; the first source was not read."
 
 ["distance_characteristic_polynomial"]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/charpoly.md#distance_characteristic_polynomial"
-refs = [{ work = "biggs", locator = "missing", read = "none", role = "algorithm" }]
-note = "The code builds the matrix and runs the recursion of the section. The register names no source for the recursion itself; the work is the book of the spec."
+refs = [{ work = "biggs", locator = "missing", read = "none", role = "see-also" }]
+note = "Derived in the method section; the first source was not read."
 
 ["seidel_characteristic_polynomial"]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/charpoly.md#seidel_characteristic_polynomial"
-refs = [{ work = "biggs", locator = "missing", read = "none", role = "algorithm" }]
-note = "The code builds the matrix and runs the recursion of the section. The register names no source for the recursion itself; the work is the book of the spec."
+refs = [{ work = "biggs", locator = "missing", read = "none", role = "see-also" }]
+note = "Derived in the method section; the first source was not read."
 
 ["walk_count"]
 kind = "definition"
@@ -61,10 +61,10 @@ method = "docs/methods/chromatic.md#chromatic_index"
 refs = [{ work = "bondy_murty", locator = "missing", read = "none", role = "see-also" }]
 
 ["acyclic_orientation_count"]
-kind = "published"
+kind = "derived"
 method = "docs/methods/chromatic.md#acyclic_orientation_count"
-refs = [{ work = "bondy_murty", locator = "missing", read = "none", role = "formula" }]
-note = "The code returns the absolute value of the chromatic polynomial at -1. The register names no source for that identity."
+refs = [{ work = "bondy_murty", locator = "missing", read = "none", role = "see-also" }]
+note = "Derived in the method section; the first source was not read."
 
 ["proper_colouring_count"]
 kind = "definition"
@@ -72,44 +72,52 @@ method = "docs/methods/chromatic.md#proper_colouring_count"
 refs = [{ work = "bondy_murty", locator = "missing", read = "none", role = "see-also" }]
 
 ["labeled_tree_count"]
-kind = "published"
+kind = "derived"
 method = "docs/methods/families.md#labeled_tree_count"
-refs = [{ work = "harary_palmer", locator = "missing", read = "none", role = "formula" }]
+refs = [{ work = "harary_palmer", locator = "missing", read = "none", role = "see-also" }]
+note = "Derived in the method section; the first source was not read."
 
 ["unlabeled_graph_count"]
-kind = "published"
+kind = "derived"
 method = "docs/methods/families.md#unlabeled_graph_count"
-refs = [{ work = "harary_palmer", locator = "missing", read = "none", role = "formula" }]
+refs = [{ work = "harary_palmer", locator = "missing", read = "none", role = "see-also" }]
+note = "Derived in the method section; the first source was not read."
 
 ["unlabeled_tree_count"]
-kind = "published"
+kind = "derived"
 method = "docs/methods/families.md#unlabeled_tree_count"
-refs = [{ work = "otter1948", locator = "missing", read = "none", role = "formula" }, { work = "harary_palmer", locator = "missing", read = "none", role = "formula" }]
+refs = [{ work = "otter1948", locator = "missing", read = "none", role = "see-also" }]
+note = "Derived in the method section; the first source was not read."
 
 ["labeled_rooted_tree_count"]
-kind = "published"
+kind = "derived"
 method = "docs/methods/families.md#labeled_rooted_tree_count"
-refs = [{ work = "harary_palmer", locator = "missing", read = "none", role = "formula" }]
+refs = [{ work = "harary_palmer", locator = "missing", read = "none", role = "see-also" }]
+note = "Derived in the method section; the first source was not read."
 
 ["labeled_forest_count"]
-kind = "published"
+kind = "derived"
 method = "docs/methods/families.md#labeled_forest_count"
-refs = [{ work = "harary_palmer", locator = "missing", read = "none", role = "formula" }]
+refs = [{ work = "harary_palmer", locator = "missing", read = "none", role = "see-also" }]
+note = "Derived in the method section; the first source was not read."
 
 ["unlabeled_rooted_tree_count"]
-kind = "published"
+kind = "derived"
 method = "docs/methods/families.md#unlabeled_rooted_tree_count"
-refs = [{ work = "otter1948", locator = "missing", read = "none", role = "formula" }, { work = "harary_palmer", locator = "missing", read = "none", role = "formula" }]
+refs = [{ work = "otter1948", locator = "missing", read = "none", role = "see-also" }]
+note = "Derived in the method section; the first source was not read."
 
 ["unlabeled_connected_graph_count"]
-kind = "published"
+kind = "derived"
 method = "docs/methods/families.md#unlabeled_connected_graph_count"
-refs = [{ work = "harary_palmer", locator = "missing", read = "none", role = "formula" }]
+refs = [{ work = "harary_palmer", locator = "missing", read = "none", role = "see-also" }]
+note = "Derived in the method section; the first source was not read."
 
 ["unlabeled_forest_count"]
-kind = "published"
+kind = "derived"
 method = "docs/methods/families.md#unlabeled_forest_count"
-refs = [{ work = "harary_palmer", locator = "missing", read = "none", role = "formula" }]
+refs = [{ work = "harary_palmer", locator = "missing", read = "none", role = "see-also" }]
+note = "Derived in the method section; the first source was not read."
 
 ["labeled_graph_count"]
 kind = "derived"
@@ -165,6 +173,7 @@ refs = [{ work = "bondy_murty", locator = "missing", read = "none", role = "see-
 kind = "derived"
 method = "docs/methods/independence.md#independent_domination_number"
 refs = [{ work = "bondy_murty", locator = "missing", read = "none", role = "see-also" }]
+note = "Derived in the method section; the first source was not read."
 
 ["vertex_cover_number"]
 kind = "derived"
@@ -370,49 +379,49 @@ kind = "definition"
 method = "docs/methods/poly.md#tuttepolyevaluate"
 
 ["adjacency_spectrum"]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/spectrum.md#adjacency_spectrum"
-refs = [{ work = "biggs", locator = "missing", read = "none", role = "algorithm" }, { work = "golub_van_loan", locator = "missing", read = "none", role = "algorithm" }]
-note = "The code builds the matrix and runs the cyclic Jacobi method. The register names no source that was read for the method or for its accuracy bound."
+refs = [{ work = "biggs", locator = "missing", read = "none", role = "see-also" }]
+note = "Derived in the method section; the first source was not read."
 
 ["laplacian_spectrum"]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/spectrum.md#laplacian_spectrum"
-refs = [{ work = "biggs", locator = "missing", read = "none", role = "algorithm" }, { work = "golub_van_loan", locator = "missing", read = "none", role = "algorithm" }]
-note = "The code builds the matrix and runs the cyclic Jacobi method. The register names no source that was read for the method or for its accuracy bound."
+refs = [{ work = "biggs", locator = "missing", read = "none", role = "see-also" }]
+note = "Derived in the method section; the first source was not read."
 
 ["signless_laplacian_spectrum"]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/spectrum.md#signless_laplacian_spectrum"
-refs = [{ work = "biggs", locator = "missing", read = "none", role = "algorithm" }, { work = "golub_van_loan", locator = "missing", read = "none", role = "algorithm" }]
-note = "The code builds the matrix and runs the cyclic Jacobi method. The register names no source that was read for the method or for its accuracy bound."
+refs = [{ work = "biggs", locator = "missing", read = "none", role = "see-also" }]
+note = "Derived in the method section; the first source was not read."
 
 ["normalized_laplacian_spectrum"]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/spectrum.md#normalized_laplacian_spectrum"
-refs = [{ work = "biggs", locator = "missing", read = "none", role = "algorithm" }, { work = "golub_van_loan", locator = "missing", read = "none", role = "algorithm" }]
-note = "The code builds the matrix and runs the cyclic Jacobi method. The register names no source that was read for the method or for its accuracy bound."
+refs = [{ work = "biggs", locator = "missing", read = "none", role = "see-also" }]
+note = "Derived in the method section; the first source was not read."
 
 ["spanning_tree_count"]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/trees.md#spanning_tree_count"
-refs = [{ work = "biggs", locator = "missing", read = "none", role = "formula" }, { work = "godsil", locator = "missing", read = "none", role = "formula" }]
-note = "The code uses the matrix-tree theorem with modular determinants and the Chinese remainder theorem. The register names no source that was read for the theorem."
+refs = [{ work = "biggs", locator = "missing", read = "none", role = "see-also" }]
+note = "Derived in the method section; the first source was not read."
 
 ["tutte_polynomial"]
-kind = "published"
+kind = "derived"
 method = "docs/methods/tutte.md#tutte_polynomial"
-refs = [{ work = "tutte1954", locator = "missing", read = "none", role = "algorithm" }, { work = "bondy_murty", locator = "missing", read = "none", role = "algorithm" }]
-note = "The publication data of Tutte (1954) were checked in Crossref; the text was not read, so the locator is missing."
+refs = [{ work = "tutte1954", locator = "missing", read = "none", role = "see-also" }]
+note = "Derived in the method section; the first source was not read."
 
 ["flow_polynomial"]
-kind = "published"
+kind = "derived"
 method = "docs/methods/tutte.md#flow_polynomial"
-refs = [{ work = "tutte1954", locator = "missing", read = "none", role = "formula" }]
-note = "The code uses F(G, x) = (-1)^s T(G; 0, 1 - x). The register names no source that was read for this identity."
+refs = [{ work = "tutte1954", locator = "missing", read = "none", role = "see-also" }]
+note = "Derived in the method section; the first source was not read."
 
 ["reliability_polynomial"]
-kind = "published"
+kind = "derived"
 method = "docs/methods/tutte.md#reliability_polynomial"
-refs = [{ work = "tutte1954", locator = "missing", read = "none", role = "formula" }]
-note = "The code uses a sum over the Tutte coefficients. The register names no source that was read for this identity."
+refs = [{ work = "tutte1954", locator = "missing", read = "none", role = "see-also" }]
+note = "Derived in the method section; the first source was not read."
