@@ -189,9 +189,10 @@ for tool in python3 node git; do
   printf '#!/bin/sh\necho "%s is not available in the package test" >&2\nexit 127\n' "$tool" > "$pkg_tmp/bin/$tool"
   chmod +x "$pkg_tmp/bin/$tool"
 done
+# CARGO_MANIFEST_DIR is baked into the test binaries; a cached build of an earlier folder would read a deleted path.
 pkg_log="$pkg_tmp/test.log"
 pkg_status=0
-(cd "$pkg_tmp"/unpacked/ricemath-graph-invariants-* && PATH="$pkg_tmp/bin" CARGO_TARGET_DIR="$pkg_root/target/package-test" cargo test --offline) >"$pkg_log" 2>&1 || pkg_status=$?
+(cd "$pkg_tmp"/unpacked/ricemath-graph-invariants-* && export PATH="$pkg_tmp/bin" CARGO_TARGET_DIR="$pkg_root/target/package-test" && cargo clean --offline -p ricemath-graph-invariants && cargo test --offline) >"$pkg_log" 2>&1 || pkg_status=$?
 pkg_total=$(python3 -I -c '
 import re, sys
 print(sum(int(n) for n in re.findall(r"^test result: ok\. (\d+) passed", open(sys.argv[1], errors="replace").read(), re.M)))
