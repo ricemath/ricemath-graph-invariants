@@ -1,3 +1,0 @@
-start: fix package test failing: tests/charpoly.rs reads tests/fixtures not in package; plan: exclude or include fixtures
-fixed: cargo clean -p in gate package step (stale CARGO_MANIFEST_DIR)
-- 2026-12-26T15:13:08Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: .git-msg/GRAPHINV-PYPI-NAME-PYRMATH-fix.txt, .git-msg/GRAPHINV-PYPI-NAME-PYRMATH.txt, .github/cross.toml, .github/workflows/release-ci.yml, .gitignore, CHANGELOG.md, Cargo.toml, capi/tests/release_ci_package.rs, docs/ci-template.md, docs/sources/ci-template/release-ci.yml, docs/worker-notes/demand-ee71accc3d5b4164b2b2803bbef1be42.md, tools/gate.sh.
