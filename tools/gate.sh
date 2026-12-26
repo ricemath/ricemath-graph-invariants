@@ -172,6 +172,40 @@ if size > LIMIT:
 print(f"crates.io package: {len(files)} files, archive {size} bytes")
 PY
 
+step "crates.io package: the unpacked package passes its own tests (no python3, node or git)"
+pkg_root=$PWD
+pkg_tmp=$(python3 -I -c 'import tempfile; print(tempfile.mkdtemp(prefix="graphinv-package-"))')
+pkg_cleanup() { python3 -I -c 'import shutil, sys; shutil.rmtree(sys.argv[1], ignore_errors=True)' "$pkg_tmp"; }
+cargo package --no-verify --allow-dirty --offline >/dev/null || { pkg_rc=$?; pkg_cleanup; exit "$pkg_rc"; }
+pkg_crates=(target/package/ricemath-graph-invariants-*.crate)
+if [ "${#pkg_crates[@]}" -ne 1 ] || [ ! -f "${pkg_crates[0]}" ]; then pkg_cleanup; fail "expected exactly one .crate file"; fi
+mkdir "$pkg_tmp/unpacked" "$pkg_tmp/bin"
+python3 -I -c 'import sys, tarfile; tarfile.open(sys.argv[1]).extractall(sys.argv[2], filter="data")' "${pkg_crates[0]}" "$pkg_tmp/unpacked"
+for tool in cargo rustc cc gcc ld as ar; do
+  tool_path=$(command -v "$tool") || { pkg_cleanup; fail "package test needs $tool"; }
+  ln -s "$tool_path" "$pkg_tmp/bin/$tool"
+done
+for tool in python3 node git; do
+  printf '#!/bin/sh\necho "%s is not available in the package test" >&2\nexit 127\n' "$tool" > "$pkg_tmp/bin/$tool"
+  chmod +x "$pkg_tmp/bin/$tool"
+done
+# CARGO_MANIFEST_DIR is baked into the test binaries; a cached build of an earlier folder would read a deleted path.
+pkg_log="$pkg_tmp/test.log"
+pkg_status=0
+(cd "$pkg_tmp"/unpacked/ricemath-graph-invariants-* && export PATH="$pkg_tmp/bin" CARGO_TARGET_DIR="$pkg_root/target/package-test" && cargo clean --offline -p ricemath-graph-invariants && cargo test --offline) >"$pkg_log" 2>&1 || pkg_status=$?
+pkg_total=$(python3 -I -c '
+import re, sys
+print(sum(int(n) for n in re.findall(r"^test result: ok\. (\d+) passed", open(sys.argv[1], errors="replace").read(), re.M)))
+' "$pkg_log")
+if [ "$pkg_status" -ne 0 ]; then
+  python3 -I -c 'import sys; print(open(sys.argv[1], errors="replace").read()[-20000:])' "$pkg_log"
+  pkg_cleanup
+  fail "tests of the unpacked package failed (exit $pkg_status)"
+fi
+pkg_cleanup
+echo "unpacked package: $pkg_total tests passed"
+[ "$pkg_total" -gt 0 ] || fail "the unpacked package ran 0 tests"
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
