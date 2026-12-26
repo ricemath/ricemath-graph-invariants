@@ -34,7 +34,7 @@ Install the module from CPAN with `cpanm Math::RiceMath::GraphInvariants`. See [
 The module is pure Perl, so it needs no compiler and no other module.
 
 - **Perl version:** Perl 5.20 or newer, on any platform that runs Perl.
-- **Version of the module:** 0.1.2.
+- **Version of the module:** 0.2.0.
 
 To use it without installing, run this from the root of the clone:
 
@@ -1149,7 +1149,7 @@ The Quick start has a complete program that catches an error. The empty graph ha
 
 Newest first. This list shows what a Perl user can see. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-graph-invariants/blob/main/CHANGELOG.md).
 
-- **Unreleased:** the module `Math::RiceMath::GraphInvariants` 0.1.2 is in the repository. It is pure Perl and has all the functions, the graph builders, `IntPoly` and `TuttePoly`, and the two error classes. Build it from a checkout. CPAN does not have it.
+- **Unreleased:** the module `Math::RiceMath::GraphInvariants` 0.2.0 is in the repository. It is pure Perl and has all the functions, the graph builders, `IntPoly` and `TuttePoly`, and the two error classes. Build it from a checkout. CPAN does not have it.
 
 ## Help
 

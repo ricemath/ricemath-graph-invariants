@@ -86,6 +86,6 @@ pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 mod tests {
     #[test]
     fn version_is_set() {
-        assert_eq!(super::VERSION, "0.1.2");
+        assert_eq!(super::VERSION, "0.2.0");
     }
 }

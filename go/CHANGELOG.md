@@ -5,7 +5,9 @@ Each release is the git tag `go/v<version>`. The tag form is `go/vX.Y.Z`.
 The Go version number is the version of the Rust crate that it ports.
 Version v0 makes no stability promise.
 
-## 0.2.0 (next release, not yet tagged)
+## [0.2.0]
+
+Not yet tagged. The release tag is `go/v0.2.0`.
 
 ### Changed
 

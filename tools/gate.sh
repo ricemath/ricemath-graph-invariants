@@ -399,7 +399,7 @@ find "$wheel_dir" -name 'pyrmathgraphinvariants-*.whl' -delete
 cp target/release/libricemath_graph_invariants_capi.so python/pyrmathgraphinvariants/_lib/
 (cd python && PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH" CARGO_NET_OFFLINE=true CARGO_TARGET_DIR="$PWD/../target/pyo3" \
   maturin build --quiet --release --offline --locked $J -o "../$wheel_dir")
-wheels=$(find "$wheel_dir" -name 'pyrmathgraphinvariants-0.1.2-cp311-abi3-*.whl')
+wheels=$(find "$wheel_dir" -name 'pyrmathgraphinvariants-0.2.0-cp311-abi3-*.whl')
 [ "$(printf '%s\n' "$wheels" | grep -c .)" -eq 1 ] || { echo "expected exactly one abi3 pyrmathgraphinvariants wheel: $wheels"; exit 1; }
 # List the wheel once: `zipfile -l | grep -q` gets a broken pipe when grep stops at the first match.
 wheel_listing=$(python3 -m zipfile -l "$wheels")
@@ -535,11 +535,11 @@ with tempfile.TemporaryDirectory(prefix="graphinv-cpan-build-") as build_tmp:
         ["make", "-j", "2", "dist"],
     ):
         subprocess.run(command, cwd=build, check=True)
-    archive = build / "Math-RiceMath-GraphInvariants-v0.1.2.tar.gz"
+    archive = build / "Math-RiceMath-GraphInvariants-v0.2.0.tar.gz"
     with tempfile.TemporaryDirectory(prefix="graphinv-cpan-test-") as test_tmp:
         with tarfile.open(archive) as package:
             package.extractall(test_tmp, filter="data")
-        unpacked = Path(test_tmp) / "Math-RiceMath-GraphInvariants-v0.1.2"
+        unpacked = Path(test_tmp) / "Math-RiceMath-GraphInvariants-v0.2.0"
         subprocess.run(["perl", "Makefile.PL"], cwd=unpacked, check=True)
         subprocess.run(["make", "-j", "2", "test"], cwd=unpacked, check=True)
 PY_CPAN
