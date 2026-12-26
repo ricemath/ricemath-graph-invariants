@@ -1,5 +1,4 @@
 //! Every package file that has a version says the same version.
-#![allow(clippy::unwrap_used)]
 
 use std::fs;
 
@@ -16,9 +15,9 @@ fn line_value(path: &str, key: &str) -> String {
         .unwrap();
     line.trim_start()[key.len()..]
         .trim()
-        .trim_matches(|c| c == '"' || c == ',' || c == '\'' || c == ';')
-        .trim_start_matches(|c| c == '=' || c == ':' || c == ' ')
-        .trim_matches(|c| c == '"' || c == ',' || c == '\'' || c == ';')
+        .trim_matches(['"', ',', '\'', ';'])
+        .trim_start_matches(['=', ':', ' '])
+        .trim_matches(['"', ',', '\'', ';'])
         .trim_start_matches('v')
         .to_string()
 }
