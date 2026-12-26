@@ -2,8 +2,11 @@
 // The root fixture helpers resolve fixtures relative to their crate, not capi.
 
 fn workflow() -> String {
-    std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/../.github/workflows/release-ci.yml"))
-        .unwrap_or_default()
+    std::fs::read_to_string(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../.github/workflows/release-ci.yml"
+    ))
+    .unwrap_or_default()
 }
 
 /// The text of one job: from its header line to the next job header or the end.
@@ -30,14 +33,25 @@ fn given_release_ci_when_read_then_each_job_tests_the_unpacked_package() {
     for name in ["native", "musl", "emulated"] {
         let body = job(&text, name);
         assert!(!body.is_empty(), "{name}: job missing");
-        assert!(body.contains("cargo package --no-verify --allow-dirty --locked"), "{name}: no package step");
-        assert!(body.contains("tar -xzf"), "{name}: the package is not unpacked");
-        assert!(body.contains("CARGO_TARGET_DIR"), "{name}: no target dir for the package test");
+        assert!(
+            body.contains("cargo package --no-verify --allow-dirty --locked"),
+            "{name}: no package step"
+        );
+        assert!(
+            body.contains("tar -xzf"),
+            "{name}: the package is not unpacked"
+        );
+        assert!(
+            body.contains("CARGO_TARGET_DIR"),
+            "{name}: no target dir for the package test"
+        );
     }
     assert!(job(&text, "native").contains("cargo test --release)"));
     assert!(job(&text, "musl").contains("cargo test --release)"));
     assert!(job(&text, "emulated").contains("cross test --release --target ${{ matrix.target }})"));
-    assert!(job(&text, "emulated").contains("CROSS_CONFIG: ${{ github.workspace }}/.github/cross.toml"));
+    assert!(
+        job(&text, "emulated").contains("CROSS_CONFIG: ${{ github.workspace }}/.github/cross.toml")
+    );
 }
 
 #[test]
@@ -53,13 +67,18 @@ fn given_release_ci_when_read_then_native_and_musl_check_for_exactly_one_crate_f
 #[test]
 fn given_release_ci_when_read_then_the_windows_path_goes_through_cygpath() {
     let text = workflow();
-    assert!(job(&text, "native").contains("if [ \"$RUNNER_OS\" = Windows ]; then pkg_dir=\"$(cygpath -u \"$pkg_dir\")\"; fi"));
+    assert!(job(&text, "native").contains(
+        "if [ \"$RUNNER_OS\" = Windows ]; then pkg_dir=\"$(cygpath -u \"$pkg_dir\")\"; fi"
+    ));
 }
 
 #[test]
 fn given_cross_config_when_read_then_each_emulated_target_has_a_table() {
-    let cross = std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/../.github/cross.toml"))
-        .unwrap_or_default();
+    let cross = std::fs::read_to_string(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../.github/cross.toml"
+    ))
+    .unwrap_or_default();
     let text = workflow();
     for target in text
         .lines()
@@ -69,7 +88,16 @@ fn given_cross_config_when_read_then_each_emulated_target_has_a_table() {
         assert!(cross.contains(&format!("[target.{target}]")), "{target}");
     }
     for slow in ["s390x-unknown-linux-gnu", "powerpc64le-unknown-linux-gnu"] {
-        let table = cross.split_once(&format!("[target.{slow}]\n")).map_or("", |(_, t)| t);
-        assert!(table.lines().next().unwrap_or("").contains("runner = \"native\""), "{slow}");
+        let table = cross
+            .split_once(&format!("[target.{slow}]\n"))
+            .map_or("", |(_, t)| t);
+        assert!(
+            table
+                .lines()
+                .next()
+                .unwrap_or("")
+                .contains("runner = \"native\""),
+            "{slow}"
+        );
     }
 }
