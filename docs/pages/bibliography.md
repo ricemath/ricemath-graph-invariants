@@ -16,7 +16,7 @@ Bondy, J. A., Murty, U. S. R.. Graph Theory. Kind: book. Data checked: no.
 
 Read state: not read; the entry names it, nobody checked the text.
 
-Functions: `acyclic_orientation_count`, `center`, `chromatic_index`, `chromatic_number`, `chromatic_polynomial`, `clique_number`, `clique_polynomial`, `component_count`, `degree_distance`, `diameter`, `domination_number`, `domination_polynomial`, `eccentricity`, `girth`, `gutman_index`, `hyper_wiener_index`, `independence_number`, `independence_polynomial`, `independent_domination_number`, `is_bipartite`, `line_graph`, `odd_girth`, `periphery`, `proper_colouring_count`, `radius`, `triangle_count`, `tutte_polynomial`, `vertex_cover_number`, `wiener_index`
+Functions: `acyclic_orientation_count`, `center`, `chromatic_index`, `chromatic_number`, `chromatic_polynomial`, `clique_number`, `clique_polynomial`, `component_count`, `degree_distance`, `diameter`, `domination_number`, `domination_polynomial`, `eccentricity`, `girth`, `gutman_index`, `hyper_wiener_index`, `independence_number`, `independence_polynomial`, `independent_domination_number`, `is_bipartite`, `line_graph`, `odd_girth`, `periphery`, `proper_colouring_count`, `radius`, `triangle_count`, `vertex_cover_number`, `wiener_index`
 
 ## godsil
 
@@ -24,15 +24,15 @@ Godsil, C. D.. Algebraic Combinatorics. Kind: book. Data checked: no.
 
 Read state: not read; the entry names it, nobody checked the text.
 
-Functions: `characteristic_polynomial`, `laplacian_characteristic_polynomial`, `matching_polynomial`, `perfect_matching_count`, `spanning_tree_count`
+Functions: `matching_polynomial`, `perfect_matching_count`
 
 ## golub_van_loan
 
 Golub, G. H., Van Loan, C. F.. Matrix Computations. Kind: book. Data checked: no.
 
-Read state: not read; the entry names it, nobody checked the text.
+Read state: no function names it.
 
-Functions: `adjacency_spectrum`, `laplacian_spectrum`, `normalized_laplacian_spectrum`, `signless_laplacian_spectrum`
+Functions: none
 
 ## harary_palmer
 
@@ -40,7 +40,7 @@ Harary, F., Palmer, E. M.. Graphical Enumeration. Kind: book. Data checked: no.
 
 Read state: not read; the entry names it, nobody checked the text.
 
-Functions: `connected_labeled_graph_count`, `labeled_bicoloured_graph_count`, `labeled_even_graph_count`, `labeled_forest_count`, `labeled_graph_count`, `labeled_rooted_tree_count`, `labeled_tree_count`, `unlabeled_connected_graph_count`, `unlabeled_forest_count`, `unlabeled_graph_count`, `unlabeled_rooted_tree_count`, `unlabeled_tree_count`
+Functions: `connected_labeled_graph_count`, `labeled_bicoloured_graph_count`, `labeled_even_graph_count`, `labeled_forest_count`, `labeled_graph_count`, `labeled_rooted_tree_count`, `labeled_tree_count`, `unlabeled_connected_graph_count`, `unlabeled_forest_count`, `unlabeled_graph_count`
 
 ## lovasz_plummer
 

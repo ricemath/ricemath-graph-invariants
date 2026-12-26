@@ -239,10 +239,8 @@ fn det_mod_plain(g: &Graph, p: u64) -> u64 {
 ///
 /// # References
 ///
-/// - Kind: textbook. Method: `docs/methods/trees.md#spanning_tree_count`
-/// - Biggs, Algebraic Graph Theory: locator missing; read: none; role: formula
-/// - Godsil, Algebraic Combinatorics: locator missing; read: none; role: formula
-/// - Gap: no source was read (read: none); the method is named in Biggs and Godsil; closed when a source is read and its locator is written
+/// - Kind: derived. Method: `docs/methods/trees.md#spanning_tree_count`
+/// - Biggs, Algebraic Graph Theory: locator missing; read: none; role: see-also
 ///
 /// # Number type
 ///
