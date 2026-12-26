@@ -1,8 +1,14 @@
 # Release notes
 
-## Unreleased
+## 0.2.0
 
-These changes are in the repository. No package registry has them yet.
+No package registry has this version yet.
+
+### Breaking changes
+
+None. The tag `v0.1.2` is not in this clone, so the public items of `src/` were compared with the tag `py-v0.1.2`, which has the same Rust source release. No public name or call was removed or changed; the new items are additions.
+
+### Changes
 
 - Sources and methods (part 1 of 2): a register of works and functions in `docs/bibliography/`, a method section for each function of `charpoly`, `chromatic`, `families`, `graph` and `independence` in `docs/methods/`, and `tools/bibliography.py --check` in the gate. The other functions are in the gap list. No result changes.
 - Tests: `cargo test` passes with only Rust installed; a test whose program (`python3`, `cc`) is missing prints SKIP, and the gate (`RICEMATH_REPO_TESTS=1`) fails instead.
