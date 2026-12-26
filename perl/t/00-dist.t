@@ -67,7 +67,7 @@ pass('Module loads');
 
 # Given the module version, when checked, then it is strict CPAN v0.2.0.
 ok( version::is_strict($Math::RiceMath::GraphInvariants::VERSION), 'strict CPAN version' );
-is( $Math::RiceMath::GraphInvariants::VERSION, 'v0.2.0', 'CPAN version is v0.1.2' );
+is( $Math::RiceMath::GraphInvariants::VERSION, 'v0.2.0', 'CPAN version is v0.2.0' );
 
 # Given the standalone distribution, when inspected, then its oracle tables exist.
 for my $name (qw(exact.tsv values.tsv values_f32.tsv)) {
