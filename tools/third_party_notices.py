@@ -37,16 +37,38 @@ SOFTWARE."""
 def tree(folder: Path) -> str:
     """Return one line for each crate that the workspace in folder links."""
     return subprocess.run(
-        ["/usr/bin/env", "cargo", "tree", "--workspace", "--edges=normal,no-proc-macro", "--prefix=none", "--locked", "--offline"],
-        cwd=folder, capture_output=True, text=True, check=True,
+        [
+            "/usr/bin/env",
+            "cargo",
+            "tree",
+            "--workspace",
+            "--edges=normal,no-proc-macro",
+            "--prefix=none",
+            "--locked",
+            "--offline",
+        ],
+        cwd=folder,
+        capture_output=True,
+        text=True,
+        check=True,
     ).stdout
 
 
 def packages(folder: Path) -> list[dict]:
     """Return the package entries of cargo metadata for the workspace in folder."""
     text = subprocess.run(
-        ["/usr/bin/env", "cargo", "metadata", "--format-version=1", "--locked", "--offline"],
-        cwd=folder, capture_output=True, text=True, check=True,
+        [
+            "/usr/bin/env",
+            "cargo",
+            "metadata",
+            "--format-version=1",
+            "--locked",
+            "--offline",
+        ],
+        cwd=folder,
+        capture_output=True,
+        text=True,
+        check=True,
     ).stdout
     return json.loads(text)["packages"]
 

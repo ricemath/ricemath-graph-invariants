@@ -209,6 +209,11 @@ echo "unpacked package: $pkg_total tests passed"
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
+step "compiled package licence texts: NOTICE is current and language copies match"
+python3 -I tools/third_party_notices.py --check
+cmp NOTICE go/NOTICE
+cmp NOTICE python/NOTICE
+
 step "each public function is in a spec, each spec names a function module (standard-library check)"
 python3 -I tools/check_specs.py
 
@@ -406,7 +411,19 @@ python3 -I tools/gen_keep.py --check
 sdist_dir=target/sdist
 mkdir -p "$sdist_dir"
 find "$sdist_dir" -name 'pyrmathgraphinvariants-*.tar.gz' -delete
+sdist_licences=$(mktemp -d)
+for licence in LICENSE-MIT LICENSE-APACHE NOTICE; do
+  mv "python/$licence" "$sdist_licences/$licence"
+done
+restore_sdist_licences() {
+  for licence in LICENSE-MIT LICENSE-APACHE NOTICE; do
+    mv "$sdist_licences/$licence" "python/$licence"
+  done
+}
+trap restore_sdist_licences EXIT
 (cd python && PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH" CARGO_NET_OFFLINE=true maturin sdist -o "../$sdist_dir")
+restore_sdist_licences
+trap - EXIT
 python3 -I - "$sdist_dir" <<'PY'
 import glob, sys, tarfile
 (archive,) = glob.glob(sys.argv[1] + "/pyrmathgraphinvariants-*.tar.gz")
@@ -416,7 +433,7 @@ BANNED = (".so", ".dylib", ".dll", ".a", ".lib", ".pyd")
 for banned in [n for n in names if n.endswith(BANNED)]:
     sys.exit(f"source package holds a built file: {banned}")
 for required in ("src/lib.rs", "capi/src/lib.rs", "python/pyo3/src/lib.rs", "python/pyo3/src/keep.rs",
-                 "Cargo.lock", "python/pyo3/Cargo.lock", "LICENSE-MIT", "LICENSE-APACHE"):
+                 "Cargo.lock", "python/pyo3/Cargo.lock", "LICENSE-MIT", "LICENSE-APACHE", "NOTICE"):
     if f"{root}/{required}" not in names:
         sys.exit(f"source package lacks {required}")
 if any("/_lib/" in n for n in names):
