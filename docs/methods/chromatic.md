@@ -52,9 +52,10 @@ Equation: the count is `|P(G, -1)|`, where `P` is the chromatic polynomial.
 
 Steps the code does: it builds `chromatic_polynomial(G)`, evaluates it at `-1` with checked `i128` arithmetic (Horner's rule), takes the absolute value and converts it to `u128`.
 
-Source: the identity that the count equals `|P(G, -1)|` is a published result. No source for it was read, and this section does not derive it, so the function is in the gap list.
 
 Range and errors: an overflow gives `Error::NoValue`.
+
+Derivation: let `a(G)` be the number of acyclic orientations. No edge: `a = 1`. A loop: it is a directed cycle in any orientation, `a = 0`. For an edge `e` that is not a loop: each acyclic orientation of `G - e` extends to `e` in one or two ways that stay acyclic. Both directions of `e = uv` are acyclic exactly when `G - e` has no directed path `u` to `v` and none `v` to `u`; such an orientation is an acyclic orientation of `G/e` (a directed cycle through the merged vertex would give a directed path between `u` and `v`) and conversely. So `a(G) = a(G - e) + a(G/e)`. The chromatic polynomial has `P(G, x) = P(G - e, x) - P(G/e, x)`, `P = x^n` with no edge and `P = 0` with a loop. Put `b(G) = (-1)^n P(G, -1)`: with no edge `b = 1`; with a loop `b = 0`; and `b(G) = (-1)^n (P(G - e, -1) - P(G/e, -1)) = b(G - e) + b(G/e)` since `G/e` has `n - 1` vertices. The recursion and the start values equal those of `a`, so `a(G) = (-1)^n P(G, -1) = |P(G, -1)|` (the sign `(-1)^n` is the sign of `P(G, -1)`, as `P(G, -1) = (-1)^n b(G)` with `b >= 0`). The code evaluates `|P(G, -1)|`.
 
 ## proper_colouring_count
 

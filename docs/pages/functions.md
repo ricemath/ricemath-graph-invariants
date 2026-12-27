@@ -112,7 +112,7 @@ These functions give the eigenvalues of a matrix of the graph, from low to high.
 
 **Method:** Cyclic Jacobi iteration.
 
-**Sources:** Kind: textbook. Method: `docs/methods/spectrum.md#adjacency_spectrum`; Biggs, Algebraic Graph Theory: locator missing; read: none; role: algorithm; Golub and Van Loan, Matrix Computations: locator missing; read: none; role: algorithm; Gap: no source was read (read: none); the method is named in Biggs and Golub and Van Loan; closed when a source is read and its locator is written.
+**Sources:** Kind: derived. Method: `docs/methods/spectrum.md#adjacency_spectrum`; Biggs, Algebraic Graph Theory: locator missing; read: none; role: see-also.
 
 ### laplacian_spectrum
 
@@ -130,7 +130,7 @@ These functions give the eigenvalues of a matrix of the graph, from low to high.
 
 **Method:** Cyclic Jacobi iteration.
 
-**Sources:** Kind: textbook. Method: `docs/methods/spectrum.md#laplacian_spectrum`; Biggs, Algebraic Graph Theory: locator missing; read: none; role: algorithm; Golub and Van Loan, Matrix Computations: locator missing; read: none; role: algorithm; Gap: no source was read (read: none); the method is named in Biggs and Golub and Van Loan; closed when a source is read and its locator is written.
+**Sources:** Kind: derived. Method: `docs/methods/spectrum.md#laplacian_spectrum`; Biggs, Algebraic Graph Theory: locator missing; read: none; role: see-also.
 
 ### signless_laplacian_spectrum
 
@@ -148,7 +148,7 @@ These functions give the eigenvalues of a matrix of the graph, from low to high.
 
 **Method:** Cyclic Jacobi iteration.
 
-**Sources:** Kind: textbook. Method: `docs/methods/spectrum.md#signless_laplacian_spectrum`; Biggs, Algebraic Graph Theory: locator missing; read: none; role: algorithm; Golub and Van Loan, Matrix Computations: locator missing; read: none; role: algorithm; Gap: no source was read (read: none); the method is named in Biggs and Golub and Van Loan; closed when a source is read and its locator is written.
+**Sources:** Kind: derived. Method: `docs/methods/spectrum.md#signless_laplacian_spectrum`; Biggs, Algebraic Graph Theory: locator missing; read: none; role: see-also.
 
 ### normalized_laplacian_spectrum
 
@@ -166,7 +166,7 @@ These functions give the eigenvalues of a matrix of the graph, from low to high.
 
 **Method:** Cyclic Jacobi iteration.
 
-**Sources:** Kind: textbook. Method: `docs/methods/spectrum.md#normalized_laplacian_spectrum`; Biggs, Algebraic Graph Theory: locator missing; read: none; role: algorithm; Golub and Van Loan, Matrix Computations: locator missing; read: none; role: algorithm; Gap: no source was read (read: none); the method is named in Biggs and Golub and Van Loan; closed when a source is read and its locator is written.
+**Sources:** Kind: derived. Method: `docs/methods/spectrum.md#normalized_laplacian_spectrum`; Biggs, Algebraic Graph Theory: locator missing; read: none; role: see-also.
 
 ## Spanning trees
 
@@ -188,7 +188,7 @@ A spanning tree joins all vertices of a graph with no cycle.
 
 **Method:** Determinant of a reduced Laplacian matrix, with three prime moduli (the matrix-tree theorem).
 
-**Sources:** Kind: textbook. Method: `docs/methods/trees.md#spanning_tree_count`; Biggs, Algebraic Graph Theory: locator missing; read: none; role: formula; Godsil, Algebraic Combinatorics: locator missing; read: none; role: formula; Gap: no source was read (read: none); the method is named in Biggs and Godsil; closed when a source is read and its locator is written.
+**Sources:** Kind: derived. Method: `docs/methods/trees.md#spanning_tree_count`; Biggs, Algebraic Graph Theory: locator missing; read: none; role: see-also.
 
 ## Characteristic polynomials
 
@@ -210,7 +210,7 @@ A characteristic polynomial holds the eigenvalues of a matrix as one exact polyn
 
 **Method:** Faddeev-LeVerrier recursion.
 
-**Sources:** Kind: textbook. Method: `docs/methods/charpoly.md#characteristic_polynomial`; Biggs, Algebraic Graph Theory: locator missing; read: none; role: algorithm; Godsil, Algebraic Combinatorics: locator missing; read: none; role: algorithm; Gap: no source was read (read: none); the method is named in Biggs and Godsil; closed when a source is read and its locator is written.
+**Sources:** Kind: derived. Method: `docs/methods/charpoly.md#characteristic_polynomial`; Biggs, Algebraic Graph Theory: locator missing; read: none; role: see-also.
 
 ### laplacian_characteristic_polynomial
 
@@ -228,7 +228,7 @@ A characteristic polynomial holds the eigenvalues of a matrix as one exact polyn
 
 **Method:** Faddeev-LeVerrier recursion.
 
-**Sources:** Kind: textbook. Method: `docs/methods/charpoly.md#laplacian_characteristic_polynomial`; Biggs, Algebraic Graph Theory: locator missing; read: none; role: algorithm; Godsil, Algebraic Combinatorics: locator missing; read: none; role: algorithm; Gap: no source was read (read: none); the method is named in Biggs and Godsil; closed when a source is read and its locator is written.
+**Sources:** Kind: derived. Method: `docs/methods/charpoly.md#laplacian_characteristic_polynomial`; Biggs, Algebraic Graph Theory: locator missing; read: none; role: see-also.
 
 ## Colouring
 
@@ -290,7 +290,7 @@ The Tutte polynomial is one polynomial that holds many counts of a graph.
 
 **Method:** Deletion and contraction of edges.
 
-**Sources:** Kind: published. Method: `docs/methods/tutte.md#tutte_polynomial`; Tutte (1954), A Contribution to the Theory of Chromatic Polynomials: locator missing; read: none; role: algorithm; Bondy and Murty, Graph Theory: locator missing; read: none; role: algorithm; Gap: no source was read (read: none); the method is named in Tutte (1954) and Bondy and Murty; closed when a source is read and its locator is written.
+**Sources:** Kind: derived. Method: `docs/methods/tutte.md#tutte_polynomial`; Tutte (1954), A Contribution to the Theory of Chromatic Polynomials: locator missing; read: none; role: see-also.
 
 ## Matchings
 
@@ -464,7 +464,7 @@ These functions count all graphs of one kind on `n` vertices. A labelled graph h
 
 **Method:** Cayley's formula: n to the power of n-2.
 
-**Sources:** Kind: published. Method: `docs/methods/families.md#labeled_tree_count`; Harary and Palmer, Graphical Enumeration: locator missing; read: none; role: formula; Gap: no source was read (read: none); the method is named in Harary and Palmer; closed when a source is read and its locator is written.
+**Sources:** Kind: derived. Method: `docs/methods/families.md#labeled_tree_count`; Harary and Palmer, Graphical Enumeration: locator missing; read: none; role: see-also.
 
 ### unlabeled_graph_count
 
@@ -482,7 +482,7 @@ These functions count all graphs of one kind on `n` vertices. A labelled graph h
 
 **Method:** Counting by the cycle types of the renamings of vertices.
 
-**Sources:** Kind: published. Method: `docs/methods/families.md#unlabeled_graph_count`; Harary and Palmer, Graphical Enumeration: locator missing; read: none; role: formula; Gap: no source was read (read: none); the method is named in Harary and Palmer; closed when a source is read and its locator is written.
+**Sources:** Kind: derived. Method: `docs/methods/families.md#unlabeled_graph_count`; Harary and Palmer, Graphical Enumeration: locator missing; read: none; role: see-also.
 
 ### unlabeled_tree_count
 
@@ -500,7 +500,7 @@ These functions count all graphs of one kind on `n` vertices. A labelled graph h
 
 **Method:** Counting of rooted trees, then a correction for the root.
 
-**Sources:** Kind: published. Method: `docs/methods/families.md#unlabeled_tree_count`; Otter (1948), The Number of Trees: locator missing; read: none; role: formula; Harary and Palmer, Graphical Enumeration: locator missing; read: none; role: formula; Gap: no source was read (read: none); the method is named in Harary and Palmer and Otter (1948); closed when a source is read and its locator is written.
+**Sources:** Kind: derived. Method: `docs/methods/families.md#unlabeled_tree_count`; Otter (1948), The Number of Trees: locator missing; read: none; role: see-also.
 
 ## Distances and cycles
 

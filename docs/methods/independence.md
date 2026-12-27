@@ -64,6 +64,8 @@ Steps the code does (`independent_dominating`): it searches over `available` ver
 
 Range and errors: the order is at most 32. The function does not fail. The time can be exponential.
 
+Derivation: an independent set `S` is maximal exactly when each vertex outside `S` has a neighbour in `S`, that is, when `S` dominates. (If a vertex outside `S` had no neighbour in `S`, it could be added and keep `S` independent; if `S` dominates, adding any vertex breaks independence.) So the sets that are both independent and dominating are the maximal independent sets, and the number asked for is the size of the smallest one. The search of the code goes through the independent sets (take `v` removes `N[v]` from the choice; skip `v` removes only `v`) in the order of the lowest available vertex and keeps the least size of a set that leaves no vertex undominated: this is a proof by exhaustion, because each independent set is reached by exactly one path of take and skip choices. The pruning (return `take` when `v` is undominated and has no available neighbour) only skips a branch in which `v` could never be dominated.
+
 ## vertex_cover_number
 
 What it calculates: the size of a smallest vertex cover (a set that holds at least one end of each edge).

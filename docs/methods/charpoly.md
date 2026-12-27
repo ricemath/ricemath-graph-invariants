@@ -17,7 +17,7 @@ Steps the code does (the Leverrier recursion, `leverrier` in `src/charpoly.rs`),
 
 Range and errors: the order `n` is at most 32 (`MAX_VERTICES`). The empty graph (`n = 0`) gives the polynomial 1.
 
-Source: the register names no source that was read for this recursion (`read: none`), so the function is in the gap list. The code, not a source, is the authority for the steps above.
+Derivation: let `M` be the matrix and `p(x) = det(x I - M) = sum over j of c_j x^(n-j)` with `c_0 = 1`. The adjugate `B(x) = adj(x I - M)` is a matrix polynomial `B(x) = sum over k = 0..n-1 of B_k x^(n-1-k)` with `(x I - M) B(x) = p(x) I`. Compare the coefficients of `x^(n-k)`: `B_k - M B_(k-1) = c_k I` for `k >= 1` and `B_0 = I`, so `B_k = M B_(k-1) + c_k I`. Jacobi's formula gives `p'(x) = tr adj(x I - M) = tr B(x)`. The coefficient of `x^(n-1-k)` is `(n-k) c_k` in `p'(x)` and `tr B_k` in `tr B(x)`, so `tr B_k = (n-k) c_k`. Take the trace of the recursion: `(n-k) c_k = tr(M B_(k-1)) + n c_k`, so `c_k = -tr(M B_(k-1)) / k`. This is the code: `N` after the update of step `k` is `B_(k-1)` (`B_0 = I` from `N = 0` and `c[n] = 1`), and `c[n-k] = c_k = -trace(M N) / k`. For a whole matrix `M` each `B_k` is whole and `p` has whole coefficients, so `k` divides `tr(M B_(k-1))` exactly; the code returns `Error::NoValue` if it does not (and on overflow). Here `M = A`, the adjacency matrix (entries 0 or 1, zero diagonal).
 
 ## laplacian_characteristic_polynomial
 
@@ -34,7 +34,7 @@ Steps the code does (the Leverrier recursion, `leverrier` in `src/charpoly.rs`),
 
 Range and errors: the order `n` is at most 32 (`MAX_VERTICES`). The empty graph (`n = 0`) gives the polynomial 1.
 
-Source: the register names no source that was read for this recursion (`read: none`), so the function is in the gap list. The code, not a source, is the authority for the steps above.
+Derivation: let `M` be the matrix and `p(x) = det(x I - M) = sum over j of c_j x^(n-j)` with `c_0 = 1`. The adjugate `B(x) = adj(x I - M)` is a matrix polynomial `B(x) = sum over k = 0..n-1 of B_k x^(n-1-k)` with `(x I - M) B(x) = p(x) I`. Compare the coefficients of `x^(n-k)`: `B_k - M B_(k-1) = c_k I` for `k >= 1` and `B_0 = I`, so `B_k = M B_(k-1) + c_k I`. Jacobi's formula gives `p'(x) = tr adj(x I - M) = tr B(x)`. The coefficient of `x^(n-1-k)` is `(n-k) c_k` in `p'(x)` and `tr B_k` in `tr B(x)`, so `tr B_k = (n-k) c_k`. Take the trace of the recursion: `(n-k) c_k = tr(M B_(k-1)) + n c_k`, so `c_k = -tr(M B_(k-1)) / k`. This is the code: `N` after the update of step `k` is `B_(k-1)` (`B_0 = I` from `N = 0` and `c[n] = 1`), and `c[n-k] = c_k = -trace(M N) / k`. For a whole matrix `M` each `B_k` is whole and `p` has whole coefficients, so `k` divides `tr(M B_(k-1))` exactly; the code returns `Error::NoValue` if it does not (and on overflow). Here `M = L = D - A`, with whole entries.
 
 ## signless_laplacian_characteristic_polynomial
 
@@ -51,7 +51,7 @@ Steps the code does (the Leverrier recursion, `leverrier` in `src/charpoly.rs`),
 
 Range and errors: the order `n` is at most 32 (`MAX_VERTICES`). The empty graph (`n = 0`) gives the polynomial 1.
 
-Source: the register names no source that was read for this recursion (`read: none`), so the function is in the gap list. The code, not a source, is the authority for the steps above.
+Derivation: let `M` be the matrix and `p(x) = det(x I - M) = sum over j of c_j x^(n-j)` with `c_0 = 1`. The adjugate `B(x) = adj(x I - M)` is a matrix polynomial `B(x) = sum over k = 0..n-1 of B_k x^(n-1-k)` with `(x I - M) B(x) = p(x) I`. Compare the coefficients of `x^(n-k)`: `B_k - M B_(k-1) = c_k I` for `k >= 1` and `B_0 = I`, so `B_k = M B_(k-1) + c_k I`. Jacobi's formula gives `p'(x) = tr adj(x I - M) = tr B(x)`. The coefficient of `x^(n-1-k)` is `(n-k) c_k` in `p'(x)` and `tr B_k` in `tr B(x)`, so `tr B_k = (n-k) c_k`. Take the trace of the recursion: `(n-k) c_k = tr(M B_(k-1)) + n c_k`, so `c_k = -tr(M B_(k-1)) / k`. This is the code: `N` after the update of step `k` is `B_(k-1)` (`B_0 = I` from `N = 0` and `c[n] = 1`), and `c[n-k] = c_k = -trace(M N) / k`. For a whole matrix `M` each `B_k` is whole and `p` has whole coefficients, so `k` divides `tr(M B_(k-1))` exactly; the code returns `Error::NoValue` if it does not (and on overflow). Here `M = Q = D + A`, with whole entries.
 
 ## distance_characteristic_polynomial
 
@@ -70,7 +70,7 @@ Range and errors: the order `n` is at most 32 (`MAX_VERTICES`). The empty graph 
 
 Extra error: if the graph is not connected, the function returns `Error::NoValue` ("the graph is not connected") before the recursion.
 
-Source: the register names no source that was read for this recursion (`read: none`), so the function is in the gap list. The code, not a source, is the authority for the steps above.
+Derivation: let `M` be the matrix and `p(x) = det(x I - M) = sum over j of c_j x^(n-j)` with `c_0 = 1`. The adjugate `B(x) = adj(x I - M)` is a matrix polynomial `B(x) = sum over k = 0..n-1 of B_k x^(n-1-k)` with `(x I - M) B(x) = p(x) I`. Compare the coefficients of `x^(n-k)`: `B_k - M B_(k-1) = c_k I` for `k >= 1` and `B_0 = I`, so `B_k = M B_(k-1) + c_k I`. Jacobi's formula gives `p'(x) = tr adj(x I - M) = tr B(x)`. The coefficient of `x^(n-1-k)` is `(n-k) c_k` in `p'(x)` and `tr B_k` in `tr B(x)`, so `tr B_k = (n-k) c_k`. Take the trace of the recursion: `(n-k) c_k = tr(M B_(k-1)) + n c_k`, so `c_k = -tr(M B_(k-1)) / k`. This is the code: `N` after the update of step `k` is `B_(k-1)` (`B_0 = I` from `N = 0` and `c[n] = 1`), and `c[n-k] = c_k = -trace(M N) / k`. For a whole matrix `M` each `B_k` is whole and `p` has whole coefficients, so `k` divides `tr(M B_(k-1))` exactly; the code returns `Error::NoValue` if it does not (and on overflow). Here `M` is the distance matrix; the graph is connected (checked first), so every entry is a finite whole number.
 
 ## seidel_characteristic_polynomial
 
@@ -87,7 +87,7 @@ Steps the code does (the Leverrier recursion, `leverrier` in `src/charpoly.rs`),
 
 Range and errors: the order `n` is at most 32 (`MAX_VERTICES`). The empty graph (`n = 0`) gives the polynomial 1.
 
-Source: the register names no source that was read for this recursion (`read: none`), so the function is in the gap list. The code, not a source, is the authority for the steps above.
+Derivation: let `M` be the matrix and `p(x) = det(x I - M) = sum over j of c_j x^(n-j)` with `c_0 = 1`. The adjugate `B(x) = adj(x I - M)` is a matrix polynomial `B(x) = sum over k = 0..n-1 of B_k x^(n-1-k)` with `(x I - M) B(x) = p(x) I`. Compare the coefficients of `x^(n-k)`: `B_k - M B_(k-1) = c_k I` for `k >= 1` and `B_0 = I`, so `B_k = M B_(k-1) + c_k I`. Jacobi's formula gives `p'(x) = tr adj(x I - M) = tr B(x)`. The coefficient of `x^(n-1-k)` is `(n-k) c_k` in `p'(x)` and `tr B_k` in `tr B(x)`, so `tr B_k = (n-k) c_k`. Take the trace of the recursion: `(n-k) c_k = tr(M B_(k-1)) + n c_k`, so `c_k = -tr(M B_(k-1)) / k`. This is the code: `N` after the update of step `k` is `B_(k-1)` (`B_0 = I` from `N = 0` and `c[n] = 1`), and `c[n-k] = c_k = -trace(M N) / k`. For a whole matrix `M` each `B_k` is whole and `p` has whole coefficients, so `k` divides `tr(M B_(k-1))` exactly; the code returns `Error::NoValue` if it does not (and on overflow). Here `M = J - I - 2A` (entries -1, +1 and 0 on the diagonal), with whole entries.
 
 ## walk_count
 

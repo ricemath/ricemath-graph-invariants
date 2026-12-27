@@ -282,10 +282,8 @@ fn deletion_contraction(mut g: Multi) -> Result<TuttePoly, Error> {
 ///
 /// # References
 ///
-/// - Kind: published. Method: `docs/methods/tutte.md#tutte_polynomial`
-/// - Tutte (1954), A Contribution to the Theory of Chromatic Polynomials: locator missing; read: none; role: algorithm
-/// - Bondy and Murty, Graph Theory: locator missing; read: none; role: algorithm
-/// - Gap: no source was read (read: none); the method is named in Tutte (1954) and Bondy and Murty; closed when a source is read and its locator is written
+/// - Kind: derived. Method: `docs/methods/tutte.md#tutte_polynomial`
+/// - Tutte (1954), A Contribution to the Theory of Chromatic Polynomials: locator missing; read: none; role: see-also
 ///
 /// # Number type
 ///
@@ -363,9 +361,8 @@ fn expand(out: &mut IntPoly, offset: usize, power: usize, scale: i128) -> Result
 ///
 /// # References
 ///
-/// - Kind: published. Method: `docs/methods/tutte.md#flow_polynomial`
-/// - Tutte (1954), A Contribution to the Theory of Chromatic Polynomials: locator missing; read: none; role: formula
-/// - Gap: no source was read (read: none); the method is named in Tutte (1954); closed when a source is read and its locator is written
+/// - Kind: derived. Method: `docs/methods/tutte.md#flow_polynomial`
+/// - Tutte (1954), A Contribution to the Theory of Chromatic Polynomials: locator missing; read: none; role: see-also
 ///
 /// # Number type
 ///
@@ -419,9 +416,8 @@ pub fn flow_polynomial(g: &Graph) -> Result<IntPoly, Error> {
 ///
 /// # References
 ///
-/// - Kind: published. Method: `docs/methods/tutte.md#reliability_polynomial`
-/// - Tutte (1954), A Contribution to the Theory of Chromatic Polynomials: locator missing; read: none; role: formula
-/// - Gap: no source was read (read: none); the method is named in Tutte (1954); closed when a source is read and its locator is written
+/// - Kind: derived. Method: `docs/methods/tutte.md#reliability_polynomial`
+/// - Tutte (1954), A Contribution to the Theory of Chromatic Polynomials: locator missing; read: none; role: see-also
 ///
 /// # Number type
 ///
