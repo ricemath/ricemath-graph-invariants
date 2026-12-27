@@ -194,7 +194,7 @@ def check_action_pins(name: str, text: str) -> list[str]:
 
 def wheel_build_steps(jobs: Jobs) -> list[tuple[str, list[str], int]]:
     """Return each wheel build and its enclosing workflow step."""
-    wheel_builds: list[tuple[str, list[str]]] = []
+    wheel_builds: list[tuple[str, list[str], int]] = []
     for job_name, job_lines in jobs:
         if job_name == "sdist":
             continue
@@ -211,10 +211,14 @@ def wheel_build_steps(jobs: Jobs) -> list[tuple[str, list[str], int]]:
     return wheel_builds
 
 
-def check_one_wheel_build(job_name: str, step: list[str], build_offset: int, errors: list[str]) -> None:
+def check_one_wheel_build(
+    job_name: str, step: list[str], build_offset: int, errors: list[str]
+) -> None:
     """Check staging and licence contents in one wheel build step."""
     if "tools/python/stage_licences.sh" not in "\n".join(step[:build_offset]):
-        errors.append(f"{job_name} maturin build step must call tools/python/stage_licences.sh first")
+        errors.append(
+            f"{job_name} maturin build step must call tools/python/stage_licences.sh first"
+        )
     step_text = "\n".join(step)
     build_at = step_text.find("maturin build")
     check_at = step_text.find("tools/python/check_wheel_licences.py")
@@ -234,8 +238,12 @@ def check_wheel_build_steps(jobs: Jobs, errors: list[str]) -> None:
     for job_name, job_lines in jobs:
         if job_name not in {"wheels", "freethreaded"}:
             continue
-        upload = next((n for n, line in enumerate(job_lines) if "actions/upload-artifact@" in line), None)
-        if upload is None or "tools/python/check_wheel_licences.py" not in "\n".join(job_lines[:upload]):
+        upload = next(
+            (n for n, line in enumerate(job_lines) if "actions/upload-artifact@" in line), None
+        )
+        if upload is None or "tools/python/check_wheel_licences.py" not in "\n".join(
+            job_lines[:upload]
+        ):
             errors.append(f"{job_name} job must check wheel licences before upload")
 
 

@@ -29,9 +29,7 @@ def check_folder(folder: Path) -> list[str]:
                 names = set(archive.namelist())
                 for name, content in expected.items():
                     matches = [
-                        path
-                        for path in names
-                        if path.endswith(f".dist-info/licenses/{name}")
+                        path for path in names if path.endswith(f".dist-info/licenses/{name}")
                     ]
                     if not matches:
                         errors.append(f"{wheel}: missing *.dist-info/licenses/{name}")
