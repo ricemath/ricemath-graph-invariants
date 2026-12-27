@@ -61,11 +61,12 @@ jobs:
           "$py/python" -m pip install "maturin>=1.7,<2" pytest
           cargo build --release --locked -p "$LIB_CAPI_PACKAGE"
           mkdir -p "python/$LIB_PYTHON_PACKAGE/_lib"
-          cp LICENSE-MIT LICENSE-APACHE NOTICE python/
+          bash tools/python/stage_licences.sh
           cp target/release/lib*_capi.so "python/$LIB_PYTHON_PACKAGE/_lib/"
           cd python
           "$py/python" -m maturin build --release --locked --out ../wheelhouse
           cd ..
+          "$py/python" -I tools/python/check_wheel_licences.py wheelhouse
           "$py/python" -m pip install --no-deps --no-index --find-links wheelhouse "$LIB_PYTHON_PACKAGE"
           mkdir -p target/python
           cargo run --locked --quiet -p "$LIB_WASM_PACKAGE" --example fixture_results > target/python/fixture_results.tsv
@@ -95,7 +96,7 @@ jobs:
           python -m pip install "maturin>=1.7,<2" pytest
           cargo build --release --locked -p "$LIB_CAPI_PACKAGE"
           mkdir -p "python/$LIB_PYTHON_PACKAGE/_lib"
-          cp LICENSE-MIT LICENSE-APACHE NOTICE python/
+          bash tools/python/stage_licences.sh
           if [ "$RUNNER_OS" = Windows ]; then
             cp target/release/*_capi.dll "python/$LIB_PYTHON_PACKAGE/_lib/"
           else
@@ -103,6 +104,8 @@ jobs:
           fi
           cd python
           python -m maturin build --release --locked --out ../wheelhouse
+          cd ..
+          python -I tools/python/check_wheel_licences.py wheelhouse
       - name: Test the wheel with the fixture replay
         if: matrix.image == ''
         shell: bash
@@ -194,7 +197,7 @@ jobs:
           python -m pip install "maturin>=1.7,<2" pytest
           cargo build --release --locked -p "$LIB_CAPI_PACKAGE"
           mkdir -p "python/$LIB_PYTHON_PACKAGE/_lib"
-          cp LICENSE-MIT LICENSE-APACHE NOTICE python/
+          bash tools/python/stage_licences.sh
           if [ "$RUNNER_OS" = Windows ]; then
             cp target/release/*_capi.dll "python/$LIB_PYTHON_PACKAGE/_lib/"
           elif [ "$RUNNER_OS" = macOS ]; then
@@ -203,6 +206,7 @@ jobs:
             cp target/release/lib*_capi.so "python/$LIB_PYTHON_PACKAGE/_lib/"
           fi
           (cd python && python -m maturin build --release --locked --no-default-features --features free-threaded -i python --out ../wheelhouse)
+          python -I tools/python/check_wheel_licences.py wheelhouse
       - name: Test the wheel with the fixture replay and four threads
         shell: bash
         env:
