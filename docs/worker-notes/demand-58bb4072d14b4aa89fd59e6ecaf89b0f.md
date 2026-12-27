@@ -3,3 +3,4 @@
 - Added pyright to gate-prerequisites.mjs (tool list + provider) and pinned pyright==1.1.414 in gate-setup.sh; rerunning node tests
 - Building capi lib to run python tests (native lib missing)
 - Python tests 1210 passed; node prereq tests 82 pass; ruff clean; verifytypes 100%. Committing.
+- Done: all committed; final notes line written.
