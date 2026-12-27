@@ -112,7 +112,7 @@ fn given_copied_workflows_when_compared_then_only_permitted_parts_differ() {
                 r#"          "$py/python" -m pip install "maturin>=1.7,<2" pytest
           cargo build --release --locked -p "$LIB_CAPI_PACKAGE"
           mkdir -p "python/$LIB_PYTHON_PACKAGE/_lib"
-          cp LICENSE-MIT LICENSE-APACHE NOTICE python/
+          bash tools/python/stage_licences.sh
           cp target/release/lib*_capi.so "python/$LIB_PYTHON_PACKAGE/_lib/"
 "#,
             );
@@ -135,7 +135,7 @@ fn given_copied_workflows_when_compared_then_only_permitted_parts_differ() {
                 r#"          python -m pip install "maturin>=1.7,<2" pytest
           cargo build --release --locked -p "$LIB_CAPI_PACKAGE"
           mkdir -p "python/$LIB_PYTHON_PACKAGE/_lib"
-          cp LICENSE-MIT LICENSE-APACHE NOTICE python/
+          bash tools/python/stage_licences.sh
           if [ "$RUNNER_OS" = Windows ]; then
             cp target/release/*_capi.dll "python/$LIB_PYTHON_PACKAGE/_lib/"
           else
