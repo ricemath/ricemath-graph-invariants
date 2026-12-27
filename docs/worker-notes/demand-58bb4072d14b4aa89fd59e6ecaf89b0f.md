@@ -1,0 +1,2 @@
+- Plan: check branch state vs base 90e39abe; add pyright verifytypes gate step, fix 4 untyped public names, keep gate-setup/prereq edits only for pyright pin.
+- pyright verifytypes already 100% on branch; checking pin in gate-setup and tests
