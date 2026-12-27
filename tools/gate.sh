@@ -391,6 +391,8 @@ console.log("binding census: wasm members ran");
 ' target/wasm/ricemath_graph_invariants_wasm.wasm
 # census-wasm-end
 
+step "Python: public type completeness (pyright)"
+PYTHONPATH=python pyright --verifytypes pyrmathgraphinvariants --ignoreexternal
 step "Python: ruff check and ruff format --check (python/)"
 ruff check --config tools/lint/ruff.toml python && ruff format --config tools/lint/ruff.toml --check python
 step "Python: package tests under pytest (ctypes over the C library)"
