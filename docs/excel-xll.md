@@ -157,8 +157,7 @@ unless noted; exact integers above 2^53 lose precision.
 Errors are the same as for the other functions: `#NUM!` for a loop, a bad count,
 a vertex position outside the graph, a graph without a defined value (for
 example `ODD_GIRTH` of a bipartite graph, `EDGE_COVER_NUMBER` with an isolated
-vertex) or a core limit. Example on the path P4 (a 4 by 4 range), real output of
-the harness:
+vertex) or a core limit. Example on the path P4 (a 4 by 4 range):
 
 ```text
 HOSOYA_INDEX 5; CHROMATIC_INDEX 2; DOMINATION_NUMBER 2; MATCHING_NUMBER 2
@@ -217,20 +216,6 @@ walk length 129, disconnected diameter or family count outside its limit gives
 (including a caught panic). The XLL does not expose the C error-detail record
 as a worksheet result.
 
-## The declarations
-
-`excel-xll/src/xll_abi.h` contains the project's own small declarations of the
-public Excel C interface, expressed in the project's own text. It is covered by
-the project's **MIT OR Apache-2.0** licence. No Microsoft SDK file is in the tree,
-fetched by the build, or required as an Excel header. MinGW supplies Windows
-platform headers; those are separate from the Excel declarations.
-
-Compile-time size checks pin 64-bit pointers to 8 bytes, `XLOPER12` to 32 bytes
-and its type field offset to 24 bytes. The union reserves 24 bytes and uses
-16-bit `XCHAR` string units. These checks pin the supported layout; the harness
-checks registration, callback use and returned values. No Microsoft SDK code or
-licence text is copied here.
-
 ## Example
 
 Put the four-vertex path P4 adjacency matrix in `A1:D4`:
@@ -245,8 +230,6 @@ Put the four-vertex path P4 adjacency matrix in `A1:D4`:
 Evaluate `=GRAPHINV.SPANNING_TREE_COUNT(A1:D4)`,
 `=GRAPHINV.DIAMETER(A1:D4)` and `=GRAPHINV.INDEPENDENCE_NUMBER(A1:D4)` in separate
 cells. `=GRAPHINV.LABELED_GRAPH_COUNT(17)` demonstrates an invalid family size.
-The harness calls these exported UDFs, printing numbers with 12 significant
-digits (`%.12g`); integers therefore need no trailing zeroes.
 
 <!-- expected output of the XLL harness example -->
 ```text
@@ -257,6 +240,20 @@ GRAPHINV.LABELED_GRAPH_COUNT(17): #NUM!
 ```
 
 ## Technical notes
+
+### The declarations
+
+`excel-xll/src/xll_abi.h` contains the project's own small declarations of the
+public Excel C interface, expressed in the project's own text. It is covered by
+the project's **MIT OR Apache-2.0** licence. No Microsoft SDK file is in the tree,
+fetched by the build, or required as an Excel header. MinGW supplies Windows
+platform headers; those are separate from the Excel declarations.
+
+Compile-time size checks pin 64-bit pointers to 8 bytes, `XLOPER12` to 32 bytes
+and its type field offset to 24 bytes. The union reserves 24 bytes and uses
+16-bit `XCHAR` string units. These checks pin the supported layout; the harness
+checks registration, callback use and returned values. No Microsoft SDK code or
+licence text is copied here.
 
 ### Build checks
 
@@ -280,6 +277,11 @@ The authoritative commands are in `tools/gate.sh`. Missing tools or the Rust
 Windows target cause those gate steps to be skipped; a green gate with skips
 does not establish Windows execution. There is no signing step or certificate
 placeholder in the build.
+
+### Example checks
+
+The harness calls these exported UDFs, printing numbers with 12 significant
+digits (`%.12g`); integers therefore need no trailing zeroes.
 
 ### Lint and tests
 

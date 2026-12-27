@@ -496,6 +496,63 @@ Gives the labeled graphs with all degrees even, unitless. Call: `Ricemath_Graph_
 
 Gives the labeled two-coloured graphs, unitless. Call: `Ricemath_Graph_Invariants.Families.Labeled_Bicoloured_Graph_Count (N : Natural) return Exact.Result`. Errors: a `Result` with `Invalid_Input` named `n` when n is above 20, and `No_Value` on overflow. Example: `R.Families.Labeled_Bicoloured_Graph_Count (5)`.
 
+
+### adjacency_spectrum
+
+**In plain words:** Gives the eigenvalues of the adjacency matrix. Use it to study how the edges of a graph are laid out.
+
+**Ada call:** `Ricemath_Graph_Invariants.Float_Spectrum.Adjacency_Spectrum (G : Graph; Out_Length : Natural) return Spectrum_Result` (`Long_Float_Spectrum` for Long_Float)
+
+**Result:** Gives the eigenvalues of A, ascending, in `Values (0 .. Count - 1)`; no unit.
+
+**It fails when:** `Invalid_Input` named `out_length` when it is below the vertex count; `No_Value` when the Jacobi method does not converge.
+
+**Example:** `Float_Spectrum.Adjacency_Spectrum (G, 8)`
+
+### laplacian_spectrum
+
+**In plain words:** Gives the eigenvalues of the Laplacian matrix. The number of zero values is the number of separate pieces of the graph. Use it for questions about connection and flow.
+
+**Ada call:** `Ricemath_Graph_Invariants.Float_Spectrum.Laplacian_Spectrum (G : Graph; Out_Length : Natural) return Spectrum_Result` (`Long_Float_Spectrum` for Long_Float)
+
+**Result:** Gives the eigenvalues of D - A, each zero is one component, ascending, in `Values (0 .. Count - 1)`; no unit.
+
+**It fails when:** `Invalid_Input` named `out_length` when it is below the vertex count; `No_Value` when the Jacobi method does not converge.
+
+**Example:** `Float_Spectrum.Laplacian_Spectrum (G, 8)`
+
+### signless_laplacian_spectrum
+
+**In plain words:** Gives the eigenvalues of the signless Laplacian matrix (degrees plus adjacency). Use it to study the bipartite pieces of a graph.
+
+**Ada call:** `Ricemath_Graph_Invariants.Float_Spectrum.Signless_Laplacian_Spectrum (G : Graph; Out_Length : Natural) return Spectrum_Result` (`Long_Float_Spectrum` for Long_Float)
+
+**Result:** Gives the eigenvalues of D + A, ascending, in `Values (0 .. Count - 1)`; no unit.
+
+**It fails when:** `Invalid_Input` named `out_length` when it is below the vertex count; `No_Value` when the Jacobi method does not converge.
+
+**Example:** `Float_Spectrum.Signless_Laplacian_Spectrum (G, 8)`
+
+### normalized_laplacian_spectrum
+
+**In plain words:** Gives the eigenvalues of the normalized Laplacian matrix. All values are between 0 and 2. Use it to compare graphs of different sizes.
+
+**Ada call:** `Ricemath_Graph_Invariants.Float_Spectrum.Normalized_Laplacian_Spectrum (G : Graph; Out_Length : Natural) return Spectrum_Result` (`Long_Float_Spectrum` for Long_Float)
+
+**Result:** Gives the eigenvalues of I - D^(-1/2) A D^(-1/2), in [0, 2], ascending, in `Values (0 .. Count - 1)`; no unit.
+
+**It fails when:** `Invalid_Input` named `out_length` when it is below the vertex count; `No_Value` when the Jacobi method does not converge.
+
+**Example:** `Float_Spectrum.Normalized_Laplacian_Spectrum (G, 8)`
+
+#### Reliability_Polynomial
+
+Gives the all-terminal reliability as a polynomial in the edge survival probability p, ascending i128 coefficients, unitless. A disconnected graph gives 0; one vertex or none gives 1. Call: `Ricemath_Graph_Invariants.Tutte.Reliability_Polynomial (G : Graph) return Reliability_Result`. Errors: `Invalid_Input` named `g` above 24 edges; `No_Value` on overflow. Example: `R.Tutte.Reliability_Polynomial (G)`; for the triangle it is 3 p^2 - 2 p^3.
+
+#### Flow_Polynomial
+
+Gives the nowhere-zero flow polynomial F(x) = (-1)^(m-n+c) T(0, 1-x) as ascending i128 coefficients, unitless, where c is the number of components. Call: `Ricemath_Graph_Invariants.Tutte.Flow_Polynomial (G : Graph) return Flow_Result`. Errors: `Invalid_Input` named `g` above 24 edges; `No_Value` on overflow. Example: `R.Tutte.Flow_Polynomial (G)`; for the cycle on 5 vertices it is x - 1.
+
 ## Example
 
 The program is `ada/examples/doc_example.adb`. A test keeps this code and its output equal to the page.
@@ -575,63 +632,6 @@ end Doc_Example;
 characteristic_polynomial: 1 0 -3 0 1
 spanning_tree_count: no value: the result or an intermediate value does not fit the integer type
 ```
-
-
-### adjacency_spectrum
-
-**In plain words:** Gives the eigenvalues of the adjacency matrix. Use it to study how the edges of a graph are laid out.
-
-**Ada call:** `Ricemath_Graph_Invariants.Float_Spectrum.Adjacency_Spectrum (G : Graph; Out_Length : Natural) return Spectrum_Result` (`Long_Float_Spectrum` for Long_Float)
-
-**Result:** Gives the eigenvalues of A, ascending, in `Values (0 .. Count - 1)`; no unit.
-
-**It fails when:** `Invalid_Input` named `out_length` when it is below the vertex count; `No_Value` when the Jacobi method does not converge.
-
-**Example:** `Float_Spectrum.Adjacency_Spectrum (G, 8)`
-
-### laplacian_spectrum
-
-**In plain words:** Gives the eigenvalues of the Laplacian matrix. The number of zero values is the number of separate pieces of the graph. Use it for questions about connection and flow.
-
-**Ada call:** `Ricemath_Graph_Invariants.Float_Spectrum.Laplacian_Spectrum (G : Graph; Out_Length : Natural) return Spectrum_Result` (`Long_Float_Spectrum` for Long_Float)
-
-**Result:** Gives the eigenvalues of D - A, each zero is one component, ascending, in `Values (0 .. Count - 1)`; no unit.
-
-**It fails when:** `Invalid_Input` named `out_length` when it is below the vertex count; `No_Value` when the Jacobi method does not converge.
-
-**Example:** `Float_Spectrum.Laplacian_Spectrum (G, 8)`
-
-### signless_laplacian_spectrum
-
-**In plain words:** Gives the eigenvalues of the signless Laplacian matrix (degrees plus adjacency). Use it to study the bipartite pieces of a graph.
-
-**Ada call:** `Ricemath_Graph_Invariants.Float_Spectrum.Signless_Laplacian_Spectrum (G : Graph; Out_Length : Natural) return Spectrum_Result` (`Long_Float_Spectrum` for Long_Float)
-
-**Result:** Gives the eigenvalues of D + A, ascending, in `Values (0 .. Count - 1)`; no unit.
-
-**It fails when:** `Invalid_Input` named `out_length` when it is below the vertex count; `No_Value` when the Jacobi method does not converge.
-
-**Example:** `Float_Spectrum.Signless_Laplacian_Spectrum (G, 8)`
-
-### normalized_laplacian_spectrum
-
-**In plain words:** Gives the eigenvalues of the normalized Laplacian matrix. All values are between 0 and 2. Use it to compare graphs of different sizes.
-
-**Ada call:** `Ricemath_Graph_Invariants.Float_Spectrum.Normalized_Laplacian_Spectrum (G : Graph; Out_Length : Natural) return Spectrum_Result` (`Long_Float_Spectrum` for Long_Float)
-
-**Result:** Gives the eigenvalues of I - D^(-1/2) A D^(-1/2), in [0, 2], ascending, in `Values (0 .. Count - 1)`; no unit.
-
-**It fails when:** `Invalid_Input` named `out_length` when it is below the vertex count; `No_Value` when the Jacobi method does not converge.
-
-**Example:** `Float_Spectrum.Normalized_Laplacian_Spectrum (G, 8)`
-
-#### Reliability_Polynomial
-
-Gives the all-terminal reliability as a polynomial in the edge survival probability p, ascending i128 coefficients, unitless. A disconnected graph gives 0; one vertex or none gives 1. Call: `Ricemath_Graph_Invariants.Tutte.Reliability_Polynomial (G : Graph) return Reliability_Result`. Errors: `Invalid_Input` named `g` above 24 edges; `No_Value` on overflow. Example: `R.Tutte.Reliability_Polynomial (G)`; for the triangle it is 3 p^2 - 2 p^3.
-
-#### Flow_Polynomial
-
-Gives the nowhere-zero flow polynomial F(x) = (-1)^(m-n+c) T(0, 1-x) as ascending i128 coefficients, unitless, where c is the number of components. Call: `Ricemath_Graph_Invariants.Tutte.Flow_Polynomial (G : Graph) return Flow_Result`. Errors: `Invalid_Input` named `g` above 24 edges; `No_Value` on overflow. Example: `R.Tutte.Flow_Polynomial (G)`; for the cycle on 5 vertices it is x - 1.
 
 ## Release notes
 
