@@ -141,6 +141,10 @@ fn given_copied_workflows_when_compared_then_only_permitted_parts_differ() {
           else
             cp target/release/lib*_capi.dylib "python/$LIB_PYTHON_PACKAGE/_lib/"
           fi
+          cd python
+          python -m maturin build --release --locked --out ../wheelhouse
+          cd ..
+          python -I tools/python/check_wheel_licences.py wheelhouse
 "#,
             );
             expected = expected.replace(
