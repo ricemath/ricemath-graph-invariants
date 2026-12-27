@@ -7,12 +7,32 @@ use std::process::Command;
 
 const SHORT_NAME: &str = "libricemath_graph_invariants_capi.so";
 
-/// The shared library in the target folder of this test run (target/<profile>/).
+/// The shared library that this build wrote: target/<profile>/ when cargo puts it there, else the
+/// newest copy in target/<profile>/build/<package>/<hash>/out/, where cargo keeps the cdylib.
 fn shared_library() -> PathBuf {
     let exe = std::env::current_exe().unwrap_or_default();
-    // The test binary lives in target/<profile>/deps/.
-    let profile = exe.ancestors().nth(2).unwrap_or(Path::new("."));
-    profile.join(SHORT_NAME)
+    // The test binary lives in target/<profile>/deps/ (or below it).
+    let Some(profile) = exe.ancestors().find(|dir| {
+        dir.parent()
+            .is_some_and(|parent| parent.file_name().is_some_and(|name| name == "target"))
+            || dir.file_name().is_some_and(|name| name == "target")
+    }) else {
+        return PathBuf::from(SHORT_NAME);
+    };
+    let direct = profile.join(SHORT_NAME);
+    if direct.exists() {
+        return direct;
+    }
+    let mut found: Vec<(std::time::SystemTime, PathBuf)> = Vec::new();
+    let build = profile.join("debug").join("build").join("ricemath-graph-invariants-capi");
+    for entry in std::fs::read_dir(&build).into_iter().flatten().flatten() {
+        let candidate = entry.path().join("out").join(SHORT_NAME);
+        if let Ok(time) = std::fs::metadata(&candidate).and_then(|m| m.modified()) {
+            found.push((time, candidate));
+        }
+    }
+    found.sort();
+    found.pop().map_or(direct, |(_, path)| path)
 }
 
 /// The output of `readelf -d` for a file.
