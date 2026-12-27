@@ -1,4 +1,0 @@
-- 04:25 restored workflow files to base (scope finding); checking pyright verifytypes
-- 04:25 ruff format fixed test_package.py; building capi lib for pytest
-- 04:27 pyright 100%, ruff ok, pytest 1205 pass; 5 fail need gate-produced RESULTS env; committing
-- 04:27 last: committed; stopping
