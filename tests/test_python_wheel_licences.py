@@ -13,8 +13,9 @@ ROOT = Path(__file__).resolve().parents[1]
 SPEC = importlib.util.spec_from_file_location(
     "check_wheel_licences", ROOT / "tools/python/check_wheel_licences.py"
 )
+if SPEC is None or SPEC.loader is None:
+    raise RuntimeError("cannot load wheel licence checker")
 checker = importlib.util.module_from_spec(SPEC)
-assert SPEC.loader is not None
 SPEC.loader.exec_module(checker)
 
 
@@ -30,12 +31,12 @@ class WheelLicenceTests(unittest.TestCase):
             staged = root / "tools/python/stage_licences.sh"
             staged.write_text(script, encoding="utf-8")
             staged.chmod(0o755)
-            result = subprocess.run(["bash", str(staged)], cwd=root, capture_output=True, text=True)
+            result = subprocess.run(["bash", str(staged)], cwd=root, capture_output=True, text=True, check=False)
             self.assertEqual(result.returncode, 0, result.stderr)
             for name in checker.LICENCES:
                 self.assertEqual((root / "python" / name).read_text(encoding="utf-8"), name + " text\n")
             (root / "NOTICE").unlink()
-            result = subprocess.run(["bash", str(staged)], cwd=root, capture_output=True, text=True)
+            result = subprocess.run(["bash", str(staged)], cwd=root, capture_output=True, text=True, check=False)
             self.assertNotEqual(result.returncode, 0)
             self.assertIn("missing root licence file: NOTICE", result.stderr)
 
@@ -63,8 +64,9 @@ class WheelLicenceTests(unittest.TestCase):
         module_spec = importlib.util.spec_from_file_location(
             "check_wheels_workflow", ROOT / "tools/check_wheels_workflow.py"
         )
+        if module_spec is None or module_spec.loader is None:
+            raise RuntimeError("cannot load workflow checker")
         workflow_checker = importlib.util.module_from_spec(module_spec)
-        assert module_spec.loader is not None
         module_spec.loader.exec_module(workflow_checker)
         text = (ROOT / ".github/workflows/wheels.yml").read_text(encoding="utf-8")
         self.assertEqual(workflow_checker.check(text), [])
