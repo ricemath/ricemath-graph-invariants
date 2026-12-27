@@ -100,6 +100,13 @@ def test_wheel_contents() -> None:
     wheel = Path(os.environ["RICEMATH_WHEEL"])
     assert "-cp311-abi3-" in wheel.name
     names = zipfile.ZipFile(wheel).namelist()
+    with zipfile.ZipFile(wheel) as archive:
+        for name in ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE"):
+            assert any(item.endswith(f"/{name}") for item in names), name
+            packaged_name = next(item for item in names if item.endswith(f"/{name}"))
+            assert archive.read(packaged_name) == (ROOT / name).read_bytes(), (
+                f"wheel {name} matches the root file"
+            )
     assert any(n.startswith("pyrmathgraphinvariants/_native_pyo3.") for n in names)
     assert any(n.startswith("pyrmathgraphinvariants/_lib/") for n in names)
     for part in ("__init__.py", "__init__.pyi", "_native.py", "_errors.py", "_functions.py"):
