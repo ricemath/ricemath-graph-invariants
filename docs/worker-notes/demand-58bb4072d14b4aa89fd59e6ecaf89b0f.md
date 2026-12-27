@@ -1,2 +1,4 @@
 - Plan: check branch state vs base 90e39abe; add pyright verifytypes gate step, fix 4 untyped public names, keep gate-setup/prereq edits only for pyright pin.
 - pyright verifytypes already 100% on branch; checking pin in gate-setup and tests
+- Added pyright to gate-prerequisites.mjs (tool list + provider) and pinned pyright==1.1.414 in gate-setup.sh; rerunning node tests
+- Building capi lib to run python tests (native lib missing)
