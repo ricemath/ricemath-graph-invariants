@@ -15,7 +15,7 @@ include = [
     "/CITATION.cff", "/Cargo.toml",
     # Tests of the repository itself (documents, lint, generators, workflows) are not in the package.
     "!/tests/doc_examples.rs", "!/tests/fn_docs.rs", "!/tests/lint_standard.rs", "!/tests/sverif.rs",
-    "!/tests/release_versions.rs", "!/tests/wheels_manylinux.rs",
+    "!/tests/release_versions.rs", "!/tests/wheels_manylinux.rs", "!/tests/benchmarks_page.rs",
     "!/tests/bibliography/**", "!/tests/tool_present/**",
 ]
 
