@@ -214,8 +214,14 @@ def check_wheel_build_steps(jobs: Jobs, errors: list[str]) -> None:
     if not wheel_builds:
         errors.append("workflow must build at least one wheel")
     for job_name, step in wheel_builds:
-        if "tools/python/check_wheel_licences.py" not in "\n".join(step):
-            errors.append(f"{job_name} wheel build step must check wheel licences")
+        step_text = "\n".join(step)
+        build_at = step_text.find("maturin build")
+        check_at = step_text.find("tools/python/check_wheel_licences.py")
+        if check_at < build_at:
+            # Linux checks immediately after the nested container script returns.
+            check_at = step_text.find("tools/python/check_wheel_licences.py", build_at)
+        if check_at < build_at:
+            errors.append(f"{job_name} wheel build step must check wheel licences after build")
     for job_name, job_lines in jobs:
         if job_name not in {"wheels", "freethreaded"}:
             continue
