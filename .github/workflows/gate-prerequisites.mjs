@@ -447,6 +447,7 @@ const providers = {
   "@types/node": ["@types/node"],
   ruff: ["ruff"],
   pytest: ["pytest"],
+  pyright: ["pyright"],
   miss_hit: ["mh_lint", "mh_metric", "mh_style"],
   maturin: ["maturin"],
   gfortran: ["gfortran"],

@@ -40,3 +40,19 @@ def test_missing_library(tmp_path: Path) -> None:
     assert all(
         text in result.stderr for text in ("LibraryNotFoundError", missing, "target/release/")
     )
+
+
+def test_public_types_are_complete() -> None:
+    """Given the typed package, when pyright verifies exports, then every public name is typed."""
+    root = Path(__file__).resolve().parents[2]
+    result = subprocess.run(
+        ["pyright", "--verifytypes", "pyrmathgraphinvariants", "--ignoreexternal"],
+        cwd=root,
+        env={**os.environ, "PYTHONPATH": str(root / "python")},
+        capture_output=True,
+        text=True,
+        check=False,
+        timeout=45,
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert "Type completeness score: 100%" in result.stdout
