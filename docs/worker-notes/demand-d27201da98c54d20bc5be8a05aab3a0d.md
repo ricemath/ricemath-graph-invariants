@@ -1,3 +1,0 @@
-- Review fix run: the two out-of-scope workflow files are already at base (no diff vs 90e39abe). pyright --verifytypes gives 100% here.
-- Remaining red: gate-prerequisites test needs pyright in gate-setup.sh; that file is outside the packet scope. Asked owner via NEEDS_OWNER.json.
-- Last line: stopped, no further change.
