@@ -450,8 +450,10 @@ mkdir -p "$wheel_dir" python/pyrmathgraphinvariants/_lib
 find "$wheel_dir" -name 'pyrmathgraphinvariants-*.whl' -delete
 # The ctypes fallback library goes into the wheel next to the pyo3 module (ignored by git).
 cp target/release/libricemath_graph_invariants_capi.so python/pyrmathgraphinvariants/_lib/
+bash tools/python/stage_licences.sh
 (cd python && PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH" CARGO_NET_OFFLINE=true CARGO_TARGET_DIR="$PWD/../target/pyo3" \
   maturin build --quiet --release --offline --locked $J -o "../$wheel_dir")
+python3 -I tools/python/check_wheel_licences.py "$wheel_dir"
 wheels=$(find "$wheel_dir" -name 'pyrmathgraphinvariants-0.2.0-cp311-abi3-*.whl')
 [ "$(printf '%s\n' "$wheels" | grep -c .)" -eq 1 ] || { echo "expected exactly one abi3 pyrmathgraphinvariants wheel: $wheels"; exit 1; }
 # List the wheel once: `zipfile -l | grep -q` gets a broken pipe when grep stops at the first match.

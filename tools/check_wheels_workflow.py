@@ -192,6 +192,61 @@ def check_action_pins(name: str, text: str) -> list[str]:
     return errors
 
 
+def wheel_build_steps(jobs: Jobs) -> list[tuple[str, list[str], int]]:
+    """Return each wheel build and its enclosing workflow step."""
+    wheel_builds: list[tuple[str, list[str], int]] = []
+    for job_name, job_lines in jobs:
+        if job_name == "sdist":
+            continue
+        for number, line in enumerate(job_lines):
+            if "maturin build" in line:
+                # The Linux command is inside a heredoc; the YAML run block is its step.
+                start = number
+                while start > 0 and not job_lines[start].startswith("      - "):
+                    start -= 1
+                end = number + 1
+                while end < len(job_lines) and not job_lines[end].startswith("      - "):
+                    end += 1
+                wheel_builds.append((job_name, job_lines[start:end], number - start))
+    return wheel_builds
+
+
+def check_one_wheel_build(
+    job_name: str, step: list[str], build_offset: int, errors: list[str]
+) -> None:
+    """Check staging and licence contents in one wheel build step."""
+    if "tools/python/stage_licences.sh" not in "\n".join(step[:build_offset]):
+        errors.append(
+            f"{job_name} maturin build step must call tools/python/stage_licences.sh first"
+        )
+    step_text = "\n".join(step)
+    build_at = step_text.find("maturin build")
+    check_at = step_text.find("tools/python/check_wheel_licences.py")
+    if check_at < build_at:
+        check_at = step_text.find("tools/python/check_wheel_licences.py", build_at)
+    if check_at < build_at:
+        errors.append(f"{job_name} wheel build step must check wheel licences after build")
+
+
+def check_wheel_build_steps(jobs: Jobs, errors: list[str]) -> None:
+    """Require licence staging and content checks around every wheel build/upload."""
+    wheel_builds = wheel_build_steps(jobs)
+    if not wheel_builds:
+        errors.append("workflow must build at least one wheel")
+    for job_name, step, build_offset in wheel_builds:
+        check_one_wheel_build(job_name, step, build_offset, errors)
+    for job_name, job_lines in jobs:
+        if job_name not in {"wheels", "freethreaded"}:
+            continue
+        upload = next(
+            (n for n, line in enumerate(job_lines) if "actions/upload-artifact@" in line), None
+        )
+        if upload is None or "tools/python/check_wheel_licences.py" not in "\n".join(
+            job_lines[:upload]
+        ):
+            errors.append(f"{job_name} job must check wheel licences before upload")
+
+
 def check(text: str) -> list[str]:
     """Return the errors of the workflow text (empty when it is correct)."""
     lines = text.splitlines()
@@ -199,6 +254,7 @@ def check(text: str) -> list[str]:
     top, jobs = split_jobs(lines)
     check_trigger(top, errors)
     check_jobs(jobs, errors)
+    check_wheel_build_steps(jobs, errors)
     check_pins(lines, errors)
     return errors
 
