@@ -576,20 +576,6 @@ characteristic_polynomial: 1 0 -3 0 1
 spanning_tree_count: no value: the result or an intermediate value does not fit the integer type
 ```
 
-## Release notes
-
-- 0.1.1: the Ada package has the exact functions of the Rust crate, except spectra, reliability_polynomial and flow_polynomial.
-
-## Licence
-
-MIT or Apache-2.0, at your option.
-
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-
-Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-graph-invariants/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-graph-invariants/blob/main/LICENSE-APACHE), at your option.
-
-<!-- user-page -->
 
 ### adjacency_spectrum
 
@@ -647,9 +633,28 @@ Gives the all-terminal reliability as a polynomial in the edge survival probabil
 
 Gives the nowhere-zero flow polynomial F(x) = (-1)^(m-n+c) T(0, 1-x) as ascending i128 coefficients, unitless, where c is the number of components. Call: `Ricemath_Graph_Invariants.Tutte.Flow_Polynomial (G : Graph) return Flow_Result`. Errors: `Invalid_Input` named `g` above 24 edges; `No_Value` on overflow. Example: `R.Tutte.Flow_Polynomial (G)`; for the cycle on 5 vertices it is x - 1.
 
+## Release notes
+
+- 0.1.1: the Ada package has the exact functions of the Rust crate, except spectra, reliability_polynomial and flow_polynomial.
+
+## Licence
+
+MIT or Apache-2.0, at your option.
+
 ## Functions of the C library not in Ada by name
 
-The test `ada/tests/coverage_tests.adb` reads `capi/include/ricemath_graphinv.h` and fails when a C function is not in the Ada folder. The `_f32` names are the same functions with another ABI name, so they are not counted. These C names have no Ada function by name, and the test lists the reason for each:
+These C names have no Ada function by name:
 
 - `graph_complete`, `graph_complete_bipartite`, `graph_cycle`, `graph_empty`, `graph_from_edges`, `graph_grid`, `graph_hypercube`, `graph_path`, `graph_petersen`, `graph_star` and `graph_wheel`: these build a graph by name. They are not invariants. The Ada graph type is built from the text form that the tests read.
 - `error_kind` and `error_kind_name`: these turn the C integer error code into a name. Ada reports an error as an `Error` value with a `Kind` and an `Image`.
+
+## Technical notes
+
+The test `ada/tests/coverage_tests.adb` reads `capi/include/ricemath_graphinv.h` and fails when a C function is not in the Ada folder. The `_f32` names are the same functions with another ABI name, so they are not counted.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-graph-invariants/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-graph-invariants/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->

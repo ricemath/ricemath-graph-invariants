@@ -108,8 +108,7 @@ Linux archives use the glibc version of Ubuntu 24.04 or a compatible newer syste
 
 [`capi/examples/example.c`](https://github.com/ricemath/ricemath-graph-invariants/blob/main/capi/examples/example.c) builds the Petersen graph
 from its 15 edges, evaluates the Tutte polynomial at (1, 1) in C, and shows an
-empty-graph diameter error with its reason. The gate builds it with both static
-and shared libraries and compares each output with this block.
+empty-graph diameter error with its reason.
 
 <!-- expected output of capi/examples/example.c -->
 ```text
@@ -1392,6 +1391,16 @@ The first row whose names or `prefix*` pattern match a public member states its 
 | `rm_graphinv_*` (graph constructors and invariant functions) | Inputs are borrowed for the call only; outputs and the detail struct are caller-owned and written before return; nothing is allocated or kept. | Reentrant with no shared state; concurrent calls are safe when each call has its own outputs and detail. |
 
 ## Technical notes
+
+### Quick start checks
+
+The example is [`capi/examples/example.c`](../capi/examples/example.c).
+The block is in [Quick start](#quick-start).
+
+The gate builds it with both static
+and shared libraries and compares each output with this block.
+
+### Header generation
 
 Generate the header with `python3 -I tools/gen_capi.py`. The gate checks that it
 matches the exports; do not edit the header by hand. The core Rust crate forbids

@@ -73,11 +73,11 @@ await test("Given metadata, when the document is read, then all IDs and required
     "Errors",
     "How it works",
     "Build and sideload",
-    "Lint and tests",
+    "Technical notes",
     "Example",
   ])
     assert.ok(document.includes(`## ${section}\n`), section);
-  assert.match(document, /owner steps/i);
+  assert.ok(document.includes("### Lint and tests\n"));
   assert.ok(!document.includes("TO" + "DO"));
 });
 

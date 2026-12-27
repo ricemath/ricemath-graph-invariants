@@ -2,11 +2,37 @@
 
 This page is the install and technical guide for the native XLL route. For the plain-word description of each function, the formula to type in a cell and the meaning of each error, see the [Excel page](https://github.com/ricemath/ricemath-graph-invariants/blob/main/docs/excel.md). In plain words: the XLL is a file that you load into Excel for Windows. It adds the `GRAPHINV` formulas and needs no web server. The other route is the Office add-in, described on the Excel page.
 
-## Status
+## Install
 
 The native XLL supports **64-bit Excel for Windows only**. It is not published.
-It is not signed and will never be code-signed (owner decision D55).
+It is not signed and will never be code-signed.
 The bridge in `excel-xll/` calls the Rust core through the C static library.
+
+Build the C static library with:
+
+```sh
+cargo build --offline --locked -j 2 --release --target x86_64-pc-windows-gnu -p ricemath-graph-invariants-capi
+```
+
+### Install and unblock
+
+Do these steps by hand on your computer with Windows, after building or receiving the XLL:
+
+1. Copy `ricemath_graphinvariants.xll` to a trusted local folder you control.
+2. For a downloaded file, right-click that XLL, select **Properties**, tick
+   **Unblock** on the General tab, then select **Apply** and **OK**. If Windows
+   did not mark the file as downloaded, the Unblock box may be absent.
+3. In 64-bit Excel, select **File > Options > Add-ins**. In **Manage**, choose
+   **Excel Add-ins**, select **Go**, then **Browse** to the copied XLL. Select it
+   and tick its entry in the Add-ins dialog.
+4. Load only this route or the Office.js route. Enter a `GRAPHINV` formula using
+   a numeric adjacency range and leave space for array results.
+
+The add-in is **never signed**. Windows SmartScreen or Excel may warn about
+an unsigned add-in. Unblocking removes the downloaded-file mark; it does not
+sign the file, establish its trustworthiness or override organizational policy.
+Follow your organization's security policy before loading it. Do not change global
+macro security to install it. To disable it, clear its entry in Excel Add-ins.
 
 ## Which route
 
@@ -191,55 +217,6 @@ walk length 129, disconnected diameter or family count outside its limit gives
 (including a caught panic). The XLL does not expose the C error-detail record
 as a worksheet result.
 
-## Build
-
-Run from the repository root on a host with Rust target
-`x86_64-pc-windows-gnu`, mingw-w64 (`x86_64-w64-mingw32-gcc`) and Wine installed:
-
-```sh
-nice -n 10 tools/gate.sh
-```
-
-The gate builds the C static library with:
-
-```sh
-cargo build --offline --locked -j 2 --release --target x86_64-pc-windows-gnu -p ricemath-graph-invariants-capi
-```
-
-It obtains the native link libraries with `cargo rustc --print native-static-libs`
-for the same package, release profile and target. It then links `excel-xll/src/xll.c`
-with that static library using MinGW `-shared`, and builds
-`excel-xll/tests/harness.c` with `-Wl,--export-all-symbols` so the harness supplies
-Excel's callback. The outputs are:
-
-- `target/xll/ricemath_graphinvariants.xll`
-- `target/xll/harness.exe`
-
-The authoritative commands are in `tools/gate.sh`. Missing tools or the Rust
-Windows target cause those gate steps to be skipped; a green gate with skips
-does not establish Windows execution. There is no signing step or certificate
-placeholder in the build.
-
-## Install and unblock (owner steps)
-
-These are manual owner steps on Windows, after building or receiving the XLL:
-
-1. Copy `ricemath_graphinvariants.xll` to a trusted local folder you control.
-2. For a downloaded file, right-click that XLL, select **Properties**, tick
-   **Unblock** on the General tab, then select **Apply** and **OK**. If Windows
-   did not mark the file as downloaded, the Unblock box may be absent.
-3. In 64-bit Excel, select **File > Options > Add-ins**. In **Manage**, choose
-   **Excel Add-ins**, select **Go**, then **Browse** to the copied XLL. Select it
-   and tick its entry in the Add-ins dialog.
-4. Load only this route or the Office.js route. Enter a `GRAPHINV` formula using
-   a numeric adjacency range and leave space for array results.
-
-The add-in is **never signed** (D55). Windows SmartScreen or Excel may warn about
-an unsigned add-in. Unblocking removes the downloaded-file mark; it does not
-sign the file, establish its trustworthiness or override organizational policy.
-Follow the owner's security policy before loading it. Do not change global
-macro security to install it. To disable it, clear its entry in Excel Add-ins.
-
 ## The declarations
 
 `excel-xll/src/xll_abi.h` contains the project's own small declarations of the
@@ -254,7 +231,57 @@ and its type field offset to 24 bytes. The union reserves 24 bytes and uses
 checks registration, callback use and returned values. No Microsoft SDK code or
 licence text is copied here.
 
-## Lint and tests
+## Example
+
+Put the four-vertex path P4 adjacency matrix in `A1:D4`:
+
+```text
+0 1 0 0
+1 0 1 0
+0 1 0 1
+0 0 1 0
+```
+
+Evaluate `=GRAPHINV.SPANNING_TREE_COUNT(A1:D4)`,
+`=GRAPHINV.DIAMETER(A1:D4)` and `=GRAPHINV.INDEPENDENCE_NUMBER(A1:D4)` in separate
+cells. `=GRAPHINV.LABELED_GRAPH_COUNT(17)` demonstrates an invalid family size.
+The harness calls these exported UDFs, printing numbers with 12 significant
+digits (`%.12g`); integers therefore need no trailing zeroes.
+
+<!-- expected output of the XLL harness example -->
+```text
+GRAPHINV.SPANNING_TREE_COUNT(P4): 1
+GRAPHINV.DIAMETER(P4): 3
+GRAPHINV.INDEPENDENCE_NUMBER(P4): 2
+GRAPHINV.LABELED_GRAPH_COUNT(17): #NUM!
+```
+
+## Technical notes
+
+### Build checks
+
+Run from the repository root on a host with Rust target
+`x86_64-pc-windows-gnu`, mingw-w64 (`x86_64-w64-mingw32-gcc`) and Wine installed:
+
+```sh
+nice -n 10 tools/gate.sh
+```
+
+The gate obtains the native link libraries with `cargo rustc --print native-static-libs`
+for the same package, release profile and target. It then links `excel-xll/src/xll.c`
+with that static library using MinGW `-shared`, and builds
+`excel-xll/tests/harness.c` with `-Wl,--export-all-symbols` so the harness supplies
+Excel's callback. The outputs are:
+
+- `target/xll/ricemath_graphinvariants.xll`
+- `target/xll/harness.exe`
+
+The authoritative commands are in `tools/gate.sh`. Missing tools or the Rust
+Windows target cause those gate steps to be skipped; a green gate with skips
+does not establish Windows execution. There is no signing step or certificate
+placeholder in the build.
+
+### Lint and tests
 
 The cross build uses `-std=c11 -O2 -static-libgcc` and these GCC checks:
 
@@ -292,27 +319,7 @@ supplies the host for the harness, which supplies Excel callbacks; this checks
 the bridge without starting Excel. Manual installation in real Excel remains
 an owner step. A successful full gate ends with `GATE GREEN`.
 
-## Example
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
-Put the four-vertex path P4 adjacency matrix in `A1:D4`:
-
-```text
-0 1 0 0
-1 0 1 0
-0 1 0 1
-0 0 1 0
-```
-
-Evaluate `=GRAPHINV.SPANNING_TREE_COUNT(A1:D4)`,
-`=GRAPHINV.DIAMETER(A1:D4)` and `=GRAPHINV.INDEPENDENCE_NUMBER(A1:D4)` in separate
-cells. `=GRAPHINV.LABELED_GRAPH_COUNT(17)` demonstrates an invalid family size.
-The harness calls these exported UDFs, printing numbers with 12 significant
-digits (`%.12g`); integers therefore need no trailing zeroes.
-
-<!-- expected output of the XLL harness example -->
-```text
-GRAPHINV.SPANNING_TREE_COUNT(P4): 1
-GRAPHINV.DIAMETER(P4): 3
-GRAPHINV.INDEPENDENCE_NUMBER(P4): 2
-GRAPHINV.LABELED_GRAPH_COUNT(17): #NUM!
-```
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-graph-invariants/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-graph-invariants/blob/main/LICENSE-APACHE), at your option.
