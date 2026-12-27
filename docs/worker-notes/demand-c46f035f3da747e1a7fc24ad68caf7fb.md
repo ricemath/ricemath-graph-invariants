@@ -1,3 +1,0 @@
-- Plan: edit .github/workflows/ci.yml to run gate in the pinned image, trim gate-setup.sh to cargo fetch only, update gate-prerequisites.mjs tests, check other gate jobs. Run node --test only; do not run full gate.
-- ci.yml and gate-setup.sh replaced with proven versions. Next: splice gate-prerequisites.mjs (CI test + setup-coverage tests).
-- gate-prerequisites.mjs spliced; tests run. Next: check gate.sh-free verification, commit.
