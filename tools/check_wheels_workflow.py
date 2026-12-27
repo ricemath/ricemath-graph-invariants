@@ -204,7 +204,10 @@ def check_wheel_build_steps(jobs: Jobs, errors: list[str]) -> None:
                 start = number
                 while start > 0 and not job_lines[start].startswith("      - "):
                     start -= 1
-                step = job_lines[start:number + 1]
+                end = number + 1
+                while end < len(job_lines) and not job_lines[end].startswith("      - "):
+                    end += 1
+                step = job_lines[start:end]
                 wheel_builds.append((job_name, step))
                 if "tools/python/stage_licences.sh" not in "\n".join(step[:number - start]):
                     errors.append(f"{job_name} maturin build step must call tools/python/stage_licences.sh first")
