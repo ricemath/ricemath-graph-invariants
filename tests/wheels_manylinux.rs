@@ -107,27 +107,6 @@ fn given_copied_workflows_when_compared_then_only_permitted_parts_differ() {
             actual.replace_range(start..end, "");
             // The ctypes library setup and graph replay replace the pilot's catalog replay.
             expected = expected.replace(
-                r#"          "$py/python" -m pip install "maturin>=1.7,<2" pytest
-"#,
-                r#"          "$py/python" -m pip install "maturin>=1.7,<2" pytest
-          cargo build --release --locked -p "$LIB_CAPI_PACKAGE"
-          mkdir -p "python/$LIB_PYTHON_PACKAGE/_lib"
-          bash tools/python/stage_licences.sh
-          cp target/release/lib*_capi.so "python/$LIB_PYTHON_PACKAGE/_lib/"
-          bash tools/python/stage_licences.sh
-"#,
-            );
-            expected = expected.replace(
-                r#"          cd python
-          python -m maturin build --release --locked --out ../wheelhouse
-"#,
-                r#"          cd python
-          python -m maturin build --release --locked --out ../wheelhouse
-          cd ..
-          python -I tools/python/check_wheel_licences.py wheelhouse
-"#,
-            );
-            expected = expected.replace(
                 r#"          cargo build --locked --release -p "$LIB_CAPI_PACKAGE" --features catalog --target-dir target/catalog
           cargo run --locked --quiet -p "$LIB_WASM_PACKAGE" --features catalog --example "$LIB_REPLAY_EXAMPLE" > catalog_results.tsv
           lib=$(find target/catalog/release -maxdepth 1 -name 'lib*.so' | head -n 1)
@@ -168,6 +147,12 @@ fn given_copied_workflows_when_compared_then_only_permitted_parts_differ() {
 
 "#,
             );
+            for step in actual.split("      - name: Build").skip(1) {
+                if let Some(build) = step.find("maturin build") {
+                    assert!(step[..build].contains("tools/python/stage_licences.sh"));
+                    assert!(step[build..].contains("tools/python/check_wheel_licences.py"));
+                }
+            }
             assert_eq!(
                 actual.split_once("\n  publish:\n").unwrap().0,
                 expected.split_once("\n  publish:\n").unwrap().0,
