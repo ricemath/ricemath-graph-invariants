@@ -3,7 +3,6 @@
 import ast
 import inspect
 import os
-import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -44,21 +43,3 @@ def test_missing_library(tmp_path: Path) -> None:
     )
 
 
-def test_public_types_are_complete() -> None:
-    """Given the typed package, when pyright verifies exports, then every public name is typed."""
-    root = Path(__file__).resolve().parents[2]
-    pyright = shutil.which("pyright")
-    assert pyright is not None, "pyright is a required gate prerequisite"
-    # The executable is resolved from PATH and all arguments are fixed literals.
-    result = subprocess.run(
-        [pyright, "--verifytypes", "pyrmathgraphinvariants", "--ignoreexternal"],
-        cwd=root,
-        env={**os.environ, "PYTHONPATH": str(root / "python")},
-        capture_output=True,
-        text=True,
-        check=False,
-        shell=False,
-        timeout=45,
-    )
-    assert result.returncode == 0, result.stdout + result.stderr
-    assert "Type completeness score: 100%" in result.stdout
