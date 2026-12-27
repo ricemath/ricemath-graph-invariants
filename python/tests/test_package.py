@@ -36,6 +36,7 @@ def test_missing_library(tmp_path: Path) -> None:
         capture_output=True,
         text=True,
         check=False,
+        shell=False,
     )
     assert result.returncode != 0
     assert all(
@@ -49,13 +50,14 @@ def test_public_types_are_complete() -> None:
     pyright = shutil.which("pyright")
     assert pyright is not None, "pyright is a required gate prerequisite"
     # The executable is resolved from PATH and all arguments are fixed literals.
-    result = subprocess.run(  # noqa: S603
+    result = subprocess.run(
         [pyright, "--verifytypes", "pyrmathgraphinvariants", "--ignoreexternal"],
         cwd=root,
         env={**os.environ, "PYTHONPATH": str(root / "python")},
         capture_output=True,
         text=True,
         check=False,
+        shell=False,
         timeout=45,
     )
     assert result.returncode == 0, result.stdout + result.stderr
