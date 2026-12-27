@@ -34,15 +34,13 @@ fn shared_library() -> PathBuf {
     found.pop().map_or(direct, |(_, path)| path)
 }
 
-/// The output of `readelf -d` for a file.
+/// The output of `readelf -d` for a file; empty when readelf fails (the test then fails).
 fn readelf_dynamic(path: &Path) -> String {
-    let out = Command::new("readelf")
-        .arg("-d")
-        .arg(path)
-        .output()
-        .expect("readelf could not run: ");
-    assert!(out.status.success(), "readelf -d failed for {}", path.display());
-    String::from_utf8_lossy(&out.stdout).into_owned()
+    let out = Command::new("readelf").arg("-d").arg(path).output().ok();
+    let ok = out.as_ref().is_some_and(|o| o.status.success());
+    assert!(ok, "readelf -d failed for {}", path.display());
+    out.map(|o| String::from_utf8_lossy(&o.stdout).into_owned())
+        .unwrap_or_default()
 }
 
 /// The names in the NEEDED entries of `readelf -d` output.
@@ -73,10 +71,11 @@ fn given_program_linked_by_full_path_when_read_then_needed_is_short_name_only() 
     let lib = shared_library();
     assert!(lib.exists(), "shared library not found at {}", lib.display());
     let dir = std::env::temp_dir().join(format!("graphinv-soname-{}", std::process::id()));
-    std::fs::create_dir_all(&dir).expect("cannot create folder: ");
+    let made = std::fs::create_dir_all(&dir).is_ok();
+    assert!(made, "cannot create folder {}", dir.display());
     let source = dir.join("main.c");
-    std::fs::write(&source, "int main(void) { return 0; }\n")
-        .expect("cannot write source: ");
+    let written = std::fs::write(&source, "int main(void) { return 0; }\n").is_ok();
+    assert!(written, "cannot write {}", source.display());
     let program = dir.join("linked");
     let status = Command::new("cc")
         .arg("-std=c99")
@@ -86,8 +85,9 @@ fn given_program_linked_by_full_path_when_read_then_needed_is_short_name_only() 
         .arg("-o")
         .arg(&program)
         .status()
-        .expect("cc could not run: ");
-    assert!(status.success(), "linking with the full path failed");
+        .ok();
+    let linked = status.is_some_and(|s| s.success());
+    assert!(linked, "linking with the full path failed");
     let dynamic = readelf_dynamic(&program);
     let names = needed(&dynamic);
     let _ = std::fs::remove_dir_all(&dir);
