@@ -117,6 +117,16 @@ fn given_copied_workflows_when_compared_then_only_permitted_parts_differ() {
 "#,
             );
             expected = expected.replace(
+                r#"          cd python
+          python -m maturin build --release --locked --out ../wheelhouse
+"#,
+                r#"          cd python
+          python -m maturin build --release --locked --out ../wheelhouse
+          cd ..
+          python -I tools/python/check_wheel_licences.py wheelhouse
+"#,
+            );
+            expected = expected.replace(
                 r#"          cargo build --locked --release -p "$LIB_CAPI_PACKAGE" --features catalog --target-dir target/catalog
           cargo run --locked --quiet -p "$LIB_WASM_PACKAGE" --features catalog --example "$LIB_REPLAY_EXAMPLE" > catalog_results.tsv
           lib=$(find target/catalog/release -maxdepth 1 -name 'lib*.so' | head -n 1)
@@ -141,10 +151,6 @@ fn given_copied_workflows_when_compared_then_only_permitted_parts_differ() {
           else
             cp target/release/lib*_capi.dylib "python/$LIB_PYTHON_PACKAGE/_lib/"
           fi
-          cd python
-          python -m maturin build --release --locked --out ../wheelhouse
-          cd ..
-          python -I tools/python/check_wheel_licences.py wheelhouse
 "#,
             );
             expected = expected.replace(
