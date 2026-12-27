@@ -192,6 +192,35 @@ def check_action_pins(name: str, text: str) -> list[str]:
     return errors
 
 
+def check_wheel_build_steps(jobs: Jobs, errors: list[str]) -> None:
+    """Require licence staging and content checks around every wheel build/upload."""
+    wheel_builds: list[tuple[str, list[str]]] = []
+    for job_name, job_lines in jobs:
+        if job_name == "sdist":
+            continue
+        for number, line in enumerate(job_lines):
+            if "maturin build" in line:
+                # The Linux command is inside a heredoc; the YAML run block is its step.
+                start = number
+                while start > 0 and not job_lines[start].startswith("      - "):
+                    start -= 1
+                step = job_lines[start:number + 1]
+                wheel_builds.append((job_name, step))
+                if "tools/python/stage_licences.sh" not in "\n".join(step[:number - start]):
+                    errors.append(f"{job_name} maturin build step must call tools/python/stage_licences.sh first")
+    if not wheel_builds:
+        errors.append("workflow must build at least one wheel")
+    for job_name, step in wheel_builds:
+        if "tools/python/check_wheel_licences.py" not in "\n".join(step):
+            errors.append(f"{job_name} wheel build step must check wheel licences")
+    for job_name, job_lines in jobs:
+        if job_name not in {"wheels", "freethreaded"}:
+            continue
+        upload = next((n for n, line in enumerate(job_lines) if "actions/upload-artifact@" in line), None)
+        if upload is None or "tools/python/check_wheel_licences.py" not in "\n".join(job_lines[:upload]):
+            errors.append(f"{job_name} job must check wheel licences before upload")
+
+
 def check(text: str) -> list[str]:
     """Return the errors of the workflow text (empty when it is correct)."""
     lines = text.splitlines()
@@ -199,6 +228,7 @@ def check(text: str) -> list[str]:
     top, jobs = split_jobs(lines)
     check_trigger(top, errors)
     check_jobs(jobs, errors)
+    check_wheel_build_steps(jobs, errors)
     check_pins(lines, errors)
     return errors
 
