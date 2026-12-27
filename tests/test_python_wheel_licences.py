@@ -20,7 +20,10 @@ SPEC.loader.exec_module(checker)
 
 
 class WheelLicenceTests(unittest.TestCase):
+    """Exercise licence staging, wheel verification, and workflow wiring."""
+
     def test_stage_copies_all_root_licences_and_fails_when_one_is_missing(self) -> None:
+        """Stage all files and reject a missing root licence."""
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             (root / "tools/python").mkdir(parents=True)
@@ -47,6 +50,7 @@ class WheelLicenceTests(unittest.TestCase):
             self.assertIn("missing root licence file: NOTICE", result.stderr)
 
     def test_wheel_licences_match_root_ignoring_line_ending_changes(self) -> None:
+        """Accept normalized line endings and reject changed licence contents."""
         with tempfile.TemporaryDirectory() as temporary:
             folder = Path(temporary)
             entries = {
@@ -62,14 +66,14 @@ class WheelLicenceTests(unittest.TestCase):
             self.assertEqual(checker.check_folder(folder), [])
             with zipfile.ZipFile(wheel, "w") as archive:
                 for name, content in entries.items():
-                    if name.endswith("NOTICE"):
-                        content = b"changed\n"
-                    archive.writestr(name, content)
+                    changed_content = b"changed\n" if name.endswith("NOTICE") else content
+                    archive.writestr(name, changed_content)
             self.assertTrue(
                 any("NOTICE differs" in error for error in checker.check_folder(folder))
             )
 
     def test_workflow_requires_staging_and_checking_for_each_wheel_build(self) -> None:
+        """Reject workflow copies with staging or checking removed."""
         module_spec = importlib.util.spec_from_file_location(
             "check_wheels_workflow", ROOT / "tools/check_wheels_workflow.py"
         )

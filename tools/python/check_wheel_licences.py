@@ -41,6 +41,7 @@ def check_folder(folder: Path) -> list[str]:
 
 
 def main() -> int:
+    """Validate the licence files in the requested wheel folder."""
     if len(sys.argv) != 2:
         print(f"usage: {Path(sys.argv[0]).name} FOLDER", file=sys.stderr)
         return 2
