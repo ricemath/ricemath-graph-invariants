@@ -57,7 +57,11 @@ fn needed(dynamic: &str) -> Vec<String> {
 #[test]
 fn given_linux_build_when_read_then_soname_is_short_name() {
     let lib = shared_library();
-    assert!(lib.exists(), "shared library not found at {}", lib.display());
+    assert!(
+        lib.exists(),
+        "shared library not found at {}",
+        lib.display()
+    );
     let dynamic = readelf_dynamic(&lib);
     let expected = format!("Library soname: [{SHORT_NAME}]");
     assert!(
@@ -69,7 +73,11 @@ fn given_linux_build_when_read_then_soname_is_short_name() {
 #[test]
 fn given_program_linked_by_full_path_when_read_then_needed_is_short_name_only() {
     let lib = shared_library();
-    assert!(lib.exists(), "shared library not found at {}", lib.display());
+    assert!(
+        lib.exists(),
+        "shared library not found at {}",
+        lib.display()
+    );
     let dir = std::env::temp_dir().join(format!("graphinv-soname-{}", std::process::id()));
     let made = std::fs::create_dir_all(&dir).is_ok();
     assert!(made, "cannot create folder {}", dir.display());
