@@ -16,3 +16,7 @@ __pycache__/
 /wasm/js/*.tgz
 /python/pyrmathgraphinvariants/_lib/
 .git-msg/
+swift/.build/
+kotlin/build/
+vb/**/bin/
+vb/**/obj/

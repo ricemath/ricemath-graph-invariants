@@ -6,7 +6,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 BASE = "https://github.com/ricemath/ricemath-graph-invariants/blob/main/"
-LINKS = (
+RAW = (
     "Rust=README.md;Go=go/README.md;Python=python/README.md;"
     "JavaScript and TypeScript=wasm/js/README.md;C=docs/c-api.md;"
     "R=r/README.md;Perl=docs/perl.md;Java=java/README.md;"
@@ -16,7 +16,8 @@ LINKS = (
     "C# and .NET=csharp/README.md;Excel=docs/excel.md;"
     "PHP=php/README.md;Swift=swift/README.md;"
     "Visual Basic=vb/README.md"
-).split(";")
+)
+LINKS = RAW.split(";")
 LANGS = "**Languages:** " + " | ".join(
     f"[{k}]({BASE}{v})" for k, v in (x.split("=") for x in LINKS)
 )

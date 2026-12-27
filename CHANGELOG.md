@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Docs: new pages for Kotlin, PHP, Swift and Visual Basic (package in preparation); the Languages line links to them.
 - C library: the shared library finds itself in the folder where it is installed; a program linked to it no longer looks for the build folder of the build machine (macOS and Linux archives).
 - CI: the GitHub gate runs for pushes to `main`, `dev-*` and `release/**`, for tags and for pull requests, not for each `task/...` branch push; a newer run on the same branch cancels the older one.
 - Docs: the speed page `docs/benchmarks.md` gives the processor family, rustc, date and command beside each table, and says that the Montgomery ratio depends on the processor (1.4 to 8.3 times faster in the measured runs).

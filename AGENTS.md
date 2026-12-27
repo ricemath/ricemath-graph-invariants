@@ -144,3 +144,8 @@ No error state is stored between calls; each call in progress uses its own detai
 4. A lint exception is a pragma `Annotate (GNATcheck, Exempt_On, "<rule>", "<reason>")` with a matching
    `Exempt_Off`, or `pragma Warnings (Off, "<text>", Reason => "<reason>")`. Name the rule and give a reason.
    A unit with float arithmetic uses `SPARK_Mode => Off` with a one-line reason.
+
+## Language folders kotlin, php, swift and vb
+
+Each of the folders `kotlin/`, `php/`, `swift/` and `vb/` has its package, its tests, its page and its own
+`gate.sh`. A task of one language changes only its folder and its generator in `tools/`.
