@@ -1,0 +1,1 @@
+- Plan: edit .github/workflows/ci.yml to run gate in the pinned image, trim gate-setup.sh to cargo fetch only, update gate-prerequisites.mjs tests, check other gate jobs. Run node --test only; do not run full gate.
