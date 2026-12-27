@@ -6,17 +6,16 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 BASE = "https://github.com/ricemath/ricemath-graph-invariants/blob/main/"
-U = "docs/pages/under-construction.md#"
 LINKS = (
     "Rust=README.md;Go=go/README.md;Python=python/README.md;"
     "JavaScript and TypeScript=wasm/js/README.md;C=docs/c-api.md;"
     "R=r/README.md;Perl=docs/perl.md;Java=java/README.md;"
     "Ada=docs/ada.md;COBOL=cobol/README.md;"
-    f"Kotlin (under construction)={U}kotlin;"
+    "Kotlin=kotlin/README.md;"
     "Fortran=fortran/README.md;MATLAB and Octave=docs/matlab.md;"
-    f"C# and .NET=csharp/README.md;Excel=docs/excel.md;"
-    f"PHP (under construction)={U}php;Swift (under construction)={U}swift;"
-    f"Visual Basic (under construction)={U}vb"
+    "C# and .NET=csharp/README.md;Excel=docs/excel.md;"
+    "PHP=php/README.md;Swift=swift/README.md;"
+    "Visual Basic=vb/README.md"
 ).split(";")
 LANGS = "**Languages:** " + " | ".join(
     f"[{k}]({BASE}{v})" for k, v in (x.split("=") for x in LINKS)
@@ -31,6 +30,7 @@ FOOTER = (
     "<!-- user-page -->"
 )
 MARKER = "<!-- user-page -->"
+PREP = "<!-- package: in preparation -->"
 BANNED = (
     "factory-progress",
     "dev-0",
@@ -114,7 +114,7 @@ def check_page(name: str, text: str, ref: dict, fns: list) -> list[str]:
     if MARKER not in text:
         return []
     errors = check_common(name, text)
-    if Path(name).name in SPECIAL:
+    if Path(name).name in SPECIAL or PREP in text:
         return errors
     refs = {k: v for t, v in ref.items() for k in keys(t)}
     documented = set()
@@ -146,6 +146,7 @@ def run() -> int:
     ref = sections(ftext)
     names = ("README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "r/README.md")
     names += ("fortran/README.md", "java/README.md", "csharp/README.md", "cobol/README.md")
+    names += ("kotlin/README.md", "php/README.md", "swift/README.md", "vb/README.md")
     paths = [ROOT / p for p in names]
     paths += sorted((ROOT / "docs").glob("*.md")) + sorted((ROOT / "docs/pages").glob("*.md"))
     for p in paths:
@@ -192,6 +193,10 @@ def self_test() -> int:
     assert not check_page("p.md", good + "\n## Technical notes\nPLAN.md\n", ref, fns)
     skip = good.replace("### roof_area", "### other") + "\nNot in this language: RoofArea\n"
     assert check_page("p.md", skip, ref, fns) == []
+    prep = good.replace(MARKER, f"{MARKER}\n{PREP}", 1).replace("### roof_area", "### other")
+    assert check_page("p.md", prep, ref, fns) == [], "in preparation page"
+    assert check_page("p.md", prep.replace(PREP, ""), ref, fns), "page without the line"
+    assert check_page("p.md", prep.replace(FOOTER, ""), ref, fns), "prep page needs footer"
     lib = "pub use error::Error;\npub use a::{f_one, Type, f_two};\n"
     assert root_functions(lib) == ["f_one", "f_two"]
     print("check_pages: self-test passed")
