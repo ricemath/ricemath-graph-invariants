@@ -195,7 +195,7 @@ def self_test() -> int:
     skip = good.replace("### roof_area", "### other") + "\nNot in this language: RoofArea\n"
     assert check_page("p.md", skip, ref, fns) == []
     prep = good.replace(MARKER, f"{MARKER}\n{PREP}", 1).replace("### roof_area", "### other")
-    assert check_page("p.md", prep, ref, fns) == [], "in preparation page"
+    assert not check_page("p.md", prep, ref, fns), "in preparation page"
     assert check_page("p.md", prep.replace(PREP, ""), ref, fns), "page without the line"
     assert check_page("p.md", prep.replace(FOOTER, ""), ref, fns), "prep page needs footer"
     lib = "pub use error::Error;\npub use a::{f_one, Type, f_two};\n"
