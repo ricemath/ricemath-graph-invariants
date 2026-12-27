@@ -40,7 +40,7 @@ fn readelf_dynamic(path: &Path) -> String {
         .arg("-d")
         .arg(path)
         .output()
-        .unwrap_or_else(|e| panic!("readelf could not run: {e}"));
+        .expect("readelf could not run: ");
     assert!(out.status.success(), "readelf -d failed for {}", path.display());
     String::from_utf8_lossy(&out.stdout).into_owned()
 }
@@ -73,10 +73,10 @@ fn given_program_linked_by_full_path_when_read_then_needed_is_short_name_only() 
     let lib = shared_library();
     assert!(lib.exists(), "shared library not found at {}", lib.display());
     let dir = std::env::temp_dir().join(format!("graphinv-soname-{}", std::process::id()));
-    std::fs::create_dir_all(&dir).unwrap_or_else(|e| panic!("cannot create folder: {e}"));
+    std::fs::create_dir_all(&dir).expect("cannot create folder: ");
     let source = dir.join("main.c");
     std::fs::write(&source, "int main(void) { return 0; }\n")
-        .unwrap_or_else(|e| panic!("cannot write source: {e}"));
+        .expect("cannot write source: ");
     let program = dir.join("linked");
     let status = Command::new("cc")
         .arg("-std=c99")
@@ -86,7 +86,7 @@ fn given_program_linked_by_full_path_when_read_then_needed_is_short_name_only() 
         .arg("-o")
         .arg(&program)
         .status()
-        .unwrap_or_else(|e| panic!("cc could not run: {e}"));
+        .expect("cc could not run: ");
     assert!(status.success(), "linking with the full path failed");
     let dynamic = readelf_dynamic(&program);
     let names = needed(&dynamic);
