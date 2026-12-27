@@ -15,7 +15,6 @@ fn shared_library() -> PathBuf {
     let Some(profile) = exe.ancestors().find(|dir| {
         dir.parent()
             .is_some_and(|parent| parent.file_name().is_some_and(|name| name == "target"))
-            || dir.file_name().is_some_and(|name| name == "target")
     }) else {
         return PathBuf::from(SHORT_NAME);
     };
@@ -24,7 +23,7 @@ fn shared_library() -> PathBuf {
         return direct;
     }
     let mut found: Vec<(std::time::SystemTime, PathBuf)> = Vec::new();
-    let build = profile.join("debug").join("build").join("ricemath-graph-invariants-capi");
+    let build = profile.join("build").join("ricemath-graph-invariants-capi");
     for entry in std::fs::read_dir(&build).into_iter().flatten().flatten() {
         let candidate = entry.path().join("out").join(SHORT_NAME);
         if let Ok(time) = std::fs::metadata(&candidate).and_then(|m| m.modified()) {
@@ -82,8 +81,8 @@ fn given_program_linked_by_full_path_when_read_then_needed_is_short_name_only() 
     let status = Command::new("cc")
         .arg("-std=c99")
         .arg(&source)
-        .arg(&lib)
         .arg("-Wl,--no-as-needed")
+        .arg(&lib)
         .arg("-o")
         .arg(&program)
         .status()

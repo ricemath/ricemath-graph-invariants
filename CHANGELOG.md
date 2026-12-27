@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- C library: the shared library finds itself in the folder where it is installed; a program linked to it no longer looks for the build folder of the build machine (macOS and Linux archives).
 - CI: the GitHub gate runs for pushes to `main`, `dev-*` and `release/**`, for tags and for pull requests, not for each `task/...` branch push; a newer run on the same branch cancels the older one.
 - CI: the gate and the platform run test the unpacked crate package (`cargo package`, then `cargo test` in the unpacked folder); tests of the repository itself are left out of the package.
 
