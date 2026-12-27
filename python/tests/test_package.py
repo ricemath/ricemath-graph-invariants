@@ -48,7 +48,8 @@ def test_public_types_are_complete() -> None:
     root = Path(__file__).resolve().parents[2]
     pyright = shutil.which("pyright")
     assert pyright is not None, "pyright is a required gate prerequisite"
-    result = subprocess.run(
+    # The executable is resolved from PATH and all arguments are fixed literals.
+    result = subprocess.run(  # noqa: S603
         [pyright, "--verifytypes", "pyrmathgraphinvariants", "--ignoreexternal"],
         cwd=root,
         env={**os.environ, "PYTHONPATH": str(root / "python")},
@@ -56,7 +57,6 @@ def test_public_types_are_complete() -> None:
         text=True,
         check=False,
         timeout=45,
-        # The executable is resolved from PATH and the arguments are fixed literals.
     )
     assert result.returncode == 0, result.stdout + result.stderr
     assert "Type completeness score: 100%" in result.stdout
