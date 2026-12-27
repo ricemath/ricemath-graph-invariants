@@ -114,6 +114,7 @@ fn given_copied_workflows_when_compared_then_only_permitted_parts_differ() {
           mkdir -p "python/$LIB_PYTHON_PACKAGE/_lib"
           bash tools/python/stage_licences.sh
           cp target/release/lib*_capi.so "python/$LIB_PYTHON_PACKAGE/_lib/"
+          bash tools/python/stage_licences.sh
 "#,
             );
             expected = expected.replace(
