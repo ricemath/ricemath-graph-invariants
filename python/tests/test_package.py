@@ -35,6 +35,7 @@ def test_missing_library(tmp_path: Path) -> None:
         capture_output=True,
         text=True,
         check=False,
+        shell=False,
     )
     assert result.returncode != 0
     assert all(
