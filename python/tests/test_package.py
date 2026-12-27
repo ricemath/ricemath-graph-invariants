@@ -41,5 +41,3 @@ def test_missing_library(tmp_path: Path) -> None:
     assert all(
         text in result.stderr for text in ("LibraryNotFoundError", missing, "target/release/")
     )
-
-

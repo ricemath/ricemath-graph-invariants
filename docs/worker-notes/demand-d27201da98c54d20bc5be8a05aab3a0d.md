@@ -1,1 +1,2 @@
 - 04:25 restored workflow files to base (scope finding); checking pyright verifytypes
+- 04:25 ruff format fixed test_package.py; building capi lib for pytest
