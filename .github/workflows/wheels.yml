@@ -61,6 +61,7 @@ jobs:
           "$py/python" -m pip install "maturin>=1.7,<2" pytest
           cargo build --release --locked -p "$LIB_CAPI_PACKAGE"
           mkdir -p "python/$LIB_PYTHON_PACKAGE/_lib"
+          cp LICENSE-MIT LICENSE-APACHE NOTICE python/
           cp target/release/lib*_capi.so "python/$LIB_PYTHON_PACKAGE/_lib/"
           cd python
           "$py/python" -m maturin build --release --locked --out ../wheelhouse
@@ -94,6 +95,7 @@ jobs:
           python -m pip install "maturin>=1.7,<2" pytest
           cargo build --release --locked -p "$LIB_CAPI_PACKAGE"
           mkdir -p "python/$LIB_PYTHON_PACKAGE/_lib"
+          cp LICENSE-MIT LICENSE-APACHE NOTICE python/
           if [ "$RUNNER_OS" = Windows ]; then
             cp target/release/*_capi.dll "python/$LIB_PYTHON_PACKAGE/_lib/"
           else
@@ -139,8 +141,19 @@ jobs:
           RUSTUP_TOOLCHAIN: stable
         run: |
           python -m pip install "maturin>=1.7,<2" pytest
-          cp LICENSE-MIT LICENSE-APACHE python/
+          licence_stash=$(mktemp -d)
+          for licence in LICENSE-MIT LICENSE-APACHE NOTICE; do
+            mv "python/$licence" "$licence_stash/$licence"
+          done
+          restore_licences() {
+            for licence in LICENSE-MIT LICENSE-APACHE NOTICE; do
+              mv "$licence_stash/$licence" "python/$licence"
+            done
+          }
+          trap restore_licences EXIT
           (cd python && python -m maturin sdist --out ../sdist-out)
+          restore_licences
+          trap - EXIT
       - name: Install the source package and replay the fixtures
         shell: bash
         env:
@@ -181,6 +194,7 @@ jobs:
           python -m pip install "maturin>=1.7,<2" pytest
           cargo build --release --locked -p "$LIB_CAPI_PACKAGE"
           mkdir -p "python/$LIB_PYTHON_PACKAGE/_lib"
+          cp LICENSE-MIT LICENSE-APACHE NOTICE python/
           if [ "$RUNNER_OS" = Windows ]; then
             cp target/release/*_capi.dll "python/$LIB_PYTHON_PACKAGE/_lib/"
           elif [ "$RUNNER_OS" = macOS ]; then
