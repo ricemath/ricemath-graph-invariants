@@ -13,8 +13,8 @@ ROOT = Path(__file__).resolve().parents[1]
 SPEC = importlib.util.spec_from_file_location(
     "check_wheel_licences", ROOT / "tools/python/check_wheel_licences.py"
 )
-if SPEC is None or SPEC.loader is None:
-    raise RuntimeError("cannot load wheel licence checker")
+assert SPEC is not None
+assert SPEC.loader is not None
 checker = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(checker)
 
@@ -64,8 +64,8 @@ class WheelLicenceTests(unittest.TestCase):
         module_spec = importlib.util.spec_from_file_location(
             "check_wheels_workflow", ROOT / "tools/check_wheels_workflow.py"
         )
-        if module_spec is None or module_spec.loader is None:
-            raise RuntimeError("cannot load workflow checker")
+        assert module_spec is not None
+        assert module_spec.loader is not None
         workflow_checker = importlib.util.module_from_spec(module_spec)
         module_spec.loader.exec_module(workflow_checker)
         text = (ROOT / ".github/workflows/wheels.yml").read_text(encoding="utf-8")
