@@ -6,3 +6,5 @@ Ruff and format checks pass; the gate contains the type step after the Python ar
 I am checking the prerequisite tool list and reviewing the final diff now.
 The worktree already contains the exception annotations at the pinned base, so no Python source diff is needed.
 The gate now requires pyright and runs verifytypes; direct verifytypes is 100 percent, and shell, ruff, format, and diff checks pass.
+I confirmed the pinned base lacked the annotations and restored them as a tracked change after the launcher snapshot race.
+The final focused type check remains at 100 percent; finishing with a source diff and targeted style checks.
