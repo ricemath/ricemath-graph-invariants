@@ -102,6 +102,7 @@ To check one archive, keep its line from `SHA256SUMS.txt` in a separate checksum
 Run `sha256sum -c` with that file.
 Extract the archive for your target after the check succeeds.
 Use its `include/` and `lib/` folders to compile and link your program.
+The shared library names itself `lib<name>.so` on Linux and `@rpath/lib<name>.dylib` on macOS, so a program finds it in the folder where it is installed, not in the build folder: link with `-L<folder>/lib -l<name>` and keep the library next to the program or set an rpath to `lib/`.
 Linux archives use the glibc version of Ubuntu 24.04 or a compatible newer system.
 
 ## Quick start
