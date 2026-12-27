@@ -406,7 +406,7 @@ function setupCommands(source, files = locks) {
     for (const tool of ["sudo", "npm", "python3", "go", "cargo", "rustup", "git"]) {
       const body =
         tool === "git"
-          ? `printf '%s\\0' ${files.map((file) => `'${file}'`).join(" ")}`
+          ? `printf '%s\\n' ${files.map((file) => `'${file}'`).join(" ")}`
           : `printf '%s\\n' "${tool} $*"`;
       writeFileSync(join(dir, "bin", tool), `#!/bin/bash\n${body}\n`, { mode: 0o755 });
     }
@@ -423,7 +423,7 @@ function setupCommands(source, files = locks) {
 }
 
 test("gate-setup.sh installs no tool and only fetches the locked crates", () => {
-  assert.doesNotMatch(setup, /apt-get|install|rustup|pip|npm|sudo/);
+  assert.doesNotMatch(setup, /apt-get|\binstall\b|rustup|\bpip\b|\bnpm\b|\bsudo\b/);
   const commands = setupCommands(setup);
   const lines = commands.trim().split("\n");
   assert.equal(lines.length, locks.length);
@@ -454,7 +454,7 @@ test("setup rejects a tool installation added to it", () => {
   ]) {
     const mutated = setup.replace("set -euo pipefail\n", `set -euo pipefail\n${added}\n`);
     assert.notEqual(mutated, setup);
-    assert.throws(() => assert.doesNotMatch(mutated, /apt-get|install|rustup|pip|npm|sudo/));
+    assert.throws(() => assert.doesNotMatch(mutated, /apt-get|\binstall\b|rustup|\bpip\b|\bnpm\b|\bsudo\b/));
   }
 });
 
