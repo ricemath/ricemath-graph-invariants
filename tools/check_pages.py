@@ -96,6 +96,32 @@ def check_functions(text: str, fns: list[str]) -> list[str]:
     return errors
 
 
+FENCE = re.compile(r"^\s*`{3,}(.*)$")
+
+
+def check_fences(name: str, text: str) -> list[str]:
+    """Each code block closes with a bare fence line; no fence opens in a block; no open block at the end."""
+    errors = []
+    opened = None
+    for no, line in enumerate(text.split("\n"), 1):
+        m = FENCE.match(line)
+        if not m:
+            continue
+        rest = m.group(1).strip()
+        if opened is None:
+            opened = no
+        elif rest:
+            errors.append(
+                f"{name}:{no}: fence with text inside the block opened at line {opened}",
+            )
+            opened = None
+        else:
+            opened = None
+    if opened is not None:
+        errors.append(f"{name}:{opened}: the code block does not close (page ends in an open block)")
+    return errors
+
+
 def check_common(name: str, text: str) -> list[str]:
     """Check the Languages line, the footer, the release notes and banned text."""
     errors = []
