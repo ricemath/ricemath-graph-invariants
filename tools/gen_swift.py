@@ -116,7 +116,7 @@ def inputs(fn: Fn) -> tuple[list[str], list[str], list[str]]:
         elif ctype == "constsize_t*":
             decl.append(f"_ {name}: [Int]")
             pre.append(f"if {name}.count % 2 != 0 {{ throw oddEdges() }}")
-            args.extend((str(name), f"{name}.count / 2"))
+            args.extend((name, f"{name}.count / 2"))
         elif ctype == "size_t":
             decl.append(f"_ {name}: Int")
             args.append(name)
