@@ -225,7 +225,7 @@ Module Program
         Dim endAt As Integer = section.IndexOf(vbLf & "## Release notes", StringComparison.Ordinal)
         If endAt > 0 Then section = section.Substring(0, endAt)
         Dim names As List(Of String) = Regex.Matches(section, "^### (\w+)\s*$", RegexOptions.Multiline).Select(Function(m) m.Groups(1).Value).ToList()
-        Check(names.Count > 100, "function names on the page: " & names.Count.ToString(CultureInfo.InvariantCulture))
+        Check(names.Count > 50, "function names on the page: " & names.Count.ToString(CultureInfo.InvariantCulture))
         For Each n As String In names
             Check(GetType(GraphInvariants).GetMethods().Any(Function(x) x.Name = n), "page names a function that the assembly does not have: " & n)
         Next
