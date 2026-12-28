@@ -64,7 +64,7 @@ INPUT_TEXT = {
     "LongArray": "array of whole numbers (vertex indices)",
 }
 SIGNATURE = re.compile(
-    r"/\*\*((?:(?!\*/).)*)\*/\s*public static (\S+) (\w+)\(([^)]*)\)",
+    r"/\*\*((?:(?!\*/).)*)\*/\s*(?://[^\n]*\n\s*|@\w+\([^)]*\)\s*)*public static (\S+) (\w+)\(([^)]*)\)",
     re.DOTALL,
 )
 

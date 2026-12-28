@@ -86,6 +86,8 @@ the `double` form. This library has no `bulk` call and no `batch` call.
 | Function | Inputs (with units) | Result (with unit) |
 | --- | --- | --- |
 | `errorKind` | `code`: whole number (no unit) | error kind |
+| `errorKindName` | `code`: whole number (no unit) | text |
+| `version` | none | text |
 | `graphEmpty` | `n`: whole number (count or vertex index, no unit) | graph (at most 32 vertices) |
 | `graphPath` | `n`: whole number (count or vertex index, no unit) | graph (at most 32 vertices) |
 | `graphCycle` | `n`: whole number (count or vertex index, no unit) | graph (at most 32 vertices) |

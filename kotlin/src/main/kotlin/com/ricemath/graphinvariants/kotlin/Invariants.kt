@@ -13,6 +13,23 @@ fun errorKind(code: Int): ErrorKind =
     GraphInvariants.errorKind(code)
 
 /**
+ * Calls rm_graphinv_error_kind_name.
+ * @param code encoded C error
+ * @return detached Java result
+ * @throws InvariantsException when the C library rejects the input
+ */
+fun errorKindName(code: Int): String =
+    GraphInvariants.errorKindName(code)
+
+/**
+ * Calls rm_graphinv_version.
+ * @return detached Java result
+ * @throws InvariantsException when the C library rejects the input
+ */
+fun version(): String =
+    GraphInvariants.version()
+
+/**
  * Calls rm_graphinv_graph_empty.
  * @param n nonnegative vertex, dimension, size, colour count or walk length
  * @return detached Java result
