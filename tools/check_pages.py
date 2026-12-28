@@ -96,6 +96,34 @@ def check_functions(text: str, fns: list[str]) -> list[str]:
     return errors
 
 
+FENCE = re.compile(r"^\s*`{3,}(.*)$")
+
+
+def check_fences(name: str, text: str) -> list[str]:
+    """Each block closes with a bare fence line; no fence opens in a block; no open end."""
+    errors = []
+    opened = None
+    for no, line in enumerate(text.split("\n"), 1):
+        m = FENCE.match(line)
+        if not m:
+            continue
+        rest = m.group(1).strip()
+        if opened is None:
+            opened = no
+        elif rest:
+            errors.append(
+                f"{name}:{no}: fence with text inside the block opened at line {opened}",
+            )
+            opened = None
+        else:
+            opened = None
+    if opened is not None:
+        errors.append(
+            f"{name}:{opened}: the code block does not close (page ends in an open block)",
+        )
+    return errors
+
+
 def check_common(name: str, text: str) -> list[str]:
     """Check the Languages line, the footer, the release notes and banned text."""
     errors = []
@@ -152,7 +180,9 @@ def run() -> int:
     paths += sorted((ROOT / "docs").glob("*.md")) + sorted((ROOT / "docs/pages").glob("*.md"))
     for p in paths:
         if p.is_file():
-            errors += check_page(str(p.relative_to(ROOT)), p.read_text(), ref, fns)
+            rel = str(p.relative_to(ROOT))
+            errors += check_fences(rel, p.read_text())
+            errors += check_page(rel, p.read_text(), ref, fns)
     for e in errors:
         print("check_pages:", e)
     print(f"check_pages: {len(fns)} functions, {len(errors)} faults")
@@ -167,7 +197,7 @@ def self_test() -> int:
         "### roof_area\n\n**In plain words:** Gives the area.\n"
     )
     ref = sections(ref_text)
-    assert check_functions(ref_text, fns) == []
+    assert not check_functions(ref_text, fns)
     assert check_functions("### rafter_length\n\n**In plain words:** A.\n", fns)
     no_plain = "### rafter_length\n\nx\n\n### roof_area\n\n**In plain words:** B.\n"
     assert check_functions(no_plain, fns)
@@ -177,10 +207,10 @@ def self_test() -> int:
         "### rafterLength2\n\n### roof_area\n\n**In plain words:** Gives the area.\n\n"
         f"{FOOTER}\n"
     )
-    assert check_page("p.md", good, ref, fns) == [], check_page("p.md", good, ref, fns)
-    assert check_page("p.md", good.replace(MARKER, ""), ref, fns) == []
+    assert not check_page("p.md", good, ref, fns), check_page("p.md", good, ref, fns)
+    assert not check_page("p.md", good.replace(MARKER, ""), ref, fns)
     go = good.replace("### RafterLength", "### NewRafterLength")
-    assert check_page("go.md", go, ref, fns) == []
+    assert not check_page("go.md", go, ref, fns)
     cases = {
         "missing function": good.replace("### roof_area", "### other"),
         "changed plain words": good.replace("Gives the area.", "Gives area."),
@@ -193,11 +223,16 @@ def self_test() -> int:
         assert check_page("p.md", text, ref, fns), label
     assert not check_page("p.md", good + "\n## Technical notes\nPLAN.md\n", ref, fns)
     skip = good.replace("### roof_area", "### other") + "\nNot in this language: RoofArea\n"
-    assert check_page("p.md", skip, ref, fns) == []
+    assert not check_page("p.md", skip, ref, fns)
     prep = good.replace(MARKER, f"{MARKER}\n{PREP}", 1).replace("### roof_area", "### other")
     assert not check_page("p.md", prep, ref, fns), "in preparation page"
     assert check_page("p.md", prep.replace(PREP, ""), ref, fns), "page without the line"
     assert check_page("p.md", prep.replace(FOOTER, ""), ref, fns), "prep page needs footer"
+    good_fence = "Text.\n\n```matlab\nx = 1;\n```\n\n```text\n1\n```\n\nEnd.\n"
+    assert not check_fences("g.md", good_fence), "good fences"
+    assert check_fences("u.md", "```text\n1\n"), "block does not close at end"
+    assert check_fences("t.md", "```text\n1\n``` extra\n"), "closing fence with text"
+    assert check_fences("o.md", "```text\n1\n```text\n2\n```\n"), "fence opens inside a block"
     lib = "pub use error::Error;\npub use a::{f_one, Type, f_two};\n"
     assert root_functions(lib) == ["f_one", "f_two"]
     print("check_pages: self-test passed")
