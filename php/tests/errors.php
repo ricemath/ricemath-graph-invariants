@@ -104,7 +104,7 @@ run_test('errors', static function (): void {
         }
         $alias = $method->invokeArgs(null, $args);
         $base = (new ReflectionMethod(G::class, substr($name, 0, -3)))->invokeArgs(null, $args);
-        if (is_float($alias[0] ?? null)) {
+        if (is_array($alias) && is_float($alias[0] ?? null)) {
             check(count($alias) === count($base), "length of $name");
         } else {
             check(var_export($alias, true) === var_export($base, true), "alias $name");
