@@ -163,7 +163,7 @@ value, times a small factor for the size of the graph.
 
 **Inputs:** `g`: a graph, 0 to 32 vertices. `capacity`: optional size of the output buffer (default: the number of vertices); `as: Float.self` gives `Float` values.
 
-**Result:** The values written, which is the number of vertices. The result lists the values from low to high.
+**Result:** A list with one value for each vertex, from low to high.
 
 **It fails when:** `capacity` is too small, or the method does not settle after 64 sweeps.
 
@@ -175,7 +175,7 @@ value, times a small factor for the size of the graph.
 
 **Inputs:** `g`: a graph, 0 to 32 vertices. `capacity`: optional size of the output buffer (default: the number of vertices); `as: Float.self` gives `Float` values.
 
-**Result:** The values written. The result lists the values from low to high.
+**Result:** A list of the values, from low to high.
 
 **It fails when:** `capacity` is too small, or the method does not settle after 64 sweeps.
 
@@ -187,7 +187,7 @@ value, times a small factor for the size of the graph.
 
 **Inputs:** `g`: a graph, 0 to 32 vertices. `capacity`: optional size of the output buffer (default: the number of vertices); `as: Float.self` gives `Float` values.
 
-**Result:** The values written. The result lists the values from low to high.
+**Result:** A list of the values, from low to high.
 
 **It fails when:** `capacity` is too small, or the method does not settle after 64 sweeps.
 
@@ -199,7 +199,7 @@ value, times a small factor for the size of the graph.
 
 **Inputs:** `g`: a graph, 0 to 32 vertices. `capacity`: optional size of the output buffer (default: the number of vertices); `as: Float.self` gives `Float` values.
 
-**Result:** The values written. The result lists the values from low to high.
+**Result:** A list of the values, from low to high.
 
 **It fails when:** `capacity` is too small, or the method does not settle after 64 sweeps.
 

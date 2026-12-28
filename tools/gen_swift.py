@@ -289,10 +289,14 @@ def signature(fns: list[Fn], title: str) -> str:
 REWORDS = (
     ("signed `BigInteger` coefficients", "signed `Int128` coefficients"),
     (
-        "`out`: a list of decimal numbers (`f32` or `f64`), at least as long as the number of"
-        " vertices.",
-        "`capacity`: optional size of the output buffer (default: the number of vertices);"
-        " `as: Float.self` gives `Float` values.",
+        (
+            "`out`: a list of decimal numbers (`f32` or `f64`), at least as long as the number"
+            " of vertices."
+        ),
+        (
+            "`capacity`: optional size of the output buffer (default: the number of vertices);"
+            " `as: Float.self` gives `Float` values."
+        ),
     ),
     (
         "`out`: a caller-owned array of endpoint pairs; vertex indices start at zero.",
@@ -301,8 +305,17 @@ REWORDS = (
     ("`out` is too short", "`capacity` is too small"),
     ("a `long` integer count", "a whole number (`Int`, `UInt64` or `UInt32`)"),
     ("a `long[]` of consecutive", "an `[Int]` of consecutive"),
-    ("The values are in `out`, from low to high.", "The result lists the values from low to high."),
-    ("The number of values written", "The values written"),
+    (
+        (
+            "The number of values written, which is the number of vertices."
+            " The values are in `out`, from low to high."
+        ),
+        "A list with one value for each vertex, from low to high.",
+    ),
+    (
+        "The number of values written. The values are in `out`, from low to high.",
+        "A list of the values, from low to high.",
+    ),
 )
 
 
