@@ -227,7 +227,7 @@ for (const changed of [
     }));
 }
 
-const gateDigest = "sha256:a4e8213b5523a5cd964912e30b0a91e267bc463c813272a43bc2542c72945046";
+const gateDigest = "sha256:ad930e5e98f76171649eafdd00cad7a1fdb547d96f7a3e5f65a85d20c2404bc9";
 
 test("CI gate job runs in the shared image by digest with a full checkout", () => {
   const workflow = readFileSync(new URL("ci.yml", import.meta.url), "utf8");
