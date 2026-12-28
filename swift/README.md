@@ -161,11 +161,11 @@ value, times a small factor for the size of the graph.
 
 **In plain words:** Gives the eigenvalues of the adjacency matrix. Use it to study how the edges of a graph are laid out.
 
-**Inputs:** `g`: a graph, 0 to 32 vertices. `out`: a list of decimal numbers (`f32` or `f64`), at least as long as the number of vertices.
+**Inputs:** `g`: a graph, 0 to 32 vertices. `capacity`: optional size of the output buffer (default: the number of vertices); `as: Float.self` gives `Float` values.
 
-**Result:** The number of values written, which is the number of vertices. The values are in `out`, from low to high.
+**Result:** The values written, which is the number of vertices. The result lists the values from low to high.
 
-**It fails when:** `out` is too short, or the method does not settle after 64 sweeps.
+**It fails when:** `capacity` is too small, or the method does not settle after 64 sweeps.
 
 **Swift:** `func adjacencySpectrum(_ g: Graph, capacity: Int? = nil) throws -> [Double]`.
 
@@ -173,11 +173,11 @@ value, times a small factor for the size of the graph.
 
 **In plain words:** Gives the eigenvalues of the Laplacian matrix. The number of zero values is the number of separate pieces of the graph. Use it for questions about connection and flow.
 
-**Inputs:** `g`: a graph, 0 to 32 vertices. `out`: a list of decimal numbers (`f32` or `f64`), at least as long as the number of vertices.
+**Inputs:** `g`: a graph, 0 to 32 vertices. `capacity`: optional size of the output buffer (default: the number of vertices); `as: Float.self` gives `Float` values.
 
-**Result:** The number of values written. The values are in `out`, from low to high.
+**Result:** The values written. The result lists the values from low to high.
 
-**It fails when:** `out` is too short, or the method does not settle after 64 sweeps.
+**It fails when:** `capacity` is too small, or the method does not settle after 64 sweeps.
 
 **Swift:** `func laplacianSpectrum(_ g: Graph, capacity: Int? = nil) throws -> [Double]`.
 
@@ -185,11 +185,11 @@ value, times a small factor for the size of the graph.
 
 **In plain words:** Gives the eigenvalues of the signless Laplacian matrix (degrees plus adjacency). Use it to study the bipartite pieces of a graph.
 
-**Inputs:** `g`: a graph, 0 to 32 vertices. `out`: a list of decimal numbers (`f32` or `f64`), at least as long as the number of vertices.
+**Inputs:** `g`: a graph, 0 to 32 vertices. `capacity`: optional size of the output buffer (default: the number of vertices); `as: Float.self` gives `Float` values.
 
-**Result:** The number of values written. The values are in `out`, from low to high.
+**Result:** The values written. The result lists the values from low to high.
 
-**It fails when:** `out` is too short, or the method does not settle after 64 sweeps.
+**It fails when:** `capacity` is too small, or the method does not settle after 64 sweeps.
 
 **Swift:** `func signlessLaplacianSpectrum(_ g: Graph, capacity: Int? = nil) throws -> [Double]`.
 
@@ -197,11 +197,11 @@ value, times a small factor for the size of the graph.
 
 **In plain words:** Gives the eigenvalues of the normalized Laplacian matrix. All values are between 0 and 2. Use it to compare graphs of different sizes.
 
-**Inputs:** `g`: a graph, 0 to 32 vertices. `out`: a list of decimal numbers (`f32` or `f64`), at least as long as the number of vertices.
+**Inputs:** `g`: a graph, 0 to 32 vertices. `capacity`: optional size of the output buffer (default: the number of vertices); `as: Float.self` gives `Float` values.
 
-**Result:** The number of values written. The values are in `out`, from low to high.
+**Result:** The values written. The result lists the values from low to high.
 
-**It fails when:** `out` is too short, or the method does not settle after 64 sweeps.
+**It fails when:** `capacity` is too small, or the method does not settle after 64 sweeps.
 
 **Swift:** `func normalizedLaplacianSpectrum(_ g: Graph, capacity: Int? = nil) throws -> [Double]`.
 
@@ -489,7 +489,7 @@ Gives the characteristic polynomial of the degrees-plus-adjacency matrix.
 
 **Inputs:** `g`: a graph with at most 32 vertices; no physical unit.
 
-**Result:** a `Polynomial` of signed `BigInteger` coefficients, starting at power zero; dimensionless.
+**Result:** a `Polynomial` of signed `Int128` coefficients, starting at power zero; dimensionless.
 
 ### distanceCharacteristicPolynomial
 
@@ -499,7 +499,7 @@ Gives the characteristic polynomial of the distance matrix. The graph must be co
 
 **Inputs:** `g`: a graph with at most 32 vertices; no physical unit.
 
-**Result:** a `Polynomial` of signed `BigInteger` coefficients, starting at power zero; dimensionless.
+**Result:** a `Polynomial` of signed `Int128` coefficients, starting at power zero; dimensionless.
 
 ### seidelCharacteristicPolynomial
 
@@ -509,7 +509,7 @@ Gives the characteristic polynomial of the Seidel matrix, with -1 at edges and 1
 
 **Inputs:** `g`: a graph with at most 32 vertices; no physical unit.
 
-**Result:** a `Polynomial` of signed `BigInteger` coefficients, starting at power zero; dimensionless.
+**Result:** a `Polynomial` of signed `Int128` coefficients, starting at power zero; dimensionless.
 
 ### lineGraph
 
@@ -529,7 +529,7 @@ Gives the fewest edge colours such that edges that share a vertex have different
 
 **Inputs:** `g`: a graph with at most 32 vertices; no physical unit.
 
-**Result:** a `long` integer count, path length in edges, or vertex bitset as stated above.
+**Result:** a whole number (`Int`, `UInt64` or `UInt32`), path length in edges, or vertex bitset as stated above.
 
 ### acyclicOrientationCount
 
@@ -619,7 +619,7 @@ Gives a polynomial whose coefficient of x^k counts dominating vertex sets of siz
 
 **Inputs:** `g`: a graph with at most 32 vertices; no physical unit.
 
-**Result:** a `Polynomial` of signed `BigInteger` coefficients, starting at power zero; dimensionless.
+**Result:** a `Polynomial` of signed `Int128` coefficients, starting at power zero; dimensionless.
 
 ### dominationNumber
 
@@ -629,7 +629,7 @@ Gives the smallest number of vertices in a dominating set.
 
 **Inputs:** `g`: a graph with at most 32 vertices; no physical unit.
 
-**Result:** a `long` integer count, path length in edges, or vertex bitset as stated above.
+**Result:** a whole number (`Int`, `UInt64` or `UInt32`), path length in edges, or vertex bitset as stated above.
 
 ### independentDominationNumber
 
@@ -639,7 +639,7 @@ Gives the smallest size of a dominating set that also has no joined pair of vert
 
 **Inputs:** `g`: a graph with at most 32 vertices; no physical unit.
 
-**Result:** a `long` integer count, path length in edges, or vertex bitset as stated above.
+**Result:** a whole number (`Int`, `UInt64` or `UInt32`), path length in edges, or vertex bitset as stated above.
 
 ### vertexCoverNumber
 
@@ -649,7 +649,7 @@ Gives the smallest number of vertices that touch every edge.
 
 **Inputs:** `g`: a graph with at most 32 vertices; no physical unit.
 
-**Result:** a `long` integer count, path length in edges, or vertex bitset as stated above.
+**Result:** a whole number (`Int`, `UInt64` or `UInt32`), path length in edges, or vertex bitset as stated above.
 
 ### matchingNumber
 
@@ -659,7 +659,7 @@ Gives the largest number of edges with no shared endpoint.
 
 **Inputs:** `g`: a graph with at most 32 vertices; no physical unit.
 
-**Result:** a `long` integer count, path length in edges, or vertex bitset as stated above.
+**Result:** a whole number (`Int`, `UInt64` or `UInt32`), path length in edges, or vertex bitset as stated above.
 
 ### hosoyaIndex
 
@@ -679,7 +679,7 @@ Gives the smallest number of edges that touch every vertex. An isolated vertex p
 
 **Inputs:** `g`: a graph with at most 32 vertices; no physical unit.
 
-**Result:** a `long` integer count, path length in edges, or vertex bitset as stated above.
+**Result:** a whole number (`Int`, `UInt64` or `UInt32`), path length in edges, or vertex bitset as stated above.
 
 ### center
 
@@ -689,7 +689,7 @@ Gives a vertex bitset. Bit v is set when vertex v has the smallest eccentricity 
 
 **Inputs:** `g`: a graph with at most 32 vertices; no physical unit.
 
-**Result:** a `long` integer count, path length in edges, or vertex bitset as stated above.
+**Result:** a whole number (`Int`, `UInt64` or `UInt32`), path length in edges, or vertex bitset as stated above.
 
 ### periphery
 
@@ -699,7 +699,7 @@ Gives a vertex bitset. Bit v is set when vertex v has the greatest eccentricity 
 
 **Inputs:** `g`: a graph with at most 32 vertices; no physical unit.
 
-**Result:** a `long` integer count, path length in edges, or vertex bitset as stated above.
+**Result:** a whole number (`Int`, `UInt64` or `UInt32`), path length in edges, or vertex bitset as stated above.
 
 ### isBipartite
 
@@ -719,7 +719,7 @@ Gives the length of the shortest odd cycle. It fails when no odd cycle exists.
 
 **Inputs:** `g`: a graph with at most 32 vertices; no physical unit.
 
-**Result:** a `long` integer count, path length in edges, or vertex bitset as stated above.
+**Result:** a whole number (`Int`, `UInt64` or `UInt32`), path length in edges, or vertex bitset as stated above.
 
 ### hyperWienerIndex
 
@@ -729,7 +729,7 @@ Gives half the sum of d + d^2 over unordered pairs of vertices, where d is their
 
 **Inputs:** `g`: a graph with at most 32 vertices; no physical unit.
 
-**Result:** a `long` integer count, path length in edges, or vertex bitset as stated above.
+**Result:** a whole number (`Int`, `UInt64` or `UInt32`), path length in edges, or vertex bitset as stated above.
 
 ### degreeDistance
 
@@ -739,7 +739,7 @@ Sums distance times the sum of endpoint degrees over unordered pairs of vertices
 
 **Inputs:** `g`: a graph with at most 32 vertices; no physical unit.
 
-**Result:** a `long` integer count, path length in edges, or vertex bitset as stated above.
+**Result:** a whole number (`Int`, `UInt64` or `UInt32`), path length in edges, or vertex bitset as stated above.
 
 ### gutmanIndex
 
@@ -749,7 +749,7 @@ Sums distance times the product of endpoint degrees over unordered pairs of vert
 
 **Inputs:** `g`: a graph with at most 32 vertices; no physical unit.
 
-**Result:** a `long` integer count, path length in edges, or vertex bitset as stated above.
+**Result:** a whole number (`Int`, `UInt64` or `UInt32`), path length in edges, or vertex bitset as stated above.
 
 ### flowPolynomial
 
@@ -759,7 +759,7 @@ Gives the flow polynomial of g. Its value at a positive integer q counts nowhere
 
 **Inputs:** `g`: a graph with at most 32 vertices; no physical unit.
 
-**Result:** a `Polynomial` of signed `BigInteger` coefficients, starting at power zero; dimensionless.
+**Result:** a `Polynomial` of signed `Int128` coefficients, starting at power zero; dimensionless.
 
 ### reliabilityPolynomial
 
@@ -769,7 +769,7 @@ Gives the polynomial for the probability that independently retained edges keep 
 
 **Inputs:** `g`: a graph with at most 32 vertices; no physical unit.
 
-**Result:** a `Polynomial` of signed `BigInteger` coefficients, starting at power zero; dimensionless.
+**Result:** a `Polynomial` of signed `Int128` coefficients, starting at power zero; dimensionless.
 
 ### eccentricity
 
@@ -779,7 +779,7 @@ Gives the greatest distance from vertex v to any vertex. The graph must be conne
 
 **Inputs:** `g`: a graph with at most 32 vertices; no physical unit. `v`: a vertex index from 0 through g.n() - 1.
 
-**Result:** a `long` integer count, path length in edges, or vertex bitset as stated above.
+**Result:** a whole number (`Int`, `UInt64` or `UInt32`), path length in edges, or vertex bitset as stated above.
 
 ### maximumMatching
 
@@ -787,9 +787,9 @@ Gives endpoint pairs of a largest matching. No vertex occurs in more than one pa
 
 **Swift:** `func maximumMatching(_ g: Graph) throws -> [Int]`.
 
-**Inputs:** `g`: a graph with at most 32 vertices; no physical unit. `out`: a caller-owned array of endpoint pairs; vertex indices start at zero.
+**Inputs:** `g`: a graph with at most 32 vertices; no physical unit. no other input; vertex indices start at zero.
 
-**Result:** a `long[]` of consecutive vertex endpoints; its length is twice the matching size.
+**Result:** an `[Int]` of consecutive vertex endpoints; its length is twice the matching size.
 
 ### properColouringCount
 

@@ -286,6 +286,33 @@ def signature(fns: list[Fn], title: str) -> str:
     return f"**Swift:** `func {title}()`."
 
 
+REWORDS = (
+    ("signed `BigInteger` coefficients", "signed `Int128` coefficients"),
+    (
+        "`out`: a list of decimal numbers (`f32` or `f64`), at least as long as the number of"
+        " vertices.",
+        "`capacity`: optional size of the output buffer (default: the number of vertices);"
+        " `as: Float.self` gives `Float` values.",
+    ),
+    (
+        "`out`: a caller-owned array of endpoint pairs; vertex indices start at zero.",
+        "no other input; vertex indices start at zero.",
+    ),
+    ("`out` is too short", "`capacity` is too small"),
+    ("a `long` integer count", "a whole number (`Int`, `UInt64` or `UInt32`)"),
+    ("a `long[]` of consecutive", "an `[Int]` of consecutive"),
+    ("The values are in `out`, from low to high.", "The result lists the values from low to high."),
+    ("The number of values written", "The values written"),
+)
+
+
+def reword(text: str) -> str:
+    """Change the words of the Java page that do not fit Swift."""
+    for old, new in REWORDS:
+        text = text.replace(old, new)
+    return text
+
+
 def block(fns: list[Fn]) -> str:
     """Give the generated block of the page."""
     head = "| Function | Inputs (with units) | Result (with unit) |\n| --- | --- | --- |"
@@ -294,7 +321,7 @@ def block(fns: list[Fn]) -> str:
         lines = [
             signature(fns, title) if x.startswith("**Java:**") else x for x in raw.splitlines()
         ]
-        texts.append(f"### {title}\n\n" + "\n".join(lines))
+        texts.append(f"### {title}\n\n" + reword("\n".join(lines)))
     rows = "\n".join(table_rows(fns))
     return f"{BEGIN}\n{head}\n{rows}\n\n" + "\n\n".join(texts) + f"\n{END}"
 
