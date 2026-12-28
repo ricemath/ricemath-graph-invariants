@@ -254,9 +254,11 @@ def output_lines(func: Func) -> tuple[list[str], list[str], str]:
 
 def method_lines(func: Func) -> list[str]:
     """Make the PHP source lines of one method."""
-    head = [f"    /** Call `{func.cname}`. */"]
-    head.append(f"    public static function {signature(func)}")
-    head.append("    {")
+    head = [
+        f"    /** Call `{func.cname}`. */",
+        f"    public static function {signature(func)}",
+        "    {",
+    ]
     if func.short in SPECIAL:
         body = special_body(func)
     else:
