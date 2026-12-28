@@ -115,7 +115,7 @@ def inputs(fn: Fn) -> tuple[list[str], list[str], list[str]]:
             args.append(f"&c{name}")
         elif ctype == "constsize_t*":
             decl.append(f"_ {name}: [Int]")
-            pre.append(f'if {name}.count % 2 != 0 {{ throw oddEdges() }}')
+            pre.append(f"if {name}.count % 2 != 0 {{ throw oddEdges() }}")
             args.extend((f"{name}", f"{name}.count / 2"))
         elif ctype == "size_t":
             decl.append(f"_ {name}: Int")
@@ -153,7 +153,7 @@ def build(fn: Fn) -> Swift:
         if kind == "float":
             decl.append("as type: Float.Type")
         return Swift(name, ", ".join(decl), array.ret, body + array.body)
-    out_type = dict((n, t) for t, n in fn.params)["out"]
+    out_type = {n: t for t, n in fn.params}["out"]
     ret, make, result = OUTPUTS[out_type]
     call = ", ".join([*args, "&out", "&detail"])
     body += [
@@ -180,14 +180,15 @@ def render(fn: Fn) -> str:
 
 def shape(fn: Fn) -> str:
     """Name how the replay calls a function: n, graph, graph+number or none."""
-    names = [n for _, n in fn.params[:-1]]
+    given = [(t, n) for t, n in fn.params[:-1] if n != "out"]
+    names = [n for _, n in given]
     if is_array(fn):
         return "graph"
     if names == ["n"]:
         return "n"
     if names == ["g"]:
         return "graph"
-    if len(names) == 2 and names[0] == "g" and fn.params[1][0] in ("size_t", "uint32_t"):
+    if len(names) == 2 and names[0] == "g" and given[1][0] in ("size_t", "uint32_t"):
         return "graph+number"
     return "none"
 
@@ -229,7 +230,8 @@ def dispatch_file(fns: list[Fn]) -> str:
     lines += ["let exactCalls: [String: @Sendable (ReplayInput) throws -> String] = ["]
     lines += [*(x for x in exact if x), "]", ""]
     lines += ["let doubleSpectra: [String: @Sendable (Graph) throws -> [Double]] = [", *double]
-    lines += ["]", "", "let floatSpectra: [String: @Sendable (Graph) throws -> [Float]] = [", *single]
+    lines += ["]", "", "let floatSpectra: [String: @Sendable (Graph) throws -> [Float]] = ["]
+    lines += single
     return "\n".join([*lines, "]", ""])
 
 
