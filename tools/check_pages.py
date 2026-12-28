@@ -195,7 +195,7 @@ def self_test() -> int:
         "### roof_area\n\n**In plain words:** Gives the area.\n"
     )
     ref = sections(ref_text)
-    assert check_functions(ref_text, fns) == []
+    assert not check_functions(ref_text, fns)
     assert check_functions("### rafter_length\n\n**In plain words:** A.\n", fns)
     no_plain = "### rafter_length\n\nx\n\n### roof_area\n\n**In plain words:** B.\n"
     assert check_functions(no_plain, fns)
@@ -205,10 +205,10 @@ def self_test() -> int:
         "### rafterLength2\n\n### roof_area\n\n**In plain words:** Gives the area.\n\n"
         f"{FOOTER}\n"
     )
-    assert check_page("p.md", good, ref, fns) == [], check_page("p.md", good, ref, fns)
-    assert check_page("p.md", good.replace(MARKER, ""), ref, fns) == []
+    assert not check_page("p.md", good, ref, fns), check_page("p.md", good, ref, fns)
+    assert not check_page("p.md", good.replace(MARKER, ""), ref, fns)
     go = good.replace("### RafterLength", "### NewRafterLength")
-    assert check_page("go.md", go, ref, fns) == []
+    assert not check_page("go.md", go, ref, fns)
     cases = {
         "missing function": good.replace("### roof_area", "### other"),
         "changed plain words": good.replace("Gives the area.", "Gives area."),
@@ -221,7 +221,7 @@ def self_test() -> int:
         assert check_page("p.md", text, ref, fns), label
     assert not check_page("p.md", good + "\n## Technical notes\nPLAN.md\n", ref, fns)
     skip = good.replace("### roof_area", "### other") + "\nNot in this language: RoofArea\n"
-    assert check_page("p.md", skip, ref, fns) == []
+    assert not check_page("p.md", skip, ref, fns)
     prep = good.replace(MARKER, f"{MARKER}\n{PREP}", 1).replace("### roof_area", "### other")
     assert not check_page("p.md", prep, ref, fns), "in preparation page"
     assert check_page("p.md", prep.replace(PREP, ""), ref, fns), "page without the line"
