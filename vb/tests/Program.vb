@@ -207,13 +207,13 @@ Module Program
             noValue = e
         End Try
         Check(noValue IsNot Nothing AndAlso noValue.Kind = ErrorKind.NoValue, "diameter of the empty graph is NoValue")
-        Dim short As RiceMathException = Nothing
+        Dim tooShort As RiceMathException = Nothing
         Try
             GraphInvariants.AdjacencySpectrum(GraphInvariants.GraphPath(5), New Double(1) {})
         Catch e As RiceMathException
-            short = e
+            tooShort = e
         End Try
-        Check(short IsNot Nothing, "spectrum with an output that is too short is rejected")
+        Check(tooShort IsNot Nothing, "spectrum with an output that is too tooShort is rejected")
         Check(GraphInvariants.MaximumMatching(GraphInvariants.GraphPath(4)).Length = 2, "maximum matching of P4")
         Check(GraphInvariants.IsBipartite(GraphInvariants.GraphCycle(4)), "C4 is bipartite")
     End Sub
@@ -222,8 +222,8 @@ Module Program
     Private Sub Page(rootDir As String)
         Dim text As String = File.ReadAllText(Path.Combine(rootDir, "vb", "README.md"))
         Dim section As String = text.Substring(text.IndexOf(vbLf & "## Functions", StringComparison.Ordinal))
-        Dim stop As Integer = section.IndexOf(vbLf & "## Release notes", StringComparison.Ordinal)
-        If stop > 0 Then section = section.Substring(0, stop)
+        Dim endAt As Integer = section.IndexOf(vbLf & "## Release notes", StringComparison.Ordinal)
+        If endAt > 0 Then section = section.Substring(0, endAt)
         Dim names As List(Of String) = Regex.Matches(section, "^### (\w+)\s*$", RegexOptions.Multiline).Select(Function(m) m.Groups(1).Value).ToList()
         Check(names.Count > 100, "function names on the page: " & names.Count.ToString(CultureInfo.InvariantCulture))
         For Each n As String In names
