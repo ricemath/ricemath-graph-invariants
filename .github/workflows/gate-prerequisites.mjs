@@ -500,27 +500,20 @@ test("Maven publishes only v tags after the bundled jar replay", () => {
   assert.deepEqual(runners, targets(cRelease).map((row) => row[1]));
 });
 
-test("NuGet publishes only v tags after the replay of the one package", () => {
+test("NuGet builds and tests the package, uploads the artifact and publishes nothing", () => {
   const source = readFileSync(new URL("nuget.yml", import.meta.url), "utf8");
   assert.match(source, /tags: \['v\*'\]/);
   assert.match(source, /workflow_dispatch:/);
-  const publish = source.slice(source.indexOf("\n  publish:"));
-  assert.match(publish, /needs: \[pack, replay\]/);
-  assert.match(
-    publish,
-    /if: github.event_name == 'push' && github.ref_type == 'tag' && startsWith\(github.ref, 'refs\/tags\/v'\)/,
-  );
-  assert.match(publish, /environment: nuget/);
-  assert.match(publish, /Version already on NuGet; nothing to publish/);
-  assert.match(publish, /nuget secret NUGET_API_KEY is not set/);
-  assert.match(publish, /if: steps.nuget.outputs.needed == 'true'/);
-  assert.equal(source.split("dotnet nuget push").length - 1, 1);
-  assert.equal(source.slice(0, source.indexOf("\n  publish:")).includes("nuget push"), false);
+  assert.match(source, /name: nuget-package/);
+  assert.match(source, /bash csharp\/pack\.sh target\/csharp\/native/);
+  assert.doesNotMatch(source, /\n  publish:/);
+  assert.doesNotMatch(source, /nuget push|NUGET_API_KEY|secrets\.|environment:/);
+  assert.match(readFileSync(new URL("../../tools/gate.sh", import.meta.url), "utf8"), /^bash csharp\/pack\.sh$/m);
   for (const line of source.split("\n").filter((line) => /^\s*(?:-\s*)?uses:/.test(line))) {
     assert.match(line, /^\s*(?:-\s*)?uses: [\w-]+\/[\w-]+@[a-f0-9]{40} # .+$/);
     assert.doesNotMatch(line, /uses: ricemath\//);
   }
-  assert.match(source, /unset RICEMATH_GRAPH_INVARIANTS_LIB/);
+  assert.match(readFileSync(new URL("../../csharp/pack.sh", import.meta.url), "utf8"), /unset RICEMATH_GRAPH_INVARIANTS_LIB/);
   const cRelease = readFileSync(new URL("c-release.yml", import.meta.url), "utf8");
   // The C archives add Windows on ARM64 and fixed-level builds; this package keeps the 5 baseline libraries.
   const targets = (text) =>
@@ -528,7 +521,7 @@ test("NuGet publishes only v tags after the replay of the one package", () => {
       .filter((m) => (m[3] ?? "baseline") === "baseline" && m[1] !== "aarch64-pc-windows-msvc")
       .map((m) => [m[1], m[2]]);
   assert.deepEqual(targets(source), targets(cRelease));
-  const replay = source.slice(source.indexOf("\n  replay:"), source.indexOf("\n  publish:"));
+  const replay = source.slice(source.indexOf("\n  package:"));
   const runners = /os: \[([^\]]+)\]/.exec(replay)[1].split(", ");
   assert.deepEqual(runners, targets(cRelease).map((row) => row[1]));
 });
