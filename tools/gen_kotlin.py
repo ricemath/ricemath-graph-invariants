@@ -147,8 +147,9 @@ def kdoc(method: Method) -> str:
         lines.append(f" * @param {name} {note}")
     if "return" in method.tags:
         lines.append(f" * @return {method.tags['return']}")
-    lines.append(" * @throws InvariantsException when the C library rejects the input")
-    lines.append(" */")
+    lines.extend(
+        (" * @throws InvariantsException when the C library rejects the input", " */")
+    )
     return "\n".join(lines)
 
 
