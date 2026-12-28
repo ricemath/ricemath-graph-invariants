@@ -129,13 +129,17 @@ def inputs(fn: Fn) -> tuple[list[str], list[str], list[str]]:
 def array_body(fn: Fn, kind: str, args: list[str]) -> Swift:
     """Give the function that fills an output array: a spectrum or the matching."""
     spectrum = is_spectrum(fn)
+    length = "room" if is_spectrum(fn) else "g.n"
     elem = ("Float" if kind == "float" else "Double") if spectrum else "Int"
-    size = "max(g.n, 1)" if spectrum else "2 * max(g.n, 1)"
+    size = "max(room, 1)" if spectrum else "2 * max(g.n, 1)"
+    room = "let room = max(capacity ?? g.n, 0)"
     lines = [
+        *([room] if spectrum else []),
         f"var buffer = [{elem}](repeating: 0, count: {size})",
         "var count = 0",
         "let code = buffer.withUnsafeMutableBufferPointer { out in",
-        f"    rm_graphinv_{fn.cname}({', '.join(args)}, out.baseAddress, g.n, &count, &detail)",
+        f"    rm_graphinv_{fn.cname}({', '.join([*args, 'out.baseAddress', length])},"
+        " &count, &detail)",
         "}",
         "try check(code, detail)",
         f"return Array(buffer.prefix(count{'' if spectrum else ' * 2'}))",
@@ -150,6 +154,8 @@ def build(fn: Fn) -> Swift:
     body = ["var detail = rm_graphinv_error_detail()", *pre]
     if is_array(fn):
         array = array_body(fn, kind, args)
+        if is_spectrum(fn):
+            decl.append("capacity: Int? = nil")
         if kind == "float":
             decl.append("as type: Float.Type")
         return Swift(name, ", ".join(decl), array.ret, body + array.body)
@@ -212,7 +218,7 @@ def spectrum_entry(fn: Fn) -> str:
     """Give the table line of one spectrum function."""
     name = head_of(fn)[0]
     extra = ", as: Float.self" if fn.cname.endswith("_f32") else ""
-    return f'    "{fn.cname.removesuffix("_f32")}": {{ try {name}($0{extra}) }},'
+    return f'    "{fn.cname.removesuffix("_f32")}": {{ try {name}($0, capacity: $1{extra}) }},'
 
 
 def is_spectrum(fn: Fn) -> bool:
@@ -229,8 +235,8 @@ def dispatch_file(fns: list[Fn]) -> str:
     lines = [MARK, "import RiceMathGraphInvariants", ""]
     lines += ["let exactCalls: [String: @Sendable (ReplayInput) throws -> String] = ["]
     lines += [*(x for x in exact if x), "]", ""]
-    lines += ["let doubleSpectra: [String: @Sendable (Graph) throws -> [Double]] = [", *double]
-    lines += ["]", "", "let floatSpectra: [String: @Sendable (Graph) throws -> [Float]] = ["]
+    lines += ["let doubleSpectra: [String: @Sendable (Graph, Int) throws -> [Double]] = [", *double]
+    lines += ["]", "", "let floatSpectra: [String: @Sendable (Graph, Int) throws -> [Float]] = ["]
     lines += single
     return "\n".join([*lines, "]", ""])
 
@@ -247,10 +253,13 @@ def table_rows(fns: list[Fn]) -> list[str]:
         item = build(first)
         also = ""
         if is_spectrum(first):
-            also = " (also with `as: Float.self`, result `[Float]`)"
+            also = (
+                " (also with `as: Float.self`, result `[Float]`;"
+                " `capacity` is the size of the output buffer, default `g.n`)"
+            )
         elif len(items) > 1:
             also = f" (also `{head_of(items[1])[0]}`)"
-        parts = [x for x in item.decl.split(", ") if x and not x.startswith("as ")]
+        parts = [x for x in item.decl.split(", ") if x and not x.startswith(("as ", "capacity"))]
         ins = "; ".join(
             f"`{x.split(': ')[0].removeprefix('_ ')}`: {INPUT_UNITS[x.split(': ')[1]]}"
             for x in parts

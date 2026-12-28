@@ -97,16 +97,16 @@ let exactCalls: [String: @Sendable (ReplayInput) throws -> String] = [
     "closed_walk_count": { describe(try closedWalkCount($0.graph, UInt32($0.number))) },
 ]
 
-let doubleSpectra: [String: @Sendable (Graph) throws -> [Double]] = [
-    "adjacency_spectrum": { try adjacencySpectrum($0) },
-    "laplacian_spectrum": { try laplacianSpectrum($0) },
-    "signless_laplacian_spectrum": { try signlessLaplacianSpectrum($0) },
-    "normalized_laplacian_spectrum": { try normalizedLaplacianSpectrum($0) },
+let doubleSpectra: [String: @Sendable (Graph, Int) throws -> [Double]] = [
+    "adjacency_spectrum": { try adjacencySpectrum($0, capacity: $1) },
+    "laplacian_spectrum": { try laplacianSpectrum($0, capacity: $1) },
+    "signless_laplacian_spectrum": { try signlessLaplacianSpectrum($0, capacity: $1) },
+    "normalized_laplacian_spectrum": { try normalizedLaplacianSpectrum($0, capacity: $1) },
 ]
 
-let floatSpectra: [String: @Sendable (Graph) throws -> [Float]] = [
-    "adjacency_spectrum": { try adjacencySpectrum($0, as: Float.self) },
-    "laplacian_spectrum": { try laplacianSpectrum($0, as: Float.self) },
-    "signless_laplacian_spectrum": { try signlessLaplacianSpectrum($0, as: Float.self) },
-    "normalized_laplacian_spectrum": { try normalizedLaplacianSpectrum($0, as: Float.self) },
+let floatSpectra: [String: @Sendable (Graph, Int) throws -> [Float]] = [
+    "adjacency_spectrum": { try adjacencySpectrum($0, capacity: $1, as: Float.self) },
+    "laplacian_spectrum": { try laplacianSpectrum($0, capacity: $1, as: Float.self) },
+    "signless_laplacian_spectrum": { try signlessLaplacianSpectrum($0, capacity: $1, as: Float.self) },
+    "normalized_laplacian_spectrum": { try normalizedLaplacianSpectrum($0, capacity: $1, as: Float.self) },
 ]

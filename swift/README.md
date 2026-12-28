@@ -95,10 +95,10 @@ value, times a small factor for the size of the graph.
 | `graphGrid` | `r`: whole number (count or vertex index, no unit); `c`: whole number (count or vertex index, no unit) | graph (at most 32 vertices) |
 | `graphPetersen` | none | graph (at most 32 vertices) |
 | `graphFromEdges` | `n`: whole number (count or vertex index, no unit); `edges`: list of whole numbers (vertex indices, two for each edge) | graph (at most 32 vertices) |
-| `adjacencySpectrum` (also with `as: Float.self`, result `[Float]`) | `g`: graph (0 to 32 vertices) | decimal numbers, ascending (no unit) |
-| `laplacianSpectrum` (also with `as: Float.self`, result `[Float]`) | `g`: graph (0 to 32 vertices) | decimal numbers, ascending (no unit) |
-| `signlessLaplacianSpectrum` (also with `as: Float.self`, result `[Float]`) | `g`: graph (0 to 32 vertices) | decimal numbers, ascending (no unit) |
-| `normalizedLaplacianSpectrum` (also with `as: Float.self`, result `[Float]`) | `g`: graph (0 to 32 vertices) | decimal numbers, ascending (no unit) |
+| `adjacencySpectrum` (also with `as: Float.self`, result `[Float]`; `capacity` is the size of the output buffer, default `g.n`) | `g`: graph (0 to 32 vertices) | decimal numbers, ascending (no unit) |
+| `laplacianSpectrum` (also with `as: Float.self`, result `[Float]`; `capacity` is the size of the output buffer, default `g.n`) | `g`: graph (0 to 32 vertices) | decimal numbers, ascending (no unit) |
+| `signlessLaplacianSpectrum` (also with `as: Float.self`, result `[Float]`; `capacity` is the size of the output buffer, default `g.n`) | `g`: graph (0 to 32 vertices) | decimal numbers, ascending (no unit) |
+| `normalizedLaplacianSpectrum` (also with `as: Float.self`, result `[Float]`; `capacity` is the size of the output buffer, default `g.n`) | `g`: graph (0 to 32 vertices) | decimal numbers, ascending (no unit) |
 | `characteristicPolynomial` | `g`: graph (0 to 32 vertices) | coefficients from the constant term (no unit) |
 | `laplacianCharacteristicPolynomial` | `g`: graph (0 to 32 vertices) | coefficients from the constant term (no unit) |
 | `chromaticPolynomial` | `g`: graph (0 to 32 vertices) | coefficients from the constant term (no unit) |
@@ -167,7 +167,7 @@ value, times a small factor for the size of the graph.
 
 **It fails when:** `out` is too short, or the method does not settle after 64 sweeps.
 
-**Swift:** `func adjacencySpectrum(_ g: Graph) throws -> [Double]`.
+**Swift:** `func adjacencySpectrum(_ g: Graph, capacity: Int? = nil) throws -> [Double]`.
 
 ### laplacianSpectrum
 
@@ -179,7 +179,7 @@ value, times a small factor for the size of the graph.
 
 **It fails when:** `out` is too short, or the method does not settle after 64 sweeps.
 
-**Swift:** `func laplacianSpectrum(_ g: Graph) throws -> [Double]`.
+**Swift:** `func laplacianSpectrum(_ g: Graph, capacity: Int? = nil) throws -> [Double]`.
 
 ### signlessLaplacianSpectrum
 
@@ -191,7 +191,7 @@ value, times a small factor for the size of the graph.
 
 **It fails when:** `out` is too short, or the method does not settle after 64 sweeps.
 
-**Swift:** `func signlessLaplacianSpectrum(_ g: Graph) throws -> [Double]`.
+**Swift:** `func signlessLaplacianSpectrum(_ g: Graph, capacity: Int? = nil) throws -> [Double]`.
 
 ### normalizedLaplacianSpectrum
 
@@ -203,7 +203,7 @@ value, times a small factor for the size of the graph.
 
 **It fails when:** `out` is too short, or the method does not settle after 64 sweeps.
 
-**Swift:** `func normalizedLaplacianSpectrum(_ g: Graph) throws -> [Double]`.
+**Swift:** `func normalizedLaplacianSpectrum(_ g: Graph, capacity: Int? = nil) throws -> [Double]`.
 
 ### spanningTreeCount
 

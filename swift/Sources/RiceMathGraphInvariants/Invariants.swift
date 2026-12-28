@@ -103,104 +103,112 @@ public func graphFromEdges(_ n: Int, _ edges: [Int]) throws -> Graph {
 }
 
 /// Writes the adjacency spectrum.
-public func adjacencySpectrum(_ g: Graph) throws -> [Double] {
+public func adjacencySpectrum(_ g: Graph, capacity: Int? = nil) throws -> [Double] {
     var detail = rm_graphinv_error_detail()
     var cg = g.cValue
-    var buffer = [Double](repeating: 0, count: max(g.n, 1))
+    let room = max(capacity ?? g.n, 0)
+    var buffer = [Double](repeating: 0, count: max(room, 1))
     var count = 0
     let code = buffer.withUnsafeMutableBufferPointer { out in
-        rm_graphinv_adjacency_spectrum(&cg, out.baseAddress, g.n, &count, &detail)
+        rm_graphinv_adjacency_spectrum(&cg, out.baseAddress, room, &count, &detail)
     }
     try check(code, detail)
     return Array(buffer.prefix(count))
 }
 
 /// Writes the adjacency spectrum.
-public func adjacencySpectrum(_ g: Graph, as type: Float.Type) throws -> [Float] {
+public func adjacencySpectrum(_ g: Graph, capacity: Int? = nil, as type: Float.Type) throws -> [Float] {
     var detail = rm_graphinv_error_detail()
     var cg = g.cValue
-    var buffer = [Float](repeating: 0, count: max(g.n, 1))
+    let room = max(capacity ?? g.n, 0)
+    var buffer = [Float](repeating: 0, count: max(room, 1))
     var count = 0
     let code = buffer.withUnsafeMutableBufferPointer { out in
-        rm_graphinv_adjacency_spectrum_f32(&cg, out.baseAddress, g.n, &count, &detail)
+        rm_graphinv_adjacency_spectrum_f32(&cg, out.baseAddress, room, &count, &detail)
     }
     try check(code, detail)
     return Array(buffer.prefix(count))
 }
 
 /// Writes the Laplacian spectrum.
-public func laplacianSpectrum(_ g: Graph) throws -> [Double] {
+public func laplacianSpectrum(_ g: Graph, capacity: Int? = nil) throws -> [Double] {
     var detail = rm_graphinv_error_detail()
     var cg = g.cValue
-    var buffer = [Double](repeating: 0, count: max(g.n, 1))
+    let room = max(capacity ?? g.n, 0)
+    var buffer = [Double](repeating: 0, count: max(room, 1))
     var count = 0
     let code = buffer.withUnsafeMutableBufferPointer { out in
-        rm_graphinv_laplacian_spectrum(&cg, out.baseAddress, g.n, &count, &detail)
+        rm_graphinv_laplacian_spectrum(&cg, out.baseAddress, room, &count, &detail)
     }
     try check(code, detail)
     return Array(buffer.prefix(count))
 }
 
 /// Writes the Laplacian spectrum.
-public func laplacianSpectrum(_ g: Graph, as type: Float.Type) throws -> [Float] {
+public func laplacianSpectrum(_ g: Graph, capacity: Int? = nil, as type: Float.Type) throws -> [Float] {
     var detail = rm_graphinv_error_detail()
     var cg = g.cValue
-    var buffer = [Float](repeating: 0, count: max(g.n, 1))
+    let room = max(capacity ?? g.n, 0)
+    var buffer = [Float](repeating: 0, count: max(room, 1))
     var count = 0
     let code = buffer.withUnsafeMutableBufferPointer { out in
-        rm_graphinv_laplacian_spectrum_f32(&cg, out.baseAddress, g.n, &count, &detail)
+        rm_graphinv_laplacian_spectrum_f32(&cg, out.baseAddress, room, &count, &detail)
     }
     try check(code, detail)
     return Array(buffer.prefix(count))
 }
 
 /// Writes the signless Laplacian spectrum.
-public func signlessLaplacianSpectrum(_ g: Graph) throws -> [Double] {
+public func signlessLaplacianSpectrum(_ g: Graph, capacity: Int? = nil) throws -> [Double] {
     var detail = rm_graphinv_error_detail()
     var cg = g.cValue
-    var buffer = [Double](repeating: 0, count: max(g.n, 1))
+    let room = max(capacity ?? g.n, 0)
+    var buffer = [Double](repeating: 0, count: max(room, 1))
     var count = 0
     let code = buffer.withUnsafeMutableBufferPointer { out in
-        rm_graphinv_signless_laplacian_spectrum(&cg, out.baseAddress, g.n, &count, &detail)
+        rm_graphinv_signless_laplacian_spectrum(&cg, out.baseAddress, room, &count, &detail)
     }
     try check(code, detail)
     return Array(buffer.prefix(count))
 }
 
 /// Writes the signless Laplacian spectrum.
-public func signlessLaplacianSpectrum(_ g: Graph, as type: Float.Type) throws -> [Float] {
+public func signlessLaplacianSpectrum(_ g: Graph, capacity: Int? = nil, as type: Float.Type) throws -> [Float] {
     var detail = rm_graphinv_error_detail()
     var cg = g.cValue
-    var buffer = [Float](repeating: 0, count: max(g.n, 1))
+    let room = max(capacity ?? g.n, 0)
+    var buffer = [Float](repeating: 0, count: max(room, 1))
     var count = 0
     let code = buffer.withUnsafeMutableBufferPointer { out in
-        rm_graphinv_signless_laplacian_spectrum_f32(&cg, out.baseAddress, g.n, &count, &detail)
+        rm_graphinv_signless_laplacian_spectrum_f32(&cg, out.baseAddress, room, &count, &detail)
     }
     try check(code, detail)
     return Array(buffer.prefix(count))
 }
 
 /// Writes the normalized Laplacian spectrum.
-public func normalizedLaplacianSpectrum(_ g: Graph) throws -> [Double] {
+public func normalizedLaplacianSpectrum(_ g: Graph, capacity: Int? = nil) throws -> [Double] {
     var detail = rm_graphinv_error_detail()
     var cg = g.cValue
-    var buffer = [Double](repeating: 0, count: max(g.n, 1))
+    let room = max(capacity ?? g.n, 0)
+    var buffer = [Double](repeating: 0, count: max(room, 1))
     var count = 0
     let code = buffer.withUnsafeMutableBufferPointer { out in
-        rm_graphinv_normalized_laplacian_spectrum(&cg, out.baseAddress, g.n, &count, &detail)
+        rm_graphinv_normalized_laplacian_spectrum(&cg, out.baseAddress, room, &count, &detail)
     }
     try check(code, detail)
     return Array(buffer.prefix(count))
 }
 
 /// Writes the normalized Laplacian spectrum.
-public func normalizedLaplacianSpectrum(_ g: Graph, as type: Float.Type) throws -> [Float] {
+public func normalizedLaplacianSpectrum(_ g: Graph, capacity: Int? = nil, as type: Float.Type) throws -> [Float] {
     var detail = rm_graphinv_error_detail()
     var cg = g.cValue
-    var buffer = [Float](repeating: 0, count: max(g.n, 1))
+    let room = max(capacity ?? g.n, 0)
+    var buffer = [Float](repeating: 0, count: max(room, 1))
     var count = 0
     let code = buffer.withUnsafeMutableBufferPointer { out in
-        rm_graphinv_normalized_laplacian_spectrum_f32(&cg, out.baseAddress, g.n, &count, &detail)
+        rm_graphinv_normalized_laplacian_spectrum_f32(&cg, out.baseAddress, room, &count, &detail)
     }
     try check(code, detail)
     return Array(buffer.prefix(count))

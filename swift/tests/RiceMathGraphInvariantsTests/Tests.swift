@@ -73,7 +73,7 @@ final class RiceMathGraphInvariantsTests: XCTestCase {
     }
 
     private func replaySpectra<T: BinaryFloatingPoint & Sendable>(
-        _ path: String, _ table: [String: @Sendable (Graph) throws -> [T]], eps: Double,
+        _ path: String, _ table: [String: @Sendable (Graph, Int) throws -> [T]], eps: Double,
         _ seen: inout Set<String>
     ) throws -> Int {
         var count = 0
@@ -82,11 +82,11 @@ final class RiceMathGraphInvariantsTests: XCTestCase {
             seen.insert(row[0])
             let label = "\(path) \(row[0]) \(row[1])"
             do {
-                let got = try call(try parseGraph(row[2]))
+                let got = try call(try parseGraph(row[2]), Int(row[3])!)
                 XCTAssertEqual(row[4], "-", "\(label): expected error")
-                let want = row[5] == "-" ? [] : row[5].split(separator: ";").map { Double($0)! }
+                let want = row[5] == "-" ? [] : row[5].split(separator: ";").map { Double($0) ?? .nan }
                 XCTAssertEqual(got.count, want.count, "\(label): output length")
-                let bound = Double(row[6])! * Double(row[7])! * eps
+                let bound = (Double(row[6]) ?? 0) * (Double(row[7]) ?? 0) * eps
                 for (a, b) in zip(got, want) { XCTAssertLessThanOrEqual(abs(Double(a) - b), bound, label) }
             } catch let failure as InvariantsError {
                 checkError(row[4], failure, label)
