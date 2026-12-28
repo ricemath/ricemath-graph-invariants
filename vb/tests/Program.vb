@@ -83,8 +83,8 @@ Module Program
         If TypeOf value Is Tutte Then
             Dim t As Tutte = DirectCast(value, Tutte)
             Dim parts As New List(Of String) From {t.XDegree.ToString(CultureInfo.InvariantCulture), t.YDegree.ToString(CultureInfo.InvariantCulture)}
-            For i As Integer = 0 To t.XDegree
-                For j As Integer = 0 To t.YDegree
+            For i As Integer = 0 To CInt(t.XDegree)
+                For j As Integer = 0 To CInt(t.YDegree)
                     parts.Add(Convert.ToString(t.Coefficient(i, j), CultureInfo.InvariantCulture))
                 Next
             Next
