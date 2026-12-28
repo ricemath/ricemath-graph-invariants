@@ -178,7 +178,9 @@ def run() -> int:
     paths += sorted((ROOT / "docs").glob("*.md")) + sorted((ROOT / "docs/pages").glob("*.md"))
     for p in paths:
         if p.is_file():
-            errors += check_page(str(p.relative_to(ROOT)), p.read_text(), ref, fns)
+            rel = str(p.relative_to(ROOT))
+            errors += check_fences(rel, p.read_text())
+            errors += check_page(rel, p.read_text(), ref, fns)
     for e in errors:
         print("check_pages:", e)
     print(f"check_pages: {len(fns)} functions, {len(errors)} faults")
@@ -224,6 +226,11 @@ def self_test() -> int:
     assert not check_page("p.md", prep, ref, fns), "in preparation page"
     assert check_page("p.md", prep.replace(PREP, ""), ref, fns), "page without the line"
     assert check_page("p.md", prep.replace(FOOTER, ""), ref, fns), "prep page needs footer"
+    good_fence = "Text.\n\n```matlab\nx = 1;\n```\n\n```text\n1\n```\n\nEnd.\n"
+    assert check_fences("g.md", good_fence) == [], "good fences"
+    assert check_fences("u.md", "```text\n1\n"), "block does not close at end"
+    assert check_fences("t.md", "```text\n1\n``` extra\n"), "closing fence with text"
+    assert check_fences("o.md", "```text\n1\n```text\n2\n```\n"), "fence opens inside a block"
     lib = "pub use error::Error;\npub use a::{f_one, Type, f_two};\n"
     assert root_functions(lib) == ["f_one", "f_two"]
     print("check_pages: self-test passed")
