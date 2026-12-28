@@ -100,7 +100,7 @@ FENCE = re.compile(r"^\s*`{3,}(.*)$")
 
 
 def check_fences(name: str, text: str) -> list[str]:
-    """Each code block closes with a bare fence line; no fence opens in a block; no open block at the end."""
+    """Each block closes with a bare fence line; no fence opens in a block; no open end."""
     errors = []
     opened = None
     for no, line in enumerate(text.split("\n"), 1):
@@ -118,7 +118,9 @@ def check_fences(name: str, text: str) -> list[str]:
         else:
             opened = None
     if opened is not None:
-        errors.append(f"{name}:{opened}: the code block does not close (page ends in an open block)")
+        errors.append(
+            f"{name}:{opened}: the code block does not close (page ends in an open block)",
+        )
     return errors
 
 
