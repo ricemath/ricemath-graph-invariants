@@ -1,0 +1,5 @@
+module CRiceMathGraphInvariants [system] {
+    header "../../../capi/include/ricemath_graphinv.h"
+    link "ricemath_graph_invariants_capi"
+    export *
+}
