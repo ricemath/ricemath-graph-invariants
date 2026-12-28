@@ -227,7 +227,7 @@ def self_test() -> int:
     assert check_page("p.md", prep.replace(PREP, ""), ref, fns), "page without the line"
     assert check_page("p.md", prep.replace(FOOTER, ""), ref, fns), "prep page needs footer"
     good_fence = "Text.\n\n```matlab\nx = 1;\n```\n\n```text\n1\n```\n\nEnd.\n"
-    assert check_fences("g.md", good_fence) == [], "good fences"
+    assert not check_fences("g.md", good_fence), "good fences"
     assert check_fences("u.md", "```text\n1\n"), "block does not close at end"
     assert check_fences("t.md", "```text\n1\n``` extra\n"), "closing fence with text"
     assert check_fences("o.md", "```text\n1\n```text\n2\n```\n"), "fence opens inside a block"
