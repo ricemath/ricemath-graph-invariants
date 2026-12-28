@@ -109,7 +109,10 @@ final class RiceMathGraphInvariantsTests: XCTestCase {
             total += try replayExact("tests/data/" + name, &seen)
         }
         for name in exactCalls.keys.sorted() where !seen.contains(name) {
-            print("no replay data for \(name): the replay files have no row for this function")
+            let reason = name.hasSuffix("_f32")
+                ? "an exact alias, compared with the unsuffixed call in testAliasesAndBuilders"
+                : "the replay files have no row for this function"
+            print("no replay data for \(name): \(reason)")
         }
         print("Swift replay: \(total) rows")
         XCTAssertGreaterThan(total, 0)

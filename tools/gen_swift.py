@@ -133,13 +133,13 @@ def array_body(fn: Fn, kind: str, args: list[str]) -> Swift:
     elem = ("Float" if kind == "float" else "Double") if spectrum else "Int"
     size = "max(room, 1)" if spectrum else "2 * max(g.n, 1)"
     room = "let room = max(capacity ?? g.n, 0)"
+    call = ", ".join([*args, "out.baseAddress", length])
     lines = [
         *([room] if spectrum else []),
         f"var buffer = [{elem}](repeating: 0, count: {size})",
         "var count = 0",
         "let code = buffer.withUnsafeMutableBufferPointer { out in",
-        f"    rm_graphinv_{fn.cname}({', '.join([*args, 'out.baseAddress', length])},"
-        " &count, &detail)",
+        f"    rm_graphinv_{fn.cname}({call}, &count, &detail)",
         "}",
         "try check(code, detail)",
         f"return Array(buffer.prefix(count{'' if spectrum else ' * 2'}))",
@@ -291,8 +291,9 @@ def block(fns: list[Fn]) -> str:
     head = "| Function | Inputs (with units) | Result (with unit) |\n| --- | --- | --- |"
     texts = []
     for title, raw in java_sections():
-        lines = [signature(fns, title) if x.startswith("**Java:**") else x
-                 for x in raw.splitlines()]
+        lines = [
+            signature(fns, title) if x.startswith("**Java:**") else x for x in raw.splitlines()
+        ]
         texts.append(f"### {title}\n\n" + "\n".join(lines))
     rows = "\n".join(table_rows(fns))
     return f"{BEGIN}\n{head}\n{rows}\n\n" + "\n\n".join(texts) + f"\n{END}"
