@@ -160,8 +160,8 @@ def wrapper(method: Method) -> str:
 
 def types_file() -> str:
     """Give the text of Types.kt."""
-    lines = [HEADER + f"package {PACKAGE}\n", "import com.ricemath.graphinvariants.GraphInvariants\n"]
-    docs = {
+    imp = "import com.ricemath.graphinvariants.GraphInvariants\n"
+    lines = [HEADER + f"package {PACKAGE}\n", imp]    docs = {
         "Graph": "A simple graph of at most 32 vertices.",
         "UInt128": "An exact unsigned 128-bit result.",
         "Int128": "An exact signed 128-bit result.",
