@@ -124,6 +124,7 @@ fn given_copied_workflows_when_compared_then_only_permitted_parts_differ() {
                 "for target in ",
                 "test \"${#archives[@]}\"",
                 "gh release view",
+                "gh release upload",
             ];
             let mut rest = actual.lines();
             for line in expected.lines() {
