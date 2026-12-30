@@ -33,7 +33,7 @@ def _outcome(row: FixtureRow) -> tuple:
                     function = getattr(gi, row.name + "_f32")
                 value = function(graph)
         return (encode(value),)
-    # The compiled layer and the ctypes layer each raise their own class; name it, do not hold it.
+    # Each layer has its own error class; the name, code and field make equal tuples.
     except (gi.GraphInvariantsError, _errors.GraphInvariantsError) as error:
         return type(error).__name__, error.code, error.field
 
@@ -54,7 +54,7 @@ def test_threads_equal_serial() -> None:
 
 
 def test_outcome_catches_each_layer_error(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Given an error of the ctypes layer, when _outcome runs, then it returns a tuple, not a raise."""
+    """Given a ctypes-layer error, when _outcome runs, then it returns a tuple, not a raise."""
     row = FixtureRow("int", "diameter", "t-ctypes", (0,), 0, (), "")
 
     def ctypes_failure(_: object) -> None:
@@ -67,14 +67,15 @@ def test_outcome_catches_each_layer_error(monkeypatch: pytest.MonkeyPatch) -> No
 
 
 def test_outcome_catches_compiled_layer_error(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Given an error of the public layer (compiled when present), when _outcome runs, then it returns a tuple."""
+    """Given an error of the public layer, when _outcome runs, then it returns a tuple."""
     row = FixtureRow("int", "diameter", "t-public", (0,), 0, (), "")
 
     def public_failure(_: object) -> None:
         gi.diameter(gi.empty(0))
 
     monkeypatch.setitem(FUNCTIONS, "diameter", (public_failure, lambda v: (v,)))
-    assert _outcome(row) == ("NoValueError", gi.NoValueError.code if hasattr(gi.NoValueError, "code") else _outcome(row)[1], "") or _outcome(row)[0] == "NoValueError"
+    outcome = _outcome(row)
+    assert outcome[0] == "NoValueError" and isinstance(outcome[1], int) and outcome[2] == ""
 
 
 def test_code_crosses_threads_without_detail() -> None:

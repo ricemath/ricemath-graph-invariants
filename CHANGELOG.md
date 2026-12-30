@@ -12,6 +12,7 @@ None. The tag `v0.1.2` is not in this clone, so the public items of `src/` were 
 
 ### Changes
 
+- Python tests: the thread test catches the errors of both layers (compiled and ctypes) and compares their names, codes and fields, so it passes with the wheel for free-threaded Python.
 - Sources and methods (part 1 of 2): a register of works and functions in `docs/bibliography/`, a method section for each function of `charpoly`, `chromatic`, `families`, `graph` and `independence` in `docs/methods/`, and `tools/bibliography.py --check` in the gate. The other functions are in the gap list. No result changes.
 - Tests: `cargo test` passes with only Rust installed; a test whose program (`python3`, `cc`) is missing prints SKIP, and the gate (`RICEMATH_REPO_TESTS=1`) fails instead.
 - Ada: `Flow_Polynomial` in `Tutte`, and a test that the Ada folder has every C function of the header, or names the reason it has no function by name.
