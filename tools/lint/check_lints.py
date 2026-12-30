@@ -231,7 +231,15 @@ def rule_3_4(root: pathlib.Path, faults: list[str]) -> dict[str, int]:
 def read_baseline(root: pathlib.Path, faults: list[str]) -> dict[str, int]:
     """Return the counts of tools/lint/baseline.txt."""
     out = {}
-    for line in (root / "tools" / "lint" / "baseline.txt").read_text(encoding="utf-8").splitlines():
+    if (root / "tools" / "lint" / "baseline.d").is_dir():
+        text, _ = asyncio.run(
+            run_captured(
+                ["python3", "-I", "tools/parts.py", "--show", "tools/lint/baseline.txt"], root
+            )
+        )
+    else:
+        text = (root / "tools" / "lint" / "baseline.txt").read_text(encoding="utf-8")
+    for line in text.splitlines():
         if not line.strip() or line.startswith("#"):
             continue
         parts = line.split()
