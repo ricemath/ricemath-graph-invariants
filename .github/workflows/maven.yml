@@ -85,13 +85,10 @@ jobs:
           pattern: java-native-*
           merge-multiple: true
           path: java/src/main/resources
-      - name: Select the runner JDK 25
-        run: |
-          key="JAVA_HOME_25_${RUNNER_ARCH}"
-          jdk="${!key:-}"
-          test -n "$jdk" || { echo '::error::runner JDK 25 is required'; exit 1; }
-          echo "JAVA_HOME=$jdk" >> "$GITHUB_ENV"
-          echo "$jdk/bin" >> "$GITHUB_PATH"
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '25'
       - name: Check metadata, platform set and tag
         env:
           TAG: ${{ github.ref_name }}
@@ -134,13 +131,10 @@ jobs:
         with:
           name: java-jars
           path: target/java
-      - name: Select the runner JDK 25
-        run: |
-          key="JAVA_HOME_25_${RUNNER_ARCH}"
-          jdk="${!key:-}"
-          test -n "$jdk" || { echo '::error::runner JDK 25 is required'; exit 1; }
-          echo "JAVA_HOME=$jdk" >> "$GITHUB_ENV"
-          echo "$jdk/bin" >> "$GITHUB_PATH"
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '25'
       - name: Replay the same bundled jar on every platform
         run: |
           version=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml)
@@ -205,6 +199,11 @@ jobs:
         with:
           name: java-jars
           path: tested-jars
+      - if: steps.central.outputs.needed == 'true'
+        uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '25'
       - name: Sign and publish to Maven Central
         if: steps.central.outputs.needed == 'true'
         env:
@@ -213,8 +212,6 @@ jobs:
           SIGNING_KEY: ${{ secrets.MAVEN_GPG_PRIVATE_KEY }}
           MAVEN_GPG_PASSPHRASE: ${{ secrets.MAVEN_GPG_PASSPHRASE }}
         run: |
-          export JAVA_HOME="$JAVA_HOME_25_X64"
-          export PATH="$JAVA_HOME/bin:$PATH"
           export GNUPGHOME="$RUNNER_TEMP/maven-gnupg"
           mkdir -m 700 "$GNUPGHOME"
           printf '%s' "$SIGNING_KEY" | gpg --batch --import

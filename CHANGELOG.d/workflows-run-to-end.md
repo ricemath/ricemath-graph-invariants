@@ -1,0 +1,1 @@
+- Release workflows: `maven.yml` installs Java 25 with a pinned `actions/setup-java` step in each job that uses Java and no longer searches the machine for a JDK. `wheels.yml` no longer passes the undefined `LIB_REPLAY_EXAMPLE` name into the container. A new test `tests/workflow_programs.rs` checks defined `LIB_` names, installed `pytest` and `cpanm`, and the setup-java step.
