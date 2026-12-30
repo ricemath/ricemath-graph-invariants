@@ -34,7 +34,7 @@ fn valid(text: &str) -> bool {
         && build.contains("permissions:\n  contents: read\n")
         && build.contains("      fail-fast: false\n")
         && TARGETS.iter().all(|target| build.contains(target))
-        && pins.len() == 5
+        && pins.len() == 6
         && pins.iter().all(|action| {
             let sha = action
                 .split_once('@')
@@ -86,6 +86,48 @@ fn given_unsafe_mutations_when_checked_then_they_are_rejected() {
     for target in TARGETS {
         assert!(!valid(&original.replace(target, "missing-target")));
     }
+}
+
+// Every `$LIB_...` or `${LIB_...}` name used by a step must be set in the top-level `env:` block.
+fn undefined_lib_names(text: &str) -> Vec<String> {
+    let env = text
+        .split_once("\nenv:\n")
+        .and_then(|(_, rest)| rest.split_once("\nconcurrency:"))
+        .map(|(block, _)| block)
+        .unwrap_or_default();
+    let defined: Vec<&str> = env
+        .lines()
+        .filter_map(|line| line.trim().split_once(':').map(|(name, _)| name))
+        .collect();
+    let mut missing = Vec::new();
+    for (index, _) in text.match_indices("LIB_") {
+        let before = &text[..index];
+        if !(before.ends_with('$') || before.ends_with("${")) {
+            continue;
+        }
+        let name: String = text[index..]
+            .chars()
+            .take_while(|c| c.is_ascii_uppercase() || c.is_ascii_digit() || *c == '_')
+            .collect();
+        if !defined.contains(&name.as_str()) && !missing.contains(&name) {
+            missing.push(name);
+        }
+    }
+    missing
+}
+
+#[test]
+fn given_workflow_when_read_then_every_lib_name_used_is_defined_in_env() {
+    let text = workflow();
+    assert!(text.contains("\nenv:\n"), "workflow has no env block");
+    let missing = undefined_lib_names(&text);
+    assert!(missing.is_empty(), "undefined LIB_ names: {missing:?}");
+}
+
+#[test]
+fn given_undefined_lib_name_when_checked_then_it_is_reported() {
+    let text = workflow().replace("  LIB_HEADER: ricemath_graphinv.h\n", "");
+    assert_eq!(undefined_lib_names(&text), vec!["LIB_HEADER".to_string()]);
 }
 
 #[test]
