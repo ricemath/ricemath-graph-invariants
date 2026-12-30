@@ -9,16 +9,20 @@ fn read(name: &str) -> Option<String> {
     let dir = Path::new(env!("CARGO_MANIFEST_DIR"))
         .join(".github")
         .join("workflows");
-    if !dir.is_dir() {
+    let path = dir.join(name);
+    if !path.is_file() {
         return None;
     }
-    let path = dir.join(name);
-    Some(fs::read_to_string(&path).unwrap_or_else(|e| panic!("cannot read {}: {e}", path.display())))
+    Some(
+        fs::read_to_string(&path).unwrap_or_else(|e| panic!("cannot read {}: {e}", path.display())),
+    )
 }
 
 #[test]
 fn release_check_builds_the_c_library_before_the_tests() {
-    let Some(yaml) = read("release.yml") else { return };
+    let Some(yaml) = read("release.yml") else {
+        return;
+    };
     let build_cmd = "- run: cargo build --locked --release -p ricemath-graph-invariants-capi";
     let test_cmd = "- run: cargo test --workspace --locked --release";
     let build_at = yaml
