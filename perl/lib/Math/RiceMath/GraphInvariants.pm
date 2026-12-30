@@ -900,3 +900,4 @@ Copyright (c) 2026 Kevin J. Rice. See L<https://justanyone.com>.
 This software is available under MIT OR Apache-2.0.
 
 =cut
+
