@@ -1,5 +1,5 @@
 //! Checks that every job of the CPAN workflow that calls `cpanm` writes PERL5LIB
-//! to GITHUB_ENV (text reads only). cpanm installs in ~/perl5 when it is not root.
+//! to `GITHUB_ENV` (text reads only). cpanm installs in ~/perl5 when it is not root.
 
 use std::fs;
 use std::path::Path;
