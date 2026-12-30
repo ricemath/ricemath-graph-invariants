@@ -12,6 +12,7 @@ Sources an agent may read for this repository. Add a row here first, after a lic
 | Tutte (1954); Otter (1948) | as published | papers (cite) | text | the Tutte polynomial, the count of unlabeled trees; not read for the seed (`read: none`) |
 | NetworkX | not installed | BSD-3-Clause | documentation | named by the plan as the oracle; not installed on the machine of the seed (checked 2026-12-01), not called, not read |
 | petgraph, igraph, SageMath | not read | MIT OR Apache-2.0, GPL-2.0, GPL-2.0+ | nothing (petgraph: documentation) | named as other graph libraries (PLAN.md, overlap note); their code was not read; igraph and SageMath are GPL: do not read |
+<!-- parts -->
 
 The Rust code is written new from the mathematical definitions. The method details (the bitset graph,
 the stop rule of the Jacobi method, the modular determinant with three primes, the overflow rules and
