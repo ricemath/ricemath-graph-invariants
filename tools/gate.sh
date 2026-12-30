@@ -292,6 +292,20 @@ mkdir -p target/capi
 step "C library: C99 smoke test"
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c target/release/libricemath_graph_invariants_capi.a -ldl -lpthread -lm -o target/capi/smoke
 target/capi/smoke
+step "C library: parts list (SBOM) and pkg-config file of the C archive"
+require_tool pkg-config
+sbom_dir=$(mktemp -d)
+python3 -I tools/make_sbom.py ricemath-graph-invariants-capi "$sbom_dir/capi.cdx.json"
+grep -q '"bomFormat": "CycloneDX"' "$sbom_dir/capi.cdx.json"
+mkdir -p "$sbom_dir/pkg/include" "$sbom_dir/pkg/lib"
+cp capi/include/*.h "$sbom_dir/pkg/include/"
+cp target/release/libricemath_graph_invariants_capi.so "$sbom_dir/pkg/lib/"
+python3 -I tools/c_pkg_config.py "$sbom_dir/pkg" ricemath_graph_invariants_capi
+PKG_CONFIG_PATH="$sbom_dir/pkg/lib/pkgconfig" pkg-config --exists ricemath_graph_invariants_capi
+# shellcheck disable=SC2046
+cc -std=c99 -Wall -Wextra -Werror -pedantic $(PKG_CONFIG_PATH="$sbom_dir/pkg/lib/pkgconfig" pkg-config --cflags ricemath_graph_invariants_capi) capi/examples/example.c $(PKG_CONFIG_PATH="$sbom_dir/pkg/lib/pkgconfig" pkg-config --libs ricemath_graph_invariants_capi) -o "$sbom_dir/example-pc"
+LD_LIBRARY_PATH="$sbom_dir/pkg/lib" "$sbom_dir/example-pc" > "$sbom_dir/example-pc.actual"
+test -s "$sbom_dir/example-pc.actual"
 step "Java: POM metadata, bundled jar replay, loader tests and strict Javadoc"
 for tool in java javac javadoc jar; do
   require_tool "$tool"
@@ -707,6 +721,9 @@ step "Swift package tests"
 if [ -f swift/gate.sh ]; then bash swift/gate.sh; else echo "Swift: no swift/gate.sh, the package is in preparation"; fi
 step "Visual Basic package tests"
 if [ -f vb/gate.sh ]; then bash vb/gate.sh; else echo "Visual Basic: no vb/gate.sh, the package is in preparation"; fi
+step "Basics: files, versions, workflows, links, words, package"
+python3 -I tools/check_basics.py --self-test
+python3 -I tools/check_basics.py
 # A step of a task is a file of its own: tools/gate.d/NN-WRITER.sh, in the order of the numbers. It runs in a shell of its own.
 for part in tools/gate.d/[0-9][0-9]-*.sh; do
     [ -f "$part" ] || continue

@@ -1,0 +1,1 @@
+- Basics check: `tools/check_basics.py` checks files, versions, workflows, links, words and the crate file. A parts list (SBOM) and a build proof now go with the crate file and the C archives, the C archives hold a pkg-config file, and a test shows that the import of the Python package keeps the GIL state.
