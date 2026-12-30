@@ -11,7 +11,7 @@ GIL = "_is_gil_enabled"
 def state() -> tuple[int, int]:
     """Return the GIL state before and after the import of the package."""
     before = int(getattr(sys, GIL)())
-    import pyrmathgraphinvariants  # noqa: F401, PLC0415
+    import pyrmathgraphinvariants  # noqa: F401
 
     return before, int(getattr(sys, GIL)())
 
