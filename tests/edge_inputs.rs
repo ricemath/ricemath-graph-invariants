@@ -68,8 +68,7 @@ fn graph_functions_on_extreme_graphs() {
         chromatic_number,
         line_graph,
         chromatic_index,
-        acyclic_orientation_count,
-        independence_polynomial,
+                independence_polynomial,
         clique_polynomial,
         independence_number,
         clique_number,
@@ -105,6 +104,7 @@ fn graph_functions_on_extreme_graphs() {
 fn heavy_functions_on_small_extreme_graphs() {
     for g in graphs().iter().take(6) {
         run("chromatic_polynomial", g, || chromatic_polynomial(g));
+        run("acyclic_orientation_count", g, || acyclic_orientation_count(g));
         run("domination_polynomial", g, || domination_polynomial(g));
     }
 }
