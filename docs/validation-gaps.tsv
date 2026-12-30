@@ -51,3 +51,21 @@ unlabeled_rooted_tree_count	exact whole numbers or exact polynomials: exact: pin
 version	gives a text or a code: pinned in tests/plain_api.rs
 vertex_cover_number	exact whole numbers or exact polynomials: exact: pinned in tests/plain_api.rs
 walk_count	exact whole numbers or exact polynomials: exact: pinned in tests/plain_api.rs
+complement	method that builds or edits a graph or polynomial: pinned in tests/plain_api.rs
+complete	method that builds or edits a graph or polynomial: pinned in tests/plain_api.rs
+complete_bipartite	method that builds or edits a graph or polynomial: pinned in tests/plain_api.rs
+contract	method that builds or edits a graph or polynomial: pinned in tests/plain_api.rs
+cycle	method that builds or edits a graph or polynomial: pinned in tests/plain_api.rs
+empty	method that builds or edits a graph or polynomial: pinned in tests/plain_api.rs
+evaluate	method that builds or edits a graph or polynomial: pinned in tests/plain_api.rs
+from_coefficients	method that builds or edits a graph or polynomial: pinned in tests/plain_api.rs
+from_edges	method that builds or edits a graph or polynomial: pinned in tests/plain_api.rs
+grid	method that builds or edits a graph or polynomial: pinned in tests/plain_api.rs
+hypercube	method that builds or edits a graph or polynomial: pinned in tests/plain_api.rs
+path	method that builds or edits a graph or polynomial: pinned in tests/plain_api.rs
+petersen	method that builds or edits a graph or polynomial: pinned in tests/plain_api.rs
+star	method that builds or edits a graph or polynomial: pinned in tests/plain_api.rs
+wheel	method that builds or edits a graph or polynomial: pinned in tests/plain_api.rs
+with_edge	method that builds or edits a graph or polynomial: pinned in tests/plain_api.rs
+without_edge	method that builds or edits a graph or polynomial: pinned in tests/plain_api.rs
+without_vertex	method that builds or edits a graph or polynomial: pinned in tests/plain_api.rs
