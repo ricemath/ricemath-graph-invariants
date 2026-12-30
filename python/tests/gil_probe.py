@@ -3,6 +3,7 @@
 Each value is 1 when the lock is on and 0 when it is off.
 """
 
+import importlib
 import sys
 
 GIL = "_is_gil_enabled"
@@ -11,8 +12,7 @@ GIL = "_is_gil_enabled"
 def state() -> tuple[int, int]:
     """Return the GIL state before and after the import of the package."""
     before = int(getattr(sys, GIL)())
-    import pyrmathgraphinvariants  # noqa: F401
-
+    importlib.import_module("pyrmathgraphinvariants")
     return before, int(getattr(sys, GIL)())
 
 
