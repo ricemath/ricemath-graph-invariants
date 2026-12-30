@@ -18,7 +18,7 @@ READ_WORDS = {
     "via": "taken from another work that was read",
     "none": "not read; the entry names it, nobody checked the text",
 }
-BASE = "https://github.com/ricemath/ricemath-graph-invariants/blob/main/"
+MADE = ("docs/bibliography/works.bib", "docs/pages/bibliography.md")
 PUB_FN = re.compile(r"^(\s*)pub\s+(?:(?:const|unsafe)\s+)*fn\s+(\w+)")
 CTX = re.compile(r"^(?:pub\s+)?(?:impl(?:<[^>]*>)?\s+(?:[\w:<>' ]+?\s+for\s+)?|trait\s+)(\w+)")
 SECTION = re.compile(r"^\s*///\s?# (.*)$")
@@ -340,34 +340,6 @@ def counts(reg: Reg) -> tuple[int, int, int]:
     return total, done, len(reg.gaps)
 
 
-def readme_line(reg: Reg) -> str:
-    """Give the README line with the true counts."""
-    total, done, gaps = counts(reg)
-    return (
-        f"The register of sources: {len(reg.works)} works, {total} public functions, "
-        f"{done} with a complete source and method, {gaps} in the gap list. "
-        f"See [the bibliography]({BASE}docs/pages/bibliography.md)."
-    )
-
-
-def with_readme(reg: Reg) -> str | None:
-    """With readme (see the module text)."""
-    p = reg.root / "README.md"
-    if not p.is_file():
-        return None
-    text, line = p.read_text(encoding="utf-8"), readme_line(reg)
-    lines = text.split("\n")
-    for i, old in enumerate(lines):
-        if old.startswith("The register of sources:"):
-            lines[i] = line
-            return "\n".join(lines)
-    for i, old in enumerate(lines):
-        if old.startswith("[PROVENANCE.md]"):
-            lines.insert(i + 1, line)
-            return "\n".join(lines)
-    return text
-
-
 def doc_block(lines: list[str], at: int) -> tuple[int, int]:
     """Doc block (see the module text)."""
     start = at
@@ -442,13 +414,17 @@ def outputs(reg: Reg) -> dict[str, str]:
     files = expected(reg)
     for rel in sorted({f for f, _ in reg.public.values()}):
         files[rel] = with_rustdoc(reg, rel)
-    for rel, text in (
-        ("README.md", with_readme(reg)),
-        ("docs/pages/functions.md", with_functions_page(reg)),
-    ):
-        if text is not None:
-            files[rel] = text
+    text = with_functions_page(reg)
+    if text is not None:
+        files["docs/pages/functions.md"] = text
     return files
+
+
+def write_file(p: pathlib.Path, text: str) -> None:
+    """Write a file when its text is not the same."""
+    p.parent.mkdir(parents=True, exist_ok=True)
+    if not p.is_file() or p.read_text(encoding="utf-8") != text:
+        p.write_text(text, encoding="utf-8")
 
 
 def check_files(reg: Reg) -> list[str]:
@@ -456,7 +432,9 @@ def check_files(reg: Reg) -> list[str]:
     errs = []
     for rel, text in outputs(reg).items():
         p = reg.root / rel
-        if not p.is_file() or p.read_text(encoding="utf-8") != text:
+        if rel in MADE:
+            write_file(p, text)
+        elif not p.is_file() or p.read_text(encoding="utf-8") != text:
             errs.append(
                 f"{rel}: differs from the generated text. "
                 "Run `python3 -I tools/bibliography.py --write`"
@@ -472,10 +450,7 @@ def main(argv: list[str]) -> int:
     reg = Reg(root)
     if "--write" in argv:
         for rel, text in outputs(reg).items():
-            p = root / rel
-            p.parent.mkdir(parents=True, exist_ok=True)
-            if not p.is_file() or p.read_text(encoding="utf-8") != text:
-                p.write_text(text, encoding="utf-8")
+            write_file(root / rel, text)
         print("bibliography: written")
         return 0
     errs = check(reg)
