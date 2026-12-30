@@ -120,7 +120,8 @@ func ChromaticIndex(g *Graph) (int, error) {
 // AcyclicOrientationCount returns |P(G,-1)|, a unitless u128 count.
 // NoValueError reports signed evaluation or absolute-value overflow; exponential cost.
 func AcyclicOrientationCount(g *Graph) (*big.Int, error) {
-	v, err := ChromaticPolynomial(g).Evaluate(big.NewInt(-1))
+	p := ChromaticPolynomial(g)
+	v, err := p.Evaluate(big.NewInt(-1))
 	if err != nil {
 		return nil, err
 	}
@@ -134,7 +135,8 @@ func AcyclicOrientationCount(g *Graph) (*big.Int, error) {
 // ProperColouringCount returns P(G,k), a unitless count using k labeled colors.
 // NoValueError reports signed i128 Horner overflow or a negative result; exponential cost.
 func ProperColouringCount(g *Graph, k uint32) (*big.Int, error) {
-	v, err := ChromaticPolynomial(g).Evaluate(new(big.Int).SetUint64(uint64(k)))
+	p := ChromaticPolynomial(g)
+	v, err := p.Evaluate(new(big.Int).SetUint64(uint64(k)))
 	if err != nil {
 		return nil, err
 	}

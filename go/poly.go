@@ -58,7 +58,7 @@ func IntPolyFromCoefficients(c []*big.Int) (IntPoly, error) {
 }
 
 // Coefficients returns independent unitless coefficients c[0] through c[Degree()], including [0] for zero; no errors.
-func (p IntPoly) Coefficients() []*big.Int {
+func (p *IntPoly) Coefficients() []*big.Int {
 	out := make([]*big.Int, p.Degree()+1)
 	for i := range out {
 		out[i] = new(big.Int).Set(&p.coeffs[i])
@@ -67,7 +67,7 @@ func (p IntPoly) Coefficients() []*big.Int {
 }
 
 // Coefficient returns an independent unitless c[k], or zero outside 0..32; no errors.
-func (p IntPoly) Coefficient(k int) *big.Int {
+func (p *IntPoly) Coefficient(k int) *big.Int {
 	if k < 0 || k > MaxVertices {
 		return new(big.Int)
 	}
@@ -75,7 +75,7 @@ func (p IntPoly) Coefficient(k int) *big.Int {
 }
 
 // Degree returns the largest exponent with nonzero c[k] (unitless), zero for zero or constants; no errors.
-func (p IntPoly) Degree() int {
+func (p *IntPoly) Degree() int {
 	for i := MaxVertices; i > 0; i-- {
 		if p.coeffs[i].Sign() != 0 {
 			return i
@@ -86,7 +86,7 @@ func (p IntPoly) Degree() int {
 
 // Evaluate computes sum c[k] x^k by checked signed 128-bit Horner steps (unitless).
 // InvalidInputError names x if nil or outside i128; NoValueError reports any intermediate overflow, before cancellation.
-func (p IntPoly) Evaluate(x *big.Int) (*big.Int, error) {
+func (p *IntPoly) Evaluate(x *big.Int) (*big.Int, error) {
 	if !fitsSigned(x) {
 		return nil, &InvalidInputError{Name: "x", Reason: "must be a signed 128-bit integer"}
 	}
@@ -127,7 +127,7 @@ func TuttePolyFromCoefficients(dx, dy int, c []uint64) (TuttePoly, error) {
 }
 
 // Coefficient returns the unitless count of x^i y^j, zero outside the degrees; no errors.
-func (p TuttePoly) Coefficient(i, j int) uint64 {
+func (p *TuttePoly) Coefficient(i, j int) uint64 {
 	if i < 0 || j < 0 || i > MaxTutteEdges || j > MaxTutteEdges {
 		return 0
 	}
@@ -135,14 +135,14 @@ func (p TuttePoly) Coefficient(i, j int) uint64 {
 }
 
 // XDegree returns the largest x exponent with a nonzero count (unitless), zero for zero; no errors.
-func (p TuttePoly) XDegree() int { return p.dx }
+func (p *TuttePoly) XDegree() int { return p.dx }
 
 // YDegree returns the largest y exponent with a nonzero count (unitless), zero for zero; no errors.
-func (p TuttePoly) YDegree() int { return p.dy }
+func (p *TuttePoly) YDegree() int { return p.dy }
 
 // Evaluate computes sum c[i][j] x^i y^j, inner Horner in y, then x (unitless).
 // InvalidInputError names x then y if nil or outside i128; NoValueError reports any intermediate i128 overflow.
-func (p TuttePoly) Evaluate(x, y *big.Int) (*big.Int, error) {
+func (p *TuttePoly) Evaluate(x, y *big.Int) (*big.Int, error) {
 	for _, a := range []struct {
 		name string
 		v    *big.Int

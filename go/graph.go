@@ -48,10 +48,10 @@ func GraphFromEdges(n int, edges [][2]int) (Graph, error) {
 func (g *Graph) join(u, v int) { g.adj[u] |= bit(v); g.adj[v] |= bit(u) }
 
 // Order returns n, in vertices, including isolated vertices; it cannot fail.
-func (g Graph) Order() int { return g.n }
+func (g *Graph) Order() int { return g.n }
 
 // Size returns half the degree sum, in edges; it cannot fail.
-func (g Graph) Size() int {
+func (g *Graph) Size() int {
 	total := 0
 	for _, a := range g.adj {
 		total += bits.OnesCount32(a)
@@ -60,10 +60,10 @@ func (g Graph) Size() int {
 }
 
 // HasEdge tests {u,v}; out-of-range labels return false without error.
-func (g Graph) HasEdge(u, v int) bool { return g.Neighbors(u)&bit(v) != 0 }
+func (g *Graph) HasEdge(u, v int) bool { return g.Neighbors(u)&bit(v) != 0 }
 
 // Neighbors returns the adjacency bitset of v, or zero out of range; no errors.
-func (g Graph) Neighbors(v int) uint32 {
+func (g *Graph) Neighbors(v int) uint32 {
 	if v < 0 || v >= MaxVertices {
 		return 0
 	}
@@ -71,45 +71,53 @@ func (g Graph) Neighbors(v int) uint32 {
 }
 
 // Degree counts incident edges, or zero out of range; no errors.
-func (g Graph) Degree(v int) int { return bits.OnesCount32(g.Neighbors(v)) }
+func (g *Graph) Degree(v int) int { return bits.OnesCount32(g.Neighbors(v)) }
 
 // VertexSet returns the low n bits set, representing vertices; no errors.
-func (g Graph) VertexSet() uint32 { return lowBits(g.n) }
+func (g *Graph) VertexSet() uint32 { return lowBits(g.n) }
 
 // Complement reverses adjacency of distinct vertices, retaining n; no errors.
-func (g Graph) Complement() Graph {
+func (g *Graph) Complement() Graph {
+	cp := *g
+	g = &cp
 	for v := 0; v < g.n; v++ {
 		g.adj[v] = g.VertexSet() &^ g.Neighbors(v) &^ bit(v)
 	}
-	return g
+	return *g
 }
 
 // Edges returns lexicographically ordered integer pairs u<v as Edges[float64]; no errors.
-func (g Graph) Edges() Edges[float64] {
-	return Edges[float64]{g: g, rest: g.Neighbors(0) &^ lowBits(1)}
+func (g *Graph) Edges() Edges[float64] {
+	return Edges[float64]{g: *g, rest: g.Neighbors(0) &^ lowBits(1)}
 }
 
 // WithoutEdge removes {u,v} from a copy, ignoring absent edges; no errors.
-func (g Graph) WithoutEdge(u, v int) Graph {
+func (g *Graph) WithoutEdge(u, v int) Graph {
+	cp := *g
+	g = &cp
 	if g.HasEdge(u, v) {
 		g.adj[u] &^= bit(v)
 		g.adj[v] &^= bit(u)
 	}
-	return g
+	return *g
 }
 
 // WithEdge adds {u,v} to a copy; loops and invalid labels leave it unchanged.
-func (g Graph) WithEdge(u, v int) Graph {
+func (g *Graph) WithEdge(u, v int) Graph {
+	cp := *g
+	g = &cp
 	if u >= 0 && v >= 0 && u != v && u < g.n && v < g.n {
 		g.join(u, v)
 	}
-	return g
+	return *g
 }
 
 // WithoutVertex deletes v and shifts higher labels down one; invalid v is ignored.
-func (g Graph) WithoutVertex(v int) Graph {
+func (g *Graph) WithoutVertex(v int) Graph {
+	cp := *g
+	g = &cp
 	if v < 0 || v >= g.n {
-		return g
+		return *g
 	}
 	copy(g.adj[v:], g.adj[v+1:])
 	g.n--
@@ -118,14 +126,16 @@ func (g Graph) WithoutVertex(v int) Graph {
 		b := g.adj[w]
 		g.adj[w] = (b & lowBits(v)) | ((b >> (v + 1)) << v)
 	}
-	return g
+	return *g
 }
 
 // Contract merges the higher label into the lower; equal or invalid labels are ignored.
-func (g Graph) Contract(u, v int) Graph {
+func (g *Graph) Contract(u, v int) Graph {
+	cp := *g
+	g = &cp
 	a, b := min(u, v), max(u, v)
 	if a < 0 || a == b || b >= g.n {
-		return g
+		return *g
 	}
 	merged := (g.Neighbors(a) | g.Neighbors(b)) &^ bit(a) &^ bit(b)
 	for w := 0; w < g.n; w++ {

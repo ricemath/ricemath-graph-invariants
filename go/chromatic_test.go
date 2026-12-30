@@ -12,7 +12,8 @@ func TestChromaticPolynomialReplay(t *testing.T) {
 	for _, name := range []string{"chromatic_polynomial", "chromatic_number"} {
 		r := replayExact(t, name, func(g *Graph, _ []int) ([]*big.Int, error) {
 			if name == "chromatic_polynomial" {
-				return poly(ChromaticPolynomial(g)), nil
+				p := ChromaticPolynomial(g)
+				return poly(&p), nil
 			}
 			return one(big.NewInt(int64(ChromaticNumber(g)))), nil
 		})

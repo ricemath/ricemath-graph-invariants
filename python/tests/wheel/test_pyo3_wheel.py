@@ -93,10 +93,20 @@ def test_wheel_contents() -> None:
     assert project["build-system"]["build-backend"] == "maturin"
     assert maturin["bindings"] == "pyo3"
     assert maturin["module-name"] == PYO3
-    assert "pyo3/abi3-py311" in maturin["features"]
+    # The default feature `abi3` of pyo3/Cargo.toml selects abi3-py311 for the normal build.
+    cargo = tomllib.loads((ROOT / "python" / "pyo3" / "Cargo.toml").read_text(encoding="utf-8"))
+    assert cargo["features"]["default"] == ["abi3"]
+    assert cargo["features"]["abi3"] == ["pyo3/abi3-py311"]
     wheel = Path(os.environ["RICEMATH_WHEEL"])
     assert "-cp311-abi3-" in wheel.name
     names = zipfile.ZipFile(wheel).namelist()
+    with zipfile.ZipFile(wheel) as archive:
+        for name in ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE"):
+            assert any(item.endswith(f"/{name}") for item in names), name
+            packaged_name = next(item for item in names if item.endswith(f"/{name}"))
+            assert archive.read(packaged_name) == (ROOT / name).read_bytes(), (
+                f"wheel {name} matches the root file"
+            )
     assert any(n.startswith("pyrmathgraphinvariants/_native_pyo3.") for n in names)
     assert any(n.startswith("pyrmathgraphinvariants/_lib/") for n in names)
     for part in ("__init__.py", "__init__.pyi", "_native.py", "_errors.py", "_functions.py"):
@@ -107,15 +117,23 @@ def test_wheel_contents() -> None:
 def test_workflow_publishes_on_py_tag() -> None:
     """Scenario 'workflow publishes on a py-v tag': platforms, pins, trusted publishing."""
     text = (ROOT / ".github" / "workflows" / "wheels.yml").read_text(encoding="utf-8")
-    assert "PyO3/maturin-action@" in text
+    assert '"$py/python" -m maturin build --release --locked --out ../wheelhouse' in text
+    assert "python -m maturin build --release --locked --out ../wheelhouse" in text
     assert "pypa/gh-action-pypi-publish@" in text
     assert "cibuildwheel" not in text
     for platform in (
-        "ubuntu-24.04, archs: x86_64",
-        "ubuntu-24.04-arm, archs: aarch64",
-        "macos-15-intel, archs: x86_64",
-        "macos-15, archs: arm64",
-        "windows-2022, archs: AMD64",
+        'name: linux-x86_64, os: ubuntu-24.04, image: "quay.io/pypa/manylinux2014_x86_64"',
+        'name: linux-aarch64, os: ubuntu-24.04-arm, image: "quay.io/pypa/manylinux2014_aarch64"',
+        'name: linux-i686, os: ubuntu-24.04, image: "quay.io/pypa/manylinux2014_i686"',
+        'name: musllinux-x86_64, os: ubuntu-24.04, image: "quay.io/pypa/musllinux_1_2_x86_64"',
+        (
+            "name: musllinux-aarch64, os: ubuntu-24.04-arm, "
+            'image: "quay.io/pypa/musllinux_1_2_aarch64"'
+        ),
+        "name: macos-x86_64, os: macos-15-intel, arch: x64",
+        "name: macos-arm64, os: macos-15, arch: arm64",
+        "name: windows-x64, os: windows-2025, arch: x64",
+        "name: windows-arm64, os: windows-11-arm, arch: arm64",
     ):
         assert platform in text, platform
     assert "secrets." not in text

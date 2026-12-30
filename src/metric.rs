@@ -58,6 +58,9 @@ fn distances(g: &Graph, source: usize) -> [usize; MAX_VERTICES] {
     out
 }
 
+/// Tells you how many separate pieces a graph has. Use it to check that a network is in one
+/// piece.
+///
 /// The number of connected components; zero for the graph with no vertices.
 /// Accepts every graph representable by [`Graph`].
 ///
@@ -74,6 +77,11 @@ fn distances(g: &Graph, source: usize) -> [usize; MAX_VERTICES] {
 /// - Bondy, J. A. and Murty, U. S. R., Graph Theory (book; not read in the seed session); locator: `missing`; read: `none`.
 /// - mpmath, numpy, scipy and sympy (BSD-3-Clause), value sources of the generator; locator: `routes O, S and X of tools/oracle/gen_fixtures.py; documentation only`; read: `none`.
 ///
+/// # References
+///
+/// - Kind: definition. Method: `docs/methods/metric.md#component_count`
+/// - Bondy and Murty, Graph Theory: locator missing; read: none; role: see-also
+///
 /// # Number type
 ///
 /// Exact-integer exemption: exact results in the spec types `usize`, `u64`;
@@ -86,6 +94,12 @@ fn distances(g: &Graph, source: usize) -> [usize; MAX_VERTICES] {
 /// let g = Graph::empty(3).unwrap();
 /// assert_eq!(component_count(&g), 3);
 /// ```
+///
+/// # How it fits
+///
+/// See [connected component](https://en.wikipedia.org/wiki/Component_(graph_theory)). Call
+/// it before [`diameter`], [`radius`] or [`wiener_index`], which need a graph in one piece.
+/// [`laplacian_spectrum`](crate::laplacian_spectrum) has one zero for each piece.
 ///
 /// # See also
 ///
@@ -135,6 +149,9 @@ fn distance_stats(g: &Graph) -> Result<(usize, usize, u64), Error> {
     Ok((minimum, maximum, sum))
 }
 
+/// Tells you the longest of all the shortest trips between two vertices of a connected
+/// graph. Use it to find the worst case for a message that crosses a network.
+///
 /// The largest eccentricity (maximum distance between vertices).
 /// A single vertex has diameter zero.
 ///
@@ -157,6 +174,11 @@ fn distance_stats(g: &Graph) -> Result<(usize, usize, u64), Error> {
 /// - Bondy, J. A. and Murty, U. S. R., Graph Theory (book; not read in the seed session); locator: `missing`; read: `none`.
 /// - mpmath, numpy, scipy and sympy (BSD-3-Clause), value sources of the generator; locator: `routes O, S and X of tools/oracle/gen_fixtures.py; documentation only`; read: `none`.
 ///
+/// # References
+///
+/// - Kind: definition. Method: `docs/methods/metric.md#diameter`
+/// - Bondy and Murty, Graph Theory: locator missing; read: none; role: see-also
+///
 /// # Number type
 ///
 /// Exact-integer exemption: exact results in the spec types `usize`, `u64`;
@@ -170,6 +192,13 @@ fn distance_stats(g: &Graph) -> Result<(usize, usize, u64), Error> {
 /// assert_eq!(diameter(&g).unwrap(), 3);
 /// ```
 ///
+/// # How it fits
+///
+/// The method is a [breadth-first
+/// search](https://en.wikipedia.org/wiki/Breadth-first_search) from each vertex. Call
+/// [`radius`] for the best-placed vertex, [`wiener_index`] for the sum of all distances,
+/// and [`component_count`] to check the graph is in one piece.
+///
 /// # See also
 ///
 /// [`radius`] gives the smallest eccentricity.
@@ -179,6 +208,9 @@ pub fn diameter(g: &Graph) -> Result<usize, Error> {
     distance_stats(g).map(|(_, maximum, _)| maximum)
 }
 
+/// Tells you how far the best-placed vertex of a connected graph is from the vertex that is
+/// farthest from it. Use it to find how well one hub can reach all points.
+///
 /// The smallest eccentricity (maximum distance from a chosen vertex).
 /// A single vertex has radius zero.
 ///
@@ -202,6 +234,11 @@ pub fn diameter(g: &Graph) -> Result<usize, Error> {
 /// - Bondy, J. A. and Murty, U. S. R., Graph Theory (book; not read in the seed session); locator: `missing`; read: `none`.
 /// - mpmath, numpy, scipy and sympy (BSD-3-Clause), value sources of the generator; locator: `routes O, S and X of tools/oracle/gen_fixtures.py; documentation only`; read: `none`.
 ///
+/// # References
+///
+/// - Kind: definition. Method: `docs/methods/metric.md#radius`
+/// - Bondy and Murty, Graph Theory: locator missing; read: none; role: see-also
+///
 /// # Number type
 ///
 /// Exact-integer exemption: exact results in the spec types `usize`, `u64`;
@@ -215,6 +252,13 @@ pub fn diameter(g: &Graph) -> Result<usize, Error> {
 /// assert_eq!(radius(&g).unwrap(), 2);
 /// ```
 ///
+/// # How it fits
+///
+/// The method is a [breadth-first
+/// search](https://en.wikipedia.org/wiki/Breadth-first_search) from each vertex. Call
+/// [`diameter`] for the largest distance anywhere, and [`component_count`] to check the
+/// graph is in one piece.
+///
 /// # See also
 ///
 /// [`diameter`] gives the largest eccentricity.
@@ -224,6 +268,9 @@ pub fn radius(g: &Graph) -> Result<usize, Error> {
     distance_stats(g).map(|(minimum, _, _)| minimum)
 }
 
+/// Adds up the shortest distances of all pairs of vertices of a connected graph. Use it as
+/// one number for how spread out a network is.
+///
 /// The sum of distances over unordered pairs of distinct vertices.
 /// A single vertex has Wiener index zero.
 ///
@@ -248,6 +295,11 @@ pub fn radius(g: &Graph) -> Result<usize, Error> {
 /// - Bondy, J. A. and Murty, U. S. R., Graph Theory (book; not read in the seed session); locator: `missing`; read: `none`.
 /// - mpmath, numpy, scipy and sympy (BSD-3-Clause), value sources of the generator; locator: `routes O, S and X of tools/oracle/gen_fixtures.py; documentation only`; read: `none`.
 ///
+/// # References
+///
+/// - Kind: definition. Method: `docs/methods/metric.md#wiener_index`
+/// - Bondy and Murty, Graph Theory: locator missing; read: none; role: see-also
+///
 /// # Number type
 ///
 /// Exact-integer exemption: exact results in the spec types `usize`, `u64`;
@@ -261,6 +313,13 @@ pub fn radius(g: &Graph) -> Result<usize, Error> {
 /// assert_eq!(wiener_index(&g).unwrap(), 4);
 /// ```
 ///
+/// # How it fits
+///
+/// See [Wiener index](https://en.wikipedia.org/wiki/Wiener_index). The method is a
+/// [breadth-first search](https://en.wikipedia.org/wiki/Breadth-first_search) from each
+/// vertex. Call [`diameter`] for only the largest distance, and [`component_count`] to
+/// check the graph is in one piece.
+///
 /// # See also
 ///
 /// [`diameter`] gives the greatest pairwise distance.
@@ -270,6 +329,9 @@ pub fn wiener_index(g: &Graph) -> Result<u64, Error> {
     distance_stats(g).map(|(_, _, sum)| sum)
 }
 
+/// Tells you the length of the shortest cycle of a graph. Use it to find the tightest loop
+/// in a network.
+///
 /// The length of a shortest cycle, including in a disconnected graph.
 /// Accepts every graph representable by [`Graph`].
 ///
@@ -292,6 +354,11 @@ pub fn wiener_index(g: &Graph) -> Result<u64, Error> {
 /// - Bondy, J. A. and Murty, U. S. R., Graph Theory (book; not read in the seed session); locator: `missing`; read: `none`.
 /// - mpmath, numpy, scipy and sympy (BSD-3-Clause), value sources of the generator; locator: `routes O, S and X of tools/oracle/gen_fixtures.py; documentation only`; read: `none`.
 ///
+/// # References
+///
+/// - Kind: derived. Method: `docs/methods/metric.md#girth`
+/// - Bondy and Murty, Graph Theory: locator missing; read: none; role: see-also
+///
 /// # Number type
 ///
 /// Exact-integer exemption: exact results in the spec types `usize`, `u64`;
@@ -304,6 +371,12 @@ pub fn wiener_index(g: &Graph) -> Result<u64, Error> {
 /// let g = Graph::cycle(5).unwrap();
 /// assert_eq!(girth(&g).unwrap(), 5);
 /// ```
+///
+/// # How it fits
+///
+/// See [girth](https://en.wikipedia.org/wiki/Girth_(graph_theory)). The method is a
+/// [breadth-first search](https://en.wikipedia.org/wiki/Breadth-first_search) from each
+/// vertex. Call [`triangle_count`] for cycles of length 3.
 ///
 /// # See also
 ///
@@ -325,6 +398,9 @@ pub fn girth(g: &Graph) -> Result<usize, Error> {
     }
 }
 
+/// Tells you how many triangles a graph has. A triangle is three vertices that are all
+/// joined. Use it to measure how tightly a network groups.
+///
 /// The number of unordered triples whose vertices are pairwise adjacent.
 /// Accepts every [`Graph`]; at most 32 vertices give at most 4960 triangles.
 ///
@@ -342,6 +418,11 @@ pub fn girth(g: &Graph) -> Result<usize, Error> {
 /// - Bondy, J. A. and Murty, U. S. R., Graph Theory (book; not read in the seed session); locator: `missing`; read: `none`.
 /// - mpmath, numpy, scipy and sympy (BSD-3-Clause), value sources of the generator; locator: `routes O, S and X of tools/oracle/gen_fixtures.py; documentation only`; read: `none`.
 ///
+/// # References
+///
+/// - Kind: derived. Method: `docs/methods/metric.md#triangle_count`
+/// - Bondy and Murty, Graph Theory: locator missing; read: none; role: see-also
+///
 /// # Number type
 ///
 /// Exact-integer exemption: exact results in the spec types `usize`, `u64`;
@@ -354,6 +435,11 @@ pub fn girth(g: &Graph) -> Result<usize, Error> {
 /// let g = Graph::complete(4).unwrap();
 /// assert_eq!(triangle_count(&g), 4);
 /// ```
+///
+/// # How it fits
+///
+/// Call [`girth`] for the shortest cycle of any length, and
+/// [`clique_polynomial`](crate::clique_polynomial) for cliques of every size.
 ///
 /// # See also
 ///
@@ -375,6 +461,11 @@ pub fn triangle_count(g: &Graph) -> u64 {
 ///
 /// Citation status from `spec/metric_more.yaml` (copied; `read: none` means no source text was read):
 /// - Bondy, J. A. and Murty, U. S. R., Graph Theory; locator: `missing`; read: `none`.
+///
+/// # References
+///
+/// - Kind: definition. Method: `docs/methods/metric.md#eccentricity`
+/// - Bondy and Murty, Graph Theory: locator missing; read: none; role: see-also
 ///
 /// # Number type
 ///
@@ -422,6 +513,11 @@ fn extremal_vertices(g: &Graph, minimum: bool) -> Result<u32, Error> {
 /// Citation status from `spec/metric_more.yaml` (copied; `read: none` means no source text was read):
 /// - Bondy, J. A. and Murty, U. S. R., Graph Theory; locator: `missing`; read: `none`.
 ///
+/// # References
+///
+/// - Kind: definition. Method: `docs/methods/metric.md#center`
+/// - Bondy and Murty, Graph Theory: locator missing; read: none; role: see-also
+///
 /// # Number type
 ///
 /// Exact-integer exemption: exact results in the spec types `usize`, `u32`, `bool`, `u64`;
@@ -447,6 +543,11 @@ pub fn center(g: &Graph) -> Result<u32, Error> {
 /// Citation status from `spec/metric_more.yaml` (copied; `read: none` means no source text was read):
 /// - Bondy, J. A. and Murty, U. S. R., Graph Theory; locator: `missing`; read: `none`.
 ///
+/// # References
+///
+/// - Kind: definition. Method: `docs/methods/metric.md#periphery`
+/// - Bondy and Murty, Graph Theory: locator missing; read: none; role: see-also
+///
 /// # Number type
 ///
 /// Exact-integer exemption: exact results in the spec types `usize`, `u32`, `bool`, `u64`;
@@ -469,6 +570,11 @@ pub fn periphery(g: &Graph) -> Result<u32, Error> {
 ///
 /// Citation status from `spec/metric_more.yaml` (copied; `read: none` means no source text was read):
 /// - Bondy, J. A. and Murty, U. S. R., Graph Theory; locator: `missing`; read: `none`.
+///
+/// # References
+///
+/// - Kind: derived. Method: `docs/methods/metric.md#is_bipartite`
+/// - Bondy and Murty, Graph Theory: locator missing; read: none; role: see-also
 ///
 /// # Number type
 ///
@@ -496,6 +602,11 @@ pub fn is_bipartite(g: &Graph) -> bool {
 ///
 /// Citation status from `spec/metric_more.yaml` (copied; `read: none` means no source text was read):
 /// - Bondy, J. A. and Murty, U. S. R., Graph Theory; locator: `missing`; read: `none`.
+///
+/// # References
+///
+/// - Kind: derived. Method: `docs/methods/metric.md#odd_girth`
+/// - Bondy and Murty, Graph Theory: locator missing; read: none; role: see-also
 ///
 /// # Number type
 ///
@@ -569,6 +680,11 @@ fn weighted_distances(g: &Graph, kind: u8) -> Result<u64, Error> {
 /// Citation status from `spec/metric_more.yaml` (copied; `read: none` means no source text was read):
 /// - Bondy, J. A. and Murty, U. S. R., Graph Theory; locator: `missing`; read: `none`.
 ///
+/// # References
+///
+/// - Kind: definition. Method: `docs/methods/metric.md#hyper_wiener_index`
+/// - Bondy and Murty, Graph Theory: locator missing; read: none; role: see-also
+///
 /// # Number type
 ///
 /// Exact-integer exemption: exact results in the spec types `usize`, `u32`, `bool`, `u64`;
@@ -594,6 +710,11 @@ pub fn hyper_wiener_index(g: &Graph) -> Result<u64, Error> {
 /// Citation status from `spec/metric_more.yaml` (copied; `read: none` means no source text was read):
 /// - Bondy, J. A. and Murty, U. S. R., Graph Theory; locator: `missing`; read: `none`.
 ///
+/// # References
+///
+/// - Kind: definition. Method: `docs/methods/metric.md#degree_distance`
+/// - Bondy and Murty, Graph Theory: locator missing; read: none; role: see-also
+///
 /// # Number type
 ///
 /// Exact-integer exemption: exact results in the spec types `usize`, `u32`, `bool`, `u64`;
@@ -618,6 +739,11 @@ pub fn degree_distance(g: &Graph) -> Result<u64, Error> {
 ///
 /// Citation status from `spec/metric_more.yaml` (copied; `read: none` means no source text was read):
 /// - Bondy, J. A. and Murty, U. S. R., Graph Theory; locator: `missing`; read: `none`.
+///
+/// # References
+///
+/// - Kind: definition. Method: `docs/methods/metric.md#gutman_index`
+/// - Bondy and Murty, Graph Theory: locator missing; read: none; role: see-also
 ///
 /// # Number type
 ///

@@ -1,6 +1,6 @@
 # C library, for C
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-graph-invariants/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-graph-invariants/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-graph-invariants/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-graph-invariants/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-graph-invariants/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-graph-invariants/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-graph-invariants/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-graph-invariants/blob/main/docs/pages/under-construction.md#java) | [Ada](https://github.com/ricemath/ricemath-graph-invariants/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-graph-invariants/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-graph-invariants/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-graph-invariants/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-graph-invariants/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-graph-invariants/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-graph-invariants/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-graph-invariants/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-graph-invariants/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-graph-invariants/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-graph-invariants/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-graph-invariants/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-graph-invariants/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-graph-invariants/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-graph-invariants/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-graph-invariants/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-graph-invariants/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-graph-invariants/blob/main/docs/ada.md) | [COBOL](https://github.com/ricemath/ricemath-graph-invariants/blob/main/cobol/README.md) | [Kotlin](https://github.com/ricemath/ricemath-graph-invariants/blob/main/kotlin/README.md) | [Fortran](https://github.com/ricemath/ricemath-graph-invariants/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-graph-invariants/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-graph-invariants/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-graph-invariants/blob/main/docs/excel.md) | [PHP](https://github.com/ricemath/ricemath-graph-invariants/blob/main/php/README.md) | [Swift](https://github.com/ricemath/ricemath-graph-invariants/blob/main/swift/README.md) | [Visual Basic](https://github.com/ricemath/ricemath-graph-invariants/blob/main/vb/README.md)
 
 This library answers questions about networks. A network is a set of points with links between some of them. Mathematicians call it a graph. Roads and towns, computers and cables, or people and friendships are all graphs. The library counts and measures things in a graph. Engineers, scientists and students use it. Most answers are exact whole numbers, with no rounding. Here is one example. Take 4 towns in a ring, joined by 4 roads. The library tells you that there are 4 ways to keep all towns joined with only 3 roads. It also tells you that the two farthest towns are 2 roads apart.
 
@@ -63,6 +63,25 @@ Each archive has one folder with the same name, without the archive suffix.
 | `x86_64-apple-darwin` | macOS, x86-64 | `.tar.gz` |
 | `aarch64-apple-darwin` | macOS, ARM64 | `.tar.gz` |
 | `x86_64-pc-windows-msvc` | Windows, x86-64, MSVC | `.zip` |
+| `aarch64-pc-windows-msvc` | Windows, ARM64, MSVC | `.zip` |
+
+Each target above has a normal archive. It runs on every processor of its target and is the one to use.
+The archives for a fixed processor level have the level at the end of the name:
+`ricemath-graph-invariants-capi-<version>-<target>-<level>`.
+
+| Archive | Target | Level | Use |
+|---|---|---|---|
+| Normal | all 6 targets above | baseline | Recommended. Runs on every processor of the target. |
+| `x86-64-v3` | `x86_64-unknown-linux-gnu`, `x86_64-pc-windows-msvc` | `x86-64-v3` | Only for a processor with AVX2, BMI2 and FMA. |
+| `x86-64-v4` | `x86_64-unknown-linux-gnu`, `x86_64-pc-windows-msvc` | `x86-64-v4` | Only for a processor with AVX-512. |
+
+The level builds use `-C target-feature=-fma`, so no fused multiply-add changes a result bit.
+They give the same results as the normal archive. The release workflow checks this by replaying the reference results on the library of each archive.
+If the build runner has no `x86-64-v4` processor, the archive is built and not run. The release text then has the line `<target> <level>: built and not run`.
+
+To see the level of a Linux processor, run `/lib64/ld-linux-x86-64.so.2 --help`.
+The list at the end shows the levels that the processor supports, for example `x86-64-v3 (supported, searched)`.
+A program stops on a processor below the level of its archive.
 
 Each folder contains `include/ricemath_graphinv.h` and `lib/`.
 The `lib/` folder contains the shared library and static library on Linux and macOS.
@@ -71,7 +90,7 @@ It also contains the static `.lib` library if the build produces it.
 Each archive includes `LICENSE-MIT`, `LICENSE-APACHE`, and `NOTICE`.
 
 Download the archives and `SHA256SUMS.txt` from the same release.
-Put all five archives and the checksum file in one folder.
+Put all the archives and the checksum file in one folder.
 Run this command from that folder with GNU `sha256sum`:
 
 ```sh
@@ -83,14 +102,14 @@ To check one archive, keep its line from `SHA256SUMS.txt` in a separate checksum
 Run `sha256sum -c` with that file.
 Extract the archive for your target after the check succeeds.
 Use its `include/` and `lib/` folders to compile and link your program.
+The shared library names itself `lib<name>.so` on Linux and `@rpath/lib<name>.dylib` on macOS, so a program finds it in the folder where it is installed, not in the build folder: link with `-L<folder>/lib -l<name>` and keep the library next to the program or set an rpath to `lib/`.
 Linux archives use the glibc version of Ubuntu 24.04 or a compatible newer system.
 
 ## Quick start
 
 [`capi/examples/example.c`](https://github.com/ricemath/ricemath-graph-invariants/blob/main/capi/examples/example.c) builds the Petersen graph
 from its 15 edges, evaluates the Tutte polynomial at (1, 1) in C, and shows an
-empty-graph diameter error with its reason. The gate builds it with both static
-and shared libraries and compares each output with this block.
+empty-graph diameter error with its reason.
 
 <!-- expected output of capi/examples/example.c -->
 ```text
@@ -1350,9 +1369,7 @@ The `double` and `float` spectra have the same bits at each precision. These are
 
 Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-graph-invariants/blob/main/CHANGELOG.md).
 
-### Unreleased
-
-These changes are in the repository. No package registry has them yet.
+### 0.2.0
 
 - C library in `capi/`: static and shared library, a header file, every function, and spectra in `f64` and `f32`. Build it from a checkout.
 
@@ -1373,6 +1390,16 @@ The first row whose names or `prefix*` pattern match a public member states its 
 | `rm_graphinv_*` (graph constructors and invariant functions) | Inputs are borrowed for the call only; outputs and the detail struct are caller-owned and written before return; nothing is allocated or kept. | Reentrant with no shared state; concurrent calls are safe when each call has its own outputs and detail. |
 
 ## Technical notes
+
+### Quick start checks
+
+The example is [`capi/examples/example.c`](../capi/examples/example.c).
+The block is in [Quick start](#quick-start).
+
+The gate builds it with both static
+and shared libraries and compares each output with this block.
+
+### Header generation
 
 Generate the header with `python3 -I tools/gen_capi.py`. The gate checks that it
 matches the exports; do not edit the header by hand. The core Rust crate forbids

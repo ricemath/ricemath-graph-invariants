@@ -45,7 +45,7 @@ func TestReplayCharacteristicPolynomial(t *testing.T) {
 							t.Fatalf("trace/degree: %s", name)
 						}
 					}
-					return poly(p), err
+					return poly(&p), err
 				}
 				f := WalkCount
 				if name == "closed_walk_count" {

@@ -83,6 +83,11 @@ test('npm pack tarball installs offline; load() and load(bytes) give the recorde
     execFileSync('mkdir', [app]);
     await writeFile(join(app, 'package.json'), '{"name":"package-test","private":true,"type":"module"}\n');
     execFileSync('npm', ['install', '--offline', '--no-audit', '--no-fund', '--no-package-lock', tarball], { cwd: app, stdio: 'pipe' });
+    for (const f of ['LICENSE-MIT', 'LICENSE-APACHE', 'NOTICE']) {
+      const packaged = await readFile(join(app, 'node_modules', '@ricemath', 'graph-invariants', f));
+      const source = await readFile(join(root, f));
+      assert.deepEqual(packaged, source, `npm package ${f} matches the root file`);
+    }
     const entry = createRequire(join(app, 'index.js')).resolve('@ricemath/graph-invariants');
     assert(entry.startsWith(join(app, 'node_modules')), `resolved from the install: ${entry}`);
     const { load, WASM_FILE } = await import(pathToFileURL(entry).href);

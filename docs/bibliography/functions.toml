@@ -1,0 +1,427 @@
+# One table for each public function. See docs/bibliography/README.md.
+
+["characteristic_polynomial"]
+kind = "derived"
+method = "docs/methods/charpoly.md#characteristic_polynomial"
+refs = [{ work = "biggs", locator = "missing", read = "none", role = "see-also" }]
+note = "Derived in the method section; the first source was not read."
+
+["laplacian_characteristic_polynomial"]
+kind = "derived"
+method = "docs/methods/charpoly.md#laplacian_characteristic_polynomial"
+refs = [{ work = "biggs", locator = "missing", read = "none", role = "see-also" }]
+note = "Derived in the method section; the first source was not read."
+
+["signless_laplacian_characteristic_polynomial"]
+kind = "derived"
+method = "docs/methods/charpoly.md#signless_laplacian_characteristic_polynomial"
+refs = [{ work = "biggs", locator = "missing", read = "none", role = "see-also" }]
+note = "Derived in the method section; the first source was not read."
+
+["distance_characteristic_polynomial"]
+kind = "derived"
+method = "docs/methods/charpoly.md#distance_characteristic_polynomial"
+refs = [{ work = "biggs", locator = "missing", read = "none", role = "see-also" }]
+note = "Derived in the method section; the first source was not read."
+
+["seidel_characteristic_polynomial"]
+kind = "derived"
+method = "docs/methods/charpoly.md#seidel_characteristic_polynomial"
+refs = [{ work = "biggs", locator = "missing", read = "none", role = "see-also" }]
+note = "Derived in the method section; the first source was not read."
+
+["walk_count"]
+kind = "definition"
+method = "docs/methods/charpoly.md#walk_count"
+refs = [{ work = "biggs", locator = "missing", read = "none", role = "see-also" }]
+
+["closed_walk_count"]
+kind = "definition"
+method = "docs/methods/charpoly.md#closed_walk_count"
+refs = [{ work = "biggs", locator = "missing", read = "none", role = "see-also" }]
+
+["chromatic_polynomial"]
+kind = "derived"
+method = "docs/methods/chromatic.md#chromatic_polynomial"
+refs = [{ work = "bondy_murty", locator = "missing", read = "none", role = "see-also" }, { work = "tutte1954", locator = "missing", read = "none", role = "see-also" }]
+
+["chromatic_number"]
+kind = "definition"
+method = "docs/methods/chromatic.md#chromatic_number"
+refs = [{ work = "bondy_murty", locator = "missing", read = "none", role = "see-also" }]
+
+["line_graph"]
+kind = "definition"
+method = "docs/methods/chromatic.md#line_graph"
+refs = [{ work = "bondy_murty", locator = "missing", read = "none", role = "see-also" }]
+
+["chromatic_index"]
+kind = "definition"
+method = "docs/methods/chromatic.md#chromatic_index"
+refs = [{ work = "bondy_murty", locator = "missing", read = "none", role = "see-also" }]
+
+["acyclic_orientation_count"]
+kind = "derived"
+method = "docs/methods/chromatic.md#acyclic_orientation_count"
+refs = [{ work = "bondy_murty", locator = "missing", read = "none", role = "see-also" }]
+note = "Derived in the method section; the first source was not read."
+
+["proper_colouring_count"]
+kind = "definition"
+method = "docs/methods/chromatic.md#proper_colouring_count"
+refs = [{ work = "bondy_murty", locator = "missing", read = "none", role = "see-also" }]
+
+["labeled_tree_count"]
+kind = "derived"
+method = "docs/methods/families.md#labeled_tree_count"
+refs = [{ work = "harary_palmer", locator = "missing", read = "none", role = "see-also" }]
+note = "Derived in the method section; the first source was not read."
+
+["unlabeled_graph_count"]
+kind = "derived"
+method = "docs/methods/families.md#unlabeled_graph_count"
+refs = [{ work = "harary_palmer", locator = "missing", read = "none", role = "see-also" }]
+note = "Derived in the method section; the first source was not read."
+
+["unlabeled_tree_count"]
+kind = "derived"
+method = "docs/methods/families.md#unlabeled_tree_count"
+refs = [{ work = "otter1948", locator = "missing", read = "none", role = "see-also" }]
+note = "Derived in the method section; the first source was not read."
+
+["labeled_rooted_tree_count"]
+kind = "derived"
+method = "docs/methods/families.md#labeled_rooted_tree_count"
+refs = [{ work = "harary_palmer", locator = "missing", read = "none", role = "see-also" }]
+note = "Derived in the method section; the first source was not read."
+
+["labeled_forest_count"]
+kind = "derived"
+method = "docs/methods/families.md#labeled_forest_count"
+refs = [{ work = "harary_palmer", locator = "missing", read = "none", role = "see-also" }]
+note = "Derived in the method section; the first source was not read."
+
+["unlabeled_rooted_tree_count"]
+kind = "derived"
+method = "docs/methods/families.md#unlabeled_rooted_tree_count"
+refs = [{ work = "otter1948", locator = "missing", read = "none", role = "see-also" }]
+note = "Derived in the method section; the first source was not read."
+
+["unlabeled_connected_graph_count"]
+kind = "derived"
+method = "docs/methods/families.md#unlabeled_connected_graph_count"
+refs = [{ work = "harary_palmer", locator = "missing", read = "none", role = "see-also" }]
+note = "Derived in the method section; the first source was not read."
+
+["unlabeled_forest_count"]
+kind = "derived"
+method = "docs/methods/families.md#unlabeled_forest_count"
+refs = [{ work = "harary_palmer", locator = "missing", read = "none", role = "see-also" }]
+note = "Derived in the method section; the first source was not read."
+
+["labeled_graph_count"]
+kind = "derived"
+method = "docs/methods/families.md#labeled_graph_count"
+refs = [{ work = "harary_palmer", locator = "missing", read = "none", role = "see-also" }]
+
+["connected_labeled_graph_count"]
+kind = "derived"
+method = "docs/methods/families.md#connected_labeled_graph_count"
+refs = [{ work = "harary_palmer", locator = "missing", read = "none", role = "see-also" }]
+
+["labeled_even_graph_count"]
+kind = "derived"
+method = "docs/methods/families.md#labeled_even_graph_count"
+refs = [{ work = "harary_palmer", locator = "missing", read = "none", role = "see-also" }]
+
+["labeled_bicoloured_graph_count"]
+kind = "derived"
+method = "docs/methods/families.md#labeled_bicoloured_graph_count"
+refs = [{ work = "harary_palmer", locator = "missing", read = "none", role = "see-also" }]
+
+["independence_polynomial"]
+kind = "derived"
+method = "docs/methods/independence.md#independence_polynomial"
+refs = [{ work = "bondy_murty", locator = "missing", read = "none", role = "see-also" }]
+
+["clique_polynomial"]
+kind = "definition"
+method = "docs/methods/independence.md#clique_polynomial"
+refs = [{ work = "bondy_murty", locator = "missing", read = "none", role = "see-also" }]
+
+["independence_number"]
+kind = "definition"
+method = "docs/methods/independence.md#independence_number"
+refs = [{ work = "bondy_murty", locator = "missing", read = "none", role = "see-also" }]
+
+["clique_number"]
+kind = "definition"
+method = "docs/methods/independence.md#clique_number"
+refs = [{ work = "bondy_murty", locator = "missing", read = "none", role = "see-also" }]
+
+["domination_polynomial"]
+kind = "derived"
+method = "docs/methods/independence.md#domination_polynomial"
+refs = [{ work = "bondy_murty", locator = "missing", read = "none", role = "see-also" }]
+
+["domination_number"]
+kind = "definition"
+method = "docs/methods/independence.md#domination_number"
+refs = [{ work = "bondy_murty", locator = "missing", read = "none", role = "see-also" }]
+
+["independent_domination_number"]
+kind = "derived"
+method = "docs/methods/independence.md#independent_domination_number"
+refs = [{ work = "bondy_murty", locator = "missing", read = "none", role = "see-also" }]
+note = "Derived in the method section; the first source was not read."
+
+["vertex_cover_number"]
+kind = "derived"
+method = "docs/methods/independence.md#vertex_cover_number"
+refs = [{ work = "bondy_murty", locator = "missing", read = "none", role = "see-also" }]
+
+["Graph::empty"]
+kind = "definition"
+method = "docs/methods/graph.md#graphempty"
+
+["Graph::from_edges"]
+kind = "definition"
+method = "docs/methods/graph.md#graphfrom_edges"
+
+["Graph::complement"]
+kind = "definition"
+method = "docs/methods/graph.md#graphcomplement"
+
+["Graph::without_edge"]
+kind = "definition"
+method = "docs/methods/graph.md#graphwithout_edge"
+
+["Graph::with_edge"]
+kind = "definition"
+method = "docs/methods/graph.md#graphwith_edge"
+
+["Graph::without_vertex"]
+kind = "definition"
+method = "docs/methods/graph.md#graphwithout_vertex"
+
+["Graph::contract"]
+kind = "definition"
+method = "docs/methods/graph.md#graphcontract"
+
+["Graph::path"]
+kind = "definition"
+method = "docs/methods/graph.md#graphpath"
+
+["Graph::cycle"]
+kind = "definition"
+method = "docs/methods/graph.md#graphcycle"
+
+["Graph::complete"]
+kind = "definition"
+method = "docs/methods/graph.md#graphcomplete"
+
+["Graph::complete_bipartite"]
+kind = "definition"
+method = "docs/methods/graph.md#graphcomplete_bipartite"
+
+["Graph::star"]
+kind = "definition"
+method = "docs/methods/graph.md#graphstar"
+
+["Graph::wheel"]
+kind = "definition"
+method = "docs/methods/graph.md#graphwheel"
+
+["Graph::hypercube"]
+kind = "definition"
+method = "docs/methods/graph.md#graphhypercube"
+
+["Graph::grid"]
+kind = "definition"
+method = "docs/methods/graph.md#graphgrid"
+
+["Graph::petersen"]
+kind = "definition"
+method = "docs/methods/graph.md#graphpetersen"
+
+["Graph::*"]
+kind = "definition"
+method = "docs/methods/graph.md#graph-accessors"
+covers = ["Graph::order", "Graph::size", "Graph::has_edge", "Graph::neighbors", "Graph::degree", "Graph::vertex_set", "Graph::edges"]
+
+["matching_polynomial"]
+kind = "derived"
+method = "docs/methods/matching.md#matching_polynomial"
+refs = [{ work = "godsil", locator = "missing", read = "none", role = "see-also" }]
+
+["perfect_matching_count"]
+kind = "derived"
+method = "docs/methods/matching.md#perfect_matching_count"
+refs = [{ work = "godsil", locator = "missing", read = "none", role = "see-also" }]
+
+["matching_number"]
+kind = "derived"
+method = "docs/methods/matching.md#matching_number"
+refs = [{ work = "lovasz_plummer", locator = "missing", read = "none", role = "see-also" }]
+
+["maximum_matching"]
+kind = "derived"
+method = "docs/methods/matching.md#maximum_matching"
+refs = [{ work = "lovasz_plummer", locator = "missing", read = "none", role = "see-also" }]
+
+["edge_cover_number"]
+kind = "derived"
+method = "docs/methods/matching.md#edge_cover_number"
+refs = [{ work = "lovasz_plummer", locator = "missing", read = "none", role = "see-also" }]
+
+["hosoya_index"]
+kind = "definition"
+method = "docs/methods/matching.md#hosoya_index"
+refs = [{ work = "lovasz_plummer", locator = "missing", read = "none", role = "see-also" }]
+
+["component_count"]
+kind = "definition"
+method = "docs/methods/metric.md#component_count"
+refs = [{ work = "bondy_murty", locator = "missing", read = "none", role = "see-also" }]
+
+["diameter"]
+kind = "definition"
+method = "docs/methods/metric.md#diameter"
+refs = [{ work = "bondy_murty", locator = "missing", read = "none", role = "see-also" }]
+
+["radius"]
+kind = "definition"
+method = "docs/methods/metric.md#radius"
+refs = [{ work = "bondy_murty", locator = "missing", read = "none", role = "see-also" }]
+
+["wiener_index"]
+kind = "definition"
+method = "docs/methods/metric.md#wiener_index"
+refs = [{ work = "bondy_murty", locator = "missing", read = "none", role = "see-also" }]
+
+["eccentricity"]
+kind = "definition"
+method = "docs/methods/metric.md#eccentricity"
+refs = [{ work = "bondy_murty", locator = "missing", read = "none", role = "see-also" }]
+
+["center"]
+kind = "definition"
+method = "docs/methods/metric.md#center"
+refs = [{ work = "bondy_murty", locator = "missing", read = "none", role = "see-also" }]
+
+["periphery"]
+kind = "definition"
+method = "docs/methods/metric.md#periphery"
+refs = [{ work = "bondy_murty", locator = "missing", read = "none", role = "see-also" }]
+
+["girth"]
+kind = "derived"
+method = "docs/methods/metric.md#girth"
+refs = [{ work = "bondy_murty", locator = "missing", read = "none", role = "see-also" }]
+
+["triangle_count"]
+kind = "derived"
+method = "docs/methods/metric.md#triangle_count"
+refs = [{ work = "bondy_murty", locator = "missing", read = "none", role = "see-also" }]
+
+["is_bipartite"]
+kind = "derived"
+method = "docs/methods/metric.md#is_bipartite"
+refs = [{ work = "bondy_murty", locator = "missing", read = "none", role = "see-also" }]
+
+["odd_girth"]
+kind = "derived"
+method = "docs/methods/metric.md#odd_girth"
+refs = [{ work = "bondy_murty", locator = "missing", read = "none", role = "see-also" }]
+
+["hyper_wiener_index"]
+kind = "definition"
+method = "docs/methods/metric.md#hyper_wiener_index"
+refs = [{ work = "bondy_murty", locator = "missing", read = "none", role = "see-also" }]
+note = "The section gives the formula that the code uses as the definition. The register names no source for the name of the index."
+
+["degree_distance"]
+kind = "definition"
+method = "docs/methods/metric.md#degree_distance"
+refs = [{ work = "bondy_murty", locator = "missing", read = "none", role = "see-also" }]
+note = "The section gives the formula that the code uses as the definition. The register names no source for the name of the index."
+
+["gutman_index"]
+kind = "definition"
+method = "docs/methods/metric.md#gutman_index"
+refs = [{ work = "bondy_murty", locator = "missing", read = "none", role = "see-also" }]
+note = "The section gives the formula that the code uses as the definition. The register names no source for the name of the index."
+
+["IntPoly::*"]
+kind = "definition"
+method = "docs/methods/poly.md#intpoly-accessors"
+covers = ["IntPoly::coefficients", "IntPoly::coefficient", "IntPoly::degree"]
+
+["IntPoly::from_coefficients"]
+kind = "definition"
+method = "docs/methods/poly.md#intpolyfrom_coefficients"
+
+["IntPoly::evaluate"]
+kind = "definition"
+method = "docs/methods/poly.md#intpolyevaluate"
+
+["TuttePoly::*"]
+kind = "definition"
+method = "docs/methods/poly.md#tuttepoly-accessors"
+covers = ["TuttePoly::coefficient", "TuttePoly::x_degree", "TuttePoly::y_degree"]
+
+["TuttePoly::from_coefficients"]
+kind = "definition"
+method = "docs/methods/poly.md#tuttepolyfrom_coefficients"
+
+["TuttePoly::evaluate"]
+kind = "definition"
+method = "docs/methods/poly.md#tuttepolyevaluate"
+
+["adjacency_spectrum"]
+kind = "derived"
+method = "docs/methods/spectrum.md#adjacency_spectrum"
+refs = [{ work = "biggs", locator = "missing", read = "none", role = "see-also" }]
+note = "Derived in the method section; the first source was not read."
+
+["laplacian_spectrum"]
+kind = "derived"
+method = "docs/methods/spectrum.md#laplacian_spectrum"
+refs = [{ work = "biggs", locator = "missing", read = "none", role = "see-also" }]
+note = "Derived in the method section; the first source was not read."
+
+["signless_laplacian_spectrum"]
+kind = "derived"
+method = "docs/methods/spectrum.md#signless_laplacian_spectrum"
+refs = [{ work = "biggs", locator = "missing", read = "none", role = "see-also" }]
+note = "Derived in the method section; the first source was not read."
+
+["normalized_laplacian_spectrum"]
+kind = "derived"
+method = "docs/methods/spectrum.md#normalized_laplacian_spectrum"
+refs = [{ work = "biggs", locator = "missing", read = "none", role = "see-also" }]
+note = "Derived in the method section; the first source was not read."
+
+["spanning_tree_count"]
+kind = "derived"
+method = "docs/methods/trees.md#spanning_tree_count"
+refs = [{ work = "biggs", locator = "missing", read = "none", role = "see-also" }]
+note = "Derived in the method section; the first source was not read."
+
+["tutte_polynomial"]
+kind = "derived"
+method = "docs/methods/tutte.md#tutte_polynomial"
+refs = [{ work = "tutte1954", locator = "missing", read = "none", role = "see-also" }]
+note = "Derived in the method section; the first source was not read."
+
+["flow_polynomial"]
+kind = "derived"
+method = "docs/methods/tutte.md#flow_polynomial"
+refs = [{ work = "tutte1954", locator = "missing", read = "none", role = "see-also" }]
+note = "Derived in the method section; the first source was not read."
+
+["reliability_polynomial"]
+kind = "derived"
+method = "docs/methods/tutte.md#reliability_polynomial"
+refs = [{ work = "tutte1954", locator = "missing", read = "none", role = "see-also" }]
+note = "Derived in the method section; the first source was not read."

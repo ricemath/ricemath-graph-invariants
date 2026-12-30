@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <AssemblyName>RiceMath.GraphInvariants</AssemblyName>
+    <RootNamespace>RiceMath.GraphInvariants</RootNamespace>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591;CA2255</NoWarn>
+  </PropertyGroup>
+  <PropertyGroup Label="Package">
+    <PackageId>RiceMath.GraphInvariants</PackageId>
+    <Version>$([System.Text.RegularExpressions.Regex]::Match($([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)../../Cargo.toml')), '(?m)^version = "([^"]+)"').Groups[1].Value)</Version>
+    <Authors>Kevin J. Rice</Authors>
+    <Description>Exact graph polynomials, spanning tree counts, graph enumeration and distances, and adjacency and Laplacian eigenvalues, for .NET. The package holds the C library for each supported platform.</Description>
+    <PackageProjectUrl>https://ricemath.com</PackageProjectUrl>
+    <PackageLicenseExpression>MIT OR Apache-2.0</PackageLicenseExpression>
+    <RepositoryUrl>https://github.com/ricemath/ricemath-graph-invariants</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageTags>graph;graph-theory;polynomial;spectrum;eigenvalues</PackageTags>
+    <IncludeBuildOutput>true</IncludeBuildOutput>
+    <!-- A directory with runtimes/<rid>/native/<file>; the gate and nuget.yml set it. -->
+    <NativeStaging></NativeStaging>
+    <!-- Or a directory with <rid>/native/<file>; csharp/pack.sh and nuget.yml set it. -->
+    <NativeDir></NativeDir>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Include="$(NativeDir)/*/native/*" Condition="'$(NativeDir)' != ''" Pack="true" PackagePath="runtimes/%(RecursiveDir)%(Filename)%(Extension)" />
+    <None Include="../README.md" Pack="true" PackagePath="/" />
+    <None Include="$(NativeStaging)/runtimes/**/*" Condition="'$(NativeStaging)' != ''" Pack="true" PackagePath="runtimes/%(RecursiveDir)%(Filename)%(Extension)" />
+  </ItemGroup>
+</Project>

@@ -33,6 +33,9 @@ use crate::error::{Error, invalid, overflow};
 use crate::graph::{Graph, MAX_VERTICES, bit};
 use crate::poly::IntPoly;
 
+/// Tells you, for each number of colours, how many proper colourings a graph has. Use it
+/// for timetable and map-colour questions.
+///
 /// The chromatic polynomial `P(G, k)` of `g` (coefficients of `k^0` upward).
 ///
 /// # Usage
@@ -52,6 +55,12 @@ use crate::poly::IntPoly;
 /// - Tutte, W. T., A contribution to the theory of chromatic polynomials (1954; not read in the seed session); locator: `missing`; read: `none`.
 /// - mpmath, numpy, scipy and sympy (BSD-3-Clause), value sources of the generator; locator: `routes O, S and X of tools/oracle/gen_fixtures.py; documentation only`; read: `none`.
 ///
+/// # References
+///
+/// - Kind: derived. Method: `docs/methods/chromatic.md#chromatic_polynomial`
+/// - Bondy and Murty, Graph Theory: locator missing; read: none; role: see-also
+/// - Tutte (1954), A Contribution to the Theory of Chromatic Polynomials: locator missing; read: none; role: see-also
+///
 /// # Number type
 ///
 /// Exact-integer exemption: exact results in the spec types `i128`, `usize`;
@@ -66,6 +75,14 @@ use crate::poly::IntPoly;
 /// let p = chromatic_polynomial(&g);
 /// assert_eq!(p.coefficients(), &[0, 2, -3, 1]);
 /// ```
+///
+/// # How it fits
+///
+/// The method is [deletion and
+/// contraction](https://en.wikipedia.org/wiki/Chromatic_polynomial#Deletion%E2%80%93contraction)
+/// of edges. Call [`chromatic_number`] when you need only the fewest colours.
+/// [`tutte_polynomial`](crate::tutte_polynomial) holds this polynomial and many other
+/// counts.
 ///
 /// # See also
 ///
@@ -88,6 +105,9 @@ pub fn chromatic_polynomial(g: &Graph) -> IntPoly {
     sub_poly(&deleted, &contracted)
 }
 
+/// Tells you the fewest colours that colour a graph properly, so that joined vertices
+/// differ. Use it to find how many time slots or radio channels you need.
+///
 /// The chromatic number of `g`: the smallest `k >= 0` with `P(G, k) > 0`.
 ///
 /// # Usage
@@ -107,6 +127,11 @@ pub fn chromatic_polynomial(g: &Graph) -> IntPoly {
 /// - Tutte, W. T., A contribution to the theory of chromatic polynomials (1954; not read in the seed session); locator: `missing`; read: `none`.
 /// - mpmath, numpy, scipy and sympy (BSD-3-Clause), value sources of the generator; locator: `routes O, S and X of tools/oracle/gen_fixtures.py; documentation only`; read: `none`.
 ///
+/// # References
+///
+/// - Kind: definition. Method: `docs/methods/chromatic.md#chromatic_number`
+/// - Bondy and Murty, Graph Theory: locator missing; read: none; role: see-also
+///
 /// # Number type
 ///
 /// Exact-integer exemption: exact results in the spec types `i128`, `usize`;
@@ -120,6 +145,12 @@ pub fn chromatic_polynomial(g: &Graph) -> IntPoly {
 /// let g = Graph::cycle(5).unwrap();
 /// assert_eq!(chromatic_number(&g), 3);
 /// ```
+///
+/// # How it fits
+///
+/// The method is a search with [backtracking](https://en.wikipedia.org/wiki/Backtracking).
+/// [`clique_number`](crate::clique_number) gives a lower bound. Call
+/// [`chromatic_polynomial`] to count the colourings for each number of colours.
 ///
 /// # See also
 ///
@@ -178,6 +209,11 @@ fn colourable(g: &Graph, k: usize, classes: &mut [u32; MAX_VERTICES], used: usiz
 /// Citation status from `spec/chromatic_more.yaml` (copied; `read: none` means no source text was read):
 /// - Bondy, J. A. and Murty, U. S. R., Graph Theory (book; not read); locator: `missing`; read: `none`.
 ///
+/// # References
+///
+/// - Kind: definition. Method: `docs/methods/chromatic.md#line_graph`
+/// - Bondy and Murty, Graph Theory: locator missing; read: none; role: see-also
+///
 /// # Number type
 ///
 /// Exact-integer exemption: exact results in the spec types `Graph`, `usize`, `u128`;
@@ -224,6 +260,11 @@ pub fn line_graph(g: &Graph) -> Result<Graph, Error> {
 /// Citation status from `spec/chromatic_more.yaml` (copied; `read: none` means no source text was read):
 /// - Bondy, J. A. and Murty, U. S. R., Graph Theory (book; not read); locator: `missing`; read: `none`.
 ///
+/// # References
+///
+/// - Kind: definition. Method: `docs/methods/chromatic.md#chromatic_index`
+/// - Bondy and Murty, Graph Theory: locator missing; read: none; role: see-also
+///
 /// # Number type
 ///
 /// Exact-integer exemption: exact results in the spec types `Graph`, `usize`, `u128`;
@@ -258,6 +299,11 @@ pub fn chromatic_index(g: &Graph) -> Result<usize, Error> {
 ///
 /// Citation status from `spec/chromatic_more.yaml` (copied; `read: none` means no source text was read):
 /// - Bondy, J. A. and Murty, U. S. R., Graph Theory (book; not read); locator: `missing`; read: `none`.
+///
+/// # References
+///
+/// - Kind: derived. Method: `docs/methods/chromatic.md#acyclic_orientation_count`
+/// - Bondy and Murty, Graph Theory: locator missing; read: none; role: see-also
 ///
 /// # Number type
 ///
@@ -294,6 +340,11 @@ pub fn acyclic_orientation_count(g: &Graph) -> Result<u128, Error> {
 ///
 /// Citation status from `spec/chromatic_more.yaml` (copied; `read: none` means no source text was read):
 /// - Bondy, J. A. and Murty, U. S. R., Graph Theory (book; not read); locator: `missing`; read: `none`.
+///
+/// # References
+///
+/// - Kind: definition. Method: `docs/methods/chromatic.md#proper_colouring_count`
+/// - Bondy and Murty, Graph Theory: locator missing; read: none; role: see-also
 ///
 /// # Number type
 ///

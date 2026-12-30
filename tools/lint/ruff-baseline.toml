@@ -2,3 +2,4 @@ extend = "ruff.toml"
 
 # Lint standard v1 baseline of the Python files (it only shrinks).
 [lint.extend-per-file-ignores]
+"tests/test_python_wheel_licences.py" = ["S603", "S607", "PT009"]

@@ -8,7 +8,7 @@
 #include <libloaderapi.h>
 static ExcelCallback callback;
 static _Thread_local XLOPER12 result;
-static _Thread_local XLOPER12 coefficients[2 + RM_GRAPHINV_TUTTE_LEN * RM_GRAPHINV_TUTTE_LEN];
+static _Thread_local XLOPER12 coefficients[1024];
 static _Thread_local XCHAR strings[11][256];
 static int excel(int fn, XLOPER12 *out, int count, XLOPER12 **args) {
     return callback == NULL ? -1 : callback(fn, count, args, out);
@@ -119,6 +119,43 @@ static XLOPER12 *tutte(XLOPER12 *input, int32_t (*function)(const rm_graphinv_gr
     for (size_t i = 0; i <= polynomial.x_degree; ++i) { for (size_t j = 0; j <= polynomial.y_degree; ++j) { values[count++] = (double)polynomial.coefficients[i * 25 + j]; } }
     return array(values, count);
 }
+typedef int32_t Value_flag;
+typedef int32_t (*Call_flag)(const rm_graphinv_graph *, Value_flag *, rm_graphinv_error_detail *);
+static XLOPER12 *flag(XLOPER12 *input, Call_flag function) {
+    rm_graphinv_graph graph; Value_flag value = 0; int status = graph_input(input, &graph); if (status != 0) { return error(status); }
+    int32_t code = function(&graph, &value, NULL); return code == 0 ? number(value != 0 ? 1.0 : 0.0) : status_error(code);
+}
+typedef uint32_t Value_mask;
+typedef int32_t (*Call_mask)(const rm_graphinv_graph *, Value_mask *, rm_graphinv_error_detail *);
+static XLOPER12 *mask(XLOPER12 *input, Call_mask function) {
+    rm_graphinv_graph graph; Value_mask value = 0; int status = graph_input(input, &graph); if (status != 0) { return error(status); }
+    int32_t code = function(&graph, &value, NULL); return code == 0 ? number((double)value) : status_error(code);
+}
+static XLOPER12 *vertex(XLOPER12 *input, double position, int32_t (*function)(const rm_graphinv_graph *, size_t, size_t *, rm_graphinv_error_detail *)) {
+    rm_graphinv_graph graph; size_t value = 0; uint32_t v; int status = graph_input(input, &graph);
+    if (status != 0) { return error(status); } if (!checked_integer(position, &v)) { return error(xlerrNum); }
+    int32_t code = function(&graph, v, &value, NULL); return code == 0 ? number((double)value) : status_error(code);
+}
+static XLOPER12 *edges(XLOPER12 *input, int32_t (*function)(const rm_graphinv_graph *, size_t *, size_t, size_t *, rm_graphinv_error_detail *)) {
+    rm_graphinv_graph graph; size_t pairs[32] = {0}; size_t count = 0; int status = graph_input(input, &graph);
+    if (status != 0) { return error(status); }
+    int32_t code = function(&graph, pairs, 16, &count, NULL); if (code != 0) { return status_error(code); }
+    if (count > 16) { return error(xlerrValue); }
+    double values[33]; values[0] = (double)count;
+    for (size_t i = 0; i < 2 * count; ++i) { values[i + 1] = (double)pairs[i]; }
+    return array(values, 2 * count + 1);
+}
+static XLOPER12 *graphout(XLOPER12 *input, int32_t (*function)(const rm_graphinv_graph *, rm_graphinv_graph *, rm_graphinv_error_detail *)) {
+    rm_graphinv_graph graph; rm_graphinv_graph line; int status = graph_input(input, &graph); if (status != 0) { return error(status); }
+    int32_t code = function(&graph, &line, NULL); if (code != 0) { return status_error(code); }
+    if (line.n == 0 || line.n > RM_GRAPHINV_MAX_VERTICES) { return error(xlerrNum); }
+    for (uint32_t row = 0; row < line.n; ++row) {
+        for (uint32_t col = 0; col < line.n; ++col) {
+            XLOPER12 *cell = &coefficients[(size_t)row * line.n + col]; cell->xltype = xltypeNum; cell->val.num = (double)((line.adjacency[row] >> col) & 1U);
+        }
+    }
+    result.xltype = xltypeMulti; result.val.array.lparray = coefficients; result.val.array.rows = (int32_t)line.n; result.val.array.columns = (int32_t)line.n; return &result;
+}
 #define PARAM_charpoly XLOPER12 *input
 #define PARAM_small PARAM_charpoly
 #define PARAM_count64 PARAM_charpoly
@@ -126,6 +163,11 @@ static XLOPER12 *tutte(XLOPER12 *input, int32_t (*function)(const rm_graphinv_gr
 #define PARAM_tutte PARAM_charpoly
 #define PARAM_family double input
 #define PARAM_walk XLOPER12 *input, double k
+#define PARAM_flag PARAM_charpoly
+#define PARAM_mask PARAM_charpoly
+#define PARAM_edges PARAM_charpoly
+#define PARAM_graphout PARAM_charpoly
+#define PARAM_vertex XLOPER12 *input, double k
 #define PARAM_spectrum XLOPER12 *input, XLOPER12 *out
 #define ARGS_charpoly input
 #define ARGS_small input
@@ -134,6 +176,11 @@ static XLOPER12 *tutte(XLOPER12 *input, int32_t (*function)(const rm_graphinv_gr
 #define ARGS_tutte input
 #define ARGS_family input
 #define ARGS_walk input, k
+#define ARGS_flag input
+#define ARGS_mask input
+#define ARGS_edges input
+#define ARGS_graphout input
+#define ARGS_vertex input, k
 #define ARGS_spectrum input, out
 #define UDF(name, id, shape, help) __declspec(dllexport) XLOPER12 *xll_##name(PARAM_##shape);
 #include "udf_list.h"
@@ -145,6 +192,7 @@ static int register_udf(const XLOPER12 *module, const char *symbol, const char *
     const char *types = "QQ$"; const char *names = "g";
     if (strcmp(shape, "family") == 0) { types = "QB$"; names = "n"; }
     if (strcmp(shape, "walk") == 0) { types = "QQB$"; names = "g,k"; }
+    if (strcmp(shape, "vertex") == 0) { types = "QQB$"; names = "g,v"; }
     if (strcmp(shape, "spectrum") == 0) { types = "QQQ$"; names = "g,out"; }
     XLOPER12 values[] = {*module, text(symbol, 1), text(types, 2), text(id, 3), text(names, 4),
         {.val.num = 1, .xltype = xltypeNum}, text("ricemath graphinv", 6), text("", 7), text("", 8), text(help, 9),

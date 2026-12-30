@@ -200,6 +200,9 @@ fn leverrier(m: &Mat, n: usize) -> Result<IntPoly, Error> {
     Ok(into_poly(&coeffs, n))
 }
 
+/// Gives the exact polynomial whose roots are the adjacency eigenvalues of a graph. Use it
+/// when you need whole-number coefficients, not rounded decimals.
+///
 /// The characteristic polynomial `det(x I - A)` of the adjacency matrix of `g`.
 ///
 /// # Usage
@@ -223,6 +226,11 @@ fn leverrier(m: &Mat, n: usize) -> Result<IntPoly, Error> {
 /// - Godsil, C. D., Algebraic Combinatorics (book; not read in the seed session); locator: `missing`; read: `none`.
 /// - mpmath, numpy, scipy and sympy (BSD-3-Clause), value sources of the generator; locator: `routes O, S and X of tools/oracle/gen_fixtures.py; documentation only`; read: `none`.
 ///
+/// # References
+///
+/// - Kind: derived. Method: `docs/methods/charpoly.md#characteristic_polynomial`
+/// - Biggs, Algebraic Graph Theory: locator missing; read: none; role: see-also
+///
 /// # Number type
 ///
 /// Exact-integer exemption: the result is exact; the computation uses checked integer
@@ -239,6 +247,15 @@ fn leverrier(m: &Mat, n: usize) -> Result<IntPoly, Error> {
 /// assert_eq!(p.coefficients(), &[-1, 0, 1]); // x^2 - 1
 /// ```
 ///
+/// # How it fits
+///
+/// The method is the [Faddeev-LeVerrier
+/// recursion](https://en.wikipedia.org/wiki/Faddeev%E2%80%93LeVerrier_algorithm). Call
+/// [`adjacency_spectrum`](crate::adjacency_spectrum) for the roots as decimal numbers, and
+/// [`laplacian_characteristic_polynomial`] for the Laplacian.
+/// [`matching_polynomial`](crate::matching_polynomial) gives the same polynomial for a
+/// graph with no cycle.
+///
 /// # See also
 ///
 /// - [`laplacian_characteristic_polynomial`]: exact polynomial of `D - A`.
@@ -248,6 +265,9 @@ pub fn characteristic_polynomial(g: &Graph) -> Result<IntPoly, Error> {
     leverrier(&matrix(g, Kind::Adjacency)?, g.order())
 }
 
+/// Gives the exact polynomial whose roots are the Laplacian eigenvalues of a graph. Use it
+/// for exact work on the Laplacian spectrum.
+///
 /// The characteristic polynomial `det(x I - L)` of the Laplacian `L = D - A` of `g`.
 ///
 /// # Usage
@@ -272,6 +292,11 @@ pub fn characteristic_polynomial(g: &Graph) -> Result<IntPoly, Error> {
 /// - Godsil, C. D., Algebraic Combinatorics (book; not read in the seed session); locator: `missing`; read: `none`.
 /// - mpmath, numpy, scipy and sympy (BSD-3-Clause), value sources of the generator; locator: `routes O, S and X of tools/oracle/gen_fixtures.py; documentation only`; read: `none`.
 ///
+/// # References
+///
+/// - Kind: derived. Method: `docs/methods/charpoly.md#laplacian_characteristic_polynomial`
+/// - Biggs, Algebraic Graph Theory: locator missing; read: none; role: see-also
+///
 /// # Number type
 ///
 /// Exact-integer exemption: the result is exact; the computation uses checked integer
@@ -287,6 +312,13 @@ pub fn characteristic_polynomial(g: &Graph) -> Result<IntPoly, Error> {
 /// let p = laplacian_characteristic_polynomial(&g).unwrap();
 /// assert_eq!(p.coefficients(), &[0, -2, 1]); // x (x - 2)
 /// ```
+///
+/// # How it fits
+///
+/// The method is the [Faddeev-LeVerrier
+/// recursion](https://en.wikipedia.org/wiki/Faddeev%E2%80%93LeVerrier_algorithm). Call
+/// [`laplacian_spectrum`](crate::laplacian_spectrum) for the roots as decimal numbers, and
+/// [`characteristic_polynomial`] for the adjacency matrix.
 ///
 /// # See also
 ///
@@ -315,6 +347,11 @@ pub fn laplacian_characteristic_polynomial(g: &Graph) -> Result<IntPoly, Error> 
 ///
 /// Citation status from `spec/charpoly_more.yaml` (copied; `read: none` means no source text was read):
 /// - Biggs, N., Algebraic Graph Theory; locator: `missing`; read: `none`.
+///
+/// # References
+///
+/// - Kind: derived. Method: `docs/methods/charpoly.md#signless_laplacian_characteristic_polynomial`
+/// - Biggs, Algebraic Graph Theory: locator missing; read: none; role: see-also
 ///
 /// # Number type
 ///
@@ -360,6 +397,11 @@ pub fn signless_laplacian_characteristic_polynomial(g: &Graph) -> Result<IntPoly
 /// Citation status from `spec/charpoly_more.yaml` (copied; `read: none` means no source text was read):
 /// - Biggs, N., Algebraic Graph Theory; locator: `missing`; read: `none`.
 ///
+/// # References
+///
+/// - Kind: derived. Method: `docs/methods/charpoly.md#distance_characteristic_polynomial`
+/// - Biggs, Algebraic Graph Theory: locator missing; read: none; role: see-also
+///
 /// # Number type
 ///
 /// Exact-integer exemption: the result is exact; the computation uses checked integer
@@ -391,6 +433,11 @@ pub fn distance_characteristic_polynomial(g: &Graph) -> Result<IntPoly, Error> {
 ///
 /// Citation status from `spec/charpoly_seidel.yaml` (copied; `read: none` means no source text was read):
 /// - Biggs, N., Algebraic Graph Theory; locator: `missing`; read: `none`.
+///
+/// # References
+///
+/// - Kind: derived. Method: `docs/methods/charpoly.md#seidel_characteristic_polynomial`
+/// - Biggs, Algebraic Graph Theory: locator missing; read: none; role: see-also
 ///
 /// # Number type
 ///
@@ -439,6 +486,11 @@ fn walk_vector(g: &Graph, k: u32, mut v: WalkVector) -> Result<WalkVector, Error
 /// Citation status from `spec/charpoly_seidel.yaml` (copied; `read: none` means no source text was read):
 /// - Biggs, N., Algebraic Graph Theory; locator: `missing`; read: `none`.
 ///
+/// # References
+///
+/// - Kind: definition. Method: `docs/methods/charpoly.md#walk_count`
+/// - Biggs, Algebraic Graph Theory: locator missing; read: none; role: see-also
+///
 /// # Number type
 ///
 /// Exact-integer exemption: the result is exact; the computation uses checked integer
@@ -469,6 +521,11 @@ pub fn walk_count(g: &Graph, k: u32) -> Result<u128, Error> {
 ///
 /// Citation status from `spec/charpoly_seidel.yaml` (copied; `read: none` means no source text was read):
 /// - Biggs, N., Algebraic Graph Theory; locator: `missing`; read: `none`.
+///
+/// # References
+///
+/// - Kind: definition. Method: `docs/methods/charpoly.md#closed_walk_count`
+/// - Biggs, Algebraic Graph Theory: locator missing; read: none; role: see-also
 ///
 /// # Number type
 ///

@@ -8,7 +8,9 @@
    for the oracle; no text source was read for the formulas). To add a source: check its licence, then add a row
    to `PROVENANCE.md` first.
 2. **Source denylist. Do not read, download, run or copy:** Numerical Recipes (any edition, book code or
-   text), GSL and any other GPL or LGPL code. Papers, reports, standards and books may be read.
+   text), GSL and any other GPL or LGPL code.
+   Owner decision of 2026-12-25. Use only public academic papers, government publications, and open source works whose licence fits MIT OR Apache-2.0. Do not read or use a paid standard (ISO, IEC, ASTM and others), a draft or a copy of one, or code with a licence that conflicts with MIT or Apache-2.0. Trace each formula and number to a source that was read; a number from memory is not a source. A free paper gives us the formula, not the right to copy its text, tables or figures.
+   A function whose only named source is a paid standard stays in the gap list with the reason "only a paid standard; closed by the owner's decision of 2026-12-25"; it is not extended.
 3. No upstream code is ported. Write the Rust code new from the mathematics in the spec and the stub doc.
    The plan names NetworkX (BSD) as the oracle: it is not installed on the machine of the seed and was
    not called or read; a row does not write NetworkX, igraph, SageMath or petgraph code from memory.
@@ -83,6 +85,8 @@
 
 ## 6. Quality rules
 
+0. A new public function comes with its entry in `docs/bibliography/functions.toml` and its method section in `docs/methods/`. `python3 -I tools/bibliography.py --check` (in the gate) fails without them. See `docs/bibliography/README.md`.
+
 1. Rust API Guidelines, `rustfmt`, `clippy` with the lint tables of `Cargo.toml` as errors, standard names
    and layout.
 2. The crate is `no_std` without the default feature `std`. It allocates nothing. The square root goes
@@ -128,6 +132,11 @@ Order: null checks, graph build and conversions, core call, outputs on success, 
 The code gives the C argument position; `field` gives the core input name.
 No error state is stored between calls; each call in progress uses its own detail struct.
 
+## Fortran library rules
+1. The fpm package `fortran/` calls the C library of `capi/` through `iso_c_binding`. A row that changes the
+   C header runs `python3 -I fortran/tools/gen.py`; never edit its output by hand.
+2. Keep the Fortran steps of `tools/gate.sh` green.
+
 ## Ada library rules
 1. An Ada row edits only `ada/`. `tools/gate.sh` already holds every Ada step; later Ada rows do not edit it.
 2. Builds go to `target/ada` (external variable `RICEMATH_ADA_OBJ`), never into `ada/`.
@@ -135,3 +144,8 @@ No error state is stored between calls; each call in progress uses its own detai
 4. A lint exception is a pragma `Annotate (GNATcheck, Exempt_On, "<rule>", "<reason>")` with a matching
    `Exempt_Off`, or `pragma Warnings (Off, "<text>", Reason => "<reason>")`. Name the rule and give a reason.
    A unit with float arithmetic uses `SPARK_Mode => Off` with a one-line reason.
+
+## Language folders kotlin, php, swift and vb
+
+Each of the folders `kotlin/`, `php/`, `swift/` and `vb/` has its package, its tests, its page and its own
+`gate.sh`. A task of one language changes only its folder and its generator in `tools/`.

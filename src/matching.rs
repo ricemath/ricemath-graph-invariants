@@ -31,6 +31,9 @@ use crate::graph::{bit, lowest};
 use crate::poly::IntPoly;
 use crate::{Error, Graph};
 
+/// Counts the matchings of each size of a graph and gives them as one polynomial. Use it
+/// for pairing problems, such as pairing workers with tasks.
+///
 /// The matching polynomial `sum_k (-1)^k m_k x^(n - 2k)`, where `m_k` counts
 /// matchings of `k` edges. Every graph representable by [`Graph`] is accepted.
 /// The graph with no vertices gives 1. Uses exponential-time vertex recursion
@@ -51,6 +54,11 @@ use crate::{Error, Graph};
 /// - Godsil, C. D., Algebraic Combinatorics (book; not read in the seed session); locator: `missing`; read: `none`.
 /// - mpmath, numpy, scipy and sympy (BSD-3-Clause), value sources of the generator; locator: `routes O, S and X of tools/oracle/gen_fixtures.py; documentation only`; read: `none`.
 ///
+/// # References
+///
+/// - Kind: derived. Method: `docs/methods/matching.md#matching_polynomial`
+/// - Godsil, Algebraic Combinatorics: locator missing; read: none; role: see-also
+///
 /// # Number type
 ///
 /// Exact-integer exemption: exact results in the spec types `i128`, `u128`;
@@ -63,6 +71,13 @@ use crate::{Error, Graph};
 /// let g = Graph::path(3).unwrap();
 /// assert_eq!(matching_polynomial(&g).coefficients(), &[0, -2, 0, 1]);
 /// ```
+///
+/// # How it fits
+///
+/// See [matching polynomial](https://en.wikipedia.org/wiki/Matching_polynomial). Call
+/// [`perfect_matching_count`] when only the pairings that cover every vertex matter. For a
+/// graph with no cycle, [`characteristic_polynomial`](crate::characteristic_polynomial)
+/// gives the same polynomial.
 ///
 /// # See also
 ///
@@ -100,6 +115,9 @@ fn polynomial_on(g: &Graph, set: u32) -> IntPoly {
     result
 }
 
+/// Tells you how many ways you can pair all vertices of a graph so that each vertex is in
+/// one pair. It gives 0 when no such pairing exists.
+///
 /// The number of perfect matchings of a graph. Every graph representable by
 /// [`Graph`] is accepted. Odd orders give 0; the graph with no vertices gives 1.
 /// Uses exponential-time vertex recursion with stack storage only. The count
@@ -119,6 +137,11 @@ fn polynomial_on(g: &Graph, set: u32) -> IntPoly {
 /// - Godsil, C. D., Algebraic Combinatorics (book; not read in the seed session); locator: `missing`; read: `none`.
 /// - mpmath, numpy, scipy and sympy (BSD-3-Clause), value sources of the generator; locator: `routes O, S and X of tools/oracle/gen_fixtures.py; documentation only`; read: `none`.
 ///
+/// # References
+///
+/// - Kind: derived. Method: `docs/methods/matching.md#perfect_matching_count`
+/// - Godsil, Algebraic Combinatorics: locator missing; read: none; role: see-also
+///
 /// # Number type
 ///
 /// Exact-integer exemption: exact results in the spec types `i128`, `u128`;
@@ -130,6 +153,11 @@ fn polynomial_on(g: &Graph, set: u32) -> IntPoly {
 /// use ricemath_graph_invariants::{Graph, perfect_matching_count};
 /// assert_eq!(perfect_matching_count(&Graph::complete(4).unwrap()), 3);
 /// ```
+///
+/// # How it fits
+///
+/// See [matching](https://en.wikipedia.org/wiki/Matching_(graph_theory)). Call
+/// [`matching_polynomial`] for the matchings of every size.
 ///
 /// # See also
 ///
@@ -170,6 +198,11 @@ fn perfect_on(g: &Graph, set: u32) -> u128 {
 ///
 /// Citation status from `spec/matching_more.yaml` (copied; `read: none` means no source text was read):
 /// - Lovasz, L. and Plummer, M. D., Matching Theory (book; unresolved: not listed in PROVENANCE.md, not read); locator: `missing`; read: `none`.
+///
+/// # References
+///
+/// - Kind: derived. Method: `docs/methods/matching.md#matching_number`
+/// - Lovasz and Plummer, Matching Theory: locator missing; read: none; role: see-also
 ///
 /// # Number type
 ///
@@ -227,6 +260,11 @@ fn nu_on(g: &Graph, set: u32) -> usize {
 ///
 /// Citation status from `spec/matching_more.yaml` (copied; `read: none` means no source text was read):
 /// - Lovasz, L. and Plummer, M. D., Matching Theory (book; unresolved: not listed in PROVENANCE.md, not read); locator: `missing`; read: `none`.
+///
+/// # References
+///
+/// - Kind: derived. Method: `docs/methods/matching.md#maximum_matching`
+/// - Lovasz and Plummer, Matching Theory: locator missing; read: none; role: see-also
 ///
 /// # Number type
 ///
@@ -289,6 +327,11 @@ pub fn maximum_matching(g: &Graph, out: &mut [[usize; 2]]) -> Result<usize, Erro
 /// Citation status from `spec/matching_more.yaml` (copied; `read: none` means no source text was read):
 /// - Lovasz, L. and Plummer, M. D., Matching Theory (book; unresolved: not listed in PROVENANCE.md, not read); locator: `missing`; read: `none`.
 ///
+/// # References
+///
+/// - Kind: definition. Method: `docs/methods/matching.md#hosoya_index`
+/// - Lovasz and Plummer, Matching Theory: locator missing; read: none; role: see-also
+///
 /// # Number type
 ///
 /// Exact-integer exemption: exact results in the spec types `usize`, `u128`;
@@ -327,6 +370,11 @@ pub fn hosoya_index(g: &Graph) -> u128 {
 ///
 /// Citation status from `spec/matching_more.yaml` (copied; `read: none` means no source text was read):
 /// - Lovasz, L. and Plummer, M. D., Matching Theory (book; unresolved: not listed in PROVENANCE.md, not read); locator: `missing`; read: `none`.
+///
+/// # References
+///
+/// - Kind: derived. Method: `docs/methods/matching.md#edge_cover_number`
+/// - Lovasz and Plummer, Matching Theory: locator missing; read: none; role: see-also
 ///
 /// # Number type
 ///

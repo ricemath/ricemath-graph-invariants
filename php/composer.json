@@ -1,0 +1,16 @@
+{
+    "name": "ricemath/graph-invariants",
+    "description": "Graph invariants for graphs of at most 32 vertices, a PHP wrapper over the C library with FFI.",
+    "type": "library",
+    "license": ["MIT", "Apache-2.0"],
+    "homepage": "https://ricemath.com",
+    "require": {
+        "php": ">=8.2",
+        "ext-ffi": "*"
+    },
+    "autoload": {
+        "psr-4": {
+            "RiceMath\\GraphInvariants\\": "src/"
+        }
+    }
+}

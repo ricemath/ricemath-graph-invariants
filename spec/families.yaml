@@ -18,9 +18,11 @@ citations:
   - source: "Harary, F. and Palmer, E. M., Graphical Enumeration (book; not read in the seed session)"
     locator: "missing"
     read: none
+    work: harary_palmer
   - source: "Otter, R., The number of trees (1948; not read in the seed session)"
     locator: "missing"
     read: none
+    work: otter1948
   - source: "mpmath, numpy, scipy and sympy (BSD-3-Clause), value sources of the generator"
     locator: "routes O, S and X of tools/oracle/gen_fixtures.py; documentation only"
     read: none

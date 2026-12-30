@@ -5,6 +5,18 @@ Each release is the git tag `go/v<version>`. The tag form is `go/vX.Y.Z`.
 The Go version number is the version of the Rust crate that it ports.
 Version v0 makes no stability promise.
 
+## [0.2.0]
+
+Not yet tagged. The release tag is `go/v0.2.0`.
+
+### Changed
+
+Receivers are now pointers (gocritic hugeParam; owner decision 2026-12-18):
+
+- `Graph`: `Order`, `Size`, `HasEdge`, `Neighbors`, `Degree`, `VertexSet`, `Complement`, `Edges`, `WithoutEdge`, `WithEdge`, `WithoutVertex`, `Contract`. The editing methods still return a modified copy and leave the receiver unchanged.
+- `IntPoly`: `Coefficients`, `Coefficient`, `Degree`, `Evaluate`.
+- `TuttePoly`: `Coefficient`, `XDegree`, `YDegree`, `Evaluate`.
+
 ## [0.1.2]
 
 ### Added

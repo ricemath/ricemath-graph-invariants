@@ -250,6 +250,9 @@ fn deletion_contraction(mut g: Multi) -> Result<TuttePoly, Error> {
     shift(&add_polys(&deleted, &contracted)?, bridges, loops)
 }
 
+/// Gives the Tutte polynomial of a graph. You can read counts from it, such as the number
+/// of spanning trees. Use it when you want many facts from one result.
+///
 /// The Tutte polynomial `T(x, y)` of `g`.
 ///
 /// A graph with no edge has `T = 1`. For an edge `e`, `T` is `y T(g - e)` when `e` is a
@@ -277,6 +280,11 @@ fn deletion_contraction(mut g: Multi) -> Result<TuttePoly, Error> {
 /// - Bondy, J. A. and Murty, U. S. R., Graph Theory (book; not read in the seed session); locator: `missing`; read: `none`.
 /// - mpmath, numpy, scipy and sympy (BSD-3-Clause), value sources of the generator; locator: `routes O, S and X of tools/oracle/gen_fixtures.py; documentation only`; read: `none`.
 ///
+/// # References
+///
+/// - Kind: derived. Method: `docs/methods/tutte.md#tutte_polynomial`
+/// - Tutte (1954), A Contribution to the Theory of Chromatic Polynomials: locator missing; read: none; role: see-also
+///
 /// # Number type
 ///
 /// Exact-integer exemption: exact results in the spec types `u64`;
@@ -289,6 +297,15 @@ fn deletion_contraction(mut g: Multi) -> Result<TuttePoly, Error> {
 /// let t = tutte_polynomial(&Graph::cycle(3).unwrap()).unwrap(); // x^2 + x + y
 /// assert_eq!((t.coefficient(2, 0), t.coefficient(1, 0), t.coefficient(0, 1)), (1, 1, 1));
 /// ```
+///
+/// # How it fits
+///
+/// The method is [deletion and
+/// contraction](https://en.wikipedia.org/wiki/Deletion%E2%80%93contraction_formula) of
+/// edges; see the [Tutte polynomial](https://en.wikipedia.org/wiki/Tutte_polynomial). Call
+/// [`spanning_tree_count`](crate::spanning_tree_count) when you need only the tree count,
+/// and [`chromatic_polynomial`](crate::chromatic_polynomial) when you need only the
+/// colourings.
 ///
 /// # See also
 ///
@@ -342,6 +359,11 @@ fn expand(out: &mut IntPoly, offset: usize, power: usize, scale: i128) -> Result
 /// Citation status from `spec/tutte_more.yaml` (copied; `read: none` means no source text was read):
 /// - Tutte, W. T., A contribution to the theory of chromatic polynomials (1954); locator: `missing`; read: `none`.
 ///
+/// # References
+///
+/// - Kind: derived. Method: `docs/methods/tutte.md#flow_polynomial`
+/// - Tutte (1954), A Contribution to the Theory of Chromatic Polynomials: locator missing; read: none; role: see-also
+///
 /// # Number type
 ///
 /// Exact-integer exemption: exact results in the spec types `i128`;
@@ -391,6 +413,11 @@ pub fn flow_polynomial(g: &Graph) -> Result<IntPoly, Error> {
 ///
 /// Citation status from `spec/tutte_more.yaml` (copied; `read: none` means no source text was read):
 /// - Tutte, W. T., A contribution to the theory of chromatic polynomials (1954); locator: `missing`; read: `none`.
+///
+/// # References
+///
+/// - Kind: derived. Method: `docs/methods/tutte.md#reliability_polynomial`
+/// - Tutte (1954), A Contribution to the Theory of Chromatic Polynomials: locator missing; read: none; role: see-also
 ///
 /// # Number type
 ///

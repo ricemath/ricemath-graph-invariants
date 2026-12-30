@@ -11,6 +11,7 @@ fi
 export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
 cd "$(dirname "$0")/.."
 export CARGO_NET_OFFLINE=true
+export RICEMATH_REPO_TESTS=1
 J="-j 2"
 
 step() { printf '\n== %s\n' "$*"; }
@@ -32,7 +33,7 @@ $1
   esac
 }
 
-for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy prove python3 R Rscript ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
+for tool in c++ cargo cc clang-tidy cobc cppcheck fpm g++ gcc gfortran go gofumpt goimports golangci-lint mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy prove python3 pyright R Rscript ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
   require_tool "$tool"
 done
 for target in thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu; do
@@ -171,11 +172,53 @@ if size > LIMIT:
 print(f"crates.io package: {len(files)} files, archive {size} bytes")
 PY
 
+step "crates.io package: the unpacked package passes its own tests (no python3, node or git)"
+pkg_root=$PWD
+pkg_tmp=$(python3 -I -c 'import tempfile; print(tempfile.mkdtemp(prefix="graphinv-package-"))')
+pkg_cleanup() { python3 -I -c 'import shutil, sys; shutil.rmtree(sys.argv[1], ignore_errors=True)' "$pkg_tmp"; }
+cargo package --no-verify --allow-dirty --offline >/dev/null || { pkg_rc=$?; pkg_cleanup; exit "$pkg_rc"; }
+pkg_crates=(target/package/ricemath-graph-invariants-*.crate)
+if [ "${#pkg_crates[@]}" -ne 1 ] || [ ! -f "${pkg_crates[0]}" ]; then pkg_cleanup; fail "expected exactly one .crate file"; fi
+mkdir "$pkg_tmp/unpacked" "$pkg_tmp/bin"
+python3 -I -c 'import sys, tarfile; tarfile.open(sys.argv[1]).extractall(sys.argv[2], filter="data")' "${pkg_crates[0]}" "$pkg_tmp/unpacked"
+for tool in cargo rustc cc gcc ld as ar; do
+  tool_path=$(command -v "$tool") || { pkg_cleanup; fail "package test needs $tool"; }
+  ln -s "$tool_path" "$pkg_tmp/bin/$tool"
+done
+for tool in python3 node git; do
+  printf '#!/bin/sh\necho "%s is not available in the package test" >&2\nexit 127\n' "$tool" > "$pkg_tmp/bin/$tool"
+  chmod +x "$pkg_tmp/bin/$tool"
+done
+# CARGO_MANIFEST_DIR is baked into the test binaries; a cached build of an earlier folder would read a deleted path.
+pkg_log="$pkg_tmp/test.log"
+pkg_status=0
+(cd "$pkg_tmp"/unpacked/ricemath-graph-invariants-* && export PATH="$pkg_tmp/bin" CARGO_TARGET_DIR="$pkg_root/target/package-test" && cargo clean --offline -p ricemath-graph-invariants && cargo test --offline) >"$pkg_log" 2>&1 || pkg_status=$?
+pkg_total=$(python3 -I -c '
+import re, sys
+print(sum(int(n) for n in re.findall(r"^test result: ok\. (\d+) passed", open(sys.argv[1], errors="replace").read(), re.M)))
+' "$pkg_log")
+if [ "$pkg_status" -ne 0 ]; then
+  python3 -I -c 'import sys; print(open(sys.argv[1], errors="replace").read()[-20000:])' "$pkg_log"
+  pkg_cleanup
+  fail "tests of the unpacked package failed (exit $pkg_status)"
+fi
+pkg_cleanup
+echo "unpacked package: $pkg_total tests passed"
+[ "$pkg_total" -gt 0 ] || fail "the unpacked package ran 0 tests"
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
+step "compiled package licence texts: NOTICE is current and language copies match"
+python3 -I tools/third_party_notices.py --check
+cmp NOTICE go/NOTICE
+cmp NOTICE python/NOTICE
+
 step "each public function is in a spec, each spec names a function module (standard-library check)"
 python3 -I tools/check_specs.py
+
+step "bibliography: sources and methods of the public functions (standard-library check)"
+python3 -I tools/bibliography.py --check
 
 step "user pages: plain words, footer, links (standard-library check)"
 python3 -I tools/check_pages.py --self-test
@@ -239,6 +282,15 @@ mkdir -p target/capi
 step "C library: C99 smoke test"
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c target/release/libricemath_graph_invariants_capi.a -ldl -lpthread -lm -o target/capi/smoke
 target/capi/smoke
+step "Java: POM metadata, bundled jar replay, loader tests and strict Javadoc"
+for tool in java javac javadoc jar; do
+  require_tool "$tool"
+done
+bash java/check.sh
+step "C#: binding tests, NuGet package, replay against the package"
+require_tool dotnet
+bash csharp/check.sh
+bash csharp/pack.sh
 step "C library: no_std static library for thumbv7em-none-eabihf"
 cargo rustc --offline --locked $J --release -p ricemath-graph-invariants-capi --lib --crate-type staticlib --no-default-features --target thumbv7em-none-eabihf -- -D warnings
 test -s target/thumbv7em-none-eabihf/release/libricemath_graph_invariants_capi.a
@@ -258,6 +310,32 @@ diff -u target/capi/example.expected target/capi/example.actual
 LD_LIBRARY_PATH=target/release target/capi/example-shared > target/capi/example-shared.actual
 diff -u target/capi/example.expected target/capi/example-shared.actual
 
+step "Fortran: generated interfaces are current"
+python3 -I fortran/tools/gen.py --check
+step "Fortran: fpm build, fixture replay, comparison with C, example"
+(
+  cd fortran
+  export LD_LIBRARY_PATH="$PWD/../target/release"
+  FFLAGS_GATE="-std=f2018 -Wall -Wextra -Wimplicit-interface -Werror"
+  fpm test --flag "$FFLAGS_GATE" --link-flag "-L$LD_LIBRARY_PATH"
+  fpm run --example demo --flag "$FFLAGS_GATE" --link-flag "-L$LD_LIBRARY_PATH"
+)
+step "COBOL: generated test is current"
+python3 -I cobol/tools/gen.py --check
+step "COBOL: cobc builds the replay, spectra and example programs, and they run against the C library"
+(
+  mkdir -p target/cobol
+  for prog in test/replay test/spectra example/demo; do
+    cobc -x -free -fstatic-call -Wall -Werror -I cobol/copy -o "target/cobol/$(basename "$prog")" "cobol/$prog.cob" \
+      -L target/release -Q "-Wl,--no-as-needed" -lricemath_graph_invariants_capi
+  done
+  export LD_LIBRARY_PATH="$PWD/target/release"
+  cd cobol
+  ../target/cobol/replay
+  ../target/cobol/spectra
+  ../target/cobol/demo > ../target/cobol/demo.actual
+  sed -n '/^```text$/,/^```$/p' README.md | sed '1d;$d' | diff -u - ../target/cobol/demo.actual
+)
 step "WebAssembly: module builds; types check and fixture replay under Node, same words as the native build"
 cargo build --offline --locked $J --release --target wasm32-unknown-unknown -p ricemath-graph-invariants-wasm
 mkdir -p target/wasm
@@ -319,6 +397,8 @@ console.log("binding census: wasm members ran");
 ' target/wasm/ricemath_graph_invariants_wasm.wasm
 # census-wasm-end
 
+step "Python: public type completeness (pyright)"
+PYTHONPATH=python pyright --verifytypes pyrmathgraphinvariants --ignoreexternal
 step "Python: ruff check and ruff format --check (python/)"
 ruff check --config tools/lint/ruff.toml python && ruff format --config tools/lint/ruff.toml --check python
 step "Python: package tests under pytest (ctypes over the C library)"
@@ -327,15 +407,55 @@ cargo run --offline --locked $J --quiet -p ricemath-graph-invariants-wasm --exam
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_GRAPH_INVARIANTS_LIB="$PWD/target/release/libricemath_graph_invariants_capi.so" RICEMATH_GRAPH_INVARIANTS_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider --ignore=python/tests/wheel python/tests
 step "Python: pyo3 package build, clippy -D warnings, no unsafe, tests (python/pyo3)"
 bash python/pyo3/check.sh
+step "Python: keep.rs is current, source package holds the Rust sources and no built library, installs with no C library, 4-thread test, free-threaded check"
+python3 -I tools/gen_keep.py --check
+sdist_dir=target/sdist
+mkdir -p "$sdist_dir"
+find "$sdist_dir" -name 'pyrmathgraphinvariants-*.tar.gz' -delete
+sdist_licences=$(mktemp -d)
+for licence in LICENSE-MIT LICENSE-APACHE NOTICE; do
+  mv "python/$licence" "$sdist_licences/$licence"
+done
+restore_sdist_licences() {
+  for licence in LICENSE-MIT LICENSE-APACHE NOTICE; do
+    mv "$sdist_licences/$licence" "python/$licence"
+  done
+}
+trap restore_sdist_licences EXIT
+(cd python && PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH" CARGO_NET_OFFLINE=true maturin sdist -o "../$sdist_dir")
+restore_sdist_licences
+trap - EXIT
+python3 -I - "$sdist_dir" <<'PY'
+import glob, sys, tarfile
+(archive,) = glob.glob(sys.argv[1] + "/pyrmathgraphinvariants-*.tar.gz")
+names = tarfile.open(archive).getnames()
+root = names[0].split("/")[0]
+BANNED = (".so", ".dylib", ".dll", ".a", ".lib", ".pyd")
+for banned in [n for n in names if n.endswith(BANNED)]:
+    sys.exit(f"source package holds a built file: {banned}")
+for required in ("src/lib.rs", "capi/src/lib.rs", "python/pyo3/src/lib.rs", "python/pyo3/src/keep.rs",
+                 "Cargo.lock", "python/pyo3/Cargo.lock", "LICENSE-MIT", "LICENSE-APACHE", "NOTICE"):
+    if f"{root}/{required}" not in names:
+        sys.exit(f"source package lacks {required}")
+if any("/_lib/" in n for n in names):
+    sys.exit("source package holds _lib/")
+PY
+mkdir -p target/python
+find python/pyrmathgraphinvariants/_lib -type f -delete 2>/dev/null || true
+time bash tools/python/sdist_install_check.sh "$sdist_dir" "$PWD/target/python/fixture_results.tsv"
+PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_GRAPH_INVARIANTS_LIB="$PWD/target/release/libricemath_graph_invariants_capi.so" RICEMATH_GRAPH_INVARIANTS_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests/test_threads_four.py
+CARGO_TARGET_DIR="$PWD/target/pyo3" cargo check --offline --locked $J --manifest-path python/pyo3/Cargo.toml --no-default-features --features free-threaded
 step "Python: maturin wheel build (pyo3 + ctypes), install, pyo3 module check and replay"
 wheel_dir=target/wheels
 mkdir -p "$wheel_dir" python/pyrmathgraphinvariants/_lib
 find "$wheel_dir" -name 'pyrmathgraphinvariants-*.whl' -delete
 # The ctypes fallback library goes into the wheel next to the pyo3 module (ignored by git).
 cp target/release/libricemath_graph_invariants_capi.so python/pyrmathgraphinvariants/_lib/
+bash tools/python/stage_licences.sh
 (cd python && PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH" CARGO_NET_OFFLINE=true CARGO_TARGET_DIR="$PWD/../target/pyo3" \
   maturin build --quiet --release --offline --locked $J -o "../$wheel_dir")
-wheels=$(find "$wheel_dir" -name 'pyrmathgraphinvariants-0.1.2-cp311-abi3-*.whl')
+python3 -I tools/python/check_wheel_licences.py "$wheel_dir"
+wheels=$(find "$wheel_dir" -name 'pyrmathgraphinvariants-0.2.0-cp311-abi3-*.whl')
 [ "$(printf '%s\n' "$wheels" | grep -c .)" -eq 1 ] || { echo "expected exactly one abi3 pyrmathgraphinvariants wheel: $wheels"; exit 1; }
 # List the wheel once: `zipfile -l | grep -q` gets a broken pipe when grep stops at the first match.
 wheel_listing=$(python3 -m zipfile -l "$wheels")
@@ -471,11 +591,11 @@ with tempfile.TemporaryDirectory(prefix="graphinv-cpan-build-") as build_tmp:
         ["make", "-j", "2", "dist"],
     ):
         subprocess.run(command, cwd=build, check=True)
-    archive = build / "Math-RiceMath-GraphInvariants-v0.1.2.tar.gz"
+    archive = build / "Math-RiceMath-GraphInvariants-v0.2.0.tar.gz"
     with tempfile.TemporaryDirectory(prefix="graphinv-cpan-test-") as test_tmp:
         with tarfile.open(archive) as package:
             package.extractall(test_tmp, filter="data")
-        unpacked = Path(test_tmp) / "Math-RiceMath-GraphInvariants-v0.1.2"
+        unpacked = Path(test_tmp) / "Math-RiceMath-GraphInvariants-v0.2.0"
         subprocess.run(["perl", "Makefile.PL"], cwd=unpacked, check=True)
         subprocess.run(["make", "-j", "2", "test"], cwd=unpacked, check=True)
 PY_CPAN
@@ -569,4 +689,12 @@ WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtm
 printf 'XLL wine harness (fresh or kept prefix): %s s\n' "$((SECONDS - XLL_START))"
 step "R: build the package against the C library, run the testthat tests"
 bash r/run_tests.sh
+step "Kotlin package tests"
+if [ -f kotlin/gate.sh ]; then bash kotlin/gate.sh; else echo "Kotlin: no kotlin/gate.sh, the package is in preparation"; fi
+step "PHP package tests"
+if [ -f php/gate.sh ]; then bash php/gate.sh; else echo "PHP: no php/gate.sh, the package is in preparation"; fi
+step "Swift package tests"
+if [ -f swift/gate.sh ]; then bash swift/gate.sh; else echo "Swift: no swift/gate.sh, the package is in preparation"; fi
+step "Visual Basic package tests"
+if [ -f vb/gate.sh ]; then bash vb/gate.sh; else echo "Visual Basic: no vb/gate.sh, the package is in preparation"; fi
 printf '\nGATE GREEN\n'

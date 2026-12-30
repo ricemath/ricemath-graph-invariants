@@ -519,6 +519,275 @@ spectrum!(
     f32
 );
 
+// ---- added functions: integers of one graph ----
+of_graph!(
+    acyclic_orientation_count,
+    "Return acyclic orientation count through the C library.",
+    u128,
+    ricemath_graph_invariants::chromatic::acyclic_orientation_count
+);
+of_graph!(
+    chromatic_index,
+    "Return chromatic index through the C library.",
+    usize,
+    ricemath_graph_invariants::chromatic::chromatic_index
+);
+of_graph!(
+    degree_distance,
+    "Return degree distance through the C library.",
+    u64,
+    ricemath_graph_invariants::metric::degree_distance
+);
+of_graph!(
+    gutman_index,
+    "Return gutman index through the C library.",
+    u64,
+    ricemath_graph_invariants::metric::gutman_index
+);
+of_graph!(
+    hyper_wiener_index,
+    "Return hyper wiener index through the C library.",
+    u64,
+    ricemath_graph_invariants::metric::hyper_wiener_index
+);
+of_graph!(
+    odd_girth,
+    "Return odd girth through the C library.",
+    usize,
+    ricemath_graph_invariants::metric::odd_girth
+);
+of_graph!(
+    domination_number,
+    "Return domination number through the C library.",
+    usize,
+    ricemath_graph_invariants::independence::domination_number
+);
+of_graph!(
+    independent_domination_number,
+    "Return independent domination number through the C library.",
+    usize,
+    |g: &Graph| Ok(ricemath_graph_invariants::independence::independent_domination_number(g))
+);
+of_graph!(
+    vertex_cover_number,
+    "Return vertex cover number through the C library.",
+    usize,
+    |g: &Graph| Ok(ricemath_graph_invariants::independence::vertex_cover_number(g))
+);
+of_graph!(
+    edge_cover_number,
+    "Return edge cover number through the C library.",
+    usize,
+    ricemath_graph_invariants::matching::edge_cover_number
+);
+of_graph!(
+    hosoya_index,
+    "Return hosoya index through the C library.",
+    u128,
+    |g: &Graph| Ok(ricemath_graph_invariants::matching::hosoya_index(g))
+);
+of_graph!(
+    matching_number,
+    "Return matching number through the C library.",
+    usize,
+    |g: &Graph| Ok(ricemath_graph_invariants::matching::matching_number(g))
+);
+of_graph!(
+    is_bipartite,
+    "Return is bipartite through the C library.",
+    bool,
+    |g: &Graph| Ok(ricemath_graph_invariants::metric::is_bipartite(g))
+);
+
+// ---- added functions: counts of one order ----
+of_order!(
+    labeled_bicoloured_graph_count,
+    "Return labeled bicoloured graph count through the C library."
+);
+of_order!(
+    labeled_even_graph_count,
+    "Return labeled even graph count through the C library."
+);
+of_order!(
+    labeled_forest_count,
+    "Return labeled forest count through the C library."
+);
+of_order!(
+    labeled_rooted_tree_count,
+    "Return labeled rooted tree count through the C library."
+);
+of_order!(
+    unlabeled_connected_graph_count,
+    "Return unlabeled connected graph count through the C library."
+);
+of_order!(
+    unlabeled_forest_count,
+    "Return unlabeled forest count through the C library."
+);
+of_order!(
+    unlabeled_rooted_tree_count,
+    "Return unlabeled rooted tree count through the C library."
+);
+
+// ---- added functions: polynomials ----
+polynomial!(
+    distance_characteristic_polynomial,
+    "Return distance characteristic polynomial in ascending powers.",
+    ricemath_graph_invariants::charpoly::distance_characteristic_polynomial
+);
+polynomial!(
+    domination_polynomial,
+    "Return domination polynomial in ascending powers.",
+    ricemath_graph_invariants::independence::domination_polynomial
+);
+polynomial!(
+    flow_polynomial,
+    "Return flow polynomial in ascending powers.",
+    ricemath_graph_invariants::tutte::flow_polynomial
+);
+polynomial!(
+    reliability_polynomial,
+    "Return reliability polynomial in ascending powers.",
+    ricemath_graph_invariants::tutte::reliability_polynomial
+);
+polynomial!(
+    seidel_characteristic_polynomial,
+    "Return seidel characteristic polynomial in ascending powers.",
+    ricemath_graph_invariants::charpoly::seidel_characteristic_polynomial
+);
+polynomial!(
+    signless_laplacian_characteristic_polynomial,
+    "Return signless laplacian characteristic polynomial in ascending powers.",
+    ricemath_graph_invariants::charpoly::signless_laplacian_characteristic_polynomial
+);
+
+// ---- added functions: a graph and a second integer ----
+
+/// Defines a function of a graph and a `u32` count.
+macro_rules! of_graph_k {
+    ($name:ident, $doc:literal, $module:ident) => {
+        #[doc = $doc]
+        #[pyfunction]
+        #[pyo3(pass_module, signature = (g, k))]
+        fn $name(
+            m: &Bound<'_, PyModule>,
+            g: &Bound<'_, PyAny>,
+            k: &Bound<'_, PyAny>,
+        ) -> PyResult<u128> {
+            let k = unsigned(k, "k", u64::from(u32::MAX))?;
+            let k = u32::try_from(k).unwrap_or(u32::MAX);
+            on_graph(m, g, &["g", "k", "out"], move |graph| {
+                ricemath_graph_invariants::$module::$name(graph, k)
+            })
+        }
+    };
+}
+
+/// Checks an unsigned integer as the ctypes `_unsigned` does.
+fn unsigned(value: &Bound<'_, PyAny>, field: &str, limit: u64) -> PyResult<u64> {
+    if value.is_instance_of::<PyInt>()
+        && let Ok(v) = value.extract::<u64>()
+        && v <= limit
+    {
+        return Ok(v);
+    }
+    Err(PyOverflowError::new_err(format!(
+        "{field} must be an integer in 0..{limit}"
+    )))
+}
+
+of_graph_k!(
+    walk_count,
+    "Return walk count of a graph and the integer `k`.",
+    charpoly
+);
+of_graph_k!(
+    closed_walk_count,
+    "Return closed walk count of a graph and the integer `k`.",
+    charpoly
+);
+of_graph_k!(
+    proper_colouring_count,
+    "Return proper colouring count of a graph and the integer `k`.",
+    chromatic
+);
+
+/// Return eccentricity of a graph and the integer `v`.
+#[pyfunction]
+#[pyo3(pass_module, signature = (g, v))]
+fn eccentricity(
+    m: &Bound<'_, PyModule>,
+    g: &Bound<'_, PyAny>,
+    v: &Bound<'_, PyAny>,
+) -> PyResult<usize> {
+    let v = unsigned(v, "v", u64::try_from(usize::MAX).unwrap_or(u64::MAX))?;
+    let v = usize::try_from(v).unwrap_or(usize::MAX);
+    on_graph(m, g, &["g", "v", "out"], move |graph| {
+        ricemath_graph_invariants::metric::eccentricity(graph, v)
+    })
+}
+
+/// The vertices of a bit set, in ascending order, as a tuple.
+fn vertices_out(py: Python<'_>, mask: u32) -> PyResult<Py<PyAny>> {
+    let vertices: Vec<u32> = (0..32_u32).filter(|v| mask >> v & 1 == 1).collect();
+    Ok(PyTuple::new(py, vertices)?.into_any().unbind())
+}
+
+/// Return the center vertices in ascending order.
+#[pyfunction]
+#[pyo3(pass_module, signature = (g))]
+fn center(m: &Bound<'_, PyModule>, g: &Bound<'_, PyAny>) -> PyResult<Py<PyAny>> {
+    let mask = on_graph(
+        m,
+        g,
+        GRAPH_INPUTS,
+        ricemath_graph_invariants::metric::center,
+    )?;
+    vertices_out(m.py(), mask)
+}
+
+/// Return the periphery vertices in ascending order.
+#[pyfunction]
+#[pyo3(pass_module, signature = (g))]
+fn periphery(m: &Bound<'_, PyModule>, g: &Bound<'_, PyAny>) -> PyResult<Py<PyAny>> {
+    let mask = on_graph(
+        m,
+        g,
+        GRAPH_INPUTS,
+        ricemath_graph_invariants::metric::periphery,
+    )?;
+    vertices_out(m.py(), mask)
+}
+
+/// Return the line graph; vertices are the edges of `g` in lexicographic order.
+#[pyfunction]
+#[pyo3(pass_module, signature = (g))]
+fn line_graph(m: &Bound<'_, PyModule>, g: &Bound<'_, PyAny>) -> PyResult<Py<PyAny>> {
+    let line = on_graph(
+        m,
+        g,
+        GRAPH_INPUTS,
+        ricemath_graph_invariants::chromatic::line_graph,
+    )?;
+    graph_out(m, &line)
+}
+
+/// Return the edges of one maximum matching as (u, v) pairs.
+#[pyfunction]
+#[pyo3(pass_module, signature = (g))]
+fn maximum_matching(m: &Bound<'_, PyModule>, g: &Bound<'_, PyAny>) -> PyResult<Py<PyAny>> {
+    let pairs = on_graph(m, g, &["g", "out", "out_len", "count"], |graph| {
+        let mut out = [[0_usize; 2]; 16];
+        let count = ricemath_graph_invariants::matching::maximum_matching(graph, &mut out)?;
+        Ok(out.get(..count).unwrap_or(&[]).to_vec())
+    })?;
+    Ok(
+        PyTuple::new(m.py(), pairs.into_iter().map(|[u, v]| (u, v)))?
+            .into_any()
+            .unbind(),
+    )
+}
+
 /// Makes a frozen dataclass `name` with the fields `fields` in this module.
 fn dataclass<'py>(
     m: &Bound<'py, PyModule>,
@@ -612,5 +881,47 @@ pub(crate) fn register(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(signless_laplacian_spectrum_f32, m)?)?;
     m.add_function(wrap_pyfunction!(normalized_laplacian_spectrum, m)?)?;
     m.add_function(wrap_pyfunction!(normalized_laplacian_spectrum_f32, m)?)?;
+    register_more(m)
+}
+
+/// Adds the invariants that were added after the first release set.
+fn register_more(m: &Bound<'_, PyModule>) -> PyResult<()> {
+    m.add_function(wrap_pyfunction!(acyclic_orientation_count, m)?)?;
+    m.add_function(wrap_pyfunction!(chromatic_index, m)?)?;
+    m.add_function(wrap_pyfunction!(degree_distance, m)?)?;
+    m.add_function(wrap_pyfunction!(gutman_index, m)?)?;
+    m.add_function(wrap_pyfunction!(hyper_wiener_index, m)?)?;
+    m.add_function(wrap_pyfunction!(odd_girth, m)?)?;
+    m.add_function(wrap_pyfunction!(domination_number, m)?)?;
+    m.add_function(wrap_pyfunction!(independent_domination_number, m)?)?;
+    m.add_function(wrap_pyfunction!(vertex_cover_number, m)?)?;
+    m.add_function(wrap_pyfunction!(edge_cover_number, m)?)?;
+    m.add_function(wrap_pyfunction!(hosoya_index, m)?)?;
+    m.add_function(wrap_pyfunction!(matching_number, m)?)?;
+    m.add_function(wrap_pyfunction!(is_bipartite, m)?)?;
+    m.add_function(wrap_pyfunction!(labeled_bicoloured_graph_count, m)?)?;
+    m.add_function(wrap_pyfunction!(labeled_even_graph_count, m)?)?;
+    m.add_function(wrap_pyfunction!(labeled_forest_count, m)?)?;
+    m.add_function(wrap_pyfunction!(labeled_rooted_tree_count, m)?)?;
+    m.add_function(wrap_pyfunction!(unlabeled_connected_graph_count, m)?)?;
+    m.add_function(wrap_pyfunction!(unlabeled_forest_count, m)?)?;
+    m.add_function(wrap_pyfunction!(unlabeled_rooted_tree_count, m)?)?;
+    m.add_function(wrap_pyfunction!(distance_characteristic_polynomial, m)?)?;
+    m.add_function(wrap_pyfunction!(domination_polynomial, m)?)?;
+    m.add_function(wrap_pyfunction!(flow_polynomial, m)?)?;
+    m.add_function(wrap_pyfunction!(reliability_polynomial, m)?)?;
+    m.add_function(wrap_pyfunction!(seidel_characteristic_polynomial, m)?)?;
+    m.add_function(wrap_pyfunction!(
+        signless_laplacian_characteristic_polynomial,
+        m
+    )?)?;
+    m.add_function(wrap_pyfunction!(walk_count, m)?)?;
+    m.add_function(wrap_pyfunction!(closed_walk_count, m)?)?;
+    m.add_function(wrap_pyfunction!(proper_colouring_count, m)?)?;
+    m.add_function(wrap_pyfunction!(eccentricity, m)?)?;
+    m.add_function(wrap_pyfunction!(center, m)?)?;
+    m.add_function(wrap_pyfunction!(periphery, m)?)?;
+    m.add_function(wrap_pyfunction!(line_graph, m)?)?;
+    m.add_function(wrap_pyfunction!(maximum_matching, m)?)?;
     Ok(())
 }

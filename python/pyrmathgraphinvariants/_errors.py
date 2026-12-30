@@ -8,12 +8,22 @@ from ._native import LIB
 class GraphInvariantsError(Exception):
     """A native failure with optional numeric detail fields."""
 
+    code: int
+    kind_name: str
+    field: str
+    reason: str
+    expected: int | None
+    found: int | None
+    index: int | None
+    expected_value: float | None
+    found_value: float | None
+
     def __init__(self, code: int, detail: Structure) -> None:
         """Copy the status, kind, position, and this call's details."""
         self.code = code
-        self.kind = LIB.rm_graphinv_error_kind(code)
+        self.kind: int = LIB.rm_graphinv_error_kind(code)
         self.kind_name = LIB.rm_graphinv_error_kind_name(code).decode()
-        self.position = (code >> 8) - 1 if code >= 256 else None
+        self.position: int | None = (code >> 8) - 1 if code >= 256 else None
         self.field, self.reason = detail.field.decode(), detail.reason.decode()
         self.expected: int | None = detail.expected if detail.set & 1 else None
         self.found: int | None = detail.found if detail.set & 2 else None

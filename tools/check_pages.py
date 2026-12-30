@@ -6,18 +6,18 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 BASE = "https://github.com/ricemath/ricemath-graph-invariants/blob/main/"
-U = "docs/pages/under-construction.md#"
-LINKS = (
+RAW = (
     "Rust=README.md;Go=go/README.md;Python=python/README.md;"
     "JavaScript and TypeScript=wasm/js/README.md;C=docs/c-api.md;"
-    f"R=r/README.md;Perl=docs/perl.md;Java (under construction)={U}java;"
-    "Ada=docs/ada.md;"
-    f"Kotlin (under construction)={U}kotlin;"
-    f"Fortran (under construction)={U}fortran;MATLAB and Octave=docs/matlab.md;"
-    f"C# and .NET (under construction)={U}csharp;Excel=docs/excel.md;"
-    f"PHP (under construction)={U}php;Swift (under construction)={U}swift;"
-    f"Visual Basic (under construction)={U}vb"
-).split(";")
+    "R=r/README.md;Perl=docs/perl.md;Java=java/README.md;"
+    "Ada=docs/ada.md;COBOL=cobol/README.md;"
+    "Kotlin=kotlin/README.md;"
+    "Fortran=fortran/README.md;MATLAB and Octave=docs/matlab.md;"
+    "C# and .NET=csharp/README.md;Excel=docs/excel.md;"
+    "PHP=php/README.md;Swift=swift/README.md;"
+    "Visual Basic=vb/README.md"
+)
+LINKS = RAW.split(";")
 LANGS = "**Languages:** " + " | ".join(
     f"[{k}]({BASE}{v})" for k, v in (x.split("=") for x in LINKS)
 )
@@ -31,6 +31,7 @@ FOOTER = (
     "<!-- user-page -->"
 )
 MARKER = "<!-- user-page -->"
+PREP = "<!-- package: in preparation -->"
 BANNED = (
     "factory-progress",
     "dev-0",
@@ -43,7 +44,7 @@ BANNED = (
     "not yet published",
     "names no overlap",
 )
-SPECIAL = ("functions.md", "under-construction.md")
+SPECIAL = ("functions.md", "under-construction.md", "bibliography.md")
 PLAIN = re.compile(r"\*\*In plain words:\*\*[ \t]*(.*?)(?:\n[ \t]*\n|\Z)", re.DOTALL)
 HEAD = re.compile(r"^###[ \t]+(.+?)[ \t]*$", re.MULTILINE)
 NOT_IN = re.compile(r"^Not in this language:[ \t]*(.+)$", re.MULTILINE)
@@ -95,6 +96,34 @@ def check_functions(text: str, fns: list[str]) -> list[str]:
     return errors
 
 
+FENCE = re.compile(r"^\s*`{3,}(.*)$")
+
+
+def check_fences(name: str, text: str) -> list[str]:
+    """Each block closes with a bare fence line; no fence opens in a block; no open end."""
+    errors = []
+    opened = None
+    for no, line in enumerate(text.split("\n"), 1):
+        m = FENCE.match(line)
+        if not m:
+            continue
+        rest = m.group(1).strip()
+        if opened is None:
+            opened = no
+        elif rest:
+            errors.append(
+                f"{name}:{no}: fence with text inside the block opened at line {opened}",
+            )
+            opened = None
+        else:
+            opened = None
+    if opened is not None:
+        errors.append(
+            f"{name}:{opened}: the code block does not close (page ends in an open block)",
+        )
+    return errors
+
+
 def check_common(name: str, text: str) -> list[str]:
     """Check the Languages line, the footer, the release notes and banned text."""
     errors = []
@@ -114,7 +143,7 @@ def check_page(name: str, text: str, ref: dict, fns: list) -> list[str]:
     if MARKER not in text:
         return []
     errors = check_common(name, text)
-    if Path(name).name in SPECIAL:
+    if Path(name).name in SPECIAL or PREP in text:
         return errors
     refs = {k: v for t, v in ref.items() for k in keys(t)}
     documented = set()
@@ -145,11 +174,15 @@ def run() -> int:
     errors = check_functions(ftext, fns)
     ref = sections(ftext)
     names = ("README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "r/README.md")
+    names += ("fortran/README.md", "java/README.md", "csharp/README.md", "cobol/README.md")
+    names += ("kotlin/README.md", "php/README.md", "swift/README.md", "vb/README.md")
     paths = [ROOT / p for p in names]
     paths += sorted((ROOT / "docs").glob("*.md")) + sorted((ROOT / "docs/pages").glob("*.md"))
     for p in paths:
         if p.is_file():
-            errors += check_page(str(p.relative_to(ROOT)), p.read_text(), ref, fns)
+            rel = str(p.relative_to(ROOT))
+            errors += check_fences(rel, p.read_text())
+            errors += check_page(rel, p.read_text(), ref, fns)
     for e in errors:
         print("check_pages:", e)
     print(f"check_pages: {len(fns)} functions, {len(errors)} faults")
@@ -164,7 +197,7 @@ def self_test() -> int:
         "### roof_area\n\n**In plain words:** Gives the area.\n"
     )
     ref = sections(ref_text)
-    assert check_functions(ref_text, fns) == []
+    assert not check_functions(ref_text, fns)
     assert check_functions("### rafter_length\n\n**In plain words:** A.\n", fns)
     no_plain = "### rafter_length\n\nx\n\n### roof_area\n\n**In plain words:** B.\n"
     assert check_functions(no_plain, fns)
@@ -174,10 +207,10 @@ def self_test() -> int:
         "### rafterLength2\n\n### roof_area\n\n**In plain words:** Gives the area.\n\n"
         f"{FOOTER}\n"
     )
-    assert check_page("p.md", good, ref, fns) == [], check_page("p.md", good, ref, fns)
-    assert check_page("p.md", good.replace(MARKER, ""), ref, fns) == []
+    assert not check_page("p.md", good, ref, fns), check_page("p.md", good, ref, fns)
+    assert not check_page("p.md", good.replace(MARKER, ""), ref, fns)
     go = good.replace("### RafterLength", "### NewRafterLength")
-    assert check_page("go.md", go, ref, fns) == []
+    assert not check_page("go.md", go, ref, fns)
     cases = {
         "missing function": good.replace("### roof_area", "### other"),
         "changed plain words": good.replace("Gives the area.", "Gives area."),
@@ -190,7 +223,16 @@ def self_test() -> int:
         assert check_page("p.md", text, ref, fns), label
     assert not check_page("p.md", good + "\n## Technical notes\nPLAN.md\n", ref, fns)
     skip = good.replace("### roof_area", "### other") + "\nNot in this language: RoofArea\n"
-    assert check_page("p.md", skip, ref, fns) == []
+    assert not check_page("p.md", skip, ref, fns)
+    prep = good.replace(MARKER, f"{MARKER}\n{PREP}", 1).replace("### roof_area", "### other")
+    assert not check_page("p.md", prep, ref, fns), "in preparation page"
+    assert check_page("p.md", prep.replace(PREP, ""), ref, fns), "page without the line"
+    assert check_page("p.md", prep.replace(FOOTER, ""), ref, fns), "prep page needs footer"
+    good_fence = "Text.\n\n```matlab\nx = 1;\n```\n\n```text\n1\n```\n\nEnd.\n"
+    assert not check_fences("g.md", good_fence), "good fences"
+    assert check_fences("u.md", "```text\n1\n"), "block does not close at end"
+    assert check_fences("t.md", "```text\n1\n``` extra\n"), "closing fence with text"
+    assert check_fences("o.md", "```text\n1\n```text\n2\n```\n"), "fence opens inside a block"
     lib = "pub use error::Error;\npub use a::{f_one, Type, f_two};\n"
     assert root_functions(lib) == ["f_one", "f_two"]
     print("check_pages: self-test passed")

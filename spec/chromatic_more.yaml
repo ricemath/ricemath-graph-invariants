@@ -17,6 +17,7 @@ citations:
   - source: "Bondy, J. A. and Murty, U. S. R., Graph Theory (book; not read)"
     locator: missing
     read: none
+    work: bondy_murty
 validation:
   - route: O
     what: "gen_chromatic_more.py: exact edge-subset inclusion-exclusion, incident edge pairs and vertex colourability; replay checks both exact columns and named errors"

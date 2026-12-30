@@ -1,50 +1,8 @@
 # Under construction
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-graph-invariants/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-graph-invariants/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-graph-invariants/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-graph-invariants/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-graph-invariants/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-graph-invariants/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-graph-invariants/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-graph-invariants/blob/main/docs/pages/under-construction.md#java) | [Ada](https://github.com/ricemath/ricemath-graph-invariants/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-graph-invariants/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-graph-invariants/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-graph-invariants/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-graph-invariants/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-graph-invariants/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-graph-invariants/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-graph-invariants/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-graph-invariants/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-graph-invariants/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-graph-invariants/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-graph-invariants/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-graph-invariants/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-graph-invariants/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-graph-invariants/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-graph-invariants/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-graph-invariants/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-graph-invariants/blob/main/docs/ada.md) | [COBOL](https://github.com/ricemath/ricemath-graph-invariants/blob/main/cobol/README.md) | [Kotlin](https://github.com/ricemath/ricemath-graph-invariants/blob/main/kotlin/README.md) | [Fortran](https://github.com/ricemath/ricemath-graph-invariants/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-graph-invariants/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-graph-invariants/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-graph-invariants/blob/main/docs/excel.md) | [PHP](https://github.com/ricemath/ricemath-graph-invariants/blob/main/php/README.md) | [Swift](https://github.com/ricemath/ricemath-graph-invariants/blob/main/swift/README.md) | [Visual Basic](https://github.com/ricemath/ricemath-graph-invariants/blob/main/vb/README.md)
 
-These languages have no package in this repository yet. Each section says what the package will do and which page to use now.
-
-<a id="java"></a>
-
-## Java
-
-Under construction. The Java package will give users of Java the same functions as the Rust crate, in Java programs. Use the [C](https://github.com/ricemath/ricemath-graph-invariants/blob/main/docs/c-api.md) page now.
-
-<a id="kotlin"></a>
-
-## Kotlin
-
-Under construction. The Kotlin package will give users of Kotlin the same functions as the Rust crate, in Kotlin programs. Use the [C](https://github.com/ricemath/ricemath-graph-invariants/blob/main/docs/c-api.md) page now.
-
-<a id="fortran"></a>
-
-## Fortran
-
-Under construction. The Fortran package will give users of Fortran the same functions as the Rust crate, in Fortran programs. Use the [C](https://github.com/ricemath/ricemath-graph-invariants/blob/main/docs/c-api.md) page now.
-
-<a id="csharp"></a>
-
-## C# and .NET
-
-Under construction. The C# and .NET package will give users of C# and .NET the same functions as the Rust crate, in .NET programs. Use the [C](https://github.com/ricemath/ricemath-graph-invariants/blob/main/docs/c-api.md) page now.
-
-<a id="php"></a>
-
-## PHP
-
-Under construction. The PHP package will give users of PHP the same functions as the Rust crate, in PHP scripts. Use the [Python](https://github.com/ricemath/ricemath-graph-invariants/blob/main/python/README.md) page now.
-
-<a id="swift"></a>
-
-## Swift
-
-Under construction. The Swift package will give users of Swift the same functions as the Rust crate, in Swift programs. Use the [C](https://github.com/ricemath/ricemath-graph-invariants/blob/main/docs/c-api.md) page now.
-
-<a id="vb"></a>
-
-## Visual Basic
-
-Under construction. The Visual Basic package will give users of Visual Basic the same functions as the Rust crate, in Visual Basic programs. Use the [Excel](https://github.com/ricemath/ricemath-graph-invariants/blob/main/docs/excel.md) page now.
+Each language has its own page.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

@@ -1,6 +1,6 @@
 {
   "name": "@ricemath/graph-invariants",
-  "version": "0.1.2",
+  "version": "0.2.0",
   "description": "JavaScript wrapper of the ricemath-graph-invariants WebAssembly module.",
   "keywords": ["graph", "chromatic", "tutte", "spectrum", "no-std", "webassembly", "wasm"],
   "license": "MIT OR Apache-2.0",

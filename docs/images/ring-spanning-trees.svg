@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 250" width="760" height="250" role="img" font-family="sans-serif" font-size="14">
+<title>The 4 spanning trees of a ring of 4 towns</title>
+<desc>A ring of 4 towns, numbered 0 to 3, is shown at the left with its 4 roads. Four small copies at the right each leave out one road. Each copy keeps all towns joined with 3 roads and has no loop, so the ring has 4 spanning trees. Illustration, not to scale.</desc>
+<rect x="0" y="0" width="760" height="250" rx="8" fill="#f8fafc" stroke="#6b7280"/>
+<text x="105" y="32" text-anchor="middle" fill="#1f2937" font-size="14" font-weight="bold">The ring</text>
+<text x="105" y="52" text-anchor="middle" fill="#1f2937" font-size="14">4 towns, 4 roads</text>
+<line x1="55" y1="90" x2="155" y2="90" stroke="#1f2937" stroke-width="3" stroke-linecap="round"/>
+<line x1="155" y1="90" x2="155" y2="190" stroke="#1f2937" stroke-width="3" stroke-linecap="round"/>
+<line x1="155" y1="190" x2="55" y2="190" stroke="#1f2937" stroke-width="3" stroke-linecap="round"/>
+<line x1="55" y1="190" x2="55" y2="90" stroke="#1f2937" stroke-width="3" stroke-linecap="round"/>
+<circle cx="55" cy="90" r="13" fill="#ffffff" stroke="#1f2937" stroke-width="2"/>
+<text x="55" y="95" text-anchor="middle" fill="#1f2937" font-weight="bold">0</text>
+<circle cx="155" cy="90" r="13" fill="#ffffff" stroke="#1f2937" stroke-width="2"/>
+<text x="155" y="95" text-anchor="middle" fill="#1f2937" font-weight="bold">1</text>
+<circle cx="155" cy="190" r="13" fill="#ffffff" stroke="#1f2937" stroke-width="2"/>
+<text x="155" y="195" text-anchor="middle" fill="#1f2937" font-weight="bold">2</text>
+<circle cx="55" cy="190" r="13" fill="#ffffff" stroke="#1f2937" stroke-width="2"/>
+<text x="55" y="195" text-anchor="middle" fill="#1f2937" font-weight="bold">3</text>
+<text x="105" y="225" text-anchor="middle" fill="#1f2937" font-size="14">all 4 roads</text>
+<line x1="190" y1="60" x2="190" y2="215" stroke="#6b7280" stroke-dasharray="4 4"/>
+<text x="475" y="32" text-anchor="middle" fill="#1f2937" font-size="14" font-weight="bold">Leave out one road: 4 ways, 4 spanning trees</text>
+<line x1="294" y1="96" x2="294" y2="164" stroke="#1f2937" stroke-width="3" stroke-linecap="round"/>
+<line x1="294" y1="164" x2="226" y2="164" stroke="#1f2937" stroke-width="3" stroke-linecap="round"/>
+<line x1="226" y1="164" x2="226" y2="96" stroke="#1f2937" stroke-width="3" stroke-linecap="round"/>
+<circle cx="226" cy="96" r="11" fill="#ffffff" stroke="#1f2937" stroke-width="2"/>
+<text x="226" y="101" text-anchor="middle" fill="#1f2937" font-weight="bold">0</text>
+<circle cx="294" cy="96" r="11" fill="#ffffff" stroke="#1f2937" stroke-width="2"/>
+<text x="294" y="101" text-anchor="middle" fill="#1f2937" font-weight="bold">1</text>
+<circle cx="294" cy="164" r="11" fill="#ffffff" stroke="#1f2937" stroke-width="2"/>
+<text x="294" y="169" text-anchor="middle" fill="#1f2937" font-weight="bold">2</text>
+<circle cx="226" cy="164" r="11" fill="#ffffff" stroke="#1f2937" stroke-width="2"/>
+<text x="226" y="169" text-anchor="middle" fill="#1f2937" font-weight="bold">3</text>
+<line x1="253" y1="89" x2="267" y2="103" stroke="#d97706" stroke-width="3"/><line x1="253" y1="103" x2="267" y2="89" stroke="#d97706" stroke-width="3"/>
+<text x="260" y="205" text-anchor="middle" fill="#1f2937" font-size="14">without 0-1</text>
+<line x1="346" y1="96" x2="414" y2="96" stroke="#1f2937" stroke-width="3" stroke-linecap="round"/>
+<line x1="414" y1="164" x2="346" y2="164" stroke="#1f2937" stroke-width="3" stroke-linecap="round"/>
+<line x1="346" y1="164" x2="346" y2="96" stroke="#1f2937" stroke-width="3" stroke-linecap="round"/>
+<circle cx="346" cy="96" r="11" fill="#ffffff" stroke="#1f2937" stroke-width="2"/>
+<text x="346" y="101" text-anchor="middle" fill="#1f2937" font-weight="bold">0</text>
+<circle cx="414" cy="96" r="11" fill="#ffffff" stroke="#1f2937" stroke-width="2"/>
+<text x="414" y="101" text-anchor="middle" fill="#1f2937" font-weight="bold">1</text>
+<circle cx="414" cy="164" r="11" fill="#ffffff" stroke="#1f2937" stroke-width="2"/>
+<text x="414" y="169" text-anchor="middle" fill="#1f2937" font-weight="bold">2</text>
+<circle cx="346" cy="164" r="11" fill="#ffffff" stroke="#1f2937" stroke-width="2"/>
+<text x="346" y="169" text-anchor="middle" fill="#1f2937" font-weight="bold">3</text>
+<line x1="407" y1="123" x2="421" y2="137" stroke="#d97706" stroke-width="3"/><line x1="407" y1="137" x2="421" y2="123" stroke="#d97706" stroke-width="3"/>
+<text x="380" y="205" text-anchor="middle" fill="#1f2937" font-size="14">without 1-2</text>
+<line x1="466" y1="96" x2="534" y2="96" stroke="#1f2937" stroke-width="3" stroke-linecap="round"/>
+<line x1="534" y1="96" x2="534" y2="164" stroke="#1f2937" stroke-width="3" stroke-linecap="round"/>
+<line x1="466" y1="164" x2="466" y2="96" stroke="#1f2937" stroke-width="3" stroke-linecap="round"/>
+<circle cx="466" cy="96" r="11" fill="#ffffff" stroke="#1f2937" stroke-width="2"/>
+<text x="466" y="101" text-anchor="middle" fill="#1f2937" font-weight="bold">0</text>
+<circle cx="534" cy="96" r="11" fill="#ffffff" stroke="#1f2937" stroke-width="2"/>
+<text x="534" y="101" text-anchor="middle" fill="#1f2937" font-weight="bold">1</text>
+<circle cx="534" cy="164" r="11" fill="#ffffff" stroke="#1f2937" stroke-width="2"/>
+<text x="534" y="169" text-anchor="middle" fill="#1f2937" font-weight="bold">2</text>
+<circle cx="466" cy="164" r="11" fill="#ffffff" stroke="#1f2937" stroke-width="2"/>
+<text x="466" y="169" text-anchor="middle" fill="#1f2937" font-weight="bold">3</text>
+<line x1="493" y1="157" x2="507" y2="171" stroke="#d97706" stroke-width="3"/><line x1="493" y1="171" x2="507" y2="157" stroke="#d97706" stroke-width="3"/>
+<text x="500" y="205" text-anchor="middle" fill="#1f2937" font-size="14">without 2-3</text>
+<line x1="586" y1="96" x2="654" y2="96" stroke="#1f2937" stroke-width="3" stroke-linecap="round"/>
+<line x1="654" y1="96" x2="654" y2="164" stroke="#1f2937" stroke-width="3" stroke-linecap="round"/>
+<line x1="654" y1="164" x2="586" y2="164" stroke="#1f2937" stroke-width="3" stroke-linecap="round"/>
+<circle cx="586" cy="96" r="11" fill="#ffffff" stroke="#1f2937" stroke-width="2"/>
+<text x="586" y="101" text-anchor="middle" fill="#1f2937" font-weight="bold">0</text>
+<circle cx="654" cy="96" r="11" fill="#ffffff" stroke="#1f2937" stroke-width="2"/>
+<text x="654" y="101" text-anchor="middle" fill="#1f2937" font-weight="bold">1</text>
+<circle cx="654" cy="164" r="11" fill="#ffffff" stroke="#1f2937" stroke-width="2"/>
+<text x="654" y="169" text-anchor="middle" fill="#1f2937" font-weight="bold">2</text>
+<circle cx="586" cy="164" r="11" fill="#ffffff" stroke="#1f2937" stroke-width="2"/>
+<text x="586" y="169" text-anchor="middle" fill="#1f2937" font-weight="bold">3</text>
+<line x1="579" y1="123" x2="593" y2="137" stroke="#d97706" stroke-width="3"/><line x1="579" y1="137" x2="593" y2="123" stroke="#d97706" stroke-width="3"/>
+<text x="620" y="205" text-anchor="middle" fill="#1f2937" font-size="14">without 3-0</text>
+<text x="475" y="235" text-anchor="middle" fill="#1f2937" font-size="14">spanning_tree_count gives 4 for this ring.</text>
+</svg>

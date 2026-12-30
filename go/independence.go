@@ -41,11 +41,17 @@ func CliquePolynomial(g *Graph) IntPoly { c := g.Complement(); return Independen
 
 // IndependenceNumber returns degree(I(G,x)), the largest independent set size in vertices.
 // No vertices gives zero; no errors. Computing the polynomial takes exponential time.
-func IndependenceNumber(g *Graph) int { return IndependencePolynomial(g).Degree() }
+func IndependenceNumber(g *Graph) int {
+	p := IndependencePolynomial(g)
+	return p.Degree()
+}
 
 // CliqueNumber returns degree(C(G,x)), the largest clique size in vertices.
 // No vertices gives zero; no errors. Computing the polynomial takes exponential time.
-func CliqueNumber(g *Graph) int { return CliquePolynomial(g).Degree() }
+func CliqueNumber(g *Graph) int {
+	p := CliquePolynomial(g)
+	return p.Degree()
+}
 
 func dominationTerms(g *Graph, remaining, covered uint32, sign int64, terms *[MaxDominationVertices + 1]big.Int, c *checkedArithmetic) {
 	if remaining == 0 {
