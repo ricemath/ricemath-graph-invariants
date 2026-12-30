@@ -29,7 +29,7 @@ std = []
 # The only dependency (owner decision 2026-11-28: the square root goes through libm, so the
 # spectra are bit-identical on every platform). No dev-dependency.
 [dependencies]
-libm = "0.2"
+libm = "=0.2.16"
 
 [lints]
 workspace = true
