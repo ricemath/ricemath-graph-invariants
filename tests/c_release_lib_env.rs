@@ -13,7 +13,9 @@ fn read_workflow() -> Option<String> {
     if !path.is_file() {
         return None;
     }
-    Some(fs::read_to_string(&path).unwrap_or_else(|e| panic!("cannot read {}: {e}", path.display())))
+    Some(
+        fs::read_to_string(&path).unwrap_or_else(|e| panic!("cannot read {}: {e}", path.display())),
+    )
 }
 
 /// Names of the top-level `env:` block: lines indented by two spaces after `env:` at column 0.
@@ -71,7 +73,10 @@ fn every_lib_name_used_in_c_release_has_a_value_in_env() {
     };
     let defined = top_level_env_names(&yaml);
     let used = used_lib_names(&yaml);
-    assert!(!used.is_empty(), "c-release.yml uses no LIB_ names; the check found nothing");
+    assert!(
+        !used.is_empty(),
+        "c-release.yml uses no LIB_ names; the check found nothing"
+    );
     let missing: Vec<&String> = used.iter().filter(|n| !defined.contains(*n)).collect();
     assert!(
         missing.is_empty(),
@@ -90,5 +95,8 @@ fn c_release_processor_level_check_makes_the_target_folder_first() {
     let rustc_at = yaml
         .find("rustc tests/c-archives/cpu.rs -o target/cpu-level")
         .expect("c-release.yml has no processor level build");
-    assert!(make_at < rustc_at, "mkdir -p target must come before the rustc call");
+    assert!(
+        make_at < rustc_at,
+        "mkdir -p target must come before the rustc call"
+    );
 }

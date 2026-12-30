@@ -95,6 +95,10 @@ jobs:
         with:
           toolchain: 1.100.1
           targets: ${{ matrix.target }}
+      # The steps below call `python`; no other step installs it on every runner.
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
       - name: Fetch locked dependencies before the offline build
         run: cargo fetch --locked --target "$TARGET"
       - name: Check the processor level
