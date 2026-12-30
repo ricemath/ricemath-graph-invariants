@@ -16,7 +16,7 @@ None. The tag `v0.1.2` is not in this clone, so the public items of `src/` were 
 - Tests: `cargo test` passes with only Rust installed; a test whose program (`python3`, `cc`) is missing prints SKIP, and the gate (`RICEMATH_REPO_TESTS=1`) fails instead.
 - Ada: `Flow_Polynomial` in `Tutte`, and a test that the Ada folder has every C function of the header, or names the reason it has no function by name.
 - Python: `wheels.yml` builds a source package (no built C library inside) and wheels for free-threaded Python 3.14t; the artifacts are named `extra-...` and are not published.
-- C archives: new archive for Windows on ARM64, and archives for `x86-64-v3` and `x86-64-v4` on Linux and Windows x86-64; the normal archives stay the baseline and are recommended.
+- C archives: new archive for Windows on ARM64, and archives for `x86-64-v3` and `x86-64-v4` on Linux and Windows x86-64; the normal archives stay the baseline and are recommended. The C archive workflow installs Python for its replay step and checks every `$LIB_` name it uses.
 - Spanning tree counts and modular powers with an odd modulus are about 7 times faster. The results are the same.
 - C library in `capi/`: static and shared library, a header file, every function, and spectra in `f64` and `f32`. Build it from a checkout.
 - C# and .NET: the NuGet package `RiceMath.GraphInvariants` has the C library for each platform. The workflow `nuget.yml` builds it; no package is published yet.
@@ -28,6 +28,7 @@ None. The tag `v0.1.2` is not in this clone, so the public items of `src/` were 
 - Docs: new pages for Kotlin, PHP, Swift and Visual Basic (package in preparation); the Languages line links to them.
 - C library: the shared library finds itself in the folder where it is installed; a program linked to it no longer looks for the build folder of the build machine (macOS and Linux archives).
 - CI: the GitHub gate runs for pushes to `main`, `dev-*` and `release/**`, for tags and for pull requests, not for each `task/...` branch push; a newer run on the same branch cancels the older one.
+- C archives: `c-release.yml` makes the `target` folder before the processor level check, and a test checks that every `LIB_` name it uses is set in its `env:` block.
 - CI: the gate and the platform run test the unpacked crate package (`cargo package`, then `cargo test` in the unpacked folder); tests of the repository itself are left out of the package.
 - Docs: the speed page `docs/benchmarks.md` gives the processor family, rustc, date and command beside each table, and says that the Montgomery ratio depends on the processor (1.4 to 8.3 times faster in the measured runs); the Rust 0.1.0 note says the power is about 1.7 times faster in its benchmark of docs/benchmarks.md.
 
