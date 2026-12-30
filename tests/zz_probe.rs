@@ -1,7 +1,7 @@
 //! probe
 use ricemath_graph_invariants::{charpoly::*, chromatic::*, independence::*, matching::*, metric::*, trees::*, tutte::*, *};
 use std::time::Instant;
-macro_rules! t { ($g:expr, $($f:ident),+) => { $( { let s = Instant::now(); let _ = format!("{:?}", $f($g)); let e = s.elapsed().as_secs_f64(); if e > 0.2 { eprintln!("SLOW {} {:.1}", stringify!($f), e); } } )+ } }
+macro_rules! t { ($g:expr, $($f:ident),+) => { $( { eprintln!("run {}", stringify!($f)); let s = Instant::now(); let _ = format!("{:?}", $f($g)); let e = s.elapsed().as_secs_f64(); if e > 0.2 { eprintln!("SLOW {} {:.1}", stringify!($f), e); } } )+ } }
 #[test] fn probe() {
   for (i, g) in [Graph::empty(32).unwrap(), Graph::path(32).unwrap(), Graph::star(32).unwrap()].iter().enumerate() {
     eprintln!("graph {i}");
