@@ -34,7 +34,7 @@ fn valid(text: &str) -> bool {
         && build.contains("permissions:\n  contents: read\n")
         && build.contains("      fail-fast: false\n")
         && TARGETS.iter().all(|target| build.contains(target))
-        && pins.len() == 6
+        && pins.len() == 8
         && pins.iter().all(|action| {
             let sha = action
                 .split_once('@')
