@@ -5,6 +5,8 @@
 //! Covered here besides the calls below: `graph_empty graph_from_edges graph_path graph_cycle graph_complete
 //! graph_complete_bipartite graph_star graph_wheel graph_hypercube graph_grid graph_petersen error_kind
 //! error_kind_name version`.
+//! // not here: complement: a method with no number argument; its law is in tests/properties.rs
+//! // not here: petersen: a method with no argument; it is the fixed graph of 10 vertices
 
 use core::fmt::Debug;
 use core::panic::AssertUnwindSafe;
