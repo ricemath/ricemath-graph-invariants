@@ -74,7 +74,7 @@ jobs:
           RICEMATH_GRAPH_INVARIANTS_RESULTS="$PWD/python/fixture_results.tsv" "$py/python" -m pytest -q -p no:cacheprovider --rootdir . ../python/tests/test_replay.py
           SH
           docker run --rm -v "$PWD:/w" -v "$script:/wheel-in-image.sh:ro" -w /w \
-            -e IMAGE_RUSTFLAGS -e LIB_CAPI_PACKAGE -e LIB_WASM_PACKAGE -e LIB_PYTHON_PACKAGE -e LIB_REPLAY_EXAMPLE \
+            -e IMAGE_RUSTFLAGS -e LIB_CAPI_PACKAGE -e LIB_WASM_PACKAGE -e LIB_PYTHON_PACKAGE \
             "$IMAGE" $PRE bash /wheel-in-image.sh
       # macOS and Windows: build on the runner with the maturin module, no maturin-action.
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
