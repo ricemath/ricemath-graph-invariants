@@ -31,7 +31,17 @@ fn with<T: Clone, R>(out: &[T], call: impl FnOnce(&mut [T]) -> R) -> (R, Vec<T>)
 fn sample() -> Graph {
     Graph::from_edges(
         8,
-        &[[0, 1], [1, 2], [2, 3], [3, 4], [4, 0], [1, 4], [4, 5], [5, 6], [6, 7]],
+        &[
+            [0, 1],
+            [1, 2],
+            [2, 3],
+            [3, 4],
+            [4, 0],
+            [1, 4],
+            [4, 5],
+            [5, 6],
+            [6, 7],
+        ],
     )
     .unwrap()
 }
@@ -232,12 +242,7 @@ fn calls_4() -> Vec<(&'static str, String)> {
 
 fn calls() -> String {
     let mut out = String::new();
-    let parts: Vec<Vec<(&'static str, String)>> = vec![
-        calls_1(),
-        calls_2(),
-        calls_3(),
-        calls_4(),
-    ];
+    let parts: Vec<Vec<(&'static str, String)>> = vec![calls_1(), calls_2(), calls_3(), calls_4()];
     for (call, result) in parts.concat() {
         let call: Vec<&str> = call.split_whitespace().collect();
         out += &(call.join(" ") + "\t" + &result + "\n");

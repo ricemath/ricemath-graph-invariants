@@ -1,0 +1,53 @@
+# function	reason (a function that is not in docs/validation-report.json)
+acyclic_orientation_count	exact whole numbers or exact polynomials: exact: pinned in tests/plain_api.rs
+adjacency_spectrum	a spectrum is reported by its f32 and f64 forms (adjacency_spectrum_f64 and so on); the plain call is the f64 form
+center	exact whole numbers or exact polynomials: exact: pinned in tests/plain_api.rs
+chromatic_index	exact whole numbers or exact polynomials: exact: pinned in tests/plain_api.rs
+closed_walk_count	exact whole numbers or exact polynomials: exact: pinned in tests/plain_api.rs
+degree_distance	exact whole numbers or exact polynomials: exact: pinned in tests/plain_api.rs
+distance_characteristic_polynomial	exact whole numbers or exact polynomials: exact: pinned in tests/plain_api.rs
+domination_number	exact whole numbers or exact polynomials: exact: pinned in tests/plain_api.rs
+domination_polynomial	exact whole numbers or exact polynomials: exact: pinned in tests/plain_api.rs
+eccentricity	exact whole numbers or exact polynomials: exact: pinned in tests/plain_api.rs
+edge_cover_number	exact whole numbers or exact polynomials: exact: pinned in tests/plain_api.rs
+error_kind	gives a text or a code: pinned in tests/plain_api.rs
+error_kind_name	gives a text or a code: pinned in tests/plain_api.rs
+flow_polynomial	exact whole numbers or exact polynomials: exact: pinned in tests/plain_api.rs
+graph_complete	builds a graph: pinned in tests/plain_api.rs
+graph_complete_bipartite	builds a graph: pinned in tests/plain_api.rs
+graph_cycle	builds a graph: pinned in tests/plain_api.rs
+graph_empty	builds a graph: pinned in tests/plain_api.rs
+graph_from_edges	builds a graph: pinned in tests/plain_api.rs
+graph_grid	builds a graph: pinned in tests/plain_api.rs
+graph_hypercube	builds a graph: pinned in tests/plain_api.rs
+graph_path	builds a graph: pinned in tests/plain_api.rs
+graph_petersen	builds a graph: pinned in tests/plain_api.rs
+graph_star	builds a graph: pinned in tests/plain_api.rs
+graph_wheel	builds a graph: pinned in tests/plain_api.rs
+gutman_index	exact whole numbers or exact polynomials: exact: pinned in tests/plain_api.rs
+hosoya_index	exact whole numbers or exact polynomials: exact: pinned in tests/plain_api.rs
+hyper_wiener_index	exact whole numbers or exact polynomials: exact: pinned in tests/plain_api.rs
+independent_domination_number	exact whole numbers or exact polynomials: exact: pinned in tests/plain_api.rs
+is_bipartite	exact whole numbers or exact polynomials: exact: pinned in tests/plain_api.rs
+labeled_bicoloured_graph_count	exact whole numbers or exact polynomials: exact: pinned in tests/plain_api.rs
+labeled_even_graph_count	exact whole numbers or exact polynomials: exact: pinned in tests/plain_api.rs
+labeled_forest_count	exact whole numbers or exact polynomials: exact: pinned in tests/plain_api.rs
+labeled_rooted_tree_count	exact whole numbers or exact polynomials: exact: pinned in tests/plain_api.rs
+laplacian_spectrum	a spectrum is reported by its f32 and f64 forms (adjacency_spectrum_f64 and so on); the plain call is the f64 form
+line_graph	exact whole numbers or exact polynomials: exact: pinned in tests/plain_api.rs
+matching_number	exact whole numbers or exact polynomials: exact: pinned in tests/plain_api.rs
+maximum_matching	exact whole numbers or exact polynomials: exact: pinned in tests/plain_api.rs
+normalized_laplacian_spectrum	a spectrum is reported by its f32 and f64 forms (adjacency_spectrum_f64 and so on); the plain call is the f64 form
+odd_girth	exact whole numbers or exact polynomials: exact: pinned in tests/plain_api.rs
+periphery	exact whole numbers or exact polynomials: exact: pinned in tests/plain_api.rs
+proper_colouring_count	exact whole numbers or exact polynomials: exact: pinned in tests/plain_api.rs
+reliability_polynomial	exact whole numbers or exact polynomials: exact: pinned in tests/plain_api.rs
+seidel_characteristic_polynomial	exact whole numbers or exact polynomials: exact: pinned in tests/plain_api.rs
+signless_laplacian_characteristic_polynomial	exact whole numbers or exact polynomials: exact: pinned in tests/plain_api.rs
+signless_laplacian_spectrum	a spectrum is reported by its f32 and f64 forms (adjacency_spectrum_f64 and so on); the plain call is the f64 form
+unlabeled_connected_graph_count	exact whole numbers or exact polynomials: exact: pinned in tests/plain_api.rs
+unlabeled_forest_count	exact whole numbers or exact polynomials: exact: pinned in tests/plain_api.rs
+unlabeled_rooted_tree_count	exact whole numbers or exact polynomials: exact: pinned in tests/plain_api.rs
+version	gives a text or a code: pinned in tests/plain_api.rs
+vertex_cover_number	exact whole numbers or exact polynomials: exact: pinned in tests/plain_api.rs
+walk_count	exact whole numbers or exact polynomials: exact: pinned in tests/plain_api.rs

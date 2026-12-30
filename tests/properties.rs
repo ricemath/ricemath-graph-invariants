@@ -83,11 +83,16 @@ fn the_chromatic_polynomial_counts_colourings_and_deletes_and_contracts() {
     law(17, 2, 9, |g| {
         for k in [0, 1, 2, 3, 5] {
             let p = chromatic_polynomial(g).evaluate(i128::from(k)).unwrap();
-            assert_eq!(p, i128::try_from(proper_colouring_count(g, k).unwrap()).unwrap());
+            assert_eq!(
+                p,
+                i128::try_from(proper_colouring_count(g, k).unwrap()).unwrap()
+            );
         }
         if let Some([u, v]) = g.edges().next() {
             let lhs = chromatic_polynomial(g).evaluate(4).unwrap();
-            let rhs = chromatic_polynomial(&g.without_edge(u, v)).evaluate(4).unwrap()
+            let rhs = chromatic_polynomial(&g.without_edge(u, v))
+                .evaluate(4)
+                .unwrap()
                 - chromatic_polynomial(&g.contract(u, v)).evaluate(4).unwrap();
             assert_eq!(lhs, rhs);
         }
@@ -105,10 +110,7 @@ fn the_characteristic_polynomial_is_monic_and_has_the_edge_count() {
         assert_eq!(p.coefficient(n - 2), -i128::try_from(g.size()).unwrap());
         // The coefficient of x^(n-3) is minus twice the number of triangles.
         if n >= 3 {
-            assert_eq!(
-                p.coefficient(n - 3),
-                -2 * i128::from(triangle_count(g))
-            );
+            assert_eq!(p.coefficient(n - 3), -2 * i128::from(triangle_count(g)));
         }
     });
 }
@@ -152,9 +154,19 @@ fn the_eigenvalues_add_up_to_the_trace() {
         let n = adjacency_spectrum(&g, &mut out).unwrap();
         close("adjacency", out[..n].iter().sum(), 0.0, 1e-10);
         let n = laplacian_spectrum(&g, &mut out).unwrap();
-        close("laplacian", out[..n].iter().sum(), 2.0 * g.size() as f64, 1e-10);
+        close(
+            "laplacian",
+            out[..n].iter().sum(),
+            2.0 * f64::from(u32::try_from(g.size()).unwrap()),
+            1e-10,
+        );
         let n = signless_laplacian_spectrum(&g, &mut out).unwrap();
-        close("signless", out[..n].iter().sum(), 2.0 * g.size() as f64, 1e-10);
+        close(
+            "signless",
+            out[..n].iter().sum(),
+            2.0 * f64::from(u32::try_from(g.size()).unwrap()),
+            1e-10,
+        );
     }
 }
 
@@ -167,7 +179,10 @@ fn the_tree_count_and_the_tutte_polynomial_agree() {
         let g = random.graph(2, 8);
         if component_count(&g) == 1 && g.size() <= MAX_TUTTE_EDGES {
             let tutte = tutte_polynomial(&g).unwrap().evaluate(1, 1).unwrap();
-            assert_eq!(tutte, i128::try_from(spanning_tree_count(&g).unwrap()).unwrap());
+            assert_eq!(
+                tutte,
+                i128::try_from(spanning_tree_count(&g).unwrap()).unwrap()
+            );
         }
     }
 }
@@ -179,10 +194,17 @@ fn the_counts_of_the_families_follow_their_formulas() {
         assert_eq!(labeled_graph_count(n).unwrap(), 1_u128 << pairs);
         assert_eq!(
             labeled_tree_count(n).unwrap(),
-            if n == 1 { 1 } else { (n as u128).pow(u32::try_from(n - 2).unwrap()) }
+            if n == 1 {
+                1
+            } else {
+                (n as u128).pow(u32::try_from(n - 2).unwrap())
+            }
         );
         assert!(unlabeled_graph_count(n).unwrap() <= labeled_graph_count(n).unwrap());
         assert!(connected_labeled_graph_count(n).unwrap() <= labeled_graph_count(n).unwrap());
-        assert_eq!(spanning_tree_count(&Graph::complete(n).unwrap()).unwrap(), labeled_tree_count(n).unwrap());
+        assert_eq!(
+            spanning_tree_count(&Graph::complete(n).unwrap()).unwrap(),
+            labeled_tree_count(n).unwrap()
+        );
     }
 }
