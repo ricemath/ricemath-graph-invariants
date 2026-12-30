@@ -101,6 +101,7 @@ jobs:
         run: |
           echo "CAN_RUN=true" >> "$GITHUB_ENV"
           if [[ "$LEVEL" != baseline ]]; then
+            mkdir -p target
             rustc tests/c-archives/cpu.rs -o target/cpu-level
             short="v${LEVEL##*v}"
             if target/cpu-level "$short"; then

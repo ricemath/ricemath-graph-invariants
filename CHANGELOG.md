@@ -28,6 +28,7 @@ None. The tag `v0.1.2` is not in this clone, so the public items of `src/` were 
 - Docs: new pages for Kotlin, PHP, Swift and Visual Basic (package in preparation); the Languages line links to them.
 - C library: the shared library finds itself in the folder where it is installed; a program linked to it no longer looks for the build folder of the build machine (macOS and Linux archives).
 - CI: the GitHub gate runs for pushes to `main`, `dev-*` and `release/**`, for tags and for pull requests, not for each `task/...` branch push; a newer run on the same branch cancels the older one.
+- C archives: `c-release.yml` makes the `target` folder before the processor level check, and a test checks that every `LIB_` name it uses is set in its `env:` block.
 - CI: the gate and the platform run test the unpacked crate package (`cargo package`, then `cargo test` in the unpacked folder); tests of the repository itself are left out of the package.
 - Docs: the speed page `docs/benchmarks.md` gives the processor family, rustc, date and command beside each table, and says that the Montgomery ratio depends on the processor (1.4 to 8.3 times faster in the measured runs); the Rust 0.1.0 note says the power is about 1.7 times faster in its benchmark of docs/benchmarks.md.
 
