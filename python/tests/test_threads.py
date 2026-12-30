@@ -7,8 +7,8 @@ from time import monotonic
 
 import pyrmathgraphinvariants as gi
 import pytest
-from pyrmathgraphinvariants import _native as native
 from pyrmathgraphinvariants import _errors
+from pyrmathgraphinvariants import _native as native
 from pyrmathgraphinvariants._errors import check
 from test_replay import (
     FUNCTIONS,
