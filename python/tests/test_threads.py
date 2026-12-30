@@ -8,6 +8,7 @@ from time import monotonic
 import pyrmathgraphinvariants as gi
 import pytest
 from pyrmathgraphinvariants import _native as native
+from pyrmathgraphinvariants import _errors
 from pyrmathgraphinvariants._errors import check
 from test_replay import (
     FUNCTIONS,
@@ -32,8 +33,9 @@ def _outcome(row: FixtureRow) -> tuple:
                     function = getattr(gi, row.name + "_f32")
                 value = function(graph)
         return (encode(value),)
-    except gi.GraphInvariantsError as error:
-        return type(error), error.code, error.field
+    # The compiled layer and the ctypes layer each raise their own class; name it, do not hold it.
+    except (gi.GraphInvariantsError, _errors.GraphInvariantsError) as error:
+        return type(error).__name__, error.code, error.field
 
 
 def test_threads_equal_serial() -> None:
@@ -49,6 +51,30 @@ def test_threads_equal_serial() -> None:
         for _ in range(4):
             assert list(pool.map(_outcome, rows)) == serial
     assert monotonic() - started < 20
+
+
+def test_outcome_catches_each_layer_error(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Given an error of the ctypes layer, when _outcome runs, then it returns a tuple, not a raise."""
+    row = FixtureRow("int", "diameter", "t-ctypes", (0,), 0, (), "")
+
+    def ctypes_failure(_: object) -> None:
+        code = native.LIB.rm_graphinv_diameter(None, ct.byref(native.size()), None)
+        check(code, native.Detail())
+
+    monkeypatch.setitem(FUNCTIONS, "diameter", (ctypes_failure, lambda v: (v,)))
+    outcome = _outcome(row)
+    assert outcome[0] == "NullPointerError" and outcome[1] != 0 and outcome[2] == ""
+
+
+def test_outcome_catches_compiled_layer_error(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Given an error of the public layer (compiled when present), when _outcome runs, then it returns a tuple."""
+    row = FixtureRow("int", "diameter", "t-public", (0,), 0, (), "")
+
+    def public_failure(_: object) -> None:
+        gi.diameter(gi.empty(0))
+
+    monkeypatch.setitem(FUNCTIONS, "diameter", (public_failure, lambda v: (v,)))
+    assert _outcome(row) == ("NoValueError", gi.NoValueError.code if hasattr(gi.NoValueError, "code") else _outcome(row)[1], "") or _outcome(row)[0] == "NoValueError"
 
 
 def test_code_crosses_threads_without_detail() -> None:
