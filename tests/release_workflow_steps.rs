@@ -3,17 +3,22 @@
 use std::fs;
 use std::path::Path;
 
-fn read(name: &str) -> String {
-    let path = Path::new(env!("CARGO_MANIFEST_DIR"))
+/// The workflows are not in the crate package. In an unpacked package there is no
+/// `.github` folder, so the tests return early there; the repository checkout runs them.
+fn read(name: &str) -> Option<String> {
+    let dir = Path::new(env!("CARGO_MANIFEST_DIR"))
         .join(".github")
-        .join("workflows")
-        .join(name);
-    fs::read_to_string(&path).unwrap_or_else(|e| panic!("cannot read {}: {e}", path.display()))
+        .join("workflows");
+    if !dir.is_dir() {
+        return None;
+    }
+    let path = dir.join(name);
+    Some(fs::read_to_string(&path).unwrap_or_else(|e| panic!("cannot read {}: {e}", path.display())))
 }
 
 #[test]
 fn release_check_builds_the_c_library_before_the_tests() {
-    let yaml = read("release.yml");
+    let Some(yaml) = read("release.yml") else { return };
     let build_cmd = "- run: cargo build --locked --release -p ricemath-graph-invariants-capi";
     let test_cmd = "- run: cargo test --workspace --locked --release";
     let build_at = yaml
@@ -30,7 +35,7 @@ fn release_check_builds_the_c_library_before_the_tests() {
 
 #[test]
 fn cpan_jobs_install_cpanm_before_the_first_cpanm_call() {
-    let yaml = read("cpan.yml");
+    let Some(yaml) = read("cpan.yml") else { return };
     let install = "name: Install cpanm";
     let first_call = "run: cpanm ";
     // A job starts at a line with exactly two spaces of indent before a key.
