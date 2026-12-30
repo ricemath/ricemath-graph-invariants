@@ -13,14 +13,14 @@ fn read(name: &str) -> String {
 
 #[test]
 fn release_check_builds_the_c_library_before_the_tests() {
-    let text = read("release.yml");
-    let build = "- run: cargo build --locked --release -p ricemath-graph-invariants-capi";
-    let test = "- run: cargo test --workspace --locked --release";
-    let build_at = text
-        .find(build)
+    let yaml = read("release.yml");
+    let build_cmd = "- run: cargo build --locked --release -p ricemath-graph-invariants-capi";
+    let test_cmd = "- run: cargo test --workspace --locked --release";
+    let build_at = yaml
+        .find(build_cmd)
         .expect("release.yml has no step that builds the C library");
-    let test_at = text
-        .find(test)
+    let test_at = yaml
+        .find(test_cmd)
         .expect("release.yml has no workspace test step");
     assert!(
         build_at < test_at,
@@ -30,12 +30,12 @@ fn release_check_builds_the_c_library_before_the_tests() {
 
 #[test]
 fn cpan_jobs_install_cpanm_before_the_first_cpanm_call() {
-    let text = read("cpan.yml");
+    let yaml = read("cpan.yml");
     let install = "name: Install cpanm";
     let first_call = "run: cpanm ";
     // A job starts at a line with exactly two spaces of indent before a key.
     let mut jobs: Vec<String> = Vec::new();
-    for line in text.lines() {
+    for line in yaml.lines() {
         let is_job_start = line.starts_with("  ") && !line.starts_with("   ");
         if is_job_start {
             jobs.push(String::new());
