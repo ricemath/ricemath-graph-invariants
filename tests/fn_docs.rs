@@ -146,6 +146,17 @@ fn read_text(path: &str) -> String {
     std::fs::read_to_string(format!("{}/{path}", env!("CARGO_MANIFEST_DIR"))).unwrap()
 }
 
+/// The text of a joined file, made at run time by `tools/parts.py` (a fresh clone has no such file).
+fn joined_text(name: &str) -> String {
+    let out = Command::new("python3")
+        .args(["-I", "tools/parts.py", "--show", name])
+        .current_dir(env!("CARGO_MANIFEST_DIR"))
+        .output()
+        .unwrap();
+    assert!(out.status.success(), "parts.py --show {name} failed");
+    String::from_utf8(out.stdout).unwrap()
+}
+
 fn spec_files() -> Vec<(String, String)> {
     let dir = format!("{}/spec", env!("CARGO_MANIFEST_DIR"));
     let mut files: Vec<_> = std::fs::read_dir(dir)
@@ -208,7 +219,7 @@ fn public_contract_fields() {
 #[test]
 fn provenance_consistency() {
     // Given spec citations, when provenance is checked, then each source is approved or unresolved.
-    let provenance = read_text("PROVENANCE.md");
+    let provenance = joined_text("PROVENANCE.md");
     for (file, text) in spec_files() {
         let lines: Vec<&str> = text.lines().collect();
         for (index, line) in lines.iter().enumerate() {

@@ -51,6 +51,9 @@ for package in @types/node typescript-eslint; do
   [ -d "$JS_TOOLS/node_modules/$package" ] || fail "required JavaScript package $package is not installed"
 done
 
+python3 -I tools/parts.py --write
+python3 -I tools/parts.py --check
+python3 -I tools/bibliography.py --write
 step "gate prerequisite regression tests"
 node --test .github/workflows/gate-prerequisites.mjs
 
@@ -219,10 +222,6 @@ python3 -I tools/check_specs.py
 
 step "bibliography: sources and methods of the public functions (standard-library check)"
 python3 -I tools/bibliography.py --check
-
-step "user pages: plain words, footer, links (standard-library check)"
-python3 -I tools/check_pages.py --self-test
-python3 -I tools/check_pages.py
 
 step "public function rustdoc sections (standard-library check)"
 python3 -I tools/lint/check_fn_docs.py
@@ -697,4 +696,12 @@ step "Swift package tests"
 if [ -f swift/gate.sh ]; then bash swift/gate.sh; else echo "Swift: no swift/gate.sh, the package is in preparation"; fi
 step "Visual Basic package tests"
 if [ -f vb/gate.sh ]; then bash vb/gate.sh; else echo "Visual Basic: no vb/gate.sh, the package is in preparation"; fi
+# A step of a task is a file of its own: tools/gate.d/NN-WRITER.sh, in the order of the numbers. It runs in a shell of its own.
+for part in tools/gate.d/[0-9][0-9]-*.sh; do
+    [ -f "$part" ] || continue
+    (. "./$part")
+done
+step "user pages: plain words, footer, links (standard-library check)"
+python3 -I tools/check_pages.py --self-test
+python3 -I tools/check_pages.py
 printf '\nGATE GREEN\n'

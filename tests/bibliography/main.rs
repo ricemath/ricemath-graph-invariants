@@ -183,9 +183,21 @@ fn a_direct_ref_without_a_locator_fails() {
 fn a_written_file_that_differs_fails() {
     fails(
         "differs",
-        |r| put(r, "docs/bibliography/works.bib", "changed\n"),
-        "works.bib: differs from the generated text",
+        |r| put(r, "src/a.rs", &format!("/// Doc.\n{SRC}")),
+        "src/a.rs: differs from the generated text",
     );
+}
+
+#[test]
+fn a_made_file_is_written_and_not_compared() {
+    let root = sample("made");
+    put(&root, "docs/bibliography/works.bib", "changed\n");
+    put(&root, "docs/pages/bibliography.md", "changed\n");
+    let (ok, report) = run(&root, "--check");
+    let bib = fs::read_to_string(root.join("docs/bibliography/works.bib")).unwrap();
+    let _ = fs::remove_dir_all(&root);
+    assert!(ok, "{report}");
+    assert!(bib.contains("@misc{book1"), "{bib}");
 }
 
 #[test]
