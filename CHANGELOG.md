@@ -2,12 +2,6 @@
 
 ## Unreleased
 
-- Docs: new pages for Kotlin, PHP, Swift and Visual Basic (package in preparation); the Languages line links to them.
-- C library: the shared library finds itself in the folder where it is installed; a program linked to it no longer looks for the build folder of the build machine (macOS and Linux archives).
-- CI: the GitHub gate runs for pushes to `main`, `dev-*` and `release/**`, for tags and for pull requests, not for each `task/...` branch push; a newer run on the same branch cancels the older one.
-- Docs: the speed page `docs/benchmarks.md` gives the processor family, rustc, date and command beside each table, and says that the Montgomery ratio depends on the processor (1.4 to 8.3 times faster in the measured runs).
-- CI: the gate and the platform run test the unpacked crate package (`cargo package`, then `cargo test` in the unpacked folder); tests of the repository itself are left out of the package.
-
 ## [0.2.0]
 
 No package registry has this version yet. Go tag: `go/v0.2.0`.
@@ -31,6 +25,11 @@ None. The tag `v0.1.2` is not in this clone, so the public items of `src/` were 
 - Python: 34 more functions from the C library, among them `center`, `periphery`, `eccentricity`, `line_graph`, `is_bipartite`, `maximum_matching`, `walk_count` and the Seidel and signless Laplacian characteristic polynomials. They are checked against the reference data. See `python/README.md`.
 - Ada: 10 more functions from the C library (four spectra, reliability polynomial, chromatic index, acyclic orientation and proper colouring counts, and four family counts), tested against the reference data. `flow_polynomial` is in Ada too (`Flow_Polynomial`, tested against the reference data). See `docs/ada.md`.
 - Go, Perl, MATLAB and Octave, and Excel: build each one from a checkout. See the page of each language.
+- Docs: new pages for Kotlin, PHP, Swift and Visual Basic (package in preparation); the Languages line links to them.
+- C library: the shared library finds itself in the folder where it is installed; a program linked to it no longer looks for the build folder of the build machine (macOS and Linux archives).
+- CI: the GitHub gate runs for pushes to `main`, `dev-*` and `release/**`, for tags and for pull requests, not for each `task/...` branch push; a newer run on the same branch cancels the older one.
+- CI: the gate and the platform run test the unpacked crate package (`cargo package`, then `cargo test` in the unpacked folder); tests of the repository itself are left out of the package.
+- Docs: the speed page `docs/benchmarks.md` gives the processor family, rustc, date and command beside each table, and says that the Montgomery ratio depends on the processor (1.4 to 8.3 times faster in the measured runs); the Rust 0.1.0 note says the power is about 1.7 times faster in its benchmark of docs/benchmarks.md.
 
 ## Rust 0.1.2 and Python 0.1.2 (2026-12-14)
 
@@ -71,5 +70,3 @@ First release of the crate `ricemath-graph-invariants` on crates.io.
 - Distances and cycles: `component_count`, `diameter`, `radius`, `wiener_index`, `girth`, `triangle_count`.
 - All 27 functions are at the crate root. The crate does not allocate memory, has no unsafe code, works with `no_std`, and checks integer arithmetic.
 - Dual licence: MIT or Apache-2.0.
-
-- Speed: modular power and the spanning tree count use a Montgomery form for odd moduli. The results are the same bits as before; the power is about 1.7 times faster in the benchmark of docs/benchmarks.md.
