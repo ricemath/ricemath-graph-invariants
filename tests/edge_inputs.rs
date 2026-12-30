@@ -128,6 +128,14 @@ fn integer_arguments_of_graph_functions() {
         for k in SPECIAL_K {
             run("walk_count", &(g, k), || walk_count(g, k));
             run("closed_walk_count", &(g, k), || closed_walk_count(g, k));
+        }
+    }
+}
+
+#[test]
+fn colourings_of_small_extreme_graphs() {
+    for g in graphs().iter().take(6) {
+        for k in SPECIAL_K {
             run("proper_colouring_count", &(g, k), || {
                 proper_colouring_count(g, k)
             });
