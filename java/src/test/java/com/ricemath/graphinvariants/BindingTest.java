@@ -258,7 +258,11 @@ public final class BindingTest {
         count += replay(Path.of("tests/fixtures/values_f32.tsv"), true, true);
         require(count == 1327, "all 903 exact and 424 spectrum rows must run");
         try (var paths = Files.list(Path.of("tests/data"))) {
-            for (Path path : paths.sorted().toList()) count += replay(path, false, false);
+            for (Path path : paths.sorted().toList()) {
+                // plain_api.tsv pins Rust call text, not the replay row format.
+                if (path.getFileName().toString().equals("plain_api.tsv")) continue;
+                count += replay(path, false, false);
+            }
         }
         aliasesAndBuilders();
         threads();
