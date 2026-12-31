@@ -213,6 +213,8 @@ def _extension_names() -> set[str]:
     """Return the function column of every tests/data row: the 34 extension functions."""
     names = set()
     for path in sorted((_ROOT / "tests" / "data").glob("*.tsv")):
+        if path.name == "plain_api.tsv":  # Rust call text, not replay rows
+            continue
         for line in path.read_text(encoding="utf-8").splitlines():
             if line and not line.startswith("#"):
                 names.add(line.split("\t", 1)[0])
