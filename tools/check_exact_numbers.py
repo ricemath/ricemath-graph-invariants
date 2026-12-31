@@ -163,10 +163,8 @@ def self_test() -> None:
         "1_000.1",
         "1.1e0",
     ):
-        diagnostic = f"sample.rs:3: literal {literal} is not exact; use a fraction or mark"
-        assert check_text(f"/* line one\nline two */ {literal};", "sample.rs") == [
-            diagnostic.replace(":3:", ":2:")
-        ]
+        diagnostic = f"sample.rs:2: literal {literal} is not exact; use a fraction or mark"
+        assert check_text(f"/* line one\nline two */ {literal};", "sample.rs") == [diagnostic]
     print("check_exact_numbers self-test: ok")
 
 
@@ -215,6 +213,9 @@ def failing_cases() -> tuple[str, ...]:
         '"#[cfg(test)]"; 0.1',
         "/* #[cfg(test)] */ 0.1",
         "1; #[cfg(test)]\n0.1",
+        '"// cited: not a comment"; 0.1',
+        "/* // cited: not a line comment */ 0.1",
+        'r#"// cited-begin: not a comment"#; 0.1',
         "fn f<'a>(x: &'a f64) { 0.1; }",
         "1..2; 0.1; 1.max(2)",
     )
