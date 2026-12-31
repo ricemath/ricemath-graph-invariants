@@ -286,7 +286,13 @@ fn worked_examples_page_has_complete_examples_and_results() {
             .trim();
         assert!(!result.is_empty(), "empty printed result");
         let meaning = example.split("```text").nth(1).unwrap_or_default();
-        assert!(meaning.split("```").nth(1).is_some_and(|tail| !tail.trim().is_empty()), "missing meaning");
+        assert!(
+            meaning
+                .split("```")
+                .nth(1)
+                .is_some_and(|tail| !tail.trim().is_empty()),
+            "missing meaning"
+        );
     }
 }
 
@@ -297,7 +303,10 @@ fn worked_examples_rust_results_match_the_page() {
     };
 
     let outputs = [
-        format!("{} spanning trees", spanning_tree_count(&Graph::complete(4).unwrap()).unwrap()),
+        format!(
+            "{} spanning trees",
+            spanning_tree_count(&Graph::complete(4).unwrap()).unwrap()
+        ),
         format!("{} channels", chromatic_number(&Graph::cycle(4).unwrap())),
         format!("{} links", diameter(&Graph::cycle(6).unwrap()).unwrap()),
     ];
