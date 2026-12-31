@@ -92,7 +92,15 @@ function oracleFiles(names: string[]): string[] {
 }
 await test("oracle discovery excludes Rust call pins and retains other TSVs for validation", (): void => {
   assert.deepEqual(
-    oracleFiles(["exact.tsv", "plain_api.tsv", "extensions.tsv", "malformed.tsv", "values.tsv", "values_f32.tsv", "MANIFEST"]),
+    oracleFiles([
+      "exact.tsv",
+      "plain_api.tsv",
+      "extensions.tsv",
+      "malformed.tsv",
+      "values.tsv",
+      "values_f32.tsv",
+      "MANIFEST",
+    ]),
     ["exact.tsv", "extensions.tsv", "malformed.tsv"],
   );
 });
