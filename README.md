@@ -35,6 +35,8 @@ For Ada, the package is not on the Alire index yet. Build it from the source wit
 
 For Perl, install `Math::RiceMath::GraphInvariants` with `cpanm Math::RiceMath::GraphInvariants`. See the [Perl guide](docs/perl.md).
 
+See [Worked examples](docs/pages/examples.md) for short Rust and Python examples from daily work.
+
 Import what you need at the top of your code:
 
 ```rust,ignore
