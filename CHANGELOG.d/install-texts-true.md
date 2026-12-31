@@ -1,0 +1,1 @@
+- Install texts: each user page gives the install command (NuGet, Maven and Gradle, npm, CPAN) before the build steps, and says "If the registry does not have this version, build it from the source:". `tools/check_pages.py` fails a user page that says a package is not on NuGet, Maven Central, npm, CPAN, PyPI or crates.io.
