@@ -87,13 +87,20 @@ await test("native R rows replay through every bound custom function", (): void 
   assert.equal(replayed + single, rows.length);
   console.log(`Excel replay: ${String(replayed)} R rows; ${String(single)} f32 excluded`);
 });
+function oracleFiles(names: string[]): string[] {
+  return names.filter((name) => name.endsWith(".tsv") && !name.startsWith("values"));
+}
+await test("oracle discovery excludes Rust call pins and retains other TSVs for validation", (): void => {
+  assert.deepEqual(
+    oracleFiles(["exact.tsv", "plain_api.tsv", "extensions.tsv", "malformed.tsv", "values.tsv", "values_f32.tsv", "MANIFEST"]),
+    ["exact.tsv", "extensions.tsv", "malformed.tsv"],
+  );
+});
 await test("all exact and supplemental fixtures call their bound Excel functions", (): void => {
   let replayed = 0;
   const root = new URL("../../tests/", import.meta.url);
   const files = ["fixtures", "data"].flatMap((dir) =>
-    readdirSync(new URL(`${dir}/`, root))
-      .filter((s) => s.endsWith(".tsv") && !s.startsWith("values"))
-      .map((s) => new URL(`${dir}/${s}`, root)),
+    oracleFiles(readdirSync(new URL(`${dir}/`, root))).map((s) => new URL(`${dir}/${s}`, root)),
   );
   for (const file of files)
     for (const [name, , graph, ints, error, value] of table(file)) {
