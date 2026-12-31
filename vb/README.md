@@ -12,7 +12,13 @@ covered: for Excel, read the page [Excel](https://github.com/ricemath/ricemath-g
 
 ## Install
 
-Build from the source. Run these steps in a copy of the repository:
+Add the C# package to your project:
+
+```
+dotnet add package RiceMath.GraphInvariants
+```
+
+If the registry does not have this version, build it from the source. Run these steps in a copy of the repository:
 
 1. Build the C library: `cargo build --release -p ricemath-graph-invariants-capi`
 2. In your project file, add a project reference to the C# assembly:
@@ -751,7 +757,7 @@ Parameters named `g` take a `Graph`. The table has one line for each function.
 
 ## Release notes
 
-No release yet. The package is not on NuGet.
+Install with `dotnet add package RiceMath.GraphInvariants`. If the registry does not have this version, build it from the source as in Install.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

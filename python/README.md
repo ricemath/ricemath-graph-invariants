@@ -29,8 +29,8 @@ How the package works inside is in [the Python document](https://github.com/rice
 | Platform | Package | State |
 |---|---|---|
 | Linux, macOS and Windows with Python 3.11 or later | wheels (abi3) | on PyPI |
-| Any platform with Rust, for example FreeBSD, riscv64 or ppc64le | source package (`.tar.gz`) | not on PyPI yet |
-| Free-threaded Python 3.14t | wheels built without abi3 | built by the workflow; not on PyPI yet |
+| Any platform with Rust, for example FreeBSD, riscv64 or ppc64le | source package (`.tar.gz`) | build from the source |
+| Free-threaded Python 3.14t | wheels built without abi3 | built by the workflow |
 
 ## Quick start
 
