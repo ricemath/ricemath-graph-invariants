@@ -83,7 +83,7 @@ print([round(value, 3) for value in gi.adjacency_spectrum(gi.path(3))])
 ```
 
 ```text
-[-1.414, 0.0, 1.414]
+[-1.414, 0.000, 1.414]
 ```
 
 The paired positive and negative values describe the symmetric path structure.
