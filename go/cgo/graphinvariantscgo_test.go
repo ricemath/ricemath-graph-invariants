@@ -578,7 +578,17 @@ func TestExtensionReplay(t *testing.T) {
 
 // extensionFiles selects oracle tables; Rust call pins use a different row format.
 func extensionFiles(files fs.FS) ([]string, error) {
-	return fs.Glob(files, "*.tsv")
+	names, err := fs.Glob(files, "*.tsv")
+	if err != nil {
+		return nil, err
+	}
+	oracle := make([]string, 0, len(names))
+	for _, name := range names {
+		if name != "plain_api.tsv" {
+			oracle = append(oracle, name)
+		}
+	}
+	return oracle, nil
 }
 
 // Given oracle tables and Rust pins, only oracle tables reach the extension parser.

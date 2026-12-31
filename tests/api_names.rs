@@ -28,11 +28,19 @@ fn register(root: &Path) -> String {
     let mut text = String::new();
     if root.join("tools/parts.py").is_file() {
         let output = Command::new("python3")
-            .args(["-I", "tools/parts.py", "--show", "docs/bibliography/functions.toml"])
+            .args([
+                "-I",
+                "tools/parts.py",
+                "--show",
+                "docs/bibliography/functions.toml",
+            ])
             .current_dir(root)
             .output()
             .unwrap();
-        assert!(output.status.success(), "could not read the function register");
+        assert!(
+            output.status.success(),
+            "could not read the function register"
+        );
         text = String::from_utf8(output.stdout).unwrap();
     }
     for entry in fs::read_dir(root.join("docs/bibliography/functions.d"))
