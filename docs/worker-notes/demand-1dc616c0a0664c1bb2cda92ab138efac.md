@@ -1,3 +1,4 @@
 Start: fix gate failures (java replay empty plain_api.tsv; api_names).
 Skipped plain_api.tsv in Java replay; running gate
 - 2026-12-31T01:57:33Z launcher: no commit for 71 s; 102 s elapsed. Files changed so far: docs/worker-notes/demand-1dc616c0a0664c1bb2cda92ab138efac.md, java/src/test/java/com/ricemath/graphinvariants/BindingTest.java.
+- 2026-12-31T01:58:37Z launcher: no commit for 61 s; 166 s elapsed. Files changed so far: docs/worker-notes/demand-1dc616c0a0664c1bb2cda92ab138efac.md, java/src/test/java/com/ricemath/graphinvariants/BindingTest.java.
