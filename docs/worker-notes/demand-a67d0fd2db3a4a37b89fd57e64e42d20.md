@@ -2,3 +2,4 @@ Implement the exact-number checker and in-memory regression cases before the gat
 Derive the scope from tracked hand-written Rust files; preserve all source files.
 Run focused self-tests, scope checks and Ruff; the factory runs the complete gate.
 Read repository rules and confirmed gate loads task-owned shell parts; 15 tracked Rust sources found.
+Initial failing self-test reproduced; implemented lexical scanning and all required cases. Ruff identified import placement and list-building style; corrected both.

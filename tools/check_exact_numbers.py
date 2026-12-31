@@ -5,15 +5,18 @@ from __future__ import annotations
 
 import re
 import sys
+from collections.abc import Iterator
 from fractions import Fraction
 from itertools import groupby
 from pathlib import Path
-from collections.abc import Iterator
-from typing import NamedTuple
+from typing import TYPE_CHECKING, NamedTuple
+
+if TYPE_CHECKING:
+    from collections.abc import Iterator
 
 NUMBER = re.compile(
     r"(?:0[xX][0-9a-fA-F_]+|0[oO][0-7_]+|0[bB][01_]+)(?:[iu]\d+|usize|isize)?"
-    r"|[0-9][0-9_]*(?:\.(?![.a-df-zA-DF-Z_])[0-9_]*)?"
+    r"|[0-9][0-9_]*(?:\.(?![.A-Za-z_])[0-9_]*)?"
     r"(?:[eE][+-]?[0-9][0-9_]*)?(?:_?(?:f32|f64|[iu]\d+|usize|isize))?"
 )
 RAW = re.compile(r'(?:br|cr|r)(#{0,255})"')
@@ -68,7 +71,8 @@ def tokens(text: str) -> Iterator[Token]:
     while position < len(text):
         end = token_end(text, position)
         fragment = text[position:end]
-        if fragment.strip() == "#[cfg(test)]":
+        line_start = text.rfind("\n", 0, position) + 1
+        if fragment == "#[cfg(test)]" and not text[line_start:position].strip():
             return
         if fragment.startswith("//"):
             yield Token("comment", fragment[2:].strip(), line)
@@ -134,11 +138,11 @@ def check_text(text: str, path: str) -> list[str]:
                     active.discard(kind.removesuffix("-end"))
                 else:
                     marked = True
-        for token in group:
-            if token.kind == "number" and not (marked or active or is_exact(token.text)):
-                errors.append(
-                    f"{path}:{line}: literal {token.text} is not exact; use a fraction or mark"
-                )
+        errors.extend(
+            f"{path}:{line}: literal {token.text} is not exact; use a fraction or mark"
+            for token in group
+            if token.kind == "number" and not (marked or active or is_exact(token.text))
+        )
     return errors
 
 
