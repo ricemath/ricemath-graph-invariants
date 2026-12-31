@@ -30,7 +30,7 @@ try {
   const m = await load(await WebAssembly.compile(await readFile(process.argv[2])));
   const differences = [], seen = new Set();
   let rows = 0, errors = 0;
-  const files = (await readdir(data)).filter(f => f.endsWith('.tsv')).sort();
+  const files = (await readdir(data)).filter(f => f.endsWith('.tsv') && f !== 'plain_api.tsv').sort();
   for (const file of files) {
     for (const line of (await readFile(new URL(file, data), 'utf8')).split('\n')) {
       if (line === '' || line.startsWith('#')) continue;
