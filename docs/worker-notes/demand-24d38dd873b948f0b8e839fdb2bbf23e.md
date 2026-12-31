@@ -3,3 +3,5 @@ I will preserve the current pin values and repair affected consumers without cha
 I will run focused tests for changed code; the factory owns the full gate run.
 Inspection: Kotlin, Java and Excel already exclude Rust pins; PHP still parses the two-column pin file as oracle data. Focused Rust tests are building; next repair PHP discovery and validate replay.
 Reproduced PHP failure: Undefined array key 2. Added a pin-file exclusion with a discovery regression that keeps all other oracle tables; validating PHP and existing Rust criteria next.
+PHP replay now passes: 2007 exact rows plus 212 f64 and 212 f32 rows. All four Rust test targets passed (26 tests total). Running the focused PHP package checks and mw-test wrapper before final review.
+PHP package checks and lint standard v1 passed. The mw-test affected-file selector selected zero Rust tests; retrying with --full and explicit test paths. Also checking the retained Kotlin replay fix without invoking its cleanup script.
