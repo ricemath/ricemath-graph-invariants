@@ -4,6 +4,10 @@
 use std::collections::BTreeSet;
 use std::fs;
 use std::path::Path;
+use std::process::Command;
+
+#[cfg(test)]
+mod common;
 
 /// The start of each function name of the C header.
 const PREFIX: &str = "rm_graphinv_";
@@ -19,6 +23,31 @@ fn words(text: &str) -> impl Iterator<Item = &str> {
     text.split(|c: char| !c.is_alphanumeric() && c != '_')
 }
 
+/// Read the joined register through the parts tool and include every source part in a clean tree.
+fn register(root: &Path) -> String {
+    let mut text = String::new();
+    if root.join("tools/parts.py").is_file() {
+        let output = Command::new("python3")
+            .args(["-I", "tools/parts.py", "--show", "docs/bibliography/functions.toml"])
+            .current_dir(root)
+            .output()
+            .unwrap();
+        assert!(output.status.success(), "could not read the function register");
+        text = String::from_utf8(output.stdout).unwrap();
+    }
+    for entry in fs::read_dir(root.join("docs/bibliography/functions.d"))
+        .into_iter()
+        .flatten()
+    {
+        let path = entry.unwrap().path();
+        if path.extension().is_some_and(|ext| ext == "toml") {
+            text.push('\n');
+            text.push_str(&fs::read_to_string(path).unwrap());
+        }
+    }
+    text
+}
+
 /// The plain functions of the C header and of the register of the sources; empty in the crate package.
 fn plain_functions() -> BTreeSet<String> {
     let folder = Path::new(env!("CARGO_MANIFEST_DIR")).join("capi/include");
@@ -27,7 +56,7 @@ fn plain_functions() -> BTreeSet<String> {
         .flatten()
         .filter_map(|file| fs::read_to_string(file.ok()?.path()).ok())
         .collect();
-    let register = read("docs/bibliography/functions.toml");
+    let register = register(Path::new(env!("CARGO_MANIFEST_DIR")));
     let exports = header
         .split(PREFIX)
         .skip(1)
@@ -81,4 +110,15 @@ fn a_function_that_is_absent_is_named() {
     };
     let rest: Vec<String> = all.iter().skip(1).cloned().collect();
     assert_eq!(missing(&rest.join(" ")), core::slice::from_ref(first));
+}
+
+#[test]
+fn register_names_are_visible_without_a_joined_file() {
+    let root = std::env::temp_dir().join(format!("graphinv-api-names-{}", std::process::id()));
+    let parts = root.join("docs/bibliography/functions.d");
+    fs::create_dir_all(&parts).unwrap();
+    fs::write(parts.join("writer.toml"), "[\"new_plain_function\"]\n").unwrap();
+    let text = register(&root);
+    assert!(text.contains("[\"new_plain_function\"]"));
+    fs::remove_dir_all(root).unwrap();
 }

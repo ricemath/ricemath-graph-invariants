@@ -8,6 +8,9 @@
 //! // not here: complement: a method with no number argument; its law is in tests/properties.rs
 //! // not here: petersen: a method with no argument; it is the fixed graph of 10 vertices
 
+#[cfg(test)]
+mod common;
+
 use core::fmt::Debug;
 use core::panic::AssertUnwindSafe;
 use ricemath_graph_invariants::{

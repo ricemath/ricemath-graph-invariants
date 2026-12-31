@@ -5,6 +5,9 @@
 //! graph_complete_bipartite graph_star graph_wheel graph_hypercube graph_grid graph_petersen error_kind
 //! error_kind_name version` (the C names of the `Graph` constructors, of the error and of `VERSION`).
 
+#[cfg(test)]
+mod common;
+
 use core::fmt::Debug;
 use ricemath_graph_invariants::{
     charpoly::*, chromatic::*, families::*, independence::*, matching::*, metric::*, spectrum::*,

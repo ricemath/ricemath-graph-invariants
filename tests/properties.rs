@@ -1,5 +1,8 @@
 //! Property tests with a fixed seed: laws, symmetry and round trips. A failure gives the seed case.
 
+#[cfg(test)]
+mod common;
+
 use ricemath_graph_invariants::{
     chromatic::*, families::*, independence::*, matching::*, metric::*, spectrum::*, *,
 };
