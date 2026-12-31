@@ -13,6 +13,7 @@ import (
 	"strings"
 	"sync"
 	"testing"
+	"testing/fstest"
 
 	pure "ricemath.com/graph-invariants"
 	"ricemath.com/graph-invariants/internal/fixture"
@@ -541,7 +542,7 @@ func TestExtensionReplay(t *testing.T) {
 	if len(calls) != 34 {
 		t.Fatalf("extension call table has %d entries, expected 34", len(calls))
 	}
-	files, err := fs.Glob(repoDir(t, "tests/data"), "*.tsv")
+	files, err := extensionFiles(repoDir(t, "tests/data"))
 	if err != nil || len(files) == 0 {
 		t.Fatalf("no extension data files: %v", err)
 	}
@@ -573,4 +574,27 @@ func TestExtensionReplay(t *testing.T) {
 		t.Error("no error rows replayed")
 	}
 	t.Logf("cgo oracle replay: %d extension rows, %d error rows, %d functions", rows, errorRows, len(seen))
+}
+
+// extensionFiles selects oracle tables; Rust call pins use a different row format.
+func extensionFiles(files fs.FS) ([]string, error) {
+	return fs.Glob(files, "*.tsv")
+}
+
+// Given oracle tables and Rust pins, only oracle tables reach the extension parser.
+func TestExtensionReplayFiles(t *testing.T) {
+	files := fstest.MapFS{
+		"plain_api.tsv":   &fstest.MapFile{},
+		"metric_more.tsv": &fstest.MapFile{},
+		"malformed.tsv":   &fstest.MapFile{},
+		"notes.txt":       &fstest.MapFile{},
+	}
+	got, err := extensionFiles(files)
+	want := []string{"malformed.tsv", "metric_more.tsv"}
+	if err != nil || !reflect.DeepEqual(got, want) {
+		t.Fatalf("oracle files %v, error %v; want %v", got, err, want)
+	}
+	if _, _, problem := extRow(extensionCalls(), "malformed.tsv", "short\trow"); problem == "" {
+		t.Fatal("malformed oracle row was accepted")
+	}
 }
