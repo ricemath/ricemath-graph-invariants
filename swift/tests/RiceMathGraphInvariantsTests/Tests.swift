@@ -105,7 +105,8 @@ final class RiceMathGraphInvariantsTests: XCTestCase {
         let data = repositoryRoot.appendingPathComponent("tests/data")
         let names = try FileManager.default.contentsOfDirectory(atPath: data.path).sorted()
         XCTAssertFalse(names.isEmpty, "no replay data in tests/data")
-        for name in names where name.hasSuffix(".tsv") {
+        // plain_api.tsv pins Rust call text, not the replay row format.
+        for name in names where name.hasSuffix(".tsv") && name != "plain_api.tsv" {
             total += try replayExact("tests/data/" + name, &seen)
         }
         for name in exactCalls.keys.sorted() where !seen.contains(name) {
