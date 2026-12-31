@@ -204,7 +204,8 @@ private fun replayAll() {
     var count = replay("tests/fixtures/exact.tsv", floating = false, f32 = false, seen = seen)
     count += replay("tests/fixtures/values.tsv", floating = true, f32 = false, seen = seen)
     count += replay("tests/fixtures/values_f32.tsv", floating = true, f32 = true, seen = seen)
-    for (file in File("tests/data").listFiles()!!.sortedBy { it.name }) {
+    // plain_api.tsv pins Rust call text, not the replay row format.
+    for (file in File("tests/data").listFiles()!!.filter { it.name != "plain_api.tsv" }.sortedBy { it.name }) {
         count += replay(file.path, floating = false, f32 = false, seen = seen)
     }
     for (name in wrapperMethods().map { it.name }.toSortedSet()) {

@@ -1,0 +1,153 @@
+characteristic_polynomial(&Graph::petersen())	Ok(IntPoly { coeffs: [48, -160, 120, 120, -165, -24, 75, 0, -15, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], len: 11 })
+characteristic_polynomial(&sample())	Ok(IntPoly { coeffs: [1, 0, -12, 4, 20, -2, -9, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], len: 9 })
+laplacian_characteristic_polynomial(&Graph::petersen())	Ok(IntPoly { coeffs: [0, -20000, 66000, -94800, 77640, -39882, 13305, -2880, 390, -30, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], len: 11 })
+laplacian_characteristic_polynomial(&sample())	Ok(IntPoly { coeffs: [0, -88, 557, -1082, 989, -484, 130, -18, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], len: 9 })
+signless_laplacian_characteristic_polynomial(&Graph::petersen())	Ok(IntPoly { coeffs: [6144, -33280, 76800, -98880, 78360, -39930, 13305, -2880, 390, -30, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], len: 11 })
+signless_laplacian_characteristic_polynomial(&sample())	Ok(IntPoly { coeffs: [16, -200, 737, -1202, 1025, -488, 130, -18, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], len: 9 })
+distance_characteristic_polynomial(&Graph::petersen())	Ok(IntPoly { coeffs: [0, 0, 0, 0, -3645, -5832, -3645, -1080, -135, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], len: 11 })
+distance_characteristic_polynomial(&sample())	Ok(IntPoly { coeffs: [0, -512, -2380, -4108, -3283, -1228, -179, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], len: 9 })
+seidel_characteristic_polynomial(&Graph::petersen())	Ok(IntPoly { coeffs: [-59049, 0, 32805, 0, -7290, 0, 810, 0, -45, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], len: 11 })
+seidel_characteristic_polynomial(&sample())	Ok(IntPoly { coeffs: [161, 200, -476, -80, 214, 8, -28, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], len: 9 })
+chromatic_polynomial(&Graph::petersen())	IntPoly { coeffs: [0, -704, 2606, -4305, 4275, -2861, 1353, -455, 105, -15, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], len: 11 }
+chromatic_polynomial(&sample())	IntPoly { coeffs: [0, -6, 33, -77, 99, -76, 35, -9, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], len: 9 }
+chromatic_number(&Graph::petersen())	3
+chromatic_number(&sample())	3
+line_graph(&Graph::petersen())	Ok(Graph { n: 15, adj: [30, 645, 3075, 113, 12297, 456, 17448, 802, 6304, 24706, 18500, 5380, 10512, 21008, 9792, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] })
+line_graph(&sample())	Ok(Graph { n: 9, adj: [14, 105, 25, 103, 36, 90, 170, 320, 128, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] })
+chromatic_index(&Graph::petersen())	Ok(4)
+chromatic_index(&sample())	Ok(4)
+acyclic_orientation_count(&Graph::petersen())	Ok(16680)
+acyclic_orientation_count(&sample())	Ok(336)
+independence_polynomial(&Graph::petersen())	IntPoly { coeffs: [1, 10, 30, 30, 5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], len: 5 }
+independence_polynomial(&sample())	IntPoly { coeffs: [1, 8, 19, 15, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], len: 5 }
+clique_polynomial(&Graph::petersen())	IntPoly { coeffs: [1, 10, 15, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], len: 3 }
+clique_polynomial(&sample())	IntPoly { coeffs: [1, 8, 9, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], len: 4 }
+independence_number(&Graph::petersen())	4
+independence_number(&sample())	4
+clique_number(&Graph::petersen())	2
+clique_number(&sample())	3
+domination_polynomial(&Graph::petersen())	Ok(IntPoly { coeffs: [0, 0, 0, 10, 75, 192, 200, 120, 45, 10, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], len: 11 })
+domination_polynomial(&sample())	Ok(IntPoly { coeffs: [0, 0, 0, 10, 37, 46, 27, 8, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], len: 9 })
+domination_number(&Graph::petersen())	Ok(3)
+domination_number(&sample())	Ok(3)
+independent_domination_number(&Graph::petersen())	3
+independent_domination_number(&sample())	3
+vertex_cover_number(&Graph::petersen())	6
+vertex_cover_number(&sample())	4
+matching_polynomial(&Graph::petersen())	IntPoly { coeffs: [-6, 0, 90, 0, -145, 0, 75, 0, -15, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], len: 11 }
+matching_polynomial(&sample())	IntPoly { coeffs: [1, 0, -16, 0, 22, 0, -9, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], len: 9 }
+perfect_matching_count(&Graph::petersen())	6
+perfect_matching_count(&sample())	1
+matching_number(&Graph::petersen())	5
+matching_number(&sample())	4
+hosoya_index(&Graph::petersen())	332
+hosoya_index(&sample())	49
+edge_cover_number(&Graph::petersen())	Ok(5)
+edge_cover_number(&sample())	Ok(4)
+component_count(&Graph::petersen())	1
+component_count(&sample())	1
+diameter(&Graph::petersen())	Ok(2)
+diameter(&sample())	Ok(5)
+radius(&Graph::petersen())	Ok(2)
+radius(&sample())	Ok(3)
+wiener_index(&Graph::petersen())	Ok(75)
+wiener_index(&sample())	Ok(63)
+girth(&Graph::petersen())	Ok(5)
+girth(&sample())	Ok(3)
+triangle_count(&Graph::petersen())	0
+triangle_count(&sample())	1
+center(&Graph::petersen())	Ok(1023)
+center(&sample())	Ok(48)
+periphery(&Graph::petersen())	Ok(1023)
+periphery(&sample())	Ok(132)
+is_bipartite(&Graph::petersen())	false
+is_bipartite(&sample())	false
+odd_girth(&Graph::petersen())	Ok(5)
+odd_girth(&sample())	Ok(3)
+hyper_wiener_index(&Graph::petersen())	Ok(105)
+hyper_wiener_index(&sample())	Ok(121)
+degree_distance(&Graph::petersen())	Ok(450)
+degree_distance(&sample())	Ok(265)
+gutman_index(&Graph::petersen())	Ok(675)
+gutman_index(&sample())	Ok(270)
+spanning_tree_count(&Graph::petersen())	Ok(2000)
+spanning_tree_count(&sample())	Ok(11)
+tutte_polynomial(&Graph::petersen())	Ok(TuttePoly { coeffs: [[0, 36, 84, 75, 35, 9, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [36, 168, 171, 65, 10, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [120, 240, 105, 15, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [180, 170, 30, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [170, 70, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [114, 12, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [56, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [21, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [6, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]], dx: 9, dy: 6 })
+tutte_polynomial(&sample())	Ok(TuttePoly { coeffs: [[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [1, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [2, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]], dx: 7, dy: 2 })
+flow_polynomial(&Graph::petersen())	Ok(IntPoly { coeffs: [240, -620, 624, -325, 95, -15, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], len: 7 })
+flow_polynomial(&sample())	Ok(IntPoly { coeffs: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], len: 1 })
+reliability_polynomial(&Graph::petersen())	Ok(IntPoly { coeffs: [0, 0, 0, 0, 0, 0, 0, 0, 0, 2000, -9828, 20370, -22755, 14430, -4920, 704, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], len: 16 })
+reliability_polynomial(&sample())	Ok(IntPoly { coeffs: [0, 0, 0, 0, 0, 0, 0, 11, -16, 6, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], len: 10 })
+walk_count(&Graph::petersen(), 5)	Ok(2430)
+walk_count(&sample(), 7)	Ok(5390)
+closed_walk_count(&Graph::petersen(), 6)	Ok(990)
+closed_walk_count(&sample(), 4)	Ok(82)
+proper_colouring_count(&Graph::petersen(), 4)	Ok(12960)
+proper_colouring_count(&sample(), 5)	Ok(49920)
+eccentricity(&Graph::petersen(), 3)	Ok(2)
+eccentricity(&sample(), 7)	Ok(5)
+with(&[[0; 2]; 12], |out| maximum_matching(&sample(), out))	(Ok(4), [[0, 1], [2, 3], [4, 5], [6, 7], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0]])
+with(&[[0; 2]; 12], |out| maximum_matching(&Graph::petersen(), out))	(Ok(5), [[0, 1], [2, 3], [4, 9], [5, 7], [6, 8], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0]])
+labeled_graph_count(11)	Ok(36028797018963968)
+labeled_graph_count(23)	Err(InvalidInput { name: "n", reason: "n is above the largest value of this function" })
+connected_labeled_graph_count(11)	Ok(35641657548953344)
+connected_labeled_graph_count(23)	Err(InvalidInput { name: "n", reason: "n is above the largest value of this function" })
+labeled_tree_count(11)	Ok(2357947691)
+labeled_tree_count(23)	Ok(39471584120695485887249589623)
+unlabeled_graph_count(11)	Ok(1018997864)
+unlabeled_graph_count(23)	Err(InvalidInput { name: "n", reason: "n is above the largest value of this function" })
+unlabeled_tree_count(11)	Ok(235)
+unlabeled_tree_count(23)	Ok(14828074)
+labeled_rooted_tree_count(11)	Ok(25937424601)
+labeled_rooted_tree_count(23)	Ok(907846434775996175406740561329)
+labeled_forest_count(11)	Ok(4767440679)
+labeled_forest_count(23)	Ok(72242343946250474765375216097)
+unlabeled_rooted_tree_count(11)	Ok(1842)
+unlabeled_rooted_tree_count(23)	Ok(268282855)
+unlabeled_connected_graph_count(11)	Ok(1006700565)
+unlabeled_connected_graph_count(23)	Err(InvalidInput { name: "n", reason: "n is above the largest value of this function" })
+unlabeled_forest_count(11)	Ok(710)
+unlabeled_forest_count(23)	Ok(34402932)
+labeled_even_graph_count(11)	Ok(35184372088832)
+labeled_even_graph_count(23)	Err(InvalidInput { name: "n", reason: "n is above the largest value of this function" })
+labeled_bicoloured_graph_count(11)	Ok(1174870185986)
+labeled_bicoloured_graph_count(23)	Err(InvalidInput { name: "n", reason: "n is above the largest value of this function" })
+with(&[0.0_f64; 10], |out| adjacency_spectrum(&sample(), out))	(Ok(8), [-2.1986490048723724, -1.5031873955428645, -1.1160921356437865, -0.2955021538556944, 0.3436263634316065, 0.7074144052195069, 1.438165924864514, 2.624223996399091, 0.0, 0.0])
+with(&[0.0_f32; 10], |out| adjacency_spectrum(&sample(), out))	(Ok(8), [-2.1986487, -1.5031873, -1.1160921, -0.29550225, 0.34362632, 0.7074145, 1.438166, 2.6242244, 0.0, 0.0])
+with(&[0.0_f64; 10], |out| adjacency_spectrum(&Graph::petersen(), out))	(Ok(10), [-2.0000000000000004, -2.0, -1.9999999999999996, -1.9999999999999996, 0.9999999999999992, 0.9999999999999998, 0.9999999999999998, 1.0000000000000002, 1.0000000000000002, 2.999999999999999])
+with(&[0.0_f64; 10], |out| laplacian_spectrum(&sample(), out))	(Ok(8), [1.2829335739877174e-16, 0.26624191848174084, 1.3129026784556925, 1.5379633607546526, 2.501199465974915, 3.1405446322899526, 3.905856027347075, 5.335291916695972, 0.0, 0.0])
+with(&[0.0_f32; 10], |out| laplacian_spectrum(&sample(), out))	(Ok(8), [1.6554851e-7, 0.26624206, 1.3129027, 1.5379632, 2.5011997, 3.140544, 3.905856, 5.335293, 0.0, 0.0])
+with(&[0.0_f64; 10], |out| laplacian_spectrum(&Graph::petersen(), out))	(Ok(10), [5.612859170685846e-17, 1.9999999999999984, 1.9999999999999993, 1.9999999999999998, 2.0000000000000004, 2.000000000000001, 4.999999999999998, 4.999999999999998, 4.999999999999998, 4.999999999999999])
+with(&[0.0_f64; 10], |out| signless_laplacian_spectrum(&sample(), out))	(Ok(8), [0.13148484330162558, 0.46256427947810724, 1.106015040940807, 1.5419880200873308, 2.732964569293581, 2.8529778874603293, 3.4687895446550456, 5.703215814783171, 0.0, 0.0])
+with(&[0.0_f32; 10], |out| signless_laplacian_spectrum(&sample(), out))	(Ok(8), [0.13148482, 0.46256432, 1.1060147, 1.5419884, 2.7329645, 2.852978, 3.4687893, 5.703216, 0.0, 0.0])
+with(&[0.0_f64; 10], |out| signless_laplacian_spectrum(&Graph::petersen(), out))	(Ok(10), [0.9999999999999997, 1.0, 1.0000000000000004, 1.0000000000000004, 3.9999999999999987, 3.9999999999999996, 3.9999999999999996, 4.0, 4.000000000000001, 6.0])
+with(&[0.0_f64; 10], |out| normalized_laplacian_spectrum(&sample(), out))	(Ok(8), [6.0314925726437306e-18, 0.16009414364736396, 0.6560618130889987, 0.8322308122458855, 1.1494384325750935, 1.4999999999999996, 1.7789065788275997, 1.9232682196150586, 0.0, 0.0])
+with(&[0.0_f32; 10], |out| normalized_laplacian_spectrum(&sample(), out))	(Ok(8), [-2.4203185e-8, 0.16009413, 0.6560617, 0.83223087, 1.1494385, 1.4999996, 1.7789063, 1.9232682, 0.0, 0.0])
+with(&[0.0_f64; 10], |out| normalized_laplacian_spectrum(&Graph::petersen(), out))	(Ok(10), [5.285826510653014e-17, 0.6666666666666666, 0.6666666666666666, 0.6666666666666666, 0.6666666666666667, 0.6666666666666669, 1.6666666666666663, 1.6666666666666665, 1.6666666666666667, 1.6666666666666672])
+Graph::empty(5)	Ok(Graph { n: 5, adj: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] })
+Graph::from_edges(4, &[[0, 1], [2, 3]])	Ok(Graph { n: 4, adj: [2, 1, 8, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] })
+Graph::path(9)	Ok(Graph { n: 9, adj: [2, 5, 10, 20, 40, 80, 160, 320, 128, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] })
+Graph::cycle(9)	Ok(Graph { n: 9, adj: [258, 5, 10, 20, 40, 80, 160, 320, 129, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] })
+Graph::complete(6)	Ok(Graph { n: 6, adj: [62, 61, 59, 55, 47, 31, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] })
+Graph::complete_bipartite(3, 5)	Ok(Graph { n: 8, adj: [248, 248, 248, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] })
+Graph::star(7)	Ok(Graph { n: 7, adj: [126, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] })
+Graph::wheel(7)	Ok(Graph { n: 7, adj: [126, 69, 11, 21, 41, 81, 35, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] })
+Graph::hypercube(4)	Ok(Graph { n: 16, adj: [278, 553, 1097, 2182, 4193, 8338, 16532, 32872, 5633, 10498, 18692, 34312, 24848, 37408, 37952, 26752, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] })
+Graph::grid(3, 5)	Ok(Graph { n: 15, adj: [34, 69, 138, 276, 520, 1089, 2210, 4420, 8840, 16656, 2080, 5184, 10368, 20736, 8704, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] })
+Graph::petersen()	Graph { n: 10, adj: [50, 69, 138, 276, 521, 385, 770, 548, 104, 208, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] }
+sample().complement()	Graph { n: 8, adj: [236, 232, 241, 227, 196, 143, 31, 63, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] }
+sample().without_edge(1, 4)	Graph { n: 8, adj: [18, 5, 10, 20, 41, 80, 160, 64, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] }
+sample().with_edge(0, 7)	Graph { n: 8, adj: [146, 21, 10, 20, 43, 80, 160, 65, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] }
+sample().without_vertex(4)	Graph { n: 7, adj: [2, 5, 10, 4, 32, 80, 32, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] }
+sample().contract(4, 5)	Graph { n: 7, adj: [18, 21, 10, 20, 43, 80, 32, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] }
+sample().edges().collect::<Vec<_>>()	[[0, 1], [0, 4], [1, 2], [1, 4], [2, 3], [3, 4], [4, 5], [5, 6], [6, 7]]
+sample().order()	8
+sample().size()	9
+sample().has_edge(4, 5)	true
+sample().neighbors(4)	43
+sample().degree(4)	4
+sample().vertex_set()	255
+IntPoly::from_coefficients(&[3, -7, 0, 11]).map(|p| (p.coefficients().to_vec(), p.coefficient(3), p.degree(), p.evaluate(-13)))	Ok(([3, -7, 0, 11], 11, 3, Ok(-24073)))
+TuttePoly::from_coefficients(1, 2, &[1, 2, 3, 4, 5, 6]).map(|p| (p.coefficient(1, 2), p.x_degree(), p.y_degree(), p.evaluate(-3, 7)))	Ok((6, 1, 2, Ok(-837)))
+VERSION	"0.2.0"
+Error::InvalidInput { name: "n", reason: "x" }	InvalidInput { name: "n", reason: "x" }

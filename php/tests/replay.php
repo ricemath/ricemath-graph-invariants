@@ -77,6 +77,13 @@ function check_error(string $expected, GraphInvariantsException $error): void
     check($error->reason !== '', 'missing reason');
 }
 
+/** @param list<string> $paths @return list<string> */
+function oracle_files(array $paths): array
+{
+    // Rust call pins have their own format and are checked by tests/plain_api.rs.
+    return array_values(array_filter($paths, static fn (string $path): bool => basename($path) !== 'plain_api.tsv'));
+}
+
 /**
  * Replay one file. Give the number of rows; add each replayed method to $seen.
  *
@@ -139,7 +146,12 @@ run_test('replay', static function (): void {
     $double = replay($root . '/tests/fixtures/values.tsv', true, false, $seen);
     $single = replay($root . '/tests/fixtures/values_f32.tsv', true, true, $seen);
     $more = 0;
-    foreach (glob($root . '/tests/data/*.tsv') ?: [] as $path) {
+    check(
+        oracle_files(['tests/data/plain_api.tsv', 'tests/data/extensions.tsv', 'tests/data/malformed.tsv'])
+            === ['tests/data/extensions.tsv', 'tests/data/malformed.tsv'],
+        'oracle discovery must exclude only Rust call pins and retain every oracle table for validation'
+    );
+    foreach (oracle_files(glob($root . '/tests/data/*.tsv') ?: []) as $path) {
         $more += replay($path, false, false, $seen);
     }
     // Name each method with no replay data; this is not a failure.
