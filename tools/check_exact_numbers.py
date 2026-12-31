@@ -5,7 +5,6 @@ from __future__ import annotations
 
 import re
 import sys
-from collections.abc import Iterator
 from fractions import Fraction
 from itertools import groupby
 from pathlib import Path
@@ -84,9 +83,11 @@ def tokens(text: str) -> Iterator[Token]:
 
 def token_end(text: str, start: int) -> int:
     """Find one lexical unit without treating tuple fields as decimals."""
-    if text.startswith("//", start) or text.startswith("#[cfg(test)]", start):
+    if text.startswith(("//", "#[cfg(test)]"), start):
         end = text.find("\n", start)
-        return len(text) if end < 0 else end
+        end = len(text) if end < 0 else end
+        if text.startswith("//", start) or text[start:end].strip() == "#[cfg(test)]":
+            return end
     if end := hidden_end(text, start):
         return end
     if text.startswith("..", start):
@@ -213,6 +214,8 @@ def failing_cases() -> tuple[str, ...]:
         '"#[cfg(test)]"; 0.1',
         "/* #[cfg(test)] */ 0.1",
         "1; #[cfg(test)]\n0.1",
+        "#[cfg(test)] const X: f64 = 0.1;",
+        "1; #[cfg(test)] 0.1;",
         '"// cited: not a comment"; 0.1',
         "/* // cited: not a line comment */ 0.1",
         'r#"// cited-begin: not a comment"#; 0.1',
