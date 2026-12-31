@@ -48,6 +48,9 @@ SPECIAL = ("functions.md", "under-construction.md", "bibliography.md")
 PLAIN = re.compile(r"\*\*In plain words:\*\*[ \t]*(.*?)(?:\n[ \t]*\n|\Z)", re.DOTALL)
 HEAD = re.compile(r"^###[ \t]+(.+?)[ \t]*$", re.MULTILINE)
 NOT_IN = re.compile(r"^Not in this language:[ \t]*(.+)$", re.MULTILINE)
+ABSENT = re.compile(
+    r"not (?:yet )?(?:on|in) (?:NuGet|Maven Central|npm|CPAN|PyPI|crates\.io)\b", re.IGNORECASE
+)
 USE = re.compile(r"^pub use (\w+)::(\{[^}]*\}|\w+);", re.MULTILINE | re.DOTALL)
 
 
@@ -135,6 +138,8 @@ def check_common(name: str, text: str) -> list[str]:
         errors.append(f"{name}: ## Release notes is missing")
     body = text.rsplit("\n## Technical notes", 1)[0]
     errors += [f"{name}: banned text '{b}'" for b in BANNED if b in body]
+    errors += [f"{name}: registry absence '{m.group(0)}' (write the install command instead)"
+               for m in ABSENT.finditer(body)]
     return errors
 
 
@@ -222,6 +227,11 @@ def self_test() -> int:
     for label, text in cases.items():
         assert check_page("p.md", text, ref, fns), label
     assert not check_page("p.md", good + "\n## Technical notes\nPLAN.md\n", ref, fns)
+    absent = good + "\nThe package is not on NuGet yet.\n"
+    errors = check_page("vb/README.md", absent, ref, fns)
+    assert any("vb/README.md" in e and "NuGet" in e for e in errors), errors
+    assert check_page("p.md", good + "\nNot in PyPI today.\n", ref, fns)
+    assert not check_page("p.md", good + "\nWhen it is in NuGet, run it.\n", ref, fns)
     skip = good.replace("### roof_area", "### other") + "\nNot in this language: RoofArea\n"
     assert not check_page("p.md", skip, ref, fns)
     prep = good.replace(MARKER, f"{MARKER}\n{PREP}", 1).replace("### roof_area", "### other")
