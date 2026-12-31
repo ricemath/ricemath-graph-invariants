@@ -29,7 +29,7 @@ const SPECIAL_I: [i128; 7] = [
     i64::MAX as i128 + 1,
     -(1 << 100),
 ];
-const SPECIAL_K: [u32; 5] = [0, 1, 2, 64, 200];
+const SPECIAL_K: [u32; 7] = [0, 1, 2, 64, 200, u32::MAX - 1, u32::MAX];
 
 /// Runs the call; a panic gives the name of the function.
 fn run<R: Debug>(name: &str, a: &dyn Debug, call: impl FnOnce() -> R) {
