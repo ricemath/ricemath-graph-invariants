@@ -267,6 +267,56 @@ fn guide_and_readme_links_resolve() {
     assert!(checked > 20);
 }
 
+#[test]
+fn worked_examples_page_has_complete_examples_and_results() {
+    // Given the worked examples page, when its examples are checked, then each has both language blocks and a result.
+    let page = include_str!("../docs/pages/examples.md");
+    assert!(page.starts_with("# Worked examples\n"));
+    let examples: Vec<_> = page.split("\n## ").skip(1).collect();
+    assert!(examples.len() >= 3);
+    for example in examples {
+        assert!(example.contains("```rust\n"), "missing Rust block");
+        assert!(example.contains("```python\n"), "missing Python block");
+        assert!(example.contains("```text\n"), "missing printed result");
+        let result = example
+            .split("```text\n")
+            .nth(1)
+            .and_then(|block| block.split("```").next())
+            .unwrap_or_default()
+            .trim();
+        assert!(!result.is_empty(), "empty printed result");
+        let meaning = example.split("```text").nth(1).unwrap_or_default();
+        assert!(meaning.split("```").nth(1).is_some_and(|tail| !tail.trim().is_empty()), "missing meaning");
+    }
+}
+
+#[test]
+fn worked_examples_rust_results_match_the_page() {
+    use ricemath_graph_invariants::{
+        Graph, adjacency_spectrum, chromatic_number, diameter, spanning_tree_count,
+    };
+
+    let outputs = [
+        format!("{} spanning trees", spanning_tree_count(&Graph::complete(4).unwrap()).unwrap()),
+        format!("{} channels", chromatic_number(&Graph::cycle(4).unwrap())),
+        format!("{} links", diameter(&Graph::cycle(6).unwrap()).unwrap()),
+    ];
+    let graph = Graph::path(3).unwrap();
+    let mut values = [0.0_f64; 3];
+    adjacency_spectrum(&graph, &mut values).unwrap();
+    let spectrum = format!("{values:.3?}");
+    let page = include_str!("../docs/pages/examples.md");
+    let expected: Vec<_> = page
+        .split("```text\n")
+        .skip(1)
+        .map(|block| block.split("```").next().unwrap_or_default().trim())
+        .collect();
+    assert_eq!(expected.len(), 4);
+    for (got, want) in outputs.iter().chain([&spectrum]).zip(expected) {
+        assert_eq!(got, want);
+    }
+}
+
 // ---- README examples: each block is run here and its printed text is compared with the block after it. ----
 
 thread_local! {
