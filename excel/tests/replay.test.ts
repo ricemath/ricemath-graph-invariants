@@ -88,7 +88,10 @@ await test("native R rows replay through every bound custom function", (): void 
   console.log(`Excel replay: ${String(replayed)} R rows; ${String(single)} f32 excluded`);
 });
 function oracleFiles(names: string[]): string[] {
-  return names.filter((name) => name.endsWith(".tsv") && !name.startsWith("values"));
+  // Rust call pins use a separate format and are checked by tests/plain_api.rs.
+  return names.filter(
+    (name) => name.endsWith(".tsv") && !name.startsWith("values") && name !== "plain_api.tsv",
+  );
 }
 await test("oracle discovery excludes Rust call pins and retains other TSVs for validation", (): void => {
   assert.deepEqual(
