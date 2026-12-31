@@ -72,7 +72,7 @@ def tokens(text: str) -> Iterator[Token]:
         end = token_end(text, position)
         fragment = text[position:end]
         line_start = text.rfind("\n", 0, position) + 1
-        if fragment == "#[cfg(test)]" and not text[line_start:position].strip():
+        if fragment.strip() == "#[cfg(test)]" and not text[line_start:position].strip():
             return
         if fragment.startswith("//"):
             yield Token("comment", fragment[2:].strip(), line)
@@ -154,6 +154,19 @@ def self_test() -> None:
         assert not check_text(source, "sample.rs"), source
     for source in failing_cases():
         assert check_text(source, "sample.rs"), source
+    for literal in (
+        "0.1_f64",
+        "0.1f32",
+        "1e-7",
+        "2.5e-3",
+        "3.1_41",
+        "1_000.1",
+        "1.1e0",
+    ):
+        diagnostic = f"sample.rs:3: literal {literal} is not exact; use a fraction or mark"
+        assert check_text(f"/* line one\nline two */ {literal};", "sample.rs") == [
+            diagnostic.replace(":3:", ":2:")
+        ]
     print("check_exact_numbers self-test: ok")
 
 
@@ -172,6 +185,7 @@ def passing_cases() -> tuple[str, ...]:
         '/* 0.1 /* 0.1 */ 0.1 */ r#"0.3"#',
         "3f64 + 2_f32 + 1_000.5",
         "#[cfg(test)]\n0.3",
+        "  #[cfg(test)]  \r\n0.3",
         "fn f<'a>(x: &'a f64) {}",
         "'x'; '\\''; '\\u{0030}'; b'0'; b\"0.1\"; br##\"0.1\"##",
         'r###"0.1\n#[cfg(test)]\n0.2"###; 1.0',
@@ -183,14 +197,24 @@ def passing_cases() -> tuple[str, ...]:
 def failing_cases() -> tuple[str, ...]:
     """List forbidden decimals and ineffective or empty marks."""
     return (
-        "0.3333333333333333", "0.1_f64", "0.1f32", "1e-7", "2.5e-3",
-        "3.1_41", "1_000.1", "1.1e0",
-        "0.1; // cited:", "0.1; // exact-ok:", "// cited-begin:",
-        "// exact-ok-begin:", "// cited-begin: source\n0.1\n// cited-end\n0.1",
+        "0.3333333333333333",
+        "0.1_f64",
+        "0.1f32",
+        "1e-7",
+        "2.5e-3",
+        "3.1_41",
+        "1_000.1",
+        "1.1e0",
+        "0.1; // cited:",
+        "0.1; // exact-ok:",
+        "// cited-begin:",
+        "// exact-ok-begin:",
+        "// cited-begin: source\n0.1\n// cited-end\n0.1",
         "0.1; // note: cited: x",
         "// exact-ok-begin: formula\n0.3\n// exact-ok-end\n0.3",
         '"#[cfg(test)]"; 0.1',
         "/* #[cfg(test)] */ 0.1",
+        "1; #[cfg(test)]\n0.1",
         "fn f<'a>(x: &'a f64) { 0.1; }",
         "1..2; 0.1; 1.max(2)",
     )
