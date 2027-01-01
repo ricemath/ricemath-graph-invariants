@@ -7,6 +7,7 @@ import (
 	"math"
 	"math/big"
 	"os"
+	"path/filepath"
 	"reflect"
 	"sort"
 	"strconv"
@@ -19,7 +20,7 @@ import (
 // Run replays all rows and rejects missing dispatch entries or untested callables.
 func Run(t *testing.T, path string, calls map[string]any) {
 	t.Helper()
-	body, err := os.ReadFile(path)
+	body, err := os.ReadFile(filepath.Clean(path))
 	if errors.Is(err, os.ErrNotExist) && os.Getenv("RICEMATH_REPO_TESTS") != "1" {
 		t.Skip("fresh rows absent from standalone package")
 	}
@@ -48,23 +49,7 @@ func Run(t *testing.T, path string, calls map[string]any) {
 			}
 			got, callErr := call(f, col)
 			where := variant + " " + col[1]
-			if col[4] != "-" && col[4] != "Exhausted" {
-				var invalid *pure.InvalidInputError
-				var none *pure.NoValueError
-				valid := col[4] == "NoValue" && errors.As(callErr, &none)
-				if field, yes := strings.CutPrefix(col[4], "InvalidInput:"); yes {
-					valid = errors.As(callErr, &invalid) && invalid.Name == field
-				}
-				if !valid {
-					t.Errorf("%s: want %s, got %v", where, col[4], callErr)
-				}
-			} else if callErr != nil {
-				t.Errorf("%s: unexpected %v", where, callErr)
-			} else if strings.HasSuffix(name, "_spectrum") {
-				checkSpectrum(t, where, got, col, strings.HasSuffix(variant, "_f32"))
-			} else if text := exactText(got); text != strings.ReplaceAll(col[5], ",", ";") {
-				t.Errorf("%s: got %s want %s", where, text, col[5])
-			}
+			checkValue(t, where, name, got, callErr, col, variant)
 			seen[variant] = true
 		}
 		count++
@@ -78,6 +63,27 @@ func Run(t *testing.T, path string, calls map[string]any) {
 		t.Fatal("no fresh rows")
 	}
 	t.Logf("%d fresh rows; %d callable forms", count, len(seen))
+}
+
+func checkValue(t *testing.T, where, name string, got any, callErr error, col []string, variant string) {
+	t.Helper()
+	if col[4] != "-" && col[4] != "Exhausted" {
+		var invalid *pure.InvalidInputError
+		var none *pure.NoValueError
+		valid := col[4] == "NoValue" && errors.As(callErr, &none)
+		if field, yes := strings.CutPrefix(col[4], "InvalidInput:"); yes {
+			valid = errors.As(callErr, &invalid) && invalid.Name == field
+		}
+		if !valid {
+			t.Errorf("%s: want %s, got %v", where, col[4], callErr)
+		}
+	} else if callErr != nil {
+		t.Errorf("%s: unexpected %v", where, callErr)
+	} else if strings.HasSuffix(name, "_spectrum") {
+		checkSpectrum(t, where, got, col, strings.HasSuffix(variant, "_f32"))
+	} else if text := exactText(got); text != strings.ReplaceAll(col[5], ",", ";") {
+		t.Errorf("%s: got %s want %s", where, text, col[5])
+	}
 }
 
 func call(f any, col []string) (any, error) {
@@ -163,7 +169,7 @@ func graph(text string) (pure.Graph, error) {
 func exactText(value any) string {
 	switch v := value.(type) {
 	case pure.IntPoly:
-		parts := []string{}
+		parts := make([]string, 0, len(v.Coefficients()))
 		for _, c := range v.Coefficients() {
 			parts = append(parts, c.String())
 		}
