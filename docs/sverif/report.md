@@ -246,3 +246,24 @@ number-form/C-header/keep/MEX checks passed. The new follow-up test also passed 
 unpacked crate, printing its skip line because docs/sverif is absent. The full project gate
 and the D7.7 checkout-local variant were not run in this session, as instructed; they remain
 factory verification. No grade is assigned by these repair results.
+
+## Recheck 5
+
+Each statement marked `yes` by a repair was run again on the base, not taken from the word `repaired`.
+
+| Finding | Command | Result |
+|---|---|---|
+| F2 (D5.1 to D5.5) | `cargo test --offline --locked -j 2 -p ricemath-graph-invariants-capi --test replay_fresh` | 2 passed, 0 failed |
+| F2 (D5.9 to D5.14) | from `go/`: `CGO_ENABLED=1 go test -tags ricemath_capi -run '^TestFreshReplay' -count=1 . ./cgo` | both packages `ok` (the release C library was built first) |
+| F2 (D5.16, D5.18) | `python3 -m pytest -q -p no:cacheprovider python/tests/test_replay.py -k 'fresh or extension or exposed'` | 4 passed |
+| Report and follow-up checks | `cargo test --offline --locked -j 2 --test sverif --test sverif_followups` | 22 passed and 2 passed, 0 ignored |
+
+F2: **closed** (recheck 5). The replay of the fresh cases through the C, Go, cgo and Python (ctypes) bindings passes against the independent column `o`. The run of the fresh replay in an installed pyo3 wheel is a factory step and is not part of this claim.
+
+F3: **B**, still open, two rows only:
+- D1.24 is a limit. An upstream function census needs a licence-compatible documentation source that is not in PROVENANCE.md, and this library's own inventory cannot replace it. It keeps its grade.
+- D7.7 stays SKIPPED. The checkout-local TMPDIR form of the gate was not run here, because the whole gate is not allowed in this session. The factory must record its exit status and last line.
+
+No check showed that the code is wrong. The lowest grade of the open findings is B.
+
+SVERIF: B 2027-01-01 a11fa545a69dbc5b57fed57eef16f6fd17480788
