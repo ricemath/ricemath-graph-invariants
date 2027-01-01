@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Kotlin package gate: generator check, build over the Java classes, tests, page example.
 set -euo pipefail
+command -v kotlinc >/dev/null 2>&1 || { echo "MISSING TOOL: kotlinc" >&2; exit 1; }
 cd "$(dirname "$0")/.."
-command -v kotlinc >/dev/null 2>&1 || { echo "SKIPPED: Kotlin: kotlinc is not installed, nothing was tested"; exit 0; }
 for tool in java javac; do
   command -v "$tool" >/dev/null 2>&1 || { echo "Kotlin: required tool $tool is not installed" >&2; exit 1; }
 done
