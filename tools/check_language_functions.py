@@ -81,7 +81,7 @@ def functions(root: Path) -> list[str]:
         del pieces[:size]
     while parts:  # another start that nine of ten names have
         first, count = Counter(p[0] for p in parts).most_common(1)[0]
-        if count < max(0.9 * len(parts), 3):
+        if count < max((9 / 10) * len(parts), 3):
             break
         parts = [p[1:] if p[0] == first and len(p) > 1 else p for p in parts]
     return sorted({n for p in parts if not HELPER.fullmatch(n := "_".join(p))})

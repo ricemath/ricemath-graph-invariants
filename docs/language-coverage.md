@@ -15,3 +15,7 @@ The check compares the functions in the C header with the names in each language
 | perl | graph_hypercube | the name is Graph::hypercube |
 | perl | graph_grid | the name is Graph::grid |
 | perl | graph_petersen | the name is Graph::petersen |
+| ada | adjacency_spectrum_f32 | the name is Float_Spectrum.Adjacency_Spectrum |
+| ada | laplacian_spectrum_f32 | the name is Float_Spectrum.Laplacian_Spectrum |
+| ada | signless_laplacian_spectrum_f32 | the name is Float_Spectrum.Signless_Laplacian_Spectrum |
+| ada | normalized_laplacian_spectrum_f32 | the name is Float_Spectrum.Normalized_Laplacian_Spectrum |

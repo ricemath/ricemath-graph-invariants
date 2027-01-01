@@ -13,3 +13,5 @@ src/poly.rs
 src/spectrum.rs
 src/trees.rs
 src/tutte.rs
+tools/check_language_functions.py
+tests/language_functions.rs

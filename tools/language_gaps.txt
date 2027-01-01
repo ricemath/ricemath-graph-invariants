@@ -1,6 +1,6 @@
 # Functions of the C header that a language does not have yet. Write them; add no line.
 acyclic_orientation_count_f32: ada cobol excel excel-xll go perl r wasm
-adjacency_spectrum_f32: ada cobol excel excel-xll perl
+adjacency_spectrum_f32: cobol excel excel-xll perl
 center_f32: ada cobol excel excel-xll go perl r wasm
 chromatic_index_f32: ada cobol excel excel-xll go perl r wasm
 degree_distance_f32: ada cobol excel excel-xll go perl r wasm
@@ -29,17 +29,17 @@ labeled_bicoloured_graph_count_f32: ada cobol excel excel-xll go perl r wasm
 labeled_even_graph_count_f32: ada cobol excel excel-xll go perl r wasm
 labeled_forest_count_f32: ada cobol excel excel-xll go perl r wasm
 labeled_rooted_tree_count_f32: ada cobol excel excel-xll go perl r wasm
-laplacian_spectrum_f32: ada cobol excel excel-xll perl
+laplacian_spectrum_f32: cobol excel excel-xll perl
 line_graph_f32: ada cobol excel excel-xll go perl r wasm
 matching_number_f32: ada cobol excel excel-xll go perl r wasm
 maximum_matching: matlab
 maximum_matching_f32: ada cobol excel excel-xll go matlab perl r wasm
-normalized_laplacian_spectrum_f32: ada cobol excel excel-xll perl
+normalized_laplacian_spectrum_f32: cobol excel excel-xll perl
 odd_girth_f32: ada cobol excel excel-xll go perl r wasm
 periphery_f32: ada cobol excel excel-xll go perl r wasm
 proper_colouring_count_f32: ada cobol excel excel-xll go perl r wasm
 reliability_polynomial_f32: ada cobol excel excel-xll go perl r wasm
-signless_laplacian_spectrum_f32: ada cobol excel excel-xll perl
+signless_laplacian_spectrum_f32: cobol excel excel-xll perl
 unlabeled_connected_graph_count_f32: ada cobol excel excel-xll go perl r wasm
 unlabeled_forest_count_f32: ada cobol excel excel-xll go perl r wasm
 unlabeled_rooted_tree_count_f32: ada cobol excel excel-xll go perl r wasm
