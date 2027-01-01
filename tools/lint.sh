@@ -194,7 +194,7 @@ prettier --config excel/package.json --check excel
 LINT_BODY
 }
 
-lint_excel-xll() {
+lint_excel_xll() {
     bash -euo pipefail -s -- "$OUT" "$JS" <<'LINT_BODY'
 OUT=$1
 JS_TOOLS=${2%/node_modules}
@@ -229,7 +229,7 @@ esac
 for language in $LANGUAGES; do
     [ -d "$language" ] && printf '%s\n' $selected | grep -qx "$language" || continue
     if [ "${1-}" = --list ]; then echo "$language"; continue; fi
-    (lint_"$language") >"$OUT/$language.txt" 2>&1 || { cat "$OUT/$language.txt"; echo "lint: $language has findings"; touch "$OUT/red"; }
+    (case "$language" in excel-xll) lint_excel_xll ;; *) lint_"$language" ;; esac) >"$OUT/$language.txt" 2>&1 || { cat "$OUT/$language.txt"; echo "lint: $language has findings"; touch "$OUT/red"; }
     echo "lint: $language is done"
 done
 test ! -e "$OUT/red"
