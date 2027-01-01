@@ -106,7 +106,8 @@ def run(function: Function, entry: Entry) -> object:
     graph = vars(sys.modules[function.__module__]).get("Graph")
     arguments = entry["example"]["arguments"]
     kinds.setdefault("g", graph)
-    return simple(function(**{k: build(kinds.get(k), v) for k, v in arguments.items()}))
+    order = inspect.signature(function).parameters  # by position: a ctypes name may differ
+    return simple(function(*[build(kinds.get(k), arguments[k]) for k in order]))
 
 
 def search(entries: list[Entry], question: str) -> list[str]:
