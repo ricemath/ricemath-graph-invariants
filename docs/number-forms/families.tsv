@@ -1,0 +1,13 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+labeled_graph_count	-	-	-	-	-			no real number
+connected_labeled_graph_count	-	-	-	-	-			no real number
+labeled_tree_count	-	-	-	-	-			no real number
+unlabeled_graph_count	-	-	-	-	-			no real number
+unlabeled_tree_count	-	-	-	-	-			no real number
+labeled_rooted_tree_count	-	-	-	-	-			no real number
+labeled_forest_count	-	-	-	-	-			no real number
+unlabeled_rooted_tree_count	-	-	-	-	-			no real number
+unlabeled_connected_graph_count	-	-	-	-	-			no real number
+unlabeled_forest_count	-	-	-	-	-			no real number
+labeled_even_graph_count	-	-	-	-	-			no real number
+labeled_bicoloured_graph_count	-	-	-	-	-			no real number

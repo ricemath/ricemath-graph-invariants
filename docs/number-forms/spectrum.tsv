@@ -1,0 +1,5 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+adjacency_spectrum	-	native	-	-	-			no real number
+laplacian_spectrum	-	native	-	-	-			no real number
+signless_laplacian_spectrum	-	native	-	-	-			no real number
+normalized_laplacian_spectrum	-	native	-	-	-			no real number
