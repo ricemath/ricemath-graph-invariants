@@ -1122,6 +1122,8 @@ Square roots use `libm`. All other functions use exact integers.
 `TuttePoly` keeps exact `u64` coefficients of `x^i y^j`.
 The library allocates nothing.
 
+For numeric functions that have these forms, plain `name` takes `f64`; `name_f32` takes `f32` and rounds once; `name_u` takes measured numbers; `name_ratio` takes integers and exact ratios. As schematic value-preserving examples: `name(0.5)` gives `0.5`, `name_f32(0.5_f32)` gives `0.5_f32`, `name_u(0.5)` gives `0.5`, and `name_ratio((1, 2))` gives exact `1/2`. A ratio result is exact when its list entry says `exact`. A 64-bit integer that `f64` cannot hold is an error. The list is in `docs/number-forms.tsv`.
+
 ## Accuracy
 
 The tests compare the results of the library with values from independent calculations.
