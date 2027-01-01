@@ -774,6 +774,25 @@ A Rust panic is a `WebAssembly.RuntimeError`.
 - A `Graph` has `n` (a `number`) and `adjacency` (a `Uint32Array`).
 - Chromatic, Tutte, matching, independence and clique calculations have exponential cost.
 
+### Which forms exist
+
+The list `docs/number-forms.tsv` says which forms of a number each function has. In this package only the four spectrum functions have a second form: single precision (`f32`), which is the `m.f32` object. It rounds each value to a single-precision number and gives a `Float64Array`. Every other function has only its plain form. There is no `nameF32`, no `nameRatio` and no integer form, for these reasons:
+
+- The other functions take a graph or a whole number, and give a whole number, a polynomial, a yes-or-no answer or a graph. They have no real number to round, so a single-precision form or a ratio form would change nothing.
+- An exact result is already a `bigint`, so it needs no ratio.
+- A result that is a whole number has no uncertainty, so there is no uncertain form.
+
+One example of each form that exists. The output is in the comments.
+
+```js
+const g = m.graphs.complete(3);
+console.log(Array.from(m.adjacencySpectrum(g), (v) => v.toFixed(6)).join(' ')); // -1.000000 -1.000000 2.000000
+console.log(Array.from(m.f32.adjacencySpectrum(g), (v) => v.toFixed(6)).join(' ')); // -1.000000 -1.000000 2.000000
+console.log(m.spanningTreeCount(g)); // 3n
+```
+
+A test reads the list and fails when a row gets a form that this package does not have.
+
 ## Accuracy
 
 Exact results have no error. They are whole numbers, and a result that is too big for 128 bits is an error.
