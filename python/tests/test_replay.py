@@ -47,7 +47,10 @@ FUNCTIONS = {
     "adjacency_spectrum": (gi.adjacency_spectrum, _spectrum_words),
     "laplacian_spectrum": (gi.laplacian_spectrum, _spectrum_words),
     "signless_laplacian_spectrum": (gi.signless_laplacian_spectrum, _spectrum_words),
-    "normalized_laplacian_spectrum": (gi.normalized_laplacian_spectrum, _spectrum_words),
+    "normalized_laplacian_spectrum": (
+        gi.normalized_laplacian_spectrum,
+        _spectrum_words,
+    ),
     "characteristic_polynomial": (gi.characteristic_polynomial, _polynomial_words),
     "laplacian_characteristic_polynomial": (
         gi.laplacian_characteristic_polynomial,
@@ -126,7 +129,13 @@ def _short_spectrum(row: FixtureRow, graph: gi.Graph) -> tuple[float, ...]:
     c_graph = native.Graph(graph.n, (native.u32 * 32)(*graph.adjacency))
     values, count, detail = (scalar * 32)(), native.size(), native.Detail()
     check(
-        function(ct.byref(c_graph), values, row.arguments[33], ct.byref(count), ct.byref(detail)),
+        function(
+            ct.byref(c_graph),
+            values,
+            row.arguments[33],
+            ct.byref(count),
+            ct.byref(detail),
+        ),
         detail,
     )
     return tuple(values[: count.value])
@@ -206,7 +215,7 @@ def test_comparison_rejects_differences() -> None:
 _ROOT = Path(__file__).resolve().parents[2]
 # The package __all__, read through vars() so a static checker accepts it.
 _PUBLIC: list[str] = list(vars(gi)["__all__"])
-_EXTENSION_MARK = "ctypes extension inventory: not exposed (exempt, not inferred):"
+_EXTENSION_MARK = "ctypes extension inventory: exposed:"
 
 
 def _extension_names() -> set[str]:
@@ -236,7 +245,14 @@ def test_exposed_functions_all_replayed() -> None:
     The 34 extension functions have no Rust fixture word stream; test_reference_data.py
     compares them with tests/data instead.
     """
-    constructors = {"complete", "complete_bipartite", "cycle", "empty", "from_edges", "grid"}
+    constructors = {
+        "complete",
+        "complete_bipartite",
+        "cycle",
+        "empty",
+        "from_edges",
+        "grid",
+    }
     constructors |= {"hypercube", "path", "petersen", "star", "wheel"}
     names = {
         name.removesuffix("_f32")
@@ -248,10 +264,113 @@ def test_exposed_functions_all_replayed() -> None:
     assert names - _extension_names() == FUNCTIONS.keys()
 
 
-def test_report_names_extensions_not_exposed() -> None:
-    """Given docs/sverif/report.md, when read, then each extension function is named not exposed."""
+def test_report_names_extensions_exposed() -> None:
+    """Given docs/sverif/report.md, when read, then each extension function is named exposed."""
     report = (_ROOT / "docs" / "sverif" / "report.md").read_text(encoding="utf-8")
     line = next((x for x in report.splitlines() if _EXTENSION_MARK in x), None)
     assert line is not None, f"report lacks {_EXTENSION_MARK!r}"
     listed = {w.strip("`.,; ") for w in line.split(_EXTENSION_MARK, 1)[1].split(",")}
     assert listed == _extension_names()
+
+
+def test_fresh_rows_replay() -> None:
+    """Given fresh oracle rows, every exposed computation agrees, including f32 spectra."""
+    path = _ROOT / "tests" / "sverif" / "generated" / "fresh_points.tsv"
+    if not path.parent.is_dir():
+        pytest.skip("fresh rows absent from the installed package")
+    seen = set()
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if not line or line.startswith(("#", "function\t")):
+            continue
+        name, case, graph, ints, error, oracle, _x, k64, k32, _s = line.split("\t")
+        variants = [name, name + "_f32"] if name.endswith("_spectrum") else [name]
+        for variant in variants:
+            function = getattr(gi, variant, None)
+            assert callable(function), f"{variant}: no public dispatch"
+            seen.add(variant)
+            args = () if ints == "-" else tuple(map(int, ints.split(";")))
+            if graph == "-":
+                arguments = args
+            else:
+                n, _, edges = graph.partition(":")
+                pairs = [
+                    (int(u), int(v))
+                    for e in edges.split(",")
+                    if e not in ("", "-")
+                    for u, v in (e.split("-"),)
+                ]
+                arguments = (gi.from_edges(int(n), pairs), *args)
+            # Spectrum wrappers allocate their output; `ints` is the oracle buffer length.
+            if name.endswith("_spectrum"):
+                arguments = arguments[:1]
+            if error not in ("-", "Exhausted"):
+                kind, _, field = error.partition(":")
+                cls = gi.NoValueError if kind == "NoValue" else gi.InvalidInputError
+                with pytest.raises(cls) as raised:
+                    function(*arguments)
+                assert not field or raised.value.field == field
+                continue
+            value = function(*arguments)
+            if name.endswith("_spectrum"):
+                assert isinstance(value, tuple), (variant, case)
+                expected = tuple(map(float, oracle.split(";")))
+                scale = max(1.0, *(abs(v) for v in expected))
+                narrow = variant.endswith("_f32")
+                bound = float(k32 if narrow else k64) * 2.0 ** (-23 if narrow else -52) * scale
+                assert len(value) == len(expected), (variant, case)
+                assert all(abs(a - b) <= bound for a, b in zip(value, expected, strict=True)), (
+                    variant,
+                    case,
+                )
+            else:
+                assert _fresh_text(name, value) == oracle.replace(",", ";"), (
+                    variant,
+                    case,
+                )
+    constructors = {
+        "complete",
+        "complete_bipartite",
+        "cycle",
+        "empty",
+        "from_edges",
+        "grid",
+    }
+    constructors |= {"hypercube", "path", "petersen", "star", "wheel"}
+    exposed = {
+        n
+        for n in _PUBLIC
+        if callable(getattr(gi, n))
+        and not isinstance(getattr(gi, n), type)
+        and n not in constructors
+    }
+    assert seen == exposed, f"fresh coverage: {seen ^ exposed}"
+
+
+def _fresh_text(name: str, value: object) -> str:
+    """Write a Python result in the fresh oracle's exact text representation."""
+    if name == "maximum_matching":
+        assert isinstance(value, tuple)
+        return str(len(value))
+    if name in ("center", "periphery"):
+        assert isinstance(value, tuple)
+        return str(sum(1 << v for v in value))
+    if name == "line_graph":
+        assert isinstance(value, gi.Graph)
+        degrees = sorted(a.bit_count() for a in value.adjacency[: value.n])
+        return ";".join(map(str, (value.n, sum(degrees) // 2, *degrees)))
+    if name == "tutte_polynomial":
+        assert isinstance(value, gi.Tutte)
+        return ";".join(
+            map(
+                str,
+                (
+                    value.x_degree,
+                    value.y_degree,
+                    *chain.from_iterable(value.coefficients),
+                ),
+            )
+        )
+    if isinstance(value, tuple):
+        return ";".join(map(str, value))
+    assert isinstance(value, int)
+    return str(int(value))
