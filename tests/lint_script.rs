@@ -127,6 +127,17 @@ fn untracked_and_committed_changes_select_only_their_language() -> TestResult {
     let temp = sandbox(&source)?;
     stub(&temp.0, "node", 0)?;
     fs::write(temp.0.join("wasm/new.js"), "const y = 2;\n")?;
+    // A finding in the new file proves that untracked files are also checked.
+    fs::write(
+        temp.0.join("bin/node"),
+        r#"#!/bin/sh
+case "$2" in wasm/new.js) exit 8 ;; esac
+"#,
+    )?;
+    let finding = run(&temp.0, &[]);
+    assert_eq!(finding.status.code(), Some(1));
+    assert!(String::from_utf8(finding.stdout)?.contains("lint: wasm has findings"));
+    stub(&temp.0, "node", 0)?;
     for committed in [false, true] {
         if committed {
             git(&temp.0, &["add", "wasm/new.js"]);
