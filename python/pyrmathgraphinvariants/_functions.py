@@ -87,19 +87,25 @@ def _with_integer(name: str, argument: str, output: type) -> Callable:
     function = getattr(native.LIB, "rm_graphinv_" + name)
     limit = 2**32 - 1 if argument == "k" else ct.c_size_t(-1).value
 
-    signature = Signature([Parameter(p, Parameter.POSITIONAL_OR_KEYWORD) for p in ("g", argument)])
-
-    def call(*args: Graph | int, **kwargs: Graph | int) -> int:
-        g, k = signature.bind(*args, **kwargs).arguments.values()
-        value = _unsigned(k, argument, limit)  # type: ignore[arg-type]
+    def run(g: Graph, k: int) -> int:
+        value = _unsigned(k, argument, limit)
         if argument == "v":
-            value = _size(k)  # type: ignore[arg-type]
+            value = _size(k)
         result = _run(function, [ct.byref(_graph(g)), value], output())
         return result.hi << 64 | result.lo if output is native.U128 else result.value  # type: ignore[attr-defined]
 
+    if argument == "v":
+
+        def call(g: Graph, v: int) -> int:
+            return run(g, v)
+
+    else:
+
+        def call(g: Graph, k: int) -> int:
+            return run(g, k)
+
     call.__name__ = call.__qualname__ = name
     call.__doc__ = f"Return {name.replace('_', ' ')} of a graph and the integer `{argument}`."
-    vars(call).update(__signature__=signature)
     return call
 
 
