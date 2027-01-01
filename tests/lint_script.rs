@@ -37,6 +37,7 @@ fn git(root: &Path, args: &[&str]) {
     let output = Command::new("git")
         .args(args)
         .current_dir(root)
+        .env("PATH", "/usr/bin:/bin")
         .env("GIT_CONFIG_NOSYSTEM", "1")
         .env("GIT_CONFIG_GLOBAL", "/dev/null")
         .output()
@@ -63,6 +64,7 @@ fn sandbox(source: &Path) -> Result<Sandbox, Box<dyn Error>> {
     ] {
         let found = Command::new("/bin/sh")
             .args(["-c", "command -v \"$1\"", "find-tool", tool])
+            .env("PATH", "/usr/bin:/bin")
             .output()?;
         assert!(
             found.status.success(),
