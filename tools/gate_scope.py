@@ -82,6 +82,11 @@ def owner(name: str) -> str | None:
     # This page supplies the example tested by the C library steps.
     if name == "docs/c-api.md":
         return None
+    return language_owner(name)
+
+
+def language_owner(name: str) -> str | None:
+    """Return the owner of a path that is not a test or a shared page."""
     for lang, (_, folders, stems) in LANGUAGES.items():
         if name.startswith(folders):
             return lang

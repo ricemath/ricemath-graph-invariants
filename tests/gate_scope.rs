@@ -42,7 +42,10 @@ fn gate_scope_review_path_rules() {
         return;
     }
     let out = Command::new("python3")
-        .args(["-I", "-c", r#"
+        .args([
+            "-I",
+            "-c",
+            r"
 import runpy
 scope = runpy.run_path('tools/gate_scope.py')
 kept = scope['kept']
@@ -58,7 +61,8 @@ for path in ('src/lib.rs', 'capi/src/lib.rs', 'tools/gate.d/40-shared.sh', 'unkn
 assert kept(['AGENTS.md', 'README.md', 'docs/design.md']) == set()
 assert kept(['tools/language_gaps/php.txt']) == {'php'}
 print('review path rules: ok')
-"#])
+",
+        ])
         .current_dir(root)
         .output()
         .expect("python3 checks review scope paths");
