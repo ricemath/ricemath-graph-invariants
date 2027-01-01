@@ -34,7 +34,7 @@ fn script() -> Option<PathBuf> {
 }
 
 fn git(root: &Path, args: &[&str]) {
-    let output = Command::new("/usr/bin/git")
+    let output = Command::new("git")
         .args(args)
         .current_dir(root)
         .env("GIT_CONFIG_NOSYSTEM", "1")
@@ -61,7 +61,15 @@ fn sandbox(source: &Path) -> Result<Sandbox, Box<dyn Error>> {
     for tool in [
         "git", "dirname", "mktemp", "sort", "cut", "grep", "cat", "touch", "rm",
     ] {
-        symlink(format!("/usr/bin/{tool}"), temp.0.join("bin").join(tool))?;
+        let found = Command::new("/bin/sh")
+            .args(["-c", "command -v \"$1\"", "find-tool", tool])
+            .output()?;
+        assert!(
+            found.status.success(),
+            "required test utility {tool} is missing"
+        );
+        let path = String::from_utf8(found.stdout)?;
+        symlink(path.trim(), temp.0.join("bin").join(tool))?;
     }
     git(&temp.0, &["init", "-q"]);
     git(&temp.0, &["add", "tools", "wasm", "go"]);
@@ -189,5 +197,27 @@ fn missing_tool_fails() -> TestResult {
     let output = run(&temp.0, &["wasm"]);
     assert_eq!(output.status.code(), Some(1));
     assert!(String::from_utf8(output.stdout)?.contains("lint: wasm has findings"));
+    Ok(())
+}
+
+#[test]
+fn all_languages_run_after_a_finding_and_list_only_names_them() -> TestResult {
+    // Given two languages, when all lint runs, then a finding does not hide the other check.
+    let Some(source) = script() else {
+        return Ok(());
+    };
+    let temp = sandbox(&source)?;
+    symlink("/bin/bash", temp.0.join("bin/bash"))?;
+    stub(&temp.0, "node", 9)?;
+    stub(&temp.0, "gofumpt", 0)?;
+    stub(&temp.0, "goimports", 0)?;
+    let output = run(&temp.0, &["--all"]);
+    assert_eq!(output.status.code(), Some(1));
+    let text = String::from_utf8(output.stdout)?;
+    assert!(text.contains("lint: wasm has findings"), "{text}");
+    assert!(text.contains("lint: go is done"), "{text}");
+    let listed = run(&temp.0, &["--list"]);
+    assert!(listed.status.success(), "{listed:?}");
+    assert_eq!(String::from_utf8(listed.stdout)?, "wasm\ngo\n");
     Ok(())
 }
