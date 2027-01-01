@@ -236,3 +236,13 @@ The D5 repairs use the existing independent fresh oracle without changing fixtur
 
 ctypes extension inventory: exposed: acyclic_orientation_count, center, chromatic_index, closed_walk_count, degree_distance, distance_characteristic_polynomial, domination_number, domination_polynomial, eccentricity, edge_cover_number, flow_polynomial, gutman_index, hosoya_index, hyper_wiener_index, independent_domination_number, is_bipartite, labeled_bicoloured_graph_count, labeled_even_graph_count, labeled_forest_count, labeled_rooted_tree_count, line_graph, matching_number, maximum_matching, odd_girth, periphery, proper_colouring_count, reliability_polynomial, seidel_characteristic_polynomial, signless_laplacian_characteristic_polynomial, unlabeled_connected_graph_count, unlabeled_forest_count, unlabeled_rooted_tree_count, vertex_cover_number, walk_count.
 Both backend implementations expose this inventory; the installed pyo3 wheel run is left to the factory. The earlier not-exposed observations above describe historical revisions.
+
+Focused repair validation: the Rust verification suite passed 22 tests and the follow-up
+disposition suite passed 2, under both std and no_std. The C fresh replay and missing-dispatch
+regression passed (2 tests). Go and cgo fresh replay passed with the race detector;
+golangci-lint reported 0 issues. Python reference-data and replay tests passed 1114 tests.
+Focused Rust clippy, formatting, fixture manifest, bibliography, exact-number and generated
+number-form/C-header/keep/MEX checks passed. The new follow-up test also passed in the
+unpacked crate, printing its skip line because docs/sverif is absent. The full project gate
+and the D7.7 checkout-local variant were not run in this session, as instructed; they remain
+factory verification. No grade is assigned by these repair results.
