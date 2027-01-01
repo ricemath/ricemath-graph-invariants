@@ -1,0 +1,80 @@
+package graphinvariants_test
+
+import (
+	"testing"
+
+	pure "ricemath.com/graph-invariants"
+	"ricemath.com/graph-invariants/internal/fresh"
+)
+
+// Given fresh oracle rows, each callable must reproduce the value or named error.
+func TestFreshReplay(t *testing.T) {
+	calls := map[string]any{
+		"characteristic_polynomial":                    pure.CharacteristicPolynomial,
+		"laplacian_characteristic_polynomial":          pure.LaplacianCharacteristicPolynomial,
+		"signless_laplacian_characteristic_polynomial": pure.SignlessLaplacianCharacteristicPolynomial,
+		"distance_characteristic_polynomial":           pure.DistanceCharacteristicPolynomial,
+		"seidel_characteristic_polynomial":             pure.SeidelCharacteristicPolynomial,
+		"walk_count":                                   pure.WalkCount,
+		"closed_walk_count":                            pure.ClosedWalkCount,
+		"chromatic_polynomial":                         pure.ChromaticPolynomial,
+		"chromatic_number":                             pure.ChromaticNumber,
+		"line_graph":                                   pure.LineGraph,
+		"chromatic_index":                              pure.ChromaticIndex,
+		"acyclic_orientation_count":                    pure.AcyclicOrientationCount,
+		"proper_colouring_count":                       pure.ProperColouringCount,
+		"labeled_graph_count":                          pure.LabeledGraphCount,
+		"connected_labeled_graph_count":                pure.ConnectedLabeledGraphCount,
+		"labeled_tree_count":                           pure.LabeledTreeCount,
+		"unlabeled_graph_count":                        pure.UnlabeledGraphCount,
+		"unlabeled_tree_count":                         pure.UnlabeledTreeCount,
+		"labeled_rooted_tree_count":                    pure.LabeledRootedTreeCount,
+		"labeled_forest_count":                         pure.LabeledForestCount,
+		"unlabeled_rooted_tree_count":                  pure.UnlabeledRootedTreeCount,
+		"unlabeled_connected_graph_count":              pure.UnlabeledConnectedGraphCount,
+		"unlabeled_forest_count":                       pure.UnlabeledForestCount,
+		"labeled_even_graph_count":                     pure.LabeledEvenGraphCount,
+		"labeled_bicoloured_graph_count":               pure.LabeledBicolouredGraphCount,
+		"independence_polynomial":                      pure.IndependencePolynomial,
+		"clique_polynomial":                            pure.CliquePolynomial,
+		"independence_number":                          pure.IndependenceNumber,
+		"clique_number":                                pure.CliqueNumber,
+		"domination_polynomial":                        pure.DominationPolynomial,
+		"domination_number":                            pure.DominationNumber,
+		"independent_domination_number":                pure.IndependentDominationNumber,
+		"vertex_cover_number":                          pure.VertexCoverNumber,
+		"matching_polynomial":                          pure.MatchingPolynomial,
+		"perfect_matching_count":                       pure.PerfectMatchingCount,
+		"matching_number":                              pure.MatchingNumber,
+		"maximum_matching":                             pure.MaximumMatching,
+		"hosoya_index":                                 pure.HosoyaIndex,
+		"edge_cover_number":                            pure.EdgeCoverNumber,
+		"component_count":                              pure.ComponentCount,
+		"diameter":                                     pure.Diameter,
+		"radius":                                       pure.Radius,
+		"wiener_index":                                 pure.WienerIndex,
+		"girth":                                        pure.Girth,
+		"triangle_count":                               pure.TriangleCount,
+		"eccentricity":                                 pure.Eccentricity,
+		"center":                                       pure.Center,
+		"periphery":                                    pure.Periphery,
+		"is_bipartite":                                 pure.IsBipartite,
+		"odd_girth":                                    pure.OddGirth,
+		"hyper_wiener_index":                           pure.HyperWienerIndex,
+		"degree_distance":                              pure.DegreeDistance,
+		"gutman_index":                                 pure.GutmanIndex,
+		"spanning_tree_count":                          pure.SpanningTreeCount,
+		"tutte_polynomial":                             pure.TuttePolynomial,
+		"flow_polynomial":                              pure.FlowPolynomial,
+		"reliability_polynomial":                       pure.ReliabilityPolynomial,
+		"adjacency_spectrum":                           pure.AdjacencySpectrum[float64],
+		"adjacency_spectrum_f32":                       pure.AdjacencySpectrum[float32],
+		"laplacian_spectrum":                           pure.LaplacianSpectrum[float64],
+		"laplacian_spectrum_f32":                       pure.LaplacianSpectrum[float32],
+		"signless_laplacian_spectrum":                  pure.SignlessLaplacianSpectrum[float64],
+		"signless_laplacian_spectrum_f32":              pure.SignlessLaplacianSpectrum[float32],
+		"normalized_laplacian_spectrum":                pure.NormalizedLaplacianSpectrum[float64],
+		"normalized_laplacian_spectrum_f32":            pure.NormalizedLaplacianSpectrum[float32],
+	}
+	fresh.Run(t, "../tests/sverif/generated/fresh_points.tsv", calls)
+}
