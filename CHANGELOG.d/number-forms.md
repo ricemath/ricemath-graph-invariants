@@ -1,0 +1,1 @@
+- Add the number-forms generator and its gate check for generated `f32` and ratio forms.
