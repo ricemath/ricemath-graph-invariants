@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pyrmathgraphinvariants as gi
 
-EXPORTS = getattr(gi, "__all__")
+EXPORTS = vars(gi)["__all__"]
 
 LIST = Path(__file__).resolve().parents[2] / "docs" / "number-forms.tsv"
 FORM_COLUMNS = ("f64", "f32", "uncertain", "ratio", "integer")
