@@ -95,6 +95,10 @@ fn header_names_spellings_and_exception_rules() {
     include.mkdir(parents=True)
     (include / 'ricemath_graphinv.h').write_text('// rm_graphinv_fake(void)\nint rm_graphinv_radius(void);\nint rm_graphinv_girth(void);\nint rm_graphinv_error_kind(void);\n')
     assert g['functions'](root) == ['girth', 'radius']
+    page = root / g['TABLE']
+    page.parent.mkdir()
+    page.write_text('| language | function | reason |\n| go | *_u | the name is RadiusMeasured |\n| go | radius |\n| unknown | radius | unsupported language |\n')
+    assert g['exceptions'](root) == [('go', '*_u', 'the name is RadiusMeasured')]
 assert 'radiussingle' in g['spellings']('radius_f32')
 assert 'radiusf32u' in g['spellings']('radius_f32_u')
 lost = {('go', 'radius_u')}
