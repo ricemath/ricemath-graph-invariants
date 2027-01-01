@@ -234,6 +234,9 @@ cmp NOTICE python/NOTICE
 step "each public function is in a spec, each spec names a function module (standard-library check)"
 python3 -I tools/check_specs.py
 
+step "number forms are complete and current (standard-library check)"
+python3 -I tools/gen_number_forms.py --check --complete
+
 step "bibliography: sources and methods of the public functions (standard-library check)"
 python3 -I tools/bibliography.py --check
 
