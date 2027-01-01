@@ -73,8 +73,9 @@ def build(kind: object, value: object) -> object:
     return value
 
 
-def simple(value: object) -> object:
+def simple(item: object) -> object:
     """Return a result as JSON data: a record is an object of names."""
+    value = typing.cast("typing.Any", item)
     if hasattr(value, "_asdict"):
         return {k: simple(v) for k, v in value._asdict().items()}
     if hasattr(value, "adjacency") and hasattr(value, "n"):  # a graph: its edges
@@ -193,6 +194,15 @@ def self_test(data: Entry, questions: list[list[str]], functions: dict[str, Func
     ]
 
 
+def dump(data: Entry) -> str:
+    """Write the data with one line for each group and each function."""
+    lines = ["{", f' "library": {json.dumps(data["library"])},']
+    for key in ("groups", "functions"):
+        body = ",\n".join("  " + json.dumps(x, ensure_ascii=False) for x in data[key])
+        lines.append(f' "{key}": [\n{body}\n ]' + ("," if key == "groups" else ""))
+    return "\n".join(lines) + "\n}\n"
+
+
 def main() -> None:
     """Run the check that the arguments name."""
     package = importlib.import_module(sys.argv[1])
@@ -204,7 +214,7 @@ def main() -> None:
     if mode == "--write":
         for entry in data["functions"]:
             entry["example"]["result"] = run(functions[entry["function"]], entry)
-        text = json.dumps(data, indent=1, ensure_ascii=False) + "\n"
+        text = dump(data)
         source.write_text(text, encoding="utf-8")
         target.write_text(text, encoding="utf-8")
     errors = (self_test if mode == "--self-test" else check)(data, questions, functions)
