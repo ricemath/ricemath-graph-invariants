@@ -15,6 +15,7 @@ static void check(int passed, const char *name) {
 #define OK(call) CHECK((call) == 0)
 #define OFFSET(type, field, value) CHECK(offsetof(type, field) == (value))
 static void layouts(void) {
+    CHECK(sizeof(rm_ratio) == 16); OFFSET(rm_ratio, num, 0); OFFSET(rm_ratio, den, 8);
     CHECK(sizeof(rm_graphinv_graph) == 132); OFFSET(rm_graphinv_graph, n, 0);
     OFFSET(rm_graphinv_graph, adjacency, 4);
     CHECK(sizeof(rm_graphinv_i128) == 16); OFFSET(rm_graphinv_i128, lo, 0);
