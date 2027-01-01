@@ -176,8 +176,13 @@ def self_test(all_names: list[str], have: dict[str, set[str]]) -> list[str]:
 async def export_symbols(library: str) -> str:
     """Read the dynamic symbol table without a shell, as the other tool runners do."""
     done = await asyncio.create_subprocess_exec(
-        "nm", "--dynamic", "--defined-only", "--format=posix", library,
-        stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE,
+        "nm",
+        "--dynamic",
+        "--defined-only",
+        "--format=posix",
+        library,
+        stdout=asyncio.subprocess.PIPE,
+        stderr=asyncio.subprocess.PIPE,
     )
     stdout, stderr = await done.communicate()
     if done.returncode:
