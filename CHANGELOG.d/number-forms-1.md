@@ -1,0 +1,2 @@
+- Record number-form coverage for the nine graph-invariant modules. Integer and graph inputs retain their exact APIs; spectra retain native generic `f32` and `f64` output. Ratio and measured-input forms do not apply to these discrete inputs.
+- Check that the module lists stay complete, give reasons for missing forms and agree with the number-forms generator.

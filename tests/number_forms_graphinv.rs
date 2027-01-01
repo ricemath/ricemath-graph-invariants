@@ -14,11 +14,18 @@ fn graph_number_form_lists_are_complete_and_explain_missing_forms() {
         return;
     }
     for module in [
-        "charpoly", "chromatic", "families", "independence", "matching", "metric", "spectrum",
-        "trees", "tutte",
+        "charpoly",
+        "chromatic",
+        "families",
+        "independence",
+        "matching",
+        "metric",
+        "spectrum",
+        "trees",
+        "tutte",
     ] {
-        let text = std::fs::read_to_string(root.join(format!("docs/number-forms/{module}.tsv")))
-            .unwrap();
+        let text =
+            std::fs::read_to_string(root.join(format!("docs/number-forms/{module}.tsv"))).unwrap();
         let mut rows = 0;
         for line in text.lines().skip(1).filter(|line| !line.starts_with('#')) {
             let cells: Vec<_> = line.split('\t').collect();
