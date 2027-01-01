@@ -37,6 +37,13 @@ and Tutte coefficients remain exact; spectra use the row bounds.
 Proof: `python3 -m pytest -q -p no:cacheprovider python/tests/test_replay.py -k fresh`,
 with `PYTHONPATH=python` and `RICEMATH_GRAPH_INVARIANTS_LIB` naming the built C library.
 
+The replay's edge parser now constructs two-element tuples, and runtime assertions
+narrow dynamic results before spectrum comparisons and exact serialization. This
+repairs the 12 reported static typing errors without lint exceptions. Proof:
+`PYTHONPATH=python pyright python/tests/test_replay.py` reports 0 errors; the full
+`python/tests/test_replay.py` run passes 8 tests with the library and reference-stream
+environment variables used by the gate. Ruff lint and formatting checks also pass.
+
 ## SVERIF-FIX-R4-4 — Python extension scope (F3, D5.18)
 
 repaired. The premise of this finding is stale: both backend implementations and the
