@@ -228,10 +228,17 @@ case "${1-}" in
     "") selected=$(changed | cut -d/ -f1 | sort -u) ;;
     *) selected=$* ;;
 esac
+# At most two language checks run at once, keeping the full check short without excess CPU use.
+running=0
 for language in $LANGUAGES; do
     [ -d "$language" ] && printf '%s\n' $selected | grep -qx "$language" || continue
     if [ "${1-}" = --list ]; then echo "$language"; continue; fi
-    (case "$language" in excel-xll) lint_excel_xll ;; *) lint_"$language" ;; esac) >"$OUT/$language.txt" 2>&1 || { cat "$OUT/$language.txt"; echo "lint: $language has findings"; touch "$OUT/red"; }
-    echo "lint: $language is done"
+    (
+        (case "$language" in excel-xll) lint_excel_xll ;; *) lint_"$language" ;; esac) >"$OUT/$language.txt" 2>&1 || { cat "$OUT/$language.txt"; echo "lint: $language has findings"; touch "$OUT/red"; }
+        echo "lint: $language is done"
+    ) &
+    running=$((running + 1))
+    if [ "$running" -eq 2 ]; then wait; running=0; fi
 done
+wait
 test ! -e "$OUT/red"
