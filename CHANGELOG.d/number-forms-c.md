@@ -1,0 +1,1 @@
+- Add the `rm_ratio` C type, C number-form generator and coverage checks for `_f32`, `_ratio` and `_i64`, and the C `Number types` documentation.

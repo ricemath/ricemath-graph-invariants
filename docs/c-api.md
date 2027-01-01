@@ -1353,10 +1353,19 @@ structs separate for each call in progress. There is no shared error state.
 
 ## Number types
 
-- `size_t` for counts and lengths, `uint64_t` for the larger whole numbers, `double` and `float` for spectra.
+- `size_t` for counts and lengths, `uint64_t` for the larger whole numbers, `double` and `float` for spectra, and `rm_ratio { int64_t num; int64_t den; }` for exact signed ratios.
 - `rm_graphinv_u128` and `rm_graphinv_i128` hold `hi * 2^64 + lo`. The signed type uses two's complement. Read a small value from `lo` when `hi` is 0.
 - `rm_graphinv_poly` has `degree` and 33 coefficients. `rm_graphinv_tutte` has two degrees and 625 coefficients. `rm_graphinv_graph` has `n` and 32 adjacency rows.
 - Pointers: all pointers must be non-null, even at length 0. Only `detail` may be null. The caller owns every output and every detail struct. The library allocates nothing and keeps nothing. Returned strings are static: never free them.
+
+For numeric functions that have number forms in [`docs/number-forms.tsv`](https://github.com/ricemath/ricemath-graph-invariants/blob/main/docs/number-forms.tsv), the C library follows four forms:
+
+- Plain `rm_graphinv_NAME` uses `double`: for example, `rm_graphinv_adjacency_spectrum(&g, out_f64, 2, &count, NULL)` on a 2-vertex path writes `-1.0, 1.0` and `count = 2` (and for a scalar numeric function, `rm_graphinv_name(0.5, &out_f64, NULL)` writes `0.5`).
+- `rm_graphinv_NAME_f32` takes and gives `float`: for example, `rm_graphinv_adjacency_spectrum_f32(&g, out_f32, 2, &count, NULL)` on a 2-vertex path writes `-1.0f, 1.0f` and `count = 2`. When a scalar `_f32` form is rounded from `double` (`rm_graphinv_name_f32(0.5f, &out_f32, NULL)` -> `0.5f`), a finite result above the range of `float` returns `no_value`.
+- `rm_graphinv_NAME_ratio` takes `rm_ratio { int64_t num; int64_t den; }` for each real parameter. An exact formula writes an `rm_ratio` (`rm_graphinv_name_ratio((rm_ratio){1, 2}, &out_ratio, NULL)` -> `{1, 2}`) and returns `no_value` when the reduced numerator or denominator does not fit in `int64_t`. A rounded ratio form rounds `num / den` once to `double` (`0.5`), returns `invalid_input` for a denominator of `0`, and returns `invalid_input` for an integer above `2^53` that `double` cannot hold exactly.
+- `rm_graphinv_NAME_i64` takes `int64_t` for each real parameter and gives the same output type as `_ratio` (`rm_graphinv_name_i64(3, &out_ratio, NULL)` -> `{3, 1}` when exact, or `3.0` when rounded). It is necessary because C converts an `int64_t` argument to `double` with no warning, losing precision above `2^53` (`9007199254740993` silently becomes `9007199254740992.0`); `_i64` keeps exact values or returns `invalid_input` instead of rounding silently. An `int32_t` goes into `_i64` with no loss.
+
+Functions without these forms: in this library, the four spectrum functions take a discrete graph (`rm_graphinv_graph`, no real-number parameter) and already provide native `double` and `_f32` (`float`) output forms, so they have no `_ratio` or `_i64` form. All other graph constructors, polynomials, counts and distance functions take only discrete graphs and integer counts with no real-number parameter, so they have no `_ratio`, `_i64` or rounded `_f32` form (some exact functions also provide `_f32` ABI twins with identical exact integer or graph layouts). Any function whose input is a list, array or structure keeps only the forms that need no allocation by the library.
 
 ## Accuracy
 
@@ -1388,7 +1397,7 @@ The first row whose names or `prefix*` pattern match a public member states its 
 |---|---|---|
 | `RM_GRAPHINV_*` | Compile-time macros; nothing to own or free. | Constants; usable from any thread. |
 | `rm_graphinv_version`, `rm_graphinv_error_kind`, `rm_graphinv_error_kind_name` | Returned strings are static and owned by the library; never free them. `rm_graphinv_error_kind` returns a plain integer. | Pure; any thread at any time. |
-| `rm_graphinv_graph`, `rm_graphinv_i128`, `rm_graphinv_u128`, `rm_graphinv_poly`, `rm_graphinv_tutte`, `rm_graphinv_error_detail` | Plain caller-owned structs; the library keeps no pointer to them after a call returns. | Many threads may read one struct; a struct written as an output or detail belongs to one call in progress. |
+| `rm_ratio`, `rm_graphinv_graph`, `rm_graphinv_i128`, `rm_graphinv_u128`, `rm_graphinv_poly`, `rm_graphinv_tutte`, `rm_graphinv_error_detail` | Plain caller-owned structs; the library keeps no pointer to them after a call returns. | Many threads may read one struct; a struct written as an output or detail belongs to one call in progress. |
 | `rm_graphinv_*` (graph constructors and invariant functions) | Inputs are borrowed for the call only; outputs and the detail struct are caller-owned and written before return; nothing is allocated or kept. | Reentrant with no shared state; concurrent calls are safe when each call has its own outputs and detail. |
 
 ## Technical notes
@@ -1416,11 +1425,12 @@ then outputs, then the optional error-detail pointer. Counts and lengths use
 `size_t`, matching Rust `usize` on the target. The header defines fixed-width
 integer fields with `<stdint.h>`.
 
-The five model structs are plain C structs, with these layouts on the supported
+The six model structs are plain C structs, with these layouts on the supported
 ABI (sizes and offsets in bytes, checked by the C smoke test):
 
 | Struct | Size | Fields and offsets |
 |---|---:|---|
+| `rm_ratio` | 16 | `int64_t num` at 0, `int64_t den` at 8 |
 | `rm_graphinv_graph` | 132 | `uint32_t n` at 0, `uint32_t adjacency[32]` at 4 |
 | `rm_graphinv_i128` | 16 | `uint64_t lo` at 0, `int64_t hi` at 8 |
 | `rm_graphinv_u128` | 16 | `uint64_t lo` at 0, `uint64_t hi` at 8 |

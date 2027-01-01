@@ -37,6 +37,7 @@ extern "C" {
 /* Unsigned value hi * 2^64 + lo. */ typedef struct rm_graphinv_u128 { uint64_t lo; uint64_t hi; } rm_graphinv_u128;
 /* Integer polynomial. */ typedef struct rm_graphinv_poly { uint32_t degree; rm_graphinv_i128 coefficients[33]; } rm_graphinv_poly;
 /* Tutte polynomial. */ typedef struct rm_graphinv_tutte { uint32_t x_degree; uint32_t y_degree; uint64_t coefficients[625]; } rm_graphinv_tutte;
+/* Signed ratio num / den for exact C inputs and outputs. */ typedef struct rm_ratio { int64_t num; int64_t den; } rm_ratio;
 /* Caller-owned error information; numeric fields are valid only when their set bit is present. */ typedef struct rm_graphinv_error_detail { int32_t code; uint32_t set; uint64_t expected; uint64_t found; uint64_t index; double expected_value; double found_value; char field[32]; char reason[128]; } rm_graphinv_error_detail;
 /* Returns the low-byte error kind. */
 int32_t rm_graphinv_error_kind(int32_t code);

@@ -38,6 +38,7 @@ record!(RmGraphinvI128, "Signed value hi * 2^64 + lo (two's complement).", lo: u
 record!(RmGraphinvU128, "Unsigned value hi * 2^64 + lo.", lo: u64 => "Low half.", hi: u64 => "High half.");
 record!(RmGraphinvPoly, "Integer polynomial.", degree: u32 => "Largest nonzero power (zero for constants).", coefficients: [RmGraphinvI128; 33] => "Coefficient of x^k at k; zero above degree.");
 record!(RmGraphinvTutte, "Tutte polynomial.", x_degree: u32 => "Degree in x.", y_degree: u32 => "Degree in y.", coefficients: [u64; 625] => "Coefficient of x^i y^j at i * 25 + j; zero outside degrees.");
+record!(RmRatio, "Signed ratio num / den for exact C inputs and outputs.", num: i64 => "Numerator.", den: i64 => "Denominator.");
 /// Validates the plain representation and rebuilds the core graph.
 /// # Errors
 /// Returns `InvalidInput` named g for an invalid order or adjacency.
@@ -80,6 +81,82 @@ fn half(bytes: [u8; 16], offset: usize) -> [u8; 8] {
 }
 conversion! { "Converts an integer polynomial, retaining zero padding.", pub fn poly_of(p: &IntPoly) -> RmGraphinvPoly { degree: u32::try_from(p.degree()).unwrap_or(0), coefficients: core::array::from_fn(|k| i128_of(p.coefficient(k))) } }
 conversion! { "Converts a Tutte polynomial into the fixed stride C layout.", pub fn tutte_of(t: &TuttePoly) -> RmGraphinvTutte { x_degree: u32::try_from(t.x_degree()).unwrap_or(0), y_degree: u32::try_from(t.y_degree()).unwrap_or(0), coefficients: core::array::from_fn(|k| t.coefficient(k / 25, k % 25)) } }
+fn invalid_ratio(name: &'static str) -> Error {
+    Error::InvalidInput {
+        name,
+        reason: "must be an integer that `f64` holds, or a ratio with a denominator other than 0",
+    }
+}
+/// Converts a core exact [`ricemath_graph_invariants::Fraction`] into [`RmRatio`].
+///
+/// # Errors
+/// Returns `NoValue` when the reduced numerator or denominator does not fit in `i64`.
+pub fn ratio_of(v: ricemath_graph_invariants::Fraction) -> Result<RmRatio, Error> {
+    let overflow = || Error::NoValue {
+        reason: "an integer of the ratio result does not fit in 64 bits; use the plain form",
+    };
+    Ok(RmRatio {
+        num: i64::try_from(v.numer()).map_err(|_| overflow())?,
+        den: i64::try_from(v.denom()).map_err(|_| overflow())?,
+    })
+}
+/// Converts a C [`RmRatio`] into an exact [`ricemath_graph_invariants::Fraction`].
+///
+/// # Errors
+/// Returns `InvalidInput` named `name` when `v.den == 0`.
+pub fn ratio_to_fraction(
+    v: RmRatio,
+    name: &'static str,
+) -> Result<ricemath_graph_invariants::Fraction, Error> {
+    ricemath_graph_invariants::Fraction::new(i128::from(v.num), i128::from(v.den))
+        .ok_or_else(|| invalid_ratio(name))
+}
+/// Converts a C [`RmRatio`] to `f64` with one rounding, refusing `den == 0` and integers `f64` cannot hold.
+///
+/// # Errors
+/// Returns `InvalidInput` named `name` when `v.den == 0` or when `v` reduces to an integer that `f64`
+/// cannot hold without loss, or `NoValue` if the conversion fails.
+pub fn ratio_to_f64(v: RmRatio, name: &'static str) -> Result<f64, Error> {
+    let frac = ratio_to_fraction(v, name)?;
+    if frac.denom() == 1 {
+        let size = frac.numer().unsigned_abs();
+        let bits = 128 - size.leading_zeros();
+        if bits > 53 + size.trailing_zeros() {
+            return Err(invalid_ratio(name));
+        }
+    }
+    frac.to_float::<f64>().ok_or(Error::NoValue {
+        reason: "the ratio is outside the range of `f64`",
+    })
+}
+/// Converts a C `int64_t` into an exact [`ricemath_graph_invariants::Fraction`].
+#[must_use]
+pub fn i64_to_fraction(v: i64) -> ricemath_graph_invariants::Fraction {
+    ricemath_graph_invariants::Fraction::from_int(i128::from(v))
+}
+/// Converts a C `int64_t` to `f64`, refusing integers that `f64` cannot hold without loss.
+///
+/// # Errors
+/// Returns `InvalidInput` named `name` when `f64` cannot hold `v` exactly.
+pub fn i64_to_f64(v: i64, name: &'static str) -> Result<f64, Error> {
+    ricemath_graph_invariants::ExactNumber::to_f64(v).ok_or_else(|| invalid_ratio(name))
+}
+/// Rounds a finite `f64` result once to `f32`, failing when the rounded value overflows `f32`.
+///
+/// # Errors
+/// Returns `NoValue` when `v` is finite and outside the finite range of `f32`.
+pub fn f64_to_f32(v: f64) -> Result<f32, Error> {
+    let single = <f32 as ricemath_graph_invariants::Float>::from_f64(v);
+    if ricemath_graph_invariants::Float::is_finite(single)
+        || !ricemath_graph_invariants::Float::is_finite(v)
+    {
+        Ok(single)
+    } else {
+        Err(Error::NoValue {
+            reason: "it is outside the range of `f32`",
+        })
+    }
+}
 /// Encodes an error kind and the position of its named input, when present.
 #[must_use]
 pub fn error_code(e: &Error, inputs: &[&str]) -> i32 {
@@ -697,6 +774,7 @@ pub unsafe extern "C" fn rm_graphinv_closed_walk_count(
     );
     finish(result, detail)
 }
+include!("generated_forms.rs");
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -817,6 +895,19 @@ mod tests {
         assert_eq!(unsafe { CStr::from_ptr(rm_graphinv_version()) }.to_str().unwrap(), ricemath_graph_invariants::VERSION); assert_eq!((size_of::<RmGraphinvGraph>(), offset_of!(RmGraphinvGraph, adjacency)), (132, 4));
         assert_eq!((size_of::<RmGraphinvI128>(), offset_of!(RmGraphinvI128, hi)), (16, 8)); assert_eq!((size_of::<RmGraphinvU128>(), offset_of!(RmGraphinvU128, hi)), (16, 8));
         assert_eq!((size_of::<RmGraphinvPoly>(), offset_of!(RmGraphinvPoly, coefficients)), (536, 8)); assert_eq!((size_of::<RmGraphinvTutte>(), offset_of!(RmGraphinvTutte, y_degree), offset_of!(RmGraphinvTutte, coefficients)), (5008, 4, 8));
+        assert_eq!((size_of::<RmRatio>(), offset_of!(RmRatio, num), offset_of!(RmRatio, den)), (16, 0, 8));
+        let above_f64 = (1_i64 << 53) + 1;
+        assert_eq!(i64_to_f64(1_i64 << 53, "x").map(f64::to_bits), Ok(9_007_199_254_740_992.0_f64.to_bits()));
+        assert_eq!(error_code(&i64_to_f64(above_f64, "x").unwrap_err(), &["x"]), 257);
+        assert_eq!(error_code(&ratio_to_f64(RmRatio { num: above_f64, den: 1 }, "x").unwrap_err(), &["x"]), 257);
+        assert_eq!(error_code(&ratio_to_f64(RmRatio { num: 1, den: 0 }, "x").unwrap_err(), &["x"]), 257);
+        assert_eq!(error_code(&ratio_to_fraction(RmRatio { num: 1, den: 0 }, "x").unwrap_err(), &["x"]), 257);
+        assert_eq!(ratio_to_f64(RmRatio { num: 1, den: 2 }, "x").map(f64::to_bits), Ok(0.5_f64.to_bits()));
+        assert_eq!(ratio_of(i64_to_fraction(above_f64)), Ok(RmRatio { num: above_f64, den: 1 }));
+        let huge = ricemath_graph_invariants::Fraction::from_int(i128::from(i64::MAX) + 1);
+        assert_eq!(error_code(&ratio_of(huge).unwrap_err(), &[]), 2);
+        assert_eq!(f64_to_f32(0.5).map(f32::to_bits), Ok(0.5_f32.to_bits()));
+        assert_eq!(error_code(&f64_to_f32(1e39).unwrap_err(), &[]), 2);
     } }
     fn dirty_detail() -> RmGraphinvErrorDetail {
         RmGraphinvErrorDetail {
