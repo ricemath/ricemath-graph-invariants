@@ -1,0 +1,93 @@
+//! Regression checks for language parity and C export diagnostics.
+
+#[cfg(test)]
+mod common;
+
+use std::process::Command;
+
+fn python_check(body: &str) {
+    let script = format!(
+        "import runpy\nfrom pathlib import Path\nfrom tempfile import TemporaryDirectory\nfrom unittest.mock import patch\nfrom types import SimpleNamespace\ng = runpy.run_path('tools/check_language_functions.py')\n{body}"
+    );
+    let output = Command::new("python3")
+        .current_dir(env!("CARGO_MANIFEST_DIR"))
+        .args(["-I", "-c", &script])
+        .output()
+        .unwrap();
+    assert!(
+        output.status.success(),
+        "{}{}",
+        String::from_utf8_lossy(&output.stdout),
+        String::from_utf8_lossy(&output.stderr)
+    );
+}
+
+#[test]
+fn removed_function_names_language_and_function() {
+    // Given a lost function, when checked, then the diagnostic names both it and its language.
+    python_check(
+        r#"lost = g['absent'](['triangle_count'], {'go': set()})
+assert g['check'](lost, [], set()) == ['go: triangle_count is absent']
+assert g['self_test'](['triangle_count'], {'go': {'trianglecount'}}) == []
+assert g['self_test'](['triangle_count'], {'go': set()}) == ['self-test: go: no function was found']
+"#,
+    );
+}
+
+#[test]
+fn implemented_gap_fails_until_removed_and_gaps_only_shrink() {
+    // Given a completed gap, when checked, then the old entry fails until --write removes it.
+    python_check(
+        r#"with TemporaryDirectory() as directory:
+    path = Path(directory) / 'gaps.txt'
+    lost = {('go', 'triangle_count'), ('ada', 'radius')}
+    g['write_gaps'](path, lost, [])
+    assert g['read_gaps'](path) == lost
+    remaining = {('ada', 'radius')}
+    assert g['check'](remaining, [], g['read_gaps'](path)) == ['go: triangle_count is there: run --write']
+    g['write_gaps'](path, remaining, [])
+    assert g['check'](remaining, [], g['read_gaps'](path)) == []
+    g['write_gaps'](path, lost, [])
+    assert g['read_gaps'](path) == remaining
+    assert g['check'](lost, [], g['read_gaps'](path)) == ['go: triangle_count is absent']
+"#,
+    );
+}
+
+#[test]
+fn exports_reject_missing_and_undeclared_symbols() {
+    // Given header and export differences, when compared, then both directions are reported.
+    python_check(
+        r#"with TemporaryDirectory() as directory:
+    root = Path(directory)
+    include = root / 'capi' / 'include'
+    include.mkdir(parents=True)
+    (include / 'ricemath_graphinv.h').write_text('int rm_graphinv_radius(void);\nint rm_graphinv_girth(void);\n')
+    done = SimpleNamespace(stdout='rm_graphinv_radius T 0 1\nrm_graphinv_hidden T 1 1\nother T 2 1\n')
+    with patch('subprocess.run', return_value=done):
+        assert g['exports'](root, 'library.so') == ['rm_graphinv_girth is in the header and not in the library', 'rm_graphinv_hidden is in the library and not in the header']
+    done.stdout = 'rm_graphinv_radius T 0 1\nrm_graphinv_girth T 1 1\n'
+    with patch('subprocess.run', return_value=done):
+        assert g['exports'](root, 'library.so') == []
+"#,
+    );
+}
+
+#[test]
+fn header_names_spellings_and_exception_rules() {
+    python_check(
+        r#"with TemporaryDirectory() as directory:
+    root = Path(directory)
+    include = root / 'capi' / 'include'
+    include.mkdir(parents=True)
+    (include / 'ricemath_graphinv.h').write_text('// rm_graphinv_fake(void)\nint rm_graphinv_radius(void);\nint rm_graphinv_girth(void);\nint rm_graphinv_error_kind(void);\n')
+    assert g['functions'](root) == ['girth', 'radius']
+assert 'radiussingle' in g['spellings']('radius_f32')
+assert 'radiusf32u' in g['spellings']('radius_f32_u')
+lost = {('go', 'radius_u')}
+assert g['check'](lost, [('go', '*_u', 'the name is RadiusMeasured')], set()) == []
+assert 'this is no reason' in g['check'](lost, [('go', '*_u', 'later')], set())[0]
+assert 'not necessary' in g['check'](set(), [('go', '*_u', 'the name is RadiusMeasured')], set())[0]
+"#,
+    );
+}
