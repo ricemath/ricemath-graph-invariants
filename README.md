@@ -13,8 +13,6 @@ It gives graph polynomials, counts, distances, and adjacency and Laplacian eigen
 - Spectra in `f32` or `f64`; all other functions use exact integers.
 - Same bits on every platform: square roots use `libm`.
 
-**Number types.** A plain `name` function takes `f64`; `name_f32` takes `f32` and rounds once; `name_u` takes measured numbers; `name_ratio` takes integers and exact ratios. For example, a value-preserving function gives `name(0.5) -> 0.5`, `name_f32(0.5_f32) -> 0.5_f32`, `name_u(0.5) -> 0.5`, and `name_ratio((1, 2)) -> 1/2`. A ratio result is exact when the list gives `exact`; a 64-bit integer that `f64` cannot hold is an error. The complete list is in `docs/number-forms.tsv`.
-
 ## Install
 
 ```sh
@@ -1123,6 +1121,8 @@ Square roots use `libm`. All other functions use exact integers.
 `IntPoly` keeps exact `i128` coefficients in ascending powers.
 `TuttePoly` keeps exact `u64` coefficients of `x^i y^j`.
 The library allocates nothing.
+
+For numeric functions that have these forms, plain `name` takes `f64`; `name_f32` takes `f32` and rounds once; `name_u` takes measured numbers; `name_ratio` takes integers and exact ratios. As schematic value-preserving examples: `name(0.5)` gives `0.5`, `name_f32(0.5_f32)` gives `0.5_f32`, `name_u(0.5)` gives `0.5`, and `name_ratio((1, 2))` gives exact `1/2`. A ratio result is exact when its list entry says `exact`. A 64-bit integer that `f64` cannot hold is an error. The list is in `docs/number-forms.tsv`.
 
 ## Accuracy
 
