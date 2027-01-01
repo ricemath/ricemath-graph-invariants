@@ -107,7 +107,7 @@ def closing(text: str, start: int) -> int:
     """Return the place after the bracket that closes the bracket before `start`."""
     depth = 1
     while depth and start < len(text):
-        depth += (text[start] in "([{<") - (text[start] in ")]}>")
+        depth += (text[start] in "([{") - (text[start] in ")]}")
         start += 1
     return start
 
@@ -295,7 +295,10 @@ class Formula:
             for _ in range(power - 1):
                 out = self.step(f"{out}.checked_mul({base})")
             return out
-        message = f"gen_number_forms: a formula has only + - * / and whole powers: {ast.unparse(node)}"
+        message = (
+            "gen_number_forms: a formula has only + - * / and whole powers: "
+            f"{ast.unparse(node)}"
+        )
         raise SystemExit(message)
 
     def text(self, formula: str) -> list[str]:
@@ -409,8 +412,10 @@ def f32_form(f: Function) -> str:
     ]
     lines.append("    Ok(())" if "<(), " in result else f"    {end}")
     docs = [
-        f"/// [`{f.name}`](super::{f.name}) with `f32` numbers. "
-        "It calculates in `f64` and rounds the result one time."
+        (
+            f"/// [`{f.name}`](super::{f.name}) with `f32` numbers. "
+            "It calculates in `f64` and rounds the result one time."
+        )
     ]
     if "f32" not in result and re.search(r"\b(?!Result|Option|Error)[A-Z]\w+", result):
         docs.append("/// The numbers in the result stay `f64`.")
