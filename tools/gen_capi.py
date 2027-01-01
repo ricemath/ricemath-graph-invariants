@@ -259,7 +259,8 @@ def read_number_forms(tsv_path: Path) -> list[FormRow]:
         message = f"{tsv_path} is empty"
         raise ValueError(message)
     header = lines[0].split("\t")
-    indices = {name: header.index(name) for name in ("module", "function", "f32", "ratio", "integer")}
+    cols = ("module", "function", "f32", "ratio", "integer")
+    indices = {name: header.index(name) for name in cols}
     rows: list[FormRow] = []
     for line in lines[1:]:
         cells = line.split("\t")
@@ -312,54 +313,70 @@ def parse_plain_exports(lib_source: str, root: Path) -> dict[str, PlainExport]:
 
 
 def needs_allocation(export: PlainExport) -> bool:
-    """True when a real-number list or struct parameter would need allocation in C."""
+    """Return whether a real-number list or struct parameter would need allocation in C."""
     for _, ty in export.inputs:
         if "f64" in ty and ty != "f64":
             return True
     return "f64" in export.out_type and export.out_type != "f64"
 
 
-def render_wrapper(row: FormRow, export: PlainExport, kind: str) -> str:
-    """Render one full-text Rust C export for `_f32`, `_ratio`, or `_i64`."""
-    suffix = {"f32": "_f32", "ratio": "_ratio", "integer": "_i64"}[kind]
-    exact = kind in ("ratio", "integer") and row.ratio == "exact"
+def convert_real_input(name: str, kind: str, *, exact: bool) -> tuple[list[str], str]:
+    """Build conversion statements and core argument expression for one real parameter."""
+    if kind == "f32":
+        return [], f"f64::from({name})"
+    if kind == "ratio" and exact:
+        return [f'let {name} = ratio_to_fraction({name}, "{name}")?;'], name
+    if kind == "ratio":
+        return [f'let {name} = ratio_to_f64({name}, "{name}")?;'], name
+    if exact:
+        return [], f"i64_to_fraction({name})"
+    return [f'let {name} = i64_to_f64({name}, "{name}")?;'], name
+
+
+def render_inputs(
+    export: PlainExport,
+    kind: str,
+    *,
+    exact: bool,
+) -> tuple[list[str], list[str], list[str], list[str], list[str]]:
+    """Build C signature parameters, null checks, conversions and core call arguments."""
     in_ty = {"f32": "f32", "ratio": "RmRatio", "integer": "i64"}[kind]
     params: list[str] = []
     input_names: list[str] = []
     null_checks: list[str] = []
     conversions: list[str] = []
     call_args: list[str] = []
-
     for index, (name, ty) in enumerate(export.inputs):
         input_names.append(name)
         if ty == "f64":
             params.append(f"{name}: {in_ty}")
-            if kind == "f32":
-                call_args.append(f"f64::from({name})")
-            elif kind == "ratio" and exact:
-                conversions.append(f'let {name} = ratio_to_fraction({name}, "{name}")?;')
-                call_args.append(name)
-            elif kind == "ratio":
-                conversions.append(f'let {name} = ratio_to_f64({name}, "{name}")?;')
-                call_args.append(name)
-            elif exact:
-                call_args.append(f"i64_to_fraction({name})")
-            else:
-                conversions.append(f'let {name} = i64_to_f64({name}, "{name}")?;')
-                call_args.append(name)
+            extra, expr = convert_real_input(name, kind, exact=exact)
+            conversions.extend(extra)
+            call_args.append(expr)
         else:
             params.append(f"{name}: {ty}")
             if ty == "*const RmGraphinvGraph":
                 code = 3 + 256 * (index + 1)
                 null_checks.append(
-                    f'    if {name}.is_null() {{ return finish(Err(null_fault({code}, "{name}")), detail); }}'
+                    f"    if {name}.is_null() {{ "
+                    f'return finish(Err(null_fault({code}, "{name}")), detail); }}'
                 )
-                conversions.append(
-                    f"let {name}_val = build(&unsafe {{ {name}.read() }})?;"
-                )
+                conversions.append(f"let {name}_val = build(&unsafe {{ {name}.read() }})?;")
                 call_args.append(f"&{name}_val")
             else:
                 call_args.append(name)
+    return params, input_names, null_checks, conversions, call_args
+
+
+def render_wrapper(row: FormRow, export: PlainExport, kind: str) -> str:
+    """Render one full-text Rust C export for `_f32`, `_ratio`, or `_i64`."""
+    suffix = {"f32": "_f32", "ratio": "_ratio", "integer": "_i64"}[kind]
+    exact = kind in ("ratio", "integer") and row.ratio == "exact"
+    params, input_names, null_checks, conversions, call_args = render_inputs(
+        export,
+        kind,
+        exact=exact,
+    )
 
     out_pos = len(input_names)
     input_names.append(export.out_name)
@@ -377,12 +394,8 @@ def render_wrapper(row: FormRow, export: PlainExport, kind: str) -> str:
         f'return finish(Err(null_fault({out_null_code}, "{export.out_name}")), detail); }}'
     )
 
-    core_fn = (
-        f"core_fns::{row.module}::{row.function}_ratio"
-        if exact
-        else f"core_fns::{row.module}::{row.function}"
-    )
-    core_call = f"{core_fn}({', '.join(call_args)})"
+    fn_tail = f"{row.function}_ratio" if exact else row.function
+    core_call = f"core_fns::{row.module}::{fn_tail}({', '.join(call_args)})"
     if not exact and not export.fallible_core:
         core_call = f"Ok({core_call})"
 
@@ -396,7 +409,10 @@ def render_wrapper(row: FormRow, export: PlainExport, kind: str) -> str:
     inputs_array = ", ".join(f'"{n}"' for n in input_names)
     body_lines = [f"            {line}" for line in conversions]
     if any(ty == "*const RmGraphinvGraph" for _, ty in export.inputs):
-        body_lines.insert(0, "            // SAFETY: caller supplies a readable graph, checked nonnull.")
+        body_lines.insert(
+            0,
+            "            // SAFETY: caller supplies a readable graph, checked nonnull.",
+        )
     body_lines.append(f"            {tail}")
     label = {"f32": "f32", "ratio": "ratio", "integer": "i64"}[kind]
     cname = f"{PREFIX}{row.function}{suffix}"
@@ -405,8 +421,8 @@ def render_wrapper(row: FormRow, export: PlainExport, kind: str) -> str:
         [
             f"/// The `{label}` form of `{plain_cname}`.",
             "/// # Safety",
-            f"/// `{export.out_name}` and any input pointer are aligned, nonnull and valid; `detail` is null",
-            "/// or writable for one detail struct. All regions are separate.",
+            f"/// `{export.out_name}` and any input pointer are aligned, nonnull and valid;",
+            "/// `detail` is null or writable for one detail struct. All regions are separate.",
             "#[unsafe(no_mangle)]",
             f'pub unsafe extern "C" fn {cname}({", ".join(params)}) -> i32 {{',
             *null_checks,
@@ -416,7 +432,7 @@ def render_wrapper(row: FormRow, export: PlainExport, kind: str) -> str:
             *body_lines,
             "        },",
             "        |v| {",
-            "            // SAFETY: caller supplies a separate aligned writable output, checked nonnull.",
+            "            // SAFETY: caller supplies a separate writable output, checked nonnull.",
             f"            unsafe {{ {export.out_name}.write(v); }}",
             "        },",
             "    );",
@@ -454,7 +470,9 @@ def generate_forms(root: Path, lib_source: str) -> tuple[str, list[tuple[str, st
                 or (kind == "integer" and cell == "yes")
             )
             if not valid:
-                message = f"docs/number-forms.tsv: unsupported {kind} mode {cell!r} for {row.function}"
+                message = (
+                    f"docs/number-forms.tsv: unsupported {kind} mode {cell!r} for {row.function}"
+                )
                 raise ValueError(message)
             export = plain.get(row.function)
             if export is None:

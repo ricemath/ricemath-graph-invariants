@@ -9,3 +9,4 @@
 - 2027-01-01T21:33:50Z launcher: no commit for 60 s; 365 s elapsed. Files changed so far: docs/worker-notes/demand-504d5e37a06149ac98acb8e6be8fb5d6.md.
 - 2027-01-01T21:34:51Z launcher: no commit for 60 s; 426 s elapsed. Files changed so far: docs/worker-notes/demand-504d5e37a06149ac98acb8e6be8fb5d6.md.
 - 15:35: Added `RmRatio` (`rm_ratio`) and C number-form conversion helpers to `capi/src/lib.rs`, added `capi/src/generated_forms.rs`, and extended `tools/gen_capi.py` to generate and check `_f32`, `_ratio`, and `_i64` wrappers from `docs/number-forms.tsv`. Running generators and ruff check now.
+- 15:36: Fixed ruff complexity/line-length in `tools/gen_capi.py`, updated `docs/c-api.md`, `capi/README.md`, `tests/api_names.rs`, `tools/gate.d/12-number-forms.sh`, and `CHANGELOG.d/number-forms-c.md`. Verifying generators, ruff, parts, and page checks, then committing checkpoint.
