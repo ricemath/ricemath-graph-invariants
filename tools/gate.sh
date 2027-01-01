@@ -588,6 +588,13 @@ step "Excel: functions.json matches the JSDoc"
 if [ -f excel/tools/addin.mjs ]; then
   node excel/tools/addin.mjs functions-json --check
 else echo "SKIPPED: excel/tools/addin.mjs is not present"; fi
+step "Excel: eslint (typescript-eslint strict) and prettier --check"
+# Exceptions require a named rule and an explanation.
+while IFS= read -r -d '' f; do
+  perl -ne 'if (/eslint-disable/ && !m{^\s*// eslint-disable-next-line [\w@/.-]+(?:,\s*[\w@/.-]+)* -- \S[^\r\n]*$}) { die "$ARGV:$.: lint exception needs a named rule and -- reason\n"; }' "$f"
+done < <(find excel -type f -print0)
+eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests
+prettier --config excel/package.json --check excel
 step "Excel: manifest check"
 if [ -f excel/manifest.xml ]; then
   node excel/tools/addin.mjs check-manifest
