@@ -1,0 +1,8 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+characteristic_polynomial	-	-	-	-	-			no real number
+laplacian_characteristic_polynomial	-	-	-	-	-			no real number
+signless_laplacian_characteristic_polynomial	-	-	-	-	-			no real number
+distance_characteristic_polynomial	-	-	-	-	-			no real number
+seidel_characteristic_polynomial	-	-	-	-	-			no real number
+walk_count	-	-	-	-	-			no real number
+closed_walk_count	-	-	-	-	-			no real number

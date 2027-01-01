@@ -1,0 +1,5 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+adjacency_spectrum	-	native	-	-	-			f64 and f32: native Float output; ratio and integer: no real parameter (Graph input); uncertain: graph edges are discrete, output uncertainty has no input measurement
+laplacian_spectrum	-	native	-	-	-			f64 and f32: native Float output; ratio and integer: no real parameter (Graph input); uncertain: graph edges are discrete, output uncertainty has no input measurement
+signless_laplacian_spectrum	-	native	-	-	-			f64 and f32: native Float output; ratio and integer: no real parameter (Graph input); uncertain: graph edges are discrete, output uncertainty has no input measurement
+normalized_laplacian_spectrum	-	native	-	-	-			f64 and f32: native Float output; ratio and integer: no real parameter (Graph input); uncertain: graph edges are discrete, output uncertainty has no input measurement
