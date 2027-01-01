@@ -5,6 +5,8 @@ from pathlib import Path
 
 import pyrmathgraphinvariants as gi
 
+EXPORTS = getattr(gi, "__all__")
+
 LIST = Path(__file__).resolve().parents[2] / "docs" / "number-forms.tsv"
 FORM_COLUMNS = ("f64", "f32", "uncertain", "ratio", "integer")
 SUFFIX = {"f32": "_f32", "uncertain": "_propagate", "ratio": "_ratio", "integer": "_i64"}
@@ -25,10 +27,10 @@ def test_each_form_of_the_list_is_here_or_said_to_be_missing() -> None:
             name = row["function"] + suffix
             if row[column] == "-":
                 assert not hasattr(gi, name), f"{name}: the list says `-`"
-                assert name not in gi.__all__
+                assert name not in EXPORTS
             else:
                 assert hasattr(gi, name), f"{name}: the list has a form that Python lacks"
-                assert name in gi.__all__
+                assert name in EXPORTS
 
 
 def test_unknown_columns_fail() -> None:
