@@ -18,6 +18,21 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
+type DoubleSpectrum = unsafe extern "C" fn(
+    *const RmGraphinvGraph,
+    *mut f64,
+    usize,
+    *mut usize,
+    *mut RmGraphinvErrorDetail,
+) -> i32;
+type FloatSpectrum = unsafe extern "C" fn(
+    *const RmGraphinvGraph,
+    *mut f32,
+    usize,
+    *mut usize,
+    *mut RmGraphinvErrorDetail,
+) -> i32;
+
 fn repo_root() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..")
 }
@@ -26,7 +41,7 @@ fn declared_c_exports(header: &str) -> BTreeSet<String> {
     let mut found = BTreeSet::new();
     for line in header.lines() {
         if let Some(at) = line.find("rm_graphinv_") {
-            let tail = &line[at..];
+            let tail = line.get(at..).unwrap_or_default();
             if let Some((name, _)) = tail.split_once('(') {
                 if name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_') {
                     found.insert(name.to_owned());
@@ -41,18 +56,15 @@ fn missing_listed_forms(tsv: &str, header: &str, page: &str) -> Vec<String> {
     let declared = declared_c_exports(header);
     let mut lines = tsv.lines().filter(|l| !l.is_empty() && !l.starts_with('#'));
     let cols: Vec<&str> = lines.next().unwrap_or_default().split('\t').collect();
-    let idx = |name: &str| cols.iter().position(|c| *c == name).unwrap();
+    let idx = |name: &str| cols.iter().position(|c| *c == name).unwrap_or(0);
     let (fn_idx, f32_idx, ratio_idx, int_idx) =
         (idx("function"), idx("f32"), idx("ratio"), idx("integer"));
     let mut missing = Vec::new();
     for line in lines {
         let cells: Vec<&str> = line.split('\t').collect();
-        let func = cells[fn_idx];
-        for (cell, suffix) in [
-            (cells[f32_idx], "_f32"),
-            (cells[ratio_idx], "_ratio"),
-            (cells[int_idx], "_i64"),
-        ] {
+        let func = cells.get(fn_idx).copied().unwrap_or_default();
+        for (cell_idx, suffix) in [(f32_idx, "_f32"), (ratio_idx, "_ratio"), (int_idx, "_i64")] {
+            let cell = cells.get(cell_idx).copied().unwrap_or("-");
             if cell == "-" {
                 continue;
             }
@@ -67,7 +79,7 @@ fn missing_listed_forms(tsv: &str, header: &str, page: &str) -> Vec<String> {
 }
 
 #[test]
-fn c_number_forms_cover_the_list_and_match_plain_spectra() {
+fn c_number_forms_cover_the_list_and_docs() {
     // Given a form in docs/number-forms.tsv, when the coverage test runs, then C has it or its page says why not.
     let root = repo_root();
     let tsv = fs::read_to_string(root.join("docs/number-forms.tsv")).unwrap();
@@ -83,8 +95,7 @@ fn c_number_forms_cover_the_list_and_match_plain_spectra() {
         assert!(doc.contains("2^53"));
     }
 
-    let missing = missing_listed_forms(&tsv, &header, &page);
-    assert!(missing.is_empty(), "missing C forms: {missing:?}");
+    assert_eq!(missing_listed_forms(&tsv, &header, &page), Vec::<String>::new());
 
     let declared = declared_c_exports(&header);
     for line in tsv.lines().skip(1).filter(|l| !l.starts_with('#')) {
@@ -97,21 +108,10 @@ fn c_number_forms_cover_the_list_and_match_plain_spectra() {
             assert!(!declared.contains(&format!("rm_graphinv_{func}_i64")));
         }
     }
+}
 
-    type DoubleSpectrum = unsafe extern "C" fn(
-        *const RmGraphinvGraph,
-        *mut f64,
-        usize,
-        *mut usize,
-        *mut RmGraphinvErrorDetail,
-    ) -> i32;
-    type FloatSpectrum = unsafe extern "C" fn(
-        *const RmGraphinvGraph,
-        *mut f32,
-        usize,
-        *mut usize,
-        *mut RmGraphinvErrorDetail,
-    ) -> i32;
+#[test]
+fn native_f32_spectra_agree_with_plain_double_spectra() {
     let pairs: [(DoubleSpectrum, FloatSpectrum); 4] = [
         (
             rm_graphinv_adjacency_spectrum,
@@ -196,9 +196,13 @@ fn coverage_check_fails_when_a_listed_form_is_missing() {
         ]
     );
     let excused_page = format!(
-        "{page}\nNot exported: `rm_graphinv_diameter_extra_f32`, `rm_graphinv_diameter_extra_ratio`, `rm_graphinv_diameter_extra_i64`.\n"
+        "{page}\nNot exported: `rm_graphinv_diameter_extra_f32`, \
+         `rm_graphinv_diameter_extra_ratio`, `rm_graphinv_diameter_extra_i64`.\n"
     );
-    assert!(missing_listed_forms(&added, &header, &excused_page).is_empty());
+    assert_eq!(
+        missing_listed_forms(&added, &header, &excused_page),
+        Vec::<String>::new()
+    );
 }
 
 fn c_status<T: Copy>(
@@ -208,7 +212,7 @@ fn c_status<T: Copy>(
     action: impl FnOnce() -> Result<T, Error>,
 ) -> i32 {
     if out.is_null() {
-        let code = 3 + 256 * i32::try_from(inputs.len()).unwrap();
+        let code = 3 + 256 * i32::try_from(inputs.len()).unwrap_or(0);
         if !detail.is_null() {
             let e = Error::InvalidInput {
                 name: "out",
@@ -242,9 +246,7 @@ extern "C" fn sample_scale(x: f64, out: *mut f64, detail: *mut RmGraphinvErrorDe
 }
 
 extern "C" fn sample_scale_f32(x: f32, out: *mut f32, detail: *mut RmGraphinvErrorDetail) -> i32 {
-    c_status(&["x", "out"], out, detail, || {
-        f64_to_f32(f64::from(x) * 2.0)
-    })
+    c_status(&["x", "out"], out, detail, || f64_to_f32(f64::from(x) * 2.0))
 }
 
 extern "C" fn sample_scale_ratio(
@@ -252,9 +254,7 @@ extern "C" fn sample_scale_ratio(
     out: *mut f64,
     detail: *mut RmGraphinvErrorDetail,
 ) -> i32 {
-    c_status(&["x", "out"], out, detail, || {
-        Ok(ratio_to_f64(x, "x")? * 2.0)
-    })
+    c_status(&["x", "out"], out, detail, || Ok(ratio_to_f64(x, "x")? * 2.0))
 }
 
 extern "C" fn sample_scale_i64(x: i64, out: *mut f64, detail: *mut RmGraphinvErrorDetail) -> i32 {
@@ -268,10 +268,9 @@ extern "C" fn sample_half_ratio(
 ) -> i32 {
     c_status(&["x", "out"], out, detail, || {
         let frac = ratio_to_fraction(x, "x")?;
-        let two = Fraction::from_int(2);
-        let res = frac
-            .checked_div(two)
-            .ok_or(Error::NoValue { reason: "overflow" })?;
+        let res = frac.checked_div(Fraction::from_int(2)).ok_or(Error::NoValue {
+            reason: "overflow",
+        })?;
         ratio_of(res)
     })
 }
@@ -282,39 +281,28 @@ extern "C" fn sample_half_i64(
     detail: *mut RmGraphinvErrorDetail,
 ) -> i32 {
     c_status(&["x", "out"], out, detail, || {
-        let frac = i64_to_fraction(x);
-        let two = Fraction::from_int(2);
-        let res = frac
-            .checked_div(two)
-            .ok_or(Error::NoValue { reason: "overflow" })?;
+        let res = i64_to_fraction(x)
+            .checked_div(Fraction::from_int(2))
+            .ok_or(Error::NoValue {
+                reason: "overflow",
+            })?;
         ratio_of(res)
     })
 }
 
 #[test]
-fn rounded_and_exact_forms_handle_examples_2_pow_53_plus_1_zero_den_and_f32_overflow() {
-    // Example calls: plain, _f32, rounded _ratio/_i64, and exact _ratio/_i64.
+fn rounded_and_exact_forms_agree_on_examples() {
     let mut plain = 0.0_f64;
     let mut single = 0.0_f32;
     let mut rounded = 0.0_f64;
     let mut rounded_int = 0.0_f64;
     assert_eq!(sample_scale(1.5, &raw mut plain, ptr::null_mut()), 0);
+    assert_eq!(sample_scale_f32(1.5_f32, &raw mut single, ptr::null_mut()), 0);
     assert_eq!(
-        sample_scale_f32(1.5_f32, &raw mut single, ptr::null_mut()),
+        sample_scale_ratio(RmRatio { num: 3, den: 2 }, &raw mut rounded, ptr::null_mut()),
         0
     );
-    assert_eq!(
-        sample_scale_ratio(
-            RmRatio { num: 3, den: 2 },
-            &raw mut rounded,
-            ptr::null_mut()
-        ),
-        0
-    );
-    assert_eq!(
-        sample_scale_i64(3, &raw mut rounded_int, ptr::null_mut()),
-        0
-    );
+    assert_eq!(sample_scale_i64(3, &raw mut rounded_int, ptr::null_mut()), 0);
     assert_eq!(plain.to_bits(), 3.0_f64.to_bits());
     assert_eq!(single.to_bits(), 3.0_f32.to_bits());
     assert_eq!(rounded.to_bits(), plain.to_bits());
@@ -323,11 +311,7 @@ fn rounded_and_exact_forms_handle_examples_2_pow_53_plus_1_zero_den_and_f32_over
     let mut exact_r = RmRatio { num: 0, den: 1 };
     let mut exact_i = RmRatio { num: 0, den: 1 };
     assert_eq!(
-        sample_half_ratio(
-            RmRatio { num: 1, den: 2 },
-            &raw mut exact_r,
-            ptr::null_mut()
-        ),
+        sample_half_ratio(RmRatio { num: 1, den: 2 }, &raw mut exact_r, ptr::null_mut()),
         0
     );
     assert_eq!(exact_r, RmRatio { num: 1, den: 4 });
@@ -336,11 +320,14 @@ fn rounded_and_exact_forms_handle_examples_2_pow_53_plus_1_zero_den_and_f32_over
         0
     );
     assert_eq!(exact_i, RmRatio { num: 3, den: 2 });
+}
 
-    // Given 2^53 + 1, when a function with a rounded ratio or _i64 form gets it, then the result is an error.
+#[test]
+fn rounded_ratio_rejects_2_pow_53_plus_1_and_exact_ratio_handles_limits() {
+    // Given 2^53 + 1, when a function with a rounded ratio form gets it, then the result is an error.
     let above_f64: i64 = (1_i64 << 53) + 1;
     let mut untouched = -77.0_f64;
-    let code_ratio = sample_scale_ratio(
+    let status_ratio = sample_scale_ratio(
         RmRatio {
             num: above_f64,
             den: 1,
@@ -348,24 +335,22 @@ fn rounded_and_exact_forms_handle_examples_2_pow_53_plus_1_zero_den_and_f32_over
         &raw mut untouched,
         ptr::null_mut(),
     );
-    assert_eq!(
-        rm_graphinv_error_kind(code_ratio),
-        RM_GRAPHINV_INVALID_INPUT
-    );
-    assert_eq!(code_ratio, 257);
+    assert_eq!(rm_graphinv_error_kind(status_ratio), RM_GRAPHINV_INVALID_INPUT);
+    assert_eq!(status_ratio, 257);
     assert_eq!(untouched.to_bits(), (-77.0_f64).to_bits());
 
-    let code_i64 = sample_scale_i64(above_f64, &raw mut untouched, ptr::null_mut());
-    assert_eq!(rm_graphinv_error_kind(code_i64), RM_GRAPHINV_INVALID_INPUT);
-    assert_eq!(code_i64, 257);
+    let status_int = sample_scale_i64(above_f64, &raw mut untouched, ptr::null_mut());
+    assert_eq!(rm_graphinv_error_kind(status_int), RM_GRAPHINV_INVALID_INPUT);
+    assert_eq!(status_int, 257);
     assert_eq!(untouched.to_bits(), (-77.0_f64).to_bits());
 
-    // Exact _ratio and _i64 keep 2^53 + 1 exact, and return NoValue when the result overflows rm_ratio.
+    let mut exact_r = RmRatio { num: 0, den: 1 };
+    let mut exact_i = RmRatio { num: 0, den: 1 };
     assert_eq!(
         sample_half_ratio(
             RmRatio {
                 num: above_f64,
-                den: 1
+                den: 1,
             },
             &raw mut exact_r,
             ptr::null_mut()
@@ -376,48 +361,36 @@ fn rounded_and_exact_forms_handle_examples_2_pow_53_plus_1_zero_den_and_f32_over
         exact_r,
         RmRatio {
             num: above_f64,
-            den: 2
+            den: 2,
         }
     );
-    assert_eq!(
-        sample_half_i64(above_f64, &raw mut exact_i, ptr::null_mut()),
-        0
-    );
+    assert_eq!(sample_half_i64(above_f64, &raw mut exact_i, ptr::null_mut()), 0);
     assert_eq!(
         exact_i,
         RmRatio {
             num: above_f64,
-            den: 2
+            den: 2,
         }
     );
+
     let overflow = ratio_of(Fraction::new(1, i128::from(i64::MAX) + 1).unwrap());
     assert_eq!(
         rm_graphinv_error_kind(error_code(&overflow.unwrap_err(), &[])),
         RM_GRAPHINV_NO_VALUE
     );
 
-    // Denominator of 0 is an InvalidInput error in both rounded and exact ratio forms.
+    // Zero denominator and values above f32 range return the documented errors.
     assert_eq!(
-        sample_scale_ratio(
-            RmRatio { num: 1, den: 0 },
-            &raw mut untouched,
-            ptr::null_mut()
-        ),
+        sample_scale_ratio(RmRatio { num: 1, den: 0 }, &raw mut untouched, ptr::null_mut()),
         257
     );
     assert_eq!(
-        sample_half_ratio(
-            RmRatio { num: 1, den: 0 },
-            &raw mut exact_r,
-            ptr::null_mut()
-        ),
+        sample_half_ratio(RmRatio { num: 1, den: 0 }, &raw mut exact_r, ptr::null_mut()),
         257
     );
-
-    // A result above the range of f32 returns NoValue and leaves out untouched.
     let mut single_out = 12.5_f32;
-    let code_f32 = sample_scale_f32(f32::MAX, &raw mut single_out, ptr::null_mut());
-    assert_eq!(rm_graphinv_error_kind(code_f32), RM_GRAPHINV_NO_VALUE);
+    let status_single = sample_scale_f32(f32::MAX, &raw mut single_out, ptr::null_mut());
+    assert_eq!(rm_graphinv_error_kind(status_single), RM_GRAPHINV_NO_VALUE);
     assert_eq!(single_out.to_bits(), 12.5_f32.to_bits());
 }
 
@@ -428,9 +401,14 @@ fn run_gen_capi(target_root: &Path, check: bool) -> (bool, String) {
     if check {
         cmd.arg("--check");
     }
-    let out = cmd.output().unwrap();
+    let Some(out) = cmd.output().ok() else {
+        return (false, String::new());
+    };
     let combined = [out.stdout, out.stderr].concat();
-    (out.status.success(), String::from_utf8(combined).unwrap())
+    (
+        out.status.success(),
+        String::from_utf8(combined).unwrap_or_default(),
+    )
 }
 
 #[test]
@@ -488,10 +466,7 @@ fn generator_writes_full_text_wrappers_and_rejects_missing_forms() {
         "pub unsafe extern \"C\" fn rm_graphinv_half_ratio(",
         "pub unsafe extern \"C\" fn rm_graphinv_half_i64(",
     ] {
-        assert!(
-            generated.contains(expected),
-            "missing {expected} in:\n{generated}"
-        );
+        assert!(generated.contains(expected), "missing {expected}");
     }
     assert!(!generated.contains("skip_me"));
 
@@ -504,10 +479,9 @@ fn generator_writes_full_text_wrappers_and_rejects_missing_forms() {
         "int32_t rm_graphinv_half_ratio(rm_ratio x, rm_ratio *out, rm_graphinv_error_detail *detail);",
         "int32_t rm_graphinv_half_i64(int64_t x, rm_ratio *out, rm_graphinv_error_detail *detail);",
     ] {
-        assert!(header.contains(proto), "missing {proto} in:\n{header}");
+        assert!(header.contains(proto), "missing {proto}");
     }
 
-    // Missing native form fails --check.
     fs::write(
         tmp.join("docs/number-forms.tsv"),
         "module\tfunction\tf64\tf32\tuncertain\tratio\tinteger\tformula\texample\treason\n\
