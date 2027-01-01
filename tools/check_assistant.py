@@ -104,9 +104,8 @@ def run(function: Function, entry: Entry) -> object:
     kinds = typing.get_type_hints(function)
     graph = vars(sys.modules[function.__module__]).get("Graph")
     arguments = entry["example"]["arguments"]
-    return simple(
-        function(**{k: build(kinds.get(k, graph if k == "g" else None), v) for k, v in arguments.items()})
-    )
+    kinds.setdefault("g", graph)
+    return simple(function(**{k: build(kinds.get(k), v) for k, v in arguments.items()}))
 
 
 def search(entries: list[Entry], question: str) -> list[str]:
