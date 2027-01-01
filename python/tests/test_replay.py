@@ -255,3 +255,67 @@ def test_report_names_extensions_not_exposed() -> None:
     assert line is not None, f"report lacks {_EXTENSION_MARK!r}"
     listed = {w.strip("`.,; ") for w in line.split(_EXTENSION_MARK, 1)[1].split(",")}
     assert listed == _extension_names()
+
+
+def test_fresh_rows_replay() -> None:
+    """Given fresh oracle rows, every exposed computation agrees, including f32 spectra."""
+    path = _ROOT / "tests" / "sverif" / "generated" / "fresh_points.tsv"
+    if not path.parent.is_dir():
+        pytest.skip("fresh rows absent from the installed package")
+    seen = set()
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if not line or line.startswith(("#", "function\t")):
+            continue
+        name, case, graph, ints, error, oracle, _x, k64, k32, _s = line.split("\t")
+        variants = [name, name + "_f32"] if name.endswith("_spectrum") else [name]
+        for variant in variants:
+            function = getattr(gi, variant, None)
+            assert callable(function), f"{variant}: no public dispatch"
+            seen.add(variant)
+            args = () if ints == "-" else tuple(map(int, ints.split(";")))
+            if graph == "-":
+                arguments = args
+            else:
+                n, _, edges = graph.partition(":")
+                pairs = [tuple(map(int, e.split("-"))) for e in edges.split(",") if e not in ("", "-")]
+                arguments = (gi.from_edges(int(n), pairs), *args)
+            # Spectrum wrappers allocate their output; `ints` is the oracle buffer length.
+            if name.endswith("_spectrum"):
+                arguments = arguments[:1]
+            if error != "-":
+                kind, _, field = error.partition(":")
+                cls = gi.NoValueError if kind == "NoValue" else gi.InvalidInputError
+                with pytest.raises(cls) as raised:
+                    function(*arguments)
+                assert not field or raised.value.field == field
+                continue
+            value = function(*arguments)
+            if name.endswith("_spectrum"):
+                expected = tuple(map(float, oracle.split(";")))
+                scale = max(1.0, *(abs(v) for v in expected))
+                narrow = variant.endswith("_f32")
+                bound = float(k32 if narrow else k64) * 2.0 ** (-23 if narrow else -52) * scale
+                assert len(value) == len(expected), (variant, case)
+                assert all(abs(a - b) <= bound for a, b in zip(value, expected, strict=True)), (variant, case)
+            else:
+                assert _fresh_text(name, value) == oracle.replace(",", ";"), (variant, case)
+    constructors = {"complete", "complete_bipartite", "cycle", "empty", "from_edges", "grid"}
+    constructors |= {"hypercube", "path", "petersen", "star", "wheel"}
+    exposed = {n for n in _PUBLIC if callable(getattr(gi, n)) and not isinstance(getattr(gi, n), type) and n not in constructors}
+    assert seen == exposed, f"fresh coverage: {seen ^ exposed}"
+
+
+def _fresh_text(name: str, value: object) -> str:
+    """Write a Python result in the fresh oracle's exact text representation."""
+    if name == "maximum_matching":
+        return str(len(value))
+    if name in ("center", "periphery"):
+        return str(sum(1 << v for v in value))
+    if name == "line_graph":
+        edges = [f"{u}-{v}" for u in range(value.n) for v in range(u + 1, value.n) if value.adjacency[u] >> v & 1]
+        return f"{value.n}:" + ";".join(edges)
+    if name == "tutte_polynomial":
+        return ";".join(map(str, (value.x_degree, value.y_degree, *chain.from_iterable(value.coefficients))))
+    if isinstance(value, tuple):
+        return ";".join(map(str, value))
+    return str(int(value))
