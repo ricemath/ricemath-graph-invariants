@@ -139,6 +139,8 @@ import tarfile
 import tempfile
 from pathlib import Path
 
+ROOT = Path.cwd()
+
 # Extra paths of the Cargo.toml include list that a test reads (include_str!): none.
 EXTRA = ()
 ROOT_FILES = {
