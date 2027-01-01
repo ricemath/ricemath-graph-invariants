@@ -1,0 +1,1 @@
+- Restore the number-forms generator with write, check, and join operations.
