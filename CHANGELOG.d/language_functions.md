@@ -1,0 +1,1 @@
+- Check each language against the C header and compare the shared library exports with its declarations; record outstanding functions and explain Perl constructor names.
