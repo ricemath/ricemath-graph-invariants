@@ -237,6 +237,16 @@ def self_test() -> int:
             ([], None),
             (["perl/a.pm", "CHANGELOG.md"], {"perl"}),
             (["perl/a.pm", "r/b.R"], {"perl", "r"}),
+            (["php/a.php"], {"php"}),
+            (["kotlin/a.kt"], {"kotlin", "java"}),
+            (["tests/a.rs"], {"rust"}),
+            (["src/lib.rs"], None),
+            (["capi/src/lib.rs"], None),
+            (["tools/gate.d/40-php.sh", "tools/lint/php.ini"], {"php"}),
+            (["tools/language_gaps/php.txt"], {"php"}),
+            (["tools/gate.d/40-shared.sh"], None),
+            (["AGENTS.md", "README.md", "docs/design.md"], set()),
+            (["unknown-file"], None),
         )
         if kept(files) != want
     ]
