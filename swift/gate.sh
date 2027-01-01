@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Swift package gate: generator check, build with warnings as errors, tests, page example.
 set -euo pipefail
+command -v swift >/dev/null 2>&1 || { echo "MISSING TOOL: swift" >&2; exit 1; }
 cd "$(dirname "$0")/.."
-command -v swift >/dev/null 2>&1 || { echo "SKIPPED: Swift: swift is not installed, nothing was tested"; exit 0; }
 python3 -I tools/gen_swift.py --check
 cargo build --release --offline --locked -p ricemath-graph-invariants-capi
 lib_dir="$PWD/target/release"
