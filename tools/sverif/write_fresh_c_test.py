@@ -78,7 +78,10 @@ def main() -> None:
     )
     if "--check" in sys.argv:
         old = rest.split("// dispatch-end")[0]
-        compact = lambda value: re.sub(r",([)}\]])", r"\1", re.sub(r"\s+", "", value))
+
+        def compact(value: str) -> str:
+            return re.sub(r",([)}\]])", r"\1", re.sub(r"\s+", "", value))
+
         if compact(old) != compact(dispatch()):
             message = (
                 "fresh C dispatch is stale; run tools/sverif/write_fresh_c_test.py"

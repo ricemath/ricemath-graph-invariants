@@ -69,14 +69,14 @@ func TestFreshReplayCgo(t *testing.T) {
 		"tutte_polynomial":                             binding.TuttePolynomial,
 		"flow_polynomial":                              binding.FlowPolynomial,
 		"reliability_polynomial":                       binding.ReliabilityPolynomial,
-		"adjacency_spectrum":                           binding.AdjacencySpectrum[float64],
-		"adjacency_spectrum_f32":                       binding.AdjacencySpectrum[float32],
-		"laplacian_spectrum":                           binding.LaplacianSpectrum[float64],
-		"laplacian_spectrum_f32":                       binding.LaplacianSpectrum[float32],
-		"signless_laplacian_spectrum":                  binding.SignlessLaplacianSpectrum[float64],
-		"signless_laplacian_spectrum_f32":              binding.SignlessLaplacianSpectrum[float32],
-		"normalized_laplacian_spectrum":                binding.NormalizedLaplacianSpectrum[float64],
-		"normalized_laplacian_spectrum_f32":            binding.NormalizedLaplacianSpectrum[float32],
+		"adjacency_spectrum":                           binding.AdjacencySpectrum,
+		"adjacency_spectrum_f32":                       binding.AdjacencySpectrumF32,
+		"laplacian_spectrum":                           binding.LaplacianSpectrum,
+		"laplacian_spectrum_f32":                       binding.LaplacianSpectrumF32,
+		"signless_laplacian_spectrum":                  binding.SignlessLaplacianSpectrum,
+		"signless_laplacian_spectrum_f32":              binding.SignlessLaplacianSpectrumF32,
+		"normalized_laplacian_spectrum":                binding.NormalizedLaplacianSpectrum,
+		"normalized_laplacian_spectrum_f32":            binding.NormalizedLaplacianSpectrumF32,
 	}
 	fresh.Run(t, "../../tests/sverif/generated/fresh_points.tsv", calls)
 }
