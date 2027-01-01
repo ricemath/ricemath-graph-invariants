@@ -1,5 +1,7 @@
 """Write the C fresh-row dispatch from the checked C header, without reference values."""
 import re
+import subprocess
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -27,24 +29,34 @@ def dispatch() -> str:
         inputs = []
         for arg in args[:-2]:
             if arg.startswith("const rm_graphinv_graph"): inputs.append("&raw const graph")
-            elif arg.startswith("uint32_t"): inputs.append('u32::try_from(integer).unwrap()')
+            elif arg.startswith("uint32_t"): inputs.append("u32::try_from(integer).unwrap()")
             else: inputs.append("integer")
         joined = ", ".join([*inputs, "&raw mut value", "&raw mut detail"])
-        out.append(f'''        "{name}" => {{
+        out.append(f"""        "{name}" => {{
             let mut value: {rust_type} = {initial};
             // SAFETY: graph, output and detail are separate live objects of the declared types.
             let code = unsafe {{ rm_graphinv_{name}({joined}) }};
             (code, value.text())
-        }}''')
-    return "\n".join(out)
+        }}""")
+    text = "\n".join(out)
+    for word in ("graph", "integer", "detail"):
+        text = re.sub(r"(?<![\w$])" + word + r"\b", lambda m: "$" + m.group(), text)
+    return text
 
 
 def main() -> None:
     """Replace only the generated dispatch region of the fresh C test."""
     text = TARGET.read_text()
-    before, rest = text.split("        // dispatch-begin\n")
-    _, after = rest.split("        // dispatch-end")
-    TARGET.write_text(before + "        // dispatch-begin\n" + dispatch() + "\n        // dispatch-end" + after)
+    before, rest = text.split("// dispatch-begin\n")
+    _, after = rest.split("// dispatch-end")
+    generated = before + "// dispatch-begin\n" + dispatch() + "\n        // dispatch-end" + after
+    formatted = subprocess.run(["rustfmt", "--edition", "2024", "--emit", "stdout"], input=generated, text=True, capture_output=True, check=True).stdout
+    if "--check" in sys.argv:
+        if text != formatted:
+            raise SystemExit("fresh C dispatch is stale; run tools/sverif/write_fresh_c_test.py")
+    else:
+        TARGET.write_text(formatted)
+
 
 
 if __name__ == "__main__":

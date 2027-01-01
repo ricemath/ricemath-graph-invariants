@@ -277,12 +277,14 @@ def test_fresh_rows_replay() -> None:
                 arguments = args
             else:
                 n, _, edges = graph.partition(":")
-                pairs = [tuple(map(int, e.split("-"))) for e in edges.split(",") if e not in ("", "-")]
+                pairs = [
+                    tuple(map(int, e.split("-"))) for e in edges.split(",") if e not in ("", "-")
+                ]
                 arguments = (gi.from_edges(int(n), pairs), *args)
             # Spectrum wrappers allocate their output; `ints` is the oracle buffer length.
             if name.endswith("_spectrum"):
                 arguments = arguments[:1]
-            if error != "-":
+            if error not in ("-", "Exhausted"):
                 kind, _, field = error.partition(":")
                 cls = gi.NoValueError if kind == "NoValue" else gi.InvalidInputError
                 with pytest.raises(cls) as raised:
@@ -296,12 +298,21 @@ def test_fresh_rows_replay() -> None:
                 narrow = variant.endswith("_f32")
                 bound = float(k32 if narrow else k64) * 2.0 ** (-23 if narrow else -52) * scale
                 assert len(value) == len(expected), (variant, case)
-                assert all(abs(a - b) <= bound for a, b in zip(value, expected, strict=True)), (variant, case)
+                assert all(abs(a - b) <= bound for a, b in zip(value, expected, strict=True)), (
+                    variant,
+                    case,
+                )
             else:
                 assert _fresh_text(name, value) == oracle.replace(",", ";"), (variant, case)
     constructors = {"complete", "complete_bipartite", "cycle", "empty", "from_edges", "grid"}
     constructors |= {"hypercube", "path", "petersen", "star", "wheel"}
-    exposed = {n for n in _PUBLIC if callable(getattr(gi, n)) and not isinstance(getattr(gi, n), type) and n not in constructors}
+    exposed = {
+        n
+        for n in _PUBLIC
+        if callable(getattr(gi, n))
+        and not isinstance(getattr(gi, n), type)
+        and n not in constructors
+    }
     assert seen == exposed, f"fresh coverage: {seen ^ exposed}"
 
 
@@ -312,10 +323,12 @@ def _fresh_text(name: str, value: object) -> str:
     if name in ("center", "periphery"):
         return str(sum(1 << v for v in value))
     if name == "line_graph":
-        degrees = sorted(a.bit_count() for a in value.adjacency[:value.n])
+        degrees = sorted(a.bit_count() for a in value.adjacency[: value.n])
         return ";".join(map(str, (value.n, sum(degrees) // 2, *degrees)))
     if name == "tutte_polynomial":
-        return ";".join(map(str, (value.x_degree, value.y_degree, *chain.from_iterable(value.coefficients))))
+        return ";".join(
+            map(str, (value.x_degree, value.y_degree, *chain.from_iterable(value.coefficients)))
+        )
     if isinstance(value, tuple):
         return ";".join(map(str, value))
     return str(int(value))

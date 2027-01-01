@@ -48,7 +48,7 @@ func Run(t *testing.T, path string, calls map[string]any) {
 			}
 			got, callErr := call(f, col)
 			where := variant + " " + col[1]
-			if col[4] != "-" {
+			if col[4] != "-" && col[4] != "Exhausted" {
 				var invalid *pure.InvalidInputError
 				var none *pure.NoValueError
 				valid := col[4] == "NoValue" && errors.As(callErr, &none)
@@ -82,13 +82,16 @@ func Run(t *testing.T, path string, calls map[string]any) {
 
 func call(f any, col []string) (any, error) {
 	typ := reflect.TypeOf(f)
-	if strings.HasSuffix(col[0], "_spectrum") && col[3] == "-" {
+	if (strings.HasSuffix(col[0], "_spectrum") || col[0] == "maximum_matching") && col[3] == "-" && typ.NumIn() > 1 {
 		g, err := graph(col[2])
 		if err != nil {
 			return nil, err
 		}
 		col = append([]string(nil), col...)
 		col[3] = strconv.Itoa(g.Order())
+		if col[0] == "maximum_matching" {
+			col[3] = "16"
+		}
 	}
 	args := []reflect.Value{}
 	position := 0
@@ -123,7 +126,7 @@ func call(f any, col []string) (any, error) {
 	if len(out) > 1 && !out[1].IsNil() {
 		return nil, out[1].Interface().(error)
 	}
-	if len(args) > 1 && args[1].Kind() == reflect.Slice {
+	if len(args) > 1 && args[1].Kind() == reflect.Slice && col[0] != "maximum_matching" {
 		return args[1].Slice(0, int(out[0].Int())).Interface(), nil
 	}
 	return out[0].Interface(), nil

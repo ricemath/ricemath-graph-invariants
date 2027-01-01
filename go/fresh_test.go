@@ -1,9 +1,10 @@
 package graphinvariants_test
 
 import (
+	"testing"
+
 	pure "ricemath.com/graph-invariants"
 	"ricemath.com/graph-invariants/internal/fresh"
-	"testing"
 )
 
 // Given fresh oracle rows, each callable must reproduce the value or named error.

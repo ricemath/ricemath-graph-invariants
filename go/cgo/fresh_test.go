@@ -3,9 +3,10 @@
 package graphinvariantscgo_test
 
 import (
+	"testing"
+
 	binding "ricemath.com/graph-invariants/cgo"
 	"ricemath.com/graph-invariants/internal/fresh"
-	"testing"
 )
 
 // Given fresh oracle rows, each callable must reproduce the value or named error.
