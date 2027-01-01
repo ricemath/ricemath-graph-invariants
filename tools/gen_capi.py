@@ -458,12 +458,12 @@ def generate_forms(root: Path, lib_source: str) -> tuple[str, list[tuple[str, st
                 raise ValueError(message)
             export = plain.get(row.function)
             if export is None:
-                if row.function in page_text:
+                if f"`{cname}`" in page_text:
                     continue
                 message = f"missing plain C export {PREFIX}{row.function} for {cname}"
                 raise ValueError(message)
             if needs_allocation(export):
-                if row.function in page_text:
+                if f"`{cname}`" in page_text:
                     continue
                 message = f"{cname} requires allocation and is not explained in docs/c-api.md"
                 raise ValueError(message)
@@ -476,8 +476,8 @@ def generate_forms(root: Path, lib_source: str) -> tuple[str, list[tuple[str, st
 def verify_coverage(header_text: str, expected: list[tuple[str, str]], page_text: str) -> None:
     """Fail when any non-dash form of docs/number-forms.tsv is absent and unexplained."""
     declared = set(re.findall(r"\b(rm_graphinv_\w+)\(", header_text))
-    for function, cname in expected:
-        if cname not in declared and cname not in page_text and function not in page_text:
+    for _, cname in expected:
+        if cname not in declared and f"`{cname}`" not in page_text:
             message = f"missing C number form {cname} in header and docs/c-api.md"
             raise ValueError(message)
 
