@@ -139,6 +139,8 @@ import tarfile
 import tempfile
 from pathlib import Path
 
+ROOT = Path.cwd()
+
 # Extra paths of the Cargo.toml include list that a test reads (include_str!): none.
 EXTRA = ()
 ROOT_FILES = {
@@ -163,7 +165,8 @@ def allowed(path):
 
 
 run = subprocess.run(
-    ["cargo", "package", "--list", "--allow-dirty", "--offline"],
+    ["cargo", "package", "--list", "--allow-dirty", "--offline", "--config",
+     f"patch.crates-io.ricemath-core.path='{ROOT / 'vendor/generated/num-core'}'"],
     capture_output=True, text=True, check=False,
 )
 if run.returncode != 0:
@@ -190,7 +193,7 @@ step "crates.io package: the unpacked package passes its own tests (no python3, 
 pkg_root=$PWD
 pkg_tmp=$(python3 -I -c 'import tempfile; print(tempfile.mkdtemp(prefix="graphinv-package-"))')
 pkg_cleanup() { python3 -I -c 'import shutil, sys; shutil.rmtree(sys.argv[1], ignore_errors=True)' "$pkg_tmp"; }
-cargo package --no-verify --allow-dirty --offline >/dev/null || { pkg_rc=$?; pkg_cleanup; exit "$pkg_rc"; }
+cargo package --no-verify --allow-dirty --offline --config "patch.crates-io.ricemath-core.path='$pkg_root/vendor/generated/num-core'" >/dev/null || { pkg_rc=$?; pkg_cleanup; exit "$pkg_rc"; }
 pkg_crates=(target/package/ricemath-graph-invariants-*.crate)
 if [ "${#pkg_crates[@]}" -ne 1 ] || [ ! -f "${pkg_crates[0]}" ]; then pkg_cleanup; fail "expected exactly one .crate file"; fi
 mkdir "$pkg_tmp/unpacked" "$pkg_tmp/bin"
@@ -206,7 +209,7 @@ done
 # CARGO_MANIFEST_DIR is baked into the test binaries; a cached build of an earlier folder would read a deleted path.
 pkg_log="$pkg_tmp/test.log"
 pkg_status=0
-(cd "$pkg_tmp"/unpacked/ricemath-graph-invariants-* && export PATH="$pkg_tmp/bin" CARGO_TARGET_DIR="$pkg_root/target/package-test" && cargo clean --offline -p ricemath-graph-invariants && cargo test --offline) >"$pkg_log" 2>&1 || pkg_status=$?
+(cd "$pkg_tmp"/unpacked/ricemath-graph-invariants-* && export PATH="$pkg_tmp/bin" CARGO_TARGET_DIR="$pkg_root/target/package-test" && cargo clean --offline -p ricemath-graph-invariants && cargo test --offline --config "patch.crates-io.ricemath-core.path='$pkg_root/vendor/generated/num-core'") >"$pkg_log" 2>&1 || pkg_status=$?
 pkg_total=$(python3 -I -c '
 import re, sys
 print(sum(int(n) for n in re.findall(r"^test result: ok\. (\d+) passed", open(sys.argv[1], errors="replace").read(), re.M)))

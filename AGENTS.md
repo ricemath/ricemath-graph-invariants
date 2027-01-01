@@ -15,7 +15,8 @@
    The plan names NetworkX (BSD) as the oracle: it is not installed on the machine of the seed and was
    not called or read; a row does not write NetworkX, igraph, SageMath or petgraph code from memory.
    sympy, numpy and scipy were called for route X values only.
-4. Dependencies of the library: `libm` only (owner decision 2026-11-28). No other dependency, no
+4. Dependencies of the library: `libm` and the checked shared number crate (alias `num_core`, in
+   `vendor/generated/num-core`) only. No other dependency, no
    dev-dependency and no other ricemath crate without the owner's approval (no graph crate such as
    `petgraph`: `PLAN.md` says why). Tests may call `libm`.
 5. Code and comments name no build box, no person other than the copyright holder and the authors of
