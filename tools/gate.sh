@@ -369,6 +369,7 @@ cargo run --offline --locked $J --quiet -p ricemath-graph-invariants-wasm --exam
 node wasm/tests/replay.mjs target/wasm/ricemath_graph_invariants_wasm.wasm < target/wasm/fixture_results.tsv
 node wasm/tests/replay_oracle.mjs target/wasm/ricemath_graph_invariants_wasm.wasm
 node wasm/tests/kinds.mjs target/wasm/ricemath_graph_invariants_wasm.wasm
+node wasm/tests/number_forms.mjs target/wasm/ricemath_graph_invariants_wasm.wasm
 
 step "WebAssembly: npm package, npm pack tarball installs offline; load() with no argument and load(bytes)"
 bash wasm/build-npm.sh --offline --locked $J
