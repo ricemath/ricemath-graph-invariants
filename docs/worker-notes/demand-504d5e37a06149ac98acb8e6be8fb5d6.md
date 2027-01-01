@@ -6,3 +6,4 @@
 - 2027-01-01T21:31:19Z launcher: no commit for 60 s; 213 s elapsed. Files changed so far: docs/worker-notes/demand-504d5e37a06149ac98acb8e6be8fb5d6.md.
 - 2027-01-01T21:32:19Z launcher: no commit for 60 s; 274 s elapsed. Files changed so far: docs/worker-notes/demand-504d5e37a06149ac98acb8e6be8fb5d6.md.
 - 15:31: Checked all language generators (`gen_php.py`, `fortran/tools/gen.py`, `tools/matlab/gen_mex.py`, `csharp/tools/gen_binding.py`, `gen_kotlin.py`, `gen_swift.py`, `gen_keep.py`, `check_language_functions.py`) and coverage tests (`BindingTest.java`, `Program.cs`, `coverage.php`, `TestMain.kt`, `Tests.swift`, `sverif.rs`). Next checking `num_core::Fraction` API and committing interim notes.
+- 2027-01-01T21:33:50Z launcher: no commit for 60 s; 365 s elapsed. Files changed so far: docs/worker-notes/demand-504d5e37a06149ac98acb8e6be8fb5d6.md.
