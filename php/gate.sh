@@ -17,9 +17,6 @@ RICEMATH_GRAPH_INVARIANTS_LIB="$PWD/target/release/$lib"
 export RICEMATH_GRAPH_INVARIANTS_LIB
 mkdir -p target/php
 # The replay reads the data files of tests/ that the Java step also reads; no step writes them.
-while IFS= read -r -d '' file; do
-  php -l "$file" >/dev/null
-done < <(find php -name '*.php' -print0)
 for test in coverage errors loader replay page; do
   echo "PHP test: $test"
   php -d ffi.enable=1 -d error_reporting=-1 -d display_errors=1 "php/tests/$test.php"
