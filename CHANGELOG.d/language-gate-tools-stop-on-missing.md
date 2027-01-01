@@ -1,0 +1,1 @@
+- Language gate scripts now fail with a named error when Kotlin, PHP, Swift, or .NET is missing.
