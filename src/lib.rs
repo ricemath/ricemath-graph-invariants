@@ -14,6 +14,7 @@
 //! The crate is `no_std` without the default feature `std`. It allocates nothing. The square
 //! root goes through `libm`, so the spectra are the same bits on every platform; the exact
 //! functions are exact.
+//! The `_f32` forms take `f32`. The `_ratio` forms take integers and exact ratios ([`ExactNumber`]).
 //!
 //! ```
 //! use ricemath_graph_invariants::{Graph, adjacency_spectrum, spanning_tree_count};
@@ -44,6 +45,7 @@ mod eigen;
 mod error;
 mod float;
 mod graph;
+mod number;
 mod poly;
 
 pub mod charpoly;
@@ -59,6 +61,7 @@ pub mod tutte;
 pub use error::Error;
 pub use float::Float;
 pub use graph::{Edges, Graph, MAX_VERTICES};
+pub use number::{ExactNumber, Fraction};
 pub use poly::{IntPoly, MAX_TUTTE_EDGES, TuttePoly};
 
 pub use charpoly::{characteristic_polynomial, laplacian_characteristic_polynomial};

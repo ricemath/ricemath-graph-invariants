@@ -1114,3 +1114,13 @@ fn readme_example_triangle_count() -> Result<(), ricemath_graph_invariants::Erro
     check_example("### `triangle_count`", 0);
     Ok(())
 }
+
+#[test]
+fn exact_number_types_example() {
+    use ricemath_graph_invariants::{ExactNumber, Fraction};
+
+    let pair = (1_i64, 3_i64).to_fraction();
+    let fraction = Fraction::new(1, 3).and_then(ExactNumber::to_fraction);
+    assert_eq!(pair, fraction);
+    assert_eq!(9_007_199_254_740_993_i64.to_f64(), None);
+}
