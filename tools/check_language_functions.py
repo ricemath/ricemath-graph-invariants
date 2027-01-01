@@ -171,7 +171,7 @@ def self_test(all_names: list[str], have: dict[str, set[str]]) -> list[str]:
 def exports(root: Path, library: str) -> list[str]:
     """Compare the names in the header with the names in the compiled library."""
     done = subprocess.run(
-        ["/usr/bin/env", "nm", "--dynamic", "--defined-only", "--format=posix", library],
+        ["/usr/bin/nm", "--dynamic", "--defined-only", "--format=posix", library],
         capture_output=True,
         text=True,
         check=True,
