@@ -95,7 +95,10 @@ fn c_number_forms_cover_the_list_and_docs() {
         assert!(doc.contains("2^53"));
     }
 
-    assert_eq!(missing_listed_forms(&tsv, &header, &page), Vec::<String>::new());
+    assert_eq!(
+        missing_listed_forms(&tsv, &header, &page),
+        Vec::<String>::new()
+    );
 
     let declared = declared_c_exports(&header);
     for line in tsv.lines().skip(1).filter(|l| !l.starts_with('#')) {
@@ -246,7 +249,9 @@ extern "C" fn sample_scale(x: f64, out: *mut f64, detail: *mut RmGraphinvErrorDe
 }
 
 extern "C" fn sample_scale_f32(x: f32, out: *mut f32, detail: *mut RmGraphinvErrorDetail) -> i32 {
-    c_status(&["x", "out"], out, detail, || f64_to_f32(f64::from(x) * 2.0))
+    c_status(&["x", "out"], out, detail, || {
+        f64_to_f32(f64::from(x) * 2.0)
+    })
 }
 
 extern "C" fn sample_scale_ratio(
@@ -254,7 +259,9 @@ extern "C" fn sample_scale_ratio(
     out: *mut f64,
     detail: *mut RmGraphinvErrorDetail,
 ) -> i32 {
-    c_status(&["x", "out"], out, detail, || Ok(ratio_to_f64(x, "x")? * 2.0))
+    c_status(&["x", "out"], out, detail, || {
+        Ok(ratio_to_f64(x, "x")? * 2.0)
+    })
 }
 
 extern "C" fn sample_scale_i64(x: i64, out: *mut f64, detail: *mut RmGraphinvErrorDetail) -> i32 {
@@ -268,9 +275,9 @@ extern "C" fn sample_half_ratio(
 ) -> i32 {
     c_status(&["x", "out"], out, detail, || {
         let frac = ratio_to_fraction(x, "x")?;
-        let res = frac.checked_div(Fraction::from_int(2)).ok_or(Error::NoValue {
-            reason: "overflow",
-        })?;
+        let res = frac
+            .checked_div(Fraction::from_int(2))
+            .ok_or(Error::NoValue { reason: "overflow" })?;
         ratio_of(res)
     })
 }
@@ -283,9 +290,7 @@ extern "C" fn sample_half_i64(
     c_status(&["x", "out"], out, detail, || {
         let res = i64_to_fraction(x)
             .checked_div(Fraction::from_int(2))
-            .ok_or(Error::NoValue {
-                reason: "overflow",
-            })?;
+            .ok_or(Error::NoValue { reason: "overflow" })?;
         ratio_of(res)
     })
 }
@@ -297,12 +302,22 @@ fn rounded_and_exact_forms_agree_on_examples() {
     let mut rounded = 0.0_f64;
     let mut rounded_int = 0.0_f64;
     assert_eq!(sample_scale(1.5, &raw mut plain, ptr::null_mut()), 0);
-    assert_eq!(sample_scale_f32(1.5_f32, &raw mut single, ptr::null_mut()), 0);
     assert_eq!(
-        sample_scale_ratio(RmRatio { num: 3, den: 2 }, &raw mut rounded, ptr::null_mut()),
+        sample_scale_f32(1.5_f32, &raw mut single, ptr::null_mut()),
         0
     );
-    assert_eq!(sample_scale_i64(3, &raw mut rounded_int, ptr::null_mut()), 0);
+    assert_eq!(
+        sample_scale_ratio(
+            RmRatio { num: 3, den: 2 },
+            &raw mut rounded,
+            ptr::null_mut()
+        ),
+        0
+    );
+    assert_eq!(
+        sample_scale_i64(3, &raw mut rounded_int, ptr::null_mut()),
+        0
+    );
     assert_eq!(plain.to_bits(), 3.0_f64.to_bits());
     assert_eq!(single.to_bits(), 3.0_f32.to_bits());
     assert_eq!(rounded.to_bits(), plain.to_bits());
@@ -311,7 +326,11 @@ fn rounded_and_exact_forms_agree_on_examples() {
     let mut exact_r = RmRatio { num: 0, den: 1 };
     let mut exact_i = RmRatio { num: 0, den: 1 };
     assert_eq!(
-        sample_half_ratio(RmRatio { num: 1, den: 2 }, &raw mut exact_r, ptr::null_mut()),
+        sample_half_ratio(
+            RmRatio { num: 1, den: 2 },
+            &raw mut exact_r,
+            ptr::null_mut()
+        ),
         0
     );
     assert_eq!(exact_r, RmRatio { num: 1, den: 4 });
@@ -335,12 +354,18 @@ fn rounded_ratio_rejects_2_pow_53_plus_1_and_exact_ratio_handles_limits() {
         &raw mut untouched,
         ptr::null_mut(),
     );
-    assert_eq!(rm_graphinv_error_kind(status_ratio), RM_GRAPHINV_INVALID_INPUT);
+    assert_eq!(
+        rm_graphinv_error_kind(status_ratio),
+        RM_GRAPHINV_INVALID_INPUT
+    );
     assert_eq!(status_ratio, 257);
     assert_eq!(untouched.to_bits(), (-77.0_f64).to_bits());
 
     let status_int = sample_scale_i64(above_f64, &raw mut untouched, ptr::null_mut());
-    assert_eq!(rm_graphinv_error_kind(status_int), RM_GRAPHINV_INVALID_INPUT);
+    assert_eq!(
+        rm_graphinv_error_kind(status_int),
+        RM_GRAPHINV_INVALID_INPUT
+    );
     assert_eq!(status_int, 257);
     assert_eq!(untouched.to_bits(), (-77.0_f64).to_bits());
 
@@ -364,7 +389,10 @@ fn rounded_ratio_rejects_2_pow_53_plus_1_and_exact_ratio_handles_limits() {
             den: 2,
         }
     );
-    assert_eq!(sample_half_i64(above_f64, &raw mut exact_i, ptr::null_mut()), 0);
+    assert_eq!(
+        sample_half_i64(above_f64, &raw mut exact_i, ptr::null_mut()),
+        0
+    );
     assert_eq!(
         exact_i,
         RmRatio {
@@ -381,11 +409,19 @@ fn rounded_ratio_rejects_2_pow_53_plus_1_and_exact_ratio_handles_limits() {
 
     // Zero denominator and values above f32 range return the documented errors.
     assert_eq!(
-        sample_scale_ratio(RmRatio { num: 1, den: 0 }, &raw mut untouched, ptr::null_mut()),
+        sample_scale_ratio(
+            RmRatio { num: 1, den: 0 },
+            &raw mut untouched,
+            ptr::null_mut()
+        ),
         257
     );
     assert_eq!(
-        sample_half_ratio(RmRatio { num: 1, den: 0 }, &raw mut exact_r, ptr::null_mut()),
+        sample_half_ratio(
+            RmRatio { num: 1, den: 0 },
+            &raw mut exact_r,
+            ptr::null_mut()
+        ),
         257
     );
     let mut single_out = 12.5_f32;
