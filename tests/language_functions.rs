@@ -10,6 +10,12 @@ fn python_check(body: &str) {
         .join("tools/check_language_functions.py")
         .is_file()
     {
+        assert!(
+            !std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+                .join("PLAN.md")
+                .is_file(),
+            "repository checkout is missing tools/check_language_functions.py"
+        );
         eprintln!("SKIP: repository checker is outside the published Rust package");
         return;
     }
