@@ -485,7 +485,10 @@ def generate_forms(root: Path, lib_source: str) -> tuple[str, list[tuple[str, st
                 or (kind == "integer" and cell == "yes")
             )
             if not valid:
-                message = f"docs/number-forms.tsv: unsupported {kind} mode {cell!r} for {row.function}"
+                message = (
+                    f"docs/number-forms.tsv: unsupported {kind} mode {cell!r} "
+                    f"for {row.function}"
+                )
                 raise ValueError(message)
             export = plain.get(row.function)
             if export is None:
