@@ -1,0 +1,2 @@
+- Add an exact-number gate check covering all 15 hand-written Rust source files; no hand-written source file is outside the scope.
+- Reject rounded decimal literals unless cited as data or marked for an algorithm limit or a mathematical constant table.

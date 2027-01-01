@@ -1,0 +1,15 @@
+src/charpoly.rs
+src/chromatic.rs
+src/eigen.rs
+src/error.rs
+src/families.rs
+src/float.rs
+src/graph.rs
+src/independence.rs
+src/lib.rs
+src/matching.rs
+src/metric.rs
+src/poly.rs
+src/spectrum.rs
+src/trees.rs
+src/tutte.rs
