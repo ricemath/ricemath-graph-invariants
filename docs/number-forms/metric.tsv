@@ -1,0 +1,15 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+component_count	-	-	-	-	-			no real number
+diameter	-	-	-	-	-			no real number
+radius	-	-	-	-	-			no real number
+wiener_index	-	-	-	-	-			no real number
+girth	-	-	-	-	-			no real number
+triangle_count	-	-	-	-	-			no real number
+eccentricity	-	-	-	-	-			no real number
+center	-	-	-	-	-			no real number
+periphery	-	-	-	-	-			no real number
+is_bipartite	-	-	-	-	-			no real number
+odd_girth	-	-	-	-	-			no real number
+hyper_wiener_index	-	-	-	-	-			no real number
+degree_distance	-	-	-	-	-			no real number
+gutman_index	-	-	-	-	-			no real number

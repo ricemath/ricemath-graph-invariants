@@ -1,0 +1,9 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+independence_polynomial	-	-	-	-	-			no real number
+clique_polynomial	-	-	-	-	-			no real number
+independence_number	-	-	-	-	-			no real number
+clique_number	-	-	-	-	-			no real number
+domination_polynomial	-	-	-	-	-			no real number
+domination_number	-	-	-	-	-			no real number
+independent_domination_number	-	-	-	-	-			no real number
+vertex_cover_number	-	-	-	-	-			no real number

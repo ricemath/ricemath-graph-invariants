@@ -1,0 +1,7 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+chromatic_polynomial	-	-	-	-	-			no real number
+chromatic_number	-	-	-	-	-			no real number
+line_graph	-	-	-	-	-			no real number
+chromatic_index	-	-	-	-	-			no real number
+acyclic_orientation_count	-	-	-	-	-			no real number
+proper_colouring_count	-	-	-	-	-			no real number
