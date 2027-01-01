@@ -324,7 +324,9 @@ fn binding_inventory_evidence() {
             .find(|l| l.starts_with(&key))
             .unwrap_or_else(|| panic!("missing row {key}"));
         let cells: Vec<_> = row.split('|').map(str::trim).collect();
-        let (status, lead) = if [6, 7, 8, 15, 17].contains(&n) {
+        let (status, lead) = if ![6, 7, 8, 15, 17].contains(&n) {
+            ("yes", "Repair:")
+        } else if [6, 7, 8, 15, 17].contains(&n) {
             ("yes", "Recheck 3, closed:")
         } else {
             ("SKIPPED", "Recheck 3, still open:")

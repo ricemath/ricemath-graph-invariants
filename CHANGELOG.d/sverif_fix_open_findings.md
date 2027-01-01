@@ -1,0 +1,3 @@
+- Replay independent fresh oracle rows through C, pure Go, cgo and all exposed Python computations; require dispatch and callable coverage, exact error fields and per-row spectrum bounds.
+- Correct the verification report's stale Python extension inventory and document the remaining upstream-source and factory-only gate checks without assigning a grade.
+- Read verification documents at run time so repository-only checks can skip when their folder is absent from a distributed crate.

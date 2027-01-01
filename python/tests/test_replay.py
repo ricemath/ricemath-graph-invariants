@@ -47,7 +47,10 @@ FUNCTIONS = {
     "adjacency_spectrum": (gi.adjacency_spectrum, _spectrum_words),
     "laplacian_spectrum": (gi.laplacian_spectrum, _spectrum_words),
     "signless_laplacian_spectrum": (gi.signless_laplacian_spectrum, _spectrum_words),
-    "normalized_laplacian_spectrum": (gi.normalized_laplacian_spectrum, _spectrum_words),
+    "normalized_laplacian_spectrum": (
+        gi.normalized_laplacian_spectrum,
+        _spectrum_words,
+    ),
     "characteristic_polynomial": (gi.characteristic_polynomial, _polynomial_words),
     "laplacian_characteristic_polynomial": (
         gi.laplacian_characteristic_polynomial,
@@ -110,7 +113,9 @@ def load_fixture_rows() -> tuple[list[FixtureRow], int]:
                 row_id,
                 () if args == "-" else tuple(map(int, args.split(","))),
                 int(code),
-                () if words == "-" else tuple(int(word, 16) for word in words.split(",")),
+                ()
+                if words == "-"
+                else tuple(int(word, 16) for word in words.split(",")),
                 "" if field == "-" else field,
             )
         )
@@ -126,7 +131,13 @@ def _short_spectrum(row: FixtureRow, graph: gi.Graph) -> tuple[float, ...]:
     c_graph = native.Graph(graph.n, (native.u32 * 32)(*graph.adjacency))
     values, count, detail = (scalar * 32)(), native.size(), native.Detail()
     check(
-        function(ct.byref(c_graph), values, row.arguments[33], ct.byref(count), ct.byref(detail)),
+        function(
+            ct.byref(c_graph),
+            values,
+            row.arguments[33],
+            ct.byref(count),
+            ct.byref(detail),
+        ),
         detail,
     )
     return tuple(values[: count.value])
@@ -165,7 +176,9 @@ def compare_row(row: FixtureRow) -> str | None:
 def test_fixture_rows_replay() -> None:
     """Given Rust rows, when replayed, then each result word, code and error field agrees."""
     rows, _ = load_fixture_rows()
-    differences = [difference for row in rows if (difference := compare_row(row)) is not None]
+    differences = [
+        difference for row in rows if (difference := compare_row(row)) is not None
+    ]
     assert not differences, f"{len(differences)} replay differences:\n" + "\n".join(
         differences[:10]
     )
@@ -206,7 +219,7 @@ def test_comparison_rejects_differences() -> None:
 _ROOT = Path(__file__).resolve().parents[2]
 # The package __all__, read through vars() so a static checker accepts it.
 _PUBLIC: list[str] = list(vars(gi)["__all__"])
-_EXTENSION_MARK = "ctypes extension inventory: not exposed (exempt, not inferred):"
+_EXTENSION_MARK = "ctypes extension inventory: exposed:"
 
 
 def _extension_names() -> set[str]:
@@ -236,7 +249,14 @@ def test_exposed_functions_all_replayed() -> None:
     The 34 extension functions have no Rust fixture word stream; test_reference_data.py
     compares them with tests/data instead.
     """
-    constructors = {"complete", "complete_bipartite", "cycle", "empty", "from_edges", "grid"}
+    constructors = {
+        "complete",
+        "complete_bipartite",
+        "cycle",
+        "empty",
+        "from_edges",
+        "grid",
+    }
     constructors |= {"hypercube", "path", "petersen", "star", "wheel"}
     names = {
         name.removesuffix("_f32")
@@ -248,8 +268,8 @@ def test_exposed_functions_all_replayed() -> None:
     assert names - _extension_names() == FUNCTIONS.keys()
 
 
-def test_report_names_extensions_not_exposed() -> None:
-    """Given docs/sverif/report.md, when read, then each extension function is named not exposed."""
+def test_report_names_extensions_exposed() -> None:
+    """Given docs/sverif/report.md, when read, then each extension function is named exposed."""
     report = (_ROOT / "docs" / "sverif" / "report.md").read_text(encoding="utf-8")
     line = next((x for x in report.splitlines() if _EXTENSION_MARK in x), None)
     assert line is not None, f"report lacks {_EXTENSION_MARK!r}"
@@ -278,7 +298,9 @@ def test_fresh_rows_replay() -> None:
             else:
                 n, _, edges = graph.partition(":")
                 pairs = [
-                    tuple(map(int, e.split("-"))) for e in edges.split(",") if e not in ("", "-")
+                    tuple(map(int, e.split("-")))
+                    for e in edges.split(",")
+                    if e not in ("", "-")
                 ]
                 arguments = (gi.from_edges(int(n), pairs), *args)
             # Spectrum wrappers allocate their output; `ints` is the oracle buffer length.
@@ -296,15 +318,31 @@ def test_fresh_rows_replay() -> None:
                 expected = tuple(map(float, oracle.split(";")))
                 scale = max(1.0, *(abs(v) for v in expected))
                 narrow = variant.endswith("_f32")
-                bound = float(k32 if narrow else k64) * 2.0 ** (-23 if narrow else -52) * scale
+                bound = (
+                    float(k32 if narrow else k64)
+                    * 2.0 ** (-23 if narrow else -52)
+                    * scale
+                )
                 assert len(value) == len(expected), (variant, case)
-                assert all(abs(a - b) <= bound for a, b in zip(value, expected, strict=True)), (
+                assert all(
+                    abs(a - b) <= bound for a, b in zip(value, expected, strict=True)
+                ), (
                     variant,
                     case,
                 )
             else:
-                assert _fresh_text(name, value) == oracle.replace(",", ";"), (variant, case)
-    constructors = {"complete", "complete_bipartite", "cycle", "empty", "from_edges", "grid"}
+                assert _fresh_text(name, value) == oracle.replace(",", ";"), (
+                    variant,
+                    case,
+                )
+    constructors = {
+        "complete",
+        "complete_bipartite",
+        "cycle",
+        "empty",
+        "from_edges",
+        "grid",
+    }
     constructors |= {"hypercube", "path", "petersen", "star", "wheel"}
     exposed = {
         n
@@ -327,7 +365,14 @@ def _fresh_text(name: str, value: object) -> str:
         return ";".join(map(str, (value.n, sum(degrees) // 2, *degrees)))
     if name == "tutte_polynomial":
         return ";".join(
-            map(str, (value.x_degree, value.y_degree, *chain.from_iterable(value.coefficients)))
+            map(
+                str,
+                (
+                    value.x_degree,
+                    value.y_degree,
+                    *chain.from_iterable(value.coefficients),
+                ),
+            )
         )
     if isinstance(value, tuple):
         return ";".join(map(str, value))
