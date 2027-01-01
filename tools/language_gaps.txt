@@ -9,17 +9,17 @@ domination_polynomial_f32: ada cobol excel excel-xll go perl r wasm
 eccentricity_f32: ada cobol excel excel-xll go perl r wasm
 edge_cover_number_f32: ada cobol excel excel-xll go perl r wasm
 flow_polynomial_f32: ada cobol excel excel-xll go perl r wasm
-graph_complete: ada excel excel-xll perl
-graph_complete_bipartite: ada excel excel-xll perl
-graph_cycle: ada excel excel-xll perl
-graph_empty: ada excel excel-xll perl
-graph_from_edges: ada excel excel-xll perl
-graph_grid: ada excel excel-xll perl
-graph_hypercube: ada excel excel-xll perl
-graph_path: ada excel excel-xll perl
-graph_petersen: ada excel excel-xll perl
-graph_star: ada excel excel-xll perl
-graph_wheel: ada excel excel-xll perl
+graph_complete: ada excel excel-xll
+graph_complete_bipartite: ada excel excel-xll
+graph_cycle: ada excel excel-xll
+graph_empty: ada excel excel-xll
+graph_from_edges: ada excel excel-xll
+graph_grid: ada excel excel-xll
+graph_hypercube: ada excel excel-xll
+graph_path: ada excel excel-xll
+graph_petersen: ada excel excel-xll
+graph_star: ada excel excel-xll
+graph_wheel: ada excel excel-xll
 gutman_index_f32: ada cobol excel excel-xll go perl r wasm
 hosoya_index_f32: ada cobol excel excel-xll go perl r wasm
 hyper_wiener_index_f32: ada cobol excel excel-xll go perl r wasm

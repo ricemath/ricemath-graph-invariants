@@ -8,8 +8,8 @@ This list only becomes shorter: --write takes lines away, and makes the file whe
 --exports compares the header with the names in the compiled C library.
 """
 
+import asyncio
 import re
-import subprocess
 import sys
 from collections import Counter
 from fnmatch import fnmatch
@@ -32,6 +32,10 @@ LANGUAGES = {  # folder: the endings of its source files
     "matlab": (".m", ".c"),
     "excel": (".ts", ".js", ".mjs", ".json"),
     "excel-xll": (".c", ".h", ".rs"),
+    "kotlin": (".kt",),
+    "php": (".php", ".h"),
+    "swift": (".swift", ".h"),
+    "vb": (".vb", ".cs"),
 }
 SKIP = re.compile(r"(^|/)(tests?|t|examples?|package-tests|target|node_modules|build|obj|man)/")
 TEST = re.compile(r"_test\.go$|Test\.java$|(^|/)test_|\.test\.")
@@ -99,7 +103,8 @@ def spellings(name: str) -> set[str]:
 def names(root: Path, language: str) -> set[str]:
     """Return the names in the sources of a language, also without the start of the C name."""
     found: set[str] = set()
-    folder = root / language
+    # VB.NET calls the C# assembly directly; it has no separate implementation.
+    folder = root / ("csharp" if language == "vb" else language)
     for path in folder.rglob("*"):
         name = str(path.relative_to(folder))
         if path.suffix not in LANGUAGES[language] or SKIP.search(name) or TEST.search(name):
@@ -168,15 +173,22 @@ def self_test(all_names: list[str], have: dict[str, set[str]]) -> list[str]:
     return out
 
 
+async def export_symbols(library: str) -> str:
+    """Read the dynamic symbol table without a shell, as the other tool runners do."""
+    done = await asyncio.create_subprocess_exec(
+        "nm", "--dynamic", "--defined-only", "--format=posix", library,
+        stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE,
+    )
+    stdout, stderr = await done.communicate()
+    if done.returncode:
+        raise RuntimeError(stderr.decode(errors="replace"))
+    return stdout.decode()
+
+
 def exports(root: Path, library: str) -> list[str]:
     """Compare the names in the header with the names in the compiled library."""
-    done = subprocess.run(
-        ["/usr/bin/nm", "--dynamic", "--defined-only", "--format=posix", library],
-        capture_output=True,
-        text=True,
-        check=True,
-    )
-    there = {x.split()[0] for x in done.stdout.splitlines() if x.startswith("rm_")}
+    symbols = asyncio.run(export_symbols(library))
+    there = {x.split()[0] for x in symbols.splitlines() if x.startswith("rm_")}
     want = c_names(root)
     out = [f"{n} is in the header and not in the library" for n in sorted(want - there)]
     return out + [f"{n} is in the library and not in the header" for n in sorted(there - want)]

@@ -6,8 +6,15 @@ mod common;
 use std::process::Command;
 
 fn python_check(body: &str) {
+    if !std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("tools/check_language_functions.py")
+        .is_file()
+    {
+        eprintln!("SKIP: repository checker is outside the published Rust package");
+        return;
+    }
     let script = format!(
-        "import runpy\nfrom pathlib import Path\nfrom tempfile import TemporaryDirectory\nfrom unittest.mock import patch\nfrom types import SimpleNamespace\ng = runpy.run_path('tools/check_language_functions.py')\n{body}"
+        "import runpy\nfrom pathlib import Path\nfrom tempfile import TemporaryDirectory\nfrom unittest.mock import AsyncMock, patch\ng = runpy.run_path('tools/check_language_functions.py')\n{body}"
     );
     let output = Command::new("python3")
         .current_dir(env!("CARGO_MANIFEST_DIR"))
@@ -63,11 +70,11 @@ fn exports_reject_missing_and_undeclared_symbols() {
     include = root / 'capi' / 'include'
     include.mkdir(parents=True)
     (include / 'ricemath_graphinv.h').write_text('int rm_graphinv_radius(void);\nint rm_graphinv_girth(void);\n')
-    done = SimpleNamespace(stdout='rm_graphinv_radius T 0 1\nrm_graphinv_hidden T 1 1\nother T 2 1\n')
-    with patch('subprocess.run', return_value=done):
+    symbols = 'rm_graphinv_radius T 0 1\nrm_graphinv_hidden T 1 1\nother T 2 1\n'
+    with patch.dict(g['exports'].__globals__, export_symbols=AsyncMock(return_value=symbols)):
         assert g['exports'](root, 'library.so') == ['rm_graphinv_girth is in the header and not in the library', 'rm_graphinv_hidden is in the library and not in the header']
-    done.stdout = 'rm_graphinv_radius T 0 1\nrm_graphinv_girth T 1 1\n'
-    with patch('subprocess.run', return_value=done):
+    symbols = 'rm_graphinv_radius T 0 1\nrm_graphinv_girth T 1 1\n'
+    with patch.dict(g['exports'].__globals__, export_symbols=AsyncMock(return_value=symbols)):
         assert g['exports'](root, 'library.so') == []
 "#,
     );
