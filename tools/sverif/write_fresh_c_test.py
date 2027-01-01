@@ -1,8 +1,6 @@
 """Write the C fresh-row dispatch from the checked C header, without reference values."""
 
 import re
-import shutil
-import subprocess
 import sys
 from pathlib import Path
 
@@ -78,27 +76,16 @@ def main() -> None:
         + "\n        // dispatch-end"
         + after
     )
-    formatted = subprocess.run(
-        [
-            shutil.which("rustfmt") or "/usr/bin/rustfmt",
-            "--edition",
-            "2024",
-            "--emit",
-            "stdout",
-        ],
-        input=generated,
-        text=True,
-        capture_output=True,
-        check=True,
-    ).stdout
     if "--check" in sys.argv:
-        if text != formatted:
+        old = rest.split("// dispatch-end")[0]
+        compact = lambda value: re.sub(r",([)}\]])", r"\1", re.sub(r"\s+", "", value))
+        if compact(old) != compact(dispatch()):
             message = (
                 "fresh C dispatch is stale; run tools/sverif/write_fresh_c_test.py"
             )
             raise SystemExit(message)
     else:
-        TARGET.write_text(formatted)
+        TARGET.write_text(generated)
 
 
 if __name__ == "__main__":

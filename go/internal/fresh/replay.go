@@ -62,7 +62,7 @@ func Run(t *testing.T, path string, calls map[string]any) {
 				t.Errorf("%s: unexpected %v", where, callErr)
 			} else if strings.HasSuffix(name, "_spectrum") {
 				checkSpectrum(t, where, got, col, strings.HasSuffix(variant, "_f32"))
-			} else if text := exactText(name, got); text != strings.ReplaceAll(col[5], ",", ";") {
+			} else if text := exactText(got); text != strings.ReplaceAll(col[5], ",", ";") {
 				t.Errorf("%s: got %s want %s", where, text, col[5])
 			}
 			seen[variant] = true
@@ -160,7 +160,7 @@ func graph(text string) (pure.Graph, error) {
 	return pure.GraphFromEdges(n, edges)
 }
 
-func exactText(name string, value any) string {
+func exactText(value any) string {
 	switch v := value.(type) {
 	case pure.IntPoly:
 		parts := []string{}
