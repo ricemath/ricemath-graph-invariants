@@ -48,22 +48,45 @@ NEEDS = {
     "kotlin": ("java",),
     "vb": ("csharp",),
 }
-# Slow steps that a change of languages only does not need.
+# Rust steps that a change confined to language bindings does not need.
 CORE = re.compile(
-    r"(cargo (test|clippy|doc)|SIMD|no_std|ARM64|Microcontroller|(crate|crates\.io) package)\b"
+    r"(cargo (test|clippy|doc)|SIMD|no_std|ARM64|Microcontroller|validation report|"
+    r"(crate|crates\.io) package)\b"
 )
 # Steps that need the packages of all languages together.
 TOGETHER = re.compile(r"\b(every|each|all) (language )?bindings?\b")
-NEUTRAL = ("CHANGELOG.d/", "PROVENANCE.d/", "CHANGELOG.md", "docs/language-coverage.md")
+NEUTRAL = ("CHANGELOG.d/", "PROVENANCE.d/", "docs/")
+NEUTRAL_FILES = {"AGENTS.md", "README.md", "CHANGELOG.md", "PROVENANCE.md"}
+# These titles start with a language name, but their checks read the whole repository.
+REPOSITORY = {"Python: package name prefix is pyrmath", "Python lint v1"}
 STEP = re.compile(r'^step "([^"]*)"')
 SETUP = re.compile(r"\s*(#.*|(export\s+)?[A-Za-z_]\w*=.*|export( \w+)+)?$")
 END = re.compile(r"^(# A step of a task|for \w+ in tools/gate\.d/|printf '\\nGATE GREEN)")
 
 
+def tool_owner(name: str) -> str | None:
+    """Find a single language name at filename boundaries, preferring longer aliases."""
+    aliases = {stem: lang for lang, (_, _, stems) in LANGUAGES.items() for stem in stems}
+    pattern = "|".join(re.escape(stem) for stem in sorted(aliases, key=len, reverse=True))
+    found = {
+        aliases[match[0]]
+        for match in re.finditer(rf"(?<![a-zA-Z0-9])(?:{pattern})(?![a-zA-Z0-9])", name)
+    }
+    return found.pop() if len(found) == 1 else None
+
+
 def owner(name: str) -> str | None:
-    """Return the language of a changed file, "" for a neutral file and None for each other file."""
-    if name.startswith(NEUTRAL):
-        return ""
+    """Return a language, rust, an empty string for repository text, or None if unknown."""
+    if name.startswith("tests/") or name == "docs/validation-report.json":
+        return "rust"
+    # This page supplies the example tested by the C library steps.
+    if name == "docs/c-api.md":
+        return None
+    return language_owner(name)
+
+
+def language_owner(name: str) -> str | None:
+    """Return the owner of a path that is not a test or a shared page."""
     for lang, (_, folders, stems) in LANGUAGES.items():
         if name.startswith(folders):
             return lang
@@ -71,13 +94,17 @@ def owner(name: str) -> str | None:
             own = rf"(docs/{stem}\.md|docs/{stem}/.+|tools/{stem}/.+|tools/gen_{stem}\.\w+)"
             if re.fullmatch(own, name):
                 return lang
+    if name.startswith(("tools/gate.d/", "tools/language_gaps/", "tools/lint/")):
+        return tool_owner(name.split("/", 2)[-1])
+    if name in NEUTRAL_FILES or name.startswith(NEUTRAL):
+        return ""
     return None
 
 
 def kept(changed: list[str]) -> set[str] | None:
     """Return the languages whose steps run, or None for the whole gate."""
     owners = [owner(name) for name in changed]
-    if None in owners or not any(owners):
+    if not changed or None in owners:
         return None
     langs = {str(x) for x in owners if x}
     langs |= {lang for lang, uses in NEEDS.items() if langs & set(uses)}
@@ -88,6 +115,10 @@ def kept(changed: list[str]) -> set[str] | None:
 
 def language(title: str) -> str | None:
     """Return the language of a step title; a title that names two languages belongs to none."""
+    if title in REPOSITORY:
+        return None
+    if CORE.match(title):
+        return "rust"
     found = [
         k for k, (words, _, _) in LANGUAGES.items() if re.match(rf"(?:{words})(?![\w+#])", title)
     ]
@@ -160,7 +191,7 @@ def shorten(text: str, langs: set[str]) -> tuple[str, list[str]]:
         i
         for i, (title, _) in enumerate(parts[:-1])
         if title
-        and (language(title) not in {None, *langs} or CORE.match(title) or TOGETHER.search(title))
+        and (language(title) not in {None, *langs} or TOGETHER.search(title))
     }
     # The setup lines before a step belong to it.
     out |= {i for i, (title, _) in enumerate(parts) if i and not title and i + 1 in out}
@@ -207,10 +238,20 @@ def self_test() -> int:
         f"{files}: wrong languages"
         for files, want in (
             (["perl/a.pm", "src/lib.rs"], None),
-            (["CHANGELOG.md"], None),
+            (["CHANGELOG.md"], set()),
             ([], None),
             (["perl/a.pm", "CHANGELOG.md"], {"perl"}),
             (["perl/a.pm", "r/b.R"], {"perl", "r"}),
+            (["php/a.php"], {"php"}),
+            (["kotlin/a.kt"], {"kotlin", "java"}),
+            (["tests/a.rs"], {"rust"}),
+            (["src/lib.rs"], None),
+            (["capi/src/lib.rs"], None),
+            (["tools/gate.d/40-php.sh", "tools/lint/php.ini"], {"php"}),
+            (["tools/language_gaps/php.txt"], {"php"}),
+            (["tools/gate.d/40-shared.sh"], None),
+            (["AGENTS.md", "README.md", "docs/design.md"], set()),
+            (["unknown-file"], None),
         )
         if kept(files) != want
     ]
