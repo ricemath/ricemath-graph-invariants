@@ -132,7 +132,7 @@ def names_of(root: Path) -> set[str]:
     code = "\n".join(
         re.sub(r"//[^\n]*", "", p.read_text(encoding="utf-8")) for p in files
     )
-    return set(re.findall(r"\w+", code)) | set(re.findall(r"\bfn (\w+)", code))
+    return set(re.findall(r"\w+", code)) | set(re.findall(r"\bfn \w+", code))
 
 
 def read_module(module: str) -> list[Function]:
