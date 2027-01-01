@@ -67,6 +67,13 @@ fn the_check_finds_a_new_function_and_an_open_cell() {
         )
     );
 
+    fs::write(root.join("src/b.rs"), "pub fn uncovered() {}\n").unwrap();
+    let (ok, message) = tool(&root, &["--check", "--complete"]);
+    assert!(
+        !ok && message.contains("no docs/number-forms/b.tsv; run --write b"),
+        "{message}"
+    );
+
     let text = fs::read_to_string(&source).unwrap();
     fs::write(
         &source,
