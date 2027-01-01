@@ -52,5 +52,8 @@ bindings = "pyo3"
 python-source = "."
 python-packages = ["pyrmathgraphinvariants"]
 # The C library of the ctypes layer: tools/gate.sh and wheels.yml copy it here before the build.
-include = [{ path = "pyrmathgraphinvariants/_lib/*", format = "wheel" }]
+include = [
+    { path = "pyrmathgraphinvariants/_lib/*", format = "wheel" },
+    { path = "pyrmathgraphinvariants/assistant.json", format = "wheel" },
+]
 exclude = [{ path = "pyrmathgraphinvariants/__pycache__/*", format = "wheel" }]

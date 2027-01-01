@@ -1,0 +1,1 @@
+- Add docs/assistant/ (function descriptions and questions for assistants), tools/check_assistant.py and the file assistant.json in the Python package.
