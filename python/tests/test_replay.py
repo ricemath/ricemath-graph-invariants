@@ -294,7 +294,10 @@ def test_fresh_rows_replay() -> None:
             else:
                 n, _, edges = graph.partition(":")
                 pairs = [
-                    tuple(map(int, e.split("-"))) for e in edges.split(",") if e not in ("", "-")
+                    (int(u), int(v))
+                    for e in edges.split(",")
+                    if e not in ("", "-")
+                    for u, v in (e.split("-"),)
                 ]
                 arguments = (gi.from_edges(int(n), pairs), *args)
             # Spectrum wrappers allocate their output; `ints` is the oracle buffer length.
@@ -309,6 +312,7 @@ def test_fresh_rows_replay() -> None:
                 continue
             value = function(*arguments)
             if name.endswith("_spectrum"):
+                assert isinstance(value, tuple), (variant, case)
                 expected = tuple(map(float, oracle.split(";")))
                 scale = max(1.0, *(abs(v) for v in expected))
                 narrow = variant.endswith("_f32")
@@ -345,13 +349,17 @@ def test_fresh_rows_replay() -> None:
 def _fresh_text(name: str, value: object) -> str:
     """Write a Python result in the fresh oracle's exact text representation."""
     if name == "maximum_matching":
+        assert isinstance(value, tuple)
         return str(len(value))
     if name in ("center", "periphery"):
+        assert isinstance(value, tuple)
         return str(sum(1 << v for v in value))
     if name == "line_graph":
+        assert isinstance(value, gi.Graph)
         degrees = sorted(a.bit_count() for a in value.adjacency[: value.n])
         return ";".join(map(str, (value.n, sum(degrees) // 2, *degrees)))
     if name == "tutte_polynomial":
+        assert isinstance(value, gi.Tutte)
         return ";".join(
             map(
                 str,
@@ -364,4 +372,5 @@ def _fresh_text(name: str, value: object) -> str:
         )
     if isinstance(value, tuple):
         return ";".join(map(str, value))
+    assert isinstance(value, int)
     return str(int(value))
