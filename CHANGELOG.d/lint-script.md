@@ -1,0 +1,1 @@
+- Add tools/lint.sh for changed-language checks and all-language lint in the gate, preserving the existing lint options and compiled-library checks.
