@@ -113,9 +113,7 @@ def load_fixture_rows() -> tuple[list[FixtureRow], int]:
                 row_id,
                 () if args == "-" else tuple(map(int, args.split(","))),
                 int(code),
-                ()
-                if words == "-"
-                else tuple(int(word, 16) for word in words.split(",")),
+                () if words == "-" else tuple(int(word, 16) for word in words.split(",")),
                 "" if field == "-" else field,
             )
         )
@@ -176,9 +174,7 @@ def compare_row(row: FixtureRow) -> str | None:
 def test_fixture_rows_replay() -> None:
     """Given Rust rows, when replayed, then each result word, code and error field agrees."""
     rows, _ = load_fixture_rows()
-    differences = [
-        difference for row in rows if (difference := compare_row(row)) is not None
-    ]
+    differences = [difference for row in rows if (difference := compare_row(row)) is not None]
     assert not differences, f"{len(differences)} replay differences:\n" + "\n".join(
         differences[:10]
     )
@@ -298,9 +294,7 @@ def test_fresh_rows_replay() -> None:
             else:
                 n, _, edges = graph.partition(":")
                 pairs = [
-                    tuple(map(int, e.split("-")))
-                    for e in edges.split(",")
-                    if e not in ("", "-")
+                    tuple(map(int, e.split("-"))) for e in edges.split(",") if e not in ("", "-")
                 ]
                 arguments = (gi.from_edges(int(n), pairs), *args)
             # Spectrum wrappers allocate their output; `ints` is the oracle buffer length.
@@ -318,15 +312,9 @@ def test_fresh_rows_replay() -> None:
                 expected = tuple(map(float, oracle.split(";")))
                 scale = max(1.0, *(abs(v) for v in expected))
                 narrow = variant.endswith("_f32")
-                bound = (
-                    float(k32 if narrow else k64)
-                    * 2.0 ** (-23 if narrow else -52)
-                    * scale
-                )
+                bound = float(k32 if narrow else k64) * 2.0 ** (-23 if narrow else -52) * scale
                 assert len(value) == len(expected), (variant, case)
-                assert all(
-                    abs(a - b) <= bound for a, b in zip(value, expected, strict=True)
-                ), (
+                assert all(abs(a - b) <= bound for a, b in zip(value, expected, strict=True)), (
                     variant,
                     case,
                 )

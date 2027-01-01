@@ -324,10 +324,10 @@ fn binding_inventory_evidence() {
             .find(|l| l.starts_with(&key))
             .unwrap_or_else(|| panic!("missing row {key}"));
         let cells: Vec<_> = row.split('|').map(str::trim).collect();
-        let (status, lead) = if ![6, 7, 8, 15, 17].contains(&n) {
-            ("yes", "Repair:")
-        } else {
+        let (status, lead) = if [6, 7, 8, 15, 17].contains(&n) {
             ("yes", "Recheck 3, closed:")
+        } else {
+            ("yes", "Repair:")
         };
         assert!(cells[2] == status && cells[3].starts_with(lead), "{row}");
         let named: Vec<_> = cells[3]
