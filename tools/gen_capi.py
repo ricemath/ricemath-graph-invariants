@@ -121,10 +121,14 @@ class Reader:
         if name not in FIXED and (
             not fields or fields[-1] != "detail: *mut RmGraphinvErrorDetail"
         ):
-            self.fail(f"{name} must have last argument detail: *mut RmGraphinvErrorDetail")
+            self.fail(
+                f"{name} must have last argument detail: *mut RmGraphinvErrorDetail"
+            )
         params = ", ".join(self.declaration(field) for field in fields) or "void"
         ret = self.ctype(result)
-        return f"/* {doc} */\n{ret}{'' if ret.endswith('*') else ' '}{name}({params});\n"
+        return (
+            f"/* {doc} */\n{ret}{'' if ret.endswith('*') else ' '}{name}({params});\n"
+        )
 
     def record(self, name: str, fields: str, doc: str) -> str:
         """Render a C record with the source field order."""
@@ -152,7 +156,9 @@ class Reader:
             self.fail(f"unreadable {shape} macro signature")
         name, args, result = parts[0], signatures[0][1], signatures[0][2]
         if shape == "builder":
-            args = args.replace("$($arg: usize,)*", "".join(f"{p}: usize," for p in parts[2:]))
+            args = args.replace(
+                "$($arg: usize,)*", "".join(f"{p}: usize," for p in parts[2:])
+            )
         elif shape == "spectrum":
             return "".join(
                 self.function(n, args.replace("$ty", t), result, doc)
@@ -181,7 +187,9 @@ class Reader:
         for match in self.matches(r'(?m)^(\w+)!\s*[({]\s*"([^"]*)",\s*(.*)[)}];?$'):
             shape, doc, tail = match.groups()
             if shape != "conversion":
-                functions.append((match.start(), self.exports(shape, tail, doc, templates)))
+                functions.append(
+                    (match.start(), self.exports(shape, tail, doc, templates))
+                )
         records.extend(
             self.record(m[1], m[3], m[2])
             for m in self.matches(r'(?m)^record!\((\w+), "([^"]*)", (.*)\);$')
@@ -207,7 +215,9 @@ class Reader:
             functions.append(
                 (
                     match.start(),
-                    self.function(match[1], match[2], match[3], self.doc(match.start())),
+                    self.function(
+                        match[1], match[2], match[3], self.doc(match.start())
+                    ),
                 )
             )
         self.validate()
@@ -238,7 +248,9 @@ class Reader:
 
     def doc(self, position: int) -> str:
         """Read the first doc sentence immediately preceding an item."""
-        match = re.search(r"(?m)((?:///[^\n]*\n)+)(?:#\[[^\n]*\]\n)*$", self.source[:position])
+        match = re.search(
+            r"(?m)((?:///[^\n]*\n)+)(?:#\[[^\n]*\]\n)*$", self.source[:position]
+        )
         if not match:
             self.fail("missing doc sentence")
             return ""
@@ -361,7 +373,9 @@ def render_inputs(
                     f"    if {name}.is_null() {{ "
                     f'return finish(Err(null_fault({code}, "{name}")), detail); }}'
                 )
-                conversions.append(f"let {name}_val = build(&unsafe {{ {name}.read() }})?;")
+                conversions.append(
+                    f"let {name}_val = build(&unsafe {{ {name}.read() }})?;"
+                )
                 call_args.append(f"&{name}_val")
             else:
                 call_args.append(name)
@@ -387,8 +401,9 @@ def render_wrapper(row: FormRow, export: PlainExport, kind: str) -> str:
         out_rust = "RmRatio"
     else:
         out_rust = export.out_type
-    params.append(f"{export.out_name}: *mut {out_rust}")
-    params.append("detail: *mut RmGraphinvErrorDetail")
+    params.extend(
+        (f"{export.out_name}: *mut {out_rust}", "detail: *mut RmGraphinvErrorDetail")
+    )
     null_checks.append(
         f"    if {export.out_name}.is_null() {{ "
         f'return finish(Err(null_fault({out_null_code}, "{export.out_name}")), detail); }}'
@@ -470,9 +485,7 @@ def generate_forms(root: Path, lib_source: str) -> tuple[str, list[tuple[str, st
                 or (kind == "integer" and cell == "yes")
             )
             if not valid:
-                message = (
-                    f"docs/number-forms.tsv: unsupported {kind} mode {cell!r} for {row.function}"
-                )
+                message = f"docs/number-forms.tsv: unsupported {kind} mode {cell!r} for {row.function}"
                 raise ValueError(message)
             export = plain.get(row.function)
             if export is None:
@@ -483,7 +496,9 @@ def generate_forms(root: Path, lib_source: str) -> tuple[str, list[tuple[str, st
             if needs_allocation(export):
                 if f"`{cname}`" in page_text:
                     continue
-                message = f"{cname} requires allocation and is not explained in docs/c-api.md"
+                message = (
+                    f"{cname} requires allocation and is not explained in docs/c-api.md"
+                )
                 raise ValueError(message)
             wrappers.append(render_wrapper(row, export, kind))
 
@@ -491,7 +506,9 @@ def generate_forms(root: Path, lib_source: str) -> tuple[str, list[tuple[str, st
     return GENERATED_HEAD + body, expected
 
 
-def verify_coverage(header_text: str, expected: list[tuple[str, str]], page_text: str) -> None:
+def verify_coverage(
+    header_text: str, expected: list[tuple[str, str]], page_text: str
+) -> None:
     """Fail when any non-dash form of docs/number-forms.tsv is absent and unexplained."""
     declared = set(re.findall(r"\b(rm_graphinv_\w+)\(", header_text))
     for _, cname in expected:
@@ -527,11 +544,21 @@ def main() -> int:
         print(error)
         return 1
     if args.check:
-        if not forms_path.exists() or forms_path.read_text(encoding="utf-8") != forms_text:
-            print("capi/src/generated_forms.rs differs; run python3 -I tools/gen_capi.py")
+        if (
+            not forms_path.exists()
+            or forms_path.read_text(encoding="utf-8") != forms_text
+        ):
+            print(
+                "capi/src/generated_forms.rs differs; run python3 -I tools/gen_capi.py"
+            )
             return 1
-        if not header_path.exists() or header_path.read_text(encoding="utf-8") != header_text:
-            print("capi/include/ricemath_graphinv.h differs; run python3 -I tools/gen_capi.py")
+        if (
+            not header_path.exists()
+            or header_path.read_text(encoding="utf-8") != header_text
+        ):
+            print(
+                "capi/include/ricemath_graphinv.h differs; run python3 -I tools/gen_capi.py"
+            )
             return 1
     else:
         forms_path.parent.mkdir(parents=True, exist_ok=True)
