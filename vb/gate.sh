@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Visual Basic gate: build over the C# assembly, run the tests, run the example of the page.
 set -euo pipefail
+command -v dotnet >/dev/null 2>&1 || { echo "MISSING TOOL: dotnet" >&2; exit 1; }
 cd "$(dirname "$0")/.."
-command -v dotnet >/dev/null 2>&1 || { echo "SKIPPED: Visual Basic: dotnet is not installed, nothing was tested"; exit 0; }
 cargo build --release --offline --locked -p ricemath-graph-invariants-capi
 lib="$PWD/target/release/libricemath_graph_invariants_capi.so"
 [ -f "$lib" ] || { echo "Visual Basic: $lib was not built" >&2; exit 1; }
