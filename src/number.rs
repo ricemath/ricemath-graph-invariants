@@ -179,6 +179,9 @@ mod tests {
         assert_eq!(real(u32::MAX, "x"), Ok(4_294_967_295.0));
         assert_eq!(real(0, "x").map(f64::to_bits), Ok(0));
         assert_eq!(real((1, 0), "x"), Err(refused("x")));
+        let pair = (1_i64, 3_i64).to_fraction();
+        let fraction = Fraction::new(1, 3).and_then(ExactNumber::to_fraction);
+        assert_eq!(pair, fraction);
     }
 
     #[test]
