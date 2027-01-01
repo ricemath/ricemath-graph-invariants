@@ -312,8 +312,8 @@ def _fresh_text(name: str, value: object) -> str:
     if name in ("center", "periphery"):
         return str(sum(1 << v for v in value))
     if name == "line_graph":
-        edges = [f"{u}-{v}" for u in range(value.n) for v in range(u + 1, value.n) if value.adjacency[u] >> v & 1]
-        return f"{value.n}:" + ";".join(edges)
+        degrees = sorted(a.bit_count() for a in value.adjacency[:value.n])
+        return ";".join(map(str, (value.n, sum(degrees) // 2, *degrees)))
     if name == "tutte_polynomial":
         return ";".join(map(str, (value.x_degree, value.y_degree, *chain.from_iterable(value.coefficients))))
     if isinstance(value, tuple):

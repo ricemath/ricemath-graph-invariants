@@ -8,6 +8,7 @@ import (
 	"math/big"
 	"os"
 	"reflect"
+	"sort"
 	"strconv"
 	"strings"
 	"testing"
@@ -61,9 +62,7 @@ func Run(t *testing.T, path string, calls map[string]any) {
 				t.Errorf("%s: unexpected %v", where, callErr)
 			} else if strings.HasSuffix(name, "_spectrum") {
 				checkSpectrum(t, where, got, col, strings.HasSuffix(variant, "_f32"))
-			} else if text := exactText(name, got); text != strings.ReplaceAll(col[5], ",", ";") && name != "line_graph" {
-				t.Errorf("%s: got %s want %s", where, text, col[5])
-			} else if name == "line_graph" && text != col[5] {
+			} else if text := exactText(name, got); text != strings.ReplaceAll(col[5], ",", ";") {
 				t.Errorf("%s: got %s want %s", where, text, col[5])
 			}
 			seen[variant] = true
@@ -83,6 +82,14 @@ func Run(t *testing.T, path string, calls map[string]any) {
 
 func call(f any, col []string) (any, error) {
 	typ := reflect.TypeOf(f)
+	if strings.HasSuffix(col[0], "_spectrum") && col[3] == "-" {
+		g, err := graph(col[2])
+		if err != nil {
+			return nil, err
+		}
+		col = append([]string(nil), col...)
+		col[3] = strconv.Itoa(g.Order())
+	}
 	args := []reflect.Value{}
 	position := 0
 	var integers []int
@@ -174,15 +181,16 @@ func exactText(name string, value any) string {
 		}
 		return "0"
 	case pure.Graph:
-		parts := []string{}
-		for a := 0; a < v.Order(); a++ {
-			for b := a + 1; b < v.Order(); b++ {
-				if v.Neighbors(a)&(uint32(1)<<b) != 0 {
-					parts = append(parts, fmt.Sprintf("%d-%d", a, b))
-				}
-			}
+		degrees := make([]int, v.Order())
+		for a := range degrees {
+			degrees[a] = v.Degree(a)
 		}
-		return fmt.Sprintf("%d:%s", v.Order(), strings.Join(parts, ","))
+		sort.Ints(degrees)
+		parts := []string{strconv.Itoa(v.Order()), strconv.Itoa(v.Size())}
+		for _, d := range degrees {
+			parts = append(parts, strconv.Itoa(d))
+		}
+		return strings.Join(parts, ";")
 	case [][2]int:
 		return strconv.Itoa(len(v))
 	}

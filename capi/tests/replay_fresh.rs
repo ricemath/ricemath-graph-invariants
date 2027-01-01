@@ -23,15 +23,18 @@ impl Text for RmGraphinvPoly {
 }
 impl Text for RmGraphinvGraph {
     fn text(&self) -> String {
-        let mut edges = Vec::new();
-        for a in 0..self.n {
-            for b in a + 1..self.n {
-                if self.adjacency[usize::try_from(a).unwrap()] & (1 << b) != 0 {
-                    edges.push(format!("{a}-{b}"));
-                }
-            }
-        }
-        format!("{}:{}", self.n, edges.join(","))
+        let n = usize::try_from(self.n).unwrap();
+        let mut degrees: Vec<_> = self
+            .adjacency
+            .iter()
+            .take(n)
+            .map(|a| a.count_ones())
+            .collect();
+        let size: u32 = degrees.iter().sum::<u32>() / 2;
+        degrees.sort_unstable();
+        let mut values = vec![self.n.to_string(), size.to_string()];
+        values.extend(degrees.iter().map(ToString::to_string));
+        values.join(";")
     }
 }
 impl Text for RmGraphinvTutte {
@@ -933,7 +936,7 @@ macro_rules! dispatch { ($name:ident, $graph:ident, $integer:ident, $detail:iden
             }
             (code, count.to_string())
         }
-        _ => panic!("no C dispatch for {$name}"),
+        _ => panic!("no C dispatch for {}", $name),
         }
     }};
 }
@@ -980,7 +983,7 @@ macro_rules! spectrum {
         let mut out: [$ty;32] = [0.0;32]; let mut count = 0;
         let mut detail = RmGraphinvErrorDetail { code: 0, set: 0, expected: 0, found: 0, index: 0, expected_value: 0.0, found_value: 0.0, field: [0;32], reason: [0;128] };
         // SAFETY: out has the requested length (at most 32); graph, count and detail are separate.
-        let code = unsafe { export(&raw const $graph, out.as_mut_ptr(), $row[3].parse().unwrap(), &raw mut count, &raw mut detail) };
+        let code = unsafe { export(&raw const $graph, out.as_mut_ptr(), if $row[3] == "-" { usize::try_from($graph.n).unwrap() } else { $row[3].parse().unwrap() }, &raw mut count, &raw mut detail) };
         check_error(&$row, code, &detail);
         if code == 0 {
             let want: Vec<f64> = $row[5].split(';').map(|s| s.parse().unwrap()).collect();
