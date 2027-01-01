@@ -1,0 +1,40 @@
+How many ways can I keep the whole network joined with the fewest cables	spanning_tree_count
+What is the smallest number of colours a map needs so neighbours differ	chromatic_number
+How many ways can I colour this map with four colours	proper_colouring_count
+How many hops does a message need in the worst case	diameter
+What is the total of the distances between all pairs of atoms in a molecule	wiener_index
+What is the shortest loop in this network	girth
+How many triangles of mutually joined points are there	triangle_count
+In how many ways can I pair up all workers with tasks	perfect_matching_count
+What is the largest group of points where none touch each other	independence_number
+What is the biggest group of people who all know each other	clique_number
+How many numbered trees exist on seven points	labeled_tree_count
+How many different graphs exist on six points when numbering does not matter	unlabeled_graph_count
+How many separate pieces does my network fall into	component_count
+Which points are the most central for placing a hub	center
+Which points are at the outer edge of the network	periphery
+Is it possible to split the points into two groups with links only between groups	is_bipartite
+What is the fewest guards needed to watch every room	domination_number
+What is the fewest cameras that cover every road	vertex_cover_number
+Eigenvalues of the matrix that marks which points are joined	adjacency_spectrum
+Eigenvalues of the degree minus adjacency matrix	laplacian_spectrum
+What is the chance that my network stays joined when links fail	reliability_polynomial
+Give me the polynomial that counts colourings for any number of colours	chromatic_polynomial
+Make a ring of points each joined to the next	cycle
+Make a cube network of eight corners	hypercube
+Build a graph from my list of links	from_edges
+Make a rectangular lattice of points	grid
+What is the largest set of links that share no point	matching_number
+How many walks of length five are there between points	walk_count
+What is the smallest number of colours for the links at each point	chromatic_index
+How far is the farthest point from this one	eccentricity
+How many ways to point every link so there is no directed loop	acyclic_orientation_count
+Count the graphs on n numbered points where every point has an even number of links	labeled_even_graph_count
+How many different trees exist on eight points when numbering does not matter	unlabeled_tree_count
+What is the length of the shortest odd loop	odd_girth
+Polynomial in two variables that holds trees and colourings	tutte_polynomial
+Graph whose points are the links of another graph	line_graph
+Make a hub joined to a ring of points	wheel
+Make the famous ten point graph with fifteen links	petersen
+How many sets of links share no point, counting the empty set	hosoya_index
+What is the sum of distance times link counts over point pairs	degree_distance
