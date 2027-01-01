@@ -6,7 +6,7 @@ mod common;
 
 use std::error::Error;
 use std::fs;
-use std::os::unix::fs::{symlink, PermissionsExt};
+use std::os::unix::fs::{PermissionsExt, symlink};
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
 use std::sync::atomic::{AtomicUsize, Ordering};
@@ -58,19 +58,37 @@ fn sandbox(source: &Path) -> Result<Sandbox, Box<dyn Error>> {
     fs::copy(source, temp.0.join("tools/lint.sh"))?;
     fs::write(temp.0.join("wasm/checked.js"), "const x = 1;\n")?;
     fs::write(temp.0.join("go/checked.go"), "package checked\n")?;
-    for tool in ["git", "dirname", "mktemp", "sort", "cut", "grep", "cat", "touch", "rm"] {
+    for tool in [
+        "git", "dirname", "mktemp", "sort", "cut", "grep", "cat", "touch", "rm",
+    ] {
         symlink(format!("/usr/bin/{tool}"), temp.0.join("bin").join(tool))?;
     }
     git(&temp.0, &["init", "-q"]);
     git(&temp.0, &["add", "tools", "wasm", "go"]);
-    git(&temp.0, &["-c", "user.name=Test", "-c", "user.email=test@example.invalid", "-c", "commit.gpgsign=false", "commit", "-qm", "initial"]);
+    git(
+        &temp.0,
+        &[
+            "-c",
+            "user.name=Test",
+            "-c",
+            "user.email=test@example.invalid",
+            "-c",
+            "commit.gpgsign=false",
+            "commit",
+            "-qm",
+            "initial",
+        ],
+    );
     git(&temp.0, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
     Ok(temp)
 }
 
 fn stub(root: &Path, name: &str, code: i32) -> TestResult {
     let path = root.join("bin").join(name);
-    fs::write(&path, format!("#!/bin/sh\necho '{name} invoked' >&2\nexit {code}\n"))?;
+    fs::write(
+        &path,
+        format!("#!/bin/sh\necho '{name} invoked' >&2\nexit {code}\n"),
+    )?;
     fs::set_permissions(path, fs::Permissions::from_mode(0o755))?;
     Ok(())
 }
@@ -90,7 +108,9 @@ fn run(root: &Path, args: &[&str]) -> Output {
 #[test]
 fn clean_branch_selects_no_language() -> TestResult {
     // Given a clean shared head, when lint runs, then it names no language.
-    let Some(source) = script() else { return Ok(()) };
+    let Some(source) = script() else {
+        return Ok(());
+    };
     let temp = sandbox(&source)?;
     let output = run(&temp.0, &[]);
     assert!(output.status.success(), "{output:?}");
@@ -101,14 +121,29 @@ fn clean_branch_selects_no_language() -> TestResult {
 #[test]
 fn untracked_and_committed_changes_select_only_their_language() -> TestResult {
     // Given a new wasm file, when lint runs, then only wasm runs, before and after commit.
-    let Some(source) = script() else { return Ok(()) };
+    let Some(source) = script() else {
+        return Ok(());
+    };
     let temp = sandbox(&source)?;
     stub(&temp.0, "node", 0)?;
     fs::write(temp.0.join("wasm/new.js"), "const y = 2;\n")?;
     for committed in [false, true] {
         if committed {
             git(&temp.0, &["add", "wasm/new.js"]);
-            git(&temp.0, &["-c", "user.name=Test", "-c", "user.email=test@example.invalid", "-c", "commit.gpgsign=false", "commit", "-qm", "change"]);
+            git(
+                &temp.0,
+                &[
+                    "-c",
+                    "user.name=Test",
+                    "-c",
+                    "user.email=test@example.invalid",
+                    "-c",
+                    "commit.gpgsign=false",
+                    "commit",
+                    "-qm",
+                    "change",
+                ],
+            );
         }
         let output = run(&temp.0, &[]);
         assert!(output.status.success(), "{output:?}");
@@ -120,7 +155,9 @@ fn untracked_and_committed_changes_select_only_their_language() -> TestResult {
 #[test]
 fn finding_exits_one_and_names_language() -> TestResult {
     // Given a failing linter, when wasm lint runs, then it exits one and names wasm.
-    let Some(source) = script() else { return Ok(()) };
+    let Some(source) = script() else {
+        return Ok(());
+    };
     let temp = sandbox(&source)?;
     stub(&temp.0, "node", 9)?;
     let output = run(&temp.0, &["wasm"]);
@@ -134,7 +171,9 @@ fn finding_exits_one_and_names_language() -> TestResult {
 #[test]
 fn missing_tool_fails() -> TestResult {
     // Given no node in an isolated PATH, when wasm lint runs, then the script fails.
-    let Some(source) = script() else { return Ok(()) };
+    let Some(source) = script() else {
+        return Ok(());
+    };
     let temp = sandbox(&source)?;
     let output = run(&temp.0, &["wasm"]);
     assert_eq!(output.status.code(), Some(1));
