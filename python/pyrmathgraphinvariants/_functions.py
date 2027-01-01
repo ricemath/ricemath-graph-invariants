@@ -94,16 +94,19 @@ def _with_integer(name: str, argument: str, output: type) -> Callable:
         result = _run(function, [ct.byref(_graph(g)), value], output())
         return result.hi << 64 | result.lo if output is native.U128 else result.value  # type: ignore[attr-defined]
 
-    if argument == "v":
+    signature = Signature(
+        [
+            Parameter("g", Parameter.POSITIONAL_OR_KEYWORD, annotation=Graph),
+            Parameter(argument, Parameter.POSITIONAL_OR_KEYWORD, annotation=int),
+        ],
+        return_annotation=int,
+    )
 
-        def call(g: Graph, v: int) -> int:
-            return run(g, v)
+    def call(*args: Graph | int, **kwargs: Graph | int) -> int:
+        g, k = signature.bind(*args, **kwargs).args
+        return run(g, k)
 
-    else:
-
-        def call(g: Graph, k: int) -> int:
-            return run(g, k)
-
+    vars(call).update(__signature__=signature)
     call.__name__ = call.__qualname__ = name
     call.__doc__ = f"Return {name.replace('_', ' ')} of a graph and the integer `{argument}`."
     return call
