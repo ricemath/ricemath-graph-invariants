@@ -688,6 +688,8 @@ mod fresh {
         }
         let text =
             std::fs::read_to_string(root.join("tests/sverif/generated/fresh_points.tsv")).unwrap();
+        let header =
+            std::fs::read_to_string(root.join("capi/include/ricemath_graphinv.h")).unwrap();
         let mut seen = std::collections::BTreeSet::new();
         let mut count = 0;
         for line in text
@@ -696,7 +698,7 @@ mod fresh {
         {
             let row: Vec<_> = line.split('\t').collect();
             assert_eq!(row.len(), 10);
-            replay_row(&row);
+            replay_row(&row, &header);
             seen.insert(row[0]);
             count += 1;
         }
@@ -705,7 +707,7 @@ mod fresh {
         println!("C fresh replay: {count} rows, {} functions", seen.len());
     }
 
-    fn replay_row(row: &[&str]) {
+    fn replay_row(row: &[&str], header: &str) {
         let g = graph(row[2]);
         if row[0].ends_with("_spectrum") {
             spectrum!(row,g,f64,7,"adjacency_spectrum" => rm_graphinv_adjacency_spectrum, "laplacian_spectrum" => rm_graphinv_laplacian_spectrum,"signless_laplacian_spectrum" => rm_graphinv_signless_laplacian_spectrum,"normalized_laplacian_spectrum" => rm_graphinv_normalized_laplacian_spectrum);
@@ -716,11 +718,23 @@ mod fresh {
             } else {
                 row[3].parse().unwrap()
             };
-            let (code, value, detail) = exact(row[0], g, integer);
-            check_error(row, code, &detail);
-            if code == 0 {
-                assert_eq!(value, row[5].replace(',', ";"), "{} {}", row[0], row[1]);
+            let mut names = vec![row[0].to_string()];
+            let twin = format!("{}_f32", row[0]);
+            if header.contains(&format!("rm_graphinv_{twin}(")) {
+                names.push(twin);
+            }
+            for name in names {
+                let (code, value, detail) = exact(&name, g, integer);
+                check_error(row, code, &detail);
+                if code == 0 {
+                    assert_eq!(value, row[5].replace(',', ";"), "{} {}", name, row[1]);
+                }
             }
         }
+    }
+    #[test]
+    #[should_panic(expected = "no C dispatch for missing_computation")]
+    fn missing_dispatch_is_rejected() {
+        exact("missing_computation", graph("0:"), 0);
     }
 }

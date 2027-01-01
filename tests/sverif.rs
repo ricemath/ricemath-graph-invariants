@@ -326,10 +326,8 @@ fn binding_inventory_evidence() {
         let cells: Vec<_> = row.split('|').map(str::trim).collect();
         let (status, lead) = if ![6, 7, 8, 15, 17].contains(&n) {
             ("yes", "Repair:")
-        } else if [6, 7, 8, 15, 17].contains(&n) {
-            ("yes", "Recheck 3, closed:")
         } else {
-            ("SKIPPED", "Recheck 3, still open:")
+            ("yes", "Recheck 3, closed:")
         };
         assert!(cells[2] == status && cells[3].starts_with(lead), "{row}");
         let named: Vec<_> = cells[3]
