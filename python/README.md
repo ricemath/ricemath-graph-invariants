@@ -2096,6 +2096,21 @@ For more detail, read [the Python document](https://github.com/ricemath/ricemath
 - `Graph` and `Tutte` are frozen values: you cannot change them.
 - A spectrum is a tuple of Python `float` values in ascending order. The `_f32` forms compute with 32-bit floats and give Python floats.
 
+Only the four spectrum functions have a second number form here: the `_f32` form, which computes with 32-bit floats. Each one keeps its own name, so the name `adjacency_spectrum_f32` is a function and not an option. Every other function takes a graph, a size or a count and gives a whole number, a polynomial, a flag or a list of vertices. They have no real-number input and no rounding step, so they have no `f32`, ratio or integer form. The list in `docs/number-forms.tsv` states this for each function.
+
+```python
+import pyrmathgraphinvariants as gi
+
+graph = gi.complete(3)
+print([round(x, 3) for x in gi.adjacency_spectrum(graph)])
+print([round(x, 3) for x in gi.adjacency_spectrum_f32(graph)])
+```
+
+```text
+[-1.0, -1.0, 2.0]
+[-1.0, -1.0, 2.0]
+```
+
 ## Accuracy
 
 The checks compare each result with a separate exact reference program.
