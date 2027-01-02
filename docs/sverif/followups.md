@@ -1,5 +1,7 @@
 # Disposition of the open independent-check findings
 
+Recheck 5 ran the proof command of each repaired entry again; all passed (see report.md, Recheck 5). Open now: R4-5 and R4-6 only (F3, grade B).
+
 These entries address the findings open at recheck 3. They record repairs and limitations;
 they assign no new grade. Historical observations remain in report.md.
 
